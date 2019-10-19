@@ -2,7 +2,10 @@
 
 set -eux
 
-. $(git rev-parse --show-toplevel)/infra/lib/kooptick/common/sh_import
+REPO=$(git rev-parse --show-toplevel)
+
+. ${REPO}/infra/lib/kooptick/common/sh_import
 
 export ENV=${ENV:-production}
+export REPO
 

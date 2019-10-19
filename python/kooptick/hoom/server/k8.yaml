@@ -2,9 +2,9 @@
 apiVersion: extensions/v1beta1
 kind: Deployment
 metadata:
-  name: hoom-production
+  name: hoom-${ENVIRONMENT}
   labels:
-    app: hoom-production
+    app: hoom-${ENVIRONMENT}
 spec:
   # we don't want multiple instances trying to run migrations
   # we do want multiple instances for redundancy's sake
@@ -34,14 +34,14 @@ spec:
   template:
     metadata:
       labels:
-        app: hoom-production
+        app: hoom-${ENVIRONMENT}
     spec:
       containers:
-      - name: hoom-production
+      - name: hoom-${ENVIRONMENT}
         image: gcr.io/kooptick/hoom
         # This setting makes nodes pull the docker image every time before
         # starting the pod. This is useful when debugging, but should be turned
-        # off in production.
+        # off in ${ENVIRONMENT}.
         imagePullPolicy: Always
         env:
             # [START cloudsql_secrets]
@@ -52,12 +52,12 @@ spec:
             - name: DATABASE_USER
               valueFrom:
                 secretKeyRef:
-                  name: postgres-kooptick-production
+                  name: postgres-kooptick-${ENVIRONMENT}
                   key: user
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres-kooptick-production
+                  name: postgres-kooptick-${ENVIRONMENT}
                   key: password
             # [END cloudsql_secrets]
         ports:
@@ -67,7 +67,7 @@ spec:
       - image: gcr.io/cloudsql-docker/gce-proxy:1.05
         name: cloudsql-proxy
         command: ["/cloud_sql_proxy", "--dir=/cloudsql",
-                  "-instances=kooptick:us-central1:kooptick-postgres-production=tcp:5432",
+                  "-instances=kooptick:us-central1:kooptick-postgres-${ENVIRONMENT}=tcp:5432",
                   "-credential_file=/secrets/service-key/service-key-hoom-0.json"]
         volumeMounts:
           - name: service-keys
@@ -94,7 +94,7 @@ spec:
 ---
 
 # [START service]
-# The hoom-production service provides a load-balancing proxy over the hoom-production app
+# The hoom-${ENVIRONMENT} service provides a load-balancing proxy over the hoom-${ENVIRONMENT} app
 # pods. By specifying the type as a 'LoadBalancer', Container Engine will
 # create an external HTTP load balancer.
 # For more information about Services see:
@@ -104,14 +104,14 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: hoom-production
+  name: hoom-${ENVIRONMENT}
   labels:
-    app: hoom-production
+    app: hoom-${ENVIRONMENT}
 spec:
   type: LoadBalancer
   ports:
   - port: 80
     targetPort: 8080
   selector:
-    app: hoom-production
+    app: hoom-${ENVIRONMENT}
 # [END service]
