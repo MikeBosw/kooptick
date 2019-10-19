@@ -6,7 +6,13 @@ metadata:
   labels:
     app: hoom-production
 spec:
-  replicas: 3
+  # we don't want multiple instances trying to run migrations
+  # we do want multiple instances for redundancy's sake
+  # we may not want a stale instance to run against a new db
+  # we may not want a new instance to run against a stale db
+  # I'm not sure how Django would handle the last two, is why
+  # for now, no redundancy for Django.
+  replicas: 1
   template:
     metadata:
       labels:
