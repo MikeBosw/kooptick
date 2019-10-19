@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: hoom-production
-        image: gcr.io/kooptick/hoom-production
+        image: gcr.io/kooptick/hoom
         # This setting makes nodes pull the docker image every time before
         # starting the pod. This is useful when debugging, but should be turned
         # off in production.
