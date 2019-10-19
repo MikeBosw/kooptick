@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+set -eu
+
+sh_import() {
+  local REPO
+  REPO=$(git rev-parse --show-toplevel)
+  source ${REPO}/infra/lib/${1}
+}
+
+export -f sh_import
+
