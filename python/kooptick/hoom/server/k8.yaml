@@ -21,6 +21,10 @@ spec:
         imagePullPolicy: Always
         env:
             # [START cloudsql_secrets]
+            - name: DATABASE_HOST
+              value: localhost
+            - name: DATABASE_NAME
+              value: kooptick
             - name: DATABASE_USER
               valueFrom:
                 secretKeyRef:
