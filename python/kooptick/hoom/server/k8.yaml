@@ -11,8 +11,26 @@ spec:
   # we may not want a stale instance to run against a new db
   # we may not want a new instance to run against a stale db
   # I'm not sure how Django would handle the last two, is why
-  # for now, no redundancy for Django.
-  replicas: 1
+  #
+  # set maxUnavailable to 0, meaning that new deployments are
+  # not allowed to take down *any* old pods while underway.
+  #
+  # set maxSurge to 1, meaning that at most one extra pod is
+  # allowed to be deployed during an update.
+  #
+  # the effect of this combination is that new hoom versions
+  # first roll out a single instance, waits for it to be up,
+  # and only then rolls out the rest. consequently, the 
+  # migration should only happen on that first instance.
+  #
+  # old instances should be backwards-compatible with schema
+  # changes, given that they will stay up during migrations.
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
