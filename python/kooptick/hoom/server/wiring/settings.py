@@ -24,7 +24,8 @@ SECRET_KEY = '@vb(y_#!+7*v6ca20z6(dge2mg)@x70pjcgyi4-z**=0!c2(-v'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['rest.kooptick.com', '35.244.235.10']
+# SECURITY WARNING: don't use *
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 

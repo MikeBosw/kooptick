@@ -24,17 +24,20 @@ from rest_framework import routers
 from . import settings
 
 from users import views
+from healthz import views as healthv
 
 router = routers.DefaultRouter()
 router.register(r'api/(?P<version>(v1))/users', views.UserViewSet)
 
 urlpatterns = [
+    path('healthz', healthv.current_datetime),
+    path('healthz/', healthv.current_datetime),
     path('admin/', admin.site.urls),
     path('', include(router.urls)),
-    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('api-auth/', include('rest_framework.urls',
+                              namespace='rest_framework')),
 ]
 
 # This makes user uploads work when in dev.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
