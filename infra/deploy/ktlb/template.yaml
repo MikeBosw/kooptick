@@ -1,0 +1,40 @@
+# [START kubernetes_deployment]
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: ktlb-${ENVIRONMENT}
+  labels:
+    app: ktlb-${ENVIRONMENT}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: ktlb-${ENVIRONMENT}
+    spec:
+      containers:
+      - name: ktlb-${ENVIRONMENT}
+        image: gcr.io/kooptick/ktlb
+        # This setting makes nodes pull the docker image every time before
+        # starting the pod. This is useful when debugging, but should be turned
+        # off in Production.
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 80
+        - name: https
+          containerPort: 443
+      # [START volumes]
+      # not sure if we'll actually need these
+      volumes:
+        - name: ssl-certs
+          hostPath:
+            path: /etc/ssl/certs
+      # [END volumes]        
+# [END kubernetes_deployment]
+
