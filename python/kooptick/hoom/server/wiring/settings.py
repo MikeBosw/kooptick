@@ -129,8 +129,11 @@ USE_TZ = True
 # Static project files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/2.2/howto/static-files/
 
-STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'var', 'static')
+if DEBUG:
+    STATIC_URL = '/static/'
+else:
+    STATIC_URL = 'http://storage.googleapis.com/hoom-production-content/static/'
 
 # User-uploaded files
 # https://docs.djangoproject.com/en/2.2/ref/settings/#media-root
