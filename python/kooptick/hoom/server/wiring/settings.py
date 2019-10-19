@@ -22,7 +22,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '@vb(y_#!+7*v6ca20z6(dge2mg)@x70pjcgyi4-z**=0!c2(-v'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG')
 
 # SECURITY WARNING: don't use *
 ALLOWED_HOSTS = ['*']
@@ -130,6 +130,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/2.2/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'var', 'static')
 
 # User-uploaded files
 # https://docs.djangoproject.com/en/2.2/ref/settings/#media-root

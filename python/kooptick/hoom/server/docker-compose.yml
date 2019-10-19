@@ -12,6 +12,7 @@ services:
     ports:
       - "8000:8080"
     environment:
+      - DEBUG=1
       - DATABASE_HOST=db
       - DATABASE_NAME=postgres
       - DATABASE_USER=postgres
