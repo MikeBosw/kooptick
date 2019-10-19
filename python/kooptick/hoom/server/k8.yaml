@@ -52,12 +52,12 @@ spec:
             - name: DATABASE_USER
               valueFrom:
                 secretKeyRef:
-                  name: postgres-kooptick-${ENVIRONMENT}
+                  name: postgres-postgres-${ENVIRONMENT}
                   key: user
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres-kooptick-${ENVIRONMENT}
+                  name: postgres-postgres-${ENVIRONMENT}
                   key: password
             # [END cloudsql_secrets]
         ports:
