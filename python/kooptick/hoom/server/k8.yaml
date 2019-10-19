@@ -68,7 +68,7 @@ spec:
         name: cloudsql-proxy
         command: ["/cloud_sql_proxy", "--dir=/cloudsql",
                   "-instances=kooptick:us-central1:kooptick-postgres-${ENVIRONMENT}=tcp:5432",
-                  "-credential_file=/secrets/service-key/service-key-hoom-0.json"]
+                  "-credential_file=/secrets/service-key/service-key-hoom-${ENVIRONMENT}.json"]
         volumeMounts:
           - name: service-keys
             mountPath: /secrets/service-key
@@ -82,7 +82,7 @@ spec:
       volumes:
         - name: service-keys
           secret:
-            secretName: service-key-hoom-0
+            secretName: service-key-hoom-${ENVIRONMENT}
         - name: ssl-certs
           hostPath:
             path: /etc/ssl/certs
