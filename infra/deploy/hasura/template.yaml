@@ -34,6 +34,11 @@ spec:
             # [START Hasura config variables]
             - name: HASURA_GRAPHQL_ENABLE_CONSOLE
               value: "true"
+            - name: HASURA_GRAPHQL_ADMIN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hasura-admin-${ENVIRONMENT}
+                  key: password
             # [END Hasura config variables]
             - name: POSTGRES_DB_HOST
               value: 127.0.0.1:5432
