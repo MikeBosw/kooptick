@@ -40,7 +40,7 @@ spec:
         name: cloudsql-proxy
         command: ["/cloud_sql_proxy", "--dir=/cloudsql",
                   "-instances=kooptick:us-central1:kooptick-postgres-production=tcp:5432",
-                  "-credential_file=/secrets/service-key/credentials.json"]
+                  "-credential_file=/secrets/service-key/service-key-hoom-0.json"]
         volumeMounts:
           - name: service-keys
             mountPath: /secrets/service-key
