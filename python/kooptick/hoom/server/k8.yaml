@@ -101,17 +101,19 @@ spec:
 #   https://cloud.google.com/container-engine/docs/services/
 # For more information about external HTTP load balancing see:
 #   https://cloud.google.com/container-engine/docs/load-balancer
-apiVersion: v1
-kind: Service
-metadata:
-  name: hoom-${ENVIRONMENT}
-  labels:
-    app: hoom-${ENVIRONMENT}
-spec:
-  type: LoadBalancer
-  ports:
-  - port: 80
-    targetPort: 8080
-  selector:
-    app: hoom-${ENVIRONMENT}
-# [END service]
+
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: hoom-${ENVIRONMENT}
+#   labels:
+#     app: hoom-${ENVIRONMENT}
+# spec:
+#   type: LoadBalancer
+#   ports:
+#   - port: 80
+#     targetPort: 8080
+#   selector:
+#     app: hoom-${ENVIRONMENT}
+# # [END service]
+

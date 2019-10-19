@@ -10,11 +10,13 @@ usage() {
   echo "usage: $(dirname $0) ENV SERVICE"
 }
 
-ENV=${1:-}
+ENVIRONMENT=${1:-}
 SERVICE=${2:-}
 
-ensure_var ENV "$(usage)" > /dev/null
+ensure_var ENVIRONMENT "$(usage)" > /dev/null
 ensure_var SERVICE "$(usage)" > /dev/null
+
+export ENVIRONMENT
 
 envsubst < ${REPO}/infra/deploy/${SERVICE}/template.yaml 
 
