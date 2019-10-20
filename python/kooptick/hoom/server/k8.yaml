@@ -25,7 +25,10 @@ spec:
   #
   # old instances should be backwards-compatible with schema
   # changes, given that they will stay up during migrations.
-  replicas: 3
+  #
+  # notwithstanding all the above commentary i'm giving it 1
+  # instance to keep costs down until we have a product. 
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:
