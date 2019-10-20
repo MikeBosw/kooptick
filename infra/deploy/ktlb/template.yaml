@@ -30,14 +30,14 @@ spec:
         - name: https
           containerPort: 443
         volumeMounts:
-        - mountPath: "/etc/letsencrypt"
-          name: letsencrypt-disk
+        - mountPath: "/config/"
+          name: ktlb-disk
       # [START volumes]
       # not sure if we'll actually need these
       volumes:
-        - name: letsencrypt-disk
+        - name: ktlb-disk
           persistentVolumeClaim:
-            claimName: ktlb-letsencrypt-disk-claim
+            claimName: ktlb-disk-claim
       # [END volumes]        
 # [END kubernetes_deployment]
 

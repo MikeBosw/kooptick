@@ -1,0 +1,10 @@
+version: '3'
+
+services:
+  ktlb:
+    build: .
+    volumes:
+      - ./var:/config/
+    ports:
+      - "9080:80"
+      - "9443:443"
