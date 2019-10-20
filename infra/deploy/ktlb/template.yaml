@@ -31,13 +31,13 @@ spec:
           containerPort: 443
         volumeMounts:
         - mountPath: "/config/"
-          name: ktlb-disk
+          name: ktlb-disk-1
       # [START volumes]
       # not sure if we'll actually need these
       volumes:
-        - name: ktlb-disk
+        - name: ktlb-disk-1
           persistentVolumeClaim:
-            claimName: ktlb-disk-claim
+            claimName: ktlb-disk-claim-1
       # [END volumes]        
 # [END kubernetes_deployment]
 
