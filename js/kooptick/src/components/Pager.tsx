@@ -25,11 +25,11 @@ const NavLink = styled(Link)`
   &:hover {
     color: #fff;
   }
-`
+`;
 
 export const Pager = ({ prefix, page, total }: PagerProps) => (
   <div>
     {page > 1 && <NavLink to={pageUrl(prefix, page - 1)}>Previous</NavLink>}
     {page < total && <NavLink to={pageUrl(prefix, page + 1)}>Next</NavLink>}
   </div>
-)
+);

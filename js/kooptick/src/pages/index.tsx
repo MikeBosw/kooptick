@@ -14,12 +14,12 @@ export const IndexPage = () => (
       <Link to="/all/">See content generated from Markdown files</Link>
     </p>
   </>
-)
+);
 
 const LayoutIndexPage = () => (
   <Layout>
     <IndexPage />
   </Layout>
-)
+);
 
 export default LayoutIndexPage

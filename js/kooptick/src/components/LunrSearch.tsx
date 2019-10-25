@@ -22,7 +22,7 @@ interface SearchResult extends lunr.Index.Result {
   readonly path: string
 }
 
-const accent = '#ff5700'
+const accent = '#ff5700';
 
 const styles = {
   wrapper: css`
@@ -65,25 +65,25 @@ const styles = {
     height: 1px;
     overflow: hidden;
   `
-}
+};
 
 const search = (query: string): readonly SearchResult[] => {
-  const { index, store } = window.__LUNR__ && window.__LUNR__.en
+  const { index, store } = window.__LUNR__ && window.__LUNR__.en;
   return query ? index.search(query).map(({ ref }) => store[ref]) : []
-}
+};
 
 interface LunrSearchProps {
   readonly limit?: number
 }
 
 export const LunrSearch = ({ limit }: LunrSearchProps) => {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<readonly SearchResult[]>([])
-  const [isActive, setActive] = useState(false)
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<readonly SearchResult[]>([]);
+  const [isActive, setActive] = useState(false);
 
   const ref = useOutside<HTMLDivElement>('click', () => {
     setActive(false)
-  })
+  });
 
   return (
     <div ref={ref} css={styles.wrapper}>
@@ -94,8 +94,8 @@ export const LunrSearch = ({ limit }: LunrSearchProps) => {
           css={styles.input}
           value={query}
           onChange={event => {
-            setQuery(event.target.value)
-            setResults(search(event.target.value))
+            setQuery(event.target.value);
+            setResults(search(event.target.value));
             setActive(true)
           }}
         />
@@ -117,4 +117,4 @@ export const LunrSearch = ({ limit }: LunrSearchProps) => {
       ) : null}
     </div>
   )
-}
+};

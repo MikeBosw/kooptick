@@ -12,14 +12,14 @@ const list = css`
   list-style: none;
   padding: 0;
   margin: 1rem 0 2rem;
-`
+`;
 
-const item = css``
+const item = css``;
 
 export const ContentList = ({ edges }: ContentListProps) => (
   <ul css={list}>
     {edges.map(({ node }) => {
-      const { path, title } = node.frontmatter
+      const { path, title } = node.frontmatter;
       return (
         <li css={item} key={path}>
           <Link to={path}>{title}</Link> ({node.frontmatter.date})
@@ -27,4 +27,4 @@ export const ContentList = ({ edges }: ContentListProps) => (
       )
     })}
   </ul>
-)
+);

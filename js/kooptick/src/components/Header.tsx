@@ -21,7 +21,7 @@ const style = {
     margin: 0;
     display: inline-block;
   `
-}
+};
 
 const TitleLink = styled(Link)`
   color: #fff;
@@ -30,7 +30,7 @@ const TitleLink = styled(Link)`
   &:hover {
     color: #fff;
   }
-`
+`;
 
 interface HeaderProps {
   readonly title: string
@@ -45,4 +45,4 @@ export const Header = ({ title }: HeaderProps) => (
       <LunrSearch limit={10} />
     </div>
   </div>
-)
+);

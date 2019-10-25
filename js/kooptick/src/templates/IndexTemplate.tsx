@@ -27,7 +27,7 @@ const IndexTemplate = ({ data, pageContext }: IndexPageProps) => (
     <hr />
     <Link to="/tags">All tags</Link>
   </Layout>
-)
+);
 
 export default IndexTemplate
 
@@ -50,4 +50,4 @@ export const query = graphql`
       }
     }
   }
-`
+`;

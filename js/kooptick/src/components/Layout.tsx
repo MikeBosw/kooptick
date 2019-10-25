@@ -9,7 +9,7 @@ const wrapper = css`
   margin: 0 auto;
   max-width: 960px;
   padding: 0 1.0875rem 1.45rem;
-`
+`;
 
 interface LayoutProps {
   readonly children?: React.ReactNode | readonly React.ReactNode[]
@@ -25,7 +25,7 @@ export const Layout = ({ children }: LayoutProps) => {
         }
       }
     }
-  `)
+  `);
 
   return (
     <main>
@@ -47,4 +47,4 @@ export const Layout = ({ children }: LayoutProps) => {
       <div css={wrapper}>{children}</div>
     </main>
   )
-}
+};
