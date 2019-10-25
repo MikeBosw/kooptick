@@ -1,8 +1,8 @@
 import React from "react";
 import 'normalize.css'
-import 'typeface-domine'
-import 'typeface-montserrat'
 import 'prismjs/themes/prism-okaidia.css'
+import './font_title.css'
+import './font_primary.css'
 import {Spaghetti} from "./src/services/spaghetti";
 import {SpaghettiProvider} from "./src/containers/Spaghetti";
 

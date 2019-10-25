@@ -28,13 +28,12 @@ const gatsbyRemarkPlugins = [
     options: {}
   }
 ]
-
 module.exports = {
   siteMetadata: {
-    title: 'TypeScript Gatsby Starter',
-    author: 'Luís Rodrigues',
+    title: 'Kooptick',
+    author: 'Michael Bosworth',
     description: 'A Gatsby starter using TypeScript.',
-    siteUrl: 'https://goblindegook-gatsby-starter-typescript.netlify.com'
+    siteUrl: 'https://kooptick.com'
   },
   plugins: [
     {
@@ -59,13 +58,6 @@ module.exports = {
     'gatsby-plugin-typescript',
     'gatsby-plugin-react-helmet',
     'gatsby-plugin-emotion',
-    {
-      resolve: 'gatsby-plugin-typography',
-      options: {
-        pathToConfigModule: 'src/typography',
-        omitGoogleFont: true
-      }
-    },
     'gatsby-plugin-catch-links',
     {
       resolve: `gatsby-source-filesystem`,
@@ -205,4 +197,4 @@ module.exports = {
     'gatsby-plugin-offline',
     'gatsby-plugin-netlify'
   ]
-}
+};

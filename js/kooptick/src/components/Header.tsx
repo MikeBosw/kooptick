@@ -1,24 +1,40 @@
 import React from 'react'
-import styled from '@emotion/styled'
-import { Link } from 'gatsby'
-
-const TitleLink = styled(Link)`
-  color: #fff;
-
-  &:active,
-  &:hover {
-    color: #fff;
-  }
-`;
+import {Box, createStyles, Theme, Typography, withStyles} from "@material-ui/core";
 
 interface HeaderProps {
   readonly title: string
+  readonly classes: any
 }
 
-export const Header = ({ title }: HeaderProps) => (
-  <div>
-    <h1>
-      <TitleLink to="/">{title}</TitleLink>
-    </h1>
-  </div>
+const styles = (theme: Theme) => (createStyles({
+  signUpForm: {
+    border: '1px solid',
+    padding: theme.spacing() * 3
+  },
+  signUpCtrl: {
+    margin: theme.spacing(),
+    width: theme.spacing() * 30,
+  },
+  signUpButton: {
+    margin: theme.spacing() * 2
+  },
+  header: {
+    textAlign: 'center',
+    marginTop: theme.spacing() * 2,
+    marginBottom: theme.spacing() * 4,
+  },
+  headerText: {
+    fontFamily: 'Modak'
+  },
+}));
+
+
+const HeaderUnstyled = ({classes, title}: HeaderProps) => (
+    <Box className={classes.header}>
+      <Typography className={classes.headerText} variant={'h2'} color={"secondary"}>
+        {title}
+      </Typography>
+    </Box>
 );
+
+export const Header = withStyles(styles)(HeaderUnstyled);
