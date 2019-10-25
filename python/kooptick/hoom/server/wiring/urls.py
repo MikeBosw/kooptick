@@ -17,7 +17,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include
 from django.urls import path
-from django.urls import re_path
+from rest_framework_jwt.views import obtain_jwt_token
 
 from rest_framework import routers
 
@@ -36,6 +36,7 @@ urlpatterns = [
     path('', include(router.urls)),
     path('api-auth/', include('rest_framework.urls',
                               namespace='rest_framework')),
+    path('token-auth/', obtain_jwt_token)
 ]
 
 # This makes user uploads work when in dev.
