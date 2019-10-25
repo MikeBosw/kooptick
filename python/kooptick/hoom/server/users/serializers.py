@@ -27,7 +27,7 @@ class UserWithJwtSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = User
-        fields = DEFAULT_FIELDS + ('token', 'username', 'password')
+        fields = DEFAULT_FIELDS + ('token', 'password')
 
     token = serializers.SerializerMethodField()
     password = serializers.CharField(write_only=True)

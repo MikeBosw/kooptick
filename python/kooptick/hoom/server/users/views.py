@@ -33,15 +33,17 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
             return Response('Forbidden.', status=status.HTTP_401_UNAUTHORIZED)
         instance.delete()
 
+    def create(self, request, *args, **kwargs):
+        serializer = UserWithJwtSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data,
+                        status=status.HTTP_201_CREATED,
+                        headers=headers)
+
     def get_queryset(self):
         user = self.request.user
         if user.is_superuser:
             return User.objects.all()
         return User.objects.filter(id=user.id)
-
-    def post(self, request, format=None):
-        serializer = UserWithJwtSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

@@ -1,6 +1,5 @@
-from django.db import models
-
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -20,6 +19,11 @@ class User(AbstractUser):
                               ),
                               default='unspecified')
 
+    def clean(self):
+        super().clean()
+        if self.username != self.email:
+            raise ValidationError(
+                'The username must be the same as the email address.')
+
     def __str__(self):
         return self.username
-
