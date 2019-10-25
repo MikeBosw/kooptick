@@ -6,8 +6,6 @@ yarn-error.log
 
 *.log
 
-.env.*
-
 # Build directory
 /public/
 /coverage/

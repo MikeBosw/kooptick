@@ -40,7 +40,6 @@ module.exports = {
     'gatsby-plugin-typescript',
     'gatsby-plugin-react-helmet',
     'gatsby-plugin-emotion',
-    `gatsby-plugin-sass`,
     {
       resolve: 'gatsby-plugin-typography',
       options: {

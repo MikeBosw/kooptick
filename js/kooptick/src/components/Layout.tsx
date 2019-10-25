@@ -4,7 +4,6 @@ import { Helmet } from 'react-helmet'
 import { SiteMetadataQuery } from 'generated/types/gatsby'
 import { css } from '@emotion/core'
 import { Header } from './Header'
-import '../material/Material.module.scss'
 
 const wrapper = css`
   margin: 0 auto;

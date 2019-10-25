@@ -1,9 +1,0 @@
-// customizations to https://github.com/material-components/material-components-web-react
-
-@import "@material/react-button/index.scss";
-
-@import "@material/button/mixins";
-
-.button-alternate {
-  @include mdc-button-container-fill-color(lightblue);
-}
