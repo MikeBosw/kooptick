@@ -37,6 +37,25 @@ module.exports = {
     siteUrl: 'https://goblindegook-gatsby-starter-typescript.netlify.com'
   },
   plugins: [
+    {
+      resolve: `gatsby-plugin-material-ui`,
+      options: {
+        theme: {
+          palette: {
+            primary: {
+              main: '#00695c',
+            },
+            secondary: {
+              main: '#c2185b',
+            }
+          },
+        },
+        stylesProvider: {
+          // allow other styles to override MUI
+          injectFirst: true,
+        },
+      },
+    },
     'gatsby-plugin-typescript',
     'gatsby-plugin-react-helmet',
     'gatsby-plugin-emotion',
