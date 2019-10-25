@@ -9,6 +9,10 @@
 const path = require('path')
 const { kebabCase } = require('lodash')
 
+require("dotenv").config({
+  path: `.env.${process.env.NODE_ENV}`,
+})
+
 function groupCountBy(field, edges) {
   const groupCounts = edges.reduce((acc, { node }) => {
     const groups = node.frontmatter[field] || []

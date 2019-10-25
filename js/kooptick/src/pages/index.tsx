@@ -1,6 +1,8 @@
 import React from 'react'
 import { Link } from 'gatsby'
 import { Layout } from '../components/Layout'
+import Button from '@material/react-button';
+import * as styles from '../material/Material.module.scss'
 
 export const IndexPage = () => (
   <>
@@ -13,6 +15,7 @@ export const IndexPage = () => (
     <p>
       <Link to="/all/">See content generated from Markdown files</Link>
     </p>
+    <Button className={styles.buttonAlternate} raised>This is a button.</Button>
   </>
 );
 
