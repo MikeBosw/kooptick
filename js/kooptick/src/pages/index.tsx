@@ -15,13 +15,23 @@ interface IndexPageProps {
   readonly classes: any
 }
 
-const IndexPage = ({classes}: IndexPageProps) => (
-    <div className={classes.indexPage}>
-      <Layout>
-        <SignUpForm onFailure={(error: string) => console.error(error)}
-                    onSuccess={(userInfo: UserInfo) => console.log(userInfo)}/>
-      </Layout>
-    </div>
-);
+interface IndexPageState {
+  currentPage: string
+}
+
+class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
+  render() {
+    const {classes} = this.props;
+    return (
+        <div className={classes.indexPage}>
+          <Layout>
+            <SignUpForm
+                onFailure={(error: string) => console.error(error)}
+                onSuccess={(userInfo: UserInfo) => console.log(userInfo)}/>
+          </Layout>
+        </div>
+    );
+  }
+}
 
 export default withStyles(styles)(IndexPage)

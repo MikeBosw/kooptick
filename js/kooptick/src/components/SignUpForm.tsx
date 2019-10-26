@@ -13,6 +13,7 @@ import {Spaghetti} from "../services/spaghetti";
 import Button from "@material-ui/core/Button";
 import {RisingCard} from "./RisingCard";
 import {UserInfo} from "../services/auth";
+import {Link} from "@reach/router"
 
 
 const styles = (theme: Theme) => ({
@@ -37,6 +38,7 @@ interface WithSpaghetti {
 }
 
 interface SignUpFormProps {
+  readonly path?: string;
   readonly classes: any;
   readonly onSuccess: (userInfo: UserInfo) => any;
   readonly onFailure: (message: string) => any;
@@ -82,7 +84,9 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithSpaghetti
                 alignItems="center"
             >
               <Typography className={classes.signUpFormTitle}
-                          variant={"body1"}>Create your Kooptick account.</Typography>
+                          variant={"body1"}>
+                Create a new Kooptick account.
+              </Typography>
               <FormGroup>
                 <TextField className={classes.signUpCtrl} placeholder={"Email"}
                            autoFocus={true}
@@ -92,10 +96,15 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithSpaghetti
                 <TextField className={classes.signUpCtrl} placeholder={"Confirm Password"}
                            type={"password"}
                            onChange={evt => this.setState({password2: evt.target.value})}/>
-                <Button className={classes.signUpButton} color={"secondary"} variant={'contained'}
-                        onClick={this.onClick}>
-                  Sign Up
-                </Button>
+                <Grid container direction={"column"} alignItems={"center"} justify={"center"}>
+                  <Button className={classes.signUpButton} color={"secondary"} variant={'contained'}
+                          onClick={this.onClick}>
+                    Sign Up
+                  </Button>
+                  <Typography variant={"body2"}>
+                    or <Link to={'/app/signin'} >Log In</Link>
+                  </Typography>
+                </Grid>
               </FormGroup>
             </Grid>
           </RisingCard>

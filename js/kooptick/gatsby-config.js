@@ -26,7 +26,11 @@ const gatsbyRemarkPlugins = [
   {
     resolve: 'gatsby-remark-copy-linked-files',
     options: {}
-  }
+  },
+  {
+    resolve: `gatsby-plugin-create-client-paths`,
+    options: { prefixes: [`/app/*`] },
+  },
 ]
 module.exports = {
   siteMetadata: {
