@@ -16,5 +16,6 @@ services:
       - DATABASE_HOST=db
       - DATABASE_NAME=postgres
       - DATABASE_USER=postgres
+      - SECRET_KEY=K6ixwQEsEbt2tyI6nylF8GEgBDc7o7GYXcr89LObNELnRjwD2oW9qXTBxwQ2dUTn
     depends_on:
       - db
