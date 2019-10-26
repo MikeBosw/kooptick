@@ -3,6 +3,7 @@ import {Hoom} from "./hoom";
 export interface UserInfo {
   readonly email: string;
   readonly jwtToken: string;
+  readonly response: any;
 }
 
 export class Auth {
@@ -10,15 +11,25 @@ export class Auth {
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
-    await fetch('http://localhost:8001/core/current_user/', {
+    const reply = await fetch('http://localhost:8001/api/v1/users/current', {
       headers: {
         Authorization: `JWT ${localStorage.getItem('token')}`
       }
-    })
-    return {email: 'foo@bar.com', jwtToken: 'asdasd'}
+    });
+    const json = await reply.json();
+    return {email: 'foo@bar.com', jwtToken: 'asdasd', response: json};
   }
 
   async signIn(email: string, password: string): Promise<UserInfo> {
-    return {email: 'foo@bar.com', jwtToken: 'asdasd'}
+    const reply = await fetch('http://localhost:8001/token-auth/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({username: email, password}),
+    });
+    const json = await reply.json();
+    localStorage.setItem('token', json.token);
+    return {email: 'foo@bar.com', jwtToken: 'asdasd', response: json};
   }
 }

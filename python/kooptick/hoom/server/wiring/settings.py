@@ -143,9 +143,14 @@ else:
 MEDIA_ROOT = os.path.join(BASE_DIR, 'var', 'uploads')
 MEDIA_URL = "/media/"
 
-CORS_ORIGIN_WHITELIST = (
-    # TODO: what does this need to be in Production?
-    'localhost:3000',)
+CORS_ORIGIN_ALLOW_ALL = False
+
+CORS_ORIGINS_DEV = (
+    'http://localhost:3000',
+    'http://localhost:8000',
+)
+CORS_ORIGINS_PROD = ('https://kooptick.com', 'https://www.kooptick.com')
+CORS_ORIGIN_WHITELIST = CORS_ORIGINS_PROD + (CORS_ORIGINS_DEV if DEBUG else ())
 
 JWT_AUTH = {
     'JWT_RESPONSE_PAYLOAD_HANDLER':
