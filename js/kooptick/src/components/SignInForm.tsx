@@ -65,7 +65,7 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithSpaghetti
     }).catch(error => {
       onFailure(error)
     })
-  }
+  };
 
   render() {
     const {classes} = this.props;

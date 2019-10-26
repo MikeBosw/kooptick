@@ -22,7 +22,7 @@ export class RisingCard extends React.Component<RisingCardProps & CardProps, Ris
     const {hovering} = this.state;
     return (
         <Card
-            elevation={hovering ? 20 : 0}
+            elevation={hovering ? 12 : 0}
             onMouseOver={this.onMouseOver}
             onMouseOut={this.onMouseOut}
             {...this.props}
