@@ -1,15 +1,27 @@
-import React from "react";
-import {Card, Container, Grid, TextField, Theme, withStyles} from "@material-ui/core";
+import React, {MouseEvent} from "react";
+import {
+  Container,
+  FormGroup,
+  Grid,
+  TextField,
+  Theme,
+  Typography,
+  withStyles
+} from "@material-ui/core";
 import {withSpaghetti} from "../containers/Spaghetti";
 import {Spaghetti} from "../services/spaghetti";
 import Button from "@material-ui/core/Button";
+import {RisingCard} from "./RisingCard";
+import {UserInfo} from "../services/auth";
 
 
 const styles = (theme: Theme) => ({
   signUpForm: {
-    backgroundColor: '#FFF8FF',
-    paddingTop: theme.spacing() * 4,
+    paddingTop: theme.spacing() * 2,
     paddingBottom: theme.spacing() * 2
+  },
+  signUpFormTitle: {
+    marginBottom: theme.spacing(),
   },
   signUpCtrl: {
     margin: theme.spacing(),
@@ -20,66 +32,71 @@ const styles = (theme: Theme) => ({
   },
 });
 
-interface SignUpFormProps {
+interface WithSpaghetti {
   readonly spaghetti: Spaghetti;
+}
+
+interface SignUpFormProps {
   readonly classes: any;
+  readonly onSuccess: (userInfo: UserInfo) => any;
+  readonly onFailure: (message: string) => any;
 }
 
 interface SignUpFormState {
-
+  email: string;
+  password1: string;
+  password2: string;
 }
 
-
-interface RisingCardProps {
-  readonly children?: React.ReactNode | readonly React.ReactNode[];
-  readonly classes: any;
-}
-
-interface RisingCardState {
-  hovering: boolean;
-}
-
-class RisingCardUnstyled extends React.Component<RisingCardProps, RisingCardState> {
-  state = {hovering: false};
-
-  onMouseOver = () => this.setState({hovering: true});
-
-  onMouseOut = () => this.setState({hovering: false});
-
-  render() {
-    const {children, classes} = this.props;
-    const {hovering} = this.state;
-    return (
-        <Card className={classes.signUpForm} elevation={hovering ? 6 : 0}
-              onMouseOver={this.onMouseOver}
-              onMouseOut={this.onMouseOut}
-        >
-          {children}
-        </Card>
-    );
+class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithSpaghetti, SignUpFormState> {
+  constructor(props: Readonly<SignUpFormProps & WithSpaghetti>) {
+    super(props);
+    this.onClick = this.onClick.bind(this);
   }
-}
 
-const RisingCard = withStyles(styles)(RisingCardUnstyled)
+  onClick(evt: MouseEvent) {
+    evt.preventDefault();
+    const {auth} = this.props.spaghetti;
+    const {onSuccess, onFailure} = this.props;
+    const {email, password1, password2} = this.state;
+    if (password1 != password2) {
+      throw new Error("Passwords don't match.")
+    }
+    // TODO: handle error message, success state
+    auth.signUp(email, password1).then(userInfo => {
+      onSuccess(userInfo)
+    }).catch(error => {
+      onFailure(error)
+    })
+  }
 
-class SignUpFormUnstyled extends React.Component<SignUpFormProps, SignUpFormState> {
   render() {
     const {classes} = this.props;
     return (
         <Container maxWidth="xs">
-          <RisingCard>
+          <RisingCard className={classes.signUpForm}>
             <Grid
                 container
                 direction="column"
                 justify="center"
                 alignItems="center"
             >
-              <TextField className={classes.signUpCtrl} placeholder={"Email"}/>
-              <TextField className={classes.signUpCtrl} placeholder={"Password"} type={"password"}/>
-              <TextField className={classes.signUpCtrl} placeholder={"Confirm Password"}
-                         type={"password"}/>
-              <Button className={classes.signUpButton} color={"primary"} variant={'contained'}>Sign
-                Up</Button>
+              <Typography className={classes.signUpFormTitle}
+                          variant={"body1"}>Create your Kooptick account.</Typography>
+              <FormGroup>
+                <TextField className={classes.signUpCtrl} placeholder={"Email"}
+                           autoFocus={true}
+                           onChange={evt => this.setState({email: evt.target.value})}/>
+                <TextField className={classes.signUpCtrl} placeholder={"Password"} type={"password"}
+                           onChange={evt => this.setState({password1: evt.target.value})}/>
+                <TextField className={classes.signUpCtrl} placeholder={"Confirm Password"}
+                           type={"password"}
+                           onChange={evt => this.setState({password2: evt.target.value})}/>
+                <Button className={classes.signUpButton} color={"secondary"} variant={'contained'}
+                        onClick={this.onClick}>
+                  Sign Up
+                </Button>
+              </FormGroup>
             </Grid>
           </RisingCard>
         </Container>
@@ -87,4 +104,7 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps, SignUpFormStat
   }
 }
 
-export const SignUpForm = withStyles(styles)(withSpaghetti(SignUpFormUnstyled));
+// for some reason this type hint is needed to let users of SignUpForm omit the spaghetti arg.
+const SignUpFormWithSpaghetti: React.FunctionComponent<SignUpFormProps> = withSpaghetti(SignUpFormUnstyled);
+
+export const SignUpForm = withStyles(styles)(SignUpFormWithSpaghetti);

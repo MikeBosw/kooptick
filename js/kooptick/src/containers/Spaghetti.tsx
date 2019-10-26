@@ -12,11 +12,11 @@ export const SpaghettiProvider = SpaghettiContext.Provider;
 
 export const SpaghettiConsumer = SpaghettiContext.Consumer;
 
-type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
 
 
-export function withSpaghetti<P extends { spaghetti: Spaghetti },
-    R = Omit<P, 'spaghetti'>>(
+
+export function withSpaghetti<Props extends { spaghetti: Spaghetti },
+    R = Omit<Props, 'spaghetti'>>(
     Component: React.ComponentClass
 ): React.FunctionComponent<R> {
   return function BoundComponent(props: R) {

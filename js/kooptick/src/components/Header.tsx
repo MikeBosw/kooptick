@@ -20,7 +20,8 @@ const styles = (theme: Theme) => (createStyles({
   },
   header: {
     textAlign: 'center',
-    marginTop: theme.spacing() * 2,
+    paddingTop: theme.spacing() * 3,
+    paddingBottom: theme.spacing() * 2,
     marginBottom: theme.spacing() * 4,
   },
   headerText: {
@@ -31,7 +32,7 @@ const styles = (theme: Theme) => (createStyles({
 
 const HeaderUnstyled = ({classes, title}: HeaderProps) => (
     <Box className={classes.header}>
-      <Typography className={classes.headerText} variant={'h2'} color={"secondary"}>
+      <Typography className={classes.headerText} variant={'h1'} color={"textPrimary"}>
         {title}
       </Typography>
     </Box>

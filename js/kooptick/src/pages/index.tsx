@@ -1,22 +1,27 @@
 import React from 'react'
 import {Layout} from '../components/Layout'
-import {withStyles} from '@material-ui/core/styles';
+import {Theme, withStyles} from '@material-ui/core/styles';
 import {SignUpForm} from "../components/SignUpForm";
+import {UserInfo} from "../services/auth";
 
-const styles = (theme: any) => ({
-
+const styles = (theme: Theme) => ({
+  indexPage: {
+    backgroundImage: `linear-gradient(to bottom, ${theme.palette.secondary.light}, ${theme.palette.primary.light}, ${theme.palette.secondary.dark})`,
+    height: '100vh',
+  }
 });
 
-export const IndexPage = () => (
-  <>
-    <SignUpForm/>
-  </>
+interface IndexPageProps {
+  readonly classes: any
+}
+
+const IndexPage = ({classes}: IndexPageProps) => (
+    <div className={classes.indexPage}>
+      <Layout>
+        <SignUpForm onFailure={(error: string) => console.error(error)}
+                    onSuccess={(userInfo: UserInfo) => console.log(userInfo)}/>
+      </Layout>
+    </div>
 );
 
-const LayoutIndexPage = () => (
-  <Layout>
-    <IndexPage />
-  </Layout>
-);
-
-export default withStyles(styles)(LayoutIndexPage)
+export default withStyles(styles)(IndexPage)
