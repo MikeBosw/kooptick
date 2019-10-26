@@ -10,6 +10,11 @@ export class Auth {
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
+    await fetch('http://localhost:8001/core/current_user/', {
+      headers: {
+        Authorization: `JWT ${localStorage.getItem('token')}`
+      }
+    })
     return {email: 'foo@bar.com', jwtToken: 'asdasd'}
   }
 

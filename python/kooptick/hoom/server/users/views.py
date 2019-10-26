@@ -1,6 +1,8 @@
 from rest_framework import viewsets, status, mixins
+from rest_framework.decorators import action
 from rest_framework.pagination import CursorPagination
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticatedOrReadOnly, \
+    IsAuthenticated
 from rest_framework.response import Response
 
 from .models import User
@@ -27,6 +29,12 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
             'last_name',
             'gender',
         ])
+
+    @action(methods=['get'], detail=False, permission_classes=[IsAuthenticated])
+    def current(self, request, version='v1'):
+        user = User.objects.get(id=request.user.id)
+        serializer = self.get_serializer(user)
+        return Response(serializer.data)
 
     def perform_destroy(self, instance):
         if not self.request.user.is_superuser:
