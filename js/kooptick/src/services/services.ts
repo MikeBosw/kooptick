@@ -2,11 +2,9 @@ import {Hasura} from "./hasura";
 import {Auth} from "./auth";
 
 /**
- * Global context for the entire app.
- *
- * So named because it's the component that puts us most at risk of spaghetti code.
+ * Global, stateless context for the entire app.
  */
-export class Spaghetti {
+export class Services {
   hasura: Hasura;
   auth: Auth;
 

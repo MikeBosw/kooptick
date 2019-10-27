@@ -1,5 +1,6 @@
 import React, {MouseEvent} from "react";
 import {
+  Button,
   Container,
   FormGroup,
   Grid,
@@ -8,9 +9,7 @@ import {
   Typography,
   withStyles
 } from "@material-ui/core";
-import {withSpaghetti} from "../containers/Spaghetti";
-import {Spaghetti} from "../services/spaghetti";
-import Button from "@material-ui/core/Button";
+import {serviced, WithServices} from "../containers/Serviced";
 import {RisingCard} from "./RisingCard";
 import {UserInfo} from "../services/auth";
 import {Link} from "@reach/router";
@@ -37,10 +36,6 @@ const styles = (theme: Theme) => ({
   },
 });
 
-interface WithSpaghetti {
-  readonly spaghetti: Spaghetti;
-}
-
 interface SignInFormProps {
   readonly path?: string;
   readonly classes: any;
@@ -53,15 +48,15 @@ interface SignInFormState {
   password: string;
 }
 
-class SignInFormUnstyled extends React.Component<SignInFormProps & WithSpaghetti, SignInFormState> {
-  constructor(props: Readonly<SignInFormProps & WithSpaghetti>) {
+class SignInFormRaw extends React.Component<SignInFormProps & WithServices, SignInFormState> {
+  constructor(props: Readonly<SignInFormProps & WithServices>) {
     super(props);
     this.onClick = this.onClick.bind(this);
   }
 
   onClick(evt: MouseEvent) {
     evt.preventDefault();
-    const {auth} = this.props.spaghetti;
+    const {auth} = this.props.services;
     const {onSuccess, onFailure} = this.props;
     const {email, password} = this.state;
     auth.signIn(email, password).then(userInfo => {
@@ -107,7 +102,7 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithSpaghetti
   }
 }
 
-// for some reason this type hint is needed to let users of SignUpForm omit the spaghetti arg.
-const SignInFormWithSpaghetti: React.FunctionComponent<SignInFormProps> = withSpaghetti(SignInFormUnstyled);
+// for some reason this type hint is needed to let users of SignUpForm omit the services arg.
+const SignInFormServiced: React.FunctionComponent<SignInFormProps> = serviced(SignInFormRaw);
 
-export const SignInForm = withStyles(styles)(SignInFormWithSpaghetti);
+export const SignInForm = withStyles(styles)(SignInFormServiced);
