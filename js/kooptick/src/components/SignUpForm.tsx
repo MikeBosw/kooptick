@@ -14,9 +14,13 @@ import Button from "@material-ui/core/Button";
 import {RisingCard} from "./RisingCard";
 import {UserInfo} from "../services/auth";
 import {Link} from "@reach/router"
+import {AuthPath} from "../navigation/Navigation";
 
 
 const styles = (theme: Theme) => ({
+  signUpContainer: {
+    paddingTop: theme.spacing() * 4,
+  },
   signUpForm: {
     paddingTop: theme.spacing() * 2,
     paddingBottom: theme.spacing() * 2
@@ -39,9 +43,10 @@ interface WithSpaghetti {
 
 interface SignUpFormProps {
   readonly path?: string;
+  readonly default?: boolean;
   readonly classes: any;
   readonly onSuccess: (userInfo: UserInfo) => any;
-  readonly onFailure: (message: string) => any;
+  readonly onFailure?: (message: string) => any;
 }
 
 interface SignUpFormState {
@@ -64,18 +69,18 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithSpaghetti
     if (password1 != password2) {
       throw new Error("Passwords don't match.")
     }
-    // TODO: handle error message, success state
     auth.signUp(email, password1).then(userInfo => {
       onSuccess(userInfo)
     }).catch(error => {
-      onFailure(error)
+      // TODO: display the error.
+      onFailure && onFailure(error)
     })
   }
 
   render() {
     const {classes} = this.props;
     return (
-        <Container maxWidth="xs">
+        <Container maxWidth="xs" className={classes.signUpContainer}>
           <RisingCard className={classes.signUpForm}>
             <Grid
                 container
@@ -85,7 +90,7 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithSpaghetti
             >
               <Typography className={classes.signUpFormTitle}
                           variant={"body1"}>
-                Create a new Kooptick account.
+                Create a Kooptick account.
               </Typography>
               <FormGroup>
                 <TextField className={classes.signUpCtrl} placeholder={"Email"}
@@ -102,7 +107,7 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithSpaghetti
                     Sign Up
                   </Button>
                   <Typography variant={"body2"}>
-                    or <Link to={'/app/signin'} >Log In</Link>
+                    or <Link to={AuthPath.SIGN_IN} >Log In</Link>
                   </Typography>
                 </Grid>
               </FormGroup>

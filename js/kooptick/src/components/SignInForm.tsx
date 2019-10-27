@@ -14,9 +14,13 @@ import Button from "@material-ui/core/Button";
 import {RisingCard} from "./RisingCard";
 import {UserInfo} from "../services/auth";
 import {Link} from "@reach/router";
+import {AuthPath} from "../navigation/Navigation";
 
 
 const styles = (theme: Theme) => ({
+  signInContainer: {
+    paddingTop: theme.spacing() * 4,
+  },
   signInForm: {
     paddingTop: theme.spacing() * 2,
     paddingBottom: theme.spacing() * 2
@@ -70,7 +74,7 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithSpaghetti
   render() {
     const {classes} = this.props;
     return (
-        <Container maxWidth="xs">
+        <Container maxWidth="xs" className={classes.signInContainer}>
           <RisingCard className={classes.signInForm}>
             <Grid
                 container
@@ -79,7 +83,7 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithSpaghetti
                 alignItems="center"
             >
               <Typography className={classes.signInFormTitle}
-                          variant={"body1"}>Sign in to your Kooptick account.</Typography>
+                          variant={"body1"}>Sign in to continue.</Typography>
               <FormGroup>
                 <TextField className={classes.signInCtrl} placeholder={"Email"}
                            autoFocus={true}
@@ -92,7 +96,7 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithSpaghetti
                     Log In
                   </Button>
                   <Typography variant={"body2"}>
-                    or <Link to={'/app/signup'}>Sign Up</Link>
+                    or <Link to={AuthPath.SIGN_UP}>Sign Up</Link>
                   </Typography>
                 </Grid>
               </FormGroup>

@@ -22,7 +22,7 @@ const styles = (theme: Theme) => (createStyles({
     textAlign: 'center',
     paddingTop: theme.spacing() * 3,
     paddingBottom: theme.spacing() * 2,
-    marginBottom: theme.spacing() * 4,
+    background: theme.palette.secondary.light,
   },
   headerText: {
     fontFamily: 'Modak'

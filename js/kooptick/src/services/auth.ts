@@ -2,8 +2,11 @@ import {Hoom} from "./hoom";
 
 export interface UserInfo {
   readonly email: string;
-  readonly jwtToken: string;
-  readonly response: any;
+  readonly first_name: string;
+  readonly gender: string;
+  readonly last_name: string;
+  readonly phone_number: string;
+  readonly username: string;
 }
 
 export class Auth {
@@ -20,7 +23,7 @@ export class Auth {
     });
     const json = await reply.json();
     localStorage.setItem('token', json.token);
-    return json;
+    return json.user;
   }
 
   async signIn(email: string, password: string): Promise<UserInfo> {
@@ -33,7 +36,7 @@ export class Auth {
     });
     const json = await reply.json();
     localStorage.setItem('token', json.token);
-    return {email: 'foo@bar.com', jwtToken: 'asdasd', response: json};
+    return json.user;
   }
 
   async signInJwt(): Promise<UserInfo> {
@@ -43,6 +46,11 @@ export class Auth {
       }
     });
     const json = await reply.json();
-    return {email: 'foo@bar.com', jwtToken: 'asd', response: json};
+    return json.user;
+  }
+
+  signOut() {
+    // TODO: figure out how to propagate this everywhere cleanly.
+    localStorage.removeItem('token')
   }
 }
