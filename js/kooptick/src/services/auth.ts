@@ -10,7 +10,12 @@ export interface UserInfo {
 }
 
 export class Auth {
-  constructor(hoom: Hoom) {
+  private readonly onAuth: (userInfo: UserInfo) => void;
+  private readonly onSignOut: () => void;
+
+  constructor(hoom: Hoom, onAuth: (userInfo: UserInfo) => void, onSignOut: () => void) {
+    this.onAuth = onAuth;
+    this.onSignOut = onSignOut;
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
@@ -23,6 +28,7 @@ export class Auth {
     });
     const json = await reply.json();
     localStorage.setItem('token', json.token);
+    this.onAuth(json.user);
     return json.user;
   }
 
@@ -36,6 +42,7 @@ export class Auth {
     });
     const json = await reply.json();
     localStorage.setItem('token', json.token);
+    this.onAuth(json.user);
     return json.user;
   }
 
@@ -46,11 +53,12 @@ export class Auth {
       }
     });
     const json = await reply.json();
+    this.onAuth(json.user);
     return json.user;
   }
 
   signOut() {
-    // TODO: figure out how to propagate this everywhere cleanly.
+    this.onSignOut();
     localStorage.removeItem('token')
   }
 }

@@ -8,6 +8,7 @@ import {AuthPath} from "../navigation/Navigation";
 
 interface SignInOrUpProps {
   redirect: string;
+  default?: boolean;
 }
 
 interface SignInOrUpState {

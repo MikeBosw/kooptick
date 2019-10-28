@@ -5,13 +5,13 @@ const NoServices: () => Services | null = () => {
   return null;
 };
 
-
 export const ServicesContext: React.Context<Services | null> = React.createContext(NoServices());
-
 export const ServicesProvider = ServicesContext.Provider;
-
 export const ServicesConsumer = ServicesContext.Consumer;
 
+export interface WithServices {
+  readonly services: Services;
+}
 
 export function serviced<Props extends { services: Services },
     R = Omit<Props, 'services'>>(
@@ -24,8 +24,4 @@ export function serviced<Props extends { services: Services },
         </ServicesConsumer>
     );
   };
-}
-
-export interface WithServices {
-  readonly services: Services;
 }
