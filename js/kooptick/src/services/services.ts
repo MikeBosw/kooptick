@@ -12,4 +12,8 @@ export class Services {
     this.hasura = hasura;
     this.auth = auth;
   }
+
+  init() {
+    this.auth.init();
+  }
 }

@@ -23,7 +23,9 @@ class Wrapper extends React.Component {
             new Hoom(), spaghetti.authState.setUser, spaghetti.authState.clear)
     );
 
-    this.state = {spaghetti, services}
+    this.state = {spaghetti, services};
+
+    services.init();
   }
 
   onSpaghettiChange(spaghetti) {

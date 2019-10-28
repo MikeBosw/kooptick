@@ -27,6 +27,7 @@ export class Auth {
       body: JSON.stringify({username: email, password})
     });
     const json = await reply.json();
+    localStorage.setItem('userInfo', JSON.stringify(json.user));
     localStorage.setItem('token', json.token);
     this.onAuth(json.user);
     return json.user;
@@ -41,6 +42,7 @@ export class Auth {
       body: JSON.stringify({username: email, password}),
     });
     const json = await reply.json();
+    localStorage.setItem('userInfo', JSON.stringify(json.user));
     localStorage.setItem('token', json.token);
     this.onAuth(json.user);
     return json.user;
@@ -53,12 +55,22 @@ export class Auth {
       }
     });
     const json = await reply.json();
+    localStorage.setItem('userInfo', JSON.stringify(json.user));
     this.onAuth(json.user);
     return json.user;
   }
 
   signOut() {
     this.onSignOut();
-    localStorage.removeItem('token')
+    localStorage.removeItem('token');
+    localStorage.removeItem('userInfo');
+  }
+
+  init() {
+    const userInfoStr = localStorage.getItem('userInfo');
+    if (!userInfoStr) {
+      return;
+    }
+    this.onAuth(JSON.parse(userInfoStr));
   }
 }
