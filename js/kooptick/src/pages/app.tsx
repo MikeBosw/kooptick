@@ -6,6 +6,7 @@ import {Container} from "@material-ui/core";
 import {RisingCard} from "../components/RisingCard";
 import {SpaghettiConsumer} from "../containers/Spaghetti";
 import SignInOrUpForm from "../components/SignInOrUpForm";
+import {SignOut} from "../components/SignOut";
 
 const styles = (_: Theme) => ({
   appPage: {}
@@ -59,7 +60,10 @@ class AppPage extends React.Component<AppPageProps, AppPageState> {
                       !(spaghetti!.signedIn()) ? (
                           <SignInOrUpForm default redirect={"welcome"}/>
                       ) : (
-                          <Welcome path={"welcome"}/>
+                          [
+                              <Welcome path={"welcome"}/>,
+                              <SignOut redirect={"welcome"} path={"signout"}/>
+                          ]
                       )
                     }
                   </Router>

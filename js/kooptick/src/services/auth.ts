@@ -60,10 +60,10 @@ export class Auth {
     return json.user;
   }
 
-  signOut() {
-    this.onSignOut();
+  async signOut(): Promise<void> {
     localStorage.removeItem('token');
     localStorage.removeItem('userInfo');
+    this.onSignOut();
   }
 
   init() {
