@@ -28,4 +28,8 @@ export class Spaghetti {
   private clone(): Spaghetti {
     return new Spaghetti(this.onChange, this.authState);
   }
+
+  signedIn() {
+    return !!this.authState.userInfo;
+  }
 }

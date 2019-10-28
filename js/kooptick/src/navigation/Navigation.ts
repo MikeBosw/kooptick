@@ -1,4 +1,4 @@
 export const AuthPath = {
-  SIGN_IN: '/app/signin',
-  SIGN_UP: '/app/signup',
+  SIGN_IN: 'signin',
+  SIGN_UP: 'signup',
 };

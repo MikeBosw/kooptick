@@ -16,6 +16,7 @@ const styles = (theme: Theme) => ({
 interface LayoutProps {
   readonly children?: React.ReactNode | readonly React.ReactNode[]
   readonly classes: any;
+  readonly restricted?: boolean;
 }
 
 const LayoutUnstyled = ({classes, children}: LayoutProps) => {
