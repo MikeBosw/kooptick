@@ -1,7 +1,9 @@
 import React from 'react'
 import {Layout} from '../components/Layout'
 import {Theme, withStyles} from '@material-ui/core/styles';
-import SignInOrUpForm from "../components/SignInOrUpForm";
+import {withSpaghetti, WithSpaghetti} from "../containers/Spaghetti";
+import {RisingCard} from "../components/RisingCard";
+import {Container, Grid, Typography} from "@material-ui/core";
 
 const styles = (_: Theme) => ({
   indexPage: {}
@@ -15,17 +17,25 @@ interface IndexPageState {
   currentPage: string
 }
 
-class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
+class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPageState> {
   render() {
     const {classes} = this.props;
     return (
         <Layout>
           <div className={classes.indexPage}>
-            <SignInOrUpForm redirect={"/"}/>
+            <Container maxWidth="xs" className={classes.signInContainer}>
+              <RisingCard>
+                <Grid container direction="column" justify="center" alignItems="center">
+                  <Typography>This is an empty welcome page.</Typography>
+                </Grid>
+              </RisingCard>
+            </Container>
           </div>
         </Layout>
     );
   }
 }
 
-export default withStyles(styles)(IndexPage)
+const indexPage: React.FunctionComponent<IndexPageProps> = withSpaghetti(IndexPage);
+
+export default withStyles(styles)(indexPage);

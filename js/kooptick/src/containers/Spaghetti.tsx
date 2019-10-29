@@ -10,7 +10,7 @@ export const SpaghettiProvider = SpaghettiContext.Provider;
 export const SpaghettiConsumer = SpaghettiContext.Consumer;
 
 export interface WithSpaghetti {
-  readonly services: Spaghetti;
+  readonly spaghetti: Spaghetti;
 }
 
 export function withSpaghetti<Props extends { spaghetti: Spaghetti },
