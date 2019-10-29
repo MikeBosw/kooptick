@@ -23,11 +23,13 @@ from rest_framework import routers
 
 from . import settings
 
-from users import views
+from users import views as usersv
+from realties import views as realtiesv
 from healthz import views as healthv
 
 router = routers.DefaultRouter()
-router.register(r'api/(?P<version>(v1))/users', views.UserViewSet)
+router.register(r'api/(?P<version>(v1))/users', usersv.UserViewSet)
+router.register(r'api/(?P<version>(v1))/realties', realtiesv.RealtyViewSet)
 
 urlpatterns = [
     path('healthz', healthv.current_datetime),
