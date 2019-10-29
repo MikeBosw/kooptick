@@ -61,8 +61,8 @@ class AppPage extends React.Component<AppPageProps, AppPageState> {
                           <SignInOrUpForm default redirect={"welcome"}/>
                       ) : (
                           [
-                              <Welcome path={"welcome"}/>,
-                              <SignOut redirect={"welcome"} path={"signout"}/>
+                              <Welcome key={"welcome"} path={"welcome"}/>,
+                              <SignOut key={"signout"} redirect={"welcome"} path={"signout"}/>
                           ]
                       )
                     }

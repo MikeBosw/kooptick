@@ -24,8 +24,10 @@ class Wrapper extends React.Component {
     );
 
     this.state = {spaghetti, services};
+  }
 
-    services.init();
+  componentDidMount() {
+    this.state.services.init();
   }
 
   onSpaghettiChange(spaghetti) {
