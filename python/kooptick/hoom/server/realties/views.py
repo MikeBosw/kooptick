@@ -11,7 +11,8 @@ class RealtyViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        # TODO: only return realties belonging to the requester
-        return super().get_queryset()
-
-    # TODO: enforce that the realty's user is always the requester
+        queryset = super().get_queryset()
+        user = self.request.user
+        if user.is_superuser:
+            return queryset
+        return queryset.filter(user=user)

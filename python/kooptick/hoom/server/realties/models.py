@@ -10,4 +10,5 @@ class Realty(models.Model):
         get_user_model(),
         on_delete=models.PROTECT
     )
+    # TODO: confirm history plays nicely with ImmutableModel
     history = HistoricalRecords()
