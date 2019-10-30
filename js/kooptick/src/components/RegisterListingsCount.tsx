@@ -15,7 +15,7 @@ const RegisterListingsCountRaw = ({classes}: {classes: any}) => (
             justify="center"
             alignItems="center"
         >
-          <Typography>How many properties do you rent?</Typography>
+          <Typography>How many properties do you manage?</Typography>
         </Grid>
       </RisingCard>
     </Container>

@@ -7,6 +7,7 @@ import {RisingCard} from "../components/RisingCard";
 import {SpaghettiConsumer} from "../containers/Spaghetti";
 import SignInOrUpForm from "../components/SignInOrUpForm";
 import {SignOut} from "../components/SignOut";
+import {RegisterListingsCount} from "../components/RegisterListingsCount";
 
 const styles = (_: Theme) => ({
   appPage: {}
@@ -35,12 +36,8 @@ class Welcome extends React.Component<WelcomeProps, {}> {
     // const {children} = this.props;
     return (
         <SpaghettiConsumer>
-          {(spaghetti) => (
-              <Container>
-                <RisingCard>
-                  Hi there, {spaghetti!.authState.userInfo!.username}.
-                </RisingCard>
-              </Container>
+          {(_) => (
+              <RegisterListingsCount/>
           )}
         </SpaghettiConsumer>
     );
