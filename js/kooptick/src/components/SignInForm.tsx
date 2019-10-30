@@ -91,7 +91,7 @@ class SignInFormRaw extends React.Component<SignInFormProps & WithServices, Sign
                     Log In
                   </Button>
                   <Typography variant={"body2"}>
-                    or <Link to={`../${AuthPath.SIGN_UP}`}>Sign Up</Link>
+                    or <Link to={`/app/${AuthPath.SIGN_UP}`}>Sign Up</Link>
                   </Typography>
                 </Grid>
               </FormGroup>

@@ -102,7 +102,7 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithServices,
                     Sign Up
                   </Button>
                   <Typography variant={"body2"}>
-                    or <Link to={`../${AuthPath.SIGN_IN}`} >Log In</Link>
+                    or <Link to={`/app/${AuthPath.SIGN_IN}`} >Log In</Link>
                   </Typography>
                 </Grid>
               </FormGroup>

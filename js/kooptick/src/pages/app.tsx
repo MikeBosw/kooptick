@@ -22,7 +22,7 @@ interface AppPageState {
 
 interface WelcomeProps {
   readonly children?: React.ReactNode | readonly React.ReactNode[]
-  readonly path: string;
+  readonly default?: boolean;
 }
 
 class Welcome extends React.Component<WelcomeProps, {}> {
@@ -58,10 +58,10 @@ class AppPage extends React.Component<AppPageProps, AppPageState> {
                   <Router basepath={"app"}>
                     {
                       !(spaghetti!.signedIn()) ? (
-                          <SignInOrUpForm default redirect={"welcome"}/>
+                          <SignInOrUpForm default redirect={"./"}/>
                       ) : (
                           [
-                              <Welcome key={"welcome"} path={"welcome"}/>,
+                              <Welcome key={"welcome"} default/>,
                               <SignOut key={"signout"} redirect={"welcome"} path={"signout"}/>
                           ]
                       )
