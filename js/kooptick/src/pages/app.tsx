@@ -2,8 +2,6 @@ import React from 'react'
 import {Theme, withStyles} from '@material-ui/core/styles';
 import {Layout} from "../components/Layout";
 import {Router} from '@reach/router';
-import {Container} from "@material-ui/core";
-import {RisingCard} from "../components/RisingCard";
 import {SpaghettiConsumer} from "../containers/Spaghetti";
 import SignInOrUpForm from "../components/SignInOrUpForm";
 import {SignOut} from "../components/SignOut";
