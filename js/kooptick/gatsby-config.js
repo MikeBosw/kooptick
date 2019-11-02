@@ -29,14 +29,14 @@ const gatsbyRemarkPlugins = [
   },
   {
     resolve: `gatsby-plugin-create-client-paths`,
-    options: { prefixes: [`/app/*`] },
-  },
+    options: { prefixes: [`/app/*`] }
+  }
 ]
 module.exports = {
   siteMetadata: {
     title: 'Kooptick',
     author: 'Michael Bosworth',
-    description: 'A Gatsby starter using TypeScript.',
+    description: 'Kooptick - automatic bookkeeping for property rentals.',
     siteUrl: 'https://kooptick.com'
   },
   plugins: [
@@ -46,18 +46,18 @@ module.exports = {
         theme: {
           palette: {
             primary: {
-              main: '#00695c',
+              main: '#00695c'
             },
             secondary: {
-              main: '#c2185b',
+              main: '#c2185b'
             }
-          },
+          }
         },
         stylesProvider: {
           // allow other styles to override MUI
-          injectFirst: true,
-        },
-      },
+          injectFirst: true
+        }
+      }
     },
     'gatsby-plugin-typescript',
     'gatsby-plugin-react-helmet',
@@ -201,4 +201,4 @@ module.exports = {
     'gatsby-plugin-offline',
     'gatsby-plugin-netlify'
   ]
-};
+}
