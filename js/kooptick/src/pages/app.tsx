@@ -1,15 +1,15 @@
 import React from 'react'
-import {Theme, withStyles} from '@material-ui/core/styles';
-import {Layout} from "../components/Layout";
-import {Router} from '@reach/router';
-import {SpaghettiConsumer} from "../containers/Spaghetti";
-import SignInOrUpForm from "../components/SignInOrUpForm";
-import {SignOut} from "../components/SignOut";
-import {RegisterListingsCount} from "../components/RegisterListingsCount";
+import { Theme, withStyles } from '@material-ui/core/styles'
+import { Layout } from '../components/Layout'
+import { Router } from '@reach/router'
+import { SpaghettiConsumer } from '../containers/Spaghetti'
+import SignInOrUpForm from '../components/SignInOrUpForm'
+import { SignOut } from '../components/SignOut'
+import { RegisterListingsCount } from '../components/RegisterListingsCount'
 
 const styles = (_: Theme) => ({
   appPage: {}
-});
+})
 
 interface AppPageProps {
   readonly classes: any
@@ -21,52 +21,38 @@ interface AppPageState {
 
 interface WelcomeProps {
   readonly children?: React.ReactNode | readonly React.ReactNode[]
-  readonly default?: boolean;
+  readonly default?: boolean
 }
 
 class Welcome extends React.Component<WelcomeProps, {}> {
-
-  constructor(props: Readonly<WelcomeProps>) {
-    super(props);
-  }
-
   render() {
-    // const {children} = this.props;
-    return (
-        <SpaghettiConsumer>
-          {(_) => (
-              <RegisterListingsCount/>
-          )}
-        </SpaghettiConsumer>
-    );
+    return <SpaghettiConsumer>{_ => <RegisterListingsCount />}</SpaghettiConsumer>
   }
 }
 
 class AppPage extends React.Component<AppPageProps, AppPageState> {
   render() {
-    const {classes} = this.props;
+    const { classes } = this.props
     return (
-        <Layout>
-          <div className={classes.appPage}>
-            <SpaghettiConsumer>
-              {(spaghetti) => (
-                  <Router basepath={"app"}>
-                    {
-                      !(spaghetti!.signedIn()) ? (
-                          <SignInOrUpForm default redirect={"./"}/>
-                      ) : (
-                          [
-                              <Welcome key={"welcome"} default/>,
-                              <SignOut key={"signout"} redirect={"welcome"} path={"signout"}/>
-                          ]
-                      )
-                    }
-                  </Router>
-              )}
-            </SpaghettiConsumer>
-          </div>
-        </Layout>
-    );
+      <Layout>
+        <div className={classes.appPage}>
+          <SpaghettiConsumer>
+            {spaghetti => (
+              <Router basepath={'app'}>
+                {!(spaghetti && spaghetti!.signedIn()) ? (
+                  <SignInOrUpForm default redirect={'./'} />
+                ) : (
+                  [
+                    <Welcome key={'welcome'} default />,
+                    <SignOut key={'signout'} redirect={'welcome'} path={'signout'} />
+                  ]
+                )}
+              </Router>
+            )}
+          </SpaghettiConsumer>
+        </div>
+      </Layout>
+    )
   }
 }
 
