@@ -62,7 +62,7 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
               </Typography>
               <p />
               <Typography>That&apos;s all we can say for now...</Typography>
-              <Typography>But keep an eye on this space :)</Typography>
+              <Typography>Keep an eye on this space.</Typography>
             </Grid>
           </Container>
         </div>
