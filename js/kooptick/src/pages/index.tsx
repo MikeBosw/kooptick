@@ -40,7 +40,7 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
     return (
       <Layout>
         <div className={classes.indexPage}>
-          <Container maxWidth="sm" className={classes.landingContainer}>
+          <Container maxWidth="xs" className={classes.landingContainer}>
             <RisingCard
               onHover={this.onHover}
               className={this.state.hovering ? classes.landingCardHover : classes.landingCard}
