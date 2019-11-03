@@ -1,8 +1,8 @@
 from rest_framework import viewsets, status, mixins
 from rest_framework.decorators import action
 from rest_framework.pagination import CursorPagination
-from rest_framework.permissions import IsAuthenticatedOrReadOnly, \
-    IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, BasePermission, \
+    SAFE_METHODS
 from rest_framework.response import Response
 
 from .models import User
@@ -13,13 +13,27 @@ class CursorPaginationByDateJoined(CursorPagination):
     ordering = '-date_joined'
 
 
+class IsAuthenticatedOrReadingOrCreating(BasePermission):
+    """
+    The request is authenticated as a user, or is a read-only request.
+    """
+
+    def has_permission(self, request, view):
+        return bool(
+            request.method in SAFE_METHODS or
+            request.method == 'POST' or
+            request.user and
+            request.user.is_authenticated
+        )
+
+
 class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
                   mixins.UpdateModelMixin, mixins.DestroyModelMixin,
                   mixins.ListModelMixin, viewsets.GenericViewSet):
     queryset = User.objects.all()
     serializer_class = UserDefaultSerializer
     pagination_class = CursorPaginationByDateJoined
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadingOrCreating]
 
     def perform_update(self, serializer):
         serializer.save(update_fields=[
@@ -42,6 +56,10 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
         instance.delete()
 
     def create(self, request, *args, **kwargs):
+        if 'email' not in request.data:
+            request.data['email'] = request.data['username']
+        if 'username' not in request.data:
+            request.data['username'] = request.data['email']
         serializer = UserWithJwtSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
