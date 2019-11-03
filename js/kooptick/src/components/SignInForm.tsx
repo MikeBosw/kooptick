@@ -3,6 +3,7 @@ import {
   Button,
   Container,
   FormGroup,
+  FormHelperText,
   Grid,
   TextField,
   Theme,
@@ -37,17 +38,31 @@ const styles = (theme: Theme) => ({
 
 interface SignInFormProps {
   readonly path?: string
+  readonly default?: boolean
   readonly classes: any
   readonly onSuccess: (userInfo: UserInfo) => any
-  readonly onFailure?: (message: AuthError) => any
+  readonly onFailure?: (error: AuthError) => any
 }
 
 interface SignInFormState {
   email: string
   password: string
+  errorByField: { email: string; password: string }
+  errorOverall: string
 }
 
-class SignInFormRaw extends React.Component<SignInFormProps & WithServices, SignInFormState> {
+function noFieldErrors(): { email: string; password: string } {
+  return { email: '', password: '' }
+}
+
+class SignInFormUnstyled extends React.Component<SignInFormProps & WithServices, SignInFormState> {
+  state = {
+    email: '',
+    password: '',
+    errorByField: noFieldErrors(),
+    errorOverall: ''
+  }
+
   constructor(props: Readonly<SignInFormProps & WithServices>) {
     super(props)
     this.onClick = this.onClick.bind(this)
@@ -62,8 +77,25 @@ class SignInFormRaw extends React.Component<SignInFormProps & WithServices, Sign
       .signIn(email, password)
       .then(userInfo => {
         onSuccess(userInfo)
+        this.setState({ errorOverall: '', errorByField: noFieldErrors() })
       })
-      .catch(error => {
+      .catch((error: AuthError) => {
+        if (!error.json) {
+          this.setState({ errorOverall: error.message, errorByField: noFieldErrors() })
+        } else {
+          const errorByField = noFieldErrors()
+          const errorOverall: string[] = []
+          for (const [field, problem] of Object.entries(error.json)) {
+            if (field === 'password') {
+              errorByField.password = `${problem}`
+            } else if (field === 'email' || field === 'username') {
+              errorByField.email = `${problem}`
+            } else {
+              errorOverall.push(`${problem}`)
+            }
+          }
+          this.setState({ errorOverall: errorOverall.join(' '), errorByField })
+        }
         onFailure && onFailure(error)
       })
   }
@@ -75,22 +107,29 @@ class SignInFormRaw extends React.Component<SignInFormProps & WithServices, Sign
         <RisingCard className={classes.signInForm}>
           <Grid container direction="column" justify="center" alignItems="center">
             <Typography className={classes.signInFormTitle} variant={'body1'}>
-              Sign in to continue.
+              Create a Kooptick account.
             </Typography>
             <FormGroup>
               <TextField
                 className={classes.signInCtrl}
                 placeholder={'Email'}
                 // autoFocus={true}  // discouraged per jsx-a11y/no-autofocus
+                error={!!this.state.errorByField.email}
+                helperText={this.state.errorByField.email}
                 onChange={evt => this.setState({ email: evt.target.value })}
               />
               <TextField
                 className={classes.signInCtrl}
                 placeholder={'Password'}
                 type={'password'}
+                error={!!this.state.errorByField.password}
+                helperText={this.state.errorByField.password}
                 onChange={evt => this.setState({ password: evt.target.value })}
               />
               <Grid container direction={'column'} alignItems={'center'} justify={'center'}>
+                {this.state.errorOverall && (
+                  <FormHelperText error>{this.state.errorOverall}</FormHelperText>
+                )}
                 <Button
                   className={classes.signInButton}
                   color={'secondary'}
@@ -111,7 +150,7 @@ class SignInFormRaw extends React.Component<SignInFormProps & WithServices, Sign
   }
 }
 
-// for some reason this type hint is needed to let users of SignUpForm omit the services arg.
-const SignInFormServiced: React.FunctionComponent<SignInFormProps> = serviced(SignInFormRaw)
+// for some reason this type hint is needed to let users of SignInForm omit the services arg.
+const SignInFormServiced: React.FunctionComponent<SignInFormProps> = serviced(SignInFormUnstyled)
 
 export const SignInForm = withStyles(styles)(SignInFormServiced)

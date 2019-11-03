@@ -3,6 +3,7 @@ import {
   Button,
   Container,
   FormGroup,
+  FormHelperText,
   Grid,
   TextField,
   Theme,
@@ -75,6 +76,7 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithServices,
     const { onSuccess, onFailure } = this.props
     const { email, password1, password2 } = this.state
     if (password1 !== password2) {
+      console.log(`${password1} !== ${password2}`)
       const errorByField = noFieldErrors()
       errorByField.password2 = "Passwords don't match."
       this.setState({ errorByField })
@@ -141,11 +143,10 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithServices,
                 type={'password'}
                 onChange={evt => this.setState({ password2: evt.target.value })}
               />
-              {this.state.errorOverall && (
-                /* TODO: something better looking */
-                <Typography>{this.state.errorOverall}</Typography>
-              )}
               <Grid container direction={'column'} alignItems={'center'} justify={'center'}>
+                {this.state.errorOverall && (
+                  <FormHelperText error>{this.state.errorOverall}</FormHelperText>
+                )}
                 <Button
                   className={classes.signUpButton}
                   color={'secondary'}
