@@ -10,6 +10,8 @@ interface SignInOrUpProps {
   default?: boolean
 }
 
+// TODO: there's a state change *after* the component has unmounted; fix.
+
 export default class SignInOrUpForm extends React.Component<SignInOrUpProps, {}> {
   render() {
     const { redirect } = this.props

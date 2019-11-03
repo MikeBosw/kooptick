@@ -16,6 +16,8 @@ import { AuthError, UserInfo } from '../services/auth'
 import { Link } from '@reach/router'
 import { AuthPath } from '../navigation/Navigation'
 
+// TODO: consolidate with SignUpForm
+
 const styles = (theme: Theme) => ({
   signInContainer: {
     paddingTop: theme.spacing() * 4
