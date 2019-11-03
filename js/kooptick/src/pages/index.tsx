@@ -46,11 +46,11 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
               className={this.state.hovering ? classes.landingCardHover : classes.landingCard}
             >
               <Grid container direction="column" justify="center" alignItems="center">
-                <Typography variant={'h5'}>Do you rent properties?</Typography>
+                <Typography variant={'h6'}>Do you rent properties?</Typography>
                 <p />
-                <Typography variant={'h5'}>Is the accounting manual?</Typography>
+                <Typography variant={'h6'}>Do you enter bookings by hand?</Typography>
                 <p />
-                <Typography variant={'h5'}>Do you enter bookings by hand?</Typography>
+                <Typography variant={'h6'}>Do you do invoicing or accounting?</Typography>
               </Grid>
             </RisingCard>
             <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
