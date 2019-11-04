@@ -56,6 +56,9 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
         instance.delete()
 
     def create(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_superuser:
+            return Response('Already logged in.',
+                            status=status.HTTP_400_BAD_REQUEST)
         if 'email' not in request.data:
             request.data['email'] = request.data['username']
         if 'username' not in request.data:
