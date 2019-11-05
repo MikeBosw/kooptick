@@ -48,7 +48,7 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
               <Grid container direction="column" justify="center" alignItems="center">
                 <Typography variant={'h6'}>Do you rent properties?</Typography>
                 <p />
-                <Typography variant={'h6'}>Do you track bookings by hand?</Typography>
+                <Typography variant={'h6'}>Do you track all the bookings?</Typography>
                 <p />
                 <Typography variant={'h6'}>Are invoicing and accounting fun?</Typography>
               </Grid>
