@@ -79,7 +79,6 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithServices,
       .signIn(email, password)
       .then(userInfo => {
         onSuccess(userInfo)
-        this.setState({ errorOverall: '', errorByField: noFieldErrors() })
       })
       .catch((error: AuthError) => {
         if (!error.json) {

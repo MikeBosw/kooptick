@@ -88,7 +88,6 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithServices,
       .signUp(email, password1)
       .then(userInfo => {
         onSuccess(userInfo)
-        this.setState({ errorOverall: '', errorByField: noFieldErrors() })
       })
       .catch((error: AuthError) => {
         if (!error.json) {
