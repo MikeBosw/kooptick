@@ -19,9 +19,7 @@ import { AuthPath } from '../navigation/Navigation'
 // TODO: consolidate with SignUpForm
 
 const styles = (theme: Theme) => ({
-  signInContainer: {
-    paddingTop: theme.spacing() * 4
-  },
+  signInContainer: {},
   signInForm: {
     paddingTop: theme.spacing() * 2,
     paddingBottom: theme.spacing() * 2
@@ -108,7 +106,7 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithServices,
         <RisingCard className={classes.signInForm}>
           <Grid container direction="column" justify="center" alignItems="center">
             <Typography className={classes.signInFormTitle} variant={'body1'}>
-              Create a Kooptick account.
+              Log in to your account.
             </Typography>
             <FormGroup>
               <TextField

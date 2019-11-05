@@ -13,21 +13,10 @@ const styles = (theme: Theme) =>
     appBar: {
       paddingRight: theme.spacing()
     },
-    signUpForm: {
-      border: '1px solid',
-      padding: theme.spacing() * 3
-    },
-    signUpCtrl: {
-      margin: theme.spacing(),
-      width: theme.spacing() * 30
-    },
-    signUpButton: {
-      margin: theme.spacing() * 2
-    },
     header: {
       textAlign: 'center',
       paddingTop: theme.spacing() * 6,
-      paddingBottom: theme.spacing() * 2,
+      paddingBottom: theme.spacing() * 3,
       background: theme.palette.secondary.light
     },
     headerText: {

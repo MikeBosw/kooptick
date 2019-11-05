@@ -19,9 +19,7 @@ import { AuthPath } from '../navigation/Navigation'
 // TODO: consolidate with SignInForm
 
 const styles = (theme: Theme) => ({
-  signUpContainer: {
-    paddingTop: theme.spacing() * 4
-  },
+  signUpContainer: {},
   signUpForm: {
     paddingTop: theme.spacing() * 2,
     paddingBottom: theme.spacing() * 2
