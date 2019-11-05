@@ -50,7 +50,7 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
                 <p />
                 <Typography variant={'h6'}>Do you track bookings by hand?</Typography>
                 <p />
-                <Typography variant={'h6'}>Do you do accounting? Invoicing?</Typography>
+                <Typography variant={'h6'}>Are invoicing and accounting fun?</Typography>
               </Grid>
             </RisingCard>
             <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
@@ -61,8 +61,7 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
                 We are working on something <strong>better</strong>.
               </Typography>
               <p />
-              <Typography>That&apos;s all we can say for now...</Typography>
-              <Typography>But keep an eye on this space.</Typography>
+              <Typography>Keep an eye on this space.</Typography>
             </Grid>
           </Container>
         </div>
