@@ -20,8 +20,4 @@ class RealtyViewSet(ModelViewSet):
         return queryset.filter(user=user)
 
     def perform_create(self, serializer):
-        if not self.request.user.is_superuser:
-            if self.request.user != serializer.data['user']:
-                return Response('You can only add realties for yourself.',
-                                status=status.HTTP_400_BAD_REQUEST)
-        super().perform_create(serializer)
+        serializer.save(requester=self.request.user)

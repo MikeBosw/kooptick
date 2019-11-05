@@ -5,6 +5,19 @@ from realties.models import Realty
 
 class RealtySerializer(serializers.HyperlinkedModelSerializer):
 
+    def create(self, validated_data):
+        if 'requester' in validated_data:
+            print('requester: ', validated_data['requester'])
+            if validated_data['requester'] != validated_data['user']:
+                if not validated_data['requester'].is_superuser:
+                    raise serializers.ValidationError({
+                        'user': 'You can only add realties for yourself.'
+                    })
+
+        del validated_data['requester']
+
+        return super().create(validated_data)
+
     # TODO: confirm user cannot be changed
     def update(self, instance, validated_data):
         if 'user' in validated_data:
