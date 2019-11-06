@@ -18,7 +18,13 @@ const styles = (theme: Theme) =>
       textAlign: 'center',
       paddingTop: theme.spacing() * 6,
       paddingBottom: theme.spacing() * 3,
-      background: theme.palette.secondary.light
+      background: theme.palette.secondary.light,
+
+      flexGrow: 0,
+      flexShrink: 1,
+      flexBasis: 'auto',
+      flexFlow: 'column',
+      display: 'flex'
     },
     headerText: {
       fontFamily: 'Modak'

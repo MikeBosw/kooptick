@@ -8,9 +8,18 @@ import { Theme, withStyles } from '@material-ui/core'
 const styles = (theme: Theme) => ({
   defaultLayout: {
     backgroundImage: `linear-gradient(to bottom, ${theme.palette.secondary.light}, ${theme.palette.primary.light}, ${theme.palette.secondary.dark})`,
-    minHeight: '100vh',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
+    flexFlow: 'column',
+    display: 'flex',
     width: '100vw',
     paddingBottom: theme.spacing() * 2
+  },
+  main: {
+    display: 'flex',
+    flexFlow: 'column',
+    height: '100vh'
   }
 })
 
@@ -34,7 +43,7 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
   `)
 
   return (
-    <main>
+    <main className={classes.main}>
       <Helmet
         titleTemplate={`%s - ${data.site.siteMetadata.title}`}
         defaultTitle={data.site.siteMetadata.title}
