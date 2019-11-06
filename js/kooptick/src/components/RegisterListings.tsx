@@ -90,7 +90,7 @@ class RegisterListingsRaw extends React.Component<
     // TODO: think we need some global spaghetti state here to share between components
     //       or maybe we can use the navigator's state push/pop...
     const listings: { [id: string]: Listing } = {}
-    for (let i = 0; i < initialCount || 0; i++) {
+    for (let i = 0; i < (initialCount || 0); i++) {
       const name = `Property ${i + 1}`
       listings[name] = { name, address: '' }
     }
