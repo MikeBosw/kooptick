@@ -18,9 +18,10 @@ interface LayoutProps {
   readonly children?: React.ReactNode | readonly React.ReactNode[]
   readonly classes: any
   readonly restricted?: boolean
+  readonly hideLinks?: boolean
 }
 
-const LayoutUnstyled = ({ classes, children }: LayoutProps) => {
+const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
   const data = useStaticQuery<SiteMetadataQuery>(graphql`
     query SiteMetadata {
       site {
@@ -48,7 +49,7 @@ const LayoutUnstyled = ({ classes, children }: LayoutProps) => {
           }
         ]}
       />
-      <Header title={data.site.siteMetadata.title} />
+      <Header title={data.site.siteMetadata.title} hideLinks={hideLinks} />
       <div className={classes.defaultLayout}>{children}</div>
     </main>
   )

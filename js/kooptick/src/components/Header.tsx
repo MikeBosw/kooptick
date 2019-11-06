@@ -6,6 +6,7 @@ import { SpaghettiConsumer } from '../containers/Spaghetti'
 interface HeaderProps {
   readonly title: string
   readonly classes: any
+  readonly hideLinks?: boolean
 }
 
 const styles = (theme: Theme) =>
@@ -28,29 +29,33 @@ const styles = (theme: Theme) =>
     }
   })
 
-const HeaderUnstyled = ({ classes, title }: HeaderProps) => (
+const HeaderUnstyled = ({ classes, title, hideLinks }: HeaderProps) => (
   <Box className={classes.header}>
     <AppBar className={classes.appBar}>
       <Grid container direction={'row'} justify={'flex-end'}>
-        <SpaghettiConsumer>
-          {spaghetti =>
-            spaghetti && spaghetti!.signedIn() ? (
-              <Link to={'/app/signout'}>
-                <Typography className={classes.link}>Sign Out</Typography>
-              </Link>
-            ) : (
-              [
-                <Link key="signup" to={'/app/signup'}>
-                  <Typography className={classes.link}>Sign Up</Typography>
-                </Link>,
-
-                <Link key={'signin'} to={'/app/signin'}>
-                  <Typography className={classes.link}>Log In</Typography>
+        {hideLinks ? (
+          <Typography>&nbsp;</Typography>
+        ) : (
+          <SpaghettiConsumer>
+            {spaghetti =>
+              spaghetti && spaghetti!.signedIn() ? (
+                <Link to={'/app/signout'}>
+                  <Typography className={classes.link}>Sign Out</Typography>
                 </Link>
-              ]
-            )
-          }
-        </SpaghettiConsumer>
+              ) : (
+                [
+                  <Link key="signup" to={'/app/signup'}>
+                    <Typography className={classes.link}>Sign Up</Typography>
+                  </Link>,
+
+                  <Link key={'signin'} to={'/app/signin'}>
+                    <Typography className={classes.link}>Log In</Typography>
+                  </Link>
+                ]
+              )
+            }
+          </SpaghettiConsumer>
+        )}
       </Grid>
     </AppBar>
     <Typography className={classes.headerText} variant={'h2'} color={'textPrimary'}>

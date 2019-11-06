@@ -38,7 +38,7 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
   render() {
     const { classes } = this.props
     return (
-      <Layout>
+      <Layout hideLinks>
         <div className={classes.indexPage}>
           <Container maxWidth="xs" className={classes.landingContainer}>
             <RisingCard
