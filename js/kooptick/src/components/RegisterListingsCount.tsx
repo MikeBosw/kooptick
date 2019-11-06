@@ -12,6 +12,7 @@ import {
 } from '@material-ui/core'
 import { Home } from '@material-ui/icons'
 import React from 'react'
+import { navigate } from '@reach/router'
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -36,12 +37,18 @@ const styles = (theme: Theme) =>
     }
   })
 
-const RegisterListingsCountRaw = ({ classes }: { classes: any }) => {
+const RegisterListingsCountRaw = ({
+  classes
+}: {
+  classes: any
+  default?: boolean
+  path?: string
+}) => {
   const getPrice = (realties: any) => {
-    return Math.ceil((realties + 1) / 10) * 9
+    return Math.ceil((realties + 1) / 5) * 6
   }
 
-  const [realtyCount, setRealtyCount] = React.useState(1)
+  const [realtyCount, setRealtyCount] = React.useState<number | ''>(1)
   const [price, setPrice] = React.useState(getPrice(1))
 
   const updatePrice = (realties: any) => {
@@ -70,17 +77,21 @@ const RegisterListingsCountRaw = ({ classes }: { classes: any }) => {
     }
   }
 
+  const onNextClick = () => {
+    navigate(`/app/register/details/${realtyCount}`).then()
+  }
+
   return (
     <Container maxWidth="sm" className={classes.registerContainer}>
       <div className={classes.header}>
         <Grid container direction="column" justify="center" alignItems="center">
-          <Typography variant={'h5'}>1. Design Your Experience</Typography>
+          <Typography variant={'h5'}>1. Select Your Subscription Tier</Typography>
         </Grid>
       </div>
       <RisingCard className={classes.registerForm}>
         <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
           <Grid item>
-            <Typography>How many properties do you have?</Typography>
+            <Typography>How many properties do you manage?</Typography>
           </Grid>
           <Grid
             className={classes.formInput}
@@ -117,7 +128,12 @@ const RegisterListingsCountRaw = ({ classes }: { classes: any }) => {
             <Typography>${price} per month</Typography>
           </Grid>
           <Grid item>
-            <Button className={classes.nextButton} color={'secondary'} variant={'contained'}>
+            <Button
+              onClick={onNextClick}
+              className={classes.nextButton}
+              color={'secondary'}
+              variant={'contained'}
+            >
               Next
             </Button>
           </Grid>

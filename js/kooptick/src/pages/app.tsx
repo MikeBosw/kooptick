@@ -6,6 +6,7 @@ import { SpaghettiConsumer } from '../containers/Spaghetti'
 import SignInOrUpForm from '../components/SignInOrUpForm'
 import { SignOut } from '../components/SignOut'
 import { RegisterListingsCount } from '../components/RegisterListingsCount'
+import { RegisterListings } from '../components/RegisterListings'
 
 const styles = (_: Theme) => ({
   appPage: {}
@@ -26,7 +27,16 @@ interface WelcomeProps {
 
 class Welcome extends React.Component<WelcomeProps, {}> {
   render() {
-    return <SpaghettiConsumer>{_ => <RegisterListingsCount />}</SpaghettiConsumer>
+    return (
+      <SpaghettiConsumer>
+        {_ => (
+          <Router>
+            <RegisterListingsCount default />
+            <RegisterListings path={'register/details/:initialCount'} />
+          </Router>
+        )}
+      </SpaghettiConsumer>
+    )
   }
 }
 
@@ -43,8 +53,8 @@ class AppPage extends React.Component<AppPageProps, AppPageState> {
                   <SignInOrUpForm default redirect={'./'} />
                 ) : (
                   [
-                    <Welcome key={'welcome'} default />,
-                    <SignOut key={'signout'} redirect={'welcome'} path={'signout'} />
+                    <Welcome key={'register/listings'} default />,
+                    <SignOut key={'signout'} redirect={'register/listings'} path={'signout'} />
                   ]
                 )}
               </Router>
