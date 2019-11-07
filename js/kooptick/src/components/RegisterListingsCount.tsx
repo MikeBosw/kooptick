@@ -85,7 +85,7 @@ const RegisterListingsCountRaw = ({
     <Container maxWidth="sm" className={classes.registerContainer}>
       <div className={classes.header}>
         <Grid container direction="column" justify="center" alignItems="center">
-          <Typography variant={'h5'}>1. Select Your Subscription Tier</Typography>
+          <Typography variant={'h5'}>1. Describe Your Needs</Typography>
         </Grid>
       </div>
       <RisingCard className={classes.registerForm}>

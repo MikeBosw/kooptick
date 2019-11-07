@@ -120,16 +120,16 @@ class RegisterListingsRaw extends React.Component<
       <Container maxWidth="sm" className={classes.registerContainer}>
         <div className={classes.header}>
           <Grid container direction="column" justify="center" alignItems="center">
-            <Typography variant={'h5'}>2. Describe Your Properties</Typography>
+            <Typography variant={'h5'}>2. Describe the Properties</Typography>
           </Grid>
         </div>
         <RisingCard className={classes.registerForm}>
           <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
             <Grid item>
-              <Typography>What are their names and addresses?</Typography>
+              <Typography>What are the names and addresses?</Typography>
             </Grid>
             <Grid item>
-              <Typography variant={'body2'}>(Optional)</Typography>
+              <Typography variant={'body2'}>(You can do this later.)</Typography>
             </Grid>
 
             {toListingInputs(listings)}
