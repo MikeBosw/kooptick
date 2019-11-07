@@ -1,3 +1,5 @@
+`gatsby develop`
+
 Make sure to run with `SASS=./node_modules`.
 
 ### Unsolved Gatsby problems

@@ -1,49 +1,64 @@
-import React from "react";
-import {Card} from "@material-ui/core";
-import {CardProps} from "@material-ui/core/Card";
+import React from 'react'
+import { Card, StyledComponentProps, Theme, withStyles } from '@material-ui/core'
+import { CardProps } from '@material-ui/core/Card'
+
+const styles = (theme: Theme) => ({
+  risingCard: {
+    minWidth: theme.spacing() * 36
+  }
+})
 
 interface RisingCardProps {
-  readonly children?: React.ReactNode | readonly React.ReactNode[];
-  readonly onHover?: (isHovering: boolean) => void;
+  readonly children?: React.ReactNode | readonly React.ReactNode[]
+  readonly onHover?: (isHovering: boolean) => void
 }
 
 interface RisingCardState {
-  hovering: boolean;
+  hovering: boolean
 }
 
-export class RisingCard extends React.Component<RisingCardProps & CardProps, RisingCardState> {
-  state = {hovering: false};
+class RisingCardRaw extends React.Component<
+  RisingCardProps & CardProps & StyledComponentProps,
+  RisingCardState
+> {
+  state = { hovering: false }
 
   onMouseOver = () => {
-    const {onHover} = this.props;
+    const { onHover } = this.props
     if (onHover) {
-      onHover(true);
+      onHover(true)
     }
-    return this.setState({hovering: true});
-  };
+    return this.setState({ hovering: true })
+  }
 
   onMouseOut = () => {
-    const {onHover} = this.props;
+    const { onHover } = this.props
     if (onHover) {
-      onHover(false);
+      onHover(false)
     }
-    return this.setState({hovering: false});
-  };
+    return this.setState({ hovering: false })
+  }
 
   render() {
-    const {children} = this.props;
-    const {hovering} = this.state;
-    const cardProps = {...this.props};
-    delete cardProps.onHover;
+    const { children, classes } = this.props
+    const { hovering } = this.state
+    const cardProps = { ...this.props }
+    delete cardProps.onHover
+    delete cardProps.classes
     return (
-        <Card
-            elevation={hovering ? 12 : 0}
-            onMouseOver={this.onMouseOver}
-            onMouseOut={this.onMouseOut}
-            {...cardProps}
-        >
-          {children}
-        </Card>
-    );
+      <Card
+        className={classes!.risingCard}
+        elevation={hovering ? 12 : 0}
+        onMouseOver={this.onMouseOver}
+        onFocus={this.onMouseOver}
+        onMouseOut={this.onMouseOut}
+        onBlur={this.onMouseOut}
+        {...cardProps}
+      >
+        {children}
+      </Card>
+    )
   }
 }
+
+export const RisingCard = withStyles(styles)(RisingCardRaw)
