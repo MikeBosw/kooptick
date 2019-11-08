@@ -4,6 +4,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import User
 
 DEFAULT_FIELDS = (
+    'id',
     'username',
     'email',
     'phone_number',
