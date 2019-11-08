@@ -1,9 +1,6 @@
-from datetime import datetime
-
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from wiring.settings import SIMPLE_JWT
 from .models import User
 
 DEFAULT_FIELDS = (
@@ -33,17 +30,6 @@ class HoomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'x-hasura-user-id': user.id,
         }
         return token
-
-    def validate(self, attrs):
-        # stash the current time
-        from_time = datetime.now()
-        # get_token is called within super().validate
-        data = super().validate(attrs)
-        # this is conservative by some slim amount
-        expiry = from_time + SIMPLE_JWT['ACCESS_TOKEN_LIFETIME']
-        # store this so that the browser can do silent refreshes
-        data['expiry'] = int(expiry.timestamp() * 1000)
-        return data
 
 
 class UserDefaultSerializer(serializers.HyperlinkedModelSerializer):

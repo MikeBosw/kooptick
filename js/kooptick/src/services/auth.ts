@@ -1,7 +1,26 @@
 import { Hoom } from './hoom'
 
+const REFRESH_FUDGE = 0.9
+
 const localStorage = window.localStorage
 const fetch = window.fetch
+const atob = window.atob
+
+const parseJwt = (token: string) => {
+  const base64Url = token.split('.')[1]
+  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+  const jsonPayload = decodeURIComponent(
+    atob(base64)
+      .split('')
+      .map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+      })
+      .join('')
+  )
+
+  return JSON.parse(jsonPayload)
+}
+
 let silentRefresher: NodeJS.Timeout | null = null
 
 const ACCESS_TOKEN = 'access_token'
@@ -88,10 +107,13 @@ export class Auth {
     return this.fetchUserInfo()
   }
 
-  private processJwt(token: any) {
+  private processJwt(token: { access: string; refresh: string }) {
     localStorage.setItem(ACCESS_TOKEN, token.access)
     localStorage.setItem(REFRESH_TOKEN, token.refresh)
     if (!silentRefresher) {
+      const expiry = parseJwt(token.access).exp * 1000
+      const refreshInterval = Math.round((expiry - new Date().getTime()) * REFRESH_FUDGE)
+      console.log(`setting JWT refresh interval to ${refreshInterval} ms`)
       silentRefresher = setInterval(() => {
         Auth.refreshAccessToken()
           .then()
@@ -99,32 +121,43 @@ export class Auth {
             console.log('user session expired; signing out')
             this.signOut().then()
           })
-      }, token.expiry - new Date().getTime())
+      }, refreshInterval)
     }
   }
 
-  private static async refreshAccessToken(): Promise<void> {
+  private static async refreshAccessToken(): Promise<string> {
+    const refreshToken = localStorage.getItem(REFRESH_TOKEN)
+    if (!refreshToken) {
+      throw new AuthError('no token available for JWT refresh', {})
+    }
+    console.log('refreshing JWT')
     const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/token/refresh/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ refresh: localStorage.getItem(REFRESH_TOKEN) })
+      body: JSON.stringify({ refresh: refreshToken })
     })
     if (reply.status >= 400) {
       throw await Auth.getError(reply)
     }
     const json = await reply.json()
     localStorage.setItem(ACCESS_TOKEN, json.access)
+    return json.access
   }
 
   async signInJwt(): Promise<UserInfo> {
-    await Auth.refreshAccessToken()
+    const refresh = localStorage.getItem(REFRESH_TOKEN)
+    if (!refresh) {
+      throw new Error('no refresh token; cannot sign in using JWT')
+    }
+    const accessToken = await Auth.refreshAccessToken()
+    this.processJwt({ access: accessToken, refresh: refresh })
     return this.fetchUserInfo()
   }
 
   private async fetchUserInfo() {
-    console.log('fetching user info.')
+    console.log('fetching user info')
     const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/users/current/`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem(ACCESS_TOKEN)}`
