@@ -39,6 +39,11 @@ spec:
                 secretKeyRef:
                   name: hasura-admin-${ENVIRONMENT}
                   key: password
+            - name: HASURA_GRAPHQL_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hoom-jwt-keys-${ENVIRONMENT}
+                  key: verifying-hasura-json
             # [END Hasura config variables]
             - name: POSTGRES_DB_HOST
               value: 127.0.0.1:5432

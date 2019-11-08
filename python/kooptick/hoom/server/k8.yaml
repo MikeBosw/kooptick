@@ -67,6 +67,16 @@ spec:
                 secretKeyRef:
                   name: kooptick-hoom-${ENVIRONMENT}-key
                   key: password
+            - name: JWT_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hoom-jwt-keys-${ENVIRONMENT}
+                  key: signing
+            - name: JWT_VERIFYING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hoom-jwt-keys-${ENVIRONMENT}
+                  key: verifying
             # [END cloudsql_secrets]
         ports:
         - containerPort: 8080

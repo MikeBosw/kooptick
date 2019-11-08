@@ -9,10 +9,10 @@ https://docs.djangoproject.com/en/2.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/2.2/ref/settings/
 """
-
 import os
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
+from base64 import b64decode
 from datetime import timedelta
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -159,6 +159,9 @@ CORS_ORIGIN_WHITELIST = CORS_ORIGINS_PROD + (CORS_ORIGINS_DEV if DEBUG else ())
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'ALGORITHM': 'RS512',
+    'SIGNING_KEY': b64decode(os.getenv('JWT_SIGNING_KEY')).decode('utf8'),
+    'VERIFYING_KEY': b64decode(os.getenv('JWT_VERIFYING_KEY')).decode('utf8'),
 }
 
 REST_FRAMEWORK = {
