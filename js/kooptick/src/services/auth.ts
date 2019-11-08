@@ -1,9 +1,10 @@
 import { Hoom } from './hoom'
+import fetch from 'isomorphic-fetch'
 
 const REFRESH_FUDGE = 0.9
 
 const localStorage = window.localStorage
-const fetch = window.fetch
+
 const atob = window.atob
 
 const parseJwt = (token: string) => {
