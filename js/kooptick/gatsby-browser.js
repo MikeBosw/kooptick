@@ -7,7 +7,7 @@ import './global.css'
 import { Services } from './src/services/services'
 import { ServicesProvider } from './src/containers/Serviced'
 import { Auth } from './src/services/auth'
-import { Hasura } from './src/services/hasura'
+import { Streem } from './src/services/streem'
 import { Hoom } from './src/services/hoom'
 import { Spaghetti } from './src/spaghetti/Spaghetti'
 import { SpaghettiProvider } from './src/containers/Spaghetti'
@@ -19,7 +19,7 @@ class Wrapper extends React.Component {
     const spaghetti = new Spaghetti(this.onSpaghettiChange)
 
     const services = new Services(
-      new Hasura(),
+      new Streem(),
       new Auth(new Hoom(), spaghetti.authState.setUser, spaghetti.authState.clear)
     )
 

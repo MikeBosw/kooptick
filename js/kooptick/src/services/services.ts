@@ -1,19 +1,19 @@
-import {Hasura} from "./hasura";
-import {Auth} from "./auth";
+import { Streem } from './streem'
+import { Auth } from './auth'
 
 /**
  * Global, stateless context for the entire app.
  */
 export class Services {
-  hasura: Hasura;
-  auth: Auth;
+  hasura: Streem
+  auth: Auth
 
-  constructor(hasura: Hasura, auth: Auth) {
-    this.hasura = hasura;
-    this.auth = auth;
+  constructor(hasura: Streem, auth: Auth) {
+    this.hasura = hasura
+    this.auth = auth
   }
 
   init() {
-    this.auth.init();
+    this.auth.init()
   }
 }
