@@ -1,3 +1,13 @@
+Backend:
+
+TODO: switch from eternal JWT tokens to very short-term JWT tokens and a refresh token
+
+TODO: store only the refresh token and *not* in local storage; as an HttpOnly cookie
+
+TODO: make logouts on one page affect every page by using local storage
+
+Frontend:
+
 TODO: https://github.com/mbrn/material-table for the main app screen / dashboard
 
 TODO: make the detail registration page's address field a map-searching field

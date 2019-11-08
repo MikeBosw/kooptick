@@ -5,6 +5,17 @@ services:
     image: postgres
     ports:
       - "5432:5432"
+  hasura:
+    image: hasura/graphql-engine:v1.0.0-beta.9
+    ports:
+    - "8081:8080"
+    depends_on:
+    - "db"
+    restart: always
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:@db:5432/postgres
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true" # set to "false" to disable console
+      # HASURA_GRAPHQL_ADMIN_SECRET: myadminsecretkey
   web:
     build: .
     volumes:
