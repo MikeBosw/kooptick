@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "Applying database migrations"
-python manage.py migrate
+python manage.py migrate || exit 1
 
 if [ ! -z "${DEBUG}" ] ; then
   echo "Collecting static files"

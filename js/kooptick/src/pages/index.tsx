@@ -8,7 +8,9 @@ import { Container, Grid, Typography } from '@material-ui/core'
 const styles = (theme: Theme) => ({
   indexPage: {},
   landingContainer: {
-    paddingTop: theme.spacing() * 4
+    paddingTop: theme.spacing() * 4,
+    paddingLeft: theme.spacing() * 0.5,
+    paddingRight: theme.spacing() * 0.5
   },
   landingCard: {
     paddingTop: theme.spacing() * 2,

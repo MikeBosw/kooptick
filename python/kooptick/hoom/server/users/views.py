@@ -4,9 +4,15 @@ from rest_framework.pagination import CursorPagination
 from rest_framework.permissions import IsAuthenticated, BasePermission, \
     SAFE_METHODS
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import User
-from .serializers import UserDefaultSerializer, UserWithJwtSerializer
+from .serializers import UserDefaultSerializer, UserWithJwtSerializer, \
+    HoomTokenObtainPairSerializer
+
+
+class HoomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = HoomTokenObtainPairSerializer
 
 
 class CursorPaginationByDateJoined(CursorPagination):

@@ -46,17 +46,18 @@ class RisingCardRaw extends React.Component<
     delete cardProps.onHover
     delete cardProps.classes
     return (
-      <Card
-        className={classes!.risingCard}
-        elevation={hovering ? 12 : 0}
-        onMouseOver={this.onMouseOver}
-        onFocus={this.onMouseOver}
-        onMouseOut={this.onMouseOut}
-        onBlur={this.onMouseOut}
-        {...cardProps}
-      >
-        {children}
-      </Card>
+      <div className={classes!.risingCard}>
+        <Card
+          elevation={hovering ? 12 : 0}
+          onMouseOver={this.onMouseOver}
+          onFocus={this.onMouseOver}
+          onMouseOut={this.onMouseOut}
+          onBlur={this.onMouseOut}
+          {...cardProps}
+        >
+          {children}
+        </Card>
+      </div>
     )
   }
 }
