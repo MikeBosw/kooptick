@@ -6,9 +6,13 @@ TODO: store only the refresh token and *not* in local storage; as an HttpOnly co
 
 TODO: make logouts on one page affect every page by using local storage
 
+TODO: consider preventing users from creating more than... 300 properties?
+
 Frontend:
 
 TODO: https://github.com/mbrn/material-table for the main app screen / dashboard
+
+TODO: prevent users from creating more than... 300 properties?
 
 TODO: make the detail registration page's address field a map-searching field
 
