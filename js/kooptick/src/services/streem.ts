@@ -4,6 +4,9 @@ import { ApolloClient } from 'apollo-client'
 import { InMemoryCache, NormalizedCacheObject } from 'apollo-cache-inmemory'
 import { ExecutionResult } from 'apollo-link/lib/types'
 
+// This component streams data from the server. It happens to use GraphQL and WebSockets.
+// One or both of those could change as need be without, in principle, toooo much hassle.
+
 const GRAPH_URL = `${process.env.GATSBY_GRAPH_URL}`
 
 export type StreemResult<T> = ExecutionResult<T> & {
