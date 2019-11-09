@@ -6,17 +6,15 @@ import gql from 'graphql-tag'
 
 const GRAPH_URL = `${process.env.GATSBY_GRAPH_URL}`
 
-const GET_REALTIES = window
-  ? gql`
-      subscription($userId: Int!) {
-        realties_realty(where: { user_id: { _eq: $userId } }) {
-          address
-          id
-          name
-        }
-      }
-    `
-  : gql``
+const GET_REALTIES = gql`
+  subscription($userId: Int!) {
+    realties_realty(where: { user_id: { _eq: $userId } }) {
+      address
+      id
+      name
+    }
+  }
+`
 
 export class Streem {
   private client?: ApolloClient<NormalizedCacheObject>
