@@ -126,7 +126,7 @@ class RegisterListingsRaw extends React.Component<
         <RisingCard className={classes.registerForm}>
           <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
             <Grid item>
-              <Typography>What are the names and addresses?</Typography>
+              <Typography>What are their names and addresses?</Typography>
             </Grid>
             <Grid item>
               <Typography variant={'body2'}>(You can do this later.)</Typography>
