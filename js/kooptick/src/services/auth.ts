@@ -152,7 +152,10 @@ export class Auth {
     }
     const json = await reply.json()
     localStorage.setItem(ACCESS_TOKEN, json.access)
-    this.onAuth(this.user!, json.access)
+    if (this.user) {
+      // the one component that reacts to this, as of this writing, is Streem.
+      this.onAuth(this.user, json.access)
+    }
     return json.access
   }
 
@@ -195,7 +198,8 @@ export class Auth {
     if (!refreshToken) {
       return
     }
-    this.signInJwt().catch(() => {
+    this.signInJwt().catch(error => {
+      console.log('failed to sign in via JWT', error)
       this.signOut().then()
     })
   }
