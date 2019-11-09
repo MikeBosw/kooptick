@@ -46,13 +46,22 @@ export class AuthError extends Error {
   }
 }
 
-export class Auth {
-  private readonly onAuth: (userInfo: UserInfo, accessToken: string) => void
-  private readonly onSignOut: () => void
+type OnAuth = (userInfo: UserInfo, accessToken: string) => void
 
-  constructor(hoom: Hoom, onAuth: (userInfo: UserInfo) => void, onSignOut: () => void) {
-    this.onAuth = onAuth
-    this.onSignOut = onSignOut
+export class Auth {
+  private readonly onAuth: OnAuth
+  private readonly onSignOut: () => void
+  private user?: UserInfo
+
+  constructor(hoom: Hoom, onAuth: OnAuth, onSignOut: () => void) {
+    this.onAuth = (userInfo, token) => {
+      this.user = userInfo
+      onAuth(userInfo, token)
+    }
+    this.onSignOut = () => {
+      this.user = undefined
+      onSignOut()
+    }
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
@@ -70,7 +79,6 @@ export class Auth {
     this.processJwt(json.token)
     const user = { ...json }
     delete user.token
-    localStorage.setItem('userInfo', JSON.stringify(user))
     this.onAuth(user, json.token.access)
     return user
   }
@@ -117,7 +125,7 @@ export class Auth {
       const refreshInterval = Math.round((expiry - new Date().getTime()) * REFRESH_FUDGE)
       console.log(`setting JWT refresh interval to ${refreshInterval} ms`)
       silentRefresher = setInterval(() => {
-        Auth.refreshAccessToken()
+        this.refreshAccessToken()
           .then()
           .catch(() => {
             console.log('user session expired; signing out')
@@ -127,12 +135,11 @@ export class Auth {
     }
   }
 
-  private static async refreshAccessToken(): Promise<string> {
+  private async refreshAccessToken(): Promise<string> {
     const refreshToken = localStorage.getItem(REFRESH_TOKEN)
     if (!refreshToken) {
       throw new AuthError('no token available for JWT refresh', {})
     }
-    console.log('refreshing JWT')
     const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/token/refresh/`, {
       method: 'POST',
       headers: {
@@ -145,6 +152,7 @@ export class Auth {
     }
     const json = await reply.json()
     localStorage.setItem(ACCESS_TOKEN, json.access)
+    this.onAuth(this.user!, json.access)
     return json.access
   }
 
@@ -153,13 +161,12 @@ export class Auth {
     if (!refresh) {
       throw new Error('no refresh token; cannot sign in using JWT')
     }
-    const accessToken = await Auth.refreshAccessToken()
+    const accessToken = await this.refreshAccessToken()
     this.processJwt({ access: accessToken, refresh: refresh })
     return this.fetchUserInfo()
   }
 
   private async fetchUserInfo() {
-    console.log('fetching user info')
     const accessToken = localStorage.getItem(ACCESS_TOKEN)
     if (!accessToken) {
       throw new Error('cannot fetch user info without an access token')
@@ -172,16 +179,14 @@ export class Auth {
     if (reply.status >= 400) {
       throw await Auth.getError(reply)
     }
-    const json = await reply.json()
-    localStorage.setItem('userInfo', JSON.stringify(json))
-    this.onAuth(json, accessToken)
-    return json
+    const user = await reply.json()
+    this.onAuth(user, accessToken)
+    return user
   }
 
   async signOut(): Promise<void> {
     localStorage.removeItem(ACCESS_TOKEN)
     localStorage.removeItem(REFRESH_TOKEN)
-    localStorage.removeItem('userInfo')
     this.onSignOut()
   }
 

@@ -7,7 +7,6 @@ class RealtySerializer(serializers.HyperlinkedModelSerializer):
 
     def create(self, validated_data):
         if 'requester' in validated_data:
-            print('requester: ', validated_data['requester'])
             if validated_data['requester'] != validated_data['user']:
                 if not validated_data['requester'].is_superuser:
                     raise serializers.ValidationError({
