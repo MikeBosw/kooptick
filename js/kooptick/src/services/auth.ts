@@ -47,7 +47,7 @@ export class AuthError extends Error {
 }
 
 export class Auth {
-  private readonly onAuth: (userInfo: UserInfo) => void
+  private readonly onAuth: (userInfo: UserInfo, accessToken: string) => void
   private readonly onSignOut: () => void
 
   constructor(hoom: Hoom, onAuth: (userInfo: UserInfo) => void, onSignOut: () => void) {
@@ -71,7 +71,7 @@ export class Auth {
     const user = { ...json }
     delete user.token
     localStorage.setItem('userInfo', JSON.stringify(user))
-    this.onAuth(user)
+    this.onAuth(user, json.token.access)
     return user
   }
 
@@ -160,9 +160,13 @@ export class Auth {
 
   private async fetchUserInfo() {
     console.log('fetching user info')
+    const accessToken = localStorage.getItem(ACCESS_TOKEN)
+    if (!accessToken) {
+      throw new Error('cannot fetch user info without an access token')
+    }
     const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/users/current/`, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem(ACCESS_TOKEN)}`
+        Authorization: `Bearer ${accessToken}`
       }
     })
     if (reply.status >= 400) {
@@ -170,7 +174,7 @@ export class Auth {
     }
     const json = await reply.json()
     localStorage.setItem('userInfo', JSON.stringify(json))
-    this.onAuth(json)
+    this.onAuth(json, accessToken)
     return json
   }
 

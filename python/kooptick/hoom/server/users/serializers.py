@@ -28,7 +28,7 @@ class HoomTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['https://hasura.io/jwt/claims'] = {
             'x-hasura-allowed-roles': [hasura_role],
             'x-hasura-default-role': hasura_role,
-            'x-hasura-user-id': user.id,
+            'x-hasura-user-id': str(user.id),
         }
         return token
 
