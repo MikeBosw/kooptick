@@ -11,6 +11,7 @@ import { Streem } from './src/services/streem'
 import { Hoom } from './src/services/hoom'
 import { Spaghetti } from './src/spaghetti/Spaghetti'
 import { SpaghettiProvider } from './src/containers/Spaghetti'
+import { Realtor } from './src/services/realtor'
 
 class Wrapper extends React.Component {
   constructor(props, context) {
@@ -18,7 +19,11 @@ class Wrapper extends React.Component {
     this.onSpaghettiChange = this.onSpaghettiChange.bind(this)
     const spaghetti = new Spaghetti(this.onSpaghettiChange)
 
-    const streem = new Streem()
+    const realtor = new Realtor(realties => {
+      spaghetti.realtyState.setRealties(realties)
+    })
+
+    const streem = new Streem([realtor])
 
     const onAuth = (userInfo, accessToken) => {
       spaghetti.authState.setUser(userInfo)

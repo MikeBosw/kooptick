@@ -1,4 +1,5 @@
-import {AuthState} from "./AuthState";
+import { AuthState } from './AuthState'
+import { RealtyState } from './RealtyState'
 
 /**
  * Global, stateful context for the entire app.
@@ -14,22 +15,32 @@ export class Spaghetti {
    * force an update, then, we must give React a new instance of Spaghetti every time Spaghetti
    * changes.
    */
-  authState: AuthState;
-  private readonly onChange: (spaghetti: Spaghetti) => void;
+  readonly authState: AuthState
+  readonly realtyState: RealtyState
+  private readonly onChange: (spaghetti: Spaghetti) => void
 
-  constructor(onChange: (spaghetti: Spaghetti) => void, authState?: AuthState) {
-    this.clone = this.clone.bind(this);
+  constructor(
+    onChange: (spaghetti: Spaghetti) => void,
+    authState?: AuthState,
+    realtyState?: RealtyState
+  ) {
+    this.clone = this.clone.bind(this)
     const childOnChange = () => {
       onChange(this.clone())
-    };
-    this.authState = authState || new AuthState(childOnChange);
+    }
+    this.authState = authState || new AuthState(childOnChange)
+    this.realtyState = realtyState || new RealtyState(childOnChange)
   }
 
   private clone(): Spaghetti {
-    return new Spaghetti(this.onChange, this.authState);
+    return new Spaghetti(this.onChange, this.authState, this.realtyState)
   }
 
   signedIn() {
-    return !!this.authState.userInfo;
+    return !!this.authState.userInfo
+  }
+
+  realties() {
+    return [...this.realtyState.realties]
   }
 }

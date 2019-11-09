@@ -2,23 +2,29 @@ import { SubscriptionClient } from 'subscriptions-transport-ws'
 import { WebSocketLink } from 'apollo-link-ws'
 import { ApolloClient } from 'apollo-client'
 import { InMemoryCache, NormalizedCacheObject } from 'apollo-cache-inmemory'
-import gql from 'graphql-tag'
+import { ExecutionResult } from 'apollo-link/lib/types'
 
 const GRAPH_URL = `${process.env.GATSBY_GRAPH_URL}`
 
-const GET_REALTIES = gql`
-  subscription($userId: Int!) {
-    realties_realty(where: { user_id: { _eq: $userId } }) {
-      address
-      id
-      name
-    }
-  }
-`
+export type StreemResult<T> = ExecutionResult<T> & {
+  extensions?: Record<string, any>
+  context?: Record<string, any>
+}
+
+export interface StreemSubscriber<T> {
+  getQuery: (userId: number) => { query: any; variables: any }
+  onUpdate: (result: StreemResult<T>) => void
+  onDisconnect: () => void
+}
 
 export class Streem {
   private client?: ApolloClient<NormalizedCacheObject>
   private accessToken?: string
+  private readonly subscribers: [StreemSubscriber<any>]
+
+  constructor(subscribers: [StreemSubscriber<any>]) {
+    this.subscribers = subscribers
+  }
 
   disconnect() {
     if (!this.client) {
@@ -34,30 +40,21 @@ export class Streem {
     if (this.client) {
       return
     }
-    this.client = new ApolloClient({
+    const client = new ApolloClient({
       link: this.wsLink(),
       cache: new InMemoryCache()
     })
-    this.subscribeToRealty(userId)
-  }
-
-  subscribeToRealty(userId: number) {
-    if (!this.client) {
-      throw new Error('not connected')
-    }
-    this.client
-      .subscribe({
-        query: GET_REALTIES,
-        variables: { userId: userId }
-      })
-      .subscribe({
-        next: value => {
-          console.log('update from Streem!', value)
+    for (const subscriber of this.subscribers) {
+      client.subscribe(subscriber.getQuery(userId)).subscribe({
+        next: result => {
+          subscriber.onUpdate(result)
         },
-        error: errorValue => {
-          console.log('error from Streem!', errorValue)
+        error: error => {
+          console.log('error from Streem!', error)
         }
       })
+    }
+    this.client = client
   }
 
   private wsLink() {

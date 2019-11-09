@@ -5,11 +5,11 @@ import { Auth } from './auth'
  * Global, stateless context for the entire app.
  */
 export class Services {
-  hasura: Streem
+  streem: Streem
   auth: Auth
 
-  constructor(hasura: Streem, auth: Auth) {
-    this.hasura = hasura
+  constructor(streem: Streem, auth: Auth) {
+    this.streem = streem
     this.auth = auth
   }
 
