@@ -41,7 +41,7 @@ class Wrapper extends React.Component {
 
     const auth = new Auth(hoom, onAuth, onSignOut)
 
-    const services = new Services(streem, auth)
+    const services = new Services(auth, realtor)
 
     this.state = { spaghetti, services }
   }

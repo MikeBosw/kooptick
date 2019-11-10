@@ -12,10 +12,13 @@ const GET_REALTIES = gql`
   }
 `
 
-export interface Realty {
-  readonly id: string
+export interface RealtyStub {
   readonly address: string
   readonly name: string
+}
+
+export interface Realty extends RealtyStub {
+  readonly id: string
 }
 
 type RealtiesData = { realties_realty: Realty[] }
@@ -44,7 +47,12 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
     this.onRealties(result.data.realties_realty)
   }
 
-  async create(realties: Realty[]) {
-    return this.hoom.httpPost('realties', realties)
+  async create(realties: RealtyStub[], userId: string) {
+    const realtiesWithUser = realties.map((stub: RealtyStub) => ({
+      name: stub.name,
+      address: stub.address,
+      user: this.hoom.resourceUrl('users', userId)
+    }))
+    return this.hoom.httpPost('realties', realtiesWithUser)
   }
 }

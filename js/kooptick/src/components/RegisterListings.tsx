@@ -10,6 +10,9 @@ import {
   withStyles
 } from '@material-ui/core'
 import React from 'react'
+import { Services } from '../services/services'
+import { Spaghetti } from '../spaghetti/Spaghetti'
+import { RealtyStub } from '../services/realtor'
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -45,11 +48,7 @@ type ListingInputProps = {
 
 class ListingInput extends React.Component<ListingInputProps, {}> {
   render() {
-    const {
-      classes,
-      onUpdate,
-      listing: { name, address }
-    } = this.props
+    const { classes, onUpdate, listing } = this.props
     return (
       <div className={classes.listingContainer}>
         <TextField
@@ -57,9 +56,13 @@ class ListingInput extends React.Component<ListingInputProps, {}> {
           helperText={'Name'}
           variant="outlined"
           margin="dense"
-          value={name}
+          value={listing.name}
           onChange={(event: any) => {
-            onUpdate({ name: event.target.value, address })
+            onUpdate({
+              name: event.target.value,
+              address: listing.address,
+              localId: listing.localId
+            })
           }}
         />
         <TextField
@@ -67,9 +70,9 @@ class ListingInput extends React.Component<ListingInputProps, {}> {
           helperText={'Address'}
           variant="outlined"
           margin="dense"
-          value={address}
+          value={listing.address}
           onChange={(event: any) => {
-            onUpdate({ name, address: event.target.value })
+            onUpdate({ name: listing.name, address: event.target.value, localId: listing.localId })
           }}
         />
       </div>
@@ -77,12 +80,22 @@ class ListingInput extends React.Component<ListingInputProps, {}> {
   }
 }
 
-type Listing = { name: string; address: string }
+interface Listing extends RealtyStub {
+  localId: number
+}
 
-class RegisterListingsRaw extends React.Component<
-  { classes: any; initialCount?: number; path: string },
-  { listings: { [id: string]: Listing } }
-> {
+type RegisterListingsProps = {
+  classes: any
+  initialCount?: number
+  path: string
+  services: Services
+  spaghetti: Spaghetti
+}
+type RegisterListingsState = { listings: { [id: string]: Listing } }
+
+let nextId = 0
+
+class RegisterListingsRaw extends React.Component<RegisterListingsProps, RegisterListingsState> {
   state = { listings: {} }
 
   componentDidMount(): void {
@@ -92,9 +105,18 @@ class RegisterListingsRaw extends React.Component<
     const listings: { [id: string]: Listing } = {}
     for (let i = 0; i < (initialCount || 0); i++) {
       const name = `Property ${i + 1}`
-      listings[name] = { name, address: '' }
+      listings[nextId] = { name, address: '', localId: nextId }
+      nextId += 1
     }
     this.setState({ listings })
+  }
+
+  private next() {
+    const { services, spaghetti } = this.props
+    const realties: RealtyStub[] = Object.values(this.state.listings)
+    services.realtor.create(realties, spaghetti.userInfo()!.id).catch(error => {
+      console.error('could not create realties!', error)
+    })
   }
 
   render() {
@@ -109,7 +131,11 @@ class RegisterListingsRaw extends React.Component<
             classes={classes}
             key={id}
             listing={listing}
-            onUpdate={(listing: Listing) => {}}
+            onUpdate={(listing: Listing) => {
+              const listings = { ...this.state.listings }
+              listings[listing.localId] = listing
+              this.setState({ listings })
+            }}
           />
         )
       }
@@ -135,7 +161,14 @@ class RegisterListingsRaw extends React.Component<
             {toListingInputs(listings)}
 
             <Grid item>
-              <Button className={classes.nextButton} color={'secondary'} variant={'contained'}>
+              <Button
+                onClick={() => {
+                  this.next()
+                }}
+                className={classes.nextButton}
+                color={'secondary'}
+                variant={'contained'}
+              >
                 Next
               </Button>
             </Grid>

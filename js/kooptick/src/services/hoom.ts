@@ -1,6 +1,6 @@
 import fetch from 'isomorphic-fetch'
 
-export const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
+const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 
 export class HoomError extends Error {
   readonly json?: any
@@ -80,5 +80,10 @@ export class Hoom {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken || this.accessToken}`
     })
+  }
+
+  resourceUrl(resource: string, resourceId: string) {
+    const path = `${resource}/${resourceId}`
+    return `${HOOM_URL}/${normalizedPath(path)}/`
   }
 }

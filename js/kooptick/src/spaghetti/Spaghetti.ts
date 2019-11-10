@@ -16,7 +16,7 @@ export class Spaghetti {
    * force an update, then, we must give React a new instance of Spaghetti every time Spaghetti
    * changes.
    */
-  readonly authState: AuthState
+  private readonly authState: AuthState
   readonly realtyState: RealtyState
   private readonly onChange: (spaghetti: Spaghetti) => void
 
@@ -39,6 +39,10 @@ export class Spaghetti {
 
   signedIn() {
     return !!this.authState.userInfo
+  }
+
+  userInfo() {
+    return this.authState.userInfo
   }
 
   onSignOut() {
