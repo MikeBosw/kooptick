@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -18,6 +20,7 @@ class User(AbstractUser):
                                   ('other', 'Non-binary / other'),
                               ),
                               default='unspecified')
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
     def clean(self):
         super().clean()

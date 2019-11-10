@@ -28,7 +28,7 @@ const ACCESS_TOKEN = 'access_token'
 const REFRESH_TOKEN = 'refresh_token'
 
 export interface UserInfo {
-  readonly id: number
+  readonly id: string
   readonly email: string
   readonly first_name: string
   readonly gender: string

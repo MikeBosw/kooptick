@@ -15,7 +15,7 @@ export type StreemResult<T> = ExecutionResult<T> & {
 }
 
 export interface StreemSubscriber<T> {
-  getQuery: (userId: number) => { query: any; variables: any }
+  getQuery: (userId: string) => { query: any; variables: any }
   onUpdate: (result: StreemResult<T>) => void
   onDisconnect: () => void
 }
@@ -38,7 +38,7 @@ export class Streem {
     this.client = undefined
   }
 
-  onAuth(accessToken: string, userId: number) {
+  onAuth(accessToken: string, userId: string) {
     this.accessToken = accessToken
     if (this.client) {
       return

@@ -3,7 +3,7 @@ import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom } from './hoom'
 
 const GET_REALTIES = gql`
-  subscription($userId: Int!) {
+  subscription($userId: String!) {
     realties_realty(where: { user_id: { _eq: $userId } }) {
       address
       id
@@ -13,7 +13,7 @@ const GET_REALTIES = gql`
 `
 
 export interface Realty {
-  readonly id: number
+  readonly id: string
   readonly address: string
   readonly name: string
 }
@@ -29,7 +29,7 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
     this.hoom = hoom
   }
 
-  getQuery(userId: number) {
+  getQuery(userId: string) {
     return { query: GET_REALTIES, variables: { userId } }
   }
 
