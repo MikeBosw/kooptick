@@ -3,7 +3,7 @@ import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom } from './hoom'
 
 const GET_REALTIES = gql`
-  subscription($userId: String!) {
+  subscription($userId: uuid!) {
     realties_realty(where: { user_id: { _eq: $userId } }) {
       address
       id
