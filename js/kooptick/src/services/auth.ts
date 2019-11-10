@@ -1,5 +1,4 @@
-import { Hoom, HOOM_URL, HoomError } from './hoom'
-import fetch from 'isomorphic-fetch'
+import { Hoom, HoomError } from './hoom'
 
 // TODO: rewrite Auth to use Hoom for HTTP requests instead of using fetch directly
 
@@ -59,36 +58,16 @@ export class Auth {
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
-    const reply = await fetch(`${HOOM_URL}/users/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ username: email, password })
-    })
-    if (reply.status >= 400) {
-      throw await HoomError.from(reply)
-    }
-    const json = await reply.json()
-    this.processJwt(json.token)
-    const user = { ...json }
+    const result = await this.hoom.httpPostPublic(`/users`, { username: email, password })
+    this.processJwt(result.token)
+    const user = { ...result }
     delete user.token
-    this.onAuth(user, json.token.access)
+    this.onAuth(user, result.token.access)
     return user
   }
 
   async signIn(email: string, password: string): Promise<UserInfo> {
-    const tokenReply = await fetch(`${HOOM_URL}/token/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ username: email, password })
-    })
-    if (tokenReply.status >= 400) {
-      throw await HoomError.from(tokenReply)
-    }
-    const token = await tokenReply.json()
+    const token = await this.hoom.httpPostPublic(`/token`, { username: email, password })
     this.processJwt(token)
 
     return this.fetchUserInfo()
@@ -117,23 +96,13 @@ export class Auth {
     if (!refreshToken) {
       throw new HoomError('no token available for JWT refresh', {})
     }
-    const reply = await fetch(`${HOOM_URL}/token/refresh/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ refresh: refreshToken })
-    })
-    if (reply.status >= 400) {
-      throw await HoomError.from(reply)
-    }
-    const json = await reply.json()
-    localStorage.setItem(ACCESS_TOKEN, json.access)
+    const result = await this.hoom.httpPostPublic(`/token/refresh`, { refresh: refreshToken })
+    localStorage.setItem(ACCESS_TOKEN, result.access)
     if (this.user) {
       // the one component that reacts to this, as of this writing, is Streem.
-      this.onAuth(this.user, json.access)
+      this.onAuth(this.user, result.access)
     }
-    return json.access
+    return result.access
   }
 
   async signInJwt(): Promise<UserInfo> {
@@ -151,15 +120,7 @@ export class Auth {
     if (!accessToken) {
       throw new Error('cannot fetch user info without an access token')
     }
-    const reply = await fetch(`${HOOM_URL}/users/current/`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`
-      }
-    })
-    if (reply.status >= 400) {
-      throw await HoomError.from(reply)
-    }
-    const user = await reply.json()
+    const user = await this.hoom.httpGet(`/users/current`, accessToken)
     this.onAuth(user, accessToken)
     return user
   }

@@ -74,4 +74,11 @@ export class Hoom {
       Authorization: `Bearer ${this.accessToken}`
     })
   }
+
+  async httpGet(path: string, accessToken?: string): Promise<any> {
+    return Hoom.http('GET', path, undefined, {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken || this.accessToken}`
+    })
+  }
 }
