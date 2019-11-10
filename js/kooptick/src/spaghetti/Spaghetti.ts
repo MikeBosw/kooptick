@@ -1,5 +1,6 @@
 import { AuthState } from './AuthState'
 import { RealtyState } from './RealtyState'
+import { UserInfo } from '../services/auth'
 
 /**
  * Global, stateful context for the entire app.
@@ -38,6 +39,15 @@ export class Spaghetti {
 
   signedIn() {
     return !!this.authState.userInfo
+  }
+
+  onSignOut() {
+    this.realtyState.clear()
+    this.authState.clear()
+  }
+
+  onAuth(userInfo: UserInfo) {
+    this.authState.setUser(userInfo)
   }
 
   realties() {

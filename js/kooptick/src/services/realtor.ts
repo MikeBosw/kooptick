@@ -1,5 +1,6 @@
 import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
+import { Hoom } from './hoom'
 
 const GET_REALTIES = gql`
   subscription($userId: Int!) {
@@ -20,10 +21,12 @@ export interface Realty {
 type RealtiesData = { realties_realty: Realty[] }
 
 export class Realtor implements StreemSubscriber<RealtiesData> {
+  private readonly hoom: Hoom
   private readonly onRealties: (realties: Realty[]) => {}
 
-  constructor(onRealties: (realties: Realty[]) => {}) {
+  constructor(hoom: Hoom, onRealties: (realties: Realty[]) => {}) {
     this.onRealties = onRealties
+    this.hoom = hoom
   }
 
   getQuery(userId: number) {
@@ -39,5 +42,9 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
       return
     }
     this.onRealties(result.data.realties_realty)
+  }
+
+  async create(realties: Realty[]) {
+    return this.hoom.httpPost('realties', realties)
   }
 }

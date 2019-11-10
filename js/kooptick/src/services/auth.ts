@@ -1,10 +1,11 @@
-import { Hoom } from './hoom'
+import { Hoom, HOOM_URL, HoomError } from './hoom'
 import fetch from 'isomorphic-fetch'
+
+// TODO: rewrite Auth to use Hoom for HTTP requests instead of using fetch directly
 
 const REFRESH_FUDGE = 0.9
 
 const localStorage = window.localStorage
-
 const atob = window.atob
 
 const parseJwt = (token: string) => {
@@ -37,18 +38,10 @@ export interface UserInfo {
   readonly username: string
 }
 
-export class AuthError extends Error {
-  readonly json?: any
-
-  constructor(message: string, json: any) {
-    super(message)
-    this.json = json
-  }
-}
-
 type OnAuth = (userInfo: UserInfo, accessToken: string) => void
 
 export class Auth {
+  private readonly hoom: Hoom
   private readonly onAuth: OnAuth
   private readonly onSignOut: () => void
   private user?: UserInfo
@@ -62,10 +55,11 @@ export class Auth {
       this.user = undefined
       onSignOut()
     }
+    this.hoom = hoom
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
-    const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/users/`, {
+    const reply = await fetch(`${HOOM_URL}/users/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -73,7 +67,7 @@ export class Auth {
       body: JSON.stringify({ username: email, password })
     })
     if (reply.status >= 400) {
-      throw await Auth.getError(reply)
+      throw await HoomError.from(reply)
     }
     const json = await reply.json()
     this.processJwt(json.token)
@@ -83,25 +77,8 @@ export class Auth {
     return user
   }
 
-  private static async getError(reply: Response): Promise<AuthError> {
-    let message: string, json: any
-    try {
-      json = await reply.json()
-      message = 'HTTP error ' + reply.status
-    } catch (_) {
-      try {
-        message = await reply.text()
-      } catch (error) {
-        // we can't even fetch what the error message was?
-        console.log(error)
-        message = 'An error occurred. Please contact help@kooptick.com.'
-      }
-    }
-    return new AuthError(message, json)
-  }
-
   async signIn(email: string, password: string): Promise<UserInfo> {
-    const tokenReply = await fetch(`${process.env.GATSBY_HOOM_URL}/token/`, {
+    const tokenReply = await fetch(`${HOOM_URL}/token/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -109,7 +86,7 @@ export class Auth {
       body: JSON.stringify({ username: email, password })
     })
     if (tokenReply.status >= 400) {
-      throw await Auth.getError(tokenReply)
+      throw await HoomError.from(tokenReply)
     }
     const token = await tokenReply.json()
     this.processJwt(token)
@@ -138,9 +115,9 @@ export class Auth {
   private async refreshAccessToken(): Promise<string> {
     const refreshToken = localStorage.getItem(REFRESH_TOKEN)
     if (!refreshToken) {
-      throw new AuthError('no token available for JWT refresh', {})
+      throw new HoomError('no token available for JWT refresh', {})
     }
-    const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/token/refresh/`, {
+    const reply = await fetch(`${HOOM_URL}/token/refresh/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -148,7 +125,7 @@ export class Auth {
       body: JSON.stringify({ refresh: refreshToken })
     })
     if (reply.status >= 400) {
-      throw await Auth.getError(reply)
+      throw await HoomError.from(reply)
     }
     const json = await reply.json()
     localStorage.setItem(ACCESS_TOKEN, json.access)
@@ -174,13 +151,13 @@ export class Auth {
     if (!accessToken) {
       throw new Error('cannot fetch user info without an access token')
     }
-    const reply = await fetch(`${process.env.GATSBY_HOOM_URL}/users/current/`, {
+    const reply = await fetch(`${HOOM_URL}/users/current/`, {
       headers: {
         Authorization: `Bearer ${accessToken}`
       }
     })
     if (reply.status >= 400) {
-      throw await Auth.getError(reply)
+      throw await HoomError.from(reply)
     }
     const user = await reply.json()
     this.onAuth(user, accessToken)

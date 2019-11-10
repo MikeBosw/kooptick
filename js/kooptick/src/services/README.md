@@ -1,3 +1,5 @@
 Services are stateless representations of external services.
 
-They encapsulate communication logic.
+Well, almost stateless. The one bit of state is the user's credentials.
+
+Services encapsulate communication logic.

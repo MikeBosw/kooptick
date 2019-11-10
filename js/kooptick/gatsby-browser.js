@@ -19,23 +19,29 @@ class Wrapper extends React.Component {
     this.onSpaghettiChange = this.onSpaghettiChange.bind(this)
     const spaghetti = new Spaghetti(this.onSpaghettiChange)
 
-    const realtor = new Realtor(realties => {
+    const hoom = new Hoom()
+
+    const realtor = new Realtor(hoom, realties => {
       spaghetti.realtyState.setRealties(realties)
     })
 
     const streem = new Streem([realtor])
 
     const onAuth = (userInfo, accessToken) => {
-      spaghetti.authState.setUser(userInfo)
-      streem.connect(accessToken, userInfo.id)
+      spaghetti.onAuth(userInfo)
+      streem.onAuth(accessToken, userInfo.id)
+      hoom.onAuth(accessToken)
     }
 
     const onSignOut = () => {
-      spaghetti.authState.clear()
-      streem.disconnect()
+      spaghetti.onSignOut()
+      streem.onSignOut()
+      hoom.onSignOut()
     }
 
-    const services = new Services(streem, new Auth(new Hoom(), onAuth, onSignOut))
+    const auth = new Auth(hoom, onAuth, onSignOut)
+
+    const services = new Services(streem, auth)
 
     this.state = { spaghetti, services }
   }

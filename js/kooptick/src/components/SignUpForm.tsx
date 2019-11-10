@@ -12,9 +12,10 @@ import {
 } from '@material-ui/core'
 import { serviced, WithServices } from '../containers/Serviced'
 import { RisingCard } from './RisingCard'
-import { AuthError, UserInfo } from '../services/auth'
+import { UserInfo } from '../services/auth'
 import { Link } from '@reach/router'
 import { AuthPath } from '../navigation/Navigation'
+import { HoomError } from '../services/hoom'
 
 // TODO: consolidate with SignInForm
 
@@ -41,7 +42,7 @@ interface SignUpFormProps {
   readonly default?: boolean
   readonly classes: any
   readonly onSuccess: (userInfo: UserInfo) => any
-  readonly onFailure?: (error: AuthError) => any
+  readonly onFailure?: (error: HoomError) => any
 }
 
 interface SignUpFormState {
@@ -87,7 +88,7 @@ class SignUpFormUnstyled extends React.Component<SignUpFormProps & WithServices,
       .then(userInfo => {
         onSuccess(userInfo)
       })
-      .catch((error: AuthError) => {
+      .catch((error: HoomError) => {
         if (!error.json) {
           this.setState({ errorOverall: error.message, errorByField: noFieldErrors() })
         } else {

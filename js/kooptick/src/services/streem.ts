@@ -29,7 +29,7 @@ export class Streem {
     this.subscribers = subscribers
   }
 
-  disconnect() {
+  onSignOut() {
     if (!this.client) {
       return
     }
@@ -38,7 +38,7 @@ export class Streem {
     this.client = undefined
   }
 
-  connect(accessToken: string, userId: number) {
+  onAuth(accessToken: string, userId: number) {
     this.accessToken = accessToken
     if (this.client) {
       return
