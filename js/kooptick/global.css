@@ -5,3 +5,7 @@ a {
 html {
   background: #c51162;
 }
+
+@font-face {
+  font-display: swap;
+}
