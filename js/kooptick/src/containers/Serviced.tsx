@@ -1,27 +1,27 @@
-import React from 'react';
-import {Services} from "../services/services";
+import React from 'react'
+import { Services } from '../services/services'
+import { Subtract } from 'utility-types'
 
 const NoServices: () => Services | null = () => {
-  return null;
-};
-
-export const ServicesContext: React.Context<Services | null> = React.createContext(NoServices());
-export const ServicesProvider = ServicesContext.Provider;
-export const ServicesConsumer = ServicesContext.Consumer;
-
-export interface WithServices {
-  readonly services: Services;
+  return null
 }
 
-export function serviced<Props extends { services: Services },
-    R = Omit<Props, 'services'>>(
-    Component: React.ComponentClass
-): React.FunctionComponent<R> {
-  return function BoundComponent(props: R) {
-    return (
+export const ServicesContext: React.Context<Services | null> = React.createContext(NoServices())
+export const ServicesProvider = ServicesContext.Provider
+export const ServicesConsumer = ServicesContext.Consumer
+
+export interface WithServices {
+  readonly services: Services
+}
+
+export function withServices<T extends WithServices>(Component: React.ComponentType<T>) {
+  return class ServicedComponent extends React.Component<Subtract<T, WithServices>> {
+    render() {
+      return (
         <ServicesConsumer>
-          {value => <Component {...props} services={value}/>}
+          {services => <Component {...(this.props as T)} services={services} />}
         </ServicesConsumer>
-    );
-  };
+      )
+    }
+  }
 }

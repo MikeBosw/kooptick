@@ -13,6 +13,8 @@ import React from 'react'
 import { Services } from '../services/services'
 import { Spaghetti } from '../spaghetti/Spaghetti'
 import { RealtyStub } from '../services/realtor'
+import { withSpaghetti } from '../containers/Spaghetti'
+import { withServices } from '../containers/Serviced'
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -91,7 +93,7 @@ type RegisterListingsProps = {
   services: Services
   spaghetti: Spaghetti
 }
-type RegisterListingsState = { listings: { [id: string]: Listing } }
+type RegisterListingsState = { listings: { [localId: number]: Listing } }
 
 let nextId = 0
 
@@ -132,7 +134,7 @@ class RegisterListingsRaw extends React.Component<RegisterListingsProps, Registe
             key={id}
             listing={listing}
             onUpdate={(listing: Listing) => {
-              const listings = { ...this.state.listings }
+              const listings: { [localId: number]: Listing } = { ...this.state.listings }
               listings[listing.localId] = listing
               this.setState({ listings })
             }}
@@ -179,4 +181,4 @@ class RegisterListingsRaw extends React.Component<RegisterListingsProps, Registe
   }
 }
 
-export const RegisterListings = withStyles(styles)(RegisterListingsRaw)
+export const RegisterListings = withStyles(styles)(withServices(withSpaghetti(RegisterListingsRaw)))

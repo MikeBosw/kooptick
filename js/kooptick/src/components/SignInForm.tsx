@@ -10,7 +10,7 @@ import {
   Typography,
   withStyles
 } from '@material-ui/core'
-import { serviced, WithServices } from '../containers/Serviced'
+import { withServices, WithServices } from '../containers/Serviced'
 import { RisingCard } from './RisingCard'
 import { UserInfo } from '../services/auth'
 import { Link } from '@reach/router'
@@ -150,7 +150,4 @@ class SignInFormUnstyled extends React.Component<SignInFormProps & WithServices,
   }
 }
 
-// for some reason this type hint is needed to let users of SignInForm omit the services arg.
-const SignInFormServiced: React.FunctionComponent<SignInFormProps> = serviced(SignInFormUnstyled)
-
-export const SignInForm = withStyles(styles)(SignInFormServiced)
+export const SignInForm = withStyles(styles)(withServices(SignInFormUnstyled))

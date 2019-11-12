@@ -72,6 +72,4 @@ class IndexPage extends React.Component<IndexPageProps & WithSpaghetti, IndexPag
   }
 }
 
-const indexPage: React.FunctionComponent<IndexPageProps> = withSpaghetti(IndexPage)
-
-export default withStyles(styles)(indexPage)
+export default withStyles(styles)(withSpaghetti(IndexPage))
