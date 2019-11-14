@@ -1,6 +1,9 @@
 import { AuthSpaghetti } from './AuthSpaghetti'
 import { RealtySpaghetti } from './RealtySpaghetti'
 import { UserInfo } from '../services/auth'
+import { Realty } from '../services/realtor'
+import { AuthState } from '../state/AuthState'
+import { RealtyState } from '../state/RealtyState'
 
 /**
  * Global, stateful context for the entire app.
@@ -19,32 +22,28 @@ export class Spaghetti {
    * changes.
    */
   private readonly authSpaghetti: AuthSpaghetti
-  readonly realtySpaghetti: RealtySpaghetti
+  private readonly realtySpaghetti: RealtySpaghetti
   private readonly onChange: (spaghetti: Spaghetti) => void
 
   constructor(
     onChange: (spaghetti: Spaghetti) => void,
     authSpaghetti?: AuthSpaghetti,
-    realtyState?: RealtySpaghetti
+    realtySpaghetti?: RealtySpaghetti
   ) {
     this.clone = this.clone.bind(this)
     const childOnChange = () => {
       onChange(this.clone())
     }
     this.authSpaghetti = authSpaghetti || new AuthSpaghetti(childOnChange)
-    this.realtySpaghetti = realtyState || new RealtySpaghetti(childOnChange)
+    this.realtySpaghetti = realtySpaghetti || new RealtySpaghetti(childOnChange)
   }
 
   private clone(): Spaghetti {
     return new Spaghetti(this.onChange, this.authSpaghetti, this.realtySpaghetti)
   }
 
-  signedIn() {
-    return !!this.authSpaghetti.state.userInfo
-  }
-
-  userInfo() {
-    return this.authSpaghetti.state.userInfo
+  setRealties(realties: Realty[]) {
+    this.realtySpaghetti.setRealties(realties)
   }
 
   onSignOut() {
@@ -54,5 +53,13 @@ export class Spaghetti {
 
   onAuth(userInfo: UserInfo) {
     this.authSpaghetti.setAuthenticatedUser(userInfo)
+  }
+
+  getAuth(): AuthState {
+    return this.authSpaghetti.getState()
+  }
+
+  getRealty(): RealtyState {
+    return this.realtySpaghetti.getState()
   }
 }

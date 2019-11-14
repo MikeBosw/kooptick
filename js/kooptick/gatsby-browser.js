@@ -24,7 +24,7 @@ class Wrapper extends React.Component {
     const hoom = new Hoom()
 
     const realtor = new Realtor(hoom, realties => {
-      spaghetti.realtySpaghetti.setRealties(realties)
+      spaghetti.setRealties(realties)
     })
 
     const streem = new Streem([realtor])
@@ -60,8 +60,8 @@ class Wrapper extends React.Component {
     const { spaghetti, services } = this.state
     return (
       <SpaghettiProvider value={spaghetti}>
-        <AuthProvider value={spaghetti.authSpaghetti.state}>
-          <RealtyProvider value={spaghetti.realtySpaghetti.state}>
+        <AuthProvider value={spaghetti.getAuth()}>
+          <RealtyProvider value={spaghetti.getRealty()}>
             <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
           </RealtyProvider>
         </AuthProvider>

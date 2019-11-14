@@ -1,7 +1,7 @@
 import React from 'react'
 import { AppBar, Box, createStyles, Grid, Theme, Typography, withStyles } from '@material-ui/core'
 import { Link } from 'gatsby'
-import { SpaghettiConsumer } from '../containers/Spaghetti'
+import { AuthConsumer } from '../state/AuthState'
 
 interface HeaderProps {
   readonly title: string
@@ -42,9 +42,9 @@ const HeaderUnstyled = ({ classes, title, hideLinks }: HeaderProps) => (
         {hideLinks ? (
           <Typography>&nbsp;</Typography>
         ) : (
-          <SpaghettiConsumer>
-            {spaghetti =>
-              spaghetti && spaghetti!.signedIn() ? (
+          <AuthConsumer>
+            {auth =>
+              auth.userStatus === 'authenticated' ? (
                 <Link to={'/app/signout'}>
                   <Typography className={classes.link}>Sign Out</Typography>
                 </Link>
@@ -60,7 +60,7 @@ const HeaderUnstyled = ({ classes, title, hideLinks }: HeaderProps) => (
                 ]
               )
             }
-          </SpaghettiConsumer>
+          </AuthConsumer>
         )}
       </Grid>
     </AppBar>

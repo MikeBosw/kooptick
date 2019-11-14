@@ -2,7 +2,7 @@ import { Realty } from '../services/realtor'
 import { defaultRealtyState, RealtyState } from '../state/RealtyState'
 
 export class RealtySpaghetti {
-  state: RealtyState = defaultRealtyState()
+  private state: RealtyState = defaultRealtyState()
   private readonly onChange: () => void
 
   constructor(onChange: () => void) {
@@ -18,6 +18,10 @@ export class RealtySpaghetti {
     console.log('realties updated:', realties)
     this.state = { loaded: true, realties: [...realties] }
     this.onChange()
+  }
+
+  getState() {
+    return this.state
   }
 
   clear() {
