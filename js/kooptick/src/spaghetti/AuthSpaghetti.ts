@@ -1,5 +1,5 @@
 import { UserInfo } from '../services/auth'
-import { AuthState, defaultAuthState } from '../state/AuthState'
+import { AuthState, defaultAuthState } from '../context/AuthContext'
 
 export class AuthSpaghetti {
   private state: AuthState = defaultAuthState()

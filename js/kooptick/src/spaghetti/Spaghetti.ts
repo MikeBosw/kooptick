@@ -2,8 +2,8 @@ import { AuthSpaghetti } from './AuthSpaghetti'
 import { RealtySpaghetti } from './RealtySpaghetti'
 import { UserInfo } from '../services/auth'
 import { Realty } from '../services/realtor'
-import { AuthState } from '../state/AuthState'
-import { RealtyState } from '../state/RealtyState'
+import { AuthState } from '../context/AuthContext'
+import { RealtyState } from '../context/RealtyContext'
 
 /**
  * Global, stateful context for the entire app.

@@ -1,7 +1,7 @@
 import React from 'react'
 import { AppBar, Box, createStyles, Grid, Theme, Typography, withStyles } from '@material-ui/core'
 import { Link } from 'gatsby'
-import { AuthConsumer } from '../state/AuthState'
+import { AuthConsumer } from '../context/AuthContext'
 
 interface HeaderProps {
   readonly title: string

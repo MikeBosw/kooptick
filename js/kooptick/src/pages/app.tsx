@@ -5,7 +5,7 @@ import { Router } from '@reach/router'
 import SignInOrUpForm from '../components/SignInOrUpForm'
 import { SignOut } from '../components/SignOut'
 import { RegisterListingsCount } from '../components/RegisterListingsCount'
-import { AuthConsumer } from '../state/AuthState'
+import { AuthConsumer } from '../context/AuthContext'
 
 const styles = (_: Theme) => ({
   appPage: {}

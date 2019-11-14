@@ -1,5 +1,5 @@
 import { Realty } from '../services/realtor'
-import { defaultRealtyState, RealtyState } from '../state/RealtyState'
+import { defaultRealtyState, RealtyState } from '../context/RealtyContext'
 
 export class RealtySpaghetti {
   private state: RealtyState = defaultRealtyState()
@@ -26,6 +26,7 @@ export class RealtySpaghetti {
 
   clear() {
     this.state = defaultRealtyState()
+    console.log('realties updated:', [])
     this.onChange()
   }
 }

@@ -1,6 +1,6 @@
 import { createStyles, Theme, WithStyles, withStyles } from '@material-ui/core'
 import React from 'react'
-import { withSpaghetti, WithSpaghetti } from '../containers/Spaghetti'
+import { withSpaghetti, WithSpaghetti } from '../context/SpaghettiContext'
 
 const styles = (theme: Theme) =>
   createStyles({

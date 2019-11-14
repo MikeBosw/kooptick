@@ -10,7 +10,7 @@ import {
   Typography,
   withStyles
 } from '@material-ui/core'
-import { withServices, WithServices } from '../containers/Serviced'
+import { withServices, WithServices } from '../context/ServiceContext'
 import { RisingCard } from './RisingCard'
 import { UserInfo } from '../services/auth'
 import { Link } from '@reach/router'

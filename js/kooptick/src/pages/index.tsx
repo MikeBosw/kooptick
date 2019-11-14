@@ -1,7 +1,7 @@
 import React from 'react'
 import { Layout } from '../components/Layout'
 import { Theme, withStyles } from '@material-ui/core/styles'
-import { withSpaghetti, WithSpaghetti } from '../containers/Spaghetti'
+import { withSpaghetti, WithSpaghetti } from '../context/SpaghettiContext'
 import { RisingCard } from '../components/RisingCard'
 import { Container, Grid, Typography } from '@material-ui/core'
 
