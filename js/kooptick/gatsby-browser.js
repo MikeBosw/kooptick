@@ -12,6 +12,8 @@ import { Hoom } from './src/services/hoom'
 import { Spaghetti } from './src/spaghetti/Spaghetti'
 import { SpaghettiProvider } from './src/containers/Spaghetti'
 import { Realtor } from './src/services/realtor'
+import { RealtyProvider } from './src/state/RealtyState'
+import { AuthProvider } from './src/state/AuthState'
 
 class Wrapper extends React.Component {
   constructor(props, context) {
@@ -58,7 +60,11 @@ class Wrapper extends React.Component {
     const { spaghetti, services } = this.state
     return (
       <SpaghettiProvider value={spaghetti}>
-        <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
+        <AuthProvider value={spaghetti.authSpaghetti.state}>
+          <RealtyProvider value={spaghetti.realtySpaghetti.state}>
+            <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
+          </RealtyProvider>
+        </AuthProvider>
       </SpaghettiProvider>
     )
   }

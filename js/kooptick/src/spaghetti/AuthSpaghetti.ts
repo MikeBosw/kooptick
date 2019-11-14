@@ -1,22 +1,24 @@
 import { UserInfo } from '../services/auth'
+import { AuthState, defaultAuthState } from '../state/AuthState'
 
 export class AuthSpaghetti {
-  userInfo?: UserInfo
+  // TODO: make this a getter
+  state: AuthState = defaultAuthState()
   private readonly onChange: () => void
 
   constructor(onChange: () => void) {
-    this.setUser = this.setUser.bind(this)
+    this.setAuthenticatedUser = this.setAuthenticatedUser.bind(this)
     this.clear = this.clear.bind(this)
     this.onChange = onChange
   }
 
-  setUser(userInfo: UserInfo) {
-    this.userInfo = userInfo
+  setAuthenticatedUser(userInfo: UserInfo) {
+    this.state = { userInfo, userStatus: 'authenticated' }
     this.onChange()
   }
 
   clear() {
-    this.userInfo = undefined
+    this.state = defaultAuthState()
     this.onChange()
   }
 }

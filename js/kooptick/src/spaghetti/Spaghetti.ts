@@ -40,11 +40,11 @@ export class Spaghetti {
   }
 
   signedIn() {
-    return !!this.authSpaghetti.userInfo
+    return !!this.authSpaghetti.state.userInfo
   }
 
   userInfo() {
-    return this.authSpaghetti.userInfo
+    return this.authSpaghetti.state.userInfo
   }
 
   onSignOut() {
@@ -53,10 +53,6 @@ export class Spaghetti {
   }
 
   onAuth(userInfo: UserInfo) {
-    this.authSpaghetti.setUser(userInfo)
-  }
-
-  realties() {
-    return [...this.realtySpaghetti.realties]
+    this.authSpaghetti.setAuthenticatedUser(userInfo)
   }
 }
