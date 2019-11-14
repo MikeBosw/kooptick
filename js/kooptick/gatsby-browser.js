@@ -22,7 +22,7 @@ class Wrapper extends React.Component {
     const hoom = new Hoom()
 
     const realtor = new Realtor(hoom, realties => {
-      spaghetti.realtyState.setRealties(realties)
+      spaghetti.realtySpaghetti.setRealties(realties)
     })
 
     const streem = new Streem([realtor])

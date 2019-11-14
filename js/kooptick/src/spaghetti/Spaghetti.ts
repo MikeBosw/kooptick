@@ -1,5 +1,5 @@
-import { AuthState } from './AuthState'
-import { RealtyState } from './RealtyState'
+import { AuthSpaghetti } from './AuthSpaghetti'
+import { RealtySpaghetti } from './RealtySpaghetti'
 import { UserInfo } from '../services/auth'
 
 /**
@@ -18,45 +18,45 @@ export class Spaghetti {
    * force an update, then, we must give React a new instance of Spaghetti every time Spaghetti
    * changes.
    */
-  private readonly authState: AuthState
-  readonly realtyState: RealtyState
+  private readonly authSpaghetti: AuthSpaghetti
+  readonly realtySpaghetti: RealtySpaghetti
   private readonly onChange: (spaghetti: Spaghetti) => void
 
   constructor(
     onChange: (spaghetti: Spaghetti) => void,
-    authState?: AuthState,
-    realtyState?: RealtyState
+    authSpaghetti?: AuthSpaghetti,
+    realtyState?: RealtySpaghetti
   ) {
     this.clone = this.clone.bind(this)
     const childOnChange = () => {
       onChange(this.clone())
     }
-    this.authState = authState || new AuthState(childOnChange)
-    this.realtyState = realtyState || new RealtyState(childOnChange)
+    this.authSpaghetti = authSpaghetti || new AuthSpaghetti(childOnChange)
+    this.realtySpaghetti = realtyState || new RealtySpaghetti(childOnChange)
   }
 
   private clone(): Spaghetti {
-    return new Spaghetti(this.onChange, this.authState, this.realtyState)
+    return new Spaghetti(this.onChange, this.authSpaghetti, this.realtySpaghetti)
   }
 
   signedIn() {
-    return !!this.authState.userInfo
+    return !!this.authSpaghetti.userInfo
   }
 
   userInfo() {
-    return this.authState.userInfo
+    return this.authSpaghetti.userInfo
   }
 
   onSignOut() {
-    this.realtyState.clear()
-    this.authState.clear()
+    this.realtySpaghetti.clear()
+    this.authSpaghetti.clear()
   }
 
   onAuth(userInfo: UserInfo) {
-    this.authState.setUser(userInfo)
+    this.authSpaghetti.setUser(userInfo)
   }
 
   realties() {
-    return [...this.realtyState.realties]
+    return [...this.realtySpaghetti.realties]
   }
 }

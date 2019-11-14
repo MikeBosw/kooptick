@@ -1,6 +1,6 @@
 import { Realty } from '../services/realtor'
 
-export class RealtyState {
+export class RealtySpaghetti {
   realties: Realty[]
   loaded: boolean
   private readonly onChange: () => void
