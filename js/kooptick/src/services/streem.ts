@@ -35,6 +35,7 @@ export class Streem {
     }
     this.client.stop()
     this.client.clearStore().then()
+    this.accessToken = undefined
     this.client = undefined
   }
 

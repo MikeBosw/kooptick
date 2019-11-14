@@ -1,19 +1,18 @@
-import React from 'react'
+import React, { useContext, useEffect } from 'react'
 import { ServicesContext } from '../containers/Serviced'
 import { navigate } from '@reach/router'
+import { AuthContext } from '../state/AuthState'
 
-export class SignOut extends React.Component<{ redirect: string; path: string }> {
-  static contextType = ServicesContext
-
-  componentDidMount(): void {
-    const services = this.context
-    const { redirect } = this.props
-    services!.auth.signOut().then(() => {
-      navigate(redirect).then()
+export const SignOut = ({ redirect }: { redirect: string }) => {
+  const services = useContext(ServicesContext)
+  const authState = useContext(AuthContext)
+  useEffect(() => {
+    if (authState.userStatus === 'anonymous') {
+      return
+    }
+    services.auth.signOut().then(async () => {
+      await navigate(redirect)
     })
-  }
-
-  render() {
-    return <span />
-  }
+  })
+  return <span />
 }

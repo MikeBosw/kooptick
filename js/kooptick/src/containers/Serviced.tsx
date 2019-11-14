@@ -2,11 +2,11 @@ import React from 'react'
 import { Services } from '../services/services'
 import { Subtract } from 'utility-types'
 
-const NoServices: () => Services | null = () => {
+const NoServices: () => any = () => {
   return null
 }
 
-export const ServicesContext: React.Context<Services | null> = React.createContext(NoServices())
+export const ServicesContext: React.Context<Services> = React.createContext(NoServices())
 export const ServicesProvider = ServicesContext.Provider
 export const ServicesConsumer = ServicesContext.Consumer
 
