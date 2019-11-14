@@ -6,7 +6,7 @@ import { Container } from '@material-ui/core'
 import { AuthPath } from '../navigation/Navigation'
 
 interface SignInOrUpProps {
-  redirect: string
+  redirect: string | (() => string)
   default?: boolean
 }
 
@@ -22,13 +22,13 @@ export default class SignInOrUpForm extends React.Component<SignInOrUpProps, {}>
             default={true}
             path={AuthPath.SIGN_UP}
             onSuccess={async () => {
-              await navigate(redirect)
+              await navigate(typeof redirect === 'string' ? redirect : await redirect())
             }}
           />
           <SignInForm
             path={AuthPath.SIGN_IN}
             onSuccess={async () => {
-              await navigate(redirect)
+              await navigate(typeof redirect === 'string' ? redirect : await redirect())
             }}
           />
         </Router>
