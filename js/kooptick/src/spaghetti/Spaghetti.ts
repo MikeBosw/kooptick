@@ -6,6 +6,8 @@ import { UserInfo } from '../services/auth'
  * Global, stateful context for the entire app.
  *
  * So named because it's the component that puts us most at risk of spaghetti code.
+ *
+ * I wrote this before learning about React hooks.
  */
 export class Spaghetti {
   /**
