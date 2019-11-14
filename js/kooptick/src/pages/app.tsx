@@ -28,14 +28,10 @@ interface WelcomeProps {
 class Welcome extends React.Component<WelcomeProps, {}> {
   render() {
     return (
-      <SpaghettiConsumer>
-        {_ => (
-          <Router>
-            <RegisterListingsCount default />
-            <RegisterListings path={'register/details/:initialCount'} />
-          </Router>
-        )}
-      </SpaghettiConsumer>
+      <Router>
+        <RegisterListingsCount default />
+        <RegisterListings path={'register/details/:initialCount'} />
+      </Router>
     )
   }
 }
