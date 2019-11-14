@@ -1,4 +1,3 @@
-import { Streem } from './streem'
 import { Auth } from './auth'
 import { Realtor } from './realtor'
 

@@ -21,14 +21,14 @@ export default class SignInOrUpForm extends React.Component<SignInOrUpProps, {}>
           <SignUpForm
             default={true}
             path={AuthPath.SIGN_UP}
-            onSuccess={() => {
-              navigate(redirect).then()
+            onSuccess={async () => {
+              await navigate(redirect)
             }}
           />
           <SignInForm
             path={AuthPath.SIGN_IN}
-            onSuccess={() => {
-              navigate(redirect).then()
+            onSuccess={async () => {
+              await navigate(redirect)
             }}
           />
         </Router>
