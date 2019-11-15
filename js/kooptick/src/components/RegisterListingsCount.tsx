@@ -2,9 +2,9 @@ import { RisingCard } from './RisingCard'
 import {
   Button,
   Container,
-  createStyles,
   Grid,
   InputAdornment,
+  makeStyles,
   TextField,
   Theme,
   Typography,
@@ -14,36 +14,34 @@ import { Home } from '@material-ui/icons'
 import React from 'react'
 import { navigate } from '@reach/router'
 
-const styles = (theme: Theme) =>
-  createStyles({
-    registerForm: {
-      paddingTop: theme.spacing() * 2,
-      paddingBottom: theme.spacing() * 2
-    },
-    header: {
-      marginBottom: theme.spacing() * 2
-    },
-    input: {
-      width: theme.spacing() * 13
-    },
-    formInput: {
-      marginTop: theme.spacing()
-    },
-    fee: {
-      width: theme.spacing() * 40
-    },
-    nextButton: {
-      marginTop: theme.spacing() * 2
-    }
-  })
+const styles = (theme: Theme) => ({
+  registerContainer: {},
+  registerForm: {
+    paddingTop: theme.spacing() * 2,
+    paddingBottom: theme.spacing() * 2
+  },
+  header: {
+    marginBottom: theme.spacing() * 2
+  },
+  input: {
+    width: theme.spacing() * 13
+  },
+  formInput: {
+    marginTop: theme.spacing()
+  },
+  fee: {
+    width: theme.spacing() * 40
+  },
+  nextButton: {
+    marginTop: theme.spacing() * 2
+  }
+})
 
-const RegisterListingsCountRaw = ({
-  classes
-}: {
-  classes: any
-  default?: boolean
-  path?: string
-}) => {
+const useStyles = makeStyles(styles)
+
+const RegisterListingsCountRaw = () => {
+  const classes = useStyles()
+
   const getPrice = (realties: any) => {
     return Math.ceil((realties + 1) / 5) * 6
   }
