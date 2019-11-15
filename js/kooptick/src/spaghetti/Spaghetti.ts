@@ -51,8 +51,8 @@ export class Spaghetti {
     this.authSpaghetti.clear()
   }
 
-  onAuth(userInfo: UserInfo) {
-    this.authSpaghetti.setAuthenticatedUser(userInfo)
+  onAuth(authState: AuthState) {
+    this.authSpaghetti.setState(authState)
   }
 
   getAuth(): AuthState {

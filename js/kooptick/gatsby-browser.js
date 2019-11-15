@@ -29,10 +29,17 @@ class Wrapper extends React.Component {
 
     const streem = new Streem([realtor])
 
-    const onAuth = (userInfo, accessToken) => {
-      spaghetti.onAuth(userInfo)
-      streem.onAuth(accessToken, userInfo.id)
+    const onAuth = (authState, accessToken) => {
+      spaghetti.onAuth(authState)
+      if (authState.userStatus !== 'authenticated') {
+        return
+      }
+      streem.onAuth(accessToken, authState.userInfo.id)
       hoom.onAuth(accessToken)
+    }
+
+    const onAuthRefresh = accessToken => {
+      streem.onAuthRefresh(accessToken)
     }
 
     const onSignOut = () => {
@@ -41,7 +48,7 @@ class Wrapper extends React.Component {
       hoom.onSignOut()
     }
 
-    const auth = new Auth(hoom, onAuth, onSignOut)
+    const auth = new Auth(hoom, onAuth, onAuthRefresh, onSignOut)
 
     const services = new Services(auth, realtor)
 

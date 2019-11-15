@@ -1,4 +1,3 @@
-import { UserInfo } from '../services/auth'
 import { AuthState, defaultAuthState } from '../context/AuthContext'
 
 export class AuthSpaghetti {
@@ -6,13 +5,13 @@ export class AuthSpaghetti {
   private readonly onChange: () => void
 
   constructor(onChange: () => void) {
-    this.setAuthenticatedUser = this.setAuthenticatedUser.bind(this)
+    this.setState = this.setState.bind(this)
     this.clear = this.clear.bind(this)
     this.onChange = onChange
   }
 
-  setAuthenticatedUser(userInfo: UserInfo) {
-    this.state = { userInfo, userStatus: 'authenticated' }
+  setState(state: AuthState) {
+    this.state = { ...state }
     this.onChange()
   }
 

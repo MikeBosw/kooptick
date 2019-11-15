@@ -39,11 +39,16 @@ export class Streem {
     this.client = undefined
   }
 
+  onAuthRefresh(accessToken: string) {
+    this.accessToken = accessToken
+  }
+
   onAuth(accessToken: string, userId: string) {
     this.accessToken = accessToken
     if (this.client) {
       return
     }
+    console.log('streem initializing')
     const client = new ApolloClient({
       link: this.wsLink(),
       cache: new InMemoryCache()

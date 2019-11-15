@@ -1,4 +1,5 @@
 import { Hoom, HoomError } from './hoom'
+import { AuthState } from '../context/AuthContext'
 
 // TODO: rewrite Auth to use Hoom for HTTP requests instead of using fetch directly
 
@@ -37,21 +38,20 @@ export interface UserInfo {
   readonly username: string
 }
 
-type OnAuth = (userInfo: UserInfo, accessToken: string) => void
+type OnAuth = (authState: AuthState, accessToken?: string) => void
+
+type OnAuthRefresh = (accessToken: string) => void
 
 export class Auth {
   private readonly hoom: Hoom
   private readonly onAuth: OnAuth
+  private readonly onAuthRefresh: OnAuthRefresh
   private readonly onSignOut: () => void
-  private user?: UserInfo
 
-  constructor(hoom: Hoom, onAuth: OnAuth, onSignOut: () => void) {
-    this.onAuth = (userInfo, token) => {
-      this.user = userInfo
-      onAuth(userInfo, token)
-    }
+  constructor(hoom: Hoom, onAuth: OnAuth, onAuthRefresh: OnAuthRefresh, onSignOut: () => void) {
+    this.onAuth = onAuth
+    this.onAuthRefresh = onAuthRefresh
     this.onSignOut = () => {
-      this.user = undefined
       onSignOut()
     }
     this.hoom = hoom
@@ -62,7 +62,7 @@ export class Auth {
     this.processJwt(result.token)
     const user = { ...result }
     delete user.token
-    this.onAuth(user, result.token.access)
+    this.onAuth({ userInfo: user, userStatus: 'authenticated' }, result.token.access)
     return user
   }
 
@@ -98,10 +98,7 @@ export class Auth {
     }
     const result = await this.hoom.httpPostPublic(`/token/refresh`, { refresh: refreshToken })
     localStorage.setItem(ACCESS_TOKEN, result.access)
-    if (this.user) {
-      // the one component that reacts to this, as of this writing, is Streem.
-      this.onAuth(this.user, result.access)
-    }
+    this.onAuthRefresh(result.access)
     return result.access
   }
 
@@ -120,8 +117,9 @@ export class Auth {
     if (!accessToken) {
       throw new Error('cannot fetch user info without an access token')
     }
-    const user = await this.hoom.httpGet(`/users/current`, accessToken)
-    this.onAuth(user, accessToken)
+    const user: UserInfo = await this.hoom.httpGet(`/users/current`, accessToken)
+    console.log('fully logged in')
+    this.onAuth({ userInfo: user, userStatus: 'authenticated' }, accessToken)
     return user
   }
 
@@ -136,6 +134,7 @@ export class Auth {
     if (!refreshToken) {
       return
     }
+    this.onAuth({ userStatus: 'pending' })
     this.signInJwt().catch(error => {
       console.log('failed to sign in via JWT', error)
       this.signOut().then()
