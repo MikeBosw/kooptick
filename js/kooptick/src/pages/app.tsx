@@ -7,26 +7,40 @@ import { SignOut } from '../components/SignOut'
 import { RegisterListingsCount } from '../components/RegisterListingsCount'
 import { AuthContext } from '../context/AuthContext'
 import { RealtyContext } from '../context/RealtyContext'
-import { Backdrop, Fade, Grid, Modal, Typography } from '@material-ui/core'
+import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@material-ui/core'
 import { makeStyles } from '@material-ui/styles'
-import { RisingCard } from '../components/RisingCard'
+import { TheemContext } from '../context/TheemContext'
 
-const styles = (_: Theme) => ({
-  appPage: {}
-})
-
-const useStyles = makeStyles(styles)
+const useStylesWithTheme = (theme: Theme) =>
+  makeStyles({
+    noOutline: {
+      outlineStyle: 'none'
+    },
+    alertContainer: {
+      position: 'relative',
+      top: '15vh',
+      bottom: '15vh',
+      outlineStyle: 'none'
+    },
+    alertCardGrid: {
+      height: '100%'
+    },
+    alertCard: {
+      background: 'transparent',
+      color: theme.palette.primary.contrastText,
+      height: '15vh',
+      border: 0
+    }
+  })
 
 const LoadingScreen = () => {
+  const classes = useStylesWithTheme(useContext(TheemContext))()
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
   let open: boolean, text: string
-  if (authState.userStatus === 'pending') {
+  if (authState.userStatus === 'pending' || !realtyState.loaded) {
     open = true
     text = 'Signing you in...'
-  } else if (!realtyState.loaded) {
-    open = true
-    text = 'Loading your properties...'
   } else {
     open = false
     text = ''
@@ -40,23 +54,31 @@ const LoadingScreen = () => {
         timeout: 500
       }}
     >
-      <div tabIndex={-1}>
-        <Fade in={open}>
-          <RisingCard>
-            <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-              <Grid item>
-                <Typography>{text}</Typography>
+      <Fade in={open} timeout={200}>
+        <Container maxWidth={'sm'} className={classes.alertContainer}>
+          <div tabIndex={-1} className={classes.noOutline}>
+            <Card className={classes.alertCard} elevation={0}>
+              <Grid
+                className={classes.alertCardGrid}
+                container
+                direction="column"
+                justify="center"
+                alignItems="center"
+                spacing={1}
+              >
+                <Typography variant={'h3'}>{text}</Typography>
               </Grid>
-            </Grid>
-          </RisingCard>
-        </Fade>
-      </div>
+            </Card>
+          </div>
+        </Container>
+      </Fade>
     </Modal>
   )
 }
 
 const MainComponent = () => {
   const authState = useContext(AuthContext)
+  const realtyState = useContext(RealtyContext)
   if (authState.userStatus === 'anonymous') {
     return (
       <Router basepath={'app'}>
@@ -67,19 +89,20 @@ const MainComponent = () => {
   return (
     <div>
       <LoadingScreen />
-      <Router basepath={'app'}>
-        <RegisterListingsCount key={'register/listings'} default />
-        <SignOut key={'signout'} redirect={'/'} path={'signout'} />
-      </Router>
+      {realtyState.loaded && (
+        <Router basepath={'app'}>
+          <RegisterListingsCount key={'register/listings'} default />
+          <SignOut key={'signout'} redirect={'/'} path={'signout'} />
+        </Router>
+      )}
     </div>
   )
 }
 
 const AppPage = () => {
-  const classes = useStyles()
   return (
     <Layout>
-      <div className={classes.appPage}>
+      <div>
         <MainComponent />
       </div>
     </Layout>

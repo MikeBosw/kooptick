@@ -39,7 +39,7 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const RegisterListingsCountRaw = () => {
+const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> = () => {
   const classes = useStyles()
 
   const getPrice = (realties: any) => {

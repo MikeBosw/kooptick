@@ -14,8 +14,10 @@ import { SpaghettiProvider } from './src/context/SpaghettiContext'
 import { Realtor } from './src/services/realtor'
 import { RealtyProvider } from './src/context/RealtyContext'
 import { AuthProvider } from './src/context/AuthContext'
+import withTheme from '@material-ui/core/styles/withTheme'
+import { TheemProvider } from './src/context/TheemContext'
 
-class Wrapper extends React.Component {
+class WrapperRaw extends React.Component {
   constructor(props, context) {
     super(props, context)
     this.onSpaghettiChange = this.onSpaghettiChange.bind(this)
@@ -65,16 +67,21 @@ class Wrapper extends React.Component {
 
   render() {
     const { spaghetti, services } = this.state
+    const { theme } = this.props
     return (
-      <SpaghettiProvider value={spaghetti}>
-        <AuthProvider value={spaghetti.getAuth()}>
-          <RealtyProvider value={spaghetti.getRealty()}>
-            <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
-          </RealtyProvider>
-        </AuthProvider>
-      </SpaghettiProvider>
+      <TheemProvider value={theme}>
+        <SpaghettiProvider value={spaghetti}>
+          <AuthProvider value={spaghetti.getAuth()}>
+            <RealtyProvider value={spaghetti.getRealty()}>
+              <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
+            </RealtyProvider>
+          </AuthProvider>
+        </SpaghettiProvider>
+      </TheemProvider>
     )
   }
 }
+
+const Wrapper = withTheme(WrapperRaw)
 
 export const wrapRootElement = ({ element }) => <Wrapper>{element}</Wrapper>

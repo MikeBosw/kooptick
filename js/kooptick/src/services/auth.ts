@@ -58,6 +58,7 @@ export class Auth {
   }
 
   async signUp(email: string, password: string): Promise<UserInfo> {
+    this.onAuth({ userStatus: 'pending' })
     const result = await this.hoom.httpPostPublic(`/users`, { username: email, password })
     this.processJwt(result.token)
     const user = { ...result }
@@ -67,9 +68,9 @@ export class Auth {
   }
 
   async signIn(email: string, password: string): Promise<UserInfo> {
+    this.onAuth({ userStatus: 'pending' })
     const token = await this.hoom.httpPostPublic(`/token`, { username: email, password })
     this.processJwt(token)
-
     return this.fetchUserInfo()
   }
 
