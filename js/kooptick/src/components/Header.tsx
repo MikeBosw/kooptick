@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { AppBar, Box, createStyles, Grid, Theme, Typography, withStyles } from '@material-ui/core'
 import { Link } from 'gatsby'
 import { AuthConsumer } from '../context/AuthContext'
+import { ServicesContext } from '../context/ServiceContext'
 
 interface HeaderProps {
   readonly title: string
@@ -35,39 +36,47 @@ const styles = (theme: Theme) =>
     }
   })
 
-const HeaderUnstyled = ({ classes, title, hideLinks }: HeaderProps) => (
-  <Box className={classes.header}>
-    <AppBar className={classes.appBar}>
-      <Grid container direction={'row'} justify={'flex-end'}>
-        {hideLinks ? (
-          <Typography>&nbsp;</Typography>
-        ) : (
-          <AuthConsumer>
-            {auth =>
-              auth.userStatus === 'authenticated' ? (
-                <Link to={'/app/signout'}>
-                  <Typography className={classes.link}>Sign Out</Typography>
-                </Link>
-              ) : (
-                [
-                  <Link key="signup" to={'/app/signup'}>
-                    <Typography className={classes.link}>Sign Up</Typography>
-                  </Link>,
-
-                  <Link key={'signin'} to={'/app/signin'}>
-                    <Typography className={classes.link}>Log In</Typography>
+const HeaderUnstyled = ({ classes, title, hideLinks }: HeaderProps) => {
+  const services = useContext(ServicesContext)
+  return (
+    <Box className={classes.header}>
+      <AppBar className={classes.appBar}>
+        <Grid container direction={'row'} justify={'flex-end'}>
+          {hideLinks ? (
+            <Typography>&nbsp;</Typography>
+          ) : (
+            <AuthConsumer>
+              {auth =>
+                auth.userStatus === 'authenticated' ? (
+                  <Link
+                    to={'/'}
+                    onClick={() => {
+                      services.auth.signOut().then()
+                    }}
+                  >
+                    <Typography className={classes.link}>Sign Out</Typography>
                   </Link>
-                ]
-              )
-            }
-          </AuthConsumer>
-        )}
-      </Grid>
-    </AppBar>
-    <Typography className={classes.headerText} variant={'h2'} color={'textPrimary'}>
-      {title}
-    </Typography>
-  </Box>
-)
+                ) : (
+                  [
+                    <Link key="signup" to={'/app/signup'}>
+                      <Typography className={classes.link}>Sign Up</Typography>
+                    </Link>,
+
+                    <Link key={'signin'} to={'/app/signin'}>
+                      <Typography className={classes.link}>Log In</Typography>
+                    </Link>
+                  ]
+                )
+              }
+            </AuthConsumer>
+          )}
+        </Grid>
+      </AppBar>
+      <Typography className={classes.headerText} variant={'h2'} color={'textPrimary'}>
+        {title}
+      </Typography>
+    </Box>
+  )
+}
 
 export const Header = withStyles(styles)(HeaderUnstyled)

@@ -24,7 +24,7 @@ const styles = (theme: Theme) =>
       marginBottom: theme.spacing() * 2
     },
     input: {
-      width: theme.spacing() * 10
+      width: theme.spacing() * 13
     },
     formInput: {
       marginTop: theme.spacing()
