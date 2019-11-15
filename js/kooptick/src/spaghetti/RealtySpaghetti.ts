@@ -12,11 +12,12 @@ export class RealtySpaghetti {
   }
 
   setRealties(realties: Realty[]) {
-    if (JSON.stringify(realties) === JSON.stringify(this.state.realties)) {
+    const newState = { loaded: true, realties: [...realties] }
+    if (JSON.stringify(newState) === JSON.stringify(this.state)) {
       return
     }
     console.log('realties updated:', realties)
-    this.state = { loaded: true, realties: [...realties] }
+    this.state = newState
     this.onChange()
   }
 
