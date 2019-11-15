@@ -10,9 +10,11 @@ export const SignOut = ({ redirect }: { redirect: string; path: string }) => {
     if (authState.userStatus === 'anonymous') {
       return
     }
-    services.auth.signOut().then(async () => {
+    const signOut = async () => {
       await navigate(redirect)
-    })
+      await services.auth.signOut()
+    }
+    signOut().then()
   })
   return <span />
 }

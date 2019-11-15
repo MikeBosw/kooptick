@@ -33,7 +33,7 @@ class AppPage extends React.Component<AppPageProps, AppPageState> {
                 ) : (
                   [
                     <RegisterListingsCount key={'register/listings'} default />,
-                    <SignOut key={'signout'} redirect={'register/listings'} path={'signout'} />
+                    <SignOut key={'signout'} redirect={'/'} path={'signout'} />
                   ]
                 )}
               </Router>
