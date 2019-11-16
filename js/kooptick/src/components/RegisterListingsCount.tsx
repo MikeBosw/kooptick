@@ -11,8 +11,10 @@ import {
   withStyles
 } from '@material-ui/core'
 import { Home } from '@material-ui/icons'
-import React from 'react'
-import { navigate } from '@reach/router'
+import React, { useContext } from 'react'
+import { ServicesContext } from '../context/ServiceContext'
+import { RealtyStub } from '../services/realtor'
+import { AuthContext } from '../context/AuthContext'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
@@ -41,6 +43,8 @@ const useStyles = makeStyles(styles)
 
 const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> = () => {
   const classes = useStyles()
+  const services = useContext(ServicesContext)
+  const authState = useContext(AuthContext)
 
   const getPrice = (realties: any) => {
     return Math.ceil((realties + 1) / 5) * 6
@@ -76,7 +80,11 @@ const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> =
   }
 
   const onNextClick = () => {
-    navigate(`/app/register/details/${realtyCount}`).then()
+    const stubs: Array<RealtyStub> = []
+    for (let i = 0; i < realtyCount; i++) {
+      stubs.push({ name: `Property #${i + 1}`, address: '' })
+    }
+    services.realtor.create(stubs, authState.userInfo!.id).catch()
   }
 
   return (

@@ -42,6 +42,7 @@ class WrapperRaw extends React.Component {
 
     const onAuthRefresh = accessToken => {
       streem.onAuthRefresh(accessToken)
+      hoom.onAuthRefresh(accessToken)
     }
 
     const onSignOut = () => {

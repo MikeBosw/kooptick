@@ -59,7 +59,12 @@ export class Auth {
 
   async signUp(email: string, password: string): Promise<UserInfo> {
     this.onAuth({ userStatus: 'pending' })
-    const result = await this.hoom.httpPostPublic(`/users`, { username: email, password })
+    const result = (
+      await this.hoom.httpPostPublic(`/users`, {
+        username: email,
+        password
+      })
+    ).orElseThrow()
     this.processJwt(result.token)
     const user = { ...result }
     delete user.token
@@ -69,7 +74,12 @@ export class Auth {
 
   async signIn(email: string, password: string): Promise<UserInfo> {
     this.onAuth({ userStatus: 'pending' })
-    const token = await this.hoom.httpPostPublic(`/token`, { username: email, password })
+    const token = (
+      await this.hoom.httpPostPublic(`/token`, {
+        username: email,
+        password
+      })
+    ).orElseThrow()
     this.processJwt(token)
     return this.fetchUserInfo()
   }
@@ -97,7 +107,9 @@ export class Auth {
     if (!refreshToken) {
       throw new HoomError('no token available for JWT refresh', {})
     }
-    const result = await this.hoom.httpPostPublic(`/token/refresh`, { refresh: refreshToken })
+    const result = (
+      await this.hoom.httpPostPublic(`/token/refresh`, { refresh: refreshToken })
+    ).orElseThrow()
     localStorage.setItem(ACCESS_TOKEN, result.access)
     this.onAuthRefresh(result.access)
     return result.access
@@ -118,7 +130,7 @@ export class Auth {
     if (!accessToken) {
       throw new Error('cannot fetch user info without an access token')
     }
-    const user: UserInfo = await this.hoom.httpGet(`/users/current`, accessToken)
+    const user: UserInfo = (await this.hoom.httpGet(`/users/current`, accessToken)).orElseThrow()
     console.log('fully logged in')
     this.onAuth({ userInfo: user, userStatus: 'authenticated' }, accessToken)
     return user

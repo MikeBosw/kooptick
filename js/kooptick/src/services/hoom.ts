@@ -1,4 +1,5 @@
 import fetch from 'isomorphic-fetch'
+import { failure, ok, Result } from '../lib/types'
 
 const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 
@@ -41,6 +42,10 @@ export class Hoom {
     this.accessToken = accessToken
   }
 
+  onAuthRefresh(accessToken: string) {
+    this.accessToken = accessToken
+  }
+
   onSignOut() {
     this.accessToken = undefined
   }
@@ -50,32 +55,36 @@ export class Hoom {
     path: string,
     body: any,
     headers: any
-  ): Promise<any> {
+  ): Promise<Result<any, HoomError>> {
     const reply = await fetch(`${HOOM_URL}/${normalizedPath(path)}/`, {
       method,
       headers,
       body: body && JSON.stringify(body)
     })
     if (reply.status >= 400) {
-      throw await HoomError.from(reply)
+      return failure(await HoomError.from(reply))
     }
-    return reply.json()
+    try {
+      return ok(await reply.json())
+    } catch (error) {
+      return failure(await HoomError.from(reply))
+    }
   }
 
-  async httpPostPublic(path: string, body: any): Promise<any> {
+  async httpPostPublic(path: string, body: any): Promise<Result<any, HoomError>> {
     return Hoom.http('POST', path, body, {
       'Content-Type': 'application/json'
     })
   }
 
-  async httpPost(path: string, body: any): Promise<any> {
+  async httpPost(path: string, body: any): Promise<Result<any, HoomError>> {
     return Hoom.http('POST', path, body, {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${this.accessToken}`
     })
   }
 
-  async httpGet(path: string, accessToken?: string): Promise<any> {
+  async httpGet(path: string, accessToken?: string): Promise<Result<any, HoomError>> {
     return Hoom.http('GET', path, undefined, {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken || this.accessToken}`
