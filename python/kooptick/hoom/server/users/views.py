@@ -69,6 +69,9 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
             request.data['email'] = request.data['username']
         if 'username' not in request.data:
             request.data['username'] = request.data['email']
+        # store the case-sensitive version of their username
+        request.data['display_name'] = request.data['username']
+        # ...but make the primary key lowercase.
         request.data['email'] = request.data['email'].lower()
         request.data['username'] = request.data['username'].lower()
         serializer = UserWithJwtSerializer(data=request.data)

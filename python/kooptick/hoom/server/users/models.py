@@ -11,6 +11,7 @@ class User(AbstractUser):
     # We inherit username, first name, last name, and email from AbstractUser.
     # Among other things.
 
+    display_name = models.CharField(max_length=150, unique=True)
     phone_number = models.CharField(max_length=40, blank=True)
     gender = models.CharField(max_length=40,
                               choices=(
