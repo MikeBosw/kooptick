@@ -10,6 +10,7 @@ import { RealtyContext } from '../context/RealtyContext'
 import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@material-ui/core'
 import { makeStyles } from '@material-ui/styles'
 import { TheemContext } from '../context/TheemContext'
+import { Dashboard } from '../components/Dashboard'
 
 const useStylesWithTheme = (theme: Theme) =>
   makeStyles({
@@ -76,10 +77,6 @@ const LoadingScreen = () => {
   )
 }
 
-const Home: React.FunctionComponent<{ path?: string; default?: boolean }> = () => (
-  <div>Welcome, person with properties.</div>
-)
-
 const MainComponent = () => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
@@ -98,7 +95,7 @@ const MainComponent = () => {
       {realtyState.loaded && (
         <Router basepath={'app'}>
           <RegisterListingsCount key={'register'} path={'register'} default={brandNewUser} />
-          <Home key={'home'} path={'home'} default={!brandNewUser} />
+          <Dashboard key={'home'} path={'home'} default={!brandNewUser} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>
       )}

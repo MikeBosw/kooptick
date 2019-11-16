@@ -11,12 +11,10 @@ import {
   withStyles
 } from '@material-ui/core'
 import { Home } from '@material-ui/icons'
-import React, { useContext, useEffect } from 'react'
+import React, { useContext } from 'react'
 import { ServicesContext } from '../context/ServiceContext'
 import { RealtyStub } from '../services/realtor'
 import { AuthContext } from '../context/AuthContext'
-import { RealtyContext } from '../context/RealtyContext'
-import { navigate } from '@reach/router'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
