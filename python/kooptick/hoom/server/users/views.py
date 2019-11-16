@@ -69,6 +69,8 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
             request.data['email'] = request.data['username']
         if 'username' not in request.data:
             request.data['username'] = request.data['email']
+        request.data['email'] = request.data['email'].lower()
+        request.data['username'] = request.data['username'].lower()
         serializer = UserWithJwtSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
