@@ -15,6 +15,13 @@ const styles = (theme: Theme) =>
     appBar: {
       paddingRight: theme.spacing()
     },
+    welcomeMessage: {
+      position: 'absolute',
+      left: theme.spacing(),
+      height: '100%',
+      top: theme.spacing() * 0.5,
+      color: '#98a8fd'
+    },
     header: {
       textAlign: 'center',
       paddingTop: theme.spacing() * 6,
@@ -47,26 +54,34 @@ const HeaderUnstyled = ({ classes, title, hideLinks }: HeaderProps) => {
           ) : (
             <AuthConsumer>
               {auth =>
-                auth.userStatus === 'authenticated' ? (
-                  <Link
-                    to={'/'}
-                    onClick={() => {
-                      services.auth.signOut().then()
-                    }}
-                  >
-                    <Typography className={classes.link}>Sign Out</Typography>
-                  </Link>
-                ) : (
-                  [
-                    <Link key="signup" to={'/app/signup'}>
-                      <Typography className={classes.link}>Sign Up</Typography>
-                    </Link>,
+                auth.userStatus === 'authenticated'
+                  ? [
+                      <Typography
+                        key={'username'}
+                        variant={'caption'}
+                        className={classes.welcomeMessage}
+                      >
+                        {auth.userInfo!.username}
+                      </Typography>,
+                      <Link
+                        key={'signout'}
+                        to={'/'}
+                        onClick={() => {
+                          services.auth.signOut().then()
+                        }}
+                      >
+                        <Typography className={classes.link}>Sign Out</Typography>
+                      </Link>
+                    ]
+                  : [
+                      <Link key="signup" to={'/app/signup'}>
+                        <Typography className={classes.link}>Sign Up</Typography>
+                      </Link>,
 
-                    <Link key={'signin'} to={'/app/signin'}>
-                      <Typography className={classes.link}>Log In</Typography>
-                    </Link>
-                  ]
-                )
+                      <Link key={'signin'} to={'/app/signin'}>
+                        <Typography className={classes.link}>Log In</Typography>
+                      </Link>
+                    ]
               }
             </AuthConsumer>
           )}

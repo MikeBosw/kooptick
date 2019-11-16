@@ -1,7 +1,6 @@
 import React from 'react'
 import { graphql, useStaticQuery } from 'gatsby'
 import { Helmet } from 'react-helmet'
-import { SiteMetadataQuery } from 'generated/types/gatsby'
 import { Header } from './Header'
 import { Theme, withStyles } from '@material-ui/core'
 
@@ -31,7 +30,7 @@ interface LayoutProps {
 }
 
 const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
-  const data = useStaticQuery<SiteMetadataQuery>(graphql`
+  const data = useStaticQuery(graphql`
     query SiteMetadata {
       site {
         siteMetadata {
@@ -59,6 +58,9 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
         ]}
       />
       <Header title={data.site.siteMetadata.title} hideLinks={hideLinks} />
+
+      <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
       <div className={classes.defaultLayout}>{children}</div>
     </main>
   )
