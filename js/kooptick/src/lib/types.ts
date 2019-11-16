@@ -1,5 +1,7 @@
 export type Result<T, E extends Error> = Ok<T, E> | Failure<T, E>
 
+export type AsyncResult<T, E extends Error> = Promise<Result<T, E>>
+
 export class Ok<T, E extends Error> {
   readonly value: T
 
@@ -21,6 +23,15 @@ export class Ok<T, E extends Error> {
 
   orElseThrow(): T {
     return this.value
+  }
+
+  ifOk(fn: (v: T) => any): Result<T, E> {
+    fn(this.value)
+    return this
+  }
+
+  ifFailure(fn: (e: E) => any): Result<T, E> {
+    return this
   }
 }
 
@@ -45,6 +56,15 @@ export class Failure<T, E extends Error> {
 
   orElseThrow(): T {
     throw this.error
+  }
+
+  ifOk(fn: (v: T) => any): Result<T, E> {
+    return this
+  }
+
+  ifFailure(fn: (e: E) => any): Result<T, E> {
+    fn(this.error)
+    return this
   }
 }
 

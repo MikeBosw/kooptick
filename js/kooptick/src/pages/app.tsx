@@ -76,6 +76,10 @@ const LoadingScreen = () => {
   )
 }
 
+const Home: React.FunctionComponent<{ path?: string; default?: boolean }> = () => (
+  <div>Welcome, person with properties.</div>
+)
+
 const MainComponent = () => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
@@ -86,12 +90,15 @@ const MainComponent = () => {
       </Router>
     )
   }
+  console.log('realties:', realtyState.realties)
+  const brandNewUser = !realtyState.realties.length
   return (
     <div>
       <LoadingScreen />
       {realtyState.loaded && (
         <Router basepath={'app'}>
-          <RegisterListingsCount key={'register/listings'} default />
+          <RegisterListingsCount key={'register'} path={'register'} default={brandNewUser} />
+          <Home key={'home'} path={'home'} default={!brandNewUser} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>
       )}

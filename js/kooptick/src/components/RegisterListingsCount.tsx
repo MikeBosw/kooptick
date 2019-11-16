@@ -11,10 +11,12 @@ import {
   withStyles
 } from '@material-ui/core'
 import { Home } from '@material-ui/icons'
-import React, { useContext } from 'react'
+import React, { useContext, useEffect } from 'react'
 import { ServicesContext } from '../context/ServiceContext'
 import { RealtyStub } from '../services/realtor'
 import { AuthContext } from '../context/AuthContext'
+import { RealtyContext } from '../context/RealtyContext'
+import { navigate } from '@reach/router'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
@@ -41,7 +43,10 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> = () => {
+const RegisterListingsCountRaw: React.FunctionComponent<{
+  default?: boolean
+  path?: string
+}> = () => {
   const classes = useStyles()
   const services = useContext(ServicesContext)
   const authState = useContext(AuthContext)
@@ -52,6 +57,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> =
 
   const [realtyCount, setRealtyCount] = React.useState<number | ''>(1)
   const [price, setPrice] = React.useState(getPrice(1))
+  const [pending, setPending] = React.useState(false)
 
   const updatePrice = (realties: any) => {
     if (realties === '') {
@@ -79,12 +85,20 @@ const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> =
     }
   }
 
-  const onNextClick = () => {
+  const onNextClick = async () => {
     const stubs: Array<RealtyStub> = []
     for (let i = 0; i < realtyCount; i++) {
       stubs.push({ name: `Property #${i + 1}`, address: '' })
     }
-    services.realtor.create(stubs, authState.userInfo!.id).catch()
+    setPending(true)
+    const creation = services.realtor.create(stubs, authState.userInfo!.id)
+    ;(await creation).ifFailure(error => {
+      // only set pending to false if there was a failure.
+      // if not, the user should shortly be progressed.
+      setPending(false)
+      // TODO: display error to user
+      console.error('error creating realties:', error)
+    })
   }
 
   return (
@@ -139,6 +153,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{ default?: boolean }> =
               className={classes.nextButton}
               color={'secondary'}
               variant={'contained'}
+              disabled={pending}
             >
               Next
             </Button>

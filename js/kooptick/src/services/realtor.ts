@@ -1,6 +1,7 @@
 import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
-import { Hoom } from './hoom'
+import { Hoom, HoomError } from './hoom'
+import { AsyncResult, Result } from '../lib/types'
 
 const GET_REALTIES = gql`
   subscription($userId: uuid!) {
@@ -47,12 +48,24 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
     this.onRealties(result.data.realties_realty)
   }
 
-  async create(realties: RealtyStub[], userId: string) {
+  async create(realties: RealtyStub[], userId: string): AsyncResult<Array<Realty>, HoomError> {
     const realtiesWithUser = realties.map((stub: RealtyStub) => ({
       name: stub.name,
       address: stub.address,
       user: this.hoom.resourceUrl('users', userId)
     }))
-    return this.hoom.httpPost('realties', realtiesWithUser)
+    const result: Result<Array<RealtyStub & { url: string }>, HoomError> = await this.hoom.httpPost(
+      'realties',
+      realtiesWithUser
+    )
+    const idFromUrl = (url: string) =>
+      url.substring(url.substring(0, url.length - 1).lastIndexOf('/'), url.length - 1)
+    return result.map(realtiesWithoutUser =>
+      realtiesWithoutUser.map(stub => ({
+        name: stub.name,
+        address: stub.address,
+        id: idFromUrl(stub.url)
+      }))
+    )
   }
 }
