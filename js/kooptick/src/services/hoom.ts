@@ -1,5 +1,5 @@
 import fetch from 'isomorphic-fetch'
-import { failure, ok, Result } from '../lib/types'
+import { failure, ok, Result } from '../lib/result'
 
 const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 

@@ -1,7 +1,7 @@
 import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
-import { AsyncResult, Result } from '../lib/types'
+import { AsyncResult, Result } from '../lib/result'
 
 const GET_REALTIES = gql`
   subscription($userId: uuid!) {

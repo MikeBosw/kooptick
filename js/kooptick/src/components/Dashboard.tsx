@@ -2,6 +2,7 @@ import React, { useContext } from 'react'
 import { AuthContext } from '../context/AuthContext'
 import { navigate } from '@reach/router'
 import { Container, Grid, makeStyles, Theme, Typography } from '@material-ui/core'
+import { Routable } from '../lib/routable'
 
 const styles = (theme: Theme) => ({
   dashboardContainer: {}
@@ -9,7 +10,7 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-export const Dashboard: React.FunctionComponent<{ path?: string; default?: boolean }> = () => {
+export const Dashboard: React.FunctionComponent<Routable> = () => {
   const authState = useContext(AuthContext)
   const classes = useStyles()
 
