@@ -14,6 +14,7 @@ import com.kooptick.fick.common.jdbi.JdbiModule;
 import com.kooptick.fick.common.json.JsonModule;
 import com.kooptick.fick.common.random.RandomModule;
 import com.kooptick.fick.common.time.TimeModule;
+import com.kooptick.fick.hoom.HoomClientModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
@@ -54,7 +55,7 @@ public final class Modules {
   }
 
   private static ImmutableList<Module> getBusinessModules() {
-    return ImmutableList.of(new EchoServiceModule());
+    return ImmutableList.of(new EchoServiceModule(), new HoomClientModule());
   }
 
   private static ImmutableList<Module> getHttpModules() {
