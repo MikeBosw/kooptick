@@ -1,7 +1,7 @@
 package com.kooptick.fick.common.time.testing;
 
-import com.kooptick.fick.common.time.WallClock;
 import com.google.inject.Singleton;
+import com.kooptick.fick.common.time.WallClock;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

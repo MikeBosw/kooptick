@@ -1,8 +1,8 @@
 package com.kooptick.fick.service.echo;
 
-import com.kooptick.fick.entity.Echo;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Singleton;
+import com.kooptick.fick.entity.Echo;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Singleton

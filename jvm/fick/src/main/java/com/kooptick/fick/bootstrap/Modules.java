@@ -1,5 +1,10 @@
 package com.kooptick.fick.bootstrap;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Iterables;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Module;
 import com.kooptick.fick.common.Env;
 import com.kooptick.fick.common.EnvModule;
 import com.kooptick.fick.common.id.IdModule;
@@ -8,11 +13,6 @@ import com.kooptick.fick.common.json.JsonModule;
 import com.kooptick.fick.common.random.RandomModule;
 import com.kooptick.fick.common.time.TimeModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.google.inject.Module;
 import javax.annotation.concurrent.GuardedBy;
 
 /**

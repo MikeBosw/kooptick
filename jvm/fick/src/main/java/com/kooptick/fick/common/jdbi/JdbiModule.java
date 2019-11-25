@@ -1,9 +1,9 @@
 package com.kooptick.fick.common.jdbi;
 
-import com.kooptick.fick.common.Env;
 import com.google.gson.Gson;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.kooptick.fick.common.Env;
 import javax.inject.Singleton;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;

@@ -1,8 +1,8 @@
 package com.kooptick.fick.endpoint;
 
+import com.google.common.collect.ImmutableList;
 import com.kooptick.fick.entity.Echo;
 import com.kooptick.fick.service.echo.EchoService;
-import com.google.common.collect.ImmutableList;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;

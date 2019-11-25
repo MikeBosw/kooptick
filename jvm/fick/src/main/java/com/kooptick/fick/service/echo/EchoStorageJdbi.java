@@ -2,9 +2,9 @@ package com.kooptick.fick.service.echo;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
-import com.kooptick.fick.entity.Echo;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Singleton;
+import com.kooptick.fick.entity.Echo;
 import javax.inject.Inject;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;

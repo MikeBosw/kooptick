@@ -1,9 +1,9 @@
 package com.kooptick.fick.common.time;
 
-import com.kooptick.fick.common.Env;
-import com.kooptick.fick.common.time.testing.FakeClock;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.kooptick.fick.common.Env;
+import com.kooptick.fick.common.time.testing.FakeClock;
 import java.time.Clock;
 import javax.inject.Singleton;
 

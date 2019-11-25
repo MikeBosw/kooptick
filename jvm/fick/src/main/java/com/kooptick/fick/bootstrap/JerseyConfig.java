@@ -1,8 +1,8 @@
 package com.kooptick.fick.bootstrap;
 
-import com.kooptick.fick.common.Env;
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import com.kooptick.fick.common.Env;
 import javax.inject.Inject;
 import org.glassfish.hk2.api.ServiceLocator;
 import org.glassfish.jersey.internal.inject.InjectionManager;
