@@ -10,6 +10,6 @@ RUN mvn -DskipTests=true -f /home/app/pom.xml package
 # Package stage
 #
 FROM openjdk:12
-COPY --from=build /home/app/target/FooBar.jar /usr/local/lib/main.jar
-EXPOSE 8080
+COPY --from=build /home/app/target/Fick.jar /usr/local/lib/main.jar
+EXPOSE 8181
 ENTRYPOINT ["java","-jar","/usr/local/lib/main.jar"]
