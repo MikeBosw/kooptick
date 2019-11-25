@@ -5,6 +5,7 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.fick.auth.key.KeyUsage;
 import com.kooptick.fick.auth.key.Keychain;
+import com.kooptick.fick.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -37,12 +38,14 @@ final class JwtParserImpl implements JwtParser {
       logger.atSevere().withCause(e).log("invalid JWT: %s", jwt);
       return Optional.empty();
     }
+    Map hoomClaims = result.get("https://hoom.kooptick.com/api/v1/token/", Map.class);
+    String userId = (String) hoomClaims.get("x-hoom-user-id");
+    String username = (String) hoomClaims.get("x-hoom-username");
     @SuppressWarnings("unchecked")
-    List<String> roles =
-        (List<String>)
-            result.get("https://hoom.kooptick.com/api/v1/token/", Map.class).get("x-hoom-roles");
+    List<String> roles = (List<String>) hoomClaims.get("x-hoom-roles");
     return Optional.of(
         JwtInfo.create(
-            roles.stream().map(String::toUpperCase).map(Role::valueOf).collect(toImmutableSet())));
+            roles.stream().map(String::toUpperCase).map(Role::valueOf).collect(toImmutableSet()),
+            User.builder().id(userId).username(username).build()));
   }
 }

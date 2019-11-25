@@ -4,9 +4,12 @@ import com.google.inject.Injector;
 import com.google.inject.Singleton;
 import com.kooptick.fick.auth.AuthFilter;
 import com.kooptick.fick.common.Env;
+import com.kooptick.fick.entity.User;
 import javax.inject.Inject;
 import org.glassfish.hk2.api.ServiceLocator;
+import org.glassfish.hk2.utilities.binding.AbstractBinder;
 import org.glassfish.jersey.internal.inject.InjectionManager;
+import org.glassfish.jersey.process.internal.RequestScoped;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.spi.Container;
 import org.glassfish.jersey.server.spi.ContainerLifecycleListener;
@@ -37,6 +40,13 @@ final class JerseyConfig extends ResourceConfig {
 
   private void setUpAuth() {
     register(AuthFilter.class);
+    register(
+        new AbstractBinder() {
+          @Override
+          protected void configure() {
+            bindFactory(UserProvider.class).to(User.class).in(RequestScoped.class);
+          }
+        });
   }
 
   private void setUpRestEndpoints() {

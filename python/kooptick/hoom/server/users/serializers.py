@@ -33,7 +33,8 @@ class HoomTokenObtainPairSerializer(TokenObtainPairSerializer):
         }
         token['https://hoom.kooptick.com/api/v1/token/'] = {
             'x-hoom-roles': [hoom_role],
-            'x-hasura-user-id': str(user.id),
+            'x-hoom-user-id': str(user.id),
+            'x-hoom-username': str(user.username),
         }
         return token
 
