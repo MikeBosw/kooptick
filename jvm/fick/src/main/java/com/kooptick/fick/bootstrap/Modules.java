@@ -5,6 +5,8 @@ import com.google.common.collect.Iterables;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.kooptick.fick.auth.AuthModule;
+import com.kooptick.fick.auth.key.KeychainModule;
 import com.kooptick.fick.common.Env;
 import com.kooptick.fick.common.EnvModule;
 import com.kooptick.fick.common.id.IdModule;
@@ -13,6 +15,7 @@ import com.kooptick.fick.common.json.JsonModule;
 import com.kooptick.fick.common.random.RandomModule;
 import com.kooptick.fick.common.time.TimeModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
+import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
 
 /**
@@ -35,11 +38,11 @@ public final class Modules {
    * Modules.injector()}, provided that there is only one {@link Modules} class per JVM (which there
    * should be).
    */
-  public static Injector injector(Env env) {
+  public static Injector injector(Env env, Module... modules) {
     if (injector == null) {
       synchronized (INJECTOR_LOCK) {
         if (injector == null) {
-          injector = Guice.createInjector(modules(env));
+          injector = Guice.createInjector(Iterables.concat(modules(env), Arrays.asList(modules)));
         }
       }
     }
@@ -55,7 +58,7 @@ public final class Modules {
   }
 
   private static ImmutableList<Module> getHttpModules() {
-    return ImmutableList.of(new BootstrapModule());
+    return ImmutableList.of(new BootstrapModule(), new AuthModule());
   }
 
   private static ImmutableList<Module> getCommonModules(Env env) {
@@ -65,6 +68,7 @@ public final class Modules {
         new TimeModule(),
         new IdModule(),
         new RandomModule(),
-        new JdbiModule());
+        new JdbiModule(),
+        new KeychainModule());
   }
 }

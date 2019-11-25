@@ -2,6 +2,7 @@ package com.kooptick.fick.bootstrap;
 
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import com.kooptick.fick.auth.AuthFilter;
 import com.kooptick.fick.common.Env;
 import javax.inject.Inject;
 import org.glassfish.hk2.api.ServiceLocator;
@@ -31,6 +32,11 @@ final class JerseyConfig extends ResourceConfig {
     setUpRestEndpoints();
     setUpJsonSupport(jerseyGsonAdapter);
     setUpGuiceSupport(env);
+    setUpAuth();
+  }
+
+  private void setUpAuth() {
+    register(AuthFilter.class);
   }
 
   private void setUpRestEndpoints() {

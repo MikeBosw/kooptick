@@ -3,6 +3,7 @@ package com.kooptick.fick.endpoint;
 import com.google.common.collect.ImmutableList;
 import com.kooptick.fick.entity.Echo;
 import com.kooptick.fick.service.echo.EchoService;
+import javax.annotation.security.PermitAll;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -16,6 +17,7 @@ import javax.ws.rs.core.MediaType;
  * HTTP endpoint.
  */
 @Path("echo")
+@PermitAll
 public final class EchoHttp {
 
   private final EchoService echoService;

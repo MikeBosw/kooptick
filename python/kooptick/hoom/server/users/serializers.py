@@ -25,10 +25,14 @@ class HoomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
-        hasura_role = 'admin' if user.is_superuser else 'user'
+        hoom_role = 'admin' if user.is_superuser else 'user'
         token['https://hasura.io/jwt/claims'] = {
-            'x-hasura-allowed-roles': [hasura_role],
-            'x-hasura-default-role': hasura_role,
+            'x-hasura-allowed-roles': [hoom_role],
+            'x-hasura-default-role': hoom_role,
+            'x-hasura-user-id': str(user.id),
+        }
+        token['https://hoom.kooptick.com/api/v1/token/'] = {
+            'x-hoom-roles': [hoom_role],
             'x-hasura-user-id': str(user.id),
         }
         return token
