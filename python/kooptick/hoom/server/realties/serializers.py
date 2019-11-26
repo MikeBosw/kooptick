@@ -33,4 +33,4 @@ class RealtySerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = Realty
-        fields = '__all__'
+        fields = ['address', 'name', 'url', 'user', 'id']
