@@ -9,6 +9,7 @@ import com.kooptick.fick.auth.AuthModule;
 import com.kooptick.fick.auth.key.KeychainModule;
 import com.kooptick.fick.common.Env;
 import com.kooptick.fick.common.EnvModule;
+import com.kooptick.fick.common.http.HttpModule;
 import com.kooptick.fick.common.id.IdModule;
 import com.kooptick.fick.common.jdbi.JdbiModule;
 import com.kooptick.fick.common.json.JsonModule;
@@ -51,15 +52,11 @@ public final class Modules {
   }
 
   private static Iterable<Module> modules(Env env) {
-    return Iterables.concat(getCommonModules(env), getHttpModules(), getBusinessModules());
+    return Iterables.concat(getCommonModules(env), getBusinessModules());
   }
 
   private static ImmutableList<Module> getBusinessModules() {
     return ImmutableList.of(new EchoServiceModule(), new HoomClientModule());
-  }
-
-  private static ImmutableList<Module> getHttpModules() {
-    return ImmutableList.of(new BootstrapModule(), new AuthModule());
   }
 
   private static ImmutableList<Module> getCommonModules(Env env) {
@@ -70,6 +67,9 @@ public final class Modules {
         new IdModule(),
         new RandomModule(),
         new JdbiModule(),
-        new KeychainModule());
+        new KeychainModule(),
+        new BootstrapModule(),
+        new AuthModule(),
+        new HttpModule());
   }
 }

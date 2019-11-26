@@ -1,9 +1,13 @@
 package com.kooptick.fick.hoom
 
 import com.google.inject.AbstractModule
+import com.google.inject.assistedinject.FactoryModuleBuilder
 
 class HoomClientModule : AbstractModule() {
     override fun configure() {
-        bind(HoomClient.Factory::class.java).to(HoomClientImplFake.Factory::class.java)
+        install(
+                FactoryModuleBuilder()
+                        .implement(HoomClient::class.java, HoomClientImpl::class.java)
+                        .build(HoomClient.Factory::class.java))
     }
 }

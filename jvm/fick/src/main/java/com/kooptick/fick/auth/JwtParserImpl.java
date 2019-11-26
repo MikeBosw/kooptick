@@ -44,8 +44,15 @@ final class JwtParserImpl implements JwtParser {
     @SuppressWarnings("unchecked")
     List<String> roles = (List<String>) hoomClaims.get("x-hoom-roles");
     return Optional.of(
-        JwtInfo.create(
-            roles.stream().map(String::toUpperCase).map(Role::valueOf).collect(toImmutableSet()),
-            User.builder().id(userId).username(username).build()));
+        JwtInfo.builder()
+            .roles(
+                roles
+                    .stream()
+                    .map(String::toUpperCase)
+                    .map(Role::valueOf)
+                    .collect(toImmutableSet()))
+            .user(User.builder().id(userId).username(username).build())
+            .expiration(result.getExpiration().toInstant())
+            .build());
   }
 }
