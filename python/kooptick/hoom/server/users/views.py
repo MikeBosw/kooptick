@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated, BasePermission, \
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .util import SERVICE_ID_BY_USERNAME
 from .models import User
 from .serializers import UserDefaultSerializer, UserWithJwtSerializer, \
     HoomTokenObtainPairSerializer
@@ -74,6 +75,9 @@ class UserViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,
         # ...but make the primary key lowercase.
         request.data['email'] = request.data['email'].lower()
         request.data['username'] = request.data['username'].lower()
+        # forbid service accounts from being created.
+        if request.data['username'] in SERVICE_ID_BY_USERNAME:
+            return Response('Unavailable.', status=status.HTTP_400_BAD_REQUEST)
         serializer = UserWithJwtSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)

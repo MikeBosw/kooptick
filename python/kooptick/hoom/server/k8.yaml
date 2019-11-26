@@ -77,6 +77,11 @@ spec:
                 secretKeyRef:
                   name: hoom-jwt-keys-${ENVIRONMENT}
                   key: verifying
+            - name: SERVICE_ACCOUNT_PASSWORD_FICK
+              valueFrom:
+                secretKeyRef:
+                  name: service-credentials-fick-${ENVIRONMENT}
+                  key: password
             # [END cloudsql_secrets]
         ports:
         - containerPort: 8080
