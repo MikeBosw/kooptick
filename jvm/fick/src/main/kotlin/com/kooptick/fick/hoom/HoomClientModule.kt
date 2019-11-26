@@ -5,6 +5,7 @@ import com.google.inject.assistedinject.FactoryModuleBuilder
 
 class HoomClientModule : AbstractModule() {
     override fun configure() {
+        bind(HoomClientAdmin::class.java).to(HoomClientAdminImpl::class.java)
         install(
                 FactoryModuleBuilder()
                         .implement(HoomClient::class.java, HoomClientImpl::class.java)

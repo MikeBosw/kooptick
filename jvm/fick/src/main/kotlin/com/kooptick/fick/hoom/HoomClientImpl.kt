@@ -8,31 +8,20 @@ import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.inject.assistedinject.Assisted
-import com.kooptick.fick.auth.JwtInfo
-import com.kooptick.fick.auth.JwtParser
-import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.User
-import com.kooptick.fick.hoom.HoomConstants.HOOM_PASSWORD
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
+import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
-import java.time.Duration
-import java.util.Optional
 import javax.inject.Inject
-import kotlinx.coroutines.future.await
-
-private object HoomConstants {
-    val HOOM_URL = checkNotNull(System.getenv("HOOM_URL"))
-    val HOOM_PASSWORD = checkNotNull(System.getenv("SERVICE_ACCOUNT_PASSWORD_FICK"))
-}
 
 private object HoomSharedState {
     /** The Hoom access token for Fick's service account. */
@@ -43,51 +32,18 @@ private object HoomSharedState {
 }
 
 class HoomClientImpl @Inject constructor(
-    @Assisted override val user: User,
-    private val http: HttpClient,
-    private val jwtParser: JwtParser,
-    private val clock: WallClock,
-    private val gson: Gson
+        @Assisted override val user: User,
+        private val http: HttpClient,
+        private val hoomAdmin: HoomClientAdmin,
+        private val gson: Gson
 ) : HoomClient {
 
-    private fun ifFresh(hat: String?): Optional<String> {
-        if (hat == null) {
-            return Optional.empty()
-        }
-        if (Optional.ofNullable(hat)
-                        .flatMap(jwtParser::decode)
-                        .map(JwtInfo::expiration)
-                        // 30 seconds in the future, the token would still be valid
-                        .map(clock.rightNow().plus(Duration.ofSeconds(30))::isBefore)
-                        .orElse(false)) {
-            return Optional.empty()
-        }
-        return Optional.of(hat)
-    }
-
-    private suspend fun getOrRefreshFickHat(): String {
-        val freshHat = ifFresh(hatForFick)
-        if (freshHat.isPresent) {
-            return freshHat.get()
-        }
-        val url = URI.create(HOOM_URL).resolve("token/")
-        val request = HttpRequest.newBuilder(url)
-                .header("Content-Type", "application/json")
-                .POST(BodyPublishers.ofString("""
-            {"username":"fick@kooptick.com","password":"$HOOM_PASSWORD"}
-        """.trimIndent())).build()
-        val response = this.http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
-        val newToken = JsonParser().parse(response.body()).asJsonObject.get("access").asString
-        hatForFick = newToken
-        return newToken
-    }
-
     private suspend fun getOrRefreshUserHat(): String {
-        val freshHat = ifFresh(hatByUser[user])
+        val freshHat = hoomAdmin.ifFresh(hatByUser[user])
         if (freshHat.isPresent) {
             return freshHat.get()
         }
-        val body = """ "target_user_id": "${user.id()}" """
+        val body = """{ "target_user_id": "${user.id()}" }"""
         return post(hoom("token-of/", asFick = true), body).asJsonObject.get("access").asString
     }
 
@@ -95,8 +51,13 @@ class HoomClientImpl @Inject constructor(
         checkArgument(!uri.startsWith("/") &&
                 ((!uri.contains("?") && uri.endsWith("/")) ||
                         uri.substring(0, uri.indexOf('?')).endsWith("/")))
+        if (asFick) {
+            if (!hoomAdmin.ifFresh(hatForFick).isPresent) {
+                hatForFick = hoomAdmin.fetchFreshFickHat()
+            }
+        }
         val hat: String = if (asFick) {
-            getOrRefreshFickHat()
+            hatForFick!!
         } else {
             getOrRefreshUserHat()
         }
@@ -112,7 +73,7 @@ class HoomClientImpl @Inject constructor(
                         HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch realties")
+            throw IOException("could not fetch ${request.build()}")
         }
         return JsonParser().parse(response.body())
     }
