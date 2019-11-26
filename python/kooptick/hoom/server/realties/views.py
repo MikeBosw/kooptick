@@ -19,13 +19,16 @@ class RealtyViewSet(ModelViewSet):
         user = request.user
         target_user_id = request.query_params.get('user_id', str(user.id))
         if str(user.id) != target_user_id and not user.is_superuser:
-            return Response('Forbidden.', status=status.HTTP_401_UNAUTHORIZED)
+            return Response('{"error": "forbidden"}',
+                            status=status.HTTP_401_UNAUTHORIZED)
         try:
             uuid.UUID(str(target_user_id))
         except ValueError:
-            return Response('No such user.', status=status.HTTP_400_BAD_REQUEST)
+            return Response('{"error": "no such user"}',
+                            status=status.HTTP_400_BAD_REQUEST)
         if not User.objects.filter(id=target_user_id).exists():
-            return Response('No such user.', status=status.HTTP_400_BAD_REQUEST)
+            return Response('{"error": "no such user"}',
+                            status=status.HTTP_400_BAD_REQUEST)
         return super().list(request, *args, **kwargs)
 
     def get_queryset(self):

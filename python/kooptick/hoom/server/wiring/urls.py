@@ -42,6 +42,8 @@ urlpatterns = [
          name='token_obtain_pair'),
     path('api/v1/token/refresh/', TokenRefreshView.as_view(),
          name='token_refresh'),
+    path('api/v1/token-of/', usersv.HoomTokenImpersonatePairView.as_view(),
+         name='token_impersonate_pair'),
 ]
 
 # This makes user uploads work when in dev.
