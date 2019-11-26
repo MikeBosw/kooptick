@@ -1,5 +1,6 @@
 package com.kooptick.fick.hoom
 
+import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.google.gson.Gson
@@ -19,13 +20,12 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
-import java.util.Optional
 import javax.inject.Inject
 import kotlinx.coroutines.future.await
 
-object HoomConstants {
-    val HOOM_URL = Optional.ofNullable(System.getenv("HOOM_URL")).orElseThrow()!!
-    val HOOM_PASSWORD = Optional.ofNullable(System.getenv("SERVICE_ACCOUNT_PASSWORD_FICK")).orElseThrow()!!
+private object HoomConstants {
+    val HOOM_URL = checkNotNull(System.getenv("HOOM_URL"))
+    val HOOM_PASSWORD = checkNotNull(System.getenv("SERVICE_ACCOUNT_PASSWORD_FICK"))
 }
 
 class HoomClientImpl @Inject constructor(
@@ -39,16 +39,22 @@ class HoomClientImpl @Inject constructor(
     @Volatile
     private var hoomAccessToken: String? = null
 
-    private suspend fun refreshAccessToken(): String {
+    private suspend fun getOrRefreshAccessToken(): String {
         val token = hoomAccessToken
         if (token != null) {
-            val tokenIsFresh = jwtParser.decode(token).map(JwtInfo::expiration).map { t -> clock.rightNow().plus(Duration.ofSeconds(30)).isBefore(t) }.orElse(false)
+            val tokenIsFresh = jwtParser.decode(token)
+                    .map(JwtInfo::expiration)
+                    // 30 seconds in the future, the token would still be valid
+                    .map(clock.rightNow().plus(Duration.ofSeconds(30))::isBefore)
+                    .orElse(false)
             if (tokenIsFresh) {
                 return token
             }
         }
         val url = URI.create(HOOM_URL).resolve("token/")
-        val request = HttpRequest.newBuilder(url).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString("""
+        val request = HttpRequest.newBuilder(url)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""
             {"username":"fick@kooptick.com","password":"$HOOM_PASSWORD"}
         """.trimIndent())).build()
         val response = this.http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
@@ -57,11 +63,18 @@ class HoomClientImpl @Inject constructor(
         return newToken
     }
 
+    private suspend inline fun hoom(uri: String): HttpRequest.Builder {
+        checkArgument(!uri.startsWith("/") &&
+                ((!uri.contains("?") && uri.endsWith("/")) ||
+                        uri.substring(0, uri.indexOf('?')).endsWith("/")))
+        return HttpRequest.newBuilder(URI.create(HOOM_URL).resolve(uri))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer ${getOrRefreshAccessToken()}")
+    }
+
     override suspend fun getRealties(): ImmutableSet<HoomRealty> {
-        val jwt = refreshAccessToken()
-        val url = URI.create(HOOM_URL).resolve("realties/")
-        val request = HttpRequest.newBuilder(url).header("Content-Type", "application/json").header("Authorization", "Bearer $jwt").GET().build()
-        val response = this.http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
+        val request = hoom("realties/?user_id=${user.id()}").GET().build()
+        val response = http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
         if (response.statusCode() >= 400) {
             throw IOException("could not fetch realties")
         }
