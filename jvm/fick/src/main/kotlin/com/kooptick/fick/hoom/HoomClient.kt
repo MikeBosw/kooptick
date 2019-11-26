@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet
 import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.User
-import java.util.concurrent.CompletableFuture
 
 interface HoomClient {
     val user: User

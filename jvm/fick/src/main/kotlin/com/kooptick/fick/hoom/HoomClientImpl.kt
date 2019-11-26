@@ -13,7 +13,6 @@ import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.User
 import com.kooptick.fick.hoom.HoomConstants.HOOM_PASSWORD
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
-import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -22,6 +21,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.Optional
 import javax.inject.Inject
+import kotlinx.coroutines.future.await
 
 object HoomConstants {
     val HOOM_URL = Optional.ofNullable(System.getenv("HOOM_URL")).orElseThrow()!!
@@ -29,11 +29,11 @@ object HoomConstants {
 }
 
 class HoomClientImpl @Inject constructor(
-        @Assisted override val user: User,
-        private val http: HttpClient,
-        private val jwtParser: JwtParser,
-        private val clock: WallClock,
-        private val gson: Gson
+    @Assisted override val user: User,
+    private val http: HttpClient,
+    private val jwtParser: JwtParser,
+    private val clock: WallClock,
+    private val gson: Gson
 ) : HoomClient {
 
     @Volatile
