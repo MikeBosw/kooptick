@@ -8,9 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.inject.assistedinject.Assisted
-import com.kooptick.fick.entity.HoomBooking
-import com.kooptick.fick.entity.HoomRealty
-import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.*
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
@@ -66,6 +64,19 @@ class HoomClientImpl @Inject constructor(
                 .header("Authorization", "Bearer $hat")
     }
 
+    private suspend fun put(request: HttpRequest.Builder, body: String): JsonElement {
+        val response =
+                http.sendAsync(
+                        request.PUT(BodyPublishers.ofString(body)).build(),
+                        HttpResponse.BodyHandlers.ofString())
+                        .await()
+        if (response.statusCode() >= 400) {
+            throw IOException("could not fetch ${request.build()}")
+        }
+        return JsonParser().parse(response.body())
+    }
+
+
     private suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
@@ -94,12 +105,17 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun updateRealties(realties: ImmutableSet<HoomRealty>) {
-        throw UnsupportedOperationException("not implemented")
+        for (realty in realties) {
+            put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(userAsLink())))
+        }
     }
 
-    override suspend fun createRealties(realties: ImmutableSet<HoomRealty>) {
-        throw UnsupportedOperationException("not implemented")
+    override suspend fun createRealties(realties: ImmutableSet<HoomRealtyStub>) {
+        post(hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = userAsLink()) }))
     }
+
+    private fun userAsLink() =
+            URI.create(HOOM_URL).resolve("users/").resolve("${user.id()}/").toString()
 
     override suspend fun updateBookings(realties: ImmutableMap<HoomRealty, HoomBooking>) {
         throw UnsupportedOperationException("not implemented")

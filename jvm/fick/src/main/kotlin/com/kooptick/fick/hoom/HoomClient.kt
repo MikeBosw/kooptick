@@ -4,13 +4,15 @@ import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomRealty
+import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.User
 
+/** Client for Hoom endpoints that pertain to a single user. */
 interface HoomClient {
     val user: User
     suspend fun getRealties(): ImmutableSet<HoomRealty>
     suspend fun updateRealties(realties: ImmutableSet<HoomRealty>)
-    suspend fun createRealties(realties: ImmutableSet<HoomRealty>)
+    suspend fun createRealties(realties: ImmutableSet<HoomRealtyStub>)
     suspend fun updateBookings(realties: ImmutableMap<HoomRealty, HoomBooking>)
 
     interface Factory {

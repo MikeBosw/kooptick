@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet
 import com.kooptick.fick.entity.User
 import java.util.Optional
 
+/** Client for Hoom endpoints that do not pertain to a single user. */
 interface HoomClientAdmin {
     suspend fun fetchUsers(hat: String): ImmutableSet<User>
     suspend fun fetchFreshFickHat(): String
