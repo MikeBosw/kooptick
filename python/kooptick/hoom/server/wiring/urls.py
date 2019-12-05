@@ -19,31 +19,28 @@ from django.urls import include
 from django.urls import path
 from rest_framework import routers
 from rest_framework_simplejwt.views import (
-    TokenRefreshView,
-)
+    TokenRefreshView,)
 
 from healthz import views as healthv
 from realties import views as realtiesv
 from users import views as usersv
+from bookings import views as bookingsv
 from . import settings
 
 router = routers.DefaultRouter()
 router.register(r'api/(?P<version>(v1))/users', usersv.UserViewSet)
 router.register(r'api/(?P<version>(v1))/realties', realtiesv.RealtyViewSet)
+router.register(r'api/(?P<version>(v1))/bookings', bookingsv.BookingViewSet)
 
 urlpatterns = [
     path('healthz', healthv.current_datetime),
     path('healthz/', healthv.current_datetime),
     path('admin/', admin.site.urls),
     path('', include(router.urls)),
-    path('api-auth/', include('rest_framework.urls',
-                              namespace='rest_framework')),
-    path('api/v1/token/', usersv.HoomTokenObtainPairView.as_view(),
-         name='token_obtain_pair'),
-    path('api/v1/token/refresh/', TokenRefreshView.as_view(),
-         name='token_refresh'),
-    path('api/v1/token-of/', usersv.HoomTokenImpersonatePairView.as_view(),
-         name='token_impersonate_pair'),
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('api/v1/token/', usersv.HoomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/v1/token-of/', usersv.HoomTokenImpersonatePairView.as_view(), name='token_impersonate_pair'),
 ]
 
 # This makes user uploads work when in dev.

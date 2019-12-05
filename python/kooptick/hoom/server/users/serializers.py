@@ -16,6 +16,7 @@ DEFAULT_FIELDS = (
 
 
 class HoomTokenObtainPairSerializer(TokenObtainPairSerializer):
+
     def update(self, instance, validated_data):
         raise NotImplementedError
 
@@ -39,7 +40,7 @@ class HoomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
 
-class UserDefaultSerializer(serializers.HyperlinkedModelSerializer):
+class UserDefaultSerializer(serializers.ModelSerializer):
     """
     Used for sign-ins.
     """
@@ -49,7 +50,8 @@ class UserDefaultSerializer(serializers.HyperlinkedModelSerializer):
         fields = DEFAULT_FIELDS
 
 
-class UserWithJwtSerializer(serializers.HyperlinkedModelSerializer):
+class UserWithJwtSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = User
         fields = DEFAULT_FIELDS + ('token', 'password')

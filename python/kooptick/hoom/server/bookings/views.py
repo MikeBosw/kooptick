@@ -1,3 +1,52 @@
-from django.shortcuts import render
+from typing import List
 
-# Create your views here.
+from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
+
+from bookings.models import Booking
+from bookings.serializers import BookingSerializer
+from realties.models import Realty
+
+
+class BookingViewSet(ModelViewSet):
+    queryset = Booking.objects.all()
+    serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated]
+
+    def authorize(self, realty_ids: List[str]):
+        realties = Realty.objects.filter(id__in=realty_ids).all()
+        print('realties:', realties)
+        for realty in realties:
+            if realty.user != self.request.user:
+                raise PermissionDenied()
+
+    def get_queryset(self):
+        return Booking.objects.filter(realty__user=self.request.user).order_by('realty', 'start_at')
+
+    def get_serializer(self, *args, **kwargs):
+        # If an array is passed, set serializer to many. Enables bulk creation.
+        if isinstance(kwargs.get('data', {}), list):
+            kwargs['many'] = True
+        return super().get_serializer(*args, **kwargs)
+
+    def perform_create(self, serializer):
+        print('bookings POST data:', self.request.data)
+        if isinstance(self.request.data, list):
+            self.authorize([item['realty'] for item in self.request.data if 'realty' in item])
+        else:
+            if 'realty' in self.request.data:
+                self.authorize([self.request.data['realty']])
+        super().perform_create(serializer)
+
+    def perform_update(self, serializer):
+        # TODO: authorize
+
+        super().perform_create(serializer)
+
+    def perform_destroy(self, instance):
+        if not self.request.user.is_superuser:
+            if instance.user != self.request.user:
+                return Response({"error": "Forbidden."}, status=status.HTTP_401_UNAUTHORIZED)

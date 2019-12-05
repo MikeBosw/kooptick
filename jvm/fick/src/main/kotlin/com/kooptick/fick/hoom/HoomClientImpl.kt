@@ -8,11 +8,14 @@ import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.inject.assistedinject.Assisted
-import com.kooptick.fick.entity.*
+import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomRealty
+import com.kooptick.fick.entity.HoomRealtyStub
+import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
-import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -20,6 +23,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
 import javax.inject.Inject
+import kotlinx.coroutines.future.await
 
 private object HoomSharedState {
     /** The Hoom access token for Fick's service account. */
@@ -30,10 +34,10 @@ private object HoomSharedState {
 }
 
 class HoomClientImpl @Inject constructor(
-        @Assisted override val user: User,
-        private val http: HttpClient,
-        private val hoomAdmin: HoomClientAdmin,
-        private val gson: Gson
+    @Assisted override val user: User,
+    private val http: HttpClient,
+    private val hoomAdmin: HoomClientAdmin,
+    private val gson: Gson
 ) : HoomClient {
 
     private suspend fun getOrRefreshUserHat(): String {
@@ -76,7 +80,6 @@ class HoomClientImpl @Inject constructor(
         return JsonParser().parse(response.body())
     }
 
-
     private suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
@@ -106,16 +109,13 @@ class HoomClientImpl @Inject constructor(
 
     override suspend fun updateRealties(realties: ImmutableSet<HoomRealty>) {
         for (realty in realties) {
-            put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(userAsLink())))
+            put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(user.id())))
         }
     }
 
     override suspend fun createRealties(realties: ImmutableSet<HoomRealtyStub>) {
-        post(hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = userAsLink()) }))
+        post(hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
     }
-
-    private fun userAsLink() =
-            URI.create(HOOM_URL).resolve("users/").resolve("${user.id()}/").toString()
 
     override suspend fun updateBookings(realties: ImmutableMap<HoomRealty, HoomBooking>) {
         throw UnsupportedOperationException("not implemented")

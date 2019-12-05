@@ -90,9 +90,4 @@ export class Hoom {
       Authorization: `Bearer ${accessToken || this.accessToken}`
     })
   }
-
-  resourceUrl(resource: string, resourceId: string) {
-    const path = `${resource}/${resourceId}`
-    return `${HOOM_URL}/${normalizedPath(path)}/`
-  }
 }

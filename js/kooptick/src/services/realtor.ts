@@ -52,7 +52,7 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
     const realtiesWithUser = realties.map((stub: RealtyStub) => ({
       name: stub.name,
       address: stub.address,
-      user: this.hoom.resourceUrl('users', userId)
+      user: userId
     }))
     const result: Result<Array<RealtyStub & { url: string }>, HoomError> = await this.hoom.httpPost(
       'realties',

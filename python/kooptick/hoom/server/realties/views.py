@@ -1,6 +1,7 @@
 import uuid
 
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -19,16 +20,13 @@ class RealtyViewSet(ModelViewSet):
         user = request.user
         target_user_id = request.query_params.get('user_id', str(user.id))
         if str(user.id) != target_user_id and not user.is_superuser:
-            return Response('{"error": "forbidden"}',
-                            status=status.HTTP_401_UNAUTHORIZED)
+            raise PermissionDenied()
         try:
             uuid.UUID(str(target_user_id))
         except ValueError:
-            return Response('{"error": "no such user"}',
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "No such user."}, status=status.HTTP_400_BAD_REQUEST)
         if not User.objects.filter(id=target_user_id).exists():
-            return Response('{"error": "no such user"}',
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "No such user."}, status=status.HTTP_400_BAD_REQUEST)
         return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
@@ -46,3 +44,11 @@ class RealtyViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(requester=self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.save(requester=self.request.user)
+
+    def perform_destroy(self, instance):
+        if not self.request.user.is_superuser:
+            if instance.user != self.request.user:
+                raise PermissionDenied()
