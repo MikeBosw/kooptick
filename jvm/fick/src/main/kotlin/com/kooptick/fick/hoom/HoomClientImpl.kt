@@ -12,10 +12,12 @@ import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.toJsonizable
 import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
+import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -23,7 +25,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
 import javax.inject.Inject
-import kotlinx.coroutines.future.await
 
 private object HoomSharedState {
     /** The Hoom access token for Fick's service account. */
@@ -34,10 +35,10 @@ private object HoomSharedState {
 }
 
 class HoomClientImpl @Inject constructor(
-    @Assisted override val user: User,
-    private val http: HttpClient,
-    private val hoomAdmin: HoomClientAdmin,
-    private val gson: Gson
+        @Assisted override val user: User,
+        private val http: HttpClient,
+        private val hoomAdmin: HoomClientAdmin,
+        private val gson: Gson
 ) : HoomClient {
 
     private suspend fun getOrRefreshUserHat(): String {
@@ -80,6 +81,19 @@ class HoomClientImpl @Inject constructor(
         return JsonParser().parse(response.body())
     }
 
+    private suspend fun delete(request: HttpRequest.Builder): JsonElement {
+        val response =
+                http.sendAsync(
+                        request.DELETE().build(),
+                        HttpResponse.BodyHandlers.ofString())
+                        .await()
+        if (response.statusCode() >= 400) {
+            throw IOException("could not fetch ${request.build()}")
+        }
+        return JsonParser().parse(response.body())
+    }
+
+
     private suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
@@ -117,7 +131,17 @@ class HoomClientImpl @Inject constructor(
         post(hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
     }
 
-    override suspend fun updateBookings(realties: ImmutableMap<HoomRealty, HoomBooking>) {
-        throw UnsupportedOperationException("not implemented")
+    override suspend fun createBookings(bookingByRealty: ImmutableMap<HoomRealty, HoomBooking>) {
+        post(hoom("bookings/"), gson.toJson(
+                bookingByRealty.map { kv -> kv.value.copy(realty = kv.key).toJsonizable() }))
+    }
+
+    override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
+        checkArgument(booking.id.equals(bookingId), "ids don't match")
+        put(hoom("bookings/${booking.id}"), gson.toJson(booking))
+    }
+
+    override suspend fun deleteBooking(bookingId: String) {
+        delete(hoom("bookings/${bookingId}"))
     }
 }

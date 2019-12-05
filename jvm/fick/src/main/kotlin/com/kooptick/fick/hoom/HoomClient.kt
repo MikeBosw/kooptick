@@ -13,9 +13,12 @@ interface HoomClient {
     suspend fun getRealties(): ImmutableSet<HoomRealty>
     suspend fun updateRealties(realties: ImmutableSet<HoomRealty>)
     suspend fun createRealties(realties: ImmutableSet<HoomRealtyStub>)
-    suspend fun updateBookings(realties: ImmutableMap<HoomRealty, HoomBooking>)
+    suspend fun createBookings(bookingByRealty: ImmutableMap<HoomRealty, HoomBooking>)
 
     interface Factory {
         fun create(user: User): HoomClient
     }
+
+    suspend fun updateBooking(bookingId: String, booking: HoomBooking)
+    suspend fun deleteBooking(bookingId: String)
 }
