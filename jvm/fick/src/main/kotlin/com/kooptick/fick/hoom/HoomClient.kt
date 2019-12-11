@@ -3,6 +3,7 @@ package com.kooptick.fick.hoom
 import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomIntegration
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.User
@@ -21,4 +22,7 @@ interface HoomClient {
 
     suspend fun updateBooking(bookingId: String, booking: HoomBooking)
     suspend fun deleteBooking(bookingId: String)
+    suspend fun createIntegration(integration: HoomIntegration)
+    suspend fun deleteIntegration(integrationId: String)
+    suspend fun updateIntegration(integrationId: String, integration: HoomIntegration)
 }

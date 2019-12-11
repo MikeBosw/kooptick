@@ -9,6 +9,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.inject.assistedinject.Assisted
 import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomIntegration
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.User
@@ -138,10 +139,23 @@ class HoomClientImpl @Inject constructor(
 
     override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
         checkArgument(booking.id.equals(bookingId), "ids don't match")
-        put(hoom("bookings/${booking.id}"), gson.toJson(booking))
+        put(hoom("bookings/${booking.id}"), gson.toJson(booking.toJsonizable()))
     }
 
     override suspend fun deleteBooking(bookingId: String) {
         delete(hoom("bookings/${bookingId}"))
+    }
+
+    override suspend fun createIntegration(integration: HoomIntegration) {
+        post(hoom("integrations/"), gson.toJson(integration.toJsonizable()))
+    }
+
+    override suspend fun updateIntegration(integrationId: String, integration: HoomIntegration) {
+        checkArgument(integration.id.equals(integrationId), "ids don't match")
+        put(hoom("integrations/${integrationId}"), gson.toJson(integration.toJsonizable()))
+    }
+
+    override suspend fun deleteIntegration(integrationId: String) {
+        delete(hoom("integrations/${integrationId}"))
     }
 }

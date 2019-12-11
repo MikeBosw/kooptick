@@ -7,6 +7,7 @@ import java.util.Optional
 /** Client for Hoom endpoints that do not pertain to a single user. */
 interface HoomClientAdmin {
     suspend fun fetchUsers(hat: String): ImmutableSet<User>
+    /** The Hoom Access Token needed to execute commands as Fick (a superuser). */
     suspend fun fetchFreshFickHat(): String
     fun ifFresh(hat: String?): Optional<String>
 }
