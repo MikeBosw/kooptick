@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'users',
     'realties',
     'bookings',
+    'integrations',
 ]
 
 MIDDLEWARE = [

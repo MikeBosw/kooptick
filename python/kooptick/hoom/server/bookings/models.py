@@ -1,10 +1,8 @@
 import uuid
 
 from django.db import models
-# Create your models here.
-from simple_history.models import HistoricalRecords
-
 from realties.models import Realty
+from simple_history.models import HistoricalRecords
 
 
 class Booking(models.Model):
@@ -20,4 +18,4 @@ class Booking(models.Model):
     end_at = models.DateTimeField()
     revenue = models.DecimalField(blank=True, null=True, decimal_places=2, max_digits=15)
     cleaning_fee = models.DecimalField(blank=True, null=True, decimal_places=2, max_digits=15)
-    vendor_id_hostfully = models.TextField(blank=True, unique=True)
+    vendor_id_hostfully = models.TextField(blank=True, null=True)
