@@ -8,6 +8,7 @@ from realties.models import Realty
 
 
 class Booking(models.Model):
+    history = HistoricalRecords()
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     realty = models.ForeignKey(
         Realty,
@@ -19,4 +20,4 @@ class Booking(models.Model):
     end_at = models.DateTimeField()
     revenue = models.DecimalField(blank=True, null=True, decimal_places=2, max_digits=15)
     cleaning_fee = models.DecimalField(blank=True, null=True, decimal_places=2, max_digits=15)
-    history = HistoricalRecords()
+    vendor_id_hostfully = models.TextField(blank=True, unique=True)
