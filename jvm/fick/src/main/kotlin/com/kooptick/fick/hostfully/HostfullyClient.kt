@@ -3,10 +3,12 @@ package com.kooptick.fick.hostfully
 import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
+import com.google.common.collect.Maps
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
+import com.kooptick.fick.common.thread.RateLimit
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
@@ -14,16 +16,28 @@ import com.kooptick.fick.entity.HostfullyBookingDetails
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
-import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.concurrent.ConcurrentMap
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.time.delay
 
 private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 
-class HostfullyClient(private val http: HttpClient, private val gson: Gson) {
+@Singleton
+class HostfullyClient @Inject private constructor(
+    private val http: HttpClient,
+    private val gson: Gson,
+    private val rateLimitFactory: RateLimit.Factory
+) {
+
+    private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> = Maps.newConcurrentMap()
 
     suspend fun getAgencies(credentials: HostfullyCredentials): ImmutableList<HostfullyAgency> {
         return ImmutableList.copyOf(
@@ -36,6 +50,14 @@ class HostfullyClient(private val http: HttpClient, private val gson: Gson) {
         checkArgument(!uri.startsWith("/") &&
                 ((!uri.contains("?") && uri.endsWith("/")) ||
                         uri.substring(0, uri.indexOf('?')).endsWith("/")))
+        val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
+            // the actual rate limit is 1,000, but if they think we're above, we have to wait an hr!
+            // adding some fudge factor here in case they're buggy / unjust.
+            rateLimitFactory.create(Duration.ofHours(1), 975)
+        }
+        while (!rateLimit.acquirePermission()) {
+            delay(Duration.ofSeconds(1))
+        }
         val response =
                 http.sendAsync(
                         HttpRequest.newBuilder(HOSTFULLY_URI.resolve(uri))
@@ -65,12 +87,11 @@ class HostfullyClient(private val http: HttpClient, private val gson: Gson) {
     suspend fun getBookings(realty: HoomRealty, credentials: HostfullyCredentials):
             ImmutableList<HostfullyBooking> {
         val blob = get("leads/?propertyUid=${realty.vendor_id_hostfully}&limit=100", credentials)
-        val bookings = blob.asJsonArray.map {
-            e -> HostfullyBooking(
-                details = gson.fromJson(e, HostfullyBookingDetails::class.java),
-                source = e)
+        val bookings = blob.asJsonArray.map { e ->
+            HostfullyBooking(
+                    details = gson.fromJson(e, HostfullyBookingDetails::class.java),
+                    source = e)
         }
         return ImmutableList.copyOf(bookings)
     }
-
 }
