@@ -17,6 +17,7 @@ import com.kooptick.fick.common.random.RandomModule;
 import com.kooptick.fick.common.time.TimeModule;
 import com.kooptick.fick.hoom.HoomClientModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
+import com.kooptick.fick.service.importer.hostfully.HostfullyImporterModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
 
@@ -56,7 +57,8 @@ public final class Modules {
   }
 
   private static ImmutableList<Module> getBusinessModules() {
-    return ImmutableList.of(new EchoServiceModule(), new HoomClientModule());
+    return ImmutableList.of(
+        new EchoServiceModule(), new HoomClientModule(), new HostfullyImporterModule());
   }
 
   private static ImmutableList<Module> getCommonModules(Env env) {

@@ -10,7 +10,8 @@ fun HoomBooking.toJsonizable(): HoomBookingForJson {
             end_at = formatter.format(endAt),
             revenue = BigDecimal.valueOf(revenue.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
             cleaning_fee = BigDecimal.valueOf(cleaningFee.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
-            realty = realty?.id)
+            realty = realty?.id,
+            vendor_id_hostfully = vendorIdHostfully)
 }
 
 data class HoomBooking(
@@ -19,7 +20,8 @@ data class HoomBooking(
         val endAt: Instant,
         val revenue: Cents,
         val cleaningFee: Cents,
-        val realty: HoomRealty?
+        val realty: HoomRealty?,
+        val vendorIdHostfully: String?
 )
 
 data class HoomBookingForJson(
@@ -28,5 +30,6 @@ data class HoomBookingForJson(
         val end_at: String,
         val revenue: String,
         val cleaning_fee: String,
-        val realty: String?
+        val realty: String?,
+        val vendor_id_hostfully: String?
 )

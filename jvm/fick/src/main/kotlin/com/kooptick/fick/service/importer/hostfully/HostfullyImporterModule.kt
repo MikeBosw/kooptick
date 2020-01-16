@@ -1,0 +1,7 @@
+package com.kooptick.fick.service.importer.hostfully
+
+import com.google.inject.AbstractModule
+
+class HostfullyImporterModule : AbstractModule() {
+    override fun configure() {}
+}

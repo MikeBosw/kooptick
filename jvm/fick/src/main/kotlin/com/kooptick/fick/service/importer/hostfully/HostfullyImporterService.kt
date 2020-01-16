@@ -1,0 +1,102 @@
+package com.kooptick.fick.service.importer.hostfully
+
+import com.google.common.base.Preconditions.checkState
+import com.google.common.collect.ImmutableList
+import com.google.common.flogger.FluentLogger
+import com.google.gson.Gson
+import com.google.inject.Singleton
+import com.kooptick.fick.common.time.WallClock
+import com.kooptick.fick.entity.Cents
+import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomRealty
+import com.kooptick.fick.entity.HoomRealtyStub
+import com.kooptick.fick.entity.HostfullyAgency
+import com.kooptick.fick.entity.HostfullyCredentials
+import com.kooptick.fick.entity.HostfullyIntegration
+import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.parseStayDate
+import com.kooptick.fick.hoom.HoomClient
+import com.kooptick.fick.hostfully.HostfullyClient
+import javax.inject.Inject
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+
+@Singleton
+class HostfullyImporterService @Inject private constructor(
+    private val hoom: HoomClient,
+    private val hostfully: HostfullyClient,
+    private val clock: WallClock,
+    private val gson: Gson
+) {
+
+    private val logger = FluentLogger.forEnclosingClass()
+
+    fun createIntegration(user: User, credentials: HostfullyCredentials):
+            HostfullyIntegration {
+        logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
+        val agencies = runBlocking { hostfully.getAgencies(credentials) }
+        checkState(agencies.size == 1, "Wanted exactly 1 agency for this API key. Got: $agencies")
+        val integrationWithoutId = HostfullyIntegration(
+                id = null,
+                created = clock.rightNow(), user = user.id(), credentials = credentials,
+                lastImportBlob = null,
+                lastImported = null)
+        val integrationId = runBlocking { hoom.createIntegration(integrationWithoutId) }
+        val integrationPendingImport = integrationWithoutId.copy(id = integrationId)
+        val agency = agencies.first()!!
+        GlobalScope.launch {
+            loadEverything(agency, credentials, integrationPendingImport)
+        }
+        return integrationPendingImport
+    }
+
+    private suspend fun loadEverything(
+        agency: HostfullyAgency,
+        credentials: HostfullyCredentials,
+        integrationPendingImport: HostfullyIntegration
+    ) {
+        logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
+        val realtiesHostfully = hostfully.getRealties(agency, credentials)
+        val realtiesHoom = realtiesHostfully.map { r ->
+            HoomRealtyStub(
+                    name = r.details.name,
+                    address = "${r.details.address1}\n${r.details.address2}",
+                    user = hoom.user.id()
+            )
+        }
+        val realties = ImmutableList.copyOf(realtiesHoom)
+        loadBookings(hoom.createRealties(realties), credentials)
+        val json = gson.toJson(realties)
+        hoom.updateIntegration(
+                integrationPendingImport.id!!,
+                integrationPendingImport.copy(
+                        lastImported = clock.rightNow(), lastImportBlob = json))
+    }
+
+    private suspend fun loadBookings(
+        realties: ImmutableList<HoomRealty>,
+        credentials: HostfullyCredentials
+    ) {
+        // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
+        //   fix it later. It's supposed to be coroutine-based though. Should confirm as much.
+        for (realty in realties) {
+            val bookings = hostfully.getBookings(realty, credentials)
+            hoom.createBookings(
+                    ImmutableList.copyOf(
+                            bookings.map { booking ->
+                                val details = booking.details
+                                val dates = details.stayDetails
+                                HoomBooking(
+                                        id = null,
+                                        startAt = parseStayDate(dates.arrivalDate),
+                                        endAt = parseStayDate(dates.departureDate),
+                                        realty = realty,
+                                        vendorIdHostfully = details.uid,
+                                        revenue = Cents((details.quoteAmount * 100).toInt()),
+                                        cleaningFee = Cents(
+                                                (details.property.cleaningFeeAmount * 100).toInt()))
+                            }))
+        }
+    }
+}

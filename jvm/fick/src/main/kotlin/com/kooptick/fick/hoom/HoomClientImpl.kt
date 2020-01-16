@@ -1,6 +1,7 @@
 package com.kooptick.fick.hoom
 
 import com.google.common.base.Preconditions.checkArgument
+import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.Maps
@@ -8,8 +9,9 @@ import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.inject.assistedinject.Assisted
+import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
-import com.kooptick.fick.entity.HoomIntegration
+import com.kooptick.fick.entity.HoomIntegrationForJson
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.User
@@ -128,13 +130,17 @@ class HoomClientImpl @Inject constructor(
         }
     }
 
-    override suspend fun createRealties(realties: ImmutableSet<HoomRealtyStub>) {
-        post(hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
+    override suspend fun createRealties(realties: ImmutableList<HoomRealtyStub>):
+            ImmutableList<HoomRealty> {
+        val result = post(
+                hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
+        return ImmutableList.copyOf(result.asJsonArray.map {
+            e -> gson.fromJson(e, HoomRealty::class.java)
+        })
     }
 
-    override suspend fun createBookings(bookingByRealty: ImmutableMap<HoomRealty, HoomBooking>) {
-        post(hoom("bookings/"), gson.toJson(
-                bookingByRealty.map { kv -> kv.value.copy(realty = kv.key).toJsonizable() }))
+    override suspend fun createBookings(bookings: ImmutableList<HoomBooking>) {
+        post(hoom("bookings/"), gson.toJson(bookings))
     }
 
     override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
@@ -146,11 +152,14 @@ class HoomClientImpl @Inject constructor(
         delete(hoom("bookings/${bookingId}"))
     }
 
-    override suspend fun createIntegration(integration: HoomIntegration) {
-        post(hoom("integrations/"), gson.toJson(integration.toJsonizable()))
+    override suspend fun <C : Any, I : Any> createIntegration(
+            integration: HasHoomIntegrationProps<C, I>): String {
+        val json = post(hoom("integrations/"), gson.toJson(integration.toJsonizable()))
+        return gson.fromJson(json, HoomIntegrationForJson::class.java).id!!
     }
 
-    override suspend fun updateIntegration(integrationId: String, integration: HoomIntegration) {
+    override suspend fun <C : Any, I : Any> updateIntegration(
+            integrationId: String, integration: HasHoomIntegrationProps<C, I>) {
         checkArgument(integration.id.equals(integrationId), "ids don't match")
         put(hoom("integrations/${integrationId}"), gson.toJson(integration.toJsonizable()))
     }
