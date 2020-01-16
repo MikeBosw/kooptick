@@ -14,6 +14,7 @@ import com.kooptick.fick.common.id.IdModule;
 import com.kooptick.fick.common.jdbi.JdbiModule;
 import com.kooptick.fick.common.json.JsonModule;
 import com.kooptick.fick.common.random.RandomModule;
+import com.kooptick.fick.common.thread.ThreadModule;
 import com.kooptick.fick.common.time.TimeModule;
 import com.kooptick.fick.hoom.HoomClientModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
@@ -72,6 +73,7 @@ public final class Modules {
         new KeychainModule(),
         new BootstrapModule(),
         new AuthModule(),
-        new HttpModule());
+        new HttpModule(),
+        new ThreadModule());
   }
 }
