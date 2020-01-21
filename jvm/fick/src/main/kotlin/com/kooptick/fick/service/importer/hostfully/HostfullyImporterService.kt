@@ -1,6 +1,5 @@
 package com.kooptick.fick.service.importer.hostfully
 
-import com.google.common.base.Preconditions.checkState
 import com.google.common.collect.ImmutableList
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
@@ -17,17 +16,17 @@ import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
-import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoom: HoomClient,
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson
+        private val hoom: HoomClient,
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -35,26 +34,35 @@ class HostfullyImporterService @Inject private constructor(
     fun createIntegration(user: User, credentials: HostfullyCredentials):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
-        val agencies = runBlocking { hostfully.getAgencies(credentials) }
-        checkState(agencies.size == 1, "Wanted exactly 1 agency for this API key. Got: $agencies")
         val integrationWithoutId = HostfullyIntegration(
                 id = null,
                 created = clock.rightNow(), user = user.id(), credentials = credentials,
                 lastImportBlob = null,
-                lastImported = null)
+                lastImported = null,
+                lastFailed = null,
+                lastFailure = null)
         val integrationId = runBlocking { hoom.createIntegration(integrationWithoutId) }
         val integrationPendingImport = integrationWithoutId.copy(id = integrationId)
-        val agency = agencies.first()!!
         GlobalScope.launch {
+            val agencies = hostfully.getAgencies(credentials)
+            if (agencies.size != 1) {
+                hoom.updateIntegration(
+                        integrationId,
+                        integrationPendingImport.copy(
+                                lastFailed = clock.rightNow(),
+                                lastFailure = "Wanted exactly 1 agency for this API key. Got: " +
+                                        "$agencies"))
+            }
+            val agency = agencies.first()!!
             loadEverything(agency, credentials, integrationPendingImport)
         }
         return integrationPendingImport
     }
 
     private suspend fun loadEverything(
-        agency: HostfullyAgency,
-        credentials: HostfullyCredentials,
-        integrationPendingImport: HostfullyIntegration
+            agency: HostfullyAgency,
+            credentials: HostfullyCredentials,
+            integrationPendingImport: HostfullyIntegration
     ) {
         logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
@@ -75,11 +83,11 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun loadBookings(
-        realties: ImmutableList<HoomRealty>,
-        credentials: HostfullyCredentials
+            realties: ImmutableList<HoomRealty>,
+            credentials: HostfullyCredentials
     ) {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
-        //   fix it later. It's supposed to be coroutine-based though. Should confirm as much.
+        //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
         for (realty in realties) {
             val bookings = hostfully.getBookings(realty, credentials)
             hoom.createBookings(

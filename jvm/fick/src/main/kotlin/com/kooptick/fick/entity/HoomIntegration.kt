@@ -10,7 +10,9 @@ fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegra
             vendor = vendor.name,
             credentials = credentials,
             last_imported = lastImported?.let(formatter::format),
-            last_import_blob = lastImportBlob
+            last_import_blob = lastImportBlob,
+            last_failed = lastFailed?.let(formatter::format),
+            last_failure = lastFailure
     )
 }
 
@@ -28,6 +30,8 @@ interface HasHoomIntegrationProps<Credentials, ImportBlob> {
     val credentials: Credentials
     val lastImported: Instant?
     val lastImportBlob: ImportBlob?
+    val lastFailed: Instant?
+    val lastFailure: String?
 }
 
 data class HoomIntegrationForJson(
@@ -37,7 +41,9 @@ data class HoomIntegrationForJson(
         val vendor: String,
         val credentials: Any,
         val last_imported: String?,
-        val last_import_blob: Any?
+        val last_import_blob: Any?,
+        val last_failed: String?,
+        val last_failure: String?
 )
 
 data class HostfullyIntegration(
@@ -46,7 +52,9 @@ data class HostfullyIntegration(
         override val user: String,
         override val credentials: HostfullyCredentials,
         override val lastImported: Instant?,
-        override val lastImportBlob: Any?
+        override val lastImportBlob: Any?,
+        override val lastFailed: Instant?,
+        override val lastFailure: String?
 ) : HasHoomIntegrationProps<HostfullyCredentials, Any>, HoomIntegration() {
     override val vendor: RealtyVendor
         get() = RealtyVendor.HOSTFULLY
