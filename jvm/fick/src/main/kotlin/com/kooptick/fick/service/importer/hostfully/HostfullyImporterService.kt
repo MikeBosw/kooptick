@@ -16,17 +16,17 @@ import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
+import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-        private val hoom: HoomClient,
-        private val hostfully: HostfullyClient,
-        private val clock: WallClock,
-        private val gson: Gson
+    private val hoom: HoomClient,
+    private val hostfully: HostfullyClient,
+    private val clock: WallClock,
+    private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -46,6 +46,9 @@ class HostfullyImporterService @Inject private constructor(
         GlobalScope.launch {
             val agencies = hostfully.getAgencies(credentials)
             if (agencies.size != 1) {
+                logger.atSevere().log(
+                        "Integration for $user did not complete. Wanted exactly 1 agency for this" +
+                                " API key. Got: $agencies")
                 hoom.updateIntegration(
                         integrationId,
                         integrationPendingImport.copy(
@@ -54,16 +57,25 @@ class HostfullyImporterService @Inject private constructor(
                                         "$agencies"))
             }
             val agency = agencies.first()!!
-            loadEverything(agency, credentials, integrationPendingImport)
+            try {
+                loadEverything(agency, credentials, integrationPendingImport)
+            } catch (e: Exception) {
+                logger.atSevere().withCause(e).log("Integration for $user did not complete.")
+                hoom.updateIntegration(integrationId,
+                        integrationPendingImport.copy(
+                                lastFailed = clock.rightNow(),
+                                lastFailure = "Integration failed or incomplete."))
+            }
         }
         return integrationPendingImport
     }
 
     private suspend fun loadEverything(
-            agency: HostfullyAgency,
-            credentials: HostfullyCredentials,
-            integrationPendingImport: HostfullyIntegration
+        agency: HostfullyAgency,
+        credentials: HostfullyCredentials,
+        integrationPendingImport: HostfullyIntegration
     ) {
+        // Partial failures could get very messy here if we're not extra careful.
         logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
         val realtiesHoom = realtiesHostfully.map { r ->
@@ -83,8 +95,8 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun loadBookings(
-            realties: ImmutableList<HoomRealty>,
-            credentials: HostfullyCredentials
+        realties: ImmutableList<HoomRealty>,
+        credentials: HostfullyCredentials
     ) {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
