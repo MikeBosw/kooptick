@@ -15,3 +15,5 @@ class Integration(models.Model):
     created = models.DateTimeField(auto_now_add=True, blank=True)
     last_imported = models.DateTimeField(null=True)
     last_import_blob = fields.JSONField(null=True)
+    last_failed = models.DateTimeField(null=True)
+    last_failure = models.TextField(null=True)
