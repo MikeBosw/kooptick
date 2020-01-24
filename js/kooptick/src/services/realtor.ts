@@ -2,7 +2,7 @@ import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
-import {Fick, FickError} from "./fick";
+import { Fick, FickError } from './fick'
 
 const GET_REALTIES = gql`
   subscription($userId: uuid!) {
@@ -25,14 +25,14 @@ export interface Realty extends RealtyStub {
 
 export interface HostfullyIntegration {
   readonly id: string
-  readonly created: string,
-  readonly user: string,
-  readonly vendor: string,
-  readonly credentials: any,
-  readonly last_imported?: string,
-  readonly last_import_blob?: any,
-  readonly last_failed?: string,
-  readonly last_failure?: string,
+  readonly created: string
+  readonly user: string
+  readonly vendor: string
+  readonly credentials: any
+  readonly last_imported?: string
+  readonly last_import_blob?: any
+  readonly last_failed?: string
+  readonly last_failure?: string
 }
 
 type RealtiesData = { realties_realty: Realty[] }
@@ -64,7 +64,7 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
   }
 
   async integrate(apiKey: string): AsyncResult<HostfullyIntegration, FickError> {
-    return await this.fick.httpPost('integrate', {apiKey})
+    return this.fick.httpPost('integrate', { apiKey })
   }
 
   async create(realties: RealtyStub[], userId: string): AsyncResult<Array<Realty>, HoomError> {

@@ -1,6 +1,6 @@
 import fetch from 'isomorphic-fetch'
-import {failure, ok, Result} from '../lib/result'
-import {RestError} from "./rest";
+import { failure, ok, Result } from '../lib/result'
+import { RestError } from './rest'
 
 const FICK_URL = `${process.env.GATSBY_FICK_URL}`
 
@@ -32,10 +32,10 @@ export class Fick {
   }
 
   private static async http(
-      method: 'POST' | 'GET',
-      path: string,
-      body: any,
-      headers: any
+    method: 'POST' | 'GET',
+    path: string,
+    body: any,
+    headers: any
   ): Promise<Result<any, FickError>> {
     const reply = await fetch(`${FICK_URL}/${normalizedPath(path)}/`, {
       method,

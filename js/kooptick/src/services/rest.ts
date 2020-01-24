@@ -7,7 +7,8 @@ export class RestError extends Error {
   }
 
   static async from<E extends RestError>(
-      reply: Response, factory: (message: string, json: any) => E
+    reply: Response,
+    factory: (message: string, json: any) => E
   ): Promise<RestError> {
     let message: string, json: any
     try {

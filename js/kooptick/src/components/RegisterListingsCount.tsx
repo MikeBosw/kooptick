@@ -1,4 +1,4 @@
-import {RisingCard} from './RisingCard'
+import { RisingCard } from './RisingCard'
 import {
   Button,
   Container,
@@ -10,9 +10,9 @@ import {
   Typography,
   withStyles
 } from '@material-ui/core'
-import {Home} from '@material-ui/icons'
-import React, {useContext} from 'react'
-import {ServicesContext} from '../context/ServiceContext'
+import { Home } from '@material-ui/icons'
+import React, { useContext } from 'react'
+import { ServicesContext } from '../context/ServiceContext'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},

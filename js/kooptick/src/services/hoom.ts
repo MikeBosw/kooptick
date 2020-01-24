@@ -1,6 +1,6 @@
 import fetch from 'isomorphic-fetch'
 import { failure, ok, Result } from '../lib/result'
-import {RestError} from "./rest";
+import { RestError } from './rest'
 
 const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 
