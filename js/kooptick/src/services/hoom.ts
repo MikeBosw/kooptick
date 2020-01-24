@@ -1,31 +1,12 @@
 import fetch from 'isomorphic-fetch'
 import { failure, ok, Result } from '../lib/result'
+import {RestError} from "./rest";
 
 const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 
-export class HoomError extends Error {
-  readonly json?: any
-
-  constructor(message: string, json: any) {
-    super(message)
-    this.json = json
-  }
-
+export class HoomError extends RestError {
   static async from(reply: Response): Promise<HoomError> {
-    let message: string, json: any
-    try {
-      json = await reply.json()
-      message = 'HTTP error ' + reply.status
-    } catch (_) {
-      try {
-        message = await reply.text()
-      } catch (error) {
-        // we can't even fetch what the error message was?
-        console.log(error)
-        message = 'An error occurred. Please contact help@kooptick.com.'
-      }
-    }
-    return new HoomError(message, json)
+    return RestError.from(reply, (message, json) => new HoomError(message, json))
   }
 }
 

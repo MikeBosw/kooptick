@@ -1,4 +1,4 @@
-import { RisingCard } from './RisingCard'
+import {RisingCard} from './RisingCard'
 import {
   Button,
   Container,
@@ -10,11 +10,9 @@ import {
   Typography,
   withStyles
 } from '@material-ui/core'
-import { Home } from '@material-ui/icons'
-import React, { useContext } from 'react'
-import { ServicesContext } from '../context/ServiceContext'
-import { RealtyStub } from '../services/realtor'
-import { AuthContext } from '../context/AuthContext'
+import {Home} from '@material-ui/icons'
+import React, {useContext} from 'react'
+import {ServicesContext} from '../context/ServiceContext'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
@@ -26,7 +24,7 @@ const styles = (theme: Theme) => ({
     marginBottom: theme.spacing() * 2
   },
   input: {
-    width: theme.spacing() * 13
+    width: theme.spacing() * 13 * 3
   },
   formInput: {
     marginTop: theme.spacing()
@@ -47,49 +45,17 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
 }> = () => {
   const classes = useStyles()
   const services = useContext(ServicesContext)
-  const authState = useContext(AuthContext)
 
-  const getPrice = (realties: any) => {
-    return Math.ceil((realties + 1) / 5) * 6
-  }
-
-  const [realtyCount, setRealtyCount] = React.useState<number | ''>(1)
-  const [price, setPrice] = React.useState(getPrice(1))
+  const [apiKey, setApiKey] = React.useState('')
   const [pending, setPending] = React.useState(false)
 
-  const updatePrice = (realties: any) => {
-    if (realties === '') {
-      return
-    }
-    setPrice(getPrice(realties))
-  }
-
   const handleInputChange = (event: any) => {
-    if (event.target.value === '') {
-      setRealtyCount('')
-    }
-    if (Number(event.target.value) < 1) {
-      return
-    }
-    const newCount = Number(event.target.value || 1)
-    setRealtyCount(newCount)
-    updatePrice(newCount)
-  }
-
-  const handleBlur = () => {
-    if (realtyCount < 1) {
-      setRealtyCount(1)
-      updatePrice(1)
-    }
+    setApiKey(event.target.value)
   }
 
   const onNextClick = async () => {
-    const stubs: Array<RealtyStub> = []
-    for (let i = 0; i < realtyCount; i++) {
-      stubs.push({ name: `Property #${i + 1}`, address: '' })
-    }
     setPending(true)
-    const creation = services.realtor.create(stubs, authState.userInfo!.id)
+    const creation = services.realtor.integrate(apiKey)
     ;(await creation).ifFailure(error => {
       // only set pending to false if there was a failure.
       // if not, the user should shortly be progressed.
@@ -109,7 +75,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
       <RisingCard className={classes.registerForm}>
         <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
           <Grid item>
-            <Typography>How many properties do you manage?</Typography>
+            <Typography>Please enter your Hostfully API key.</Typography>
           </Grid>
           <Grid
             className={classes.formInput}
@@ -128,22 +94,12 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
                   )
                 }}
                 className={classes.input}
-                value={realtyCount}
+                value={apiKey}
                 variant="outlined"
                 margin="dense"
                 onChange={handleInputChange}
-                onBlur={handleBlur}
-                inputProps={{
-                  step: 1,
-                  min: 1,
-                  type: 'number',
-                  'aria-labelledby': 'input-slider'
-                }}
               />
             </Grid>
-          </Grid>
-          <Grid item>
-            <Typography>${price} per month</Typography>
           </Grid>
           <Grid item>
             <Button

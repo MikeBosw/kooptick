@@ -16,6 +16,7 @@ import { RealtyProvider } from './src/context/RealtyContext'
 import { AuthProvider } from './src/context/AuthContext'
 import withTheme from '@material-ui/core/styles/withTheme'
 import { TheemProvider } from './src/context/TheemContext'
+import { Fick } from './src/services/fick'
 
 class WrapperRaw extends React.Component {
   constructor(props, context) {
@@ -25,7 +26,9 @@ class WrapperRaw extends React.Component {
 
     const hoom = new Hoom()
 
-    const realtor = new Realtor(hoom, realties => {
+    const fick = new Fick()
+
+    const realtor = new Realtor(hoom, fick, realties => {
       spaghetti.setRealties(realties)
     })
 
@@ -38,17 +41,20 @@ class WrapperRaw extends React.Component {
       }
       streem.onAuth(accessToken, authState.userInfo.id)
       hoom.onAuth(accessToken)
+      fick.onAuth(accessToken)
     }
 
     const onAuthRefresh = accessToken => {
       streem.onAuthRefresh(accessToken)
       hoom.onAuthRefresh(accessToken)
+      fick.onAuthRefresh(accessToken)
     }
 
     const onSignOut = () => {
       spaghetti.onSignOut()
       streem.onSignOut()
       hoom.onSignOut()
+      fick.onSignOut()
     }
 
     const auth = new Auth(hoom, onAuth, onAuthRefresh, onSignOut)
