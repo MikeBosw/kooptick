@@ -20,7 +20,7 @@ class RateLimitTest {
   }
 
   @Test
-  void getPermission_maxAttempts_permissionGranted() {
+  void acquirePermission_maxAttempts_permissionGranted() {
     clock.freeze();
 
     boolean result = true;
@@ -32,7 +32,7 @@ class RateLimitTest {
   }
 
   @Test
-  void getPermission_tooManyAttempts_permissionDenied() {
+  void acquirePermission_tooManyAttempts_permissionDenied() {
     clock.freeze();
 
     boolean result = true;
@@ -44,7 +44,7 @@ class RateLimitTest {
   }
 
   @Test
-  void getPermission_maxAttemptsWithVeryOldExtraAttempts_permissionGranted() {
+  void acquirePermission_maxAttemptsWithVeryOldExtraAttempts_permissionGranted() {
     clock.freeze();
 
     for (int i = 0; i < 30; i++) {
