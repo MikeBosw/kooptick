@@ -18,7 +18,7 @@ import javax.ws.rs.core.MediaType;
  * REST annotation. In doing so, Jersey notices this class, instantiates it, and exposes it as an
  * HTTP endpoint.
  */
-@Path("echo")
+@Path("integrate")
 public final class HostfullyImporterHttp {
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
