@@ -59,7 +59,7 @@ class HoomClientImpl @Inject constructor(
     private suspend fun hoom(uri: String, asFick: Boolean = false): HttpRequest.Builder {
         checkArgument(!uri.startsWith("/") &&
                 ((!uri.contains("?") && uri.endsWith("/")) ||
-                        uri.substring(0, uri.indexOf('?')).endsWith("/")))
+                        uri.contains("?") && uri.substring(0, uri.indexOf('?')).endsWith("/")), uri)
         if (asFick) {
             if (!hoomAdmin.ifFresh(hatForFick).isPresent) {
                 hatForFick = hoomAdmin.fetchFreshFickHat()
@@ -164,15 +164,15 @@ class HoomClientImpl @Inject constructor(
     override suspend fun <C : Any, I : Any> updateIntegration(
             integrationId: String, integration: HasHoomIntegrationProps<C, I>) {
         checkArgument(integration.id.equals(integrationId), "ids don't match")
-        put(hoom("integrations/${integrationId}"), gson.toJson(integration.toJsonizable()))
+        put(hoom("integrations/${integrationId}/"), gson.toJson(integration.toJsonizable()))
     }
 
     override suspend fun deleteIntegration(integrationId: String) {
-        delete(hoom("integrations/${integrationId}"))
+        delete(hoom("integrations/${integrationId}/"))
     }
 
     override suspend fun <T: HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
-        val json = get(hoom("integrations/?vendor=${vendor}"))
+        val json = get(hoom("integrations/?vendor=${vendor}")).asJsonObject.get("results")
         val integrations = gson.fromJson<List<HoomIntegrationFromJson>>(
                 json, object : TypeToken<List<HoomIntegrationFromJson>>() {}.type)
         return integrations.firstOrNull()?.toIntegration()

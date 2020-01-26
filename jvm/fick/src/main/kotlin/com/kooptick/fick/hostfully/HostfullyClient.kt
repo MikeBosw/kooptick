@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.Maps
+import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
@@ -37,6 +38,7 @@ class HostfullyClient @Inject private constructor(
     private val rateLimitFactory: RateLimit.Factory
 ) {
 
+    private val logger = FluentLogger.forEnclosingClass()
     private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> = Maps.newConcurrentMap()
 
     suspend fun getAgencies(credentials: HostfullyCredentials): ImmutableList<HostfullyAgency> {
@@ -67,7 +69,8 @@ class HostfullyClient @Inject private constructor(
                         HttpResponse.BodyHandlers.ofString()
                 ).await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch realties")
+            logger.atFine().log("failed GET of $uri: ${response.body()}")
+            throw IOException("failed GET of $uri: ${response.statusCode()}")
         }
         return JsonParser().parse(response.body())
     }

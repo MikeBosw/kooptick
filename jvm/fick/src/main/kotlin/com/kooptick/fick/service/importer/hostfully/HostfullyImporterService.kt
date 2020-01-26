@@ -20,6 +20,7 @@ import com.kooptick.fick.hostfully.HostfullyClient
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
 import javax.inject.Inject
 
 @Singleton
@@ -77,7 +78,18 @@ class HostfullyImporterService @Inject private constructor(
         }
         val integrationPendingImport = integrationWithoutId.copy(id = integrationId)
         GlobalScope.launch {
-            val agencies = hostfully.getAgencies(credentials)
+            val agencies: ImmutableList<HostfullyAgency>
+            try {
+                agencies = hostfully.getAgencies(credentials)
+            } catch (e: IOException) {
+                logger.atSevere().log("Integration for $user failed. The API key may be incorrect.")
+                hoom.updateIntegration(
+                        integrationId,
+                        integrationPendingImport.copy(
+                                lastFailed = clock.rightNow(),
+                                lastFailure = "${e.message}"))
+                return@launch
+            }
             if (agencies.size != 1) {
                 logger.atSevere().log(
                         "Integration for $user did not complete. Wanted exactly 1 agency for this" +

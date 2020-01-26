@@ -23,19 +23,21 @@ fun <T: HasHoomIntegrationProps<*, *>> HoomIntegrationForJson.toIntegration(): T
         if (credentials is JsonElement) {
             hostfullyCredentials = HostfullyCredentials(
                     credentials.asJsonObject.get("apiKey").asString)
+        } else if (credentials is Map<*, *>) {
+            hostfullyCredentials = HostfullyCredentials("${credentials["apiKey"]}")
         } else if (credentials is HostfullyCredentials) {
             hostfullyCredentials = credentials
         } else {
-            throw IllegalArgumentException("unrecognized credentials type: $this")
+            throw IllegalArgumentException("unrecognized credentials type: $credentials")
         }
         val integration = HostfullyIntegration(
                 id = id,
                 created = Instant.from(formatter.parse(created)),
                 user = user,
                 credentials = hostfullyCredentials,
-                lastImported = last_imported?.let(formatter::parse).let(Instant::from),
+                lastImported = last_imported?.let(formatter::parse)?.let(Instant::from),
                 lastImportBlob = last_import_blob,
-                lastFailed = last_failed?.let(formatter::parse).let(Instant::from),
+                lastFailed = last_failed?.let(formatter::parse)?.let(Instant::from),
                 lastFailure = last_failure
         )
         @Suppress("UNCHECKED_CAST")

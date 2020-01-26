@@ -11,7 +11,8 @@ final class UncaughtExceptionLogger extends Throwable implements ExceptionMapper
 
   @Override
   public Response toResponse(Throwable exception) {
-    logger.atSevere().withCause(exception).log();
+    logger.atSevere().withCause(exception).log(
+        "An uncaught exception is propagating to the client as HTTP 500.");
     return Response.serverError().build();
   }
 }
