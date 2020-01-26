@@ -11,7 +11,7 @@ fi
 
 docker run -v "${HERE}"/../var/.m2:/root/.m2 \
   -v "${HERE}"/../target:/home/app/target \
-  -v "${HERE}"/src:/home/app/src \
+  -v "${HERE}"/../src:/home/app/src \
   --name kooptick-fick-build \
   --rm gcr.io/kooptick/fick-build
 

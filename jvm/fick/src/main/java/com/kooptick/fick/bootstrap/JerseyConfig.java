@@ -31,11 +31,17 @@ import org.jvnet.hk2.guice.bridge.api.GuiceIntoHK2Bridge;
 @Singleton
 final class JerseyConfig extends ResourceConfig {
   @Inject
-  JerseyConfig(Env env, JerseyGsonAdapter jerseyGsonAdapter) {
+  JerseyConfig(
+      Env env,
+      JerseyGsonAdapter jerseyGsonAdapter,
+      CorsFilter corsFilter,
+      UncaughtExceptionLogger exceptionLogger) {
     setUpRestEndpoints();
     setUpJsonSupport(jerseyGsonAdapter);
     setUpGuiceSupport(env);
     setUpAuth();
+    setUpCors(corsFilter);
+    register(exceptionLogger);
   }
 
   private void setUpAuth() {
@@ -47,6 +53,10 @@ final class JerseyConfig extends ResourceConfig {
             bindFactory(UserProvider.class).to(User.class).in(RequestScoped.class);
           }
         });
+  }
+
+  private void setUpCors(CorsFilter corsFilter) {
+    register(corsFilter);
   }
 
   private void setUpRestEndpoints() {

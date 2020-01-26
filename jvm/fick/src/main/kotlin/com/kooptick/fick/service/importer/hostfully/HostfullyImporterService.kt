@@ -23,7 +23,7 @@ import kotlinx.coroutines.runBlocking
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoom: HoomClient,
+    private val hoomFactory: HoomClient.Factory,
     private val hostfully: HostfullyClient,
     private val clock: WallClock,
     private val gson: Gson
@@ -34,6 +34,7 @@ class HostfullyImporterService @Inject private constructor(
     fun createIntegration(user: User, credentials: HostfullyCredentials):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
+        val hoom = hoomFactory.create(user)
         val integrationWithoutId = HostfullyIntegration(
                 id = null,
                 created = clock.rightNow(), user = user.id(), credentials = credentials,
@@ -58,7 +59,7 @@ class HostfullyImporterService @Inject private constructor(
             }
             val agency = agencies.first()!!
             try {
-                loadEverything(agency, credentials, integrationPendingImport)
+                loadEverything(hoom, agency, credentials, integrationPendingImport)
             } catch (e: Exception) {
                 logger.atSevere().withCause(e).log("Integration for $user did not complete.")
                 hoom.updateIntegration(integrationId,
@@ -71,9 +72,10 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun loadEverything(
-        agency: HostfullyAgency,
-        credentials: HostfullyCredentials,
-        integrationPendingImport: HostfullyIntegration
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            credentials: HostfullyCredentials,
+            integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
@@ -86,7 +88,7 @@ class HostfullyImporterService @Inject private constructor(
             )
         }
         val realties = ImmutableList.copyOf(realtiesHoom)
-        loadBookings(hoom.createRealties(realties), credentials)
+        loadBookings(hoom, hoom.createRealties(realties), credentials)
         val json = gson.toJson(realties)
         hoom.updateIntegration(
                 integrationPendingImport.id!!,
@@ -95,8 +97,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun loadBookings(
-        realties: ImmutableList<HoomRealty>,
-        credentials: HostfullyCredentials
+            hoom: HoomClient,
+            realties: ImmutableList<HoomRealty>,
+            credentials: HostfullyCredentials
     ) {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.

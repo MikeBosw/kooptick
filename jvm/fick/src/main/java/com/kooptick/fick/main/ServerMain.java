@@ -21,7 +21,7 @@ public abstract class ServerMain {
 
   public static <T extends ServerMain> void run(String[] args, Class<T> caller) throws Exception {
     Flags.initFlagz(args);
-    Modules.injector(EnvFlagz.ENV).getInstance(caller).start();
+    Modules.injector(EnvFlagz.env()).getInstance(caller).start();
   }
 
   final void start() throws IOException {

@@ -13,7 +13,9 @@ public final class EnvFlagz {
           .withValidator(
               s -> Arrays.stream(Env.values()).map(Env::name).anyMatch(s::equalsIgnoreCase));
 
-  public static final Env ENV = Env.valueOf(ENV_FLAG.get());
+  public static Env env() {
+    return Env.valueOf(ENV_FLAG.get().toUpperCase());
+  }
 
   private EnvFlagz() {}
 }

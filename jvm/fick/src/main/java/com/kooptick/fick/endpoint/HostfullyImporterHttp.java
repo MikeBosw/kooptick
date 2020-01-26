@@ -6,6 +6,7 @@ import com.kooptick.fick.entity.HostfullyIntegration;
 import com.kooptick.fick.entity.User;
 import com.kooptick.fick.service.importer.hostfully.HostfullyImportRequest;
 import com.kooptick.fick.service.importer.hostfully.HostfullyImporterService;
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -18,6 +19,7 @@ import javax.ws.rs.core.MediaType;
  * REST annotation. In doing so, Jersey notices this class, instantiates it, and exposes it as an
  * HTTP endpoint.
  */
+@RolesAllowed("USER")
 @Path("integrate")
 public final class HostfullyImporterHttp {
 
