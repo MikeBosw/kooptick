@@ -12,37 +12,69 @@ import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
+import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
-import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoomFactory: HoomClient.Factory,
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson
+        private val hoomFactory: HoomClient.Factory,
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
 
-    fun createIntegration(user: User, credentials: HostfullyCredentials):
+    /**
+     * Creates a new integration. If an integration already exists but was never successful,
+     * replaces that integration. If an integration already exists and was successful at least once,
+     * throws {@link IllegalArgumentException}.
+     */
+    fun createIntegration(user: User, credentials: HostfullyCredentials): HostfullyIntegration {
+        return createIntegration(user, credentials, false)
+    }
+
+    fun createOrReplaceIntegration(user: User, credentials: HostfullyCredentials):
+            HostfullyIntegration {
+        return createIntegration(user, credentials, true)
+    }
+
+    fun createIntegration(user: User, credentials: HostfullyCredentials,
+                          okToReplaceSuccessfulIntegration: Boolean):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
         val hoom = hoomFactory.create(user)
         val integrationWithoutId = HostfullyIntegration(
                 id = null,
-                created = clock.rightNow(), user = user.id(), credentials = credentials,
+                created = clock.rightNow(),
+                user = user.id(),
+                credentials = credentials,
                 lastImportBlob = null,
                 lastImported = null,
                 lastFailed = null,
                 lastFailure = null)
-        val integrationId = runBlocking { hoom.createIntegration(integrationWithoutId) }
+        val integrationId = runBlocking {
+            val existing: HostfullyIntegration? = hoom.getIntegration(RealtyVendor.HOSTFULLY)
+            if (existing?.id != null) {
+                if (existing.credentials != integrationWithoutId.credentials) {
+                    if (existing.lastImported != null && !okToReplaceSuccessfulIntegration) {
+                        throw IllegalStateException("unintentionally attempted to replace a " +
+                                "previously successful integration")
+                    }
+                    hoom.updateIntegration(existing.id, integrationWithoutId)
+                }
+                existing.id
+            } else {
+                hoom.createIntegration(integrationWithoutId)
+            }
+        }
         val integrationPendingImport = integrationWithoutId.copy(id = integrationId)
         GlobalScope.launch {
             val agencies = hostfully.getAgencies(credentials)

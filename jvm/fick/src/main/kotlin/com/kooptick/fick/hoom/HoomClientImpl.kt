@@ -2,19 +2,22 @@ package com.kooptick.fick.hoom
 
 import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
-import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.Maps
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
 import com.google.inject.assistedinject.Assisted
 import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomIntegrationForJson
+import com.kooptick.fick.entity.HoomIntegrationFromJson
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
+import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.toIntegration
 import com.kooptick.fick.entity.toJsonizable
 import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
@@ -91,7 +94,7 @@ class HoomClientImpl @Inject constructor(
                         HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch ${request.build()}")
+            throw IOException("failed DELETE ${request.build()}: ${response.body()}")
         }
         return JsonParser().parse(response.body())
     }
@@ -104,7 +107,7 @@ class HoomClientImpl @Inject constructor(
                         HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch ${request.build()}")
+            throw IOException("failed POST ${request.build()}: ${response.body()}")
         }
         return JsonParser().parse(response.body())
     }
@@ -114,7 +117,7 @@ class HoomClientImpl @Inject constructor(
                 http.sendAsync(request.GET().build(), HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch realties")
+            throw IOException("failed GET ${request.build()}: ${response.body()}")
         }
         return JsonParser().parse(response.body())
     }
@@ -166,5 +169,12 @@ class HoomClientImpl @Inject constructor(
 
     override suspend fun deleteIntegration(integrationId: String) {
         delete(hoom("integrations/${integrationId}"))
+    }
+
+    override suspend fun <T: HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
+        val json = get(hoom("integrations/?vendor=${vendor}"))
+        val integrations = gson.fromJson<List<HoomIntegrationFromJson>>(
+                json, object : TypeToken<List<HoomIntegrationFromJson>>() {}.type)
+        return integrations.firstOrNull()?.toIntegration()
     }
 }

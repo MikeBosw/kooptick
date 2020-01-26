@@ -7,6 +7,7 @@ import com.kooptick.fick.auth.key.KeyUsage;
 import com.kooptick.fick.auth.key.Keychain;
 import com.kooptick.fick.entity.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import java.util.List;
@@ -25,6 +26,14 @@ final class JwtParserImpl implements JwtParser {
     this.keychain = keychain;
   }
 
+  public interface HasFoo<F> {}
+
+  public static class FooImpl implements HasFoo<String> {}
+
+  <T extends HasFoo<?>> T getIt() {
+    return (T) (new FooImpl());
+  }
+
   @Override
   public Optional<JwtInfo> decode(String jwt) {
     Claims result;
@@ -34,6 +43,8 @@ final class JwtParserImpl implements JwtParser {
               .setSigningKey(keychain.getKey(KeyUsage.HOOM_JWT_VERIFICATION))
               .parseClaimsJws(jwt)
               .getBody();
+    } catch (ExpiredJwtException e) {
+      return Optional.empty();
     } catch (JwtException | IllegalArgumentException e) {
       logger.atSevere().withCause(e).log("invalid JWT: %s", jwt);
       return Optional.empty();

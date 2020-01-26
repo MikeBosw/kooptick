@@ -1,5 +1,6 @@
 package com.kooptick.fick.entity
 
+import com.google.gson.JsonElement
 import java.time.Instant
 
 fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegrationForJson {
@@ -14,6 +15,34 @@ fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegra
             last_failed = lastFailed?.let(formatter::format),
             last_failure = lastFailure
     )
+}
+
+fun <T: HasHoomIntegrationProps<*, *>> HoomIntegrationForJson.toIntegration(): T {
+    if (RealtyVendor.HOSTFULLY.name.toUpperCase() == vendor.toUpperCase()) {
+        val hostfullyCredentials: HostfullyCredentials
+        if (credentials is JsonElement) {
+            hostfullyCredentials = HostfullyCredentials(
+                    credentials.asJsonObject.get("apiKey").asString)
+        } else if (credentials is HostfullyCredentials) {
+            hostfullyCredentials = credentials
+        } else {
+            throw IllegalArgumentException("unrecognized credentials type: $this")
+        }
+        val integration = HostfullyIntegration(
+                id = id,
+                created = Instant.from(formatter.parse(created)),
+                user = user,
+                credentials = hostfullyCredentials,
+                lastImported = last_imported?.let(formatter::parse).let(Instant::from),
+                lastImportBlob = last_import_blob,
+                lastFailed = last_failed?.let(formatter::parse).let(Instant::from),
+                lastFailure = last_failure
+        )
+        @Suppress("UNCHECKED_CAST")
+        return integration as T
+    } else {
+        throw IllegalArgumentException("unsupported vendor: $this")
+    }
 }
 
 enum class RealtyVendor {
@@ -33,6 +62,8 @@ interface HasHoomIntegrationProps<Credentials, ImportBlob> {
     val lastFailed: Instant?
     val lastFailure: String?
 }
+
+typealias HoomIntegrationFromJson = HoomIntegrationForJson
 
 data class HoomIntegrationForJson(
         val id: String?,

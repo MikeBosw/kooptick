@@ -72,7 +72,8 @@ class HoomClientAdminImpl @Inject constructor(
                         .map(JwtInfo::expiration)
                         // 30 seconds in the future, the token would still be valid
                         .map(clock.rightNow().plus(Duration.ofSeconds(30))::isBefore)
-                        .orElse(false)) {
+                        // the orElse here refers to something in this chain returning null
+                        .orElse(true)) {
             return Optional.empty()
         }
         return Optional.of(hat)
