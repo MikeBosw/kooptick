@@ -17,3 +17,6 @@ class Integration(models.Model):
     last_import_blob = fields.JSONField(null=True)
     last_failed = models.DateTimeField(null=True)
     last_failure = models.TextField(null=True)
+
+    class Meta:
+        unique_together = (("vendor", "user"),)
