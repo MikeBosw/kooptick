@@ -37,11 +37,18 @@ export class Fick {
     body: any,
     headers: any
   ): Promise<Result<any, FickError>> {
-    const reply = await fetch(`${FICK_URL}/${normalizedPath(path)}/`, {
-      method,
-      headers,
-      body: body && JSON.stringify(body)
-    })
+    let reply: Response
+    try {
+      reply = await fetch(`${FICK_URL}/${normalizedPath(path)}/`, {
+        method,
+        headers,
+        body: body && JSON.stringify(body)
+      })
+    } catch (e) {
+      return failure(
+        new FickError('An error occurred. Please contact help@kooptick.com.', undefined)
+      )
+    }
     if (reply.status >= 400) {
       return failure(await FickError.from(reply))
     }

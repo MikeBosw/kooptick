@@ -1,6 +1,7 @@
 import fetch from 'isomorphic-fetch'
 import { failure, ok, Result } from '../lib/result'
 import { RestError } from './rest'
+import { FickError } from './fick'
 
 const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 
@@ -37,11 +38,18 @@ export class Hoom {
     body: any,
     headers: any
   ): Promise<Result<any, HoomError>> {
-    const reply = await fetch(`${HOOM_URL}/${normalizedPath(path)}/`, {
-      method,
-      headers,
-      body: body && JSON.stringify(body)
-    })
+    let reply: Response
+    try {
+      reply = await fetch(`${HOOM_URL}/${normalizedPath(path)}/`, {
+        method,
+        headers,
+        body: body && JSON.stringify(body)
+      })
+    } catch (e) {
+      return failure(
+        new FickError('An error occurred. Please contact help@kooptick.com.', undefined)
+      )
+    }
     if (reply.status >= 400) {
       return failure(await HoomError.from(reply))
     }
