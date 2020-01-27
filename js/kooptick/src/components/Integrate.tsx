@@ -13,6 +13,7 @@ import {
 import { Home } from '@material-ui/icons'
 import React, { useContext } from 'react'
 import { ServicesContext } from '../context/ServiceContext'
+import { IntegrationContext } from '../context/IntegrationContext'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
@@ -34,6 +35,10 @@ const styles = (theme: Theme) => ({
   },
   nextButton: {
     marginTop: theme.spacing() * 2
+  },
+  helperText: {
+    marginLeft: 'auto',
+    marginRight: 'auto'
   }
 })
 
@@ -48,6 +53,9 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
 
   const [apiKey, setApiKey] = React.useState('')
   const [pending, setPending] = React.useState(false)
+  const [integrationId, setIntegrationId] = React.useState('')
+  const integrationState = React.useContext(IntegrationContext)
+  const [hasInternalFailure, setHasInternalFailure] = React.useState(false)
 
   const handleInputChange = (event: any) => {
     setApiKey(event.target.value)
@@ -55,15 +63,36 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
 
   const onNextClick = async () => {
     setPending(true)
+    setIntegrationId('')
+    setHasInternalFailure(false)
     const creation = services.integrator.integrate(apiKey)
-    ;(await creation).ifFailure(error => {
-      // only set pending to false if there was a failure.
-      // if not, the user should shortly be progressed.
-      setPending(false)
-      // TODO: display error to user
-      console.error('error creating realties:', error)
-    })
+    ;(await creation)
+      .ifFailure(error => {
+        setPending(false)
+        setIntegrationId('')
+        setHasInternalFailure(true)
+        console.error('error creating realties:', error)
+      })
+      .ifOk(v => {
+        // leave pending as-is; if the integration succeeds, we should see the next screen shortly.
+        setIntegrationId(v.id)
+        setHasInternalFailure(false)
+      })
   }
+
+  const integration = integrationState.integrations.find(v => v.id === integrationId)
+  const hasIntegrationFailure = !!integration?.last_failed
+  let helperText
+  if (hasInternalFailure) {
+    helperText = 'An error occurred. Please contact help@kooptick.com.'
+  } else if (hasIntegrationFailure) {
+    helperText = 'That key did not work. Please try again.'
+  } else {
+    if (pending) {
+      helperText = 'Integrating with Hostfully...'
+    }
+  }
+  const hasError = hasInternalFailure || hasIntegrationFailure
 
   return (
     <Container maxWidth="sm" className={classes.registerContainer}>
@@ -98,6 +127,11 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
                 variant="outlined"
                 margin="dense"
                 onChange={handleInputChange}
+                helperText={helperText}
+                FormHelperTextProps={{
+                  error: hasError,
+                  className: classes.helperText
+                }}
               />
             </Grid>
           </Grid>
@@ -107,7 +141,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
               className={classes.nextButton}
               color={'secondary'}
               variant={'contained'}
-              disabled={pending}
+              disabled={pending && !hasError}
             >
               Next
             </Button>
