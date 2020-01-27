@@ -14,6 +14,7 @@ fun HoomIntegrationForJson.forWeb() : HoomIntegrationForJsonWeb {
             user = user,
             vendor = vendor,
             last_imported = last_imported?.let(::toEpochMilli),
+            last_status = last_status,
             last_failed = last_failed?.let(::toEpochMilli),
             last_failure = last_failure
     )
@@ -29,6 +30,7 @@ fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegra
             credentials = credentials,
             last_imported = lastImported?.let(HOOM_TIMESTAMP_FORMAT::format),
             last_import_blob = lastImportBlob,
+            last_status = lastStatus?.name?.toUpperCase(),
             last_failed = lastFailed?.let(HOOM_TIMESTAMP_FORMAT::format),
             last_failure = lastFailure
     )
@@ -54,6 +56,7 @@ fun <T: HasHoomIntegrationProps<*, *>> HoomIntegrationForJson.toIntegration(): T
                 credentials = hostfullyCredentials,
                 lastImported = last_imported?.let(HOOM_TIMESTAMP_FORMAT::parse)?.let(Instant::from),
                 lastImportBlob = last_import_blob,
+                lastStatus = last_status?.let(IntegrationStatus::valueOf),
                 lastFailed = last_failed?.let(HOOM_TIMESTAMP_FORMAT::parse)?.let(Instant::from),
                 lastFailure = last_failure
         )
@@ -68,6 +71,19 @@ enum class RealtyVendor {
     HOSTFULLY
 }
 
+enum class IntegrationStatus {
+    // Fick manages imports, so it's ok to use an enum for this. Some rollback synchronization
+    // headaches would be possible if the Hoom DB were ahead and Fick needed to be reverted. We'll
+    // be alright though as long as we breathe deeply enough.
+    NOT_STARTED,
+    ERROR_BAD_API_KEY,
+    ERROR_NO_AGENCIES,
+    ERROR_MULTIPLE_AGENCIES,
+    FETCHED_REALTIES,
+    STORED_REALTIES,
+    STORED_ALL_BOOKINGS,
+}
+
 sealed class HoomIntegration
 
 interface HasHoomIntegrationProps<Credentials, ImportBlob> {
@@ -78,6 +94,7 @@ interface HasHoomIntegrationProps<Credentials, ImportBlob> {
     val credentials: Credentials
     val lastImported: Instant?
     val lastImportBlob: ImportBlob?
+    val lastStatus: IntegrationStatus?
     val lastFailed: Instant?
     val lastFailure: String?
 }
@@ -92,6 +109,7 @@ data class HoomIntegrationForJson(
         val credentials: Any,
         val last_imported: String?,
         val last_import_blob: Any?,
+        val last_status: String?,
         val last_failed: String?,
         val last_failure: String?
 )
@@ -102,6 +120,7 @@ data class HoomIntegrationForJsonWeb(
         val user: String,
         val vendor: String,
         val last_imported: Long?,
+        val last_status: String?,
         val last_failed: Long?,
         val last_failure: String?
 )
@@ -113,6 +132,7 @@ data class HostfullyIntegration(
         override val credentials: HostfullyCredentials,
         override val lastImported: Instant?,
         override val lastImportBlob: Any?,
+        override val lastStatus: IntegrationStatus?,
         override val lastFailed: Instant?,
         override val lastFailure: String?
 ) : HasHoomIntegrationProps<HostfullyCredentials, Any>, HoomIntegration() {
