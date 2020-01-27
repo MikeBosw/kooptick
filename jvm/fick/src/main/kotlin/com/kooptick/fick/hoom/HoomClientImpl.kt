@@ -137,8 +137,8 @@ class HoomClientImpl @Inject constructor(
             ImmutableList<HoomRealty> {
         val result = post(
                 hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
-        return ImmutableList.copyOf(result.asJsonArray.map {
-            e -> gson.fromJson(e, HoomRealty::class.java)
+        return ImmutableList.copyOf(result.asJsonArray.map { e ->
+            gson.fromJson(e, HoomRealty::class.java)
         })
     }
 
@@ -163,7 +163,8 @@ class HoomClientImpl @Inject constructor(
 
     override suspend fun <C : Any, I : Any> updateIntegration(
             integrationId: String, integration: HasHoomIntegrationProps<C, I>) {
-        checkArgument(integration.id.equals(integrationId), "ids don't match")
+        checkArgument(integration.id == null || integration.id.equals(integrationId),
+                "ids don't match: %s and %s", integrationId, integration.id)
         put(hoom("integrations/${integrationId}/"), gson.toJson(integration.toJsonizable()))
     }
 
@@ -171,7 +172,7 @@ class HoomClientImpl @Inject constructor(
         delete(hoom("integrations/${integrationId}/"))
     }
 
-    override suspend fun <T: HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
+    override suspend fun <T : HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
         val json = get(hoom("integrations/?vendor=${vendor}")).asJsonObject.get("results")
         val integrations = gson.fromJson<List<HoomIntegrationFromJson>>(
                 json, object : TypeToken<List<HoomIntegrationFromJson>>() {}.type)

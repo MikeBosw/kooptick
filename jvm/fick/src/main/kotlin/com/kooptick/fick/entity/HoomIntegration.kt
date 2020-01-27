@@ -3,16 +3,33 @@ package com.kooptick.fick.entity
 import com.google.gson.JsonElement
 import java.time.Instant
 
+private fun toEpochMilli(timestamp: String): Long {
+    return Instant.from(HOOM_TIMESTAMP_FORMAT.parse(timestamp)).toEpochMilli()
+}
+
+fun HoomIntegrationForJson.forWeb() : HoomIntegrationForJsonWeb {
+    return HoomIntegrationForJsonWeb(
+            id = id,
+            created = toEpochMilli(created),
+            user = user,
+            vendor = vendor,
+            last_imported = last_imported?.let(::toEpochMilli),
+            last_failed = last_failed?.let(::toEpochMilli),
+            last_failure = last_failure
+    )
+
+}
+
 fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegrationForJson {
     return HoomIntegrationForJson(
             id = id,
-            created = formatter.format(created),
+            created = HOOM_TIMESTAMP_FORMAT.format(created),
             user = user,
             vendor = vendor.name,
             credentials = credentials,
-            last_imported = lastImported?.let(formatter::format),
+            last_imported = lastImported?.let(HOOM_TIMESTAMP_FORMAT::format),
             last_import_blob = lastImportBlob,
-            last_failed = lastFailed?.let(formatter::format),
+            last_failed = lastFailed?.let(HOOM_TIMESTAMP_FORMAT::format),
             last_failure = lastFailure
     )
 }
@@ -32,12 +49,12 @@ fun <T: HasHoomIntegrationProps<*, *>> HoomIntegrationForJson.toIntegration(): T
         }
         val integration = HostfullyIntegration(
                 id = id,
-                created = Instant.from(formatter.parse(created)),
+                created = Instant.from(HOOM_TIMESTAMP_FORMAT.parse(created)),
                 user = user,
                 credentials = hostfullyCredentials,
-                lastImported = last_imported?.let(formatter::parse)?.let(Instant::from),
+                lastImported = last_imported?.let(HOOM_TIMESTAMP_FORMAT::parse)?.let(Instant::from),
                 lastImportBlob = last_import_blob,
-                lastFailed = last_failed?.let(formatter::parse)?.let(Instant::from),
+                lastFailed = last_failed?.let(HOOM_TIMESTAMP_FORMAT::parse)?.let(Instant::from),
                 lastFailure = last_failure
         )
         @Suppress("UNCHECKED_CAST")
@@ -76,6 +93,16 @@ data class HoomIntegrationForJson(
         val last_imported: String?,
         val last_import_blob: Any?,
         val last_failed: String?,
+        val last_failure: String?
+)
+
+data class HoomIntegrationForJsonWeb(
+        val id: String?,
+        val created: Long?,
+        val user: String,
+        val vendor: String,
+        val last_imported: Long?,
+        val last_failed: Long?,
         val last_failure: String?
 )
 

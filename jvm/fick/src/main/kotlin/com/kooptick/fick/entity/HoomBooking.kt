@@ -6,8 +6,8 @@ import java.time.Instant
 
 fun HoomBooking.toJsonizable(): HoomBookingForJson {
     return HoomBookingForJson(id,
-            start_at = formatter.format(startAt),
-            end_at = formatter.format(endAt),
+            start_at = HOOM_TIMESTAMP_FORMAT.format(startAt),
+            end_at = HOOM_TIMESTAMP_FORMAT.format(endAt),
             revenue = BigDecimal.valueOf(revenue.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
             cleaning_fee = BigDecimal.valueOf(cleaningFee.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
             realty = realty?.id,
