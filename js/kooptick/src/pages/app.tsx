@@ -4,7 +4,7 @@ import { Layout } from '../components/Layout'
 import { Router } from '@reach/router'
 import SignInOrUpForm from '../components/SignInOrUpForm'
 import { SignOut } from '../components/SignOut'
-import { RegisterListingsCount } from '../components/RegisterListingsCount'
+import { Integrate } from '../components/Integrate'
 import { AuthContext } from '../context/AuthContext'
 import { RealtyContext } from '../context/RealtyContext'
 import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@material-ui/core'
@@ -94,7 +94,7 @@ const MainComponent = () => {
       <LoadingScreen />
       {realtyState.loaded && (
         <Router basepath={'app'}>
-          <RegisterListingsCount key={'register'} path={'register'} default={brandNewUser} />
+          <Integrate key={'register'} path={'register'} default={brandNewUser} />
           <Dashboard key={'home'} path={'home'} default={!brandNewUser} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>

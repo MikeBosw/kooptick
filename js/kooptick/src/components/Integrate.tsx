@@ -117,4 +117,4 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
     </Container>
   )
 }
-export const RegisterListingsCount = withStyles(styles)(RegisterListingsCountRaw)
+export const Integrate = withStyles(styles)(RegisterListingsCountRaw)
