@@ -17,6 +17,8 @@ import { AuthProvider } from './src/context/AuthContext'
 import withTheme from '@material-ui/core/styles/withTheme'
 import { TheemProvider } from './src/context/TheemContext'
 import { Fick } from './src/services/fick'
+import { Integrator } from './src/services/integrator'
+import { IntegrationProvider } from './src/context/IntegrationContext'
 
 class WrapperRaw extends React.Component {
   constructor(props, context) {
@@ -28,11 +30,15 @@ class WrapperRaw extends React.Component {
 
     const fick = new Fick()
 
-    const realtor = new Realtor(hoom, fick, realties => {
+    const realtor = new Realtor(hoom, realties => {
       spaghetti.setRealties(realties)
     })
 
-    const streem = new Streem([realtor])
+    const integrator = new Integrator(fick, integrations => {
+      spaghetti.setIntegrations(integrations)
+    })
+
+    const streem = new Streem([realtor, integrator])
 
     const onAuth = (authState, accessToken) => {
       spaghetti.onAuth(authState)
@@ -59,7 +65,7 @@ class WrapperRaw extends React.Component {
 
     const auth = new Auth(hoom, onAuth, onAuthRefresh, onSignOut)
 
-    const services = new Services(auth, realtor)
+    const services = new Services(auth, realtor, integrator)
 
     this.state = { spaghetti, services }
   }
@@ -80,7 +86,9 @@ class WrapperRaw extends React.Component {
         <SpaghettiProvider value={spaghetti}>
           <AuthProvider value={spaghetti.getAuth()}>
             <RealtyProvider value={spaghetti.getRealty()}>
-              <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
+              <IntegrationProvider value={spaghetti.getIntegrations()}>
+                <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
+              </IntegrationProvider>
             </RealtyProvider>
           </AuthProvider>
         </SpaghettiProvider>

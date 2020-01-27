@@ -59,7 +59,12 @@ export class Streem {
           subscriber.onUpdate(result)
         },
         error: error => {
-          console.log('error from Streem!', error)
+          console.log(
+            'error from Streem! attempted query',
+            subscriber.getQuery(userId),
+            '- got error',
+            error
+          )
         }
       })
     }

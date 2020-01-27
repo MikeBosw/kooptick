@@ -3,6 +3,9 @@ import { RealtySpaghetti } from './RealtySpaghetti'
 import { Realty } from '../services/realtor'
 import { AuthState } from '../context/AuthContext'
 import { RealtyState } from '../context/RealtyContext'
+import { IntegrationSpaghetti } from './IntegrationSpaghetti'
+import { IntegrationState } from '../context/IntegrationContext'
+import { Integration } from '../services/integrator'
 
 /**
  * Global, stateful context for the entire app.
@@ -22,12 +25,14 @@ export class Spaghetti {
    */
   private readonly authSpaghetti: AuthSpaghetti
   private readonly realtySpaghetti: RealtySpaghetti
+  private readonly integrationSpaghetti: IntegrationSpaghetti
   private readonly onChange: (spaghetti: Spaghetti) => void
 
   constructor(
     onChange: (spaghetti: Spaghetti) => void,
     authSpaghetti?: AuthSpaghetti,
-    realtySpaghetti?: RealtySpaghetti
+    realtySpaghetti?: RealtySpaghetti,
+    integrationSpaghetti?: IntegrationSpaghetti
   ) {
     this.clone = this.clone.bind(this)
     const childOnChange = () => {
@@ -35,23 +40,34 @@ export class Spaghetti {
     }
     this.authSpaghetti = authSpaghetti || new AuthSpaghetti(childOnChange)
     this.realtySpaghetti = realtySpaghetti || new RealtySpaghetti(childOnChange)
+    this.integrationSpaghetti = integrationSpaghetti || new IntegrationSpaghetti(childOnChange)
   }
 
   private clone(): Spaghetti {
-    return new Spaghetti(this.onChange, this.authSpaghetti, this.realtySpaghetti)
+    return new Spaghetti(
+      this.onChange,
+      this.authSpaghetti,
+      this.realtySpaghetti,
+      this.integrationSpaghetti
+    )
+  }
+
+  onAuth(authState: AuthState) {
+    this.authSpaghetti.setState(authState)
   }
 
   setRealties(realties: Realty[]) {
     this.realtySpaghetti.setRealties(realties)
   }
 
+  setIntegrations(integrations: Integration[]) {
+    this.integrationSpaghetti.setIntegrations(integrations)
+  }
+
   onSignOut() {
     this.realtySpaghetti.clear()
     this.authSpaghetti.clear()
-  }
-
-  onAuth(authState: AuthState) {
-    this.authSpaghetti.setState(authState)
+    this.integrationSpaghetti.clear()
   }
 
   getAuth(): AuthState {
@@ -60,5 +76,9 @@ export class Spaghetti {
 
   getRealty(): RealtyState {
     return this.realtySpaghetti.getState()
+  }
+
+  getIntegrations(): IntegrationState {
+    return this.integrationSpaghetti.getState()
   }
 }

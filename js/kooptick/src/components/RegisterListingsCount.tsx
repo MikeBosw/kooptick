@@ -55,7 +55,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
 
   const onNextClick = async () => {
     setPending(true)
-    const creation = services.realtor.integrate(apiKey)
+    const creation = services.integrator.integrate(apiKey)
     ;(await creation).ifFailure(error => {
       // only set pending to false if there was a failure.
       // if not, the user should shortly be progressed.
