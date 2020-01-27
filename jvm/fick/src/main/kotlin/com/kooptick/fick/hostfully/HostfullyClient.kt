@@ -55,6 +55,7 @@ class HostfullyClient @Inject private constructor(
         val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
             // the actual rate limit is 1,000, but if they think we're above, we have to wait an hr!
             // adding some fudge factor here in case they're buggy / unjust.
+            // rate limiting within a single process like this is completely non-scalable.
             rateLimitFactory.create(Duration.ofHours(1), 975)
         }
         while (!rateLimit.acquirePermission()) {
