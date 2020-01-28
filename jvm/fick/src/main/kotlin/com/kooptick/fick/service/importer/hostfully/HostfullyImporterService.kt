@@ -1,6 +1,7 @@
 package com.kooptick.fick.service.importer.hostfully
 
 import com.google.common.collect.ImmutableList
+import com.google.common.collect.ImmutableSet.toImmutableSet
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.inject.Singleton
@@ -18,18 +19,18 @@ import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
-import java.io.IOException
-import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
+import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoomFactory: HoomClient.Factory,
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson
+        private val hoomFactory: HoomClient.Factory,
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -48,10 +49,10 @@ class HostfullyImporterService @Inject private constructor(
         return createIntegration(user, credentials, true)
     }
 
-    fun createIntegration(
-        user: User,
-        credentials: HostfullyCredentials,
-        okToReplaceSuccessfulIntegration: Boolean
+    private fun createIntegration(
+            user: User,
+            credentials: HostfullyCredentials,
+            okToReplaceSuccessfulIntegration: Boolean
     ):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
@@ -127,10 +128,10 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun loadEverything(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        credentials: HostfullyCredentials,
-        integrationPendingImport: HostfullyIntegration
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            credentials: HostfullyCredentials,
+            integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
@@ -154,21 +155,26 @@ class HostfullyImporterService @Inject private constructor(
                         lastImported = clock.rightNow(),
                         lastImportBlob = gson.toJson(realtiesAsFetched),
                         lastStatus = IntegrationStatus.STORED_ALL_BOOKINGS
-                        ))
+                ))
     }
 
     private suspend fun loadBookings(
-        hoom: HoomClient,
-        realties: ImmutableList<HoomRealty>,
-        credentials: HostfullyCredentials
+            hoom: HoomClient,
+            realties: ImmutableList<HoomRealty>,
+            credentials: HostfullyCredentials
     ) {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
         for (realty in realties) {
             val bookings = hostfully.getBookings(realty, credentials)
+            val bookingsKnown = hoom.getBookings(realty)
+                    .map(HoomBooking::vendorIdHostfully)
+                    .stream()
+                    .collect(toImmutableSet())
+            val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.details.uid) }
             hoom.createBookings(
                     ImmutableList.copyOf(
-                            bookings.map { booking ->
+                            bookingsNew.map { booking ->
                                 val details = booking.details
                                 val dates = details.stayDetails
                                 HoomBooking(
@@ -185,9 +191,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun updateStatus(
-        hoom: HoomClient,
-        integration: HostfullyIntegration,
-        status: IntegrationStatus
+            hoom: HoomClient,
+            integration: HostfullyIntegration,
+            status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: progressed to %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))

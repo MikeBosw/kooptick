@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
 import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomBookingForJson
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.RealtyVendor
@@ -21,6 +22,7 @@ interface HoomClient {
         fun create(user: User): HoomClient
     }
 
+    suspend fun getBookings(realty: HoomRealty): ImmutableList<HoomBooking>
     suspend fun updateBooking(bookingId: String, booking: HoomBooking)
     suspend fun deleteBooking(bookingId: String)
     suspend fun <C : Any, I : Any> createIntegration(integration: HasHoomIntegrationProps<C, I>):

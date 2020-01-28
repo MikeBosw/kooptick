@@ -1,5 +1,6 @@
 package com.kooptick.fick.entity
 
+import com.google.common.base.Preconditions.checkArgument
 import java.math.BigDecimal
 import java.time.Instant
 
@@ -12,6 +13,17 @@ fun HoomBooking.toJsonizable(): HoomBookingForJson {
             cleaning_fee = BigDecimal.valueOf(cleaningFee.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
             realty = realty?.id,
             vendor_id_hostfully = vendorIdHostfully)
+}
+
+fun HoomBookingForJson.toStandard(realty: HoomRealty): HoomBooking {
+    checkArgument(realty.id == id, "wrong realty id: wanted %s, got %s", id, realty)
+    return HoomBooking(id,
+            startAt = Instant.from(HOOM_TIMESTAMP_FORMAT.parse(start_at)),
+            endAt = Instant.from(HOOM_TIMESTAMP_FORMAT.parse(end_at)),
+            revenue = Cents(BigDecimal(revenue).multiply(BigDecimal.valueOf(100)).toInt()),
+            cleaningFee = Cents(BigDecimal(cleaning_fee).multiply(BigDecimal.valueOf(100)).toInt()),
+            realty = realty,
+            vendorIdHostfully = vendor_id_hostfully)
 }
 
 data class HoomBooking(

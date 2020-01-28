@@ -2,6 +2,7 @@ package com.kooptick.fick.hoom
 
 import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
+import com.google.common.collect.ImmutableList.toImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.Maps
 import com.google.gson.Gson
@@ -11,6 +12,7 @@ import com.google.gson.reflect.TypeToken
 import com.google.inject.assistedinject.Assisted
 import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomBookingForJson
 import com.kooptick.fick.entity.HoomIntegrationForJson
 import com.kooptick.fick.entity.HoomIntegrationFromJson
 import com.kooptick.fick.entity.HoomRealty
@@ -19,6 +21,7 @@ import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.toIntegration
 import com.kooptick.fick.entity.toJsonizable
+import com.kooptick.fick.entity.toStandard
 import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
@@ -140,6 +143,14 @@ class HoomClientImpl @Inject constructor(
         return ImmutableList.copyOf(result.asJsonArray.map { e ->
             gson.fromJson(e, HoomRealty::class.java)
         })
+    }
+
+    override suspend fun getBookings(realty: HoomRealty): ImmutableList<HoomBooking> {
+        val json = get(hoom("bookings/?realty=%s".format(realty.id)))
+        val type = object : TypeToken<List<HoomBookingForJson>>() {}.type
+        return gson.fromJson<List<HoomBookingForJson>>(json, type).map { b ->
+            b.toStandard(realty)
+        }.stream().collect(toImmutableList())
     }
 
     override suspend fun createBookings(bookings: ImmutableList<HoomBooking>) {
