@@ -15,6 +15,7 @@ class RealtyViewSet(ModelViewSet):
     queryset = Realty.objects.all()
     serializer_class = RealtySerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = None
 
     def list(self, request, *args, **kwargs):
         user = request.user

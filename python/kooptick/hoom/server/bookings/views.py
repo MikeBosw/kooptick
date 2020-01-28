@@ -16,6 +16,7 @@ class BookingViewSet(ModelViewSet):
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = None
 
     def authorize(self, realty_ids: List[str]):
         realties = Realty.objects.filter(id__in=realty_ids).all()

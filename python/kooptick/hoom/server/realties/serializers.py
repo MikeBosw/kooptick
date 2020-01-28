@@ -30,4 +30,4 @@ class RealtySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Realty
-        fields = ['address', 'name', 'url', 'user', 'id']
+        fields = ['address', 'name', 'url', 'user', 'id', 'vendor_id_hostfully']
