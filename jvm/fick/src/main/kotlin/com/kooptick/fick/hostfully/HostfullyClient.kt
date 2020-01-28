@@ -42,6 +42,7 @@ class HostfullyClient @Inject private constructor(
     private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> = Maps.newConcurrentMap()
 
     suspend fun getAgencies(credentials: HostfullyCredentials): ImmutableList<HostfullyAgency> {
+        logger.atInfo().log("fetching agencies")
         return ImmutableList.copyOf(
                 gson.fromJson<List<HostfullyAgency>>(
                         get("agencies/", credentials),
@@ -78,6 +79,7 @@ class HostfullyClient @Inject private constructor(
 
     suspend fun getRealties(agency: HostfullyAgency, credentials: HostfullyCredentials):
             ImmutableSet<HostfullyRealty> {
+        logger.atInfo().log("fetching realties for agency %s", agency.uid)
         val blob = get("properties/?agencyUid=${agency.uid}", credentials)
         val realties = blob.asJsonArray.map { e ->
             HostfullyRealty(
@@ -90,6 +92,7 @@ class HostfullyClient @Inject private constructor(
 
     suspend fun getBookings(realty: HoomRealty, credentials: HostfullyCredentials):
             ImmutableList<HostfullyBooking> {
+        logger.atInfo().log("fetching bookings for realty %s", realty.vendor_id_hostfully)
         val blob = get("leads/?propertyUid=${realty.vendor_id_hostfully}&limit=100", credentials)
         val bookings = blob.asJsonArray.map { e ->
             HostfullyBooking(

@@ -145,7 +145,6 @@ class HostfullyImporterService @Inject private constructor(
         integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
-        logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.FETCHED_REALTIES)
         val realtiesAsFetched = fetchNewRealties(hoom, realtiesHostfully)
@@ -220,7 +219,7 @@ class HostfullyImporterService @Inject private constructor(
         integration: HostfullyIntegration,
         status: IntegrationStatus
     ) {
-        logger.atInfo().log("integration %s: progressed to %s", integration.id, status)
+        logger.atInfo().log("integration %s: %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))
     }
 }
