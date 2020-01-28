@@ -7,9 +7,13 @@ import com.google.common.collect.Maps
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import com.google.gson.reflect.TypeToken
+import com.kooptick.fick.common.Env
 import com.kooptick.fick.common.thread.RateLimit
+import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
@@ -22,12 +26,16 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.file.Files
+import java.nio.file.Paths
 import java.time.Duration
 import java.util.concurrent.ConcurrentMap
+import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.time.delay
+import org.flagz.FlagInfo
 
 private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 
@@ -35,11 +43,21 @@ private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 class HostfullyClient @Inject private constructor(
     private val http: HttpClient,
     private val gson: Gson,
-    private val rateLimitFactory: RateLimit.Factory
+    private val rateLimitFactory: RateLimit.Factory,
+    private val env: Env,
+    private val clock: WallClock
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
-    private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> = Maps.newConcurrentMap()
+    @FlagInfo(name = "hostfully_recording_dir",
+            help = "The path to a directory where responses from Hostfully should be recorded.")
+    private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> =
+            Maps.newConcurrentMap()
+    private val recordingExecutor = Executors.newSingleThreadExecutor({ r ->
+        val thread = Thread(r, "hostfully-recorder-thread")
+        thread.isDaemon = true
+        thread
+    })
 
     suspend fun getAgencies(credentials: HostfullyCredentials): ImmutableList<HostfullyAgency> {
         logger.atInfo().log("fetching agencies")
@@ -74,7 +92,30 @@ class HostfullyClient @Inject private constructor(
             logger.atFine().log("failed GET of $uri: ${response.body()}")
             throw IOException("failed GET of $uri: ${response.statusCode()}")
         }
-        return JsonParser().parse(response.body())
+        val json = JsonParser().parse(response.body())
+        record(uri, json)
+        return json
+    }
+
+    private fun record(url: String, json: JsonElement) {
+        val recordingDirAsString = HostfullyFlagz.HOSTFULLY_RECORDING_DIR.get()
+        if (recordingDirAsString.isEmpty()) {
+            return
+        }
+        if (env != Env.PROD) {
+            return
+        }
+        recordingExecutor.submit {
+            val dir = Paths.get(recordingDirAsString)
+            dir.toFile().mkdirs()
+            val file = dir.resolve(
+                    "${clock.rightNow().epochSecond * 1000}.${clock.rightNow().nano / 1000}.json")
+            Files.createFile(file)
+            val jsonWithUrl = JsonObject()
+            jsonWithUrl.add("uri", JsonPrimitive(url))
+            jsonWithUrl.add("response", json)
+            file.toFile().writeText(jsonWithUrl.toString())
+        }
     }
 
     suspend fun getRealties(agency: HostfullyAgency, credentials: HostfullyCredentials):
