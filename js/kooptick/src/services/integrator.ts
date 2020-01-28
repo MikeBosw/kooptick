@@ -10,6 +10,7 @@ const GET_INTEGRATIONS = gql`
       created
       vendor
       last_imported
+      last_status
       last_failed
       last_failure
     }
@@ -22,6 +23,7 @@ export interface Integration {
   readonly user: string
   readonly vendor: string
   readonly last_imported?: string
+  readonly last_status?: boolean
   readonly last_failed?: string
   readonly last_failure?: string
 }

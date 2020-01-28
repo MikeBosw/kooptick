@@ -11,6 +11,7 @@ import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@mater
 import { makeStyles } from '@material-ui/styles'
 import { TheemContext } from '../context/TheemContext'
 import { Dashboard } from '../components/Dashboard'
+import { IntegrationContext } from '../context/IntegrationContext'
 
 const useStylesWithTheme = (theme: Theme) =>
   makeStyles({
@@ -80,6 +81,7 @@ const LoadingScreen = () => {
 const MainComponent = () => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
+  const integrationState = useContext(IntegrationContext)
   if (authState.userStatus === 'anonymous') {
     return (
       <Router basepath={'app'}>
@@ -88,11 +90,13 @@ const MainComponent = () => {
     )
   }
   console.log('realties:', realtyState.realties)
-  const brandNewUser = !realtyState.realties.length
+  const brandNewUser =
+    integrationState.loaded &&
+    (!integrationState.integrations.length || !integrationState.integrations[0].last_imported)
   return (
     <div>
       <LoadingScreen />
-      {realtyState.loaded && (
+      {realtyState.loaded && integrationState.loaded && (
         <Router basepath={'app'}>
           <Integrate key={'register'} path={'register'} default={brandNewUser} />
           <Dashboard key={'home'} path={'home'} default={!brandNewUser} />
