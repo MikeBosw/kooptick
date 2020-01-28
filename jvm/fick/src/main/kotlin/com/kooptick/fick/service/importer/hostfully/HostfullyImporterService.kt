@@ -47,6 +47,7 @@ class HostfullyImporterService @Inject private constructor(
         return createIntegration(user, credentials, false)
     }
 
+    @Suppress("unused")
     fun createOrReplaceIntegration(user: User, credentials: HostfullyCredentials):
             HostfullyIntegration {
         return createIntegration(user, credentials, true)
@@ -85,7 +86,15 @@ class HostfullyImporterService @Inject private constructor(
                 hoom.createIntegration(integrationWithoutId)
             }
         }
-        val integrationPendingImport = integrationWithoutId.copy(id = integrationId)
+        val integration = integrationWithoutId.copy(id = integrationId)
+        runImport(hoom, integration)
+        return integration
+    }
+
+    private fun runImport(hoom: HoomClient, integrationPendingImport: HostfullyIntegration) {
+        val credentials = integrationPendingImport.credentials
+        val user = hoom.user
+        val integrationId = integrationPendingImport.id!!
         GlobalScope.launch {
             val agencies: ImmutableList<HostfullyAgency>
             try {
@@ -127,7 +136,6 @@ class HostfullyImporterService @Inject private constructor(
                                 lastFailure = "Integration failed or incomplete."))
             }
         }
-        return integrationPendingImport
     }
 
     private suspend fun loadEverything(
