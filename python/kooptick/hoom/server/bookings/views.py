@@ -1,5 +1,6 @@
 from typing import List
 
+from django_filters import rest_framework as filters
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -24,7 +25,11 @@ class BookingViewSet(ModelViewSet):
                 raise PermissionDenied()
 
     def get_queryset(self):
-        return Booking.objects.filter(realty__user=self.request.user).order_by('realty', 'start_at')
+        queryset = Booking.objects.filter(realty__user=self.request.user)
+        realty_id = self.request.query_params.get('realty')
+        if realty_id:
+            queryset = queryset.filter(realty__id=realty_id)
+        return queryset.order_by('realty', 'start_at')
 
     def get_serializer(self, *args, **kwargs):
         # If an array is passed, set serializer to many. Enables bulk creation.
@@ -43,8 +48,7 @@ class BookingViewSet(ModelViewSet):
 
     def perform_update(self, serializer):
         # TODO: authorize
-
-        super().perform_create(serializer)
+        super().perform_update(serializer)
 
     def perform_destroy(self, instance):
         if not self.request.user.is_superuser:
