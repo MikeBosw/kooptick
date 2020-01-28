@@ -1,6 +1,8 @@
 package com.kooptick.fick.service.importer.hostfully
 
 import com.google.common.collect.ImmutableList
+import com.google.common.collect.ImmutableList.toImmutableList
+import com.google.common.collect.ImmutableSet
 import com.google.common.collect.ImmutableSet.toImmutableSet
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
@@ -13,24 +15,25 @@ import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
+import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.IntegrationStatus
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import java.io.IOException
-import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-        private val hoomFactory: HoomClient.Factory,
-        private val hostfully: HostfullyClient,
-        private val clock: WallClock,
-        private val gson: Gson
+    private val hoomFactory: HoomClient.Factory,
+    private val hostfully: HostfullyClient,
+    private val clock: WallClock,
+    private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -50,9 +53,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private fun createIntegration(
-            user: User,
-            credentials: HostfullyCredentials,
-            okToReplaceSuccessfulIntegration: Boolean
+        user: User,
+        credentials: HostfullyCredentials,
+        okToReplaceSuccessfulIntegration: Boolean
     ):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
@@ -128,26 +131,19 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun loadEverything(
-            hoom: HoomClient,
-            agency: HostfullyAgency,
-            credentials: HostfullyCredentials,
-            integrationPendingImport: HostfullyIntegration
+        hoom: HoomClient,
+        agency: HostfullyAgency,
+        credentials: HostfullyCredentials,
+        integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         logger.atInfo().log("importing Hostfully realties for agency ${agency.uid}")
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.FETCHED_REALTIES)
-        val realtiesHoom = realtiesHostfully.map { r ->
-            HoomRealtyStub(
-                    name = r.details.name,
-                    address = "${r.details.address1}\n${r.details.address2}",
-                    user = hoom.user.id()
-            )
-        }
-        val realtiesAsFetched = ImmutableList.copyOf(realtiesHoom)
-        val realtiesReified = hoom.createRealties(realtiesAsFetched)
+        val realtiesAsFetched = fetchNewRealties(hoom, realtiesHostfully)
+        val realtiesAsStored = hoom.createRealties(realtiesAsFetched)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.STORED_REALTIES)
-        loadBookings(hoom, realtiesReified, credentials)
+        loadBookings(hoom, realtiesAsStored, credentials)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.STORED_ALL_BOOKINGS)
         hoom.updateIntegration(
                 integrationPendingImport.id!!,
@@ -158,10 +154,31 @@ class HostfullyImporterService @Inject private constructor(
                 ))
     }
 
+    private suspend fun fetchNewRealties(
+        hoom: HoomClient,
+        realtiesHostfully: ImmutableSet<HostfullyRealty>
+    ):
+            ImmutableList<HoomRealtyStub> {
+        val realtiesAsFetched = realtiesHostfully.map { r ->
+            HoomRealtyStub(
+                    name = r.details.name,
+                    address = "${r.details.address1}\n${r.details.address2}",
+                    user = hoom.user.id(),
+                    vendor_id_hostfully = r.details.uid
+            )
+        }.stream().collect(toImmutableList())
+        val realtiesKnown = hoom.getRealties().map { r ->
+            r.vendor_id_hostfully
+        }.stream().collect(toImmutableSet())
+        return realtiesAsFetched.filter { r ->
+            !realtiesKnown.contains(r.vendor_id_hostfully)
+        }.stream().collect(toImmutableList())
+    }
+
     private suspend fun loadBookings(
-            hoom: HoomClient,
-            realties: ImmutableList<HoomRealty>,
-            credentials: HostfullyCredentials
+        hoom: HoomClient,
+        realties: ImmutableList<HoomRealty>,
+        credentials: HostfullyCredentials
     ) {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
@@ -191,9 +208,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun updateStatus(
-            hoom: HoomClient,
-            integration: HostfullyIntegration,
-            status: IntegrationStatus
+        hoom: HoomClient,
+        integration: HostfullyIntegration,
+        status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: progressed to %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))

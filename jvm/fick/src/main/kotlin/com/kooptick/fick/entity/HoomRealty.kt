@@ -1,7 +1,11 @@
 package com.kooptick.fick.entity
 
 fun HoomRealty.toStub(user: String): HoomRealtyStub {
-    return HoomRealtyStub(name = name, address = address, user = user)
+    return HoomRealtyStub(
+            name = name,
+            address = address,
+            user = user,
+            vendor_id_hostfully = vendor_id_hostfully)
 }
 
 data class HoomRealty(
