@@ -12,6 +12,7 @@ interface HostfullyClient {
     suspend fun getAgencies(credentials: HostfullyCredentials): ImmutableList<HostfullyAgency>
     suspend fun getRealties(agency: HostfullyAgency, credentials: HostfullyCredentials):
             ImmutableSet<HostfullyRealty>
-    suspend fun getBookings(realty: HoomRealty, credentials: HostfullyCredentials):
+    suspend fun getBookings(
+            agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
             ImmutableList<HostfullyBooking>
 }

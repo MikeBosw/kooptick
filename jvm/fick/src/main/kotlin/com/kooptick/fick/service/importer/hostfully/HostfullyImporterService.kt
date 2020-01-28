@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableList.toImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.ImmutableSet.toImmutableSet
+import com.google.common.collect.Iterables
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.inject.Singleton
@@ -19,6 +20,8 @@ import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.IntegrationStatus
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.parseCheckInDate
+import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
@@ -53,7 +56,7 @@ class HostfullyImporterService @Inject private constructor(
         return createIntegration(user, credentials, true)
     }
 
-    private fun createIntegration(
+    /*private*/ fun createIntegration(
         user: User,
         credentials: HostfullyCredentials,
         okToReplaceSuccessfulIntegration: Boolean
@@ -138,7 +141,7 @@ class HostfullyImporterService @Inject private constructor(
         }
     }
 
-    private suspend fun loadEverything(
+    /*private*/ suspend fun loadEverything(
         hoom: HoomClient,
         agency: HostfullyAgency,
         credentials: HostfullyCredentials,
@@ -147,10 +150,12 @@ class HostfullyImporterService @Inject private constructor(
         // Partial failures could get very messy here if we're not extra careful.
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.FETCHED_REALTIES)
-        val realtiesAsFetched = fetchNewRealties(hoom, realtiesHostfully)
-        val realtiesAsStored = hoom.createRealties(realtiesAsFetched)
+        val realtiesKnown = hoom.getRealties()
+        val realtiesAsFetched = fetchNewRealties(hoom, realtiesHostfully, realtiesKnown)
+        val realtiesCreated = hoom.createRealties(realtiesAsFetched)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.STORED_REALTIES)
-        loadBookings(hoom, realtiesAsStored, credentials)
+        val allRealties = ImmutableSet.copyOf(Iterables.concat(realtiesKnown, realtiesCreated))
+        loadBookings(hoom, agency, allRealties, credentials)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.STORED_ALL_BOOKINGS)
         hoom.updateIntegration(
                 integrationPendingImport.id!!,
@@ -161,9 +166,10 @@ class HostfullyImporterService @Inject private constructor(
                 ))
     }
 
-    private suspend fun fetchNewRealties(
-        hoom: HoomClient,
-        realtiesHostfully: ImmutableSet<HostfullyRealty>
+    /*private*/ suspend fun fetchNewRealties(
+            hoom: HoomClient,
+            realtiesHostfully: ImmutableSet<HostfullyRealty>,
+            realtiesKnown: ImmutableSet<HoomRealty>
     ):
             ImmutableList<HoomRealtyStub> {
         val realtiesAsFetched = realtiesHostfully.map { r ->
@@ -174,23 +180,24 @@ class HostfullyImporterService @Inject private constructor(
                     vendor_id_hostfully = r.details.uid
             )
         }.stream().collect(toImmutableList())
-        val realtiesKnown = hoom.getRealties().map { r ->
+        val realtyVendorIdsKnown = realtiesKnown.map { r ->
             r.vendor_id_hostfully
         }.stream().collect(toImmutableSet())
         return realtiesAsFetched.filter { r ->
-            !realtiesKnown.contains(r.vendor_id_hostfully)
+            !realtyVendorIdsKnown.contains(r.vendor_id_hostfully)
         }.stream().collect(toImmutableList())
     }
 
-    private suspend fun loadBookings(
-        hoom: HoomClient,
-        realties: ImmutableList<HoomRealty>,
-        credentials: HostfullyCredentials
+    /*private*/ suspend fun loadBookings(
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            realties: ImmutableSet<HoomRealty>,
+            credentials: HostfullyCredentials
     ) {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
         for (realty in realties) {
-            val bookings = hostfully.getBookings(realty, credentials)
+            val bookings = hostfully.getBookings(agency, realty, credentials)
             val bookingsKnown = hoom.getBookings(realty)
                     .map(HoomBooking::vendorIdHostfully)
                     .stream()
@@ -201,16 +208,27 @@ class HostfullyImporterService @Inject private constructor(
                             bookingsNew.map { booking ->
                                 val details = booking.details
                                 val dates = details.stayDetails
+                                val startAt = if (dates.arrivalDate == null) {
+                                    parseCheckInDate(details.checkInDate)
+                                } else {
+                                    parseStayDate(dates.arrivalDate)
+                                }
+                                val endAt = if (dates.departureDate == null) {
+                                    parseCheckOutDate(details.checkOutDate)
+                                } else {
+                                    parseStayDate(dates.departureDate)
+                                }
                                 HoomBooking(
                                         id = null,
-                                        startAt = parseStayDate(dates.arrivalDate),
-                                        endAt = parseStayDate(dates.departureDate),
+                                        startAt = startAt,
+                                        endAt = endAt,
                                         realty = realty,
                                         vendorIdHostfully = details.uid,
                                         revenue = Cents((details.quoteAmount * 100).toInt()),
                                         cleaningFee = Cents(
                                                 (details.property.cleaningFeeAmount * 100).toInt()))
                             }))
+            logger.atInfo().log("loaded bookings for %s", realty)
         }
     }
 

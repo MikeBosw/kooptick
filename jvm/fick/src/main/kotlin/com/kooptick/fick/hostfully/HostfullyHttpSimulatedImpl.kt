@@ -2,6 +2,8 @@ package com.kooptick.fick.hostfully
 
 import com.google.common.base.Preconditions.checkState
 import com.google.common.collect.ImmutableMap
+import com.google.common.collect.Maps
+import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
@@ -19,6 +21,7 @@ import javax.inject.Singleton
 class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson: Gson) :
         HostfullyHttp {
 
+    private val logger = FluentLogger.forEnclosingClass()
     private val recordingDir: Path
     private var recordingByUri: ImmutableMap<String, JsonElement>? = null
     private val recordingByUriLock: ReentrantLock = ReentrantLock()
@@ -43,14 +46,14 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
                 name.endsWith(".json")
             }!!.toSortedSet()
 
-            val recordingByUri = ImmutableMap.builder<String, JsonElement>()
+            val recordingByUri = Maps.newHashMap<String, JsonElement>()
             fileNames.forEach { fileName ->
                 val recording = JsonParser().parse(Files.readString(recordingDir.resolve(fileName)))
                 recording.asJsonObject.let { r ->
                     recordingByUri.put(r.get("uri").asString, r.get("response"))
                 }
             }
-            this.recordingByUri = recordingByUri.build()
+            this.recordingByUri = ImmutableMap.copyOf(recordingByUri)
         } finally {
             recordingByUriLock.unlock()
         }
@@ -58,6 +61,7 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
 
     override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
         load()
+        logger.atInfo().log("Hostfully HTTP GET: %s", uri)
         if (!recordingByUri!!.contains(uri)) {
             throw IOException("this URI fetch has not been recorded: $uri")
         }

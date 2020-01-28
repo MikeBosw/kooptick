@@ -45,11 +45,16 @@ class HostfullyClientImpl @Inject private constructor(
         return ImmutableSet.copyOf(realties)
     }
 
-    override suspend fun getBookings(realty: HoomRealty, credentials: HostfullyCredentials):
+    override suspend fun getBookings(
+            agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
             ImmutableList<HostfullyBooking> {
+        checkNotNull(realty.vendor_id_hostfully)
         logger.atInfo().log("fetching bookings for realty %s", realty.vendor_id_hostfully)
         val blob = http.get(
-                "leads/?propertyUid=${realty.vendor_id_hostfully}&limit=100", credentials)
+                "leads/?agencyUid=${agency.uid}&" +
+                        "propertyUid=${realty.vendor_id_hostfully}&" +
+                        "limit=100",
+                credentials)
         val bookings = blob.asJsonArray.map { e ->
             HostfullyBooking(
                     details = gson.fromJson(e, HostfullyBookingDetails::class.java),

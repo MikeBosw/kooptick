@@ -1,6 +1,6 @@
 package com.kooptick.fick.hostfully
 
-import com.google.common.base.Preconditions
+import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.Maps
 import com.google.common.flogger.FluentLogger
 import com.google.gson.JsonElement
@@ -20,11 +20,14 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.Paths
+import java.security.MessageDigest
 import java.time.Duration
+import java.util.Base64
 import java.util.concurrent.ConcurrentMap
 import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.text.Charsets.UTF_8
 
 private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 
@@ -48,7 +51,7 @@ class HostfullyHttpImpl @Inject private constructor(
             Maps.newConcurrentMap()
 
     override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
-        Preconditions.checkArgument(!uri.startsWith("/") &&
+        checkArgument(!uri.startsWith("/") &&
                 ((!uri.contains("?") && uri.endsWith("/")) ||
                         uri.substring(0, uri.indexOf('?')).endsWith("/")))
         val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
@@ -60,16 +63,19 @@ class HostfullyHttpImpl @Inject private constructor(
         while (!rateLimit.acquirePermission()) {
             delay(Duration.ofSeconds(1))
         }
+        val url = HOSTFULLY_URI.resolve(uri)
+        logger.atInfo().log("Hostfully HTTP GET: %s", url)
         val response =
                 http.sendAsync(
-                        HttpRequest.newBuilder(HOSTFULLY_URI.resolve(uri))
+                        HttpRequest.newBuilder(url)
                                 .header("X-ORBIRENTAL-APIKEY", credentials.apiKey)
                                 .GET()
                                 .build(),
                         HttpResponse.BodyHandlers.ofString()
                 ).await()
         if (response.statusCode() >= 400) {
-            logger.atFine().log("failed GET of $uri: ${response.body()}")
+            logger.atSevere().log("failed GET of $url; body: %s", response.body())
+            logger.atSevere().log("failed GET of $url; headers: %s", response.headers())
             throw IOException("failed GET of $uri: ${response.statusCode()}")
         }
         val json = JsonParser().parse(response.body())
@@ -82,14 +88,17 @@ class HostfullyHttpImpl @Inject private constructor(
         if (recordingDirAsString.isEmpty()) {
             return
         }
-        if (env != Env.PROD) {
+        if (env != Env.DEV && env != Env.TEST) {
             return
         }
         recordingExecutor.submit {
             val dir = Paths.get(recordingDirAsString)
             dir.toFile().mkdirs()
-            val file = dir.resolve(
-                    "${clock.rightNow().epochSecond * 1000}.${clock.rightNow().nano / 1000}.json")
+            val name = String(
+                    Base64.getEncoder().encode(
+                            MessageDigest.getInstance("SHA-256").digest(url.toByteArray(UTF_8))),
+                    UTF_8)
+            val file = dir.resolve("$name.json")
             Files.createFile(file)
             val jsonWithUrl = JsonObject()
             jsonWithUrl.add("uri", JsonPrimitive(url))

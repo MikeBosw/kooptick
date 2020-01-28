@@ -126,7 +126,7 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun getRealties(): ImmutableSet<HoomRealty> {
-        val realties = get(hoom("realties/")).asJsonObject.get("results").asJsonArray
+        val realties = get(hoom("realties/")).asJsonArray
         return ImmutableSet.copyOf(realties.map { r -> gson.fromJson(r, HoomRealty::class.java) })
     }
 
@@ -154,7 +154,7 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun createBookings(bookings: ImmutableList<HoomBooking>) {
-        post(hoom("bookings/"), gson.toJson(bookings))
+        post(hoom("bookings/"), gson.toJson(bookings.map(HoomBooking::toJsonizable)))
     }
 
     override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
@@ -184,7 +184,7 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun <T : HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
-        val json = get(hoom("integrations/?vendor=${vendor}")).asJsonObject.get("results")
+        val json = get(hoom("integrations/?vendor=${vendor}")).asJsonArray
         val integrations = gson.fromJson<List<HoomIntegrationFromJson>>(
                 json, object : TypeToken<List<HoomIntegrationFromJson>>() {}.type)
         return integrations.firstOrNull()?.toIntegration()
