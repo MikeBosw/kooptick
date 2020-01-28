@@ -5,5 +5,6 @@ import com.google.inject.AbstractModule
 class HostfullyClientModule : AbstractModule() {
     override fun configure() {
         bind(HostfullyClient::class.java).to(HostfullyClientImpl::class.java)
+        bind(HostfullyHttp::class.java).to(HostfullyHttpImpl::class.java)
     }
 }

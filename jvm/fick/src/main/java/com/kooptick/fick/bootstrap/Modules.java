@@ -18,10 +18,14 @@ import com.kooptick.fick.common.thread.ThreadModule;
 import com.kooptick.fick.common.time.TimeModule;
 import com.kooptick.fick.hoom.HoomClientModule;
 import com.kooptick.fick.hostfully.HostfullyClientModule;
+import com.kooptick.fick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
 import com.kooptick.fick.service.importer.hostfully.HostfullyImporterModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
 
 /**
  * A dependency injection utility for creating a singleton {@link Injector} that can construct the
@@ -29,6 +33,9 @@ import javax.annotation.concurrent.GuardedBy;
  */
 public final class Modules {
   private static final Object INJECTOR_LOCK = new Object();
+
+  @FlagInfo(name = "use_simulated_hostfully", help = "use cached Hostfully responses")
+  private static final Flag<Boolean> USE_SIMULATED_HOSTFULLY = Flagz.valueOf(false);
 
   @GuardedBy("INJECTOR_LOCK")
   private static volatile Injector injector;
@@ -55,15 +62,20 @@ public final class Modules {
   }
 
   private static Iterable<Module> modules(Env env) {
-    return Iterables.concat(getCommonModules(env), getBusinessModules());
+    return Iterables.concat(getCommonModules(env), getBusinessModules(env));
   }
 
-  private static ImmutableList<Module> getBusinessModules() {
+  private static ImmutableList<Module> getBusinessModules(Env env) {
+    if (USE_SIMULATED_HOSTFULLY.get() && (env != Env.TEST && env != Env.DEV)) {
+      throw new IllegalStateException("cannot use simulated Hostfully in " + env);
+    }
     return ImmutableList.of(
         new EchoServiceModule(),
         new HoomClientModule(),
         new HostfullyImporterModule(),
-        new HostfullyClientModule());
+        USE_SIMULATED_HOSTFULLY.get()
+            ? new HostfullyClientSimulatedModule()
+            : new HostfullyClientModule());
   }
 
   private static ImmutableList<Module> getCommonModules(Env env) {
