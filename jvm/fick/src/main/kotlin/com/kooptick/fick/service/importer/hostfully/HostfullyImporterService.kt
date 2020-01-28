@@ -30,10 +30,10 @@ import kotlinx.coroutines.runBlocking
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoomFactory: HoomClient.Factory,
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson
+        private val hoomFactory: HoomClient.Factory,
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
