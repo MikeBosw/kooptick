@@ -87,54 +87,54 @@ class HostfullyImporterService @Inject private constructor(
             }
         }
         val integration = integrationWithoutId.copy(id = integrationId)
-        runImport(hoom, integration)
+        GlobalScope.launch { runImport(hoom, integration) }
         return integration
     }
 
-    private fun runImport(hoom: HoomClient, integrationPendingImport: HostfullyIntegration) {
-        val credentials = integrationPendingImport.credentials
+    /** Runs an import using the given integration. Safe to re-run. */
+    suspend fun runImport(hoom: HoomClient, integration: HostfullyIntegration) {
+        val credentials = integration.credentials
         val user = hoom.user
-        val integrationId = integrationPendingImport.id!!
-        GlobalScope.launch {
-            val agencies: ImmutableList<HostfullyAgency>
-            try {
-                agencies = hostfully.getAgencies(credentials)
-            } catch (e: IOException) {
-                logger.atSevere().log("Integration for $user failed. The API key may be incorrect.")
-                hoom.updateIntegration(
-                        integrationId,
-                        integrationPendingImport.copy(
-                                lastFailed = clock.rightNow(),
-                                lastFailure = "${e.message}",
-                                lastStatus = IntegrationStatus.ERROR_BAD_API_KEY))
-                return@launch
-            }
-            if (agencies.size != 1) {
-                logger.atSevere().log(
-                        "Integration for $user did not complete. Wanted exactly 1 agency for this" +
-                                " API key. Got: $agencies")
-                hoom.updateIntegration(
-                        integrationId,
-                        integrationPendingImport.copy(
-                                lastFailed = clock.rightNow(),
-                                lastFailure = "Wanted exactly 1 agency for this API key. Got: " +
-                                        "$agencies",
-                                lastStatus = if (agencies.size == 0) {
-                                    IntegrationStatus.ERROR_NO_AGENCIES
-                                } else {
-                                    IntegrationStatus.ERROR_MULTIPLE_AGENCIES
-                                }))
-            }
-            val agency = agencies.first()!!
-            try {
-                loadEverything(hoom, agency, credentials, integrationPendingImport)
-            } catch (e: Exception) {
-                logger.atSevere().withCause(e).log("Integration for $user did not complete.")
-                hoom.updateIntegration(integrationId,
-                        integrationPendingImport.copy(
-                                lastFailed = clock.rightNow(),
-                                lastFailure = "Integration failed or incomplete."))
-            }
+        val integrationId = integration.id!!
+
+        val agencies: ImmutableList<HostfullyAgency>
+        try {
+            agencies = hostfully.getAgencies(credentials)
+        } catch (e: IOException) {
+            logger.atSevere().log("Integration for $user failed. The API key may be incorrect.")
+            hoom.updateIntegration(
+                    integrationId,
+                    integration.copy(
+                            lastFailed = clock.rightNow(),
+                            lastFailure = "${e.message}",
+                            lastStatus = IntegrationStatus.ERROR_BAD_API_KEY))
+            return
+        }
+        if (agencies.size != 1) {
+            logger.atSevere().log(
+                    "Integration for $user did not complete. Wanted exactly 1 agency for this" +
+                            " API key. Got: $agencies")
+            hoom.updateIntegration(
+                    integrationId,
+                    integration.copy(
+                            lastFailed = clock.rightNow(),
+                            lastFailure = "Wanted exactly 1 agency for this API key. Got: " +
+                                    "$agencies",
+                            lastStatus = if (agencies.size == 0) {
+                                IntegrationStatus.ERROR_NO_AGENCIES
+                            } else {
+                                IntegrationStatus.ERROR_MULTIPLE_AGENCIES
+                            }))
+        }
+        val agency = agencies.first()!!
+        try {
+            loadEverything(hoom, agency, credentials, integration)
+        } catch (e: Exception) {
+            logger.atSevere().withCause(e).log("Integration for $user did not complete.")
+            hoom.updateIntegration(integrationId,
+                    integration.copy(
+                            lastFailed = clock.rightNow(),
+                            lastFailure = "Integration failed or incomplete."))
         }
     }
 
