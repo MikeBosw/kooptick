@@ -10,9 +10,6 @@ import com.google.gson.JsonPrimitive
 import com.kooptick.fick.common.Env
 import com.kooptick.fick.common.thread.RateLimit
 import com.kooptick.fick.entity.HostfullyCredentials
-import kotlinx.coroutines.future.await
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.time.delay
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -28,6 +25,9 @@ import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.text.Charsets.UTF_8
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.time.delay
 
 private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 
@@ -58,7 +58,7 @@ class HostfullyHttpImpl @Inject private constructor(
         connectionPermits.acquire()
         try {
             val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
-                // the actual rate limit is 1,000, but if they think we're above, we have to wait an hr!
+                // the actual rate limit is 1,000, but if they think we're above... blocked for 1h!
                 // adding some fudge factor here in case they're buggy / unjust.
                 // rate limiting within a single process like this is completely non-scalable.
                 rateLimitFactory.create(Duration.ofHours(1), 975)
