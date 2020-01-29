@@ -11,8 +11,6 @@ import com.kooptick.fick.common.Env
 import com.kooptick.fick.common.thread.RateLimit
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HostfullyCredentials
-import kotlinx.coroutines.future.await
-import kotlinx.coroutines.time.delay
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -28,15 +26,17 @@ import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.text.Charsets.UTF_8
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.time.delay
 
 private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 
 @Singleton
 class HostfullyHttpImpl @Inject private constructor(
-        private val http: HttpClient,
-        private val rateLimitFactory: RateLimit.Factory,
-        private val clock: WallClock,
-        private val env: Env
+    private val http: HttpClient,
+    private val rateLimitFactory: RateLimit.Factory,
+    private val clock: WallClock,
+    private val env: Env
 ) : HostfullyHttp {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -95,7 +95,7 @@ class HostfullyHttpImpl @Inject private constructor(
             val dir = Paths.get(recordingDirAsString)
             dir.toFile().mkdirs()
             val name = String(
-                    Base64.getEncoder().encode(
+                    Base64.getUrlEncoder().encode(
                             MessageDigest.getInstance("SHA-256").digest(url.toByteArray(UTF_8))),
                     UTF_8)
             val file = dir.resolve("$name.json")
