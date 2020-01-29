@@ -9,8 +9,10 @@ import com.google.gson.JsonParser
 import com.google.gson.JsonPrimitive
 import com.kooptick.fick.common.Env
 import com.kooptick.fick.common.thread.RateLimit
-import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HostfullyCredentials
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.time.delay
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -26,8 +28,6 @@ import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.text.Charsets.UTF_8
-import kotlinx.coroutines.future.await
-import kotlinx.coroutines.time.delay
 
 private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 
@@ -35,7 +35,6 @@ private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
 class HostfullyHttpImpl @Inject private constructor(
     private val http: HttpClient,
     private val rateLimitFactory: RateLimit.Factory,
-    private val clock: WallClock,
     private val env: Env
 ) : HostfullyHttp {
 
@@ -50,37 +49,44 @@ class HostfullyHttpImpl @Inject private constructor(
     private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> =
             Maps.newConcurrentMap()
 
+    private val connectionPermits = Semaphore(4)
+
     override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
         checkArgument(!uri.startsWith("/") &&
                 ((!uri.contains("?") && uri.endsWith("/")) ||
                         uri.substring(0, uri.indexOf('?')).endsWith("/")))
-        val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
-            // the actual rate limit is 1,000, but if they think we're above, we have to wait an hr!
-            // adding some fudge factor here in case they're buggy / unjust.
-            // rate limiting within a single process like this is completely non-scalable.
-            rateLimitFactory.create(Duration.ofHours(1), 975)
+        connectionPermits.acquire()
+        try {
+            val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
+                // the actual rate limit is 1,000, but if they think we're above, we have to wait an hr!
+                // adding some fudge factor here in case they're buggy / unjust.
+                // rate limiting within a single process like this is completely non-scalable.
+                rateLimitFactory.create(Duration.ofHours(1), 975)
+            }
+            while (!rateLimit.acquirePermission()) {
+                delay(Duration.ofSeconds(1))
+            }
+            val url = HOSTFULLY_URI.resolve(uri)
+            logger.atInfo().log("Hostfully HTTP GET: %s", url)
+            val response =
+                    http.sendAsync(
+                            HttpRequest.newBuilder(url)
+                                    .header("X-ORBIRENTAL-APIKEY", credentials.apiKey)
+                                    .GET()
+                                    .build(),
+                            HttpResponse.BodyHandlers.ofString()
+                    ).await()
+            if (response.statusCode() >= 400) {
+                logger.atSevere().log("failed GET of $url; body: %s", response.body())
+                logger.atSevere().log("failed GET of $url; headers: %s", response.headers())
+                throw IOException("failed GET of $uri: ${response.statusCode()}")
+            }
+            val json = JsonParser().parse(response.body())
+            record(uri, json)
+            return json
+        } finally {
+            connectionPermits.release()
         }
-        while (!rateLimit.acquirePermission()) {
-            delay(Duration.ofSeconds(1))
-        }
-        val url = HOSTFULLY_URI.resolve(uri)
-        logger.atInfo().log("Hostfully HTTP GET: %s", url)
-        val response =
-                http.sendAsync(
-                        HttpRequest.newBuilder(url)
-                                .header("X-ORBIRENTAL-APIKEY", credentials.apiKey)
-                                .GET()
-                                .build(),
-                        HttpResponse.BodyHandlers.ofString()
-                ).await()
-        if (response.statusCode() >= 400) {
-            logger.atSevere().log("failed GET of $url; body: %s", response.body())
-            logger.atSevere().log("failed GET of $url; headers: %s", response.headers())
-            throw IOException("failed GET of $uri: ${response.statusCode()}")
-        }
-        val json = JsonParser().parse(response.body())
-        record(uri, json)
-        return json
     }
 
     private fun record(url: String, json: JsonElement) {
@@ -98,6 +104,7 @@ class HostfullyHttpImpl @Inject private constructor(
                     Base64.getUrlEncoder().encode(
                             MessageDigest.getInstance("SHA-256").digest(url.toByteArray(UTF_8))),
                     UTF_8)
+            logger.atInfo().log("recorded Hostfully response for %s to %s.json", url, name)
             val file = dir.resolve("$name.json")
             Files.createFile(file)
             val jsonWithUrl = JsonObject()

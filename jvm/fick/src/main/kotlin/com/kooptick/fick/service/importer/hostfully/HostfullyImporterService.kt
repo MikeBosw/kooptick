@@ -28,6 +28,9 @@ import com.kooptick.fick.hostfully.HostfullyClient
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -193,42 +196,47 @@ class HostfullyImporterService @Inject private constructor(
             agency: HostfullyAgency,
             realties: ImmutableSet<HoomRealty>,
             credentials: HostfullyCredentials
-    ) {
+    ) = coroutineScope {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
-        for (realty in realties) {
-            val bookings = hostfully.getBookings(agency, realty, credentials)
-            val bookingsKnown = hoom.getBookings(realty)
-                    .map(HoomBooking::vendorIdHostfully)
-                    .stream()
-                    .collect(toImmutableSet())
-            val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.details.uid) }
-            hoom.createBookings(
-                    ImmutableList.copyOf(
-                            bookingsNew.map { booking ->
-                                val details = booking.details
-                                val dates = details.stayDetails
-                                val startAt = if (dates.arrivalDate == null) {
-                                    parseCheckInDate(details.checkInDate)
-                                } else {
-                                    parseStayDate(dates.arrivalDate)
-                                }
-                                val endAt = if (dates.departureDate == null) {
-                                    parseCheckOutDate(details.checkOutDate)
-                                } else {
-                                    parseStayDate(dates.departureDate)
-                                }
-                                HoomBooking(
-                                        id = null,
-                                        startAt = startAt,
-                                        endAt = endAt,
-                                        realty = realty,
-                                        vendorIdHostfully = details.uid,
-                                        revenue = Cents((details.quoteAmount * 100).toInt()),
-                                        cleaningFee = Cents(
-                                                (details.property.cleaningFeeAmount * 100).toInt()))
-                            }))
-            logger.atInfo().log("loaded bookings for %s", realty)
+        realties.map { realty ->
+            async {
+                val bookings = hostfully.getBookings(agency, realty, credentials)
+                val bookingsKnown = hoom.getBookings(realty)
+                        .map(HoomBooking::vendorIdHostfully)
+                        .stream()
+                        .collect(toImmutableSet())
+                val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.details.uid) }
+                hoom.createBookings(
+                        ImmutableList.copyOf(
+                                bookingsNew.map { booking ->
+                                    val details = booking.details
+                                    val dates = details.stayDetails
+                                    val startAt = if (dates.arrivalDate == null) {
+                                        parseCheckInDate(details.checkInDate)
+                                    } else {
+                                        parseStayDate(dates.arrivalDate)
+                                    }
+                                    val endAt = if (dates.departureDate == null) {
+                                        parseCheckOutDate(details.checkOutDate)
+                                    } else {
+                                        parseStayDate(dates.departureDate)
+                                    }
+                                    HoomBooking(
+                                            id = null,
+                                            startAt = startAt,
+                                            endAt = endAt,
+                                            realty = realty,
+                                            vendorIdHostfully = details.uid,
+                                            revenue = Cents((details.quoteAmount * 100).toInt()),
+                                            cleaningFee = Cents(
+                                                    (details.property.cleaningFeeAmount * 100).toInt()))
+                                }))
+                logger.atInfo().log("loaded bookings for %s", realty)
+            }
+        }.forEach { deferred ->
+            // TODO: block on all of them even if there's an exception
+            deferred.await()
         }
     }
 
