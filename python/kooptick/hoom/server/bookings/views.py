@@ -1,3 +1,4 @@
+import time
 from typing import List
 
 from rest_framework import status
@@ -19,7 +20,6 @@ class BookingViewSet(ModelViewSet):
 
     def authorize(self, realty_ids: List[str]):
         realties = Realty.objects.filter(id__in=realty_ids).all()
-        print('realties:', realties)
         for realty in realties:
             if realty.user != self.request.user:
                 raise PermissionDenied()
@@ -38,13 +38,16 @@ class BookingViewSet(ModelViewSet):
         return super().get_serializer(*args, **kwargs)
 
     def perform_create(self, serializer):
-        print('bookings POST data:', self.request.data)
-        if isinstance(self.request.data, list):
-            self.authorize([item['realty'] for item in self.request.data if 'realty' in item])
+        data = self.request.data
+        if isinstance(data, list):
+            self.authorize([item['realty'] for item in data if 'realty' in item])
         else:
-            if 'realty' in self.request.data:
-                self.authorize([self.request.data['realty']])
+            if 'realty' in data:
+                self.authorize([data['realty']])
+        begin = time.time()
         super().perform_create(serializer)
+        count = len(data) if isinstance(data, list) else 1
+        print('created', count, 'booking(s) in', time.time() - begin, 'seconds')
 
     def perform_update(self, serializer):
         # TODO: authorize
