@@ -132,8 +132,12 @@ class HoomClientImpl @Inject constructor(
 
     override suspend fun updateRealties(realties: ImmutableSet<HoomRealty>) {
         for (realty in realties) {
-            put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(user.id())))
+            updateRealty(realty)
         }
+    }
+
+    override suspend fun updateRealty(realty: HoomRealty) {
+        put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(user.id())))
     }
 
     override suspend fun createRealties(realties: ImmutableList<HoomRealtyStub>):

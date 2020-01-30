@@ -16,7 +16,7 @@ fun HoomBooking.toJsonizable(): HoomBookingForJson {
 }
 
 fun HoomBookingForJson.toStandard(realty: HoomRealty): HoomBooking {
-    checkArgument(realty.id == id, "wrong realty id: wanted %s, got %s", id, realty)
+    checkArgument(realty.id == this.realty, "wrong realty id: wanted %s, got %s", id, realty)
     return HoomBooking(id,
             startAt = Instant.from(HOOM_TIMESTAMP_FORMAT.parse(start_at)),
             endAt = Instant.from(HOOM_TIMESTAMP_FORMAT.parse(end_at)),
@@ -33,7 +33,7 @@ data class HoomBooking(
         val revenue: Cents,
         val cleaningFee: Cents,
         val realty: HoomRealty?,
-        val vendorIdHostfully: String?
+        val vendorIdHostfully: String
 )
 
 data class HoomBookingForJson(
@@ -43,5 +43,5 @@ data class HoomBookingForJson(
         val revenue: String,
         val cleaning_fee: String,
         val realty: String?,
-        val vendor_id_hostfully: String?
+        val vendor_id_hostfully: String
 )

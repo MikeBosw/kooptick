@@ -15,6 +15,7 @@ interface HoomClient {
     val user: User
     suspend fun getRealties(): ImmutableSet<HoomRealty>
     suspend fun updateRealties(realties: ImmutableSet<HoomRealty>)
+    suspend fun updateRealty(realty: HoomRealty)
     suspend fun createRealties(realties: ImmutableList<HoomRealtyStub>): ImmutableList<HoomRealty>
     suspend fun createBookings(bookings: ImmutableList<HoomBooking>)
 
