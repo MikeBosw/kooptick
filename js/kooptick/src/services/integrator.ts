@@ -23,7 +23,7 @@ export interface Integration {
   readonly user: string
   readonly vendor: string
   readonly last_imported?: string
-  readonly last_status?: boolean
+  readonly last_status?: string
   readonly last_failed?: string
   readonly last_failure?: string
 }

@@ -14,6 +14,7 @@ import { Home } from '@material-ui/icons'
 import React, { useContext } from 'react'
 import { ServicesContext } from '../context/ServiceContext'
 import { IntegrationContext } from '../context/IntegrationContext'
+import { RealtyContext } from '../context/RealtyContext'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
@@ -49,12 +50,13 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
   path?: string
 }> = () => {
   const classes = useStyles()
-  const services = useContext(ServicesContext)
+  const services = React.useContext(ServicesContext)
+  const integrationState = React.useContext(IntegrationContext)
+  const realtyState = React.useContext(RealtyContext)
 
   const [apiKey, setApiKey] = React.useState('')
   const [pending, setPending] = React.useState(false)
   const [integrationId, setIntegrationId] = React.useState('')
-  const integrationState = React.useContext(IntegrationContext)
   const [hasInternalFailure, setHasInternalFailure] = React.useState(false)
 
   const handleInputChange = (event: any) => {
@@ -89,7 +91,14 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
     helperText = 'That key did not work. Please try again.'
   } else {
     if (pending) {
-      helperText = 'Integrating with Hostfully...'
+      if (
+        integration?.last_status === 'FETCHED_REALTIES' ||
+        integration?.last_status === 'STORED_REALTIES'
+      ) {
+        helperText = `Loading bookings for ${realtyState.realties.length || 'all'} realties...`
+      } else {
+        helperText = 'Integrating with Hostfully...'
+      }
     }
   }
   const hasError = hasInternalFailure || hasIntegrationFailure
