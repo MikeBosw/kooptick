@@ -1,6 +1,5 @@
 from typing import List
 
-from django_filters import rest_framework as filters
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
