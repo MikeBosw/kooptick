@@ -12,6 +12,7 @@ class Realty(models.Model):
     user = models.ForeignKey(get_user_model(), on_delete=models.PROTECT)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     vendor_id_hostfully = models.TextField(blank=True, null=True)
+    last_booking_import = models.DateTimeField(null=True)
 
     class Meta:
         unique_together = (("name", "user"),)
