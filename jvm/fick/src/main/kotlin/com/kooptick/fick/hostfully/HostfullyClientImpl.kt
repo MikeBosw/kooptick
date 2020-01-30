@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableSet
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
@@ -12,13 +13,15 @@ import com.kooptick.fick.entity.HostfullyBookingDetails
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
+import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class HostfullyClientImpl @Inject private constructor(
     private val gson: Gson,
-    private val http: HostfullyHttp
+    private val http: HostfullyHttp,
+    private val clock: WallClock
 ): HostfullyClient {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -50,6 +53,7 @@ class HostfullyClientImpl @Inject private constructor(
             ImmutableList<HostfullyBooking> {
         checkNotNull(realty.vendor_id_hostfully)
         logger.atInfo().log("fetching bookings for realty %s", realty.vendor_id_hostfully)
+        val begin = clock.rightNow()
         val blob = http.get(
                 "leads/?agencyUid=${agency.uid}&" +
                         "propertyUid=${realty.vendor_id_hostfully}&" +
@@ -60,6 +64,8 @@ class HostfullyClientImpl @Inject private constructor(
                     details = gson.fromJson(e, HostfullyBookingDetails::class.java),
                     source = e)
         }
+        logger.atInfo().log("fetched bookings for realty %s in %s ms", realty.vendor_id_hostfully,
+                Duration.between(begin, clock.rightNow()).toMillis())
         return ImmutableList.copyOf(bookings)
     }
 }

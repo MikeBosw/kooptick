@@ -23,6 +23,7 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
 
     private val logger = FluentLogger.forEnclosingClass()
     private val recordingDir: Path
+    @Volatile
     private var recordingByUri: ImmutableMap<String, JsonElement>? = null
     private val recordingByUriLock: ReentrantLock = ReentrantLock()
 
@@ -36,12 +37,16 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
         this.recordingDir = Paths.get(recordingDirAsString)
     }
 
-    fun load() {
+    private fun load() {
+        if (recordingByUri != null) {
+            return;
+        }
         try {
             recordingByUriLock.lock()
             if (recordingByUri != null) {
                 return
             }
+            logger.atInfo().log("loading recorded Hostfully responses from disk")
             val fileNames = recordingDir.toFile().list { _, name ->
                 name.endsWith(".json")
             }!!.toSortedSet()

@@ -211,31 +211,31 @@ class HostfullyImporterService @Inject private constructor(
                         .stream()
                         .collect(toImmutableSet())
                 val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.details.uid) }
-                hoom.createBookings(
-                        ImmutableList.copyOf(
-                                bookingsNew.map { booking ->
-                                    val details = booking.details
-                                    val dates = details.stayDetails
-                                    val startAt = if (dates.arrivalDate == null) {
-                                        parseCheckInDate(details.checkInDate)
-                                    } else {
-                                        parseStayDate(dates.arrivalDate)
-                                    }
-                                    val endAt = if (dates.departureDate == null) {
-                                        parseCheckOutDate(details.checkOutDate)
-                                    } else {
-                                        parseStayDate(dates.departureDate)
-                                    }
-                                    HoomBooking(
-                                            id = null,
-                                            startAt = startAt,
-                                            endAt = endAt,
-                                            realty = realty,
-                                            vendorIdHostfully = details.uid,
-                                            revenue = Cents((details.quoteAmount * 100).toInt()),
-                                            cleaningFee = Cents(
-                                                    (details.property.cleaningFeeAmount * 100).toInt()))
-                                }))
+                val bookingsForHoom = ImmutableList.copyOf(
+                        bookingsNew.map { booking ->
+                            val details = booking.details
+                            val dates = details.stayDetails
+                            val startAt = if (dates.arrivalDate == null) {
+                                parseCheckInDate(details.checkInDate)
+                            } else {
+                                parseStayDate(dates.arrivalDate)
+                            }
+                            val endAt = if (dates.departureDate == null) {
+                                parseCheckOutDate(details.checkOutDate)
+                            } else {
+                                parseStayDate(dates.departureDate)
+                            }
+                            HoomBooking(
+                                    id = null,
+                                    startAt = startAt,
+                                    endAt = endAt,
+                                    realty = realty,
+                                    vendorIdHostfully = details.uid,
+                                    revenue = Cents((details.quoteAmount * 100).toInt()),
+                                    cleaningFee = Cents(
+                                            (details.property.cleaningFeeAmount * 100).toInt()))
+                        })
+                hoom.createBookings(bookingsForHoom)
                 val realtyWithImportStamp = realty.copy(last_booking_import = clock.rightNow())
                 hoom.updateRealty(realtyWithImportStamp)
                 logger.atInfo().log("loaded bookings for %s", realtyWithImportStamp)

@@ -5,11 +5,13 @@ import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableList.toImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.Maps
+import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.google.inject.assistedinject.Assisted
+import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomBookingForJson
@@ -33,6 +35,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
+import java.time.Duration
 import javax.inject.Inject
 
 private object HoomSharedState {
@@ -47,8 +50,11 @@ class HoomClientImpl @Inject constructor(
         @Assisted override val user: User,
         private val http: HttpClient,
         private val hoomAdmin: HoomClientAdmin,
-        private val gson: Gson
+        private val gson: Gson,
+        private val clock: WallClock
 ) : HoomClient {
+
+    private val logger = FluentLogger.forEnclosingClass()
 
     private suspend fun getOrRefreshUserHat(): String {
         val freshHat = hoomAdmin.ifFresh(hatByUser[user])
@@ -158,7 +164,10 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun createBookings(bookings: ImmutableList<HoomBooking>) {
+        val begin = clock.rightNow()
         post(hoom("bookings/"), gson.toJson(bookings.map(HoomBooking::toJsonizable)))
+        logger.atInfo().log("created %s bookings in %s ms", bookings.size,
+                Duration.between(begin, clock.rightNow()).toMillis())
     }
 
     override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
