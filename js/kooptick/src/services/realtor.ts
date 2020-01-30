@@ -9,6 +9,7 @@ const GET_REALTIES = gql`
       address
       id
       name
+      last_booking_import
     }
   }
 `
@@ -16,6 +17,7 @@ const GET_REALTIES = gql`
 export interface RealtyStub {
   readonly address: string
   readonly name: string
+  readonly last_booking_import?: string
 }
 
 export interface Realty extends RealtyStub {

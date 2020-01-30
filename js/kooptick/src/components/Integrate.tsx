@@ -11,7 +11,7 @@ import {
   withStyles
 } from '@material-ui/core'
 import { Home } from '@material-ui/icons'
-import React, { useContext } from 'react'
+import React from 'react'
 import { ServicesContext } from '../context/ServiceContext'
 import { IntegrationContext } from '../context/IntegrationContext'
 import { RealtyContext } from '../context/RealtyContext'
@@ -95,7 +95,11 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
         integration?.last_status === 'FETCHED_REALTIES' ||
         integration?.last_status === 'STORED_REALTIES'
       ) {
-        helperText = `Loading bookings for ${realtyState.realties.length || 'all'} realties...`
+        const lastIntegrationUpdate = integration.last_imported || integration.created
+        const unimported = realtyState.realties.filter(r => {
+          return !(r.last_booking_import && r.last_booking_import > lastIntegrationUpdate)
+        }).length
+        helperText = `Loading bookings for ${unimported || 'all'} realties...`
       } else {
         helperText = 'Integrating with Hostfully...'
       }
