@@ -29,7 +29,9 @@ import kotlinx.coroutines.future.await
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.time.delay
 
-private val HOSTFULLY_URI = URI.create("https://api.orbirental.com/v1/")
+private val HOSTFULLY_URI = URI.create("https://api.hostfully.com/v1/")
+private val HOSTFULLY_API_KEY_HTTP_HEADER = "X-HOSTFULLY-APIKEY"
+private val HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER = "x-ratelimit-remaining"
 
 @Singleton
 class HostfullyHttpImpl @Inject private constructor(
@@ -49,7 +51,7 @@ class HostfullyHttpImpl @Inject private constructor(
     private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> =
             Maps.newConcurrentMap()
 
-    private val connectionPermits = Semaphore(4)
+    private val connectionPermits = Semaphore(6)
 
     override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
         checkArgument(!uri.startsWith("/") &&
@@ -71,7 +73,8 @@ class HostfullyHttpImpl @Inject private constructor(
             val response =
                     http.sendAsync(
                             HttpRequest.newBuilder(url)
-                                    .header("X-ORBIRENTAL-APIKEY", credentials.apiKey)
+                                    .timeout(Duration.ofMinutes(5))
+                                    .header(HOSTFULLY_API_KEY_HTTP_HEADER, credentials.apiKey)
                                     .GET()
                                     .build(),
                             HttpResponse.BodyHandlers.ofString()
@@ -81,6 +84,9 @@ class HostfullyHttpImpl @Inject private constructor(
                 logger.atSevere().log("failed GET of $url; headers: %s", response.headers())
                 throw IOException("failed GET of $uri: ${response.statusCode()}")
             }
+            logger.atInfo().log("hostfully rate limit remaining for credentials with hash %s: %s",
+                    credentials.apiKey.hashCode(),
+                    response.headers().allValues(HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER))
             val json = JsonParser().parse(response.body())
             record(uri, json)
             return json
