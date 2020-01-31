@@ -6,9 +6,6 @@ import com.kooptick.fick.auth.JwtInfo
 import com.kooptick.fick.auth.JwtParser
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.User
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.future.await
-import kotlinx.coroutines.future.future
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -18,13 +15,17 @@ import java.time.Duration
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import javax.inject.Inject
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.future.future
 
 private val FICK_PASSWORD = checkNotNull(System.getenv("SERVICE_ACCOUNT_PASSWORD_FICK"))
 
 class HoomClientAdminImpl @Inject constructor(
-        private val jwtParser: JwtParser,
-        private val clock: WallClock,
-        private val http: HttpClient) : HoomClientAdmin {
+    private val jwtParser: JwtParser,
+    private val clock: WallClock,
+    private val http: HttpClient
+) : HoomClientAdmin {
 
     override suspend fun fetchUsers(hat: String): ImmutableSet<User> {
         val request = HttpRequest.newBuilder(URI.create(HoomConstants.HOOM_URL)
@@ -41,7 +42,7 @@ class HoomClientAdminImpl @Inject constructor(
                 .asJsonObject
                 .get("results")
                 .asJsonArray
-                .map { e -> e.asJsonObject}
+                .map { e -> e.asJsonObject }
                 .map { e ->
                     User.builder()
                             .id(e.get("id").asString)
@@ -58,7 +59,8 @@ class HoomClientAdminImpl @Inject constructor(
                 .build()
         val response = this.http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch Fick access token")
+            throw IOException("could not fetch Fick access token: ${response.statusCode()}: " +
+                    response.body())
         }
         return JsonParser().parse(response.body()).asJsonObject.get("access").asString
     }
