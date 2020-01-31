@@ -1,6 +1,7 @@
 package com.kooptick.fick.bootstrap;
 
 import com.google.common.flogger.FluentLogger;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
@@ -11,6 +12,9 @@ final class UncaughtExceptionLogger extends Throwable implements ExceptionMapper
 
   @Override
   public Response toResponse(Throwable exception) {
+    if (exception instanceof WebApplicationException) {
+      return ((WebApplicationException) exception).getResponse();
+    }
     logger.atSevere().withCause(exception).log(
         "An uncaught exception is propagating to the client as HTTP 500.");
     return Response.serverError().build();
