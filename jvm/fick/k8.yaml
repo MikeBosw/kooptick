@@ -32,7 +32,7 @@ spec:
         env:
             # [START cloudsql_secrets]
             - name: HOOM_URL
-              value: "http://hoom-${ENVIRONMENT}"
+              value: "http://hoom-${ENVIRONMENT}/api/v1/"
             - name: HOOM_JWT_SIGNING_KEY
               valueFrom:
                 secretKeyRef:
