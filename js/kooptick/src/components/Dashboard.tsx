@@ -35,6 +35,10 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
               address: realty.address,
               name: realty.name
             }))}
+            options={{
+              pageSize: 20,
+              pageSizeOptions: [20, 100]
+            }}
             title="Your Properties"
           />
         </Grid>
