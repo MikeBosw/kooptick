@@ -1,4 +1,5 @@
 import time
+import uuid
 from typing import List
 
 from rest_framework import status
@@ -37,17 +38,23 @@ class BookingViewSet(ModelViewSet):
             kwargs['many'] = True
         return super().get_serializer(*args, **kwargs)
 
-    def perform_create(self, serializer):
+    def perform_create(self, serializer: BookingSerializer):
+        begin = time.time()
         data = self.request.data
         if isinstance(data, list):
             self.authorize([item['realty'] for item in data if 'realty' in item])
         else:
             if 'realty' in data:
                 self.authorize([data['realty']])
-        begin = time.time()
-        super().perform_create(serializer)
-        count = len(data) if isinstance(data, list) else 1
-        print('created', count, 'booking(s) in', time.time() - begin, 'seconds')
+        if isinstance(data, list):
+            realties = Realty.objects.in_bulk([item['realty'] for item in data])
+            for item in data:
+                item['realty'] = realties[uuid.UUID(item['realty'])]
+            bookings = [Booking(**(serializer.validate(item))) for item in data]
+            Booking.objects.bulk_create(bookings)
+            print('created', len(bookings), 'bookings in', time.time() - begin, 'seconds')
+        else:
+            super().perform_create(serializer)
 
     def perform_update(self, serializer):
         # TODO: authorize
