@@ -45,7 +45,7 @@ spec:
                   key: password
             # [END cloudsql_secrets]
         ports:
-        - containerPort: 8080
+        - containerPort: 8181
 
       # [START volumes]
       volumes:
