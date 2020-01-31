@@ -3,7 +3,7 @@ ENV URL kooptick.com
 ENV SUBDOMAINS www
 ENV VALIDATION http
 ENV EMAIL mb@kootick.com
-ENV EXTRA_DOMAINS hoom.kooptick.com,graph.kooptick.com,api.kooptick.com,rest.kooptick.com
+ENV EXTRA_DOMAINS hoom.kooptick.com,graph.kooptick.com,api.kooptick.com,rest.kooptick.com,fick.kooptick.com
 
 # it seems there's no point running a COPY when there's a volume mounted at the
 # destination folder. it doesn't do anything. even if the volume is empty.  i
