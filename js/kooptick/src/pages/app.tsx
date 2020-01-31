@@ -5,6 +5,7 @@ import { Router } from '@reach/router'
 import SignInOrUpForm from '../components/SignInOrUpForm'
 import { SignOut } from '../components/SignOut'
 import { Integrate } from '../components/Integrate'
+import { Invoices } from '../components/Invoices'
 import { AuthContext } from '../context/AuthContext'
 import { RealtyContext } from '../context/RealtyContext'
 import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@material-ui/core'
@@ -100,6 +101,7 @@ const MainComponent = () => {
         <Router basepath={'app'}>
           <Integrate key={'register'} path={'register'} default={brandNewUser} />
           <Dashboard key={'home'} path={'home'} default={!brandNewUser} />
+          <Invoices key={'invoices'} path={'invoices'} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>
       )}

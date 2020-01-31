@@ -1,23 +1,30 @@
-import { createStyles, Theme, WithStyles, withStyles } from '@material-ui/core'
+import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
 import React from 'react'
-import { withSpaghetti, WithSpaghetti } from '../context/SpaghettiContext'
+import { RisingCard } from './RisingCard'
 
-const styles = (theme: Theme) =>
-  createStyles({
-    templateContainer: {
-      backgroundColor: theme.palette.primary.main
-    }
-  })
+const styles = (theme: Theme) => ({
+  templateContainer: {},
+  templateContent: {}
+})
 
-type TemplateProps = WithSpaghetti & WithStyles & {}
+const useStyles = makeStyles(styles)
 
-type TemplateState = {}
-
-class TemplateRaw extends React.Component<TemplateProps, TemplateState> {
-  render() {
-    const { classes } = this.props
-    return <div className={classes.templateContainer}>Hello, world.</div>
-  }
+const TemplateRaw: React.FunctionComponent<{
+  default?: boolean
+  path?: string
+}> = () => {
+  const classes = useStyles()
+  return (
+    <Container maxWidth="sm" className={classes.templateContainer}>
+      <RisingCard className={classes.templateContent}>
+        <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+          <Grid item>
+            <Typography>Hello, world!</Typography>
+          </Grid>
+        </Grid>
+      </RisingCard>
+    </Container>
+  )
 }
 
-export const Template = withStyles(styles)(withSpaghetti(TemplateRaw))
+export const Template = withStyles(styles)(TemplateRaw)
