@@ -31,6 +31,8 @@ spec:
         imagePullPolicy: Always
         env:
             # [START cloudsql_secrets]
+            - name: HOOM_URL
+              value: "http://hoom-${ENVIRONMENT}"
             - name: HOOM_JWT_SIGNING_KEY
               valueFrom:
                 secretKeyRef:
