@@ -12,9 +12,9 @@ fun HoomRealty.toStub(user: String): HoomRealtyStub {
 }
 
 data class HoomRealty(
-        val id: String, val name: String, val address: String, val vendor_id_hostfully: String,
+        val id: String, val name: String, val address: String, val vendor_id_hostfully: String?,
         val last_booking_import: Instant?)
 
 data class HoomRealtyStub(
-        val name: String, val address: String, val user: String?, val vendor_id_hostfully: String,
+        val name: String, val address: String, val user: String?, val vendor_id_hostfully: String?,
         val last_booking_import: String?)

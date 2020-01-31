@@ -189,9 +189,10 @@ class HostfullyImporterService @Inject private constructor(
         }.stream().collect(toImmutableList())
         val realtyVendorIdsKnown = realtiesKnown.map { r ->
             r.vendor_id_hostfully
-        }.stream().collect(toImmutableSet())
+        }.stream().filter { id -> id != null }
+                .collect(toImmutableSet())
         return realtiesAsFetched.filter { r ->
-            !realtyVendorIdsKnown.contains(r.vendor_id_hostfully)
+            r.vendor_id_hostfully != null && !realtyVendorIdsKnown.contains(r.vendor_id_hostfully)
         }.stream().collect(toImmutableList())
     }
 
