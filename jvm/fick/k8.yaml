@@ -36,7 +36,7 @@ spec:
             - name: HOOM_JWT_SIGNING_KEY
               valueFrom:
                 secretKeyRef:
-                  name: hoom-jwt-keys-${ENVIRONMENT}
+                  name: hoom-jwt-keys-for-fick-${ENVIRONMENT}
                   key: signing
             - name: SERVICE_ACCOUNT_PASSWORD_FICK
               valueFrom:
