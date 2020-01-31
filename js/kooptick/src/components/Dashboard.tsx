@@ -12,6 +12,11 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
+type RealtyRow = {
+  address: string
+  name: string
+}
+
 export const Dashboard: React.FunctionComponent<Routable> = () => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
@@ -26,22 +31,36 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
     <div>
       <Container className={classes.dashboardContainer}>
         <Grid container direction="column" justify="center" alignItems="center">
-          <MaterialTable
+          <MaterialTable<RealtyRow>
             columns={[
-              { title: 'Name', field: 'name' },
-              { title: 'Address', field: 'address' }
+              { title: 'Address', field: 'address' },
+              { title: 'Description', field: 'name' }
             ]}
             data={realtyState.realties.map(realty => ({
               address: realty.address,
               name: realty.name
             }))}
             options={{
+              actionsColumnIndex: 2,
               pageSize: Math.min(realtyState.realties.length, 20),
               pageSizeOptions:
                 realtyState.realties.length < 20
                   ? [20]
                   : [20, Math.min(realtyState.realties.length, 100)]
             }}
+            actions={[
+              {
+                icon: 'description',
+                tooltip: 'Invoices',
+                onClick: (event, rowData) => {
+                  if (!(rowData instanceof Array)) {
+                    window.alert(
+                      `You selected "${rowData.address}." Invoicing isn't available yet.`
+                    )
+                  }
+                }
+              }
+            ]}
             title="Your Properties"
           />
         </Grid>
