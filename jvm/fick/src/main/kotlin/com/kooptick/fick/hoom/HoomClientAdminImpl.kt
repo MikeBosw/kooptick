@@ -6,7 +6,9 @@ import com.kooptick.fick.auth.JwtInfo
 import com.kooptick.fick.auth.JwtParser
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.User
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.await
+import kotlinx.coroutines.future.future
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -14,6 +16,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.Optional
+import java.util.concurrent.CompletableFuture
 import javax.inject.Inject
 
 private val FICK_PASSWORD = checkNotNull(System.getenv("SERVICE_ACCOUNT_PASSWORD_FICK"))
@@ -58,6 +61,10 @@ class HoomClientAdminImpl @Inject constructor(
             throw IOException("could not fetch Fick access token")
         }
         return JsonParser().parse(response.body()).asJsonObject.get("access").asString
+    }
+
+    override fun fetchFreshFickHat4J(): CompletableFuture<String> {
+        return GlobalScope.future { fetchFreshFickHat() }
     }
 
     private fun getAuthJson() =
