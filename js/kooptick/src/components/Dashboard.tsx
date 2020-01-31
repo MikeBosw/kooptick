@@ -36,8 +36,11 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
               name: realty.name
             }))}
             options={{
-              pageSize: 20,
-              pageSizeOptions: [20, 100]
+              pageSize: Math.min(realtyState.realties.length, 20),
+              pageSizeOptions:
+                realtyState.realties.length < 20
+                  ? [20]
+                  : [20, Math.min(realtyState.realties.length, 100)]
             }}
             title="Your Properties"
           />
