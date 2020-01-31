@@ -28,7 +28,6 @@ import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
-import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -37,6 +36,7 @@ import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
 import java.time.Duration
 import javax.inject.Inject
+import kotlinx.coroutines.future.await
 
 private object HoomSharedState {
     /** The Hoom access token for Fick's service account. */
@@ -47,11 +47,11 @@ private object HoomSharedState {
 }
 
 class HoomClientImpl @Inject constructor(
-        @Assisted override val user: User,
-        private val http: HttpClient,
-        private val hoomAdmin: HoomClientAdmin,
-        private val gson: Gson,
-        private val clock: WallClock
+    @Assisted override val user: User,
+    private val http: HttpClient,
+    private val hoomAdmin: HoomClientAdmin,
+    private val gson: Gson,
+    private val clock: WallClock
 ) : HoomClient {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -108,7 +108,6 @@ class HoomClientImpl @Inject constructor(
         return JsonParser().parse(response.body())
     }
 
-
     private suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
@@ -164,8 +163,9 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun createBookings(bookings: ImmutableList<HoomBooking>) {
+        val json = gson.toJson(bookings.map(HoomBooking::toJsonizable))
         val begin = clock.rightNow()
-        post(hoom("bookings/"), gson.toJson(bookings.map(HoomBooking::toJsonizable)))
+        post(hoom("bookings/"), json)
         logger.atInfo().log("created %s bookings in %s ms", bookings.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
@@ -176,28 +176,31 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun deleteBooking(bookingId: String) {
-        delete(hoom("bookings/${bookingId}"))
+        delete(hoom("bookings/$bookingId"))
     }
 
     override suspend fun <C : Any, I : Any> createIntegration(
-            integration: HasHoomIntegrationProps<C, I>): String {
+        integration: HasHoomIntegrationProps<C, I>
+    ): String {
         val json = post(hoom("integrations/"), gson.toJson(integration.toJsonizable()))
         return gson.fromJson(json, HoomIntegrationForJson::class.java).id!!
     }
 
     override suspend fun <C : Any, I : Any> updateIntegration(
-            integrationId: String, integration: HasHoomIntegrationProps<C, I>) {
+        integrationId: String,
+        integration: HasHoomIntegrationProps<C, I>
+    ) {
         checkArgument(integration.id == null || integration.id.equals(integrationId),
                 "ids don't match: %s and %s", integrationId, integration.id)
-        put(hoom("integrations/${integrationId}/"), gson.toJson(integration.toJsonizable()))
+        put(hoom("integrations/$integrationId/"), gson.toJson(integration.toJsonizable()))
     }
 
     override suspend fun deleteIntegration(integrationId: String) {
-        delete(hoom("integrations/${integrationId}/"))
+        delete(hoom("integrations/$integrationId/"))
     }
 
     override suspend fun <T : HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
-        val json = get(hoom("integrations/?vendor=${vendor}")).asJsonArray
+        val json = get(hoom("integrations/?vendor=$vendor")).asJsonArray
         val integrations = gson.fromJson<List<HoomIntegrationFromJson>>(
                 json, object : TypeToken<List<HoomIntegrationFromJson>>() {}.type)
         return integrations.firstOrNull()?.toIntegration()
