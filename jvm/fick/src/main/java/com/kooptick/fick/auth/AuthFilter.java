@@ -2,6 +2,7 @@ package com.kooptick.fick.auth;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Streams;
@@ -61,7 +62,11 @@ public final class AuthFilter implements ContainerRequestFilter {
   }
 
   private Optional<JwtInfo> getJwtInfo(ContainerRequestContext context) {
-    return this.jwtParser.get().decodeHeader(context.getHeaders().getFirst("Authorization"));
+    String header = context.getHeaders().getFirst("Authorization");
+    if (Strings.nullToEmpty(header).isBlank()) {
+      return Optional.empty();
+    }
+    return this.jwtParser.get().decodeHeader(header);
   }
 
   private ImmutableSet<String> getRolesFromJwt(JwtInfo jwtInfo) {
