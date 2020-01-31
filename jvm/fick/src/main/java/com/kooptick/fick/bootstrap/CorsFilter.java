@@ -20,6 +20,8 @@ public final class CorsFilter implements ContainerRequestFilter, ContainerRespon
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final ImmutableSet<String> ACCEPTABLE_DEV_ORIGINS =
       ImmutableSet.of("http://localhost:8000", "http://127.0.0.1:8000");
+  private static final ImmutableSet<String> ACCEPTABLE_PROD_ORIGINS =
+      ImmutableSet.of("https://www.kooptick.com");
   private final Env env;
 
   @Inject
@@ -35,7 +37,10 @@ public final class CorsFilter implements ContainerRequestFilter, ContainerRespon
   @Override
   public void filter(ContainerRequestContext req, ContainerResponseContext res) {
     String origin = Strings.nullToEmpty(req.getHeaderString("Origin"));
-    if (env != Env.DEV || !ACCEPTABLE_DEV_ORIGINS.contains(origin)) {
+    if (env == Env.DEV && !ACCEPTABLE_DEV_ORIGINS.contains(origin)) {
+      return;
+    }
+    if (env == Env.PROD && !ACCEPTABLE_PROD_ORIGINS.contains(origin)) {
       return;
     }
     logger.atFine().log("adding CORS headers to response to %s", origin);
