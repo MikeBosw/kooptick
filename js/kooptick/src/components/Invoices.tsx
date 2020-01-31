@@ -12,14 +12,16 @@ const useStyles = makeStyles(styles)
 const InvoicesRaw: React.FunctionComponent<{
   default?: boolean
   path?: string
-}> = () => {
+  invoiceId?: string
+}> = props => {
   const classes = useStyles()
+  const { invoiceId } = props
   return (
     <Container maxWidth="sm" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
         <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
           <Grid item>
-            <Typography>Hello, world!</Typography>
+            <Typography>Hello, world! Invoice id: {invoiceId}</Typography>
           </Grid>
         </Grid>
       </RisingCard>
