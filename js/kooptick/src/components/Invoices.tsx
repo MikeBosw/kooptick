@@ -43,7 +43,7 @@ const BookingsTable: React.FunctionComponent<{
     bookings.push({
       id: b.id,
       start_at: b.start_at.substring(0, b.start_at.indexOf('T')),
-      end_at: b.start_at.substring(0, b.start_at.indexOf('T')),
+      end_at: b.end_at.substring(0, b.end_at.indexOf('T')),
       revenue: b.revenue,
       cleaning_fee: b.cleaning_fee,
       tableData: bookingsSelected.has(b.id) ? { checked: true } : undefined
