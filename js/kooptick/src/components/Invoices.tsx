@@ -64,6 +64,8 @@ const BookingsTable: React.FunctionComponent<{
         pageSize: Math.min(bookings.length, 20),
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
+        showSelectAllCheckbox: false,
+        exportAllData: true,
         exportButton: true,
         search: false,
         showTextRowsSelected: false
