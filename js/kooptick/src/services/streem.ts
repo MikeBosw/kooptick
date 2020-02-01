@@ -21,7 +21,7 @@ export interface StreemSubscriber<T> {
 }
 
 export class Streem {
-  private client?: ApolloClient<NormalizedCacheObject>
+  public client?: ApolloClient<NormalizedCacheObject>
   private accessToken?: string
   private readonly subscribers: [StreemSubscriber<any>]
 

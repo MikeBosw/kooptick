@@ -5,17 +5,13 @@ import { Container, Grid, makeStyles, Theme } from '@material-ui/core'
 import { Routable } from '../lib/routable'
 import MaterialTable from 'material-table'
 import { RealtyContext } from '../context/RealtyContext'
+import { Realty } from '../services/realtor'
 
 const styles = (theme: Theme) => ({
   dashboardContainer: {}
 })
 
 const useStyles = makeStyles(styles)
-
-type RealtyRow = {
-  address: string
-  name: string
-}
 
 export const Dashboard: React.FunctionComponent<Routable> = () => {
   const authState = useContext(AuthContext)
@@ -31,15 +27,12 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
     <div>
       <Container className={classes.dashboardContainer}>
         <Grid container direction="column" justify="center" alignItems="center">
-          <MaterialTable<RealtyRow>
+          <MaterialTable<Realty>
             columns={[
               { title: 'Address', field: 'address' },
               { title: 'Description', field: 'name' }
             ]}
-            data={realtyState.realties.map(realty => ({
-              address: realty.address,
-              name: realty.name
-            }))}
+            data={realtyState.realties.map(r => r)}
             options={{
               actionsColumnIndex: 2,
               pageSize: Math.min(realtyState.realties.length, 20),
@@ -54,9 +47,7 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
                 tooltip: 'Invoices',
                 onClick: (event, rowData) => {
                   if (!(rowData instanceof Array)) {
-                    window.alert(
-                      `You selected "${rowData.address}." Invoicing isn't available yet.`
-                    )
+                    navigate(`invoices/${rowData.id}`)
                   }
                 }
               }

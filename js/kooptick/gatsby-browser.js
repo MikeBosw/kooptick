@@ -19,6 +19,7 @@ import { TheemProvider } from './src/context/TheemContext'
 import { Fick } from './src/services/fick'
 import { Integrator } from './src/services/integrator'
 import { IntegrationProvider } from './src/context/IntegrationContext'
+import { ApolloProvider } from '@apollo/react-hooks'
 
 class WrapperRaw extends React.Component {
   constructor(props, context) {
@@ -65,7 +66,7 @@ class WrapperRaw extends React.Component {
 
     const auth = new Auth(hoom, onAuth, onAuthRefresh, onSignOut)
 
-    const services = new Services(auth, realtor, integrator)
+    const services = new Services(auth, realtor, integrator, streem)
 
     this.state = { spaghetti, services }
   }
@@ -87,7 +88,15 @@ class WrapperRaw extends React.Component {
           <AuthProvider value={spaghetti.getAuth()}>
             <RealtyProvider value={spaghetti.getRealty()}>
               <IntegrationProvider value={spaghetti.getIntegrations()}>
-                <ServicesProvider value={services}>{this.props.children}</ServicesProvider>
+                <ServicesProvider value={services}>
+                  {services.streem.client ? (
+                    <ApolloProvider client={services.streem.client}>
+                      {this.props.children}
+                    </ApolloProvider>
+                  ) : (
+                    <span>{this.props.children}</span>
+                  )}
+                </ServicesProvider>
               </IntegrationProvider>
             </RealtyProvider>
           </AuthProvider>

@@ -24,6 +24,14 @@ export interface Realty extends RealtyStub {
   readonly id: string
 }
 
+export interface Booking {
+  readonly id: string
+  readonly start_at: string
+  readonly end_at: string
+  readonly revenue: number
+  readonly cleaning_fee: number
+}
+
 type RealtiesData = { realties_realty: Realty[] }
 
 export class Realtor implements StreemSubscriber<RealtiesData> {
