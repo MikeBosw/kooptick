@@ -1,10 +1,18 @@
 package com.kooptick.fick.entity
 
 import com.google.gson.JsonElement
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+private val AIRBNB_HOST_SERVICE_FEE = "Airbnb Host Service Fee"
+
+fun HostfullyOrderFee.isAirbnbFee(): Boolean {
+    val toLowerCaseNoSpaces = { s: String -> s.toLowerCase().replace(" ", "") }
+    return toLowerCaseNoSpaces(AIRBNB_HOST_SERVICE_FEE).equals(toLowerCaseNoSpaces(name))
+}
 
 // TODO: unsolved problem: how do we store a timezone-free date and time?
 val STAY_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.S", Locale.US)
@@ -65,4 +73,23 @@ data class HostfullyPropertyDetails(
 data class HostfullyBooking(
         val source: JsonElement,
         val details: HostfullyBookingDetails
+)
+
+data class HostfullyOrder(
+        /** "125.00" --- covered by the HostfullyPropertyDetails but for logging let's keep this */
+        val cleaningFeeAmount: String,
+        /** "0038cc82-b395-4c1a-b514-b767b70b1cd2" */
+        val uid: String,
+        /** "446.00" */
+        val subTotal: String,
+        /** "446.00" --- I think we just need subTotal but for logging let's keep this */
+        val baseAmount: String,
+        val orderFees: List<HostfullyOrderFee>
+)
+
+data class HostfullyOrderFee(
+        /** "-17.13" */
+        val amount: String,
+        /** "Airbnb Host Service Fee" */
+        val name: String
 )

@@ -6,6 +6,7 @@ import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
 import com.kooptick.fick.entity.HostfullyCredentials
+import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 
 interface HostfullyClient {
@@ -15,4 +16,7 @@ interface HostfullyClient {
     suspend fun getBookings(
             agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
             ImmutableList<HostfullyBooking>
+
+    suspend fun getOrders(agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials): ImmutableList<HostfullyOrder>
+    suspend fun getOrder(booking: HostfullyBooking, credentials: HostfullyCredentials): HostfullyOrder
 }

@@ -4,15 +4,23 @@ import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
+import com.google.gson.JsonPrimitive
 import com.google.gson.reflect.TypeToken
+import com.kooptick.fick.bootstrap.Flags
+import com.kooptick.fick.bootstrap.Modules
+import com.kooptick.fick.common.Env
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
 import com.kooptick.fick.entity.HostfullyBookingDetails
 import com.kooptick.fick.entity.HostfullyCredentials
+import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.future.future
+import kotlinx.coroutines.launch
 import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -68,4 +76,53 @@ class HostfullyClientImpl @Inject private constructor(
                 Duration.between(begin, clock.rightNow()).toMillis())
         return ImmutableList.copyOf(bookings)
     }
+
+    override suspend fun getOrder(
+            booking: HostfullyBooking, credentials: HostfullyCredentials): HostfullyOrder {
+        val begin = clock.rightNow()
+        val blob = http.get(
+                "orders/${booking.details.uid}",
+                credentials)
+        val order = blob.let { e ->
+            gson.fromJson(e, HostfullyOrder::class.java)
+        }
+        logger.atInfo().log("fetched order for booking %s in %s ms", booking.details.uid,
+                Duration.between(begin, clock.rightNow()).toMillis())
+        return order
+    }
+
+    override suspend fun getOrders(
+            agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
+            ImmutableList<HostfullyOrder> {
+        checkNotNull(realty.vendor_id_hostfully)
+        logger.atInfo().log("fetching orders for realty %s", realty.vendor_id_hostfully)
+        val begin = clock.rightNow()
+        val blob = http.get(
+                "orders/?propertyUid=${realty.vendor_id_hostfully}&" +
+                        "limit=120",
+                credentials)
+        val orders = blob.asJsonArray.map { e ->
+            gson.fromJson(e, HostfullyOrder::class.java)
+        }
+        logger.atInfo().log("fetched orders for realty %s in %s ms", realty.vendor_id_hostfully,
+                Duration.between(begin, clock.rightNow()).toMillis())
+        return ImmutableList.copyOf(orders)
+    }
+}
+
+fun main(args: Array<String>) {
+    GlobalScope.future {
+        Flags.initFlagz(args)
+        val injector = Modules.injector(Env.DEV)
+        val gson = injector.getInstance(Gson::class.java)
+        val details = gson.fromJson(
+                "",
+                HostfullyBookingDetails::class.java
+        )
+        val hostfully = injector.getInstance(HostfullyClientImpl::class.java)
+        val order = hostfully.getOrder(
+                HostfullyBooking(JsonPrimitive(""), details),
+                HostfullyCredentials(apiKey = ""))
+        println(order)
+    }.get()
 }

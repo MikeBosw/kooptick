@@ -17,29 +17,34 @@ import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
+import com.kooptick.fick.entity.HostfullyOrder
+import com.kooptick.fick.entity.HostfullyOrderFee
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.IntegrationStatus
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.isAirbnbFee
 import com.kooptick.fick.entity.parseCheckInDate
 import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
-import java.io.IOException
-import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
+import java.math.BigDecimal
+import java.util.Optional
+import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoomFactory: HoomClient.Factory,
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson
+        private val hoomFactory: HoomClient.Factory,
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -60,9 +65,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ fun createIntegration(
-        user: User,
-        credentials: HostfullyCredentials,
-        okToReplaceSuccessfulIntegration: Boolean
+            user: User,
+            credentials: HostfullyCredentials,
+            okToReplaceSuccessfulIntegration: Boolean
     ):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
@@ -145,16 +150,16 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun loadEverything(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        credentials: HostfullyCredentials,
-        integrationPendingImport: HostfullyIntegration
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            credentials: HostfullyCredentials,
+            integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.FETCHED_REALTIES)
-        val realtiesKnown = hoom.getRealties().filter {
-            r -> r.vendor_id_hostfully != null
+        val realtiesKnown = hoom.getRealties().filter { r ->
+            r.vendor_id_hostfully != null
         }.stream().collect(toImmutableSet())
         val realtiesAsFetched = fetchNewRealties(hoom, realtiesHostfully, realtiesKnown)
         val realtiesCreated = hoom.createRealties(realtiesAsFetched)
@@ -172,9 +177,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun fetchNewRealties(
-        hoom: HoomClient,
-        realtiesHostfully: ImmutableSet<HostfullyRealty>,
-        realtiesKnown: ImmutableSet<HoomRealty>
+            hoom: HoomClient,
+            realtiesHostfully: ImmutableSet<HostfullyRealty>,
+            realtiesKnown: ImmutableSet<HoomRealty>
     ):
             ImmutableList<HoomRealtyStub> {
         val lastBookingImportByRealtyVendorId = realtiesKnown.map { r ->
@@ -198,16 +203,50 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun loadBookings(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        realties: ImmutableSet<HoomRealty>,
-        credentials: HostfullyCredentials
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            realties: ImmutableSet<HoomRealty>,
+            credentials: HostfullyCredentials
     ) = coroutineScope {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
         realties.map { realty ->
             async {
-                val bookings = hostfully.getBookings(agency, realty, credentials)
+                val bookingsWithoutFinances = hostfully.getBookings(agency, realty, credentials)
+
+                // NOTE: we have to fetch order details one by one, chewing up our quota, because
+                // Hostfully's bulk order endpoint returns orders whose ids DO NOT match up with the
+                // lead ids. I'm talking with Hostfully about whether there's a workaround here.
+
+                val toBigDecimal = {s: String -> s.replace(",", "").let(::BigDecimal) }
+                val payoutOf = { o: HostfullyOrder -> toBigDecimal(o.subTotal)
+                        .plus(toBigDecimal(o.cleaningFeeAmount))
+                        .plus(toBigDecimal(
+                                // TODO: warn when a booking is missing an Airbnb fee
+                                Optional.ofNullable(
+                                        o.orderFees.find(HostfullyOrderFee::isAirbnbFee)?.amount)
+                                        .orElse("0")))
+                        .multiply(BigDecimal.valueOf(100))
+                        .let { v ->
+                            Cents(v.toInt())
+                        }
+                }
+                val payoutById: MutableMap<String, Cents> = hashMapOf()
+                for (booking in bookingsWithoutFinances) {
+                    val order = hostfully.getOrder(booking, credentials)
+                    payoutById.put(booking.details.uid, payoutOf(order))
+                }
+
+                val bookings = bookingsWithoutFinances.filter { b ->
+                    payoutById.containsKey(b.details.uid)
+                }
+
+                if (bookingsWithoutFinances.size > bookings.size) {
+                    logger.atWarning().log(
+                            "ignoring %s bookings for realty %s b/c we did not get their payouts",
+                            bookingsWithoutFinances.size - bookings.size,
+                            realty.id)
+                }
                 val bookingsKnown = hoom.getBookings(realty)
                         .map(HoomBooking::vendorIdHostfully)
                         .stream()
@@ -233,7 +272,7 @@ class HostfullyImporterService @Inject private constructor(
                                     endAt = endAt,
                                     realty = realty,
                                     vendorIdHostfully = details.uid,
-                                    revenue = Cents((details.quoteAmount * 100).toInt()),
+                                    revenue = payoutById.getValue(details.uid),
                                     cleaningFee = Cents(
                                             (details.property.cleaningFeeAmount * 100).toInt()))
                         })
@@ -249,9 +288,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun updateStatus(
-        hoom: HoomClient,
-        integration: HostfullyIntegration,
-        status: IntegrationStatus
+            hoom: HoomClient,
+            integration: HostfullyIntegration,
+            status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))

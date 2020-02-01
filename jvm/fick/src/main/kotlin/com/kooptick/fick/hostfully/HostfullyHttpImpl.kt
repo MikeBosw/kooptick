@@ -55,8 +55,7 @@ class HostfullyHttpImpl @Inject private constructor(
 
     override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
         checkArgument(!uri.startsWith("/") &&
-                ((!uri.contains("?") && uri.endsWith("/")) ||
-                        uri.substring(0, uri.indexOf('?')).endsWith("/")))
+                (!uri.contains("?") || uri.substring(0, uri.indexOf('?')).endsWith("/")))
         connectionPermits.acquire()
         try {
             val rateLimit = rateLimitByCredentials.computeIfAbsent(credentials) {
