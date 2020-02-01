@@ -65,6 +65,7 @@ const BookingsTable: React.FunctionComponent<{
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
         exportButton: true,
+        search: false,
         showTextRowsSelected: false
       }}
       onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
@@ -145,12 +146,8 @@ const InvoicesRaw: React.FunctionComponent<{
           )}
           {bookingsLoaded && (
             <Grid item>
-              <Typography>Revenue: {revenue}</Typography>
-            </Grid>
-          )}
-          {bookingsLoaded && (
-            <Grid item>
-              <Typography>Cleaning Fee: {cleaningFee}</Typography>
+              <Typography>Revenue: {Math.floor(revenue * 100) / 100}</Typography>
+              <Typography>Cleaning Fee: {Math.floor(cleaningFee * 100) / 100}</Typography>
             </Grid>
           )}
           {bookingsLoaded && (
