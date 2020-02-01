@@ -29,22 +29,22 @@ import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
+import java.io.IOException
+import java.math.BigDecimal
+import java.util.Optional
+import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import java.io.IOException
-import java.math.BigDecimal
-import java.util.Optional
-import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-        private val hoomFactory: HoomClient.Factory,
-        private val hostfully: HostfullyClient,
-        private val clock: WallClock,
-        private val gson: Gson
+    private val hoomFactory: HoomClient.Factory,
+    private val hostfully: HostfullyClient,
+    private val clock: WallClock,
+    private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -65,9 +65,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ fun createIntegration(
-            user: User,
-            credentials: HostfullyCredentials,
-            okToReplaceSuccessfulIntegration: Boolean
+        user: User,
+        credentials: HostfullyCredentials,
+        okToReplaceSuccessfulIntegration: Boolean
     ):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
@@ -150,10 +150,10 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun loadEverything(
-            hoom: HoomClient,
-            agency: HostfullyAgency,
-            credentials: HostfullyCredentials,
-            integrationPendingImport: HostfullyIntegration
+        hoom: HoomClient,
+        agency: HostfullyAgency,
+        credentials: HostfullyCredentials,
+        integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
@@ -177,9 +177,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun fetchNewRealties(
-            hoom: HoomClient,
-            realtiesHostfully: ImmutableSet<HostfullyRealty>,
-            realtiesKnown: ImmutableSet<HoomRealty>
+        hoom: HoomClient,
+        realtiesHostfully: ImmutableSet<HostfullyRealty>,
+        realtiesKnown: ImmutableSet<HoomRealty>
     ):
             ImmutableList<HoomRealtyStub> {
         val lastBookingImportByRealtyVendorId = realtiesKnown.map { r ->
@@ -203,10 +203,10 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun loadBookings(
-            hoom: HoomClient,
-            agency: HostfullyAgency,
-            realties: ImmutableSet<HoomRealty>,
-            credentials: HostfullyCredentials
+        hoom: HoomClient,
+        agency: HostfullyAgency,
+        realties: ImmutableSet<HoomRealty>,
+        credentials: HostfullyCredentials
     ) = coroutineScope {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
@@ -218,7 +218,7 @@ class HostfullyImporterService @Inject private constructor(
                 // Hostfully's bulk order endpoint returns orders whose ids DO NOT match up with the
                 // lead ids. I'm talking with Hostfully about whether there's a workaround here.
 
-                val toBigDecimal = {s: String -> s.replace(",", "").let(::BigDecimal) }
+                val toBigDecimal = { s: String -> s.replace(",", "").let(::BigDecimal) }
                 val payoutOf = { o: HostfullyOrder -> toBigDecimal(o.subTotal)
                         .plus(toBigDecimal(o.cleaningFeeAmount))
                         .plus(toBigDecimal(
@@ -233,7 +233,14 @@ class HostfullyImporterService @Inject private constructor(
                 }
                 val payoutById: MutableMap<String, Cents> = hashMapOf()
                 for (booking in bookingsWithoutFinances) {
-                    val order = hostfully.getOrder(booking, credentials)
+                    val order = try {
+                        hostfully.getOrder(booking, credentials)
+                    } catch (e: Exception) {
+                        logger.atSevere().withCause(e).log(
+                                "booking %s will be ignored because we couldn't get financial info",
+                                booking)
+                        continue
+                    }
                     payoutById.put(booking.details.uid, payoutOf(order))
                 }
 
@@ -288,9 +295,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun updateStatus(
-            hoom: HoomClient,
-            integration: HostfullyIntegration,
-            status: IntegrationStatus
+        hoom: HoomClient,
+        integration: HostfullyIntegration,
+        status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))
