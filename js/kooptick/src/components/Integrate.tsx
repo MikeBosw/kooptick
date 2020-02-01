@@ -99,7 +99,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
         const unimported = realtyState.realties.filter(r => {
           return !(r.last_booking_import && r.last_booking_import > lastIntegrationUpdate)
         }).length
-        helperText = `Loading bookings for ${unimported || 'all'} realties...`
+        helperText = `Loading bookings for ${unimported ? `${unimported} more` : 'all'} realties...`
       } else {
         helperText = 'Integrating with Hostfully...'
       }
