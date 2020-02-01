@@ -64,7 +64,7 @@ const BookingsTable: React.FunctionComponent<{
         pageSize: Math.min(bookings.length, 20),
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
-        // exportButton: true,
+        exportButton: true,
         showTextRowsSelected: false
       }}
       onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
