@@ -1,5 +1,5 @@
 import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import { RisingCard } from './RisingCard'
 import gql from 'graphql-tag'
 import { RealtyContext } from '../context/RealtyContext'
@@ -33,11 +33,25 @@ const useStyles = makeStyles(styles)
 
 const BookingsTable: React.FunctionComponent<{
   bookings: Booking[]
+  bookingsSelected: Set<string>
+  onSelectionChange: (data: Booking, selected: boolean) => void
 }> = props => {
-  const { bookings } = props
-  console.log('bookings:', bookings)
+  const { bookings: bookingsAll, bookingsSelected, onSelectionChange } = props
+  const bookings: (Booking & { tableData?: { checked?: boolean } })[] = []
+  for (const b of bookingsAll) {
+    /* eslint-disable @typescript-eslint/camelcase */
+    bookings.push({
+      id: b.id,
+      start_at: b.start_at.substring(0, b.start_at.indexOf('T')),
+      end_at: b.start_at.substring(0, b.start_at.indexOf('T')),
+      revenue: b.revenue,
+      cleaning_fee: b.cleaning_fee,
+      tableData: bookingsSelected.has(b.id) ? { checked: true } : undefined
+    })
+    /* eslint-enable @typescript-eslint/camelcase */
+  }
   return (
-    <MaterialTable<Booking>
+    <MaterialTable<Booking & { tableData?: { checked?: boolean } }>
       columns={[
         { title: 'Check-In', field: 'start_at' },
         { title: 'Check-Out', field: 'end_at' },
@@ -48,19 +62,14 @@ const BookingsTable: React.FunctionComponent<{
       options={{
         actionsColumnIndex: 4,
         pageSize: Math.min(bookings.length, 20),
-        pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)]
+        pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
+        selection: true,
+        // exportButton: true,
+        showTextRowsSelected: false
       }}
-      actions={[
-        {
-          icon: 'description',
-          tooltip: 'Include',
-          onClick: (event, rowData) => {
-            if (!(rowData instanceof Array)) {
-              console.log('selected', rowData.id)
-            }
-          }
-        }
-      ]}
+      onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
+        onSelectionChange(row, !!row.tableData?.checked)
+      }}
       title="Select Bookings"
     />
   )
@@ -71,15 +80,23 @@ const InvoicesRaw: React.FunctionComponent<{
   path?: string
   realtyId?: string
 }> = props => {
-  const classes = useStyles()
   const { realtyId } = props
-
+  const classes = useStyles()
+  const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
   const { realties, loaded: realtiesLoaded } = useContext(RealtyContext)
+
   let realty
   if (realtiesLoaded) {
     realty = realties.find(r => r.id === realtyId)
   } else {
     realty = undefined
+  }
+
+  let revenue = 0
+  let cleaningFee = 0
+  for (const booking of bookingsSelected.values()) {
+    revenue += booking.revenue
+    cleaningFee += booking.cleaning_fee
   }
 
   const { loading: bookingsLoading, error: bookingsError, data: bookings } = useQuery(
@@ -92,7 +109,9 @@ const InvoicesRaw: React.FunctionComponent<{
     }
   )
 
-  let helperText, isHelperTextError, bookingsLoaded
+  let helperText
+  let isHelperTextError
+  let bookingsLoaded
   if (!realtiesLoaded) {
     helperText = 'Loading realty details...'
   } else if (!realty) {
@@ -126,7 +145,39 @@ const InvoicesRaw: React.FunctionComponent<{
           )}
           {bookingsLoaded && (
             <Grid item>
-              <BookingsTable bookings={bookings.bookings_booking} />
+              <Typography>Revenue: {revenue}</Typography>
+            </Grid>
+          )}
+          {bookingsLoaded && (
+            <Grid item>
+              <Typography>Cleaning Fee: {cleaningFee}</Typography>
+            </Grid>
+          )}
+          {bookingsLoaded && (
+            <Grid item>
+              <BookingsTable
+                bookings={bookings.bookings_booking}
+                bookingsSelected={new Set(bookingsSelected.keys())}
+                onSelectionChange={(booking, isSelected) => {
+                  const bookingsSelectedNew = new Map(bookingsSelected)
+                  let somethingChanged = false
+                  if (isSelected) {
+                    if (!bookingsSelectedNew.has(booking.id)) {
+                      bookingsSelectedNew.set(booking.id, booking)
+                      somethingChanged = true
+                    }
+                  } else {
+                    if (bookingsSelectedNew.has(booking.id)) {
+                      bookingsSelectedNew.delete(booking.id)
+                      somethingChanged = true
+                    }
+                  }
+                  if (!somethingChanged) {
+                    return
+                  }
+                  setBookingsSelected(bookingsSelectedNew)
+                }}
+              />
             </Grid>
           )}
         </Grid>
