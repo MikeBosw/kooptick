@@ -41,6 +41,17 @@ public final class RateLimit {
     }
   }
 
+  public void consumeMax() {
+    try {
+      callsLock.lock();
+      for (int i = 0; i <= maxCalls; i++) {
+        acquirePermission();
+      }
+    } finally {
+      callsLock.unlock();
+    }
+  }
+
   public interface Factory {
     RateLimit create(Duration window, int maxCalls);
   }

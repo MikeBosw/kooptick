@@ -86,6 +86,21 @@ class HostfullyHttpImpl @Inject private constructor(
             logger.atInfo().log("hostfully rate limit remaining for credentials with hash %s: %s",
                     credentials.apiKey.hashCode(),
                     response.headers().allValues(HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER))
+            try {
+                val remainingRequestsStr =
+                        response.headers().firstValue(HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER)
+                if (remainingRequestsStr.isPresent) {
+                    val remainingRequests = Integer.parseInt(remainingRequestsStr.get())
+                    if (remainingRequests <= 25) {
+                        logger.atWarning().log("Hostfully says we're down to %s requests. " +
+                                "Consuming all of the rate limiter's permits.", remainingRequests)
+                        rateLimit.consumeMax()
+                    }
+                }
+            } catch (e: Exception) {
+                logger.atSevere().withCause(e).log(
+                        "could not determine remaining Hostfully quota")
+            }
             val json = JsonParser().parse(response.body())
             record(uri, json)
             return json
