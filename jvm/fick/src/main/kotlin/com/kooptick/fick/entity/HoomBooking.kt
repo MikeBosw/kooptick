@@ -1,6 +1,7 @@
 package com.kooptick.fick.entity
 
 import com.google.common.base.Preconditions.checkArgument
+import com.google.gson.JsonElement
 import java.math.BigDecimal
 import java.time.Instant
 
@@ -12,7 +13,8 @@ fun HoomBooking.toJsonizable(): HoomBookingForJson {
             revenue = BigDecimal.valueOf(revenue.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
             cleaning_fee = BigDecimal.valueOf(cleaningFee.cents.toLong()).divide(BigDecimal.valueOf(100)).toPlainString(),
             realty = realty?.id,
-            vendor_id_hostfully = vendorIdHostfully)
+            vendor_id_hostfully = vendorIdHostfully,
+            import_blob_hostfully = importBlobHostfully)
 }
 
 fun HoomBookingForJson.toStandard(realty: HoomRealty): HoomBooking {
@@ -23,7 +25,8 @@ fun HoomBookingForJson.toStandard(realty: HoomRealty): HoomBooking {
             revenue = Cents(BigDecimal(revenue).multiply(BigDecimal.valueOf(100)).toInt()),
             cleaningFee = Cents(BigDecimal(cleaning_fee).multiply(BigDecimal.valueOf(100)).toInt()),
             realty = realty,
-            vendorIdHostfully = vendor_id_hostfully)
+            vendorIdHostfully = vendor_id_hostfully,
+            importBlobHostfully = import_blob_hostfully)
 }
 
 data class HoomBooking(
@@ -33,7 +36,8 @@ data class HoomBooking(
         val revenue: Cents,
         val cleaningFee: Cents,
         val realty: HoomRealty?,
-        val vendorIdHostfully: String
+        val vendorIdHostfully: String,
+        val importBlobHostfully: Any?
 )
 
 data class HoomBookingForJson(
@@ -43,5 +47,6 @@ data class HoomBookingForJson(
         val revenue: String,
         val cleaning_fee: String,
         val realty: String?,
-        val vendor_id_hostfully: String
+        val vendor_id_hostfully: String,
+        val import_blob_hostfully: Any?
 )

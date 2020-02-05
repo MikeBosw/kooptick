@@ -29,22 +29,22 @@ import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
-import java.io.IOException
-import java.math.BigDecimal
-import java.util.Optional
-import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
+import java.math.BigDecimal
+import java.util.Optional
+import javax.inject.Inject
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-    private val hoomFactory: HoomClient.Factory,
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson
+        private val hoomFactory: HoomClient.Factory,
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson
 ) {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -65,9 +65,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ fun createIntegration(
-        user: User,
-        credentials: HostfullyCredentials,
-        okToReplaceSuccessfulIntegration: Boolean
+            user: User,
+            credentials: HostfullyCredentials,
+            okToReplaceSuccessfulIntegration: Boolean
     ):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
@@ -150,10 +150,10 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun loadEverything(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        credentials: HostfullyCredentials,
-        integrationPendingImport: HostfullyIntegration
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            credentials: HostfullyCredentials,
+            integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
@@ -177,9 +177,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun fetchNewRealties(
-        hoom: HoomClient,
-        realtiesHostfully: ImmutableSet<HostfullyRealty>,
-        realtiesKnown: ImmutableSet<HoomRealty>
+            hoom: HoomClient,
+            realtiesHostfully: ImmutableSet<HostfullyRealty>,
+            realtiesKnown: ImmutableSet<HoomRealty>
     ):
             ImmutableList<HoomRealtyStub> {
         val lastBookingImportByRealtyVendorId = realtiesKnown.map { r ->
@@ -203,10 +203,10 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     /*private*/ suspend fun loadBookings(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        realties: ImmutableSet<HoomRealty>,
-        credentials: HostfullyCredentials
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            realties: ImmutableSet<HoomRealty>,
+            credentials: HostfullyCredentials
     ) = coroutineScope {
         // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
         //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
@@ -219,19 +219,20 @@ class HostfullyImporterService @Inject private constructor(
                 // lead ids. I'm talking with Hostfully about whether there's a workaround here.
 
                 val toBigDecimal = { s: String -> s.replace(",", "").let(::BigDecimal) }
-                val payoutOf = { o: HostfullyOrder -> toBigDecimal(o.subTotal)
-                        .plus(toBigDecimal(o.cleaningFeeAmount))
-                        .plus(toBigDecimal(
-                                // TODO: warn when a booking is missing an Airbnb fee
-                                Optional.ofNullable(
-                                        o.orderFees.find(HostfullyOrderFee::isAirbnbFee)?.amount)
-                                        .orElse("0")))
-                        .multiply(BigDecimal.valueOf(100))
-                        .let { v ->
-                            Cents(v.toInt())
-                        }
+                val payoutOf = { o: HostfullyOrder ->
+                    toBigDecimal(o.subTotal)
+                            .plus(toBigDecimal(o.cleaningFeeAmount))
+                            .plus(toBigDecimal(
+                                    // TODO: warn when a booking is missing an Airbnb fee
+                                    Optional.ofNullable(
+                                            o.orderFees.find(HostfullyOrderFee::isAirbnbFee)?.amount)
+                                            .orElse("0")))
+                            .multiply(BigDecimal.valueOf(100))
+                            .let { v ->
+                                Cents(v.toInt())
+                            }
                 }
-                val payoutById: MutableMap<String, Cents> = hashMapOf()
+                val orderById: MutableMap<String, HostfullyOrder> = hashMapOf()
                 for (booking in bookingsWithoutFinances) {
                     val order = try {
                         hostfully.getOrder(booking, credentials)
@@ -241,11 +242,11 @@ class HostfullyImporterService @Inject private constructor(
                                 booking)
                         continue
                     }
-                    payoutById.put(booking.lead.uid, payoutOf(order))
+                    orderById.put(booking.lead.uid, order)
                 }
 
                 val bookings = bookingsWithoutFinances.filter { b ->
-                    payoutById.containsKey(b.lead.uid)
+                    orderById.containsKey(b.lead.uid)
                 }
 
                 if (bookingsWithoutFinances.size > bookings.size) {
@@ -258,18 +259,21 @@ class HostfullyImporterService @Inject private constructor(
                         .map(HoomBooking::vendorIdHostfully)
                         .stream()
                         .collect(toImmutableSet())
-                val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.lead.uid) }
                 val bookingsForHoom = ImmutableList.copyOf(
-                        bookingsNew.map { booking ->
-                            val details = booking.lead
-                            val dates = details.stayDetails
+                        bookings.filter { booking ->
+                            !bookingsKnown.contains(booking.lead.uid)
+                        }.map { booking ->
+                            booking.copy(order=orderById.getValue(booking.lead.uid))
+                        }.map { booking ->
+                            val lead = booking.lead
+                            val dates = lead.stayDetails
                             val startAt = if (dates.arrivalDate == null) {
-                                parseCheckInDate(details.checkInDate)
+                                parseCheckInDate(lead.checkInDate)
                             } else {
                                 parseStayDate(dates.arrivalDate)
                             }
                             val endAt = if (dates.departureDate == null) {
-                                parseCheckOutDate(details.checkOutDate)
+                                parseCheckOutDate(lead.checkOutDate)
                             } else {
                                 parseStayDate(dates.departureDate)
                             }
@@ -278,10 +282,11 @@ class HostfullyImporterService @Inject private constructor(
                                     startAt = startAt,
                                     endAt = endAt,
                                     realty = realty,
-                                    vendorIdHostfully = details.uid,
-                                    revenue = payoutById.getValue(details.uid),
+                                    vendorIdHostfully = lead.uid,
+                                    revenue = payoutOf(orderById.getValue(lead.uid)),
                                     cleaningFee = Cents(
-                                            (details.property.cleaningFeeAmount * 100).toInt()))
+                                            (lead.property.cleaningFeeAmount * 100).toInt()),
+                                    importBlobHostfully = booking)
                         })
                 hoom.createBookings(bookingsForHoom)
                 val realtyWithImportStamp = realty.copy(last_booking_import = clock.rightNow())
@@ -295,9 +300,9 @@ class HostfullyImporterService @Inject private constructor(
     }
 
     private suspend fun updateStatus(
-        hoom: HoomClient,
-        integration: HostfullyIntegration,
-        status: IntegrationStatus
+            hoom: HoomClient,
+            integration: HostfullyIntegration,
+            status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))
