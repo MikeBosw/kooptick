@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
-import com.google.gson.JsonPrimitive
 import com.google.gson.reflect.TypeToken
 import com.kooptick.fick.bootstrap.Flags
 import com.kooptick.fick.bootstrap.Modules
@@ -13,14 +12,13 @@ import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
-import com.kooptick.fick.entity.HostfullyBookingDetails
 import com.kooptick.fick.entity.HostfullyCredentials
+import com.kooptick.fick.entity.HostfullyLead
 import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.future
-import kotlinx.coroutines.launch
 import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,8 +67,8 @@ class HostfullyClientImpl @Inject private constructor(
                 credentials)
         val bookings = blob.asJsonArray.map { e ->
             HostfullyBooking(
-                    details = gson.fromJson(e, HostfullyBookingDetails::class.java),
-                    source = e)
+                    lead = gson.fromJson(e, HostfullyLead::class.java),
+                    order = null)
         }
         logger.atInfo().log("fetched bookings for realty %s in %s ms", realty.vendor_id_hostfully,
                 Duration.between(begin, clock.rightNow()).toMillis())
@@ -81,12 +79,12 @@ class HostfullyClientImpl @Inject private constructor(
             booking: HostfullyBooking, credentials: HostfullyCredentials): HostfullyOrder {
         val begin = clock.rightNow()
         val blob = http.get(
-                "orders/${booking.details.uid}",
+                "orders/${booking.lead.uid}",
                 credentials)
         val order = blob.let { e ->
             gson.fromJson(e, HostfullyOrder::class.java)
         }
-        logger.atInfo().log("fetched order for booking %s in %s ms", booking.details.uid,
+        logger.atInfo().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
         return order
     }
@@ -115,13 +113,13 @@ fun main(args: Array<String>) {
         Flags.initFlagz(args)
         val injector = Modules.injector(Env.DEV)
         val gson = injector.getInstance(Gson::class.java)
-        val details = gson.fromJson(
+        val lead = gson.fromJson(
                 "",
-                HostfullyBookingDetails::class.java
+                HostfullyLead::class.java
         )
         val hostfully = injector.getInstance(HostfullyClientImpl::class.java)
         val order = hostfully.getOrder(
-                HostfullyBooking(JsonPrimitive(""), details),
+                HostfullyBooking(lead, null),
                 HostfullyCredentials(apiKey = ""))
         println(order)
     }.get()

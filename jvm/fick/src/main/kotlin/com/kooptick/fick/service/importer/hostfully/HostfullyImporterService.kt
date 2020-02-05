@@ -241,11 +241,11 @@ class HostfullyImporterService @Inject private constructor(
                                 booking)
                         continue
                     }
-                    payoutById.put(booking.details.uid, payoutOf(order))
+                    payoutById.put(booking.lead.uid, payoutOf(order))
                 }
 
                 val bookings = bookingsWithoutFinances.filter { b ->
-                    payoutById.containsKey(b.details.uid)
+                    payoutById.containsKey(b.lead.uid)
                 }
 
                 if (bookingsWithoutFinances.size > bookings.size) {
@@ -258,10 +258,10 @@ class HostfullyImporterService @Inject private constructor(
                         .map(HoomBooking::vendorIdHostfully)
                         .stream()
                         .collect(toImmutableSet())
-                val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.details.uid) }
+                val bookingsNew = bookings.filter { b -> !bookingsKnown.contains(b.lead.uid) }
                 val bookingsForHoom = ImmutableList.copyOf(
                         bookingsNew.map { booking ->
-                            val details = booking.details
+                            val details = booking.lead
                             val dates = details.stayDetails
                             val startAt = if (dates.arrivalDate == null) {
                                 parseCheckInDate(details.checkInDate)
