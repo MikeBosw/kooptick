@@ -176,7 +176,7 @@ class HostfullyImporterService @Inject private constructor(
                 ))
     }
 
-    /*private*/ suspend fun fetchNewRealties(
+    private fun fetchNewRealties(
             hoom: HoomClient,
             realtiesHostfully: ImmutableSet<HostfullyRealty>,
             realtiesKnown: ImmutableSet<HoomRealty>
@@ -208,15 +208,14 @@ class HostfullyImporterService @Inject private constructor(
             realties: ImmutableSet<HoomRealty>,
             credentials: HostfullyCredentials
     ) = coroutineScope {
-        // TODO: wayyyy too synchronous (we fail all if one fails), but i'll have to come back and
-        //   fix it later. It's supposed to be coroutine-based already though. Should confirm that.
         realties.map { realty ->
             async {
                 val bookingsWithoutFinances = hostfully.getBookings(agency, realty, credentials)
 
                 // NOTE: we have to fetch order details one by one, chewing up our quota, because
                 // Hostfully's bulk order endpoint returns orders whose ids DO NOT match up with the
-                // lead ids. I'm talking with Hostfully about whether there's a workaround here.
+                // lead ids. They've submitted my request for a fix to their queue and it may be
+                // resolved when they release v2 of their API, but I don't want to bank on that.
 
                 val toBigDecimal = { s: String -> s.replace(",", "").let(::BigDecimal) }
                 val payoutOf = { o: HostfullyOrder ->
@@ -255,13 +254,10 @@ class HostfullyImporterService @Inject private constructor(
                             bookingsWithoutFinances.size - bookings.size,
                             realty.id)
                 }
-                val bookingsKnown = hoom.getBookings(realty)
-                        .map(HoomBooking::vendorIdHostfully)
-                        .stream()
-                        .collect(toImmutableSet())
+                val bookingIdsKnown = hoom.getBookings(realty).map(HoomBooking::vendorIdHostfully)
                 val bookingsForHoom = ImmutableList.copyOf(
                         bookings.filter { booking ->
-                            !bookingsKnown.contains(booking.lead.uid)
+                            !bookingIdsKnown.contains(booking.lead.uid)
                         }.map { booking ->
                             booking.copy(order=orderById.getValue(booking.lead.uid))
                         }.map { booking ->

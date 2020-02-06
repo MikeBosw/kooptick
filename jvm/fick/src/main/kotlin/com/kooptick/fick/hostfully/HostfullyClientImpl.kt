@@ -63,7 +63,7 @@ class HostfullyClientImpl @Inject private constructor(
         val blob = http.get(
                 "leads/?agencyUid=${agency.uid}&" +
                         "propertyUid=${realty.vendor_id_hostfully}&" +
-                        "limit=100",
+                        "limit=1000",
                 credentials)
         val bookings = blob.asJsonArray.map { e ->
             HostfullyBooking(
@@ -97,7 +97,7 @@ class HostfullyClientImpl @Inject private constructor(
         val begin = clock.rightNow()
         val blob = http.get(
                 "orders/?propertyUid=${realty.vendor_id_hostfully}&" +
-                        "limit=120",
+                        "limit=1000",
                 credentials)
         val orders = blob.asJsonArray.map { e ->
             gson.fromJson(e, HostfullyOrder::class.java)
