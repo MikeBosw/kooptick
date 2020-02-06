@@ -4,6 +4,6 @@ import com.google.inject.AbstractModule
 
 class HostfullyImporterModule : AbstractModule() {
     override fun configure() {
-        bind(HostfullyImporterService::class.java)
+        bind(HostfullyImporter::class.java).to(HostfullyImporterImpl::class.java)
     }
 }

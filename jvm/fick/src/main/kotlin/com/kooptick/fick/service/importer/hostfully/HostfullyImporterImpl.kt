@@ -40,12 +40,12 @@ import java.util.Optional
 import javax.inject.Inject
 
 @Singleton
-class HostfullyImporterService @Inject private constructor(
+class HostfullyImporterImpl @Inject private constructor(
         private val hoomFactory: HoomClient.Factory,
         private val hostfully: HostfullyClient,
         private val clock: WallClock,
         private val gson: Gson
-) {
+) : HostfullyImporter {
 
     private val logger = FluentLogger.forEnclosingClass()
 
@@ -54,21 +54,7 @@ class HostfullyImporterService @Inject private constructor(
      * replaces that integration. If an integration already exists and was successful at least once,
      * throws {@link IllegalArgumentException}.
      */
-    fun createIntegration(user: User, credentials: HostfullyCredentials): HostfullyIntegration {
-        return createIntegration(user, credentials, false)
-    }
-
-    @Suppress("unused")
-    fun createOrReplaceIntegration(user: User, credentials: HostfullyCredentials):
-            HostfullyIntegration {
-        return createIntegration(user, credentials, true)
-    }
-
-    /*private*/ fun createIntegration(
-            user: User,
-            credentials: HostfullyCredentials,
-            okToReplaceSuccessfulIntegration: Boolean
-    ):
+    override fun createIntegration(user: User, credentials: HostfullyCredentials):
             HostfullyIntegration {
         logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
         val hoom = hoomFactory.create(user)
@@ -86,9 +72,9 @@ class HostfullyImporterService @Inject private constructor(
             val existing: HostfullyIntegration? = hoom.getIntegration(RealtyVendor.HOSTFULLY)
             if (existing?.id != null) {
                 if (existing.credentials != integrationWithoutId.credentials) {
-                    if (existing.lastImported != null && !okToReplaceSuccessfulIntegration) {
-                        throw IllegalStateException("unintentionally attempted to replace a " +
-                                "previously successful integration")
+                    if (existing.lastImported != null) {
+                        throw IllegalStateException("attempted to replace a previously " +
+                                "successful integration")
                     }
                     hoom.updateIntegration(existing.id, integrationWithoutId)
                 }
@@ -102,50 +88,66 @@ class HostfullyImporterService @Inject private constructor(
         return integration
     }
 
+    suspend fun failIntegration(
+            hoom: HoomClient,
+            integration: HostfullyIntegration,
+            error: Exception?,
+            message: String,
+            status: IntegrationStatus) {
+        if (error != null) {
+            logger.atSevere().withCause(error).log(message)
+        } else {
+            logger.atSevere().log(message)
+        }
+        hoom.updateIntegration(
+                integration.id!!,
+                integration.copy(
+                        lastFailed = clock.rightNow(),
+                        lastFailure = message,
+                        lastStatus = status))
+    }
+
     /** Runs an import using the given integration. Safe to re-run. */
     suspend fun runImport(hoom: HoomClient, integration: HostfullyIntegration) {
         val credentials = integration.credentials
         val user = hoom.user
-        val integrationId = integration.id!!
-
         val agencies: ImmutableList<HostfullyAgency>
         try {
             agencies = hostfully.getAgencies(credentials)
         } catch (e: IOException) {
-            logger.atSevere().log("Integration for $user failed. The API key may be incorrect.")
-            hoom.updateIntegration(
-                    integrationId,
-                    integration.copy(
-                            lastFailed = clock.rightNow(),
-                            lastFailure = "${e.message}",
-                            lastStatus = IntegrationStatus.ERROR_BAD_API_KEY))
+            failIntegration(
+                    hoom,
+                    integration,
+                    e,
+                    "Integration for $user failed. The API key may be incorrect. Error: " +
+                            "${e.message}",
+                    IntegrationStatus.ERROR_BAD_API_KEY)
             return
         }
         if (agencies.size != 1) {
-            logger.atSevere().log(
-                    "Integration for $user did not complete. Wanted exactly 1 agency for this" +
-                            " API key. Got: $agencies")
-            hoom.updateIntegration(
-                    integrationId,
-                    integration.copy(
-                            lastFailed = clock.rightNow(),
-                            lastFailure = "Wanted exactly 1 agency for this API key. Got: " +
-                                    "$agencies",
-                            lastStatus = if (agencies.size == 0) {
-                                IntegrationStatus.ERROR_NO_AGENCIES
-                            } else {
-                                IntegrationStatus.ERROR_MULTIPLE_AGENCIES
-                            }))
+            failIntegration(
+                    hoom,
+                    integration,
+                    null,
+                    "Integration for $user did not complete. Wanted exactly 1 agency for this " +
+                            "API key. Got: $agencies",
+                    if (agencies.size == 0) {
+                        IntegrationStatus.ERROR_NO_AGENCIES
+                    } else {
+                        IntegrationStatus.ERROR_MULTIPLE_AGENCIES
+                    })
+            return
         }
         val agency = agencies.first()!!
         try {
             loadEverything(hoom, agency, credentials, integration)
         } catch (e: Exception) {
-            logger.atSevere().withCause(e).log("Integration for $user did not complete.")
-            hoom.updateIntegration(integrationId,
-                    integration.copy(
-                            lastFailed = clock.rightNow(),
-                            lastFailure = "Integration failed or incomplete."))
+            failIntegration(
+                    hoom,
+                    integration,
+                    e,
+                    "Integration for $user did not complete. Error: ${e.message}",
+                    IntegrationStatus.ERROR_UNKNOWN)
         }
     }
 
@@ -259,7 +261,7 @@ class HostfullyImporterService @Inject private constructor(
                         bookings.filter { booking ->
                             !bookingIdsKnown.contains(booking.lead.uid)
                         }.map { booking ->
-                            booking.copy(order=orderById.getValue(booking.lead.uid))
+                            booking.copy(order = orderById.getValue(booking.lead.uid))
                         }.map { booking ->
                             val lead = booking.lead
                             val dates = lead.stayDetails

@@ -10,7 +10,7 @@ import com.kooptick.fick.entity.HoomIntegrationForJsonWeb;
 import com.kooptick.fick.entity.HostfullyCredentials;
 import com.kooptick.fick.entity.User;
 import com.kooptick.fick.service.importer.hostfully.HostfullyImportRequest;
-import com.kooptick.fick.service.importer.hostfully.HostfullyImporterService;
+import com.kooptick.fick.service.importer.hostfully.HostfullyImporter;
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.POST;
@@ -34,11 +34,11 @@ public final class HostfullyImporterHttp {
   private static final ImmutableSet<String> USERNAME_WHITELIST =
       ImmutableSet.of("mb@kooptick.com", "ms@kooptick.com");
 
-  private final HostfullyImporterService hostfullyImporter;
+  private final HostfullyImporter hostfullyImporter;
   private final Env env;
 
   @Inject
-  HostfullyImporterHttp(HostfullyImporterService hostfullyImporter, Env env) {
+  HostfullyImporterHttp(HostfullyImporter hostfullyImporter, Env env) {
     this.hostfullyImporter = hostfullyImporter;
     this.env = env;
   }
