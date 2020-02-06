@@ -135,7 +135,7 @@ class HoomClientImpl @Inject constructor(
         return ImmutableSet.copyOf(realties.map { r -> gson.fromJson(r, HoomRealty::class.java) })
     }
 
-    override suspend fun updateRealties(realties: ImmutableSet<HoomRealty>) {
+    override suspend fun updateRealties(realties: Set<HoomRealty>) {
         for (realty in realties) {
             updateRealty(realty)
         }
@@ -145,7 +145,7 @@ class HoomClientImpl @Inject constructor(
         put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(user.id())))
     }
 
-    override suspend fun createRealties(realties: ImmutableList<HoomRealtyStub>):
+    override suspend fun createRealties(realties: List<HoomRealtyStub>):
             ImmutableList<HoomRealty> {
         val result = post(
                 hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
@@ -162,11 +162,18 @@ class HoomClientImpl @Inject constructor(
         }.stream().collect(toImmutableList())
     }
 
-    override suspend fun createBookings(bookings: ImmutableList<HoomBooking>) {
+    override suspend fun createBookings(bookings: List<HoomBooking>) {
         val json = gson.toJson(bookings.map(HoomBooking::toJsonizable))
         val begin = clock.rightNow()
         post(hoom("bookings/"), json)
         logger.atInfo().log("created %s bookings in %s ms", bookings.size,
+                Duration.between(begin, clock.rightNow()).toMillis())
+    }
+
+    override suspend fun updateBookings(bookings: List<HoomBooking>) {
+        val begin = clock.rightNow()
+        bookings.forEach { b -> updateBooking(b.id!!, b)}
+        logger.atInfo().log("updated %s bookings in %s ms", bookings.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
 

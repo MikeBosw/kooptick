@@ -13,11 +13,12 @@ import com.kooptick.fick.entity.User
 /** Client for Hoom endpoints that pertain to a single user. */
 interface HoomClient {
     val user: User
-    suspend fun getRealties(): ImmutableSet<HoomRealty>
-    suspend fun updateRealties(realties: ImmutableSet<HoomRealty>)
+    suspend fun getRealties(): Set<HoomRealty>
+    suspend fun updateRealties(realties: Set<HoomRealty>)
     suspend fun updateRealty(realty: HoomRealty)
-    suspend fun createRealties(realties: ImmutableList<HoomRealtyStub>): ImmutableList<HoomRealty>
-    suspend fun createBookings(bookings: ImmutableList<HoomBooking>)
+    suspend fun createRealties(realties: List<HoomRealtyStub>): ImmutableList<HoomRealty>
+    suspend fun createBookings(bookings: List<HoomBooking>)
+    suspend fun updateBookings(bookings: List<HoomBooking>)
 
     interface Factory {
         fun create(user: User): HoomClient

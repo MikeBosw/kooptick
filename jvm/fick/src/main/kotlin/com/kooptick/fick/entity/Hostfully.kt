@@ -1,12 +1,29 @@
 package com.kooptick.fick.entity
 
 import com.google.gson.JsonElement
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.Optional
 
 private const val AIRBNB_HOST_SERVICE_FEE = "Airbnb Host Service Fee"
+
+fun HostfullyOrder.computePayout(): Cents {
+    val toBigDecimal = { s: String -> s.replace(",", "").let(::BigDecimal) }
+    return toBigDecimal(subTotal)
+            .plus(toBigDecimal(cleaningFeeAmount))
+            .plus(toBigDecimal(
+                    // TODO: warn when a booking is missing an Airbnb fee
+                    Optional.ofNullable(
+                            orderFees.find(HostfullyOrderFee::isAirbnbFee)?.amount)
+                            .orElse("0")))
+            .multiply(BigDecimal.valueOf(100))
+            .let { v ->
+                Cents(v.toInt())
+            }
+}
 
 fun HostfullyOrderFee.isAirbnbFee(): Boolean {
     val toLowerCaseNoSpaces = { s: String -> s.toLowerCase().replace(" ", "") }
