@@ -34,6 +34,9 @@ import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
+class IntegrationException(val status: IntegrationStatus, message: String?, cause: Throwable?) :
+        Exception(message, cause)
+
 @Singleton
 class HostfullyImporterImpl @Inject private constructor(
     private val hostfully: HostfullyClient,
@@ -99,6 +102,13 @@ class HostfullyImporterImpl @Inject private constructor(
         val agency = agencies.first()!!
         try {
             loadEverything(hoom, agency, credentials, integration)
+        } catch (e: IntegrationException) {
+            failIntegration(
+                    hoom,
+                    integration,
+                    e,
+                    "Integration for $user did not complete. Error: ${e.message}",
+                    e.status)
         } catch (e: Exception) {
             failIntegration(
                     hoom,
