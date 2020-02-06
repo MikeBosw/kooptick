@@ -57,7 +57,9 @@ class BookingViewSet(ModelViewSet):
             super().perform_create(serializer)
 
     def perform_update(self, serializer):
-        # TODO: authorize
+        data = self.request.data
+        if 'realty' in data:
+            self.authorize([data['realty']])
         super().perform_update(serializer)
 
     def perform_destroy(self, instance):
