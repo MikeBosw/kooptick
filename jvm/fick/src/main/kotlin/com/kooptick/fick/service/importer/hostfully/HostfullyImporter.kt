@@ -1,9 +1,8 @@
 package com.kooptick.fick.service.importer.hostfully
 
-import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
-import com.kooptick.fick.entity.User
+import com.kooptick.fick.hoom.HoomClient
 
 interface HostfullyImporter {
-    fun createIntegration(user: User, credentials: HostfullyCredentials): HostfullyIntegration
+    suspend fun runImport(hoom: HoomClient, integration: HostfullyIntegration)
 }

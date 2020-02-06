@@ -76,6 +76,7 @@ enum class IntegrationStatus {
     // headaches would be possible if the Hoom DB were ahead and Fick needed to be reverted. We'll
     // be alright though as long as we breathe deeply enough.
     NOT_STARTED,
+    STARTED,
     ERROR_BAD_API_KEY,
     ERROR_NO_AGENCIES,
     ERROR_MULTIPLE_AGENCIES,
