@@ -185,8 +185,8 @@ class HostfullyImporterImpl @Inject private constructor(
             }
         }.forEach { deferred ->
             // TODO: block on all of them even if there's an exception
-            val realtyBookings: Pair<HoomRealty, ImmutableList<HoomBooking>> = deferred.await()
             GlobalScope.launch {
+                val realtyBookings: Pair<HoomRealty, ImmutableList<HoomBooking>> = deferred.await()
                 loadFinancesSlowly(hoom, realtyBookings.first, realtyBookings.second, credentials)
             }
         }

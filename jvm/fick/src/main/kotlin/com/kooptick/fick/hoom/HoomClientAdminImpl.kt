@@ -6,6 +6,9 @@ import com.kooptick.fick.auth.JwtInfo
 import com.kooptick.fick.auth.JwtParser
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.User
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.future.future
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -15,16 +18,13 @@ import java.time.Duration
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import javax.inject.Inject
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.future.await
-import kotlinx.coroutines.future.future
 
 private val FICK_PASSWORD = checkNotNull(System.getenv("SERVICE_ACCOUNT_PASSWORD_FICK"))
 
 class HoomClientAdminImpl @Inject constructor(
-    private val jwtParser: JwtParser,
-    private val clock: WallClock,
-    private val http: HttpClient
+        private val jwtParser: JwtParser,
+        private val clock: WallClock,
+        private val http: HttpClient
 ) : HoomClientAdmin {
 
     override suspend fun fetchUsers(hat: String): ImmutableSet<User> {

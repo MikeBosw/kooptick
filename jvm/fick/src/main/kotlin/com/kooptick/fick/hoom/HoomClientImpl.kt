@@ -28,6 +28,7 @@ import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
+import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -36,7 +37,6 @@ import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
 import java.time.Duration
 import javax.inject.Inject
-import kotlinx.coroutines.future.await
 
 private object HoomSharedState {
     /** The Hoom access token for Fick's service account. */

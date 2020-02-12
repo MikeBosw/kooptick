@@ -10,7 +10,7 @@ interface HoomClientAdmin {
     suspend fun fetchUsers(hat: String): ImmutableSet<User>
     /** The Hoom Access Token needed to execute commands as Fick (a superuser). */
     suspend fun fetchFreshFickHat(): String
-    fun ifFresh(hat: String?): Optional<String>
-
+    /** The Hoom Access Token needed to execute commands as Fick (a superuser). */
     fun fetchFreshFickHat4J(): CompletableFuture<String>
+    fun ifFresh(hat: String?): Optional<String>
 }
