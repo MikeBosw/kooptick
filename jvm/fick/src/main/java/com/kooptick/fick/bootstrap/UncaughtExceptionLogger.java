@@ -16,7 +16,7 @@ final class UncaughtExceptionLogger extends Throwable implements ExceptionMapper
       return ((WebApplicationException) exception).getResponse();
     }
     logger.atSevere().withCause(exception).log(
-        "An uncaught exception is propagating to the client as HTTP 500.");
+        "an uncaught exception is propagating to the client as HTTP 500");
     return Response.serverError().build();
   }
 }

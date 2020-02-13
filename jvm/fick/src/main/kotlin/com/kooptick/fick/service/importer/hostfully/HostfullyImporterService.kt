@@ -7,15 +7,12 @@ import com.kooptick.fick.entity.HostfullyIntegration
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
 import com.kooptick.fick.hoom.HoomClient
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class HostfullyImporterService @Inject private constructor(
-        private val hostfullyImporter: HostfullyImporter,
         private val hoomFactory: HoomClient.Factory,
         private val clock: WallClock
         ) {
@@ -55,8 +52,6 @@ class HostfullyImporterService @Inject private constructor(
                 hoom.createIntegration(integrationWithoutId)
             }
         }
-        val integration = integrationWithoutId.copy(id = integrationId)
-        GlobalScope.launch { hostfullyImporter.runImport(hoom, integration) }
-        return integration
+        return integrationWithoutId.copy(id = integrationId)
     }
 }

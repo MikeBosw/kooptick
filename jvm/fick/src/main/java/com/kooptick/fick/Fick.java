@@ -35,7 +35,7 @@ public class Fick extends ServerMain {
 
   @Override
   protected void initBeforeServerStart() {
-    logger.atInfo().log("Validating Hoom signing key");
+    logger.atInfo().log("validating Hoom signing key");
     try {
       keychain.getKey(KeyUsage.HOOM_JWT_VERIFICATION);
     } catch (RuntimeException e) {
@@ -43,7 +43,7 @@ public class Fick extends ServerMain {
       throw e;
     }
 
-    logger.atInfo().log("Confirming Hoom connectivity");
+    logger.atInfo().log("confirming Hoom connectivity");
     try {
       hoomAdmin.fetchFreshFickHat4J().get();
     } catch (InterruptedException | ExecutionException e) {
@@ -54,7 +54,7 @@ public class Fick extends ServerMain {
     try {
       integrationScheduler.start4J().get();
     } catch (InterruptedException | ExecutionException e) {
-      logger.atSevere().log("Could not start integration scheduler.");
+      logger.atSevere().log("could not start integration scheduler.");
     }
   }
 }

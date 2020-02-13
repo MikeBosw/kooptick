@@ -50,7 +50,7 @@ public final class HostfullyImporterHttp {
     if (env == Env.PROD) {
       if (!USERNAME_WHITELIST.contains(user.username().toLowerCase())) {
         logger.atWarning().log(
-            "Rejecting integration request from user %s because they aren't whitelisted.",
+            "rejecting integration request from user %s because they aren't whitelisted",
             user.username());
         throw new WebApplicationException(Response.Status.UNAUTHORIZED);
       }

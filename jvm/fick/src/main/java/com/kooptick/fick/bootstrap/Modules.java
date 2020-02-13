@@ -9,6 +9,7 @@ import com.kooptick.fick.auth.AuthModule;
 import com.kooptick.fick.auth.key.KeychainModule;
 import com.kooptick.fick.common.Env;
 import com.kooptick.fick.common.EnvModule;
+import com.kooptick.fick.common.bus.EventBusModule;
 import com.kooptick.fick.common.http.HttpModule;
 import com.kooptick.fick.common.id.IdModule;
 import com.kooptick.fick.common.jdbi.JdbiModule;
@@ -92,6 +93,7 @@ public final class Modules {
         new BootstrapModule(),
         new AuthModule(),
         new HttpModule(),
-        new ThreadModule());
+        new ThreadModule(),
+        new EventBusModule());
   }
 }

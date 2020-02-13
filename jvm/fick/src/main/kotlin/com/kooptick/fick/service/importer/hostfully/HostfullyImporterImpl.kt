@@ -18,6 +18,7 @@ import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.IntegrationStatus
+import com.kooptick.fick.entity.User
 import com.kooptick.fick.entity.parseCheckInDate
 import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
@@ -38,7 +39,8 @@ class IntegrationException(val status: IntegrationStatus, message: String?, caus
 class HostfullyImporterImpl @Inject private constructor(
         private val hostfully: HostfullyClient,
         private val clock: WallClock,
-        private val gson: Gson
+        private val gson: Gson,
+        private val hoomFactory: HoomClient.Factory
 ) : HostfullyImporter {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -64,11 +66,12 @@ class HostfullyImporterImpl @Inject private constructor(
     }
 
     /** Runs an import using the given integration. Safe to re-run. */
-    override suspend fun runImport(hoom: HoomClient, integration: HostfullyIntegration) {
+    override suspend fun runImport(user: User, integration: HostfullyIntegration) {
+        logger.atInfo().log("running integration %s for user %s", integration.id, user)
+        val hoom = hoomFactory.create(user)
         hoom.updateIntegration(
                 integration.id!!, integration.copy(lastStatus = IntegrationStatus.STARTED))
         val credentials = integration.credentials
-        val user = hoom.user
         val agencies: ImmutableList<HostfullyAgency>
         try {
             agencies = hostfully.getAgencies(credentials)

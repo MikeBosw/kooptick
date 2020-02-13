@@ -21,4 +21,9 @@ public abstract class User {
 
     public abstract User build();
   }
+
+  @Override
+  public String toString() {
+    return username();
+  }
 }

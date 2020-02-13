@@ -71,19 +71,19 @@ enum class RealtyVendor {
     HOSTFULLY
 }
 
-enum class IntegrationStatus {
+enum class IntegrationStatus(val isTerminal: Boolean) {
     // Fick manages imports, so it's ok to use an enum for this. Some rollback synchronization
     // headaches would be possible if the Hoom DB were ahead and Fick needed to be reverted. We'll
     // be alright though as long as we breathe deeply enough.
-    NOT_STARTED,
-    STARTED,
-    ERROR_BAD_API_KEY,
-    ERROR_NO_AGENCIES,
-    ERROR_MULTIPLE_AGENCIES,
-    ERROR_UNKNOWN,
-    FETCHED_REALTIES,
-    STORED_REALTIES,
-    STORED_ALL_BOOKINGS,
+    NOT_STARTED(false),
+    STARTED(false),
+    ERROR_BAD_API_KEY(true),
+    ERROR_NO_AGENCIES(true),
+    ERROR_MULTIPLE_AGENCIES(true),
+    ERROR_UNKNOWN(true),
+    FETCHED_REALTIES(false),
+    STORED_REALTIES(false),
+    STORED_ALL_BOOKINGS(true),;
 }
 
 sealed class HoomIntegration

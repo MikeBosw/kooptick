@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableList.toImmutableList
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.Maps
+import com.google.common.eventbus.EventBus
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.JsonElement
@@ -21,6 +22,8 @@ import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.event.HoomIntegrationCreated
+import com.kooptick.fick.entity.event.HoomIntegrationUpdated
 import com.kooptick.fick.entity.toIntegration
 import com.kooptick.fick.entity.toJsonizable
 import com.kooptick.fick.entity.toStandard
@@ -51,7 +54,8 @@ class HoomClientImpl @Inject constructor(
     private val http: HttpClient,
     private val hoomAdmin: HoomClientAdmin,
     private val gson: Gson,
-    private val clock: WallClock
+    private val clock: WallClock,
+    private val bus: EventBus
 ) : HoomClient {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -190,7 +194,9 @@ class HoomClientImpl @Inject constructor(
         integration: HasHoomIntegrationProps<C, I>
     ): String {
         val json = post(hoom("integrations/"), gson.toJson(integration.toJsonizable()))
-        return gson.fromJson(json, HoomIntegrationForJson::class.java).id!!
+        val asCreated = gson.fromJson(json, HoomIntegrationForJson::class.java)
+        bus.post(HoomIntegrationCreated(user, asCreated))
+        return asCreated.id!!
     }
 
     override suspend fun <C : Any, I : Any> updateIntegration(
@@ -199,7 +205,9 @@ class HoomClientImpl @Inject constructor(
     ) {
         checkArgument(integration.id == null || integration.id.equals(integrationId),
                 "ids don't match: %s and %s", integrationId, integration.id)
-        put(hoom("integrations/$integrationId/"), gson.toJson(integration.toJsonizable()))
+        val asUpdated = integration.toJsonizable()
+        put(hoom("integrations/$integrationId/"), gson.toJson(asUpdated))
+        bus.post(HoomIntegrationUpdated(user, asUpdated))
     }
 
     override suspend fun deleteIntegration(integrationId: String) {
