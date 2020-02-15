@@ -25,7 +25,7 @@ class HostfullyImporterService @Inject private constructor(
      */
     fun createIntegration(user: User, credentials: HostfullyCredentials):
             HostfullyIntegration {
-        logger.atInfo().log("importing Hostfully agencies for user ${user.username()}")
+        logger.atInfo().log("handling integration creation request for user ${user.username()}")
         val hoom = hoomFactory.create(user)
         val integrationWithoutId = HostfullyIntegration(
                 id = null,
@@ -45,8 +45,8 @@ class HostfullyImporterService @Inject private constructor(
                         throw IllegalStateException("attempted to replace a previously " +
                                 "successful integration")
                     }
-                    hoom.updateIntegration(existing.id, integrationWithoutId)
                 }
+                hoom.updateIntegration(existing.id, integrationWithoutId.copy(id = existing.id))
                 existing.id
             } else {
                 hoom.createIntegration(integrationWithoutId)

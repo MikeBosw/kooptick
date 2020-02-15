@@ -1,6 +1,8 @@
 package com.kooptick.fick.scheduler
 
 import com.google.common.base.Preconditions.checkArgument
+import com.google.common.collect.Comparators
+import com.google.common.collect.ComparisonChain
 import com.google.common.collect.Maps
 import com.google.common.collect.Ordering
 import com.google.common.eventbus.EventBus
@@ -56,38 +58,40 @@ class IntegrationSchedulerImpl @Inject private constructor(
         }
     }
 
-    private suspend fun runImportsForever() {
-        logger.atInfo().log("running integrations forever, starting with %s integrations",
-                integrationByUser.size)
+    /*private*/ suspend fun runImportsForever() {
+        var count = integrationByUser.size
+        logger.atInfo().log("running integrations forever, starting with %s integrations", count)
         while (true) {
-            var nextUp = Instant.MIN
+            val newCount = integrationByUser.size
+            if (newCount != count) {
+                logger.atInfo().log("%s new integration(s) observed", newCount - count)
+                count = integrationByUser.size
+            }
             for ((user, integration) in integrationByUser) {
                 if (integration.lastStatus != null && !integration.lastStatus.isTerminal) {
-                    // import is ongoing
-                    continue
+                    if (integration.lastStatus != IntegrationStatus.NOT_STARTED) {
+                        // import is ongoing
+                        continue
+                    }
                 }
-                val lastModified =
-                        maxOf(integration.lastFailed, integration.lastImported, Ordering.natural())
+                val lastFailed = integration.lastFailed ?: Instant.MIN
+                val lastImported = integration.lastImported ?: Instant.MIN
+                val lastModified = maxOf(lastFailed, lastImported)
                 val timeSinceLastModified = Duration.between(lastModified, clock.rightNow())
                 if (timeSinceLastModified < Duration.ofMinutes(60)) {
-                    nextUp = maxOf(nextUp, lastModified, Ordering.natural())
                     continue;
                 }
+                logger.atInfo().log("integration %s last succeeded or failed %s ago; running",
+                        integration.id!!, timeSinceLastModified)
                 GlobalScope.launch {
-                    val unstarted = integration.copy(lastStatus = IntegrationStatus.NOT_STARTED)
-                    if (!compareAndSet(user, integration, unstarted)) {
+                    val started = integration.copy(lastStatus = IntegrationStatus.ALMOST_STARTED)
+                    if (!compareAndSet(user, integration, started)) {
                         return@launch
                     }
-                    importer.runImport(user, unstarted)
+                    importer.runImport(user, started)
                 }
             }
-            val wallTime = clock.rightNow()
-            val waitUntil = if (nextUp != Instant.MIN) {
-                nextUp.plusMillis(100)
-            } else {
-                clock.rightNow().plus(Duration.ofMillis(250))
-            }
-            delay(Duration.between(wallTime, waitUntil))
+            delay(Duration.ofMillis(250))
         }
     }
 
@@ -118,7 +122,8 @@ class IntegrationSchedulerImpl @Inject private constructor(
                 "integration %s updated for user %s from %s to %s",
                 event.integration.id,
                 event.user,
-                integrationByUser[event.user]?.lastStatus)
+                integrationByUser[event.user]?.lastStatus,
+                event.integration.last_status)
         integrationByUser[event.user] = event.integration.toIntegration()
     }
 

@@ -19,6 +19,7 @@ import com.kooptick.fick.entity.HoomBookingForJson
 import com.kooptick.fick.entity.HoomIntegrationForJson
 import com.kooptick.fick.entity.HoomIntegrationFromJson
 import com.kooptick.fick.entity.HoomRealty
+import com.kooptick.fick.entity.HoomRealtyJson
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
@@ -26,6 +27,7 @@ import com.kooptick.fick.entity.event.HoomIntegrationCreated
 import com.kooptick.fick.entity.event.HoomIntegrationUpdated
 import com.kooptick.fick.entity.toIntegration
 import com.kooptick.fick.entity.toJsonizable
+import com.kooptick.fick.entity.toRealty
 import com.kooptick.fick.entity.toStandard
 import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
@@ -135,8 +137,12 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun getRealties(): ImmutableSet<HoomRealty> {
-        val realties = get(hoom("realties/")).asJsonArray
-        return ImmutableSet.copyOf(realties.map { r -> gson.fromJson(r, HoomRealty::class.java) })
+        val result = get(hoom("realties/"))
+        // TODO: this is currently broken!
+        val realties = result.asJsonArray
+        return ImmutableSet.copyOf(realties.map {
+            gson.fromJson(it, HoomRealtyJson::class.java).toRealty()
+        })
     }
 
     override suspend fun updateRealties(realties: Set<HoomRealty>) {
@@ -166,7 +172,7 @@ class HoomClientImpl @Inject constructor(
         }.stream().collect(toImmutableList())
     }
 
-    override suspend fun createBookings(bookings: List<HoomBooking>) {
+    override suspend fun createVendorBookings(bookings: List<HoomBooking>) {
         val json = gson.toJson(bookings.map(HoomBooking::toJsonizable))
         val begin = clock.rightNow()
         post(hoom("bookings/"), json)
@@ -174,7 +180,7 @@ class HoomClientImpl @Inject constructor(
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
 
-    override suspend fun updateBookings(bookings: List<HoomBooking>) {
+    override suspend fun updateVendorBookings(bookings: List<HoomBooking>) {
         val begin = clock.rightNow()
         bookings.forEach { b -> updateBooking(b.id!!, b)}
         logger.atInfo().log("updated %s bookings in %s ms", bookings.size,
@@ -203,6 +209,7 @@ class HoomClientImpl @Inject constructor(
         integrationId: String,
         integration: HasHoomIntegrationProps<C, I>
     ) {
+        logger.atInfo().log("updating integration %s for user %s", integrationId, user)
         checkArgument(integration.id == null || integration.id.equals(integrationId),
                 "ids don't match: %s and %s", integrationId, integration.id)
         val asUpdated = integration.toJsonizable()
@@ -215,6 +222,7 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun <T : HasHoomIntegrationProps<*, *>> getIntegration(vendor: RealtyVendor): T? {
+        logger.atInfo().log("getting integration of type %s for user %s", vendor, user)
         val json = get(hoom("integrations/?vendor=$vendor")).asJsonArray
         val integrations = gson.fromJson<List<HoomIntegrationFromJson>>(
                 json, object : TypeToken<List<HoomIntegrationFromJson>>() {}.type)

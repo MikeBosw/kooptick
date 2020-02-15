@@ -14,6 +14,7 @@ import com.kooptick.fick.entity.HoomBooking
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.HostfullyAgency
+import com.kooptick.fick.entity.HostfullyBooking
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
 import com.kooptick.fick.entity.HostfullyRealty
@@ -204,7 +205,7 @@ class HostfullyImporterImpl @Inject private constructor(
             credentials: HostfullyCredentials
     ): ImmutableList<HoomBooking> {
         val leads = hostfully.getLeads(agency, realty, credentials)
-        val bookingFromHoomById = hoom.getBookings(realty).map { b ->
+        val bookingFromHoomByLeadId = hoom.getBookings(realty).map { b ->
             b.vendorIdHostfully to b
         }.toMap()
         val bookingsToSave = ImmutableList.copyOf(
@@ -220,7 +221,7 @@ class HostfullyImporterImpl @Inject private constructor(
                     } else {
                         parseStayDate(dates.departureDate)
                     }
-                    val asLastKnown = bookingFromHoomById[lead.uid]
+                    val asLastKnown = bookingFromHoomByLeadId[lead.uid]
                     HoomBooking(
                             id = null,
                             startAt = startAt,
@@ -229,15 +230,15 @@ class HostfullyImporterImpl @Inject private constructor(
                             vendorIdHostfully = lead.uid,
                             revenue = asLastKnown?.revenue,
                             cleaningFee = asLastKnown?.cleaningFee,
-                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead))
+                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead) ?: HostfullyBooking(lead=lead, order=null))
                 })
-        hoom.createBookings(bookingsToSave.filter { b ->
-            !bookingFromHoomById.containsKey(b.id)
+        hoom.createVendorBookings(bookingsToSave.filter { b ->
+            !bookingFromHoomByLeadId.containsKey(b.vendorIdHostfully)
         })
-        hoom.updateBookings(bookingsToSave.filter { b ->
+        hoom.updateVendorBookings(bookingsToSave.filter { b ->
             // update the booking if something about the lead is different or if we never loaded it
-            val oldBlob = bookingFromHoomById[b.id]?.importBlobHostfully
-            if (bookingFromHoomById[b.id] == null) {
+            val oldBlob = bookingFromHoomByLeadId[b.vendorIdHostfully]?.importBlobHostfully
+            if (bookingFromHoomByLeadId[b.vendorIdHostfully] == null) {
                 return@filter false;
             }
             if (oldBlob == null) {

@@ -76,6 +76,7 @@ enum class IntegrationStatus(val isTerminal: Boolean) {
     // headaches would be possible if the Hoom DB were ahead and Fick needed to be reverted. We'll
     // be alright though as long as we breathe deeply enough.
     NOT_STARTED(false),
+    ALMOST_STARTED(false),
     STARTED(false),
     ERROR_BAD_API_KEY(true),
     ERROR_NO_AGENCIES(true),

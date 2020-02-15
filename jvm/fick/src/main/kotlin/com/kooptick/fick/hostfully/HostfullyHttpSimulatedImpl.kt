@@ -6,6 +6,7 @@ import com.google.common.collect.Maps
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.JsonElement
+import com.google.gson.JsonNull
 import com.google.gson.JsonParser
 import com.kooptick.fick.common.Env
 import com.kooptick.fick.entity.HostfullyCredentials
@@ -54,6 +55,9 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
             val recordingByUri = Maps.newHashMap<String, JsonElement>()
             fileNames.forEach { fileName ->
                 val recording = JsonParser().parse(Files.readString(recordingDir.resolve(fileName)))
+                if (recording == JsonNull.INSTANCE) {
+                    return@forEach
+                }
                 recording.asJsonObject.let { r ->
                     recordingByUri.put(r.get("uri").asString, r.get("response"))
                 }
