@@ -7,7 +7,7 @@ private fun toEpochMilli(timestamp: String): Long {
     return Instant.from(HOOM_TIMESTAMP_FORMAT.parse(timestamp)).toEpochMilli()
 }
 
-fun HoomIntegrationForJson.forWeb() : HoomIntegrationForJsonWeb {
+fun HoomIntegrationForJson.forWeb(): HoomIntegrationForJsonWeb {
     return HoomIntegrationForJsonWeb(
             id = id,
             created = toEpochMilli(created),
@@ -18,7 +18,6 @@ fun HoomIntegrationForJson.forWeb() : HoomIntegrationForJsonWeb {
             last_failed = last_failed?.let(::toEpochMilli),
             last_failure = last_failure
     )
-
 }
 
 fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegrationForJson {
@@ -36,7 +35,7 @@ fun <C : Any, I : Any> HasHoomIntegrationProps<C, I>.toJsonizable(): HoomIntegra
     )
 }
 
-fun <T: HasHoomIntegrationProps<*, *>> HoomIntegrationForJson.toIntegration(): T {
+fun <T : HasHoomIntegrationProps<*, *>> HoomIntegrationForJson.toIntegration(): T {
     if (RealtyVendor.HOSTFULLY.name.toUpperCase() == vendor.toUpperCase()) {
         val hostfullyCredentials: HostfullyCredentials
         if (credentials is JsonElement) {
@@ -76,6 +75,8 @@ enum class IntegrationStatus(val isTerminal: Boolean) {
     // headaches would be possible if the Hoom DB were ahead and Fick needed to be reverted. We'll
     // be alright though as long as we breathe deeply enough.
     NOT_STARTED(false),
+    // this is a special one used for scheduling logic. it doesn't end up in the database. not that
+    // it'd be a problem if it did.
     ALMOST_STARTED(false),
     STARTED(false),
     ERROR_BAD_API_KEY(true),
@@ -84,7 +85,7 @@ enum class IntegrationStatus(val isTerminal: Boolean) {
     ERROR_UNKNOWN(true),
     FETCHED_REALTIES(false),
     STORED_REALTIES(false),
-    STORED_ALL_BOOKINGS(true),;
+    STORED_ALL_BOOKINGS(true), ;
 }
 
 sealed class HoomIntegration
@@ -105,39 +106,39 @@ interface HasHoomIntegrationProps<Credentials, ImportBlob> {
 typealias HoomIntegrationFromJson = HoomIntegrationForJson
 
 data class HoomIntegrationForJson(
-        val id: String?,
-        val created: String,
-        val user: String,
-        val vendor: String,
-        val credentials: Any,
-        val last_imported: String?,
-        val last_import_blob: Any?,
-        val last_status: String?,
-        val last_failed: String?,
-        val last_failure: String?
+    val id: String?,
+    val created: String,
+    val user: String,
+    val vendor: String,
+    val credentials: Any,
+    val last_imported: String?,
+    val last_import_blob: Any?,
+    val last_status: String?,
+    val last_failed: String?,
+    val last_failure: String?
 )
 
 data class HoomIntegrationForJsonWeb(
-        val id: String?,
-        val created: Long?,
-        val user: String,
-        val vendor: String,
-        val last_imported: Long?,
-        val last_status: String?,
-        val last_failed: Long?,
-        val last_failure: String?
+    val id: String?,
+    val created: Long?,
+    val user: String,
+    val vendor: String,
+    val last_imported: Long?,
+    val last_status: String?,
+    val last_failed: Long?,
+    val last_failure: String?
 )
 
 data class HostfullyIntegration(
-        override val id: String?,
-        override val created: Instant,
-        override val user: String,
-        override val credentials: HostfullyCredentials,
-        override val lastImported: Instant?,
-        override val lastImportBlob: Any?,
-        override val lastStatus: IntegrationStatus?,
-        override val lastFailed: Instant?,
-        override val lastFailure: String?
+    override val id: String?,
+    override val created: Instant,
+    override val user: String,
+    override val credentials: HostfullyCredentials,
+    override val lastImported: Instant?,
+    override val lastImportBlob: Any?,
+    override val lastStatus: IntegrationStatus?,
+    override val lastFailed: Instant?,
+    override val lastFailure: String?
 ) : HasHoomIntegrationProps<HostfullyCredentials, Any>, HoomIntegration() {
     override val vendor: RealtyVendor
         get() = RealtyVendor.HOSTFULLY
