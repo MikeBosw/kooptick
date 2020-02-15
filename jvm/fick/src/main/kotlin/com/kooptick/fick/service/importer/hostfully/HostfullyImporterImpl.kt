@@ -25,33 +25,33 @@ import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.IOException
-import javax.inject.Inject
 
 class IntegrationException(val status: IntegrationStatus, message: String?, cause: Throwable?) :
         Exception(message, cause)
 
 @Singleton
 class HostfullyImporterImpl @Inject private constructor(
-        private val hostfully: HostfullyClient,
-        private val clock: WallClock,
-        private val gson: Gson,
-        private val hoomFactory: HoomClient.Factory
+    private val hostfully: HostfullyClient,
+    private val clock: WallClock,
+    private val gson: Gson,
+    private val hoomFactory: HoomClient.Factory
 ) : HostfullyImporter {
 
     private val logger = FluentLogger.forEnclosingClass()
 
     suspend fun failIntegration(
-            hoom: HoomClient,
-            integration: HostfullyIntegration,
-            error: Exception?,
-            message: String,
-            status: IntegrationStatus
+        hoom: HoomClient,
+        integration: HostfullyIntegration,
+        error: Exception?,
+        message: String,
+        status: IntegrationStatus
     ) {
         if (error != null) {
             logger.atSevere().withCause(error).log(message)
@@ -123,10 +123,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadEverything(
-            hoom: HoomClient,
-            agency: HostfullyAgency,
-            credentials: HostfullyCredentials,
-            integrationPendingImport: HostfullyIntegration
+        hoom: HoomClient,
+        agency: HostfullyAgency,
+        credentials: HostfullyCredentials,
+        integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
@@ -150,9 +150,9 @@ class HostfullyImporterImpl @Inject private constructor(
     }
 
     private fun fetchNewRealties(
-            hoom: HoomClient,
-            realtiesHostfully: ImmutableSet<HostfullyRealty>,
-            realtiesKnown: ImmutableSet<HoomRealty>
+        hoom: HoomClient,
+        realtiesHostfully: ImmutableSet<HostfullyRealty>,
+        realtiesKnown: ImmutableSet<HoomRealty>
     ):
             ImmutableList<HoomRealtyStub> {
         val lastBookingImportByRealtyVendorId = realtiesKnown.map { r ->
@@ -178,10 +178,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadBookings(
-            hoom: HoomClient,
-            agency: HostfullyAgency,
-            realties: ImmutableSet<HoomRealty>,
-            credentials: HostfullyCredentials
+        hoom: HoomClient,
+        agency: HostfullyAgency,
+        realties: ImmutableSet<HoomRealty>,
+        credentials: HostfullyCredentials
     ) = coroutineScope {
         realties.map { realty ->
             async {
@@ -199,10 +199,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadBookingsWithoutFinances(
-            hoom: HoomClient,
-            agency: HostfullyAgency,
-            realty: HoomRealty,
-            credentials: HostfullyCredentials
+        hoom: HoomClient,
+        agency: HostfullyAgency,
+        realty: HoomRealty,
+        credentials: HostfullyCredentials
     ): ImmutableList<HoomBooking> {
         val leads = hostfully.getLeads(agency, realty, credentials)
         val bookingFromHoomByLeadId = hoom.getBookings(realty).map { b ->
@@ -223,28 +223,28 @@ class HostfullyImporterImpl @Inject private constructor(
                     }
                     val asLastKnown = bookingFromHoomByLeadId[lead.uid]
                     HoomBooking(
-                            id = null,
+                            id = asLastKnown?.id,
                             startAt = startAt,
                             endAt = endAt,
                             realty = realty,
                             vendorIdHostfully = lead.uid,
                             revenue = asLastKnown?.revenue,
                             cleaningFee = asLastKnown?.cleaningFee,
-                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead) ?: HostfullyBooking(lead=lead, order=null))
+                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead) ?: HostfullyBooking(lead = lead, order = null))
                 })
         hoom.createVendorBookings(bookingsToSave.filter { b ->
             !bookingFromHoomByLeadId.containsKey(b.vendorIdHostfully)
         })
-        hoom.updateVendorBookings(bookingsToSave.filter { b ->
+        hoom.updateVendorBookings(bookingsToSave.filter {
             // update the booking if something about the lead is different or if we never loaded it
-            val oldBlob = bookingFromHoomByLeadId[b.vendorIdHostfully]?.importBlobHostfully
-            if (bookingFromHoomByLeadId[b.vendorIdHostfully] == null) {
-                return@filter false;
+            val oldBlob = bookingFromHoomByLeadId[it.vendorIdHostfully]?.importBlobHostfully
+            if (bookingFromHoomByLeadId[it.vendorIdHostfully] == null) {
+                return@filter false
             }
             if (oldBlob == null) {
-                return@filter true;
+                return@filter true
             }
-            return@filter b.importBlobHostfully?.lead != oldBlob.lead
+            return@filter it.importBlobHostfully?.lead != oldBlob.lead
         })
         val realtyWithImportStamp = realty.copy(last_booking_import = clock.rightNow())
         hoom.updateRealty(realtyWithImportStamp)
@@ -255,10 +255,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadFinancesSlowly(
-            hoom: HoomClient,
-            realty: HoomRealty,
-            bookings: ImmutableList<HoomBooking>,
-            credentials: HostfullyCredentials
+        hoom: HoomClient,
+        realty: HoomRealty,
+        bookings: ImmutableList<HoomBooking>,
+        credentials: HostfullyCredentials
     ) {
         logger.atInfo().log("pretending to load finances for realty " +
                 "${realty.vendor_id_hostfully} with ${bookings.size} bookings using Hoom client " +
@@ -267,9 +267,9 @@ class HostfullyImporterImpl @Inject private constructor(
     }
 
     private suspend fun updateStatus(
-            hoom: HoomClient,
-            integration: HostfullyIntegration,
-            status: IntegrationStatus
+        hoom: HoomClient,
+        integration: HostfullyIntegration,
+        status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))
