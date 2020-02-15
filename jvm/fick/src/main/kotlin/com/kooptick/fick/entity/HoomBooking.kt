@@ -47,6 +47,8 @@ data class HoomBooking(
         val importBlobHostfully: HostfullyBooking?
 )
 
+data class HoomBookingId(val id: String)
+
 data class HoomBookingForJson(
         val id: String?,
         val start_at: String,

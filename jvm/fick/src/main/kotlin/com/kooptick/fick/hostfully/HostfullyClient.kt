@@ -2,6 +2,7 @@ package com.kooptick.fick.hostfully
 
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
+import com.kooptick.fick.entity.HoomBookingId
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
@@ -35,5 +36,7 @@ interface HostfullyClient {
             agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
             ImmutableList<HostfullyOrder>
 
-    suspend fun getOrder(booking: HostfullyBooking, credentials: HostfullyCredentials): HostfullyOrder
+    suspend fun getOrder(
+            bookingId: HoomBookingId, booking: HostfullyBooking, credentials: HostfullyCredentials):
+            HostfullyOrder
 }

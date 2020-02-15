@@ -1,7 +1,6 @@
 package com.kooptick.fick.hostfully
 
-import com.google.common.eventbus.EventBus
-import javax.inject.Inject
+import com.kooptick.fick.entity.HoomBookingId
 
 /**
  * A component for unfucking Hostfully's booking API. The unfucker is Fick's central manager of
@@ -23,6 +22,6 @@ import javax.inject.Inject
  * still requires its own extra query, but that's fine because new bookings are infrequent.
  */
 interface HostfullyBookingUnfucker {
-    fun leadForOrder(orderId: String): String?
-    fun orderForLead(leadId: String): String?
+    fun orderFor(booking: HoomBookingId): String?
+    fun leadFor(booking: HoomBookingId): String?
 }

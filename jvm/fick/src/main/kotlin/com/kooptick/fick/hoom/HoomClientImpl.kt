@@ -23,6 +23,7 @@ import com.kooptick.fick.entity.HoomRealtyJson
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.RealtyVendor
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.event.HoomBookingsFetchedOrStored
 import com.kooptick.fick.entity.event.HoomIntegrationCreated
 import com.kooptick.fick.entity.event.HoomIntegrationUpdated
 import com.kooptick.fick.entity.toIntegration
@@ -176,6 +177,7 @@ class HoomClientImpl @Inject constructor(
         val json = gson.toJson(bookings.map(HoomBooking::toJsonizable))
         val begin = clock.rightNow()
         post(hoom("bookings/"), json)
+        bus.post(HoomBookingsFetchedOrStored(bookings))
         logger.atInfo().log("created %s bookings in %s ms", bookings.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
@@ -183,6 +185,7 @@ class HoomClientImpl @Inject constructor(
     override suspend fun updateVendorBookings(bookings: List<HoomBooking>) {
         val begin = clock.rightNow()
         bookings.forEach { b -> updateBooking(b.id!!, b)}
+        bus.post(HoomBookingsFetchedOrStored(bookings))
         logger.atInfo().log("updated %s bookings in %s ms", bookings.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
@@ -190,6 +193,7 @@ class HoomClientImpl @Inject constructor(
     override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
         checkArgument(booking.id.equals(bookingId), "ids don't match")
         put(hoom("bookings/${booking.id}"), gson.toJson(booking.toJsonizable()))
+        bus.post(HoomBookingsFetchedOrStored(ImmutableSet.of(booking)))
     }
 
     override suspend fun deleteBooking(bookingId: String) {

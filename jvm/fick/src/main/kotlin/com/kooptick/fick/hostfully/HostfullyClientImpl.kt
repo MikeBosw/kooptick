@@ -2,6 +2,7 @@ package com.kooptick.fick.hostfully
 
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
+import com.google.common.eventbus.EventBus
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -9,6 +10,7 @@ import com.kooptick.fick.bootstrap.Flags
 import com.kooptick.fick.bootstrap.Modules
 import com.kooptick.fick.common.Env
 import com.kooptick.fick.common.time.WallClock
+import com.kooptick.fick.entity.HoomBookingId
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
@@ -17,6 +19,7 @@ import com.kooptick.fick.entity.HostfullyLead
 import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
+import com.kooptick.fick.entity.event.HostfullyBookingUnfucked
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.future
 import java.time.Duration
@@ -25,10 +28,11 @@ import javax.inject.Singleton
 
 @Singleton
 class HostfullyClientImpl @Inject private constructor(
-    private val gson: Gson,
-    private val http: HostfullyHttp,
-    private val clock: WallClock
-): HostfullyClient {
+        private val gson: Gson,
+        private val http: HostfullyHttp,
+        private val clock: WallClock,
+        private val bus: EventBus
+) : HostfullyClient {
 
     private val logger = FluentLogger.forEnclosingClass()
 
@@ -74,7 +78,8 @@ class HostfullyClientImpl @Inject private constructor(
     }
 
     override suspend fun getOrder(
-            booking: HostfullyBooking, credentials: HostfullyCredentials): HostfullyOrder {
+            bookingId: HoomBookingId, booking: HostfullyBooking, credentials: HostfullyCredentials):
+            HostfullyOrder {
         val begin = clock.rightNow()
         val blob = http.get(
                 "orders/${booking.lead.uid}",
@@ -84,6 +89,7 @@ class HostfullyClientImpl @Inject private constructor(
         }
         logger.atInfo().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
+        bus.post(HostfullyBookingUnfucked(bookingId, order, booking.lead))
         return order
     }
 
@@ -117,6 +123,7 @@ fun main(args: Array<String>) {
         )
         val hostfully = injector.getInstance(HostfullyClientImpl::class.java)
         val order = hostfully.getOrder(
+                HoomBookingId("some booking id"),
                 HostfullyBooking(lead, null),
                 HostfullyCredentials(apiKey = ""))
         println(order)
