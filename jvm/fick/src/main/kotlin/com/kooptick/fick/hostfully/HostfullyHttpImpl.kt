@@ -51,9 +51,13 @@ class HostfullyHttpImpl @Inject private constructor(
     private val rateLimitByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> =
             Maps.newConcurrentMap()
 
+    private val rateLimitForOrderByCredentials: ConcurrentMap<HostfullyCredentials, RateLimit> =
+            Maps.newConcurrentMap()
+
     private val connectionPermits = Semaphore(6)
 
-    override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
+    override suspend fun get(uri: String, credentials: HostfullyCredentials,
+                             okStatuses: Set<Int>): JsonElement {
         checkArgument(!uri.startsWith("/") &&
                 (!uri.contains("?") || uri.substring(0, uri.indexOf('?')).endsWith("/")))
         connectionPermits.acquire()
@@ -67,6 +71,15 @@ class HostfullyHttpImpl @Inject private constructor(
             while (!rateLimit.acquirePermission()) {
                 delay(Duration.ofSeconds(1))
             }
+            val rateLimitForOrder = rateLimitForOrderByCredentials.computeIfAbsent(credentials) {
+                // we send a million of these
+                rateLimitFactory.create(Duration.ofSeconds(4), 1)
+            }
+            if (uri.startsWith("orders/") && uri != "orders/") {
+                while (!rateLimitForOrder.acquirePermission()) {
+                    delay(Duration.ofMillis(250))
+                }
+            }
             val url = HOSTFULLY_URI.resolve(uri)
             logger.atInfo().log("Hostfully HTTP GET: %s", url)
             val response =
@@ -79,9 +92,14 @@ class HostfullyHttpImpl @Inject private constructor(
                             HttpResponse.BodyHandlers.ofString()
                     ).await()
             if (response.statusCode() >= 400) {
-                logger.atSevere().log("failed GET of $url; body: %s", response.body())
-                logger.atSevere().log("failed GET of $url; headers: %s", response.headers())
-                throw IOException("failed GET of $uri: ${response.statusCode()}")
+                if (!okStatuses.contains(response.statusCode())) {
+                    logger.atSevere().log("failed GET of $url; body: %s", response.body())
+                    logger.atSevere().log("failed GET of $url; headers: %s", response.headers())
+                }
+                throw HostfullyHttpException(
+                        message="failed GET of $uri: ${response.statusCode()}",
+                        status=response.statusCode(),
+                        text=response.body());
             }
             logger.atInfo().log("hostfully rate limit remaining for credentials with hash %s: %s",
                     credentials.apiKey.hashCode(),

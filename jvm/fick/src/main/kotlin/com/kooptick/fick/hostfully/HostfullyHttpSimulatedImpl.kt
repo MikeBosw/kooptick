@@ -10,6 +10,7 @@ import com.google.gson.JsonNull
 import com.google.gson.JsonParser
 import com.kooptick.fick.common.Env
 import com.kooptick.fick.entity.HostfullyCredentials
+import com.kooptick.fick.hostfully.HostfullyFlagz.FALL_BACK_TO_REAL_HTTP
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -19,7 +20,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson: Gson) :
+class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson: Gson,
+                                                             val realHttp: HostfullyHttpImpl) :
         HostfullyHttp {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -68,11 +70,15 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
         }
     }
 
-    override suspend fun get(uri: String, credentials: HostfullyCredentials): JsonElement {
+    override suspend fun get(uri: String, credentials: HostfullyCredentials, okStatuses: Set<Int>):
+            JsonElement {
         load()
         logger.atInfo().log("Hostfully HTTP GET: %s", uri)
         if (!recordingByUri!!.contains(uri)) {
-            throw IOException("this URI fetch has not been recorded: $uri")
+            if (!FALL_BACK_TO_REAL_HTTP.get()) {
+                throw IOException("this URI fetch has not been recorded: $uri")
+            }
+            return realHttp.get(uri, credentials, okStatuses = okStatuses)
         }
         return recordingByUri!![uri]!!
     }

@@ -38,5 +38,5 @@ interface HostfullyClient {
 
     suspend fun getOrder(
             bookingId: HoomBookingId, booking: HostfullyBooking, credentials: HostfullyCredentials):
-            HostfullyOrder
+            HostfullyOrder?
 }

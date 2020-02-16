@@ -1,5 +1,7 @@
 package com.kooptick.fick.service.importer.hostfully
 
+
+import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableList.toImmutableList
 import com.google.common.collect.ImmutableSet
@@ -9,49 +11,54 @@ import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.inject.Singleton
 import com.kooptick.fick.common.time.WallClock
+import com.kooptick.fick.entity.Cents
 import com.kooptick.fick.entity.HOOM_TIMESTAMP_FORMAT
 import com.kooptick.fick.entity.HoomBooking
+import com.kooptick.fick.entity.HoomBookingId
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.HostfullyAgency
 import com.kooptick.fick.entity.HostfullyBooking
 import com.kooptick.fick.entity.HostfullyCredentials
 import com.kooptick.fick.entity.HostfullyIntegration
+import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.IntegrationStatus
 import com.kooptick.fick.entity.User
+import com.kooptick.fick.entity.computePayout
 import com.kooptick.fick.entity.parseCheckInDate
 import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
-import java.io.IOException
-import javax.inject.Inject
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.math.BigDecimal
+import javax.inject.Inject
 
 class IntegrationException(val status: IntegrationStatus, message: String?, cause: Throwable?) :
         Exception(message, cause)
 
 @Singleton
 class HostfullyImporterImpl @Inject private constructor(
-    private val hostfully: HostfullyClient,
-    private val clock: WallClock,
-    private val gson: Gson,
-    private val hoomFactory: HoomClient.Factory
+        private val hostfully: HostfullyClient,
+        private val clock: WallClock,
+        private val gson: Gson,
+        private val hoomFactory: HoomClient.Factory
 ) : HostfullyImporter {
 
     private val logger = FluentLogger.forEnclosingClass()
 
     suspend fun failIntegration(
-        hoom: HoomClient,
-        integration: HostfullyIntegration,
-        error: Exception?,
-        message: String,
-        status: IntegrationStatus
+            hoom: HoomClient,
+            integration: HostfullyIntegration,
+            error: Exception?,
+            message: String,
+            status: IntegrationStatus
     ) {
         if (error != null) {
             logger.atSevere().withCause(error).log(message)
@@ -123,10 +130,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadEverything(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        credentials: HostfullyCredentials,
-        integrationPendingImport: HostfullyIntegration
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            credentials: HostfullyCredentials,
+            integrationPendingImport: HostfullyIntegration
     ) {
         // Partial failures could get very messy here if we're not extra careful.
         val realtiesHostfully = hostfully.getRealties(agency, credentials)
@@ -150,9 +157,9 @@ class HostfullyImporterImpl @Inject private constructor(
     }
 
     private fun fetchNewRealties(
-        hoom: HoomClient,
-        realtiesHostfully: ImmutableSet<HostfullyRealty>,
-        realtiesKnown: ImmutableSet<HoomRealty>
+            hoom: HoomClient,
+            realtiesHostfully: ImmutableSet<HostfullyRealty>,
+            realtiesKnown: ImmutableSet<HoomRealty>
     ):
             ImmutableList<HoomRealtyStub> {
         val lastBookingImportByRealtyVendorId = realtiesKnown.map { r ->
@@ -178,10 +185,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadBookings(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        realties: ImmutableSet<HoomRealty>,
-        credentials: HostfullyCredentials
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            realties: ImmutableSet<HoomRealty>,
+            credentials: HostfullyCredentials
     ) = coroutineScope {
         realties.map { realty ->
             async {
@@ -191,7 +198,7 @@ class HostfullyImporterImpl @Inject private constructor(
             // TODO: block on all of them even if there's an exception
             GlobalScope.launch {
                 val realtyBookings: Pair<HoomRealty, ImmutableList<HoomBooking>> = deferred.await()
-                loadFinancesSlowly(hoom, realtyBookings.first, realtyBookings.second, credentials)
+                loadFinancesSlowly(agency, hoom, realtyBookings.first, realtyBookings.second, credentials)
             }
         }
     }
@@ -199,10 +206,10 @@ class HostfullyImporterImpl @Inject private constructor(
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadBookingsWithoutFinances(
-        hoom: HoomClient,
-        agency: HostfullyAgency,
-        realty: HoomRealty,
-        credentials: HostfullyCredentials
+            hoom: HoomClient,
+            agency: HostfullyAgency,
+            realty: HoomRealty,
+            credentials: HostfullyCredentials
     ): ImmutableList<HoomBooking> {
         val leads = hostfully.getLeads(agency, realty, credentials)
         val bookingFromHoomByLeadId = hoom.getBookings(realty).map { b ->
@@ -230,11 +237,14 @@ class HostfullyImporterImpl @Inject private constructor(
                             vendorIdHostfully = lead.uid,
                             revenue = asLastKnown?.revenue,
                             cleaningFee = asLastKnown?.cleaningFee,
-                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead) ?: HostfullyBooking(lead = lead, order = null))
+                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead)
+                                    ?: HostfullyBooking(lead = lead, order = null))
                 })
-        hoom.createVendorBookings(bookingsToSave.filter { b ->
+        val bookingsCreatedByLeadId = hoom.createVendorBookings(bookingsToSave.filter { b ->
             !bookingFromHoomByLeadId.containsKey(b.vendorIdHostfully)
-        })
+        }, realty).map {
+            it.vendorIdHostfully to it
+        }.toMap()
         hoom.updateVendorBookings(bookingsToSave.filter {
             // update the booking if something about the lead is different or if we never loaded it
             val oldBlob = bookingFromHoomByLeadId[it.vendorIdHostfully]?.importBlobHostfully
@@ -249,27 +259,103 @@ class HostfullyImporterImpl @Inject private constructor(
         val realtyWithImportStamp = realty.copy(last_booking_import = clock.rightNow())
         hoom.updateRealty(realtyWithImportStamp)
         logger.atInfo().log("loaded bookings without financial data for %s", realtyWithImportStamp)
-        return bookingsToSave
+        return bookingsToSave.map {
+            return@map it.copy(id = it.id ?: bookingsCreatedByLeadId[it.vendorIdHostfully]?.id)
+        }.stream().collect(toImmutableList())
     }
 
     // suppressing because private suspend functions cannot be debugged with the debugger.
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun loadFinancesSlowly(
-        hoom: HoomClient,
-        realty: HoomRealty,
-        bookings: ImmutableList<HoomBooking>,
-        credentials: HostfullyCredentials
+            agency: HostfullyAgency,
+            hoom: HoomClient,
+            realty: HoomRealty,
+            bookings: ImmutableList<HoomBooking>,
+            credentials: HostfullyCredentials
     ) {
-        logger.atInfo().log("pretending to load finances for realty " +
-                "${realty.vendor_id_hostfully} with ${bookings.size} bookings using Hoom client " +
-                "${hoom.hashCode()} and credentials ${credentials.apiKey.hashCode()}")
-        delay(1)
+        checkArgument(bookings.all { it.id != null })
+        logger.atInfo().log("loading all ${bookings.size} bookings' transactions for realty " +
+                "${realty.vendor_id_hostfully} using Hoom client @${hoom.hashCode()} and " +
+                "credentials @${credentials.apiKey.hashCode()}")
+        // first, make use of any lead-to-order mappings that we've already stored in Hoom
+        val ordersAsFetchedById = hostfully.getOrders(agency, realty, credentials).map {
+            it.uid to it
+        }.toMap()
+        val bookingsUpdated = bookings.filter {
+            it.importBlobHostfully?.order != null
+        }.map {
+            withOrder(it, ordersAsFetchedById.getValue(it.importBlobHostfully!!.order!!.uid))
+        }
+        hoom.updateVendorBookings(bookingsUpdated)
+        logger.atInfo().log("loaded %s bookings' transaction info in bulk", bookingsUpdated.size)
+
+        // then, check for bookings for which we once DID get an order but their API returned nada.
+        val bookingsWithNoOrders = bookings.filter {
+            it.importBlobHostfully?.order != null &&
+                    ordersAsFetchedById[it.importBlobHostfully.order.uid] == null
+        }
+        if (bookingsWithNoOrders.isNotEmpty()) {
+            // TODO: this happens. no idea why yet. need to figure out what the pattern is.
+            logger.atSevere().log(
+                    "missing transaction info for %s bookings: %s",
+                    bookingsWithNoOrders.size,
+                    bookingsWithNoOrders
+            )
+        }
+
+        // then, query each bloody booking, one by one
+        val bookingsToUnfuck = bookings.filter {
+            it.importBlobHostfully?.order == null
+        }.sortedWith(Comparator { b1, b2 ->
+            if (b1.startAt >= clock.rightNow() && b2.startAt < clock.rightNow()) {
+                // anything in the future should be fetched after anything in the past
+                1
+            } else if (b2.startAt >= clock.rightNow() && b1.startAt < clock.rightNow()) {
+                // anything in the future should be fetched after anything in the past
+                -1
+            } else if (b1.startAt >= clock.rightNow() && b2.startAt >= clock.rightNow()) {
+                // when both things are in the future, the earlier one should be fetched first
+                b1.startAt.compareTo(b2.startAt)
+            } else {
+                // when neither thing is in the future, the later one should be fetched first
+                b2.startAt.compareTo(b1.startAt)
+            }
+        })
+        val bookingsUnfucked = bookingsToUnfuck.map {
+            val order: HostfullyOrder?
+            try {
+                order = hostfully.getOrder(
+                        HoomBookingId(it.id!!), it.importBlobHostfully!!, credentials)
+            } catch (e: Exception) {
+                logger.atSevere().withCause(e).log("failed to fetch $ transactions for %s", it)
+                return@map null
+            }
+            if (order == null) {
+                // TODO: we do not handle this nicely right now; need to represent this in Hoom.
+                logger.atWarning().log("booking %s (Hostfully lead id %s) has no transaction info",
+                        it.id, it.importBlobHostfully?.lead.uid)
+                return@map null
+            }
+            return@map withOrder(it, order)
+        }.filterNotNull()
+        hoom.updateVendorBookings(bookingsUnfucked)
+    }
+
+    private fun withOrder(booking: HoomBooking, order: HostfullyOrder): HoomBooking {
+        return booking.copy(
+                revenue = order.computePayout(),
+                cleaningFee = Cents(
+                        (BigDecimal(order.cleaningFeeAmount) * BigDecimal(100)).toInt()
+                ),
+                importBlobHostfully = booking.importBlobHostfully!!.copy(order = order)
+        )
+
     }
 
     private suspend fun updateStatus(
-        hoom: HoomClient,
-        integration: HostfullyIntegration,
-        status: IntegrationStatus
+            hoom: HoomClient,
+            integration: HostfullyIntegration,
+            status: IntegrationStatus
     ) {
         logger.atInfo().log("integration %s: %s", integration.id, status)
         hoom.updateIntegration(integration.id!!, integration.copy(lastStatus = status))

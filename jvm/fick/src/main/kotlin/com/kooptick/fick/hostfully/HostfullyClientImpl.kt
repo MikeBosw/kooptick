@@ -79,11 +79,20 @@ class HostfullyClientImpl @Inject private constructor(
 
     override suspend fun getOrder(
             bookingId: HoomBookingId, booking: HostfullyBooking, credentials: HostfullyCredentials):
-            HostfullyOrder {
+            HostfullyOrder? {
         val begin = clock.rightNow()
-        val blob = http.get(
-                "orders/${booking.lead.uid}",
-                credentials)
+        val blob = try {
+            http.get(
+                    "orders/${booking.lead.uid}",
+                    credentials,
+                    // Hostfully uses this status code when there's no financial info for a booking
+                    ImmutableSet.of(409))
+        } catch (e: HostfullyHttpException) {
+            if (e.status == 409 && e.text.contains("Order not found")) {
+                return null
+            }
+            throw e
+        }
         val order = blob.let { e ->
             gson.fromJson(e, HostfullyOrder::class.java)
         }

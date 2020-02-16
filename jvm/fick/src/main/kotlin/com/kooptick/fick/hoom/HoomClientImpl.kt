@@ -173,16 +173,27 @@ class HoomClientImpl @Inject constructor(
         }.stream().collect(toImmutableList())
     }
 
-    override suspend fun createVendorBookings(bookings: List<HoomBooking>) {
-        val json = gson.toJson(bookings.map(HoomBooking::toJsonizable))
+    override suspend fun createVendorBookings(bookings: List<HoomBooking>, realty: HoomRealty): ImmutableList<HoomBooking> {
+        if (bookings.isEmpty()) {
+            return ImmutableList.of()
+        }
+        val jsonOut = gson.toJson(bookings.map(HoomBooking::toJsonizable))
         val begin = clock.rightNow()
-        post(hoom("bookings/"), json)
-        bus.post(HoomBookingsFetchedOrStored(bookings))
-        logger.atInfo().log("created %s bookings in %s ms", bookings.size,
+        val jsonIn = post(hoom("bookings/"), jsonOut)
+        val type = object : TypeToken<List<HoomBookingForJson>>() {}.type
+        val created = gson.fromJson<List<HoomBookingForJson>>(jsonIn, type).map {
+            it.toStandard(realty)
+        }.stream().collect(toImmutableList())
+        bus.post(HoomBookingsFetchedOrStored(created))
+        logger.atInfo().log("created %s bookings in %s ms", created.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
+        return created
     }
 
     override suspend fun updateVendorBookings(bookings: List<HoomBooking>) {
+        if (bookings.isEmpty()) {
+            return
+        }
         val begin = clock.rightNow()
         bookings.forEach { b -> updateBooking(b.id!!, b)}
         bus.post(HoomBookingsFetchedOrStored(bookings))
@@ -192,12 +203,12 @@ class HoomClientImpl @Inject constructor(
 
     override suspend fun updateBooking(bookingId: String, booking: HoomBooking) {
         checkArgument(booking.id.equals(bookingId), "ids don't match")
-        put(hoom("bookings/${booking.id}"), gson.toJson(booking.toJsonizable()))
+        put(hoom("bookings/${booking.id}/"), gson.toJson(booking.toJsonizable()))
         bus.post(HoomBookingsFetchedOrStored(ImmutableSet.of(booking)))
     }
 
     override suspend fun deleteBooking(bookingId: String) {
-        delete(hoom("bookings/$bookingId"))
+        delete(hoom("bookings/$bookingId/"))
     }
 
     override suspend fun <C : Any, I : Any> createIntegration(

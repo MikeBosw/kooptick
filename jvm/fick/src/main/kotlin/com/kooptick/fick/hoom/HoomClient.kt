@@ -1,10 +1,8 @@
 package com.kooptick.fick.hoom
 
 import com.google.common.collect.ImmutableList
-import com.google.common.collect.ImmutableSet
 import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
-import com.kooptick.fick.entity.HoomBookingForJson
 import com.kooptick.fick.entity.HoomRealty
 import com.kooptick.fick.entity.HoomRealtyStub
 import com.kooptick.fick.entity.RealtyVendor
@@ -17,7 +15,7 @@ interface HoomClient {
     suspend fun updateRealties(realties: Set<HoomRealty>)
     suspend fun updateRealty(realty: HoomRealty)
     suspend fun createRealties(realties: List<HoomRealtyStub>): ImmutableList<HoomRealty>
-    suspend fun createVendorBookings(bookings: List<HoomBooking>)
+    suspend fun createVendorBookings(bookings: List<HoomBooking>, realty: HoomRealty): ImmutableList<HoomBooking>
     suspend fun updateVendorBookings(bookings: List<HoomBooking>)
 
     interface Factory {
