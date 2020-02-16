@@ -18,4 +18,12 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ['id', 'realty', 'start_at', 'end_at', 'revenue', 'cleaning_fee', 'vendor_id_hostfully']
+        fields = [
+            'id',
+            'realty',
+            'start_at',
+            'end_at',
+            'revenue',
+            'cleaning_fee',
+            'vendor_id_hostfully',
+        ]

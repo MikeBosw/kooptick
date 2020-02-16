@@ -38,6 +38,13 @@ class BookingViewSet(ModelViewSet):
             kwargs['many'] = True
         return super().get_serializer(*args, **kwargs)
 
+    def create(self, request, *args, **kwargs):
+        if isinstance(request.data, list):
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            return self.perform_create(serializer)
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer: BookingSerializer):
         begin = time.time()
         data = self.request.data
@@ -51,8 +58,22 @@ class BookingViewSet(ModelViewSet):
             for item in data:
                 item['realty'] = realties[uuid.UUID(item['realty'])]
             bookings = [Booking(**(serializer.validate(item))) for item in data]
-            Booking.objects.bulk_create(bookings)
+            as_created = Booking.objects.bulk_create(bookings)
             print('created', len(bookings), 'bookings in', time.time() - begin, 'seconds')
+            # this terrible hack is here simply because i couldn't be bothered
+            # to figure out a nice way to include the id when serializing the
+            # bulk-created bookings.
+            return Response([{
+                'id': b.id,
+                'realty': b.realty.id,
+                'start_at': b.start_at,
+                'end_at': b.end_at,
+                'revenue': b.revenue,
+                'cleaning_fee': b.cleaning_fee,
+                'vendor_id_hostfully': b.vendor_id_hostfully
+            } for b in as_created],
+                            status=status.HTTP_201_CREATED,
+                            headers=self.get_success_headers(serializer.data))
         else:
             super().perform_create(serializer)
 
