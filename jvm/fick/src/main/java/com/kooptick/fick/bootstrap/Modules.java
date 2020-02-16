@@ -20,7 +20,6 @@ import com.kooptick.fick.common.time.TimeModule;
 import com.kooptick.fick.hoom.HoomClientModule;
 import com.kooptick.fick.hostfully.HostfullyClientModule;
 import com.kooptick.fick.hostfully.HostfullyClientSimulatedModule;
-import com.kooptick.fick.hostfully.HostfullyUnfuckerModule;
 import com.kooptick.fick.scheduler.IntegrationSchedulerModule;
 import com.kooptick.fick.service.echo.EchoServiceModule;
 import com.kooptick.fick.service.importer.hostfully.HostfullyImporterModule;
@@ -76,7 +75,6 @@ public final class Modules {
         new EchoServiceModule(),
         new HoomClientModule(),
         new HostfullyImporterModule(),
-        new HostfullyUnfuckerModule(),
         new IntegrationSchedulerModule(),
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()

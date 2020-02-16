@@ -19,7 +19,6 @@ import com.kooptick.fick.entity.HostfullyLead
 import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
-import com.kooptick.fick.entity.event.HostfullyBookingUnfucked
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.future
 import java.time.Duration
@@ -98,7 +97,6 @@ class HostfullyClientImpl @Inject private constructor(
         }
         logger.atInfo().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
-        bus.post(HostfullyBookingUnfucked(bookingId, order, booking.lead))
         return order
     }
 
