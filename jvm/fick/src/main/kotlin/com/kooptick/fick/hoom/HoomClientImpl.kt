@@ -183,7 +183,7 @@ class HoomClientImpl @Inject constructor(
         val created = gson.fromJson<List<HoomBookingForJson>>(jsonIn, type).map {
             it.toStandard(realty)
         }.stream().collect(toImmutableList())
-        logger.atInfo().log("created %s bookings in %s ms", created.size,
+        logger.atFine().log("created %s bookings in %s ms", created.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
         return created
     }
@@ -194,7 +194,7 @@ class HoomClientImpl @Inject constructor(
         }
         val begin = clock.rightNow()
         bookings.forEach { b -> updateBooking(b.id!!, b)}
-        logger.atInfo().log("updated %s bookings in %s ms", bookings.size,
+        logger.atFine().log("updated %s bookings in %s ms", bookings.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
 

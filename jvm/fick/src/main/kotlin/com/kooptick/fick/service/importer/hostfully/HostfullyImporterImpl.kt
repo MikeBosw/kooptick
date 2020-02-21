@@ -196,8 +196,8 @@ class HostfullyImporterImpl @Inject private constructor(
         }.forEach { deferred ->
             // TODO: block on all of them even if there's an exception
             GlobalScope.launch {
-                val realtyBookings: Pair<HoomRealty, ImmutableList<HoomBooking>> = deferred.await()
-                loadFinancesSlowly(agency, hoom, realtyBookings.first, realtyBookings.second, credentials)
+                val (realty, bookings) = deferred.await()
+                loadFinancesSlowly(agency, hoom, realty, bookings, credentials)
             }
         }
     }
@@ -278,7 +278,9 @@ class HostfullyImporterImpl @Inject private constructor(
                 "${realty.vendor_id_hostfully} using Hoom client @${hoom.hashCode()} and " +
                 "credentials @${credentials.apiKey.hashCode()}")
         // first, make use of any lead-to-order mappings that we've already stored in Hoom
-        val ordersAsFetchedById = hostfully.getOrders(agency, realty, credentials).map {
+        val ordersAsFetchedById = hostfully.getOrders(agency, realty, credentials).filter{
+            it.uid != null
+        }.map {
             it.uid to it
         }.toMap()
         val bookingsUpdated = bookings.filter {
@@ -290,19 +292,15 @@ class HostfullyImporterImpl @Inject private constructor(
         logger.atInfo().log("loaded %s bookings' transaction info in bulk", bookingsUpdated.size)
 
         // then, check for bookings for which we once DID get an order but their API returned nada.
-        val bookingsWithNoOrders = bookings.filter {
-            it.importBlobHostfully?.order != null &&
+        bookings.filter {
+            it.importBlobHostfully?.order?.uid != null &&
                     ordersAsFetchedById[it.importBlobHostfully.order.uid] == null
+        }.let {
+            if (it.isNotEmpty()) {
+                // TODO: this can happen. Why?
+                logger.atSevere().log("missing transaction info for %s bookings: %s", it.size, it)
+            }
         }
-        if (bookingsWithNoOrders.isNotEmpty()) {
-            // TODO: this happens. no idea why yet. need to figure out what the pattern is.
-            logger.atSevere().log(
-                    "missing transaction info for %s bookings: %s",
-                    bookingsWithNoOrders.size,
-                    bookingsWithNoOrders
-            )
-        }
-
         // then, query the financial details of each bloody booking, one by one
         val bookingsToHydrate = bookings.filter {
             it.importBlobHostfully?.order == null

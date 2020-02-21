@@ -81,7 +81,7 @@ class HostfullyHttpImpl @Inject private constructor(
                 }
             }
             val url = HOSTFULLY_URI.resolve(uri)
-            logger.atInfo().log("Hostfully HTTP GET: %s", url)
+            logger.atFine().log("Hostfully HTTP GET: %s", url)
             val response =
                     http.sendAsync(
                             HttpRequest.newBuilder(url)

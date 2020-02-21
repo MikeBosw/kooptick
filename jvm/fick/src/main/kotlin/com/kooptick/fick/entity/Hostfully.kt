@@ -98,7 +98,7 @@ data class HostfullyOrder(
         /** "125.00" --- covered by the HostfullyPropertyDetails but for logging let's keep this */
         val cleaningFeeAmount: String,
         /** "0038cc82-b395-4c1a-b514-b767b70b1cd2" */
-        val uid: String,
+        val uid: String?,
         /** "446.00" */
         val subTotal: String,
         /** "446.00" --- I think we just need subTotal but for logging let's keep this */

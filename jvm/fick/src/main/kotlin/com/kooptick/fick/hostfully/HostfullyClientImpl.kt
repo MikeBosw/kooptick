@@ -72,7 +72,7 @@ class HostfullyClientImpl @Inject private constructor(
         val bookings = blob.asJsonArray.map { e ->
             gson.fromJson(e, HostfullyLead::class.java)
         }
-        logger.atInfo().log("fetched bookings for realty %s in %s ms", realty.vendor_id_hostfully,
+        logger.atFine().log("fetched bookings for realty %s in %s ms", realty.vendor_id_hostfully,
                 Duration.between(begin, clock.rightNow()).toMillis())
         return ImmutableList.copyOf(bookings)
     }
@@ -99,7 +99,11 @@ class HostfullyClientImpl @Inject private constructor(
         val order = blob.let {
             gson.fromJson(it, HostfullyOrder::class.java).copy(blob = it)
         }
-        logger.atInfo().log("fetched order for booking %s in %s ms", booking.lead.uid,
+        if (order.uid == null) {
+            logger.atInfo().log("the Hostfully order for lead %s has no UID: %s",
+                    booking.lead.uid, order)
+        }
+        logger.atFine().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
         return order
     }
@@ -117,6 +121,13 @@ class HostfullyClientImpl @Inject private constructor(
                 "orders/?propertyUid=${realty.vendor_id_hostfully}&" +
                         "limit=1000",
                 credentials)
+        blob.asJsonArray.filter{
+            !it.asJsonObject.has("uid")
+        }.let {
+            if (it.isNotEmpty()) {
+                logger.atInfo().log("these Hostfully orders have no UID: %s", it)
+            }
+        }
         val orders = blob.asJsonArray.map {
             gson.fromJson(it, HostfullyOrder::class.java).copy(blob = it)
         }
