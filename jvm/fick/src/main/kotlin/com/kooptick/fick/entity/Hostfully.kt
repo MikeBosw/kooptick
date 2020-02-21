@@ -89,7 +89,9 @@ data class HostfullyPropertyDetails(
 
 data class HostfullyBooking(
         val lead: HostfullyLead,
-        val order: HostfullyOrder?
+        val order: HostfullyOrder?,
+        /** Not every lead has corresponding financial info in the land of Hostfully. */
+        val knownToBeOrderless: Boolean
 )
 
 data class HostfullyOrder(
@@ -101,7 +103,8 @@ data class HostfullyOrder(
         val subTotal: String,
         /** "446.00" --- I think we just need subTotal but for logging let's keep this */
         val baseAmount: String,
-        val orderFees: List<HostfullyOrderFee>
+        val orderFees: List<HostfullyOrderFee>,
+        val blob: JsonElement?
 )
 
 data class HostfullyOrderFee(

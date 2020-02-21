@@ -2,7 +2,6 @@ package com.kooptick.fick.hostfully
 
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
-import com.google.common.eventbus.EventBus
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -19,18 +18,17 @@ import com.kooptick.fick.entity.HostfullyLead
 import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.future.future
 import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.future.future
 
 @Singleton
 class HostfullyClientImpl @Inject private constructor(
-        private val gson: Gson,
-        private val http: HostfullyHttp,
-        private val clock: WallClock,
-        private val bus: EventBus
+    private val gson: Gson,
+    private val http: HostfullyHttp,
+    private val clock: WallClock
 ) : HostfullyClient {
 
     private val logger = FluentLogger.forEnclosingClass()
@@ -58,7 +56,10 @@ class HostfullyClientImpl @Inject private constructor(
     }
 
     override suspend fun getLeads(
-            agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
+        agency: HostfullyAgency,
+        realty: HoomRealty,
+        credentials: HostfullyCredentials
+    ):
             ImmutableList<HostfullyLead> {
         checkNotNull(realty.vendor_id_hostfully)
         logger.atInfo().log("fetching bookings for realty %s", realty.vendor_id_hostfully)
@@ -77,7 +78,10 @@ class HostfullyClientImpl @Inject private constructor(
     }
 
     override suspend fun getOrder(
-            bookingId: HoomBookingId, booking: HostfullyBooking, credentials: HostfullyCredentials):
+        bookingId: HoomBookingId,
+        booking: HostfullyBooking,
+        credentials: HostfullyCredentials
+    ):
             HostfullyOrder? {
         val begin = clock.rightNow()
         val blob = try {
@@ -92,8 +96,8 @@ class HostfullyClientImpl @Inject private constructor(
             }
             throw e
         }
-        val order = blob.let { e ->
-            gson.fromJson(e, HostfullyOrder::class.java)
+        val order = blob.let {
+            gson.fromJson(it, HostfullyOrder::class.java).copy(blob = it)
         }
         logger.atInfo().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
@@ -101,7 +105,10 @@ class HostfullyClientImpl @Inject private constructor(
     }
 
     override suspend fun getOrders(
-            agency: HostfullyAgency, realty: HoomRealty, credentials: HostfullyCredentials):
+        agency: HostfullyAgency,
+        realty: HoomRealty,
+        credentials: HostfullyCredentials
+    ):
             ImmutableList<HostfullyOrder> {
         checkNotNull(realty.vendor_id_hostfully)
         logger.atInfo().log("fetching orders for realty %s", realty.vendor_id_hostfully)
@@ -110,8 +117,8 @@ class HostfullyClientImpl @Inject private constructor(
                 "orders/?propertyUid=${realty.vendor_id_hostfully}&" +
                         "limit=1000",
                 credentials)
-        val orders = blob.asJsonArray.map { e ->
-            gson.fromJson(e, HostfullyOrder::class.java)
+        val orders = blob.asJsonArray.map {
+            gson.fromJson(it, HostfullyOrder::class.java).copy(blob = it)
         }
         logger.atInfo().log("fetched orders for realty %s in %s ms", realty.vendor_id_hostfully,
                 Duration.between(begin, clock.rightNow()).toMillis())
@@ -131,7 +138,7 @@ fun main(args: Array<String>) {
         val hostfully = injector.getInstance(HostfullyClientImpl::class.java)
         val order = hostfully.getOrder(
                 HoomBookingId("some booking id"),
-                HostfullyBooking(lead, null),
+                HostfullyBooking(lead, null, false),
                 HostfullyCredentials(apiKey = ""))
         println(order)
     }.get()

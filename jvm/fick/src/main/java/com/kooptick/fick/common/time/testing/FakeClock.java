@@ -50,8 +50,9 @@ public final class FakeClock extends Clock implements WallClock {
    * <br>
    * Normally, time would increment by one second whenever {@link #instant} was called.
    */
-  public void freeze() {
+  public FakeClock freeze() {
     frozen = true;
+    return this;
   }
 
   /**

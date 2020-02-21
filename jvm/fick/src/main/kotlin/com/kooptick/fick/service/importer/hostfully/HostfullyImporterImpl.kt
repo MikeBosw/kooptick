@@ -34,7 +34,6 @@ import com.kooptick.fick.hostfully.HostfullyClient
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.math.BigDecimal
@@ -238,7 +237,8 @@ class HostfullyImporterImpl @Inject private constructor(
                             revenue = asLastKnown?.revenue,
                             cleaningFee = asLastKnown?.cleaningFee,
                             importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead)
-                                    ?: HostfullyBooking(lead = lead, order = null))
+                                    ?: HostfullyBooking(
+                                            lead = lead, order = null, knownToBeOrderless = false))
                 })
         val bookingsCreatedByLeadId = hoom.createVendorBookings(bookingsToSave.filter { b ->
             !bookingFromHoomByLeadId.containsKey(b.vendorIdHostfully)
@@ -303,25 +303,11 @@ class HostfullyImporterImpl @Inject private constructor(
             )
         }
 
-        // then, query each bloody booking, one by one
-        val bookingsToUnfuck = bookings.filter {
+        // then, query the financial details of each bloody booking, one by one
+        val bookingsToHydrate = bookings.filter {
             it.importBlobHostfully?.order == null
-        }.sortedWith(Comparator { b1, b2 ->
-            if (b1.startAt >= clock.rightNow() && b2.startAt < clock.rightNow()) {
-                // anything in the future should be fetched after anything in the past
-                1
-            } else if (b2.startAt >= clock.rightNow() && b1.startAt < clock.rightNow()) {
-                // anything in the future should be fetched after anything in the past
-                -1
-            } else if (b1.startAt >= clock.rightNow() && b2.startAt >= clock.rightNow()) {
-                // when both things are in the future, the earlier one should be fetched first
-                b1.startAt.compareTo(b2.startAt)
-            } else {
-                // when neither thing is in the future, the later one should be fetched first
-                b2.startAt.compareTo(b1.startAt)
-            }
-        })
-        val bookingsUnfucked = bookingsToUnfuck.map {
+        }.sortedWith(Comparator { b1, b2 -> comparePriority(clock, b1, b2) })
+        val bookingsHydrated = bookingsToHydrate.map {
             val order: HostfullyOrder?
             try {
                 order = hostfully.getOrder(
@@ -331,14 +317,14 @@ class HostfullyImporterImpl @Inject private constructor(
                 return@map null
             }
             if (order == null) {
-                // TODO: we do not handle this nicely right now; need to represent this in Hoom.
-                logger.atWarning().log("booking %s (Hostfully lead id %s) has no transaction info",
-                        it.id, it.importBlobHostfully?.lead.uid)
-                return@map null
+                logger.atInfo().log("booking %s (Hostfully lead id %s) has no transaction info",
+                        it.id, it.importBlobHostfully.lead.uid)
+                return@map it.copy(importBlobHostfully = it.importBlobHostfully.copy(
+                        knownToBeOrderless = true))
             }
             return@map withOrder(it, order)
         }.filterNotNull()
-        hoom.updateVendorBookings(bookingsUnfucked)
+        hoom.updateVendorBookings(bookingsHydrated)
     }
 
     private fun withOrder(booking: HoomBooking, order: HostfullyOrder): HoomBooking {
