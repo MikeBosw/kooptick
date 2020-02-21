@@ -1,10 +1,7 @@
 package com.kooptick.fick.scheduler
 
 import com.google.common.base.Preconditions.checkArgument
-import com.google.common.collect.Comparators
-import com.google.common.collect.ComparisonChain
 import com.google.common.collect.Maps
-import com.google.common.collect.Ordering
 import com.google.common.eventbus.EventBus
 import com.google.common.eventbus.Subscribe
 import com.google.common.flogger.FluentLogger
@@ -26,8 +23,11 @@ import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentMap
+import java.util.stream.Collectors
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private val IMPORT_REFRESH_INTERVAL = Duration.ofMinutes(60)
 
 @Singleton
 class IntegrationSchedulerImpl @Inject private constructor(
@@ -56,9 +56,14 @@ class IntegrationSchedulerImpl @Inject private constructor(
         GlobalScope.launch {
             runImportsForever()
         }
+        GlobalScope.launch {
+            monitorImportsForever()
+        }
     }
 
-    /*private*/ suspend fun runImportsForever() {
+    // suppressing because private suspend functions cannot be debugged with the debugger.
+    @Suppress("MemberVisibilityCanBePrivate")
+    suspend fun runImportsForever() {
         var count = integrationByUser.size
         logger.atInfo().log("running integrations forever, starting with %s integrations", count)
         while (true) {
@@ -74,12 +79,9 @@ class IntegrationSchedulerImpl @Inject private constructor(
                         continue
                     }
                 }
-                val lastFailed = integration.lastFailed ?: Instant.MIN
-                val lastImported = integration.lastImported ?: Instant.MIN
-                val lastModified = maxOf(lastFailed, lastImported)
-                val timeSinceLastModified = Duration.between(lastModified, clock.rightNow())
-                if (timeSinceLastModified < Duration.ofMinutes(60)) {
-                    continue;
+                val timeSinceLastModified = getTimeSinceLastModified(integration)
+                if (timeSinceLastModified < IMPORT_REFRESH_INTERVAL) {
+                    continue
                 }
                 logger.atInfo().log("integration %s last succeeded or failed %s ago; running",
                         integration.id!!, timeSinceLastModified)
@@ -92,6 +94,36 @@ class IntegrationSchedulerImpl @Inject private constructor(
                 }
             }
             delay(Duration.ofMillis(250))
+        }
+    }
+
+    private fun getTimeSinceLastModified(integration: HostfullyIntegration): Duration {
+        val lastFailed = integration.lastFailed ?: Instant.MIN
+        val lastImported = integration.lastImported ?: Instant.MIN
+        val lastModified = maxOf(lastFailed, lastImported)
+        return Duration.between(lastModified, clock.rightNow())
+    }
+
+    // suppressing because private suspend functions cannot be debugged with the debugger.
+    @Suppress("MemberVisibilityCanBePrivate")
+    suspend fun monitorImportsForever() {
+        var lackOfIntegrationsLogged = false
+        while (true) {
+            val schedule = integrationByUser.filter{ (_, integration) ->
+                integration.lastStatus?.isTerminal == true &&
+                        getTimeSinceLastModified(integration) < IMPORT_REFRESH_INTERVAL
+            }.map { (user, integration) ->
+                val untilNext = IMPORT_REFRESH_INTERVAL - getTimeSinceLastModified(integration)
+                return@map "integration ${integration.id} " +
+                        "for user ${user.username()} will be run in ~ ${untilNext.seconds}s"
+            }.stream().collect(Collectors.joining("\n"))
+            if (schedule.isNotEmpty()) {
+                logger.atInfo().log("schedule: \n\n%s", schedule)
+            } else if (!lackOfIntegrationsLogged) {
+                logger.atInfo().log("no integrations to refresh")
+                lackOfIntegrationsLogged = true
+            }
+            delay(Duration.ofMinutes(5))
         }
     }
 
