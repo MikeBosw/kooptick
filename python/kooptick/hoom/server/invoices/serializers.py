@@ -15,6 +15,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Invoice
+        fields = '__all__'
 
 
 class InvoiceClientSerializer(serializers.ModelSerializer):
@@ -29,12 +30,10 @@ class InvoiceClientSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = InvoiceClient
+        fields = '__all__'
 
 
 class CustomLineItemSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = CustomLineItem
 
     def update(self, instance, validated_data):
         if 'invoice' in validated_data:
@@ -43,3 +42,7 @@ class CustomLineItemSerializer(serializers.ModelSerializer):
                     'invoice': 'You must not change this field.',
                 })
         return super().update(instance, validated_data)
+
+    class Meta:
+        model = CustomLineItem
+        fields = '__all__'

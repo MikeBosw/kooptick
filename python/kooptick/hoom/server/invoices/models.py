@@ -24,7 +24,7 @@ class Invoice(models.Model):
     user = models.ForeignKey(get_user_model(), on_delete=models.PROTECT)
     name = models.CharField(max_length=512, blank=True)
     client = models.ForeignKey(InvoiceClient, on_delete=models.PROTECT)
-    bookings = models.ManyToManyField(Booking)
+    bookings = models.ManyToManyField(Booking, blank=True)
 
 
 class CustomLineItem(models.Model):

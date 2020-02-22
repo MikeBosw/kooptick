@@ -1,8 +1,9 @@
 from rest_framework.permissions import IsAuthenticated, BasePermission
-from rest_framework.viewsets import ModelViewSet
 
+from hoom.common.auth import AuthorizingModelViewSet
 from invoices.models import Invoice, CustomLineItem, InvoiceClient
-from invoices.serializers import InvoiceSerializer
+from invoices.serializers import InvoiceSerializer, InvoiceClientSerializer, \
+    CustomLineItemSerializer
 
 
 class OwnsInvoice(BasePermission):
@@ -23,22 +24,34 @@ class OwnsCustomLineItem(BasePermission):
         return obj.invoice.user == request.user
 
 
-class InvoiceViewSet(ModelViewSet):
+class InvoiceViewSet(AuthorizingModelViewSet):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
     permission_classes = [IsAuthenticated, OwnsInvoice]
     pagination_class = None
 
+    def get_model(self) -> type:
+        return Invoice
 
-class CustomLineItemViewSet(ModelViewSet):
+
+class CustomLineItemViewSet(AuthorizingModelViewSet):
     queryset = CustomLineItem.objects.all()
-    serializer_class = InvoiceSerializer
+    serializer_class = CustomLineItemSerializer
     permission_classes = [IsAuthenticated, OwnsCustomLineItem]
     pagination_class = None
 
+    def get_model(self) -> type:
+        return CustomLineItem
 
-class InvoiceClientViewSet(ModelViewSet):
+    def filter_query_by_user(self, queryset):
+        return queryset.filter(invoice__user=self.request.user)
+
+
+class InvoiceClientViewSet(AuthorizingModelViewSet):
     queryset = InvoiceClient.objects.all()
-    serializer_class = InvoiceSerializer
+    serializer_class = InvoiceClientSerializer
     permission_classes = [IsAuthenticated, OwnsInvoiceClient]
     pagination_class = None
+
+    def get_model(self) -> type:
+        return InvoiceClient
