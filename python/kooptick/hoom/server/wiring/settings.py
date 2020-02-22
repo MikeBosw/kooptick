@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'realties',
     'bookings',
     'integrations',
+    'invoices',
 ]
 
 MIDDLEWARE = [

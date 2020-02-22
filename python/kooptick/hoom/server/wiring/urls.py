@@ -26,6 +26,7 @@ from realties import views as realtiesv
 from users import views as usersv
 from bookings import views as bookingsv
 from integrations import views as integrationsv
+from invoices import views as invoicesv
 from . import settings
 
 router = routers.DefaultRouter()
@@ -33,6 +34,9 @@ router.register(r'api/(?P<version>(v1))/users', usersv.UserViewSet)
 router.register(r'api/(?P<version>(v1))/realties', realtiesv.RealtyViewSet)
 router.register(r'api/(?P<version>(v1))/bookings', bookingsv.BookingViewSet)
 router.register(r'api/(?P<version>(v1))/integrations', integrationsv.IntegrationViewSet)
+router.register(r'api/(?P<version>(v1))/invoices', invoicesv.InvoiceViewSet)
+router.register(r'api/(?P<version>(v1))/clients', invoicesv.InvoiceClientViewSet)
+router.register(r'api/(?P<version>(v1))/lineitems', invoicesv.CustomLineItemViewSet)
 
 urlpatterns = [
     path('healthz', healthv.current_datetime),
