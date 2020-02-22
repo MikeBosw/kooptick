@@ -2,3 +2,4 @@
 *.ignore
 var/
 *.log
+*.log.*
