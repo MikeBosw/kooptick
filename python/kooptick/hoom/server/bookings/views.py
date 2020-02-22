@@ -55,8 +55,11 @@ class BookingViewSet(ModelViewSet):
         to_create = [Booking(**(serializer.validate(item))) for item in data if 'id' not in item]
         to_update = [Booking(**(serializer.validate(item))) for item in data if 'id' in item]
         as_created = Booking.objects.bulk_create(to_create)
-        Booking.objects.bulk_update(
-            to_update, fields=['realty', 'start_at', 'end_at', 'revenue', 'cleaning_fee', 'vendor_id_hostfully'])
+        Booking.objects.bulk_update(to_update,
+                                    fields=[
+                                        'realty', 'start_at', 'end_at', 'revenue', 'cleaning_fee',
+                                        'vendor_id_hostfully', 'import_blob_hostfully'
+                                    ])
         elapsed = time.time() - begin
         if len(as_created) > 0:
             print('created', len(as_created), 'bookings in', elapsed, 's')
