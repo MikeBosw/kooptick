@@ -9,15 +9,25 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from bookings.models import Booking
-from bookings.serializers import BookingSerializer
+from bookings.serializers import BookingSerializer, BookingSerializerForFick
 from realties.models import Realty
+from users.util import FICK
 
 
 class BookingViewSet(ModelViewSet):
     queryset = Booking.objects.all()
-    serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = None
+
+    def get_serializer_class(self):
+        # TODO: this is too much info for end users.
+        return BookingSerializerForFick
+
+    def get_serializer(self, *args, **kwargs):
+        # If an array is passed, set serializer to many. Enables bulk creation.
+        if isinstance(kwargs.get('data', {}), list):
+            kwargs['many'] = True
+        return super().get_serializer(*args, **kwargs)
 
     def authorize(self, realty_ids: List[str]):
         realties = Realty.objects.filter(id__in=realty_ids).all()
@@ -31,12 +41,6 @@ class BookingViewSet(ModelViewSet):
         if realty_id:
             queryset = queryset.filter(realty__id=realty_id)
         return queryset.order_by('realty', 'start_at')
-
-    def get_serializer(self, *args, **kwargs):
-        # If an array is passed, set serializer to many. Enables bulk creation.
-        if isinstance(kwargs.get('data', {}), list):
-            kwargs['many'] = True
-        return super().get_serializer(*args, **kwargs)
 
     def create(self, request, *args, **kwargs):
         if isinstance(request.data, list):

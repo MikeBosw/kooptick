@@ -3,6 +3,15 @@ from rest_framework import serializers
 from bookings.models import Booking
 from realties.models import Realty
 
+PUBLIC_FIELDS = [
+    'id',
+    'realty',
+    'start_at',
+    'end_at',
+    'revenue',
+    'cleaning_fee',
+]
+
 
 class BookingSerializer(serializers.ModelSerializer):
     realty = serializers.PrimaryKeyRelatedField(queryset=Realty.objects.all())
@@ -18,12 +27,14 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = [
-            'id',
-            'realty',
-            'start_at',
-            'end_at',
-            'revenue',
-            'cleaning_fee',
+        fields = PUBLIC_FIELDS
+
+
+class BookingSerializerForFick(BookingSerializer):
+
+    class Meta:
+        model = Booking
+        fields = PUBLIC_FIELDS + [
             'vendor_id_hostfully',
+            'import_blob_hostfully',
         ]
