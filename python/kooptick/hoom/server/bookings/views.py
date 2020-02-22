@@ -52,13 +52,17 @@ class BookingViewSet(ModelViewSet):
         realties = Realty.objects.in_bulk([item['realty'] for item in data])
         for item in data:
             item['realty'] = realties[uuid.UUID(item['realty'])]
-        bookings = [Booking(**(serializer.validate(item))) for item in data]
-        to_create = [b for b in bookings if not b.id]
-        to_update = [b for b in bookings if b.id]
+        to_create = [Booking(**(serializer.validate(item))) for item in data if 'id' not in item]
+        to_update = [Booking(**(serializer.validate(item))) for item in data if 'id' in item]
         as_created = Booking.objects.bulk_create(to_create)
         Booking.objects.bulk_update(
             to_update, fields=['realty', 'start_at', 'end_at', 'revenue', 'cleaning_fee', 'vendor_id_hostfully'])
-        print('wrote', len(bookings), 'bookings in ', time.time() - begin, 's')
+        elapsed = time.time() - begin
+        if len(as_created) > 0:
+            print('created', len(as_created), 'bookings in', elapsed, 's')
+        if len(to_update) > 0:
+            print('updated', len(to_update), 'bookings in', elapsed, 's')
+            print('example updated booking:', to_update[0])
         # this terrible hack is here simply because i couldn't be bothered
         # to figure out a nice way to include the id when serializing the
         # bulk-created bookings.
