@@ -85,7 +85,8 @@ enum class IntegrationStatus(val isTerminal: Boolean) {
     ERROR_UNKNOWN(true),
     FETCHED_REALTIES(false),
     STORED_REALTIES(false),
-    STORED_ALL_BOOKINGS(true), ;
+    STORED_ALL_BOOKINGS(false),
+    STORED_ALL_BOOKINGS_WITH_FINANCES(true);
 }
 
 sealed class HoomIntegration

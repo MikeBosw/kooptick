@@ -73,13 +73,13 @@ class HostfullyHttpSimulatedImpl @Inject private constructor(env: Env, val gson:
     override suspend fun get(uri: String, credentials: HostfullyCredentials, okStatuses: Set<Int>):
             JsonElement {
         load()
-        logger.atFine().log("Hostfully HTTP GET: %s", uri)
         if (!recordingByUri!!.contains(uri)) {
             if (!FALL_BACK_TO_REAL_HTTP.get()) {
                 throw IOException("this URI fetch has not been recorded: $uri")
             }
             return realHttp.get(uri, credentials, okStatuses = okStatuses)
         }
+        logger.atInfo().log("cached Hostfully HTTP GET: %s", uri)
         return recordingByUri!![uri]!!
     }
 }

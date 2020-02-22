@@ -81,7 +81,7 @@ class HostfullyHttpImpl @Inject private constructor(
                 }
             }
             val url = HOSTFULLY_URI.resolve(uri)
-            logger.atFine().log("Hostfully HTTP GET: %s", url)
+            logger.atInfo().log("Hostfully HTTP GET: %s", url)
             val response =
                     http.sendAsync(
                             HttpRequest.newBuilder(url)
@@ -142,7 +142,7 @@ class HostfullyHttpImpl @Inject private constructor(
                     Base64.getUrlEncoder().encode(
                             MessageDigest.getInstance("SHA-256").digest(url.toByteArray(UTF_8))),
                     UTF_8)
-            logger.atInfo().log("recorded Hostfully response for %s to %s.json", url, name)
+            logger.atFine().log("recorded Hostfully response for %s to %s.json", url, name)
             val file = dir.resolve("$name.json")
             Files.createFile(file)
             val jsonWithUrl = JsonObject()

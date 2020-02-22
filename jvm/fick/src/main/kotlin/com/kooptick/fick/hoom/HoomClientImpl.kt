@@ -90,14 +90,18 @@ class HoomClientImpl @Inject constructor(
                 .header("Authorization", "Bearer $hat")
     }
 
-    private suspend fun put(request: HttpRequest.Builder, body: String): JsonElement {
+    // suppressing because private suspend functions cannot be debugged with the debugger.
+    @Suppress("MemberVisibilityCanBePrivate")
+    suspend fun put(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
                         request.PUT(BodyPublishers.ofString(body)).build(),
                         HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("could not fetch ${request.build()}")
+            logger.atSevere().log(
+                    "failed PUT of %s, body=%s: %s", request.build(), body, response.body())
+            throw IOException("failed PUT ${request.build()}")
         }
         return JsonParser().parse(response.body())
     }
@@ -109,19 +113,22 @@ class HoomClientImpl @Inject constructor(
                         HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("failed DELETE ${request.build()}: ${response.body()}")
+            logger.atSevere().log("failed DELETE of %s: %s", request.build(), response.body())
+            throw IOException("failed DELETE ${request.build()}")
         }
         return JsonParser().parse(response.body())
     }
 
-    private suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
+     suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
                         request.POST(BodyPublishers.ofString(body)).build(),
                         HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("failed POST ${request.build()}: ${response.body()}")
+            logger.atSevere().log(
+                    "failed POST of %s, body=%s: %s", request.build(), body, response.body())
+            throw IOException("failed POST ${request.build()}")
         }
         return JsonParser().parse(response.body())
     }
@@ -131,7 +138,8 @@ class HoomClientImpl @Inject constructor(
                 http.sendAsync(request.GET().build(), HttpResponse.BodyHandlers.ofString())
                         .await()
         if (response.statusCode() >= 400) {
-            throw IOException("failed GET ${request.build()}: ${response.body()}")
+            logger.atSevere().log("failed GET of %s: %s", request.build(), response.body())
+            throw IOException("failed GET ${request.build()}")
         }
         return JsonParser().parse(response.body())
     }
@@ -172,7 +180,8 @@ class HoomClientImpl @Inject constructor(
         }.stream().collect(toImmutableList())
     }
 
-    override suspend fun createVendorBookings(bookings: List<HoomBooking>, realty: HoomRealty): ImmutableList<HoomBooking> {
+    override suspend fun createVendorBookings(bookings: List<HoomBooking>, realty: HoomRealty):
+            ImmutableList<HoomBooking> {
         if (bookings.isEmpty()) {
             return ImmutableList.of()
         }
@@ -193,8 +202,8 @@ class HoomClientImpl @Inject constructor(
             return
         }
         val begin = clock.rightNow()
-        bookings.forEach { b -> updateBooking(b.id!!, b)}
-        logger.atFine().log("updated %s bookings in %s ms", bookings.size,
+        post(hoom("bookings/"), gson.toJson(bookings.map(HoomBooking::toJsonizable)))
+        logger.atInfo().log("updated %s booking(s) in %s ms", bookings.size,
                 Duration.between(begin, clock.rightNow()).toMillis())
     }
 

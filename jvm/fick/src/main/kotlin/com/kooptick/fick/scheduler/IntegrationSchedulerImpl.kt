@@ -51,7 +51,11 @@ class IntegrationSchedulerImpl @Inject private constructor(
                 hoomAdmin.fetchIntegrations(hoomAdmin.fetchFreshFickHat(), RealtyVendor.HOSTFULLY)
         this.integrationByUser.putAll(integrationByUser.mapValues { kv ->
             val integration: HostfullyIntegration = kv.value.toIntegration()
-            integration
+            if (integration.lastStatus?.isTerminal == false) {
+                // an import was interrupted by a restart of Fick
+                return@mapValues integration.copy(lastStatus=IntegrationStatus.NOT_STARTED)
+            }
+            return@mapValues integration
         })
         GlobalScope.launch {
             runImportsForever()
@@ -65,7 +69,7 @@ class IntegrationSchedulerImpl @Inject private constructor(
     @Suppress("MemberVisibilityCanBePrivate")
     suspend fun runImportsForever() {
         var count = integrationByUser.size
-        logger.atInfo().log("running integrations forever, starting with %s integrations", count)
+        logger.atInfo().log("running integrations forever, starting with %s integration(s)", count)
         while (true) {
             val newCount = integrationByUser.size
             if (newCount != count) {
@@ -109,16 +113,18 @@ class IntegrationSchedulerImpl @Inject private constructor(
     suspend fun monitorImportsForever() {
         var lackOfIntegrationsLogged = false
         while (true) {
-            val schedule = integrationByUser.filter{ (_, integration) ->
-                integration.lastStatus?.isTerminal == true &&
-                        getTimeSinceLastModified(integration) < IMPORT_REFRESH_INTERVAL
-            }.map { (user, integration) ->
+            val schedule = integrationByUser.map { (user, integration) ->
+                if (integration.lastStatus != IntegrationStatus.NOT_STARTED &&
+                        integration.lastStatus?.isTerminal != true) {
+                    return@map "integration ${integration.id} for user ${user.username()} is" +
+                            " running right now"
+                }
                 val untilNext = IMPORT_REFRESH_INTERVAL - getTimeSinceLastModified(integration)
                 return@map "integration ${integration.id} " +
-                        "for user ${user.username()} will be run in ~ ${untilNext.seconds}s"
+                        "for user ${user.username()} will be run in ~ ${untilNext.toMinutes()}m"
             }.stream().collect(Collectors.joining("\n"))
             if (schedule.isNotEmpty()) {
-                logger.atInfo().log("schedule: \n\n%s", schedule)
+                logger.atInfo().log("schedule: \n%s", schedule)
             } else if (!lackOfIntegrationsLogged) {
                 logger.atInfo().log("no integrations to refresh")
                 lackOfIntegrationsLogged = true

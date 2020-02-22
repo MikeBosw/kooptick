@@ -18,6 +18,7 @@ import com.kooptick.fick.entity.HostfullyLead
 import com.kooptick.fick.entity.HostfullyOrder
 import com.kooptick.fick.entity.HostfullyRealty
 import com.kooptick.fick.entity.HostfullyRealtyDetails
+import com.kooptick.fick.entity.parseCheckInDate
 import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -72,7 +73,7 @@ class HostfullyClientImpl @Inject private constructor(
         val bookings = blob.asJsonArray.map { e ->
             gson.fromJson(e, HostfullyLead::class.java)
         }
-        logger.atFine().log("fetched bookings for realty %s in %s ms", realty.vendor_id_hostfully,
+        logger.atInfo().log("fetched bookings for realty %s in %s ms", realty.vendor_id_hostfully,
                 Duration.between(begin, clock.rightNow()).toMillis())
         return ImmutableList.copyOf(bookings)
     }
@@ -100,8 +101,13 @@ class HostfullyClientImpl @Inject private constructor(
             gson.fromJson(it, HostfullyOrder::class.java).copy(blob = it)
         }
         if (order.uid == null) {
-            logger.atInfo().log("the Hostfully order for lead %s has no UID: %s",
-                    booking.lead.uid, order)
+            val loggerAt: FluentLogger.Api
+            if (parseCheckInDate(booking.lead.checkInDate).isAfter(clock.rightNow().minus(Duration.ofDays(60)))) {
+                loggerAt = logger.atWarning()
+            } else {
+                loggerAt = logger.atInfo()
+            }
+            loggerAt.log("the Hostfully order for lead %s has no UID: %s", booking.lead.uid, order)
         }
         logger.atFine().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
