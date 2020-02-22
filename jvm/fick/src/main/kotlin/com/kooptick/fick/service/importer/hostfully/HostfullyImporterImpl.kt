@@ -301,7 +301,7 @@ class HostfullyImporterImpl @Inject private constructor(
             withOrder(it, ordersAsFetchedById.getValue(it.importBlobHostfully!!.order!!.uid))
         }
         hoom.updateVendorBookings(bookingsUpdated)
-        logger.atInfo().log("loaded %s booking(s)' transaction info in bulk", bookingsUpdated.size)
+        logger.atInfo().log("updated payment info for %s booking(s) at once", bookingsUpdated.size)
 
         // then, check for bookings for which we once DID get an order but their API returned nada.
         bookings.filter {
