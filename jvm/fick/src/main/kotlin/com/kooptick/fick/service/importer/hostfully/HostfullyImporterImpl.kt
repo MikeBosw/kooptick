@@ -238,7 +238,10 @@ class HostfullyImporterImpl @Inject private constructor(
                         parseStayDate(dates.departureDate)
                     }
                     val asLastKnown = bookingFromHoomByLeadId[lead.uid]
-                    HoomBooking(
+                    val updatedBlob = (asLastKnown?.importBlobHostfully?.copy(lead = lead)
+                            ?: HostfullyBooking(lead = lead, order = null,
+                                    knownToBeOrderless = false))
+                    return@map HoomBooking(
                             id = asLastKnown?.id,
                             startAt = startAt,
                             endAt = endAt,
@@ -246,9 +249,7 @@ class HostfullyImporterImpl @Inject private constructor(
                             vendorIdHostfully = lead.uid,
                             revenue = asLastKnown?.revenue,
                             cleaningFee = asLastKnown?.cleaningFee,
-                            importBlobHostfully = asLastKnown?.importBlobHostfully?.copy(lead = lead)
-                                    ?: HostfullyBooking(
-                                            lead = lead, order = null, knownToBeOrderless = false))
+                            importBlobHostfully = updatedBlob)
                 })
         logger.atInfo().log("loading bookings without financial data for %s", realty)
         val bookingsCreatedByLeadId = hoom.createVendorBookings(bookingsToSave.filter { b ->
@@ -285,9 +286,10 @@ class HostfullyImporterImpl @Inject private constructor(
             credentials: HostfullyCredentials
     ) {
         checkArgument(bookings.all { it.id != null })
-        logger.atInfo().log("loading all ${bookings.size} bookings' transactions for realty " +
+        logger.atInfo().log("ensuring all ${bookings.size} bookings' transactions for realty " +
                 "${realty.vendor_id_hostfully} using Hoom client @${hoom.hashCode()} and " +
                 "credentials @${credentials.apiKey.hashCode()}")
+
         // first, make use of any lead-to-order mappings that we've already stored in Hoom
         val ordersAsFetchedById = hostfully.getOrders(agency, realty, credentials).filter {
             it.uid != null
@@ -295,12 +297,12 @@ class HostfullyImporterImpl @Inject private constructor(
             it.uid to it
         }.toMap()
         val bookingsUpdated = bookings.filter {
-            it.importBlobHostfully?.order != null
+            it.importBlobHostfully?.order?.uid?.let { uid -> ordersAsFetchedById[uid] } != null
         }.map {
             withOrder(it, ordersAsFetchedById.getValue(it.importBlobHostfully!!.order!!.uid))
         }
         hoom.updateVendorBookings(bookingsUpdated)
-        logger.atInfo().log("loaded %s bookings' transaction info in bulk", bookingsUpdated.size)
+        logger.atInfo().log("loaded %s booking(s)' transaction info in bulk", bookingsUpdated.size)
 
         // then, check for bookings for which we once DID get an order but their API returned nada.
         bookings.filter {
@@ -308,41 +310,15 @@ class HostfullyImporterImpl @Inject private constructor(
                     ordersAsFetchedById[it.importBlobHostfully.order.uid] == null
         }.let {
             if (it.isNotEmpty()) {
-                // TODO: this can happen. Why?
                 logger.atSevere().log("missing transaction info for %s bookings: %s", it.size, it)
-            }
-        }
-
-        bookings.filter {
-            it.importBlobHostfully?.order != null &&
-                    it.importBlobHostfully.order.uid == null && isRecent(it)
-        }.let {
-            if (it.isNotEmpty()) {
-                logger.atInfo().log("${it.size} orders lack UIDs; rehydrating them one by one :(")
             }
         }
 
         // then, query the financial details of each bloody booking, one by one
         val bookingsToHydrate = bookings.filter {
-            // if we've never fetched the info before, we fetch it
-            if (it.importBlobHostfully?.order == null &&
-                    it.importBlobHostfully?.knownToBeOrderless == false) {
-                return@filter true
-            }
-            // if the order is known to be orderless but it's recent, we check again
-            if (it.importBlobHostfully?.knownToBeOrderless == true && isRecent(it)) {
-                return@filter true
-            }
-            // if the order has no UID and it's recent, we check again; should never happen though
-            if (it.importBlobHostfully?.order != null &&
-                    it.importBlobHostfully.order.uid == null && isRecent(it)) {
-                logger.atSevere().log("order for lead %s had no UID, which supposedly means it's " +
-                        "old, but it's recent: %s", it.importBlobHostfully.lead.uid,
-                        it.importBlobHostfully)
-                return@filter true
-            }
-            return@filter false
+            isWorthRefreshing(it.importBlobHostfully!!)
         }.sortedWith(Comparator { b1, b2 -> comparePriority(clock, b1, b2) })
+        logger.atInfo().log("querying payment info for %s booking(s) one by one", bookingsToHydrate)
         val bookingsHydrated = bookingsToHydrate.map {
             val order: HostfullyOrder?
             try {
@@ -363,8 +339,26 @@ class HostfullyImporterImpl @Inject private constructor(
         hoom.updateVendorBookings(bookingsHydrated)
     }
 
-    private fun isRecent(booking: HoomBooking): Boolean {
-        return booking.endAt > clock.rightNow().minus(Duration.ofDays(30))
+    private fun isWorthRefreshing(booking: HostfullyBooking): Boolean {
+        if (booking.order != null) {
+            return false
+        }
+        val status = booking.lead.status.toUpperCase()
+        if (booking.knownToBeOrderless) {
+            if (status == "BLOCKED" || status.startsWith("CANCELLED") || status == "DECLINED") {
+                return false
+            }
+            val checkOut = parseCheckOutDate(booking.lead.checkOutDate)
+            if (checkOut < clock.rightNow().minus(Duration.ofDays(60))) {
+                return false
+            }
+            // even though we've confirmed this booking had no financial details, we check again
+            // because we don't understand why. it's not old, it's not blocked/cancelled/declined.
+            logger.atWarning().log("will fetch $ info for booking with Hostfully lead id %s; " +
+                    "we know it had no order last time, but it's not blocked, cancelled, " +
+                    "declined, or old: %s", booking.lead.uid, booking)
+        }
+        return true
     }
 
     private fun withOrder(booking: HoomBooking, order: HostfullyOrder): HoomBooking {

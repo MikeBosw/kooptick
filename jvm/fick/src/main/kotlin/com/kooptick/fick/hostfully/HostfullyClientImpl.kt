@@ -100,15 +100,6 @@ class HostfullyClientImpl @Inject private constructor(
         val order = blob.let {
             gson.fromJson(it, HostfullyOrder::class.java).copy(blob = it)
         }
-        if (order.uid == null) {
-            val loggerAt: FluentLogger.Api
-            if (parseCheckInDate(booking.lead.checkInDate).isAfter(clock.rightNow().minus(Duration.ofDays(60)))) {
-                loggerAt = logger.atWarning()
-            } else {
-                loggerAt = logger.atInfo()
-            }
-            loggerAt.log("the Hostfully order for lead %s has no UID: %s", booking.lead.uid, order)
-        }
         logger.atFine().log("fetched order for booking %s in %s ms", booking.lead.uid,
                 Duration.between(begin, clock.rightNow()).toMillis())
         return order

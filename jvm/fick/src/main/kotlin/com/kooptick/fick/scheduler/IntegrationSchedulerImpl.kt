@@ -2,6 +2,7 @@ package com.kooptick.fick.scheduler
 
 import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.Maps
+import com.google.common.collect.Ordering
 import com.google.common.eventbus.EventBus
 import com.google.common.eventbus.Subscribe
 import com.google.common.flogger.FluentLogger
@@ -119,7 +120,9 @@ class IntegrationSchedulerImpl @Inject private constructor(
                     return@map "integration ${integration.id} for user ${user.username()} is" +
                             " running right now"
                 }
-                val untilNext = IMPORT_REFRESH_INTERVAL - getTimeSinceLastModified(integration)
+                val untilNext = Ordering.natural<Duration>().max(
+                        IMPORT_REFRESH_INTERVAL - getTimeSinceLastModified(integration),
+                        Duration.ZERO)
                 return@map "integration ${integration.id} " +
                         "for user ${user.username()} will be run in ~ ${untilNext.toMinutes()}m"
             }.stream().collect(Collectors.joining("\n"))

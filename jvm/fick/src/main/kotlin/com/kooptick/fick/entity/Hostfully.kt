@@ -72,7 +72,9 @@ data class HostfullyLead(
         val property: HostfullyPropertyDetails,
         val status: String,
         val checkInDate: String,
-        val checkOutDate: String
+        val checkOutDate: String,
+        val created: String?,
+        val modified: String?
 )
 
 data class HostfullyLeadDates(
