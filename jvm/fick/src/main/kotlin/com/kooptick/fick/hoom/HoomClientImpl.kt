@@ -12,6 +12,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.google.inject.assistedinject.Assisted
+import com.kooptick.fick.common.coroutine.NonPrivateForDebugging
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HasHoomIntegrationProps
 import com.kooptick.fick.entity.HoomBooking
@@ -90,8 +91,7 @@ class HoomClientImpl @Inject constructor(
                 .header("Authorization", "Bearer $hat")
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun put(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(

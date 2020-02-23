@@ -9,6 +9,7 @@ import com.google.common.collect.Iterables
 import com.google.common.flogger.FluentLogger
 import com.google.gson.Gson
 import com.google.inject.Singleton
+import com.kooptick.fick.common.coroutine.NonPrivateForDebugging
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.Cents
 import com.kooptick.fick.entity.HOOM_TIMESTAMP_FORMAT
@@ -30,12 +31,12 @@ import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyClient
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import java.io.IOException
 import java.math.BigDecimal
 import java.time.Duration
 import javax.inject.Inject
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 
 class IntegrationException(val status: IntegrationStatus, message: String?, cause: Throwable?) :
         Exception(message, cause)
@@ -50,6 +51,7 @@ class HostfullyImporterImpl @Inject private constructor(
 
     private val logger = FluentLogger.forEnclosingClass()
 
+    @NonPrivateForDebugging
     suspend fun failIntegration(
         hoom: HoomClient,
         integration: HostfullyIntegration,
@@ -124,8 +126,7 @@ class HostfullyImporterImpl @Inject private constructor(
         }
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun loadEverything(
         hoom: HoomClient,
         agency: HostfullyAgency,
@@ -177,8 +178,7 @@ class HostfullyImporterImpl @Inject private constructor(
         }.stream().collect(toImmutableList())
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun loadBookingsWithoutFinances(
         hoom: HoomClient,
         agency: HostfullyAgency,
@@ -194,8 +194,7 @@ class HostfullyImporterImpl @Inject private constructor(
         }
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun loadFinancesSlowly(
         hoom: HoomClient,
         agency: HostfullyAgency,
@@ -211,8 +210,7 @@ class HostfullyImporterImpl @Inject private constructor(
         }
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun loadBookingsWithoutFinances(
         hoom: HoomClient,
         agency: HostfullyAgency,
@@ -275,8 +273,7 @@ class HostfullyImporterImpl @Inject private constructor(
         }.stream().collect(toImmutableList())
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun loadFinancesSlowly(
         hoom: HoomClient,
         agency: HostfullyAgency,

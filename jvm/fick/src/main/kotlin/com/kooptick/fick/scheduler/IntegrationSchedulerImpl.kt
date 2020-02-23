@@ -6,6 +6,7 @@ import com.google.common.collect.Ordering
 import com.google.common.eventbus.EventBus
 import com.google.common.eventbus.Subscribe
 import com.google.common.flogger.FluentLogger
+import com.kooptick.fick.common.coroutine.NonPrivateForDebugging
 import com.kooptick.fick.common.time.WallClock
 import com.kooptick.fick.entity.HostfullyIntegration
 import com.kooptick.fick.entity.IntegrationStatus
@@ -66,8 +67,7 @@ class IntegrationSchedulerImpl @Inject private constructor(
         }
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun runImportsForever() {
         var count = integrationByUser.size
         logger.atInfo().log("running integrations forever, starting with %s integration(s)", count)
@@ -109,8 +109,7 @@ class IntegrationSchedulerImpl @Inject private constructor(
         return Duration.between(lastModified, clock.rightNow())
     }
 
-    // suppressing because private suspend functions cannot be debugged with the debugger.
-    @Suppress("MemberVisibilityCanBePrivate")
+    @NonPrivateForDebugging
     suspend fun monitorImportsForever() {
         var lackOfIntegrationsLogged = false
         while (true) {
@@ -156,7 +155,6 @@ class IntegrationSchedulerImpl @Inject private constructor(
         integrationByUser[event.user] = event.integration.toIntegration()
     }
 
-    @Suppress("RedundantVisibilityModifier")
     @Subscribe
     fun onIntegrationUpdated(event: HoomIntegrationUpdated) {
         logger.atInfo().log(
