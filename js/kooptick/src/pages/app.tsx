@@ -7,12 +7,12 @@ import { SignOut } from '../components/SignOut'
 import { Integrate } from '../components/Integrate'
 import { Invoices } from '../components/Invoices'
 import { AuthContext } from '../context/AuthContext'
-import { RealtyContext } from '../context/RealtyContext'
+import { RealtyContext, RealtyState } from '../context/RealtyContext'
 import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@material-ui/core'
 import { makeStyles } from '@material-ui/styles'
 import { TheemContext } from '../context/TheemContext'
 import { Dashboard } from '../components/Dashboard'
-import { IntegrationContext } from '../context/IntegrationContext'
+import { IntegrationContext, IntegrationState } from '../context/IntegrationContext'
 
 const useStylesWithTheme = (theme: Theme) =>
   makeStyles({
@@ -79,6 +79,24 @@ const LoadingScreen = () => {
   )
 }
 
+const isUserBrandNew = (integrationState: IntegrationState, realtyState: RealtyState) => {
+  if (!integrationState.loaded || !realtyState.loaded) {
+    return false
+  }
+  if (integrationState.integrations.length === 0) {
+    return true
+  }
+  const integration = integrationState.integrations[0]
+  if (integration.last_imported) {
+    return false
+  }
+  const lastIntegrationUpdate = integration.created
+  const unimported = realtyState.realties.filter(r => {
+    return !(r.last_booking_import && r.last_booking_import > lastIntegrationUpdate)
+  }).length
+  return unimported > 0
+}
+
 const MainComponent = () => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
@@ -91,9 +109,7 @@ const MainComponent = () => {
     )
   }
   console.log('realties:', realtyState.realties)
-  const brandNewUser =
-    integrationState.loaded &&
-    (!integrationState.integrations.length || !integrationState.integrations[0].last_imported)
+  const brandNewUser = isUserBrandNew(integrationState, realtyState)
   return (
     <div>
       <LoadingScreen />
