@@ -11,11 +11,21 @@ const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {},
   invoiceHelperText: {},
-  summary: {
+  detailBlob: {
     paddingLeft: theme.spacing(),
     paddingRight: theme.spacing(),
     marginTop: theme.spacing() * 1.5,
     marginBottom: theme.spacing() * 1.5
+  },
+  headerBlob: {
+    color: 'white',
+    backgroundColor: 'black',
+    paddingLeft: theme.spacing(),
+    paddingRight: theme.spacing(),
+    paddingBottom: theme.spacing(),
+    paddingTop: theme.spacing(),
+    marginBottom: theme.spacing() * 1.5,
+    minWidth: theme.spacing() * 40
   },
   invoiceHelperErrorText: {
     color: 'red'
@@ -154,7 +164,7 @@ const InvoicesRaw: React.FunctionComponent<{
     helperText = 'No such listing.'
     isHelperTextError = true
   } else if (bookingsLoading) {
-    helperText = `Loading bookings for ${realty.address}...`
+    helperText = `Loading bookings...`
   } else if (bookingsError) {
     helperText = `Bookings could not be loaded for ${realty.address}.`
     isHelperTextError = true
@@ -167,26 +177,43 @@ const InvoicesRaw: React.FunctionComponent<{
   return (
     <Container maxWidth={'md'}>
       <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-        {bookingsLoaded && (
-          <RisingCard className={classes.summary}>
-            <Grid item>
-              <Typography>Revenue: {Math.floor(revenue * 100) / 100}</Typography>
-              <Typography>Cleaning Fee: {Math.floor(cleaningFee * 100) / 100}</Typography>
-            </Grid>
-          </RisingCard>
-        )}
-        {helperText && (
-          <RisingCard className={classes.summary}>
-            <Grid item>
-              <Typography
-                className={
-                  isHelperTextError ? classes.invoiceHelperErrorText : classes.invoiceHelperText
-                }
-              >
-                {helperText}
-              </Typography>
-            </Grid>
-          </RisingCard>
+        {realtiesLoaded && (
+          <Grid item>
+            <RisingCard className={classes.headerBlob}>
+              <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+                <Grid item>
+                  <Typography variant={'h6'}>{realty?.address}</Typography>
+                </Grid>
+                {bookingsLoaded && (
+                  <Grid item>
+                    <Grid container direction="column" alignItems="center">
+                      <Grid item>
+                        <Typography>Revenue: ${Math.floor(revenue * 100) / 100}</Typography>
+                      </Grid>
+                      <Grid item>
+                        <Typography>
+                          Cleaning Fee: ${Math.floor(cleaningFee * 100) / 100}
+                        </Typography>
+                      </Grid>
+                    </Grid>
+                  </Grid>
+                )}
+                {helperText && (
+                  <Grid item>
+                    <Typography
+                      className={
+                        isHelperTextError
+                          ? classes.invoiceHelperErrorText
+                          : classes.invoiceHelperText
+                      }
+                    >
+                      {helperText}
+                    </Typography>
+                  </Grid>
+                )}
+              </Grid>
+            </RisingCard>
+          </Grid>
         )}
         {bookingsLoaded && (
           <Grid item>
