@@ -30,6 +30,12 @@ export interface Booking {
   readonly end_at: string
   readonly revenue: number
   readonly cleaning_fee: number
+  readonly status: string
+  readonly import_blob_hostfully?: {
+    readonly lead: {
+      readonly status: string
+    }
+  }
 }
 
 type RealtiesData = { realties_realty: Realty[] }

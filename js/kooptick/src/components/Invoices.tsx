@@ -11,8 +11,20 @@ const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {},
   invoiceHelperText: {},
+  summary: {
+    paddingLeft: theme.spacing(),
+    paddingRight: theme.spacing(),
+    marginTop: theme.spacing() * 1.5,
+    marginBottom: theme.spacing() * 1.5
+  },
   invoiceHelperErrorText: {
     color: 'red'
+  },
+  foo: {
+    color: 'gray'
+  },
+  bar: {
+    color: 'black'
   }
 })
 
@@ -25,9 +37,18 @@ const GET_BOOKINGS = gql`
       start_at
       end_at
       cleaning_fee
+      import_blob_hostfully
     }
   }
 `
+
+const toPrettyStatus = (status: string) => {
+  const result = status.replace('_', ' ').toLowerCase()
+  if (result.startsWith('cancel')) {
+    return 'cancelled'
+  }
+  return result
+}
 
 const useStyles = makeStyles(styles)
 
@@ -46,29 +67,38 @@ const BookingsTable: React.FunctionComponent<{
       end_at: b.end_at.substring(0, b.end_at.indexOf('T')),
       revenue: b.revenue,
       cleaning_fee: b.cleaning_fee,
+      status: toPrettyStatus(b.import_blob_hostfully?.lead.status || 'unknown'),
       tableData: bookingsSelected.has(b.id) ? { checked: true } : undefined
     })
     /* eslint-enable @typescript-eslint/camelcase */
   }
+
   return (
     <MaterialTable<Booking & { tableData?: { checked?: boolean } }>
       columns={[
         { title: 'Check-In', field: 'start_at' },
         { title: 'Check-Out', field: 'end_at' },
         { title: 'Revenue', field: 'revenue' },
-        { title: 'Cleaning Fee', field: 'cleaning_fee' }
+        { title: 'Cleaning', field: 'cleaning_fee' },
+        { title: 'Status', field: 'status' }
       ]}
       data={bookings}
       options={{
         actionsColumnIndex: 4,
-        pageSize: Math.min(bookings.length, 20),
+        pageSize: bookings.length,
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
         showSelectAllCheckbox: false,
         exportAllData: true,
         exportButton: true,
         search: false,
-        showTextRowsSelected: false
+        showTextRowsSelected: false,
+        rowStyle: rowData => {
+          if (rowData.status !== 'booked') {
+            return { backgroundColor: '#DADADA' }
+          }
+          return { backgroundColor: 'white' }
+        }
       }}
       onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
         onSelectionChange(row, !!row.tableData?.checked)
@@ -108,6 +138,9 @@ const InvoicesRaw: React.FunctionComponent<{
       onError: error => {
         console.error(`error loading bookings for ${realtyId}:`, error)
       },
+      onCompleted: data => {
+        console.log('bookings:', data)
+      },
       variables: { realtyId: realtyId }
     }
   )
@@ -132,10 +165,18 @@ const InvoicesRaw: React.FunctionComponent<{
   }
 
   return (
-    <Container maxWidth="sm" className={classes.invoiceContainer}>
-      <RisingCard className={classes.invoiceContent}>
-        <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-          {helperText && (
+    <Container maxWidth={'md'}>
+      <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+        {bookingsLoaded && (
+          <RisingCard className={classes.summary}>
+            <Grid item>
+              <Typography>Revenue: {Math.floor(revenue * 100) / 100}</Typography>
+              <Typography>Cleaning Fee: {Math.floor(cleaningFee * 100) / 100}</Typography>
+            </Grid>
+          </RisingCard>
+        )}
+        {helperText && (
+          <RisingCard className={classes.summary}>
             <Grid item>
               <Typography
                 className={
@@ -145,42 +186,36 @@ const InvoicesRaw: React.FunctionComponent<{
                 {helperText}
               </Typography>
             </Grid>
-          )}
-          {bookingsLoaded && (
-            <Grid item>
-              <Typography>Revenue: {Math.floor(revenue * 100) / 100}</Typography>
-              <Typography>Cleaning Fee: {Math.floor(cleaningFee * 100) / 100}</Typography>
-            </Grid>
-          )}
-          {bookingsLoaded && (
-            <Grid item>
-              <BookingsTable
-                bookings={bookings.bookings_booking}
-                bookingsSelected={new Set(bookingsSelected.keys())}
-                onSelectionChange={(booking, isSelected) => {
-                  const bookingsSelectedNew = new Map(bookingsSelected)
-                  let somethingChanged = false
-                  if (isSelected) {
-                    if (!bookingsSelectedNew.has(booking.id)) {
-                      bookingsSelectedNew.set(booking.id, booking)
-                      somethingChanged = true
-                    }
-                  } else {
-                    if (bookingsSelectedNew.has(booking.id)) {
-                      bookingsSelectedNew.delete(booking.id)
-                      somethingChanged = true
-                    }
+          </RisingCard>
+        )}
+        {bookingsLoaded && (
+          <Grid item>
+            <BookingsTable
+              bookings={bookings.bookings_booking}
+              bookingsSelected={new Set(bookingsSelected.keys())}
+              onSelectionChange={(booking, isSelected) => {
+                const bookingsSelectedNew = new Map(bookingsSelected)
+                let somethingChanged = false
+                if (isSelected) {
+                  if (!bookingsSelectedNew.has(booking.id)) {
+                    bookingsSelectedNew.set(booking.id, booking)
+                    somethingChanged = true
                   }
-                  if (!somethingChanged) {
-                    return
+                } else {
+                  if (bookingsSelectedNew.has(booking.id)) {
+                    bookingsSelectedNew.delete(booking.id)
+                    somethingChanged = true
                   }
-                  setBookingsSelected(bookingsSelectedNew)
-                }}
-              />
-            </Grid>
-          )}
-        </Grid>
-      </RisingCard>
+                }
+                if (!somethingChanged) {
+                  return
+                }
+                setBookingsSelected(bookingsSelectedNew)
+              }}
+            />
+          </Grid>
+        )}
+      </Grid>
     </Container>
   )
 }
