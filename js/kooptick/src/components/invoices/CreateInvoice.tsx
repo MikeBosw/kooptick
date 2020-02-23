@@ -24,7 +24,7 @@ const styles = (theme: Theme) => ({
     paddingRight: theme.spacing(),
     paddingBottom: theme.spacing(),
     paddingTop: theme.spacing(),
-    marginBottom: theme.spacing() * 1.5,
+    marginBottom: theme.spacing() * 3,
     minWidth: theme.spacing() * 40
   },
   invoiceHelperErrorText: {
