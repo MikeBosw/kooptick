@@ -91,6 +91,9 @@ class HostfullyHttpImpl @Inject private constructor(
                                     .build(),
                             HttpResponse.BodyHandlers.ofString()
                     ).await()
+            if (response.statusCode() == 403) {
+                throw HostfullyHttpApiKeyException(detail=response.body())
+            }
             if (response.statusCode() >= 400) {
                 if (!okStatuses.contains(response.statusCode())) {
                     logger.atSevere().log("failed GET of $url; body: %s", response.body())

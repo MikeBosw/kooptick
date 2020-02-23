@@ -54,8 +54,10 @@ class IntegrationSchedulerImpl @Inject private constructor(
         this.integrationByUser.putAll(integrationByUser.mapValues { kv ->
             val integration: HostfullyIntegration = kv.value.toIntegration()
             if (integration.lastStatus?.isTerminal == false) {
-                // an import was interrupted by a restart of Fick
-                return@mapValues integration.copy(lastStatus=IntegrationStatus.NOT_STARTED)
+                if (integration.lastStatus != IntegrationStatus.ERROR_BAD_API_KEY) {
+                    // an import with a valid API key was interrupted by a restart of Fick
+                    return@mapValues integration.copy(lastStatus = IntegrationStatus.NOT_STARTED)
+                }
             }
             return@mapValues integration
         })
@@ -78,6 +80,9 @@ class IntegrationSchedulerImpl @Inject private constructor(
                 count = integrationByUser.size
             }
             for ((user, integration) in integrationByUser) {
+                if (integration.lastStatus == IntegrationStatus.ERROR_BAD_API_KEY) {
+                    continue
+                }
                 if (integration.lastStatus != null && !integration.lastStatus.isTerminal) {
                     if (integration.lastStatus != IntegrationStatus.NOT_STARTED) {
                         // import is ongoing
@@ -118,6 +123,10 @@ class IntegrationSchedulerImpl @Inject private constructor(
                         integration.lastStatus?.isTerminal != true) {
                     return@map "integration ${integration.id} for user ${user.username()} is" +
                             " running right now"
+                }
+                if (integration.lastStatus == IntegrationStatus.ERROR_BAD_API_KEY) {
+                    return@map "integration ${integration.id} for user ${user.username()} will " +
+                            "not run again because its API key appears to be invalid"
                 }
                 val untilNext = Ordering.natural<Duration>().max(
                         IMPORT_REFRESH_INTERVAL - getTimeSinceLastModified(integration),

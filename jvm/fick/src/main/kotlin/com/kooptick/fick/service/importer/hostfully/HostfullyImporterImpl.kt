@@ -30,6 +30,7 @@ import com.kooptick.fick.entity.parseCheckInDate
 import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.hoom.HoomClient
+import com.kooptick.fick.hostfully.HostfullyHttpApiKeyException
 import com.kooptick.fick.hostfully.HostfullyClient
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -82,14 +83,21 @@ class HostfullyImporterImpl @Inject private constructor(
         val agencies: ImmutableList<HostfullyAgency>
         try {
             agencies = hostfully.getAgencies(credentials)
+        } catch (e: HostfullyHttpApiKeyException) {
+            failIntegration(
+                    hoom,
+                    integration,
+                    e,
+                    "Integration for $user failed. Error: ${e.message}",
+                    IntegrationStatus.ERROR_BAD_API_KEY)
+            return
         } catch (e: IOException) {
             failIntegration(
                     hoom,
                     integration,
                     e,
-                    "Integration for $user failed. The API key may be incorrect. Error: " +
-                            "${e.message}",
-                    IntegrationStatus.ERROR_BAD_API_KEY)
+                    "Integration for $user failed. Error: ${e.message}",
+                    IntegrationStatus.ERROR_UNKNOWN)
             return
         }
         if (agencies.size != 1) {
