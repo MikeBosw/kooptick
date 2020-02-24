@@ -6,6 +6,7 @@ import { RealtyContext } from '../../context/RealtyContext'
 import { useQuery } from '@apollo/react-hooks'
 import { Booking } from '../../services/realtor'
 import MaterialTable from 'material-table'
+import Button from '@material-ui/core/Button'
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
@@ -30,11 +31,14 @@ const styles = (theme: Theme) => ({
   invoiceHelperErrorText: {
     color: 'red'
   },
-  foo: {
-    color: 'gray'
-  },
-  bar: {
-    color: 'black'
+  createButton: {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+    '&:hover': {
+      backgroundColor: theme.palette.primary.light,
+      color: theme.palette.primary.contrastText
+    },
+    marginBottom: theme.spacing()
   }
 })
 
@@ -98,10 +102,8 @@ const BookingsTable: React.FunctionComponent<{
         pageSize: Math.min(bookings.length, 100),
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
-        showSelectAllCheckbox: false,
-        exportAllData: true,
-        exportButton: true,
-        search: false,
+        showSelectAllCheckbox: true,
+        search: true,
         showTextRowsSelected: false,
         rowStyle: rowData => {
           if (rowData.status !== 'booked') {
@@ -111,9 +113,9 @@ const BookingsTable: React.FunctionComponent<{
         }
       }}
       onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
-        onSelectionChange(row, !!row.tableData?.checked)
+        onSelectionChange(row, !!(row && row.tableData?.checked))
       }}
-      title="Select Bookings"
+      title="Select some bookings."
     />
   )
 }
@@ -198,6 +200,16 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                     </Grid>
                   </Grid>
                 )}
+                {bookingsLoaded && (
+                  <Grid item>
+                    <Button
+                      disabled={!bookingsSelected || bookingsSelected.size <= 0}
+                      className={classes.createButton}
+                    >
+                      Create Invoice
+                    </Button>
+                  </Grid>
+                )}
                 {helperText && (
                   <Grid item>
                     <Typography
@@ -221,6 +233,9 @@ const CreateInvoiceRaw: React.FunctionComponent<{
               bookings={bookings.bookings_booking}
               bookingsSelected={new Set(bookingsSelected.keys())}
               onSelectionChange={(booking, isSelected) => {
+                if (!booking) {
+                  return
+                }
                 const bookingsSelectedNew = new Map(bookingsSelected)
                 let somethingChanged = false
                 if (isSelected) {
