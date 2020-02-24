@@ -19,7 +19,10 @@ const GET_INVOICES = gql`
         user_id
       }
       invoices_invoice_bookings {
-        booking_id
+        bookings_booking {
+          id
+          realty_id
+        }
       }
       invoices_customlineitems {
         cents
@@ -46,11 +49,18 @@ const GET_INVOICE_CLIENTS = gql`
   }
 `
 
+interface InvoiceBookingStub {
+  bookings_booking: {
+    id: string
+    realty_id: string
+  }
+}
+
 export interface InvoiceStub {
   readonly name: string
   readonly user_id: string
   readonly invoices_invoiceclient: InvoiceClient
-  readonly invoices_invoice_bookings: []
+  readonly invoices_invoice_bookings: ReadonlyArray<InvoiceBookingStub>
   readonly invoices_customlineitems: []
 }
 

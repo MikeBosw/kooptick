@@ -8,6 +8,8 @@ import { Booking } from '../../services/realtor'
 import MaterialTable from 'material-table'
 import Button from '@material-ui/core/Button'
 import { ApolloError } from 'apollo-client'
+import { AccountingContext } from '../../context/AccountingContext'
+import { InvoiceClient } from '../../services/accountant'
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
@@ -265,6 +267,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const { realtyId } = props
   const classes = useStyles()
   const { realties, loaded: realtiesLoaded } = useContext(RealtyContext)
+  const { invoices, invoicesLoaded } = useContext(AccountingContext)
   const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
   const bookingsData = useQuery(GET_BOOKINGS, {
     onError: error => {
@@ -287,9 +290,30 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   let isHelperTextError
   if (!realtiesLoaded) {
     helperText = 'Loading realty details...'
+  } else if (!invoicesLoaded) {
+    helperText = 'Loading invoicing details...'
   } else if (!realty) {
     helperText = 'No such listing.'
     isHelperTextError = true
+  }
+
+  // we either need to have them create the invoice client (the name of the property owner), or
+  // select bookings to include, depending on whether the client's already been created/specified.
+
+  let invoiceClient: InvoiceClient | undefined
+  if (realty && invoicesLoaded) {
+    for (const invoice of invoices) {
+      if (!invoice.invoices_invoiceclient) {
+        continue
+      }
+      for (const booking of invoice.invoices_invoice_bookings) {
+        if (booking.bookings_booking.realty_id === realtyId) {
+          // ASSUMPTION: only one client per realty - at least for now
+          invoiceClient = invoice.invoices_invoiceclient
+          break
+        }
+      }
+    }
   }
 
   return (
@@ -302,7 +326,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                 <Grid item>
                   <Typography variant={'h6'}>{realty?.address}</Typography>
                 </Grid>
-                {!!realty && (
+                {!!invoiceClient && (
                   <SelectBookingsHeader data={bookingsData} selected={bookingsSelected} />
                 )}
                 {!!helperText && (
@@ -312,7 +336,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             </RisingCard>
           </Grid>
         )}
-        {realty && (
+        {!!invoiceClient && (
           <SelectBookingsBody
             data={bookingsData}
             selected={bookingsSelected}
