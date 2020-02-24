@@ -1,5 +1,9 @@
+from typing import List
+
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated, BasePermission
 
+from bookings.models import Booking
 from hoom.common.auth import AuthorizingModelViewSet
 from invoices.models import Invoice, CustomLineItem, InvoiceClient
 from invoices.serializers import InvoiceSerializer, InvoiceClientSerializer, \
@@ -32,6 +36,20 @@ class InvoiceViewSet(AuthorizingModelViewSet):
 
     def get_model(self) -> type:
         return Invoice
+
+    def perform_create(self, serializer):
+        # we have to write all this just because there's a many-to-many field.
+        # really?
+        bookings: List[Booking] = serializer.validated_data.get('bookings')
+        for booking in bookings:
+            if booking.realty.user != self.request.user:
+                raise PermissionDenied()
+        del serializer.validated_data['bookings']
+        invoice: Invoice = super().perform_create(serializer)
+        invoice.save()
+        invoice.bookings.add(*[b.id for b in bookings])
+        invoice.save()
+        print('created', invoice, 'with bookings', bookings)
 
 
 class CustomLineItemViewSet(AuthorizingModelViewSet):

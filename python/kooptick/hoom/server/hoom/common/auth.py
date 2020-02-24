@@ -20,8 +20,9 @@ class AuthorizingModelViewSet(ModelViewSet):
         return queryset.filter(user=self.request.user)
 
     def perform_create(self, serializer):
+        obj = self.get_model()(**serializer.validated_data)
         for permission in self.get_permissions():
-            obj = self.get_model()(**serializer.validated_data)
             if not permission.has_object_permission(self.request, self, obj):
                 raise PermissionDenied()
         super().perform_create(serializer)
+        return obj
