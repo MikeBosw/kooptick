@@ -39,7 +39,7 @@ class InvoiceViewSet(AuthorizingModelViewSet):
 
     def perform_create(self, serializer):
         # we have to write all this just because there's a many-to-many field.
-        # really?
+        # really? the bookings already exist. we just need them related.
         bookings: List[Booking] = serializer.validated_data.get('bookings')
         for booking in bookings:
             if booking.realty.user != self.request.user:
