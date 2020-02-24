@@ -7,6 +7,7 @@ import { useQuery } from '@apollo/react-hooks'
 import { Booking } from '../../services/realtor'
 import MaterialTable from 'material-table'
 import Button from '@material-ui/core/Button'
+import { ApolloError } from 'apollo-client'
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
@@ -38,6 +39,7 @@ const styles = (theme: Theme) => ({
       backgroundColor: theme.palette.primary.light,
       color: theme.palette.primary.contrastText
     },
+    marginTop: theme.spacing(),
     marginBottom: theme.spacing()
   }
 })
@@ -65,6 +67,25 @@ const toPrettyStatus = (status: string) => {
 }
 
 const useStyles = makeStyles(styles)
+
+const HelperTextRaw: React.FunctionComponent<{ helperText?: string; isError: boolean }> = ({
+  helperText,
+  isError
+}) => {
+  const classes = useStyles()
+  if (!helperText) {
+    return <span />
+  }
+  return (
+    <Grid item>
+      <Typography className={isError ? classes.invoiceHelperErrorText : classes.invoiceHelperText}>
+        {helperText}
+      </Typography>
+    </Grid>
+  )
+}
+
+const HelperText = withStyles(styles)(HelperTextRaw)
 
 const BookingsTable: React.FunctionComponent<{
   bookings: Booking[]
@@ -120,6 +141,119 @@ const BookingsTable: React.FunctionComponent<{
   )
 }
 
+interface QueryResult {
+  loading: boolean
+  error?: ApolloError
+  data: any
+}
+
+const SelectBookingsHeaderRaw: React.FunctionComponent<{
+  data: QueryResult
+  selected: Map<string, Booking>
+}> = ({ data, selected }) => {
+  const classes = useStyles()
+  const { loading: bookingsLoading, error: bookingsError, data: bookings } = data
+
+  let helperText
+  let isHelperTextError
+  let bookingsLoaded
+  if (bookingsLoading) {
+    helperText = `Loading bookings...`
+  } else if (bookingsError) {
+    helperText = `Bookings could not be loaded for this property.`
+    isHelperTextError = true
+  } else if (bookings.bookings_booking.length === 0) {
+    helperText = `There are no bookings for this property.`
+  } else {
+    bookingsLoaded = true
+  }
+
+  let revenue = 0
+  let cleaningFee = 0
+  for (const booking of selected.values()) {
+    revenue += booking.revenue
+    cleaningFee += booking.cleaning_fee
+  }
+
+  return (
+    <span>
+      {bookingsLoaded && (
+        <Grid item>
+          <Grid container direction="column" alignItems="center">
+            <Grid item>
+              <Typography>Revenue: ${Math.floor(revenue * 100) / 100}</Typography>
+            </Grid>
+            <Grid item>
+              <Typography>Cleaning Fee: ${Math.floor(cleaningFee * 100) / 100}</Typography>
+            </Grid>
+          </Grid>
+        </Grid>
+      )}
+      {bookingsLoaded && (
+        <Grid item>
+          <Button disabled={!selected || selected.size <= 0} className={classes.createButton}>
+            Create Invoice
+          </Button>
+        </Grid>
+      )}
+      {!!helperText && <HelperText helperText={helperText} isError={!!isHelperTextError} />}
+    </span>
+  )
+}
+
+const SelectBookingsHeader = withStyles(styles)(SelectBookingsHeaderRaw)
+
+const SelectBookingsBodyRaw: React.FunctionComponent<{
+  data: QueryResult
+  selected: Map<string, Booking>
+  setSelected: React.Dispatch<React.SetStateAction<Map<string, Booking>>>
+}> = ({ data, selected, setSelected }) => {
+  const { loading: bookingsLoading, error: bookingsError, data: bookings } = data
+
+  const bookingsLoaded = !(
+    bookingsLoading ||
+    bookingsError ||
+    bookings.bookings_booking.length === 0
+  )
+
+  return (
+    <span>
+      {bookingsLoaded && (
+        <Grid item>
+          <BookingsTable
+            bookings={bookings.bookings_booking}
+            bookingsSelected={new Set(selected.keys())}
+            onSelectionChange={(booking, isSelected) => {
+              if (!booking) {
+                return
+              }
+              const selectedNew = new Map(selected)
+              let somethingChanged = false
+              if (isSelected) {
+                if (!selectedNew.has(booking.id)) {
+                  selectedNew.set(booking.id, booking)
+                  somethingChanged = true
+                }
+              } else {
+                if (selectedNew.has(booking.id)) {
+                  selectedNew.delete(booking.id)
+                  somethingChanged = true
+                }
+              }
+              if (!somethingChanged) {
+                return
+              }
+              setSelected(selectedNew)
+            }}
+          />
+        </Grid>
+      )}
+    </span>
+  )
+}
+
+const SelectBookingsBody = withStyles(styles)(SelectBookingsBodyRaw)
+
 const CreateInvoiceRaw: React.FunctionComponent<{
   default?: boolean
   path?: string
@@ -127,8 +261,17 @@ const CreateInvoiceRaw: React.FunctionComponent<{
 }> = props => {
   const { realtyId } = props
   const classes = useStyles()
-  const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
   const { realties, loaded: realtiesLoaded } = useContext(RealtyContext)
+  const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
+  const bookingsData = useQuery(GET_BOOKINGS, {
+    onError: error => {
+      console.error(`error loading bookings for ${realtyId}:`, error)
+    },
+    onCompleted: data => {
+      console.log('bookings:', data)
+    },
+    variables: { realtyId: realtyId }
+  })
 
   let realty
   if (realtiesLoaded) {
@@ -137,43 +280,13 @@ const CreateInvoiceRaw: React.FunctionComponent<{
     realty = undefined
   }
 
-  let revenue = 0
-  let cleaningFee = 0
-  for (const booking of bookingsSelected.values()) {
-    revenue += booking.revenue
-    cleaningFee += booking.cleaning_fee
-  }
-
-  const { loading: bookingsLoading, error: bookingsError, data: bookings } = useQuery(
-    GET_BOOKINGS,
-    {
-      onError: error => {
-        console.error(`error loading bookings for ${realtyId}:`, error)
-      },
-      onCompleted: data => {
-        console.log('bookings:', data)
-      },
-      variables: { realtyId: realtyId }
-    }
-  )
-
   let helperText
   let isHelperTextError
-  let bookingsLoaded
   if (!realtiesLoaded) {
     helperText = 'Loading realty details...'
   } else if (!realty) {
     helperText = 'No such listing.'
     isHelperTextError = true
-  } else if (bookingsLoading) {
-    helperText = `Loading bookings...`
-  } else if (bookingsError) {
-    helperText = `Bookings could not be loaded for ${realty.address}.`
-    isHelperTextError = true
-  } else if (bookings.bookings_booking.length === 0) {
-    helperText = `There are no bookings for ${realty.address}.`
-  } else {
-    bookingsLoaded = true
   }
 
   return (
@@ -186,76 +299,22 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                 <Grid item>
                   <Typography variant={'h6'}>{realty?.address}</Typography>
                 </Grid>
-                {bookingsLoaded && (
-                  <Grid item>
-                    <Grid container direction="column" alignItems="center">
-                      <Grid item>
-                        <Typography>Revenue: ${Math.floor(revenue * 100) / 100}</Typography>
-                      </Grid>
-                      <Grid item>
-                        <Typography>
-                          Cleaning Fee: ${Math.floor(cleaningFee * 100) / 100}
-                        </Typography>
-                      </Grid>
-                    </Grid>
-                  </Grid>
+                {!!realty && (
+                  <SelectBookingsHeader data={bookingsData} selected={bookingsSelected} />
                 )}
-                {bookingsLoaded && (
-                  <Grid item>
-                    <Button
-                      disabled={!bookingsSelected || bookingsSelected.size <= 0}
-                      className={classes.createButton}
-                    >
-                      Create Invoice
-                    </Button>
-                  </Grid>
-                )}
-                {helperText && (
-                  <Grid item>
-                    <Typography
-                      className={
-                        isHelperTextError
-                          ? classes.invoiceHelperErrorText
-                          : classes.invoiceHelperText
-                      }
-                    >
-                      {helperText}
-                    </Typography>
-                  </Grid>
+                {!!helperText && (
+                  <HelperText helperText={helperText} isError={!!isHelperTextError} />
                 )}
               </Grid>
             </RisingCard>
           </Grid>
         )}
-        {bookingsLoaded && (
-          <Grid item>
-            <BookingsTable
-              bookings={bookings.bookings_booking}
-              bookingsSelected={new Set(bookingsSelected.keys())}
-              onSelectionChange={(booking, isSelected) => {
-                if (!booking) {
-                  return
-                }
-                const bookingsSelectedNew = new Map(bookingsSelected)
-                let somethingChanged = false
-                if (isSelected) {
-                  if (!bookingsSelectedNew.has(booking.id)) {
-                    bookingsSelectedNew.set(booking.id, booking)
-                    somethingChanged = true
-                  }
-                } else {
-                  if (bookingsSelectedNew.has(booking.id)) {
-                    bookingsSelectedNew.delete(booking.id)
-                    somethingChanged = true
-                  }
-                }
-                if (!somethingChanged) {
-                  return
-                }
-                setBookingsSelected(bookingsSelectedNew)
-              }}
-            />
-          </Grid>
+        {realty && (
+          <SelectBookingsBody
+            data={bookingsData}
+            selected={bookingsSelected}
+            setSelected={setBookingsSelected}
+          />
         )}
       </Grid>
     </Container>
