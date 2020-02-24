@@ -44,6 +44,9 @@ const styles = (theme: Theme) => ({
   }
 })
 
+// I would prefer to have booking lookups done via some booking-encapsulating thing so as to stay
+// consistent with the ServiceContext approach we use in most places but I'm skipping it cuz SHIP
+
 const GET_BOOKINGS = gql`
   query Bookings($realtyId: uuid!) {
     bookings_booking(where: { realty_id: { _eq: $realtyId } }) {
