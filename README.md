@@ -27,3 +27,19 @@ JWT signing and verifying keys were generated as follows.
         )
 
 
+Architecture was designed as follows.
+
+BACKEND
+
+Postgres: the source of truth.
+Hasura: streams data from Postgres to the front-end using GraphQL; read-only.
+Hoom: Django service. Manages the schema versions, writes data to Postgres, and provides auth. I chose this because Hasura's auth story for writes wasn't great and it seemed easier than creating schemas by hand. I'm regretting it.
+ktlb: an image I had to create to manage the SSL cert and bloody load-balancing because k8 gateways (or something) simply weren't working on GCP.
+Fick: everything else. Imports the data from Hostfully. Schedules and runs repeated imports to keep data refresh.
+
+Everything above *except* Postgres is managed by Kubernetes.
+
+FRONTEND
+
+Gatsby and Netlify
+
