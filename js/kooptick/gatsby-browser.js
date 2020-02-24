@@ -20,6 +20,8 @@ import { Fick } from './src/services/fick'
 import { Integrator } from './src/services/integrator'
 import { IntegrationProvider } from './src/context/IntegrationContext'
 import { ApolloProvider } from '@apollo/react-hooks'
+import { Accountant } from './src/services/accountant'
+import { AccountingProvider } from './src/context/AccountingContext'
 
 class WrapperRaw extends React.Component {
   constructor(props, context) {
@@ -35,11 +37,26 @@ class WrapperRaw extends React.Component {
       spaghetti.setRealties(realties)
     })
 
+    const accountant = new Accountant(
+      hoom,
+      invoices => {
+        spaghetti.setInvoices(invoices)
+      },
+      invoiceClients => {
+        spaghetti.setInvoiceClients(invoiceClients)
+      }
+    )
+
     const integrator = new Integrator(fick, integrations => {
       spaghetti.setIntegrations(integrations)
     })
 
-    const streem = new Streem([realtor, integrator])
+    const subscribers = [realtor, integrator]
+    for (const subscriber of accountant.getSubscribers()) {
+      subscribers.push(subscriber)
+    }
+
+    const streem = new Streem(subscribers)
 
     const onAuth = (authState, accessToken) => {
       spaghetti.onAuth(authState)
@@ -66,7 +83,7 @@ class WrapperRaw extends React.Component {
 
     const auth = new Auth(hoom, onAuth, onAuthRefresh, onSignOut)
 
-    const services = new Services(auth, realtor, integrator, streem)
+    const services = new Services(auth, realtor, integrator, accountant, streem)
 
     this.state = { spaghetti, services }
   }
@@ -88,15 +105,17 @@ class WrapperRaw extends React.Component {
           <AuthProvider value={spaghetti.getAuth()}>
             <RealtyProvider value={spaghetti.getRealty()}>
               <IntegrationProvider value={spaghetti.getIntegrations()}>
-                <ServicesProvider value={services}>
-                  {services.streem.client ? (
-                    <ApolloProvider client={services.streem.client}>
-                      {this.props.children}
-                    </ApolloProvider>
-                  ) : (
-                    <span>{this.props.children}</span>
-                  )}
-                </ServicesProvider>
+                <AccountingProvider value={spaghetti.getAccounting()}>
+                  <ServicesProvider value={services}>
+                    {services.streem.client ? (
+                      <ApolloProvider client={services.streem.client}>
+                        {this.props.children}
+                      </ApolloProvider>
+                    ) : (
+                      <span>{this.props.children}</span>
+                    )}
+                  </ServicesProvider>
+                </AccountingProvider>
               </IntegrationProvider>
             </RealtyProvider>
           </AuthProvider>

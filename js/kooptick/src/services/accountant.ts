@@ -1,0 +1,166 @@
+import gql from 'graphql-tag'
+import { StreemResult, StreemSubscriber } from './streem'
+import { Hoom, HoomError } from './hoom'
+import { AsyncResult, Result } from '../lib/result'
+
+const GET_INVOICES = gql`
+  subscription($userId: uuid!) {
+    invoices_invoice(where: { user_id: { _eq: $userId } }) {
+      id
+      name
+      user_id
+      invoices_invoiceclient {
+        id
+        address
+        email
+        first_name
+        last_name
+        phone_number
+        user_id
+      }
+      invoices_invoice_bookings {
+        booking_id
+      }
+      invoices_customlineitems {
+        cents
+        id
+        name
+        timestamp
+        invoice_id
+      }
+    }
+  }
+`
+
+const GET_INVOICE_CLIENTS = gql`
+  subscription($userId: uuid!) {
+    invoices_invoiceclient(where: { user_id: { _eq: $userId } }) {
+      address
+      email
+      first_name
+      id
+      last_name
+      phone_number
+      user_id
+    }
+  }
+`
+
+export interface InvoiceStub {
+  readonly name: string
+  readonly user_id: string
+  readonly invoices_invoiceclient: InvoiceClient
+  readonly invoices_invoice_bookings: []
+  readonly invoices_customlineitems: []
+}
+
+export interface InvoiceClientStub {
+  readonly cents: number
+  readonly name: string
+  readonly timestamp: string
+  readonly invoice_id: string
+}
+
+export interface InvoiceClient extends InvoiceClientStub {
+  readonly id: string
+}
+
+export interface Invoice extends InvoiceStub {
+  readonly id: string
+}
+
+type InvoiceData = { invoices_invoice: Invoice[] }
+
+type InvoiceClientData = { invoices_invoiceclient: InvoiceClient[] }
+
+class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
+  private readonly onInvoices: (invoices: Invoice[]) => {}
+
+  constructor(onInvoices: (invoices: Invoice[]) => {}) {
+    this.onInvoices = onInvoices
+  }
+
+  getQuery(userId: string) {
+    return { query: GET_INVOICES, variables: { userId } }
+  }
+
+  onDisconnect() {
+    this.onInvoices([])
+  }
+
+  onUpdate(result: StreemResult<InvoiceData>) {
+    if (!result.data) {
+      return
+    }
+    this.onInvoices(result.data.invoices_invoice)
+  }
+}
+
+class InvoiceClientSubscriber implements StreemSubscriber<InvoiceClientData> {
+  private readonly onInvoiceClients: (invoiceClients: InvoiceClient[]) => {}
+
+  constructor(onInvoiceClients: (invoiceClients: InvoiceClient[]) => {}) {
+    this.onInvoiceClients = onInvoiceClients
+  }
+
+  getQuery(userId: string) {
+    return { query: GET_INVOICE_CLIENTS, variables: { userId } }
+  }
+
+  onDisconnect() {
+    this.onInvoiceClients([])
+  }
+
+  onUpdate(result: StreemResult<InvoiceClientData>) {
+    if (!result.data) {
+      return
+    }
+    this.onInvoiceClients(result.data.invoices_invoiceclient)
+  }
+}
+
+export class Accountant {
+  private readonly hoom: Hoom
+  private readonly invoiceSubscriber: InvoiceSubscriber
+  private readonly invoiceClientSubscriber: InvoiceClientSubscriber
+
+  constructor(
+    hoom: Hoom,
+    onInvoices: (invoices: Invoice[]) => {},
+    onInvoiceClients: (invoiceClients: InvoiceClient[]) => {}
+  ) {
+    this.hoom = hoom
+    this.invoiceSubscriber = new InvoiceSubscriber(onInvoices)
+    this.invoiceClientSubscriber = new InvoiceClientSubscriber(onInvoiceClients)
+  }
+
+  getSubscribers(): ReadonlyArray<StreemSubscriber<any>> {
+    return [this.invoiceSubscriber, this.invoiceClientSubscriber]
+  }
+
+  async createInvoiceClient(client: InvoiceClientStub): AsyncResult<InvoiceClient, HoomError> {
+    const result: Result<InvoiceClientStub & { url: string }, HoomError> = await this.hoom.httpPost(
+      'clients',
+      client
+    )
+    const idFromUrl = (url: string) =>
+      url.substring(url.substring(0, url.length - 1).lastIndexOf('/'), url.length - 1)
+    return result.map((stub: InvoiceClientStub & { url: string }) => ({
+      ...stub,
+      id: idFromUrl(stub.url)
+    }))
+  }
+
+  async createInvoice(invoice: InvoiceStub): AsyncResult<Invoice, HoomError> {
+    const result: Result<InvoiceStub & { url: string }, HoomError> = await this.hoom.httpPost(
+      'invoices',
+      invoice
+    )
+    const idFromUrl = (url: string) =>
+      url.substring(url.substring(0, url.length - 1).lastIndexOf('/'), url.length - 1)
+    return result.map((stub: InvoiceStub & { url: string }) => ({
+      ...stub,
+      id: idFromUrl(stub.url)
+    }))
+  }
+}

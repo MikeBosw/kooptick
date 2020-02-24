@@ -6,6 +6,9 @@ import { RealtyState } from '../context/RealtyContext'
 import { IntegrationSpaghetti } from './IntegrationSpaghetti'
 import { IntegrationState } from '../context/IntegrationContext'
 import { Integration } from '../services/integrator'
+import { Invoice, InvoiceClient } from '../services/accountant'
+import { AccountingSpaghetti } from './AccountingSpaghetti'
+import { AccountingState } from '../context/AccountingContext'
 
 /**
  * Global, stateful context for the entire app.
@@ -25,6 +28,7 @@ export class Spaghetti {
    */
   private readonly authSpaghetti: AuthSpaghetti
   private readonly realtySpaghetti: RealtySpaghetti
+  private readonly accountingSpaghetti: AccountingSpaghetti
   private readonly integrationSpaghetti: IntegrationSpaghetti
   private readonly onChange: (spaghetti: Spaghetti) => void
 
@@ -32,7 +36,8 @@ export class Spaghetti {
     onChange: (spaghetti: Spaghetti) => void,
     authSpaghetti?: AuthSpaghetti,
     realtySpaghetti?: RealtySpaghetti,
-    integrationSpaghetti?: IntegrationSpaghetti
+    integrationSpaghetti?: IntegrationSpaghetti,
+    accountingSpaghetti?: AccountingSpaghetti
   ) {
     this.clone = this.clone.bind(this)
     const childOnChange = () => {
@@ -41,6 +46,7 @@ export class Spaghetti {
     this.authSpaghetti = authSpaghetti || new AuthSpaghetti(childOnChange)
     this.realtySpaghetti = realtySpaghetti || new RealtySpaghetti(childOnChange)
     this.integrationSpaghetti = integrationSpaghetti || new IntegrationSpaghetti(childOnChange)
+    this.accountingSpaghetti = accountingSpaghetti || new AccountingSpaghetti(childOnChange)
   }
 
   private clone(): Spaghetti {
@@ -48,7 +54,8 @@ export class Spaghetti {
       this.onChange,
       this.authSpaghetti,
       this.realtySpaghetti,
-      this.integrationSpaghetti
+      this.integrationSpaghetti,
+      this.accountingSpaghetti
     )
   }
 
@@ -60,6 +67,14 @@ export class Spaghetti {
     this.realtySpaghetti.setRealties(realties)
   }
 
+  setInvoices(invoices: Invoice[]) {
+    this.accountingSpaghetti.setInvoices(invoices)
+  }
+
+  setInvoiceClients(invoiceClients: InvoiceClient[]) {
+    this.accountingSpaghetti.setInvoiceClients(invoiceClients)
+  }
+
   setIntegrations(integrations: Integration[]) {
     this.integrationSpaghetti.setIntegrations(integrations)
   }
@@ -68,6 +83,7 @@ export class Spaghetti {
     this.realtySpaghetti.clear()
     this.authSpaghetti.clear()
     this.integrationSpaghetti.clear()
+    this.accountingSpaghetti.clear()
   }
 
   getAuth(): AuthState {
@@ -80,5 +96,9 @@ export class Spaghetti {
 
   getIntegrations(): IntegrationState {
     return this.integrationSpaghetti.getState()
+  }
+
+  getAccounting(): AccountingState {
+    return this.accountingSpaghetti.getState()
   }
 }
