@@ -5,6 +5,7 @@ from django.db import models
 from simple_history.models import HistoricalRecords
 
 from bookings.models import Booking
+from realties.models import Realty
 
 
 class InvoiceClient(models.Model):
@@ -16,6 +17,7 @@ class InvoiceClient(models.Model):
     email = models.EmailField(blank=True)
     address = models.CharField(max_length=512, blank=True)
     phone_number = models.CharField(max_length=30, blank=True)
+    realties = models.ManyToManyField(Realty, blank=True)
 
 
 class Invoice(models.Model):
