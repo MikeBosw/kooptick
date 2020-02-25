@@ -1,10 +1,12 @@
 import uuid
+from datetime import datetime
 
 from django.contrib.auth import get_user_model
 from django.db import models
 from simple_history.models import HistoricalRecords
 
 from bookings.models import Booking
+from hoom.common import timestamps
 from realties.models import Realty
 
 
@@ -27,6 +29,7 @@ class Invoice(models.Model):
     name = models.CharField(max_length=512, blank=True)
     client = models.ForeignKey(InvoiceClient, on_delete=models.PROTECT)
     bookings = models.ManyToManyField(Booking, blank=True)
+    created = models.DateTimeField(null=False, default=timestamps.now_utc)
 
 
 class CustomLineItem(models.Model):
