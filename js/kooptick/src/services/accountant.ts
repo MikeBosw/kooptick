@@ -11,6 +11,7 @@ const GET_INVOICES = gql`
       id
       name
       user_id
+      created
       invoices_invoiceclient {
         id
         address
@@ -31,6 +32,8 @@ const GET_INVOICES = gql`
         bookings_booking {
           id
           realty_id
+          start_at
+          end_at
         }
       }
       invoices_customlineitems {
@@ -77,6 +80,8 @@ interface InvoiceBookingStub {
   bookings_booking: {
     id: string
     realty_id: string
+    start_at: string
+    end_at: string
   }
 }
 
@@ -127,6 +132,7 @@ export interface Invoice extends InvoiceBase {
   readonly invoices_invoice_bookings: ReadonlyArray<InvoiceBookingStub>
   readonly invoices_customlineitems: []
   readonly user_id: string
+  readonly created: string
 }
 
 type InvoiceData = { invoices_invoice: Invoice[] }

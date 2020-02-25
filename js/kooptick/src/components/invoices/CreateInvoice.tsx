@@ -21,7 +21,10 @@ import { InvoiceClient } from '../../services/accountant'
 import { CreateInvoiceClient } from './CreateInvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
-// import { navigate } from '@reach/router'
+
+// For the create invoice page...
+// 1. Sort by date descending
+// 2. Include a date range filter
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
@@ -229,29 +232,10 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                     bookings: [...selected.values()]
                   })
                   setSaveUnderway(false)
-                  result
-                    .ifFailure(e => {
-                      console.log('failed to create invoice:', e)
-                      setSaveErrorText("Sorry, that didn't work. Please email help@kooptick.com.")
-                    })
-                    .ifOk(invoice => {
-                      // TODO: implement this, and change the URL pattern so that it's
-                      //   invoices/:invoiceId and invoices/create/:realtyId and invoices/
-
-                      // For the edit invoice page...
-                      // 1. Include custom line items
-                      // 2. Include booking line items
-                      // 3. Custom revenue percentage
-
-                      // For the create invoice page...
-                      // 1. Sort by date descending
-                      // 2. Include a date range filter
-
-                      // For the list invoices page...
-                      // 1. List the invoices by name, with min and max dates included
-
-                      console.log('pretending to navigate to the invoice edit page for', invoice.id)
-                    })
+                  result.ifFailure(e => {
+                    console.log('failed to create invoice:', e)
+                    setSaveErrorText("Sorry, that didn't work. Please email help@kooptick.com.")
+                  })
                 }}
               >
                 Create Invoice

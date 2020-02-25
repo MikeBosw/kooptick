@@ -3,6 +3,11 @@ import React, { useContext } from 'react'
 import { RisingCard } from '../RisingCard'
 import { AccountingContext } from '../../context/AccountingContext'
 
+// For the edit invoice page...
+// 1. Include custom line items
+// 2. Include booking line items
+// 3. Custom revenue percentage
+
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {}
@@ -30,7 +35,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     )
   }
   const invoice = invoices.find(i => i.id === invoiceId)
-  if (!invoice) {
+  if (invoicesLoaded && !invoice) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
         <RisingCard className={classes.invoiceContent}>There is no such invoice.</RisingCard>

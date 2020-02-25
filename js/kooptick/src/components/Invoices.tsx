@@ -41,10 +41,18 @@ const InvoicesRaw: React.FunctionComponent<{
   const invoiceToViewAndEdit = invoicesForRealty.length === 1 ? invoicesForRealty[0] : undefined
   const defaultIsCreate = !!realty && invoicesForRealty.length === 0
   const defaultIsViewAndEdit = !!realty && invoicesForRealty.length === 1
-  const defaultIsList = !!realty && invoicesForRealty.length > 1
+  const defaultIsList = !!((!realty && invoices) || invoicesForRealty.length > 1)
   if (!defaultIsCreate && !defaultIsViewAndEdit && !defaultIsList) {
     navigate('/app').then()
   }
+  console.log(
+    'defaultIsCreate:',
+    defaultIsCreate,
+    'defaultIsViewAndEdit:',
+    defaultIsViewAndEdit,
+    'defaultIsList:',
+    defaultIsList
+  )
   const loaded = realtiesLoaded && integrationsLoaded && invoicesLoaded
 
   return (
@@ -61,7 +69,7 @@ const InvoicesRaw: React.FunctionComponent<{
           <ListInvoices key={'list'} path={'/all'} default={defaultIsList} realty={realty} />
           <EditAndViewInvoice
             key={'editAndView'}
-            path={'/:invoiceId'}
+            path={'/detail/:invoiceId'}
             default={defaultIsViewAndEdit}
             nonPathInvoiceId={invoiceToViewAndEdit?.id}
           />
