@@ -3,8 +3,7 @@ import React, { useContext } from 'react'
 import { RealtyContext } from '../context/RealtyContext'
 import { AuthContext } from '../context/AuthContext'
 import { IntegrationContext } from '../context/IntegrationContext'
-import { Router, navigate } from '@reach/router'
-import SignInOrUpForm from './SignInOrUpForm'
+import { navigate, Router } from '@reach/router'
 import { LoadingScreen } from './LoadingScreen'
 import { CreateInvoice } from './invoices/CreateInvoice'
 import { AccountingContext } from '../context/AccountingContext'
@@ -31,12 +30,8 @@ const InvoicesRaw: React.FunctionComponent<{
   const { loaded: integrationsLoaded } = useContext(IntegrationContext)
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
 
-  if (authState.userStatus === 'anonymous') {
-    return (
-      <Router basepath={'app'}>
-        <SignInOrUpForm default redirect={'./'} />
-      </Router>
-    )
+  if (authState.userStatus !== 'authenticated') {
+    return <span />
   }
   const realty = realties.find(r => r.id === realtyId)
   if (realtyId && !realty) {
@@ -47,24 +42,15 @@ const InvoicesRaw: React.FunctionComponent<{
   const defaultIsCreate = !!realty && invoicesForRealty.length === 0
   const defaultIsViewAndEdit = !!realty && invoicesForRealty.length === 1
   const defaultIsList = !!realty && invoicesForRealty.length > 1
-
   if (!defaultIsCreate && !defaultIsViewAndEdit && !defaultIsList) {
     navigate('/app').then()
   }
-
-  console.log(
-    'defaultIsCreate:',
-    defaultIsCreate,
-    'defaultIsViewAndEdit:',
-    defaultIsViewAndEdit,
-    'defaultIsList:',
-    defaultIsList
-  )
+  const loaded = realtiesLoaded && integrationsLoaded && invoicesLoaded
 
   return (
     <div className={classes.containerDiv}>
-      <LoadingScreen loading={!invoicesLoaded} title={'Loading invoice details...'} />
-      {realtiesLoaded && integrationsLoaded && (
+      <LoadingScreen loading={!loaded} title={'Loading invoice details...'} />
+      {loaded && (
         <Router>
           <CreateInvoice
             key={'create'}

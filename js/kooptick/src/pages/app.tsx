@@ -40,12 +40,12 @@ const MainComponent = () => {
       </Router>
     )
   }
-  console.log('realties:', realtyState.realties)
+  const loaded = realtyState.loaded && integrationState.loaded
   const brandNewUser = isUserBrandNew(integrationState, realtyState)
   return (
     <div>
-      <LoadingScreen />
-      {realtyState.loaded && integrationState.loaded && (
+      <LoadingScreen loading={!loaded} title={'Signing you in...'} />
+      {loaded && (
         <Router basepath={'app'}>
           <Integrate key={'register'} path={'register'} default={brandNewUser} />
           <Dashboard key={'home'} path={'home'} default={!brandNewUser} />
