@@ -2,7 +2,8 @@ import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
-import { Realty } from './realtor'
+import { Booking, Realty } from './realtor'
+import { UserInfo } from './auth'
 
 const GET_INVOICES = gql`
   subscription($userId: uuid!) {
@@ -71,12 +72,14 @@ interface InvoiceBookingStub {
   }
 }
 
-export interface InvoiceStub {
+interface InvoiceBase {
   readonly name: string
-  readonly user_id: string
-  readonly invoices_invoiceclient: InvoiceClient
-  readonly invoices_invoice_bookings: ReadonlyArray<InvoiceBookingStub>
-  readonly invoices_customlineitems: []
+}
+
+export interface InvoiceStub extends InvoiceBase {
+  readonly user: UserInfo
+  readonly client: InvoiceClient
+  readonly bookings: ReadonlyArray<Booking>
 }
 
 export interface CustomLineItemStub {
@@ -110,8 +113,12 @@ export interface InvoiceClient extends InvoiceClientBase {
   }>
 }
 
-export interface Invoice extends InvoiceStub {
+export interface Invoice extends InvoiceBase {
   readonly id: string
+  readonly invoices_invoiceclient: InvoiceClient
+  readonly invoices_invoice_bookings: ReadonlyArray<InvoiceBookingStub>
+  readonly invoices_customlineitems: []
+  readonly user_id: string
 }
 
 type InvoiceData = { invoices_invoice: Invoice[] }
@@ -196,7 +203,14 @@ export class Accountant {
   }
 
   async createInvoice(invoice: InvoiceStub): AsyncResult<Invoice, HoomError> {
-    const result: Result<Invoice, HoomError> = await this.hoom.httpPost('invoices', invoice)
+    const { bookings, user, client, ...theRest } = invoice
+    const request = {
+      bookings: bookings.map(b => b.id),
+      user: user.id,
+      client: client.id,
+      ...theRest
+    }
+    const result: Result<Invoice, HoomError> = await this.hoom.httpPost('invoices', request)
     console.log('result of invoice creation call:', result)
     return result
   }

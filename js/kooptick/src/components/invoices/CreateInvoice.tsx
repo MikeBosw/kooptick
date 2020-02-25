@@ -1,4 +1,12 @@
-import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import {
+  Container,
+  FormHelperText,
+  Grid,
+  makeStyles,
+  Theme,
+  Typography,
+  withStyles
+} from '@material-ui/core'
 import React, { useContext, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import gql from 'graphql-tag'
@@ -11,11 +19,13 @@ import { ApolloError } from 'apollo-client'
 import { AccountingContext } from '../../context/AccountingContext'
 import { InvoiceClient } from '../../services/accountant'
 import { CreateInvoiceClient } from './CreateInvoiceClient'
+import { ServicesContext } from '../../context/ServiceContext'
+import { AuthContext } from '../../context/AuthContext'
+// import { navigate } from '@reach/router'
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {},
-  invoiceHelperText: {},
   detailBlob: {
     paddingLeft: theme.spacing(),
     paddingRight: theme.spacing(),
@@ -31,9 +41,6 @@ const styles = (theme: Theme) => ({
     paddingTop: theme.spacing(),
     marginBottom: theme.spacing() * 3,
     minWidth: theme.spacing() * 40
-  },
-  invoiceHelperErrorText: {
-    color: 'red'
   },
   createButton: {
     backgroundColor: theme.palette.primary.main,
@@ -78,15 +85,12 @@ const HelperTextRaw: React.FunctionComponent<{ helperText?: string; isError: boo
   helperText,
   isError
 }) => {
-  const classes = useStyles()
   if (!helperText) {
     return <span />
   }
   return (
     <Grid item>
-      <Typography className={isError ? classes.invoiceHelperErrorText : classes.invoiceHelperText}>
-        {helperText}
-      </Typography>
+      <FormHelperText error={isError}>{helperText}</FormHelperText>
     </Grid>
   )
 }
@@ -159,7 +163,15 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   client: InvoiceClient
 }> = ({ data, selected, client }) => {
   const classes = useStyles()
+  const { accountant } = useContext(ServicesContext)
+  const { userInfo } = useContext(AuthContext)
+  const [saveUnderway, setSaveUnderway] = useState(false)
+  const [saveErrorText, setSaveErrorText] = useState('')
   const { loading: bookingsLoading, error: bookingsError, data: bookings } = data
+
+  if (!userInfo) {
+    return <span />
+  }
 
   let helperText
   let isHelperTextError
@@ -203,12 +215,38 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
       )}
       {bookingsLoaded && (
         <Grid item>
-          <Button disabled={!selected || selected.size <= 0} className={classes.createButton}>
-            Create Invoice
-          </Button>
+          <Grid container direction="column" alignItems="center" justify={'center'}>
+            <Grid item>
+              <Button
+                disabled={!selected || selected.size <= 0 || saveUnderway}
+                className={classes.createButton}
+                onClick={async () => {
+                  setSaveUnderway(true)
+                  const result = await accountant.createInvoice({
+                    name: 'Untitled',
+                    user: userInfo,
+                    client: client,
+                    bookings: [...selected.values()]
+                  })
+                  setSaveUnderway(false)
+                  result
+                    .ifFailure(e => {
+                      console.log('failed to create invoice:', e)
+                      setSaveErrorText("Sorry, that didn't work. Please email help@kooptick.com.")
+                    })
+                    .ifOk(invoice => {
+                      console.log('pretending to navigate to the invoice edit page for', invoice.id)
+                    })
+                }}
+              >
+                Create Invoice
+              </Button>
+            </Grid>
+          </Grid>
         </Grid>
       )}
       {!!helperText && <HelperText helperText={helperText} isError={!!isHelperTextError} />}
+      {!!saveErrorText && <HelperText helperText={saveErrorText} isError />}
     </span>
   )
 }
