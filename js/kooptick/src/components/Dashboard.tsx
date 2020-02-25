@@ -47,7 +47,7 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
                 tooltip: 'Invoices',
                 onClick: (event, rowData) => {
                   if (!(rowData instanceof Array)) {
-                    navigate(`invoices/${rowData.id}`)
+                    navigate(`/app/realty/${rowData.id}/invoice/`)
                   }
                 }
               }

@@ -28,7 +28,10 @@ const useStylesWithTheme = (theme: Theme) =>
     }
   })
 
-export const LoadingScreen = () => {
+export const LoadingScreen: React.FunctionComponent<{ title?: string; loading?: boolean }> = ({
+  title,
+  loading
+}) => {
   const classes = useStylesWithTheme(useContext(TheemContext))()
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
@@ -36,6 +39,9 @@ export const LoadingScreen = () => {
   if (authState.userStatus === 'pending' || !realtyState.loaded) {
     open = true
     text = 'Signing you in...'
+  } else if (loading) {
+    open = true
+    text = title || 'Loading...'
   } else {
     open = false
     text = ''

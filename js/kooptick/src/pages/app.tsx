@@ -49,7 +49,8 @@ const MainComponent = () => {
         <Router basepath={'app'}>
           <Integrate key={'register'} path={'register'} default={brandNewUser} />
           <Dashboard key={'home'} path={'home'} default={!brandNewUser} />
-          <Invoices key={'invoices'} path={'invoices/:realtyId/*'} />
+          <Invoices key={'invoicesForRealty'} path={'realty/:realtyId/invoice/*'} />
+          <Invoices key={'invoices'} path={'invoice/*'} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>
       )}

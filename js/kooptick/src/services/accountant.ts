@@ -65,6 +65,14 @@ const GET_INVOICE_CLIENTS = gql`
   }
 `
 
+export const filterInvoicesByRealty = (invoices: ReadonlyArray<Invoice>, realty: Realty) => {
+  return invoices.filter(i => {
+    return !!i.invoices_invoice_bookings.find(b => {
+      return b.bookings_booking.realty_id === realty.id
+    })
+  })
+}
+
 interface InvoiceBookingStub {
   bookings_booking: {
     id: string
