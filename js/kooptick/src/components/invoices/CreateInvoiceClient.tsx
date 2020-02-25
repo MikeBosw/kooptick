@@ -152,6 +152,11 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
               variant={'contained'}
               disabled={saveUnderway}
               onClick={async () => {
+                if (!firstName.trim() || !lastName.trim()) {
+                  setHelperText('Please enter both a first name and last name.')
+                  setHelperTextError(true)
+                  return
+                }
                 setSaveUnderway(true)
                 setHelperText('')
                 setHelperTextError(false)

@@ -156,7 +156,8 @@ interface QueryResult {
 const SelectBookingsHeaderRaw: React.FunctionComponent<{
   data: QueryResult
   selected: Map<string, Booking>
-}> = ({ data, selected }) => {
+  client: InvoiceClient
+}> = ({ data, selected, client }) => {
   const classes = useStyles()
   const { loading: bookingsLoading, error: bookingsError, data: bookings } = data
 
@@ -186,6 +187,11 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
       {bookingsLoaded && (
         <Grid item>
           <Grid container direction="column" alignItems="center">
+            <Grid item>
+              <Typography>
+                Client: {client.first_name} {client.last_name}
+              </Typography>
+            </Grid>
             <Grid item>
               <Typography>Revenue: ${Math.floor(revenue * 100) / 100}</Typography>
             </Grid>
@@ -325,7 +331,11 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                   <Typography variant={'h6'}>{realty?.address}</Typography>
                 </Grid>
                 {!!currentClient && (
-                  <SelectBookingsHeader data={bookingsData} selected={bookingsSelected} />
+                  <SelectBookingsHeader
+                    data={bookingsData}
+                    selected={bookingsSelected}
+                    client={currentClient}
+                  />
                 )}
                 {!!helperText && (
                   <HelperText helperText={helperText} isError={!!isHelperTextError} />
