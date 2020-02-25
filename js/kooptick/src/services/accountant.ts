@@ -34,6 +34,8 @@ const GET_INVOICES = gql`
           realty_id
           start_at
           end_at
+          revenue
+          cleaning_fee
         }
       }
       invoices_customlineitems {
@@ -82,6 +84,8 @@ interface InvoiceBookingStub {
     realty_id: string
     start_at: string
     end_at: string
+    revenue: string
+    cleaning_fee: string
   }
 }
 

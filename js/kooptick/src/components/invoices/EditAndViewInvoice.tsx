@@ -1,4 +1,17 @@
-import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import {
+  Container,
+  makeStyles,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Theme,
+  Typography,
+  withStyles
+} from '@material-ui/core'
 import React, { useContext } from 'react'
 import { RisingCard } from '../RisingCard'
 import { AccountingContext } from '../../context/AccountingContext'
@@ -10,7 +23,12 @@ import { AccountingContext } from '../../context/AccountingContext'
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
-  invoiceContent: {}
+  invoiceContent: {
+    padding: theme.spacing() * 2
+  },
+  headerText: {
+    marginBottom: theme.spacing()
+  }
 })
 
 const useStyles = makeStyles(styles)
@@ -35,21 +53,52 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     )
   }
   const invoice = invoices.find(i => i.id === invoiceId)
-  if (invoicesLoaded && !invoice) {
+  if (!invoice) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
         <RisingCard className={classes.invoiceContent}>There is no such invoice.</RisingCard>
       </Container>
     )
   }
+  const client = invoice.invoices_invoiceclient
+  const realties = client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   return (
-    <Container maxWidth="sm" className={classes.invoiceContainer}>
+    <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
-        <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-          <Grid item>
-            <Typography>Viewing and Editing Invoice {invoiceId}</Typography>
-          </Grid>
-        </Grid>
+        <Typography variant={'h6'} className={classes.headerText}>
+          Invoice for {client.first_name} {client.last_name}
+        </Typography>
+        <Typography>Bookings</Typography>
+        <TableContainer component={Paper}>
+          <Table aria-label="simple table">
+            <TableHead>
+              <TableRow>
+                <TableCell>Check-In</TableCell>
+                <TableCell>Check-Out</TableCell>
+                <TableCell>Property</TableCell>
+                <TableCell align="right">Revenue</TableCell>
+                <TableCell align="right">Cleaning Fee</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {invoice.invoices_invoice_bookings
+                .map(b => b.bookings_booking)
+                .map(booking => {
+                  return (
+                    <TableRow key={booking.id}>
+                      <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
+                      <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
+                      <TableCell>
+                        {realties.find(r => r.id === booking.realty_id)?.address}
+                      </TableCell>
+                      <TableCell align="right">{booking.revenue}</TableCell>
+                      <TableCell align="right">{booking.cleaning_fee}</TableCell>
+                    </TableRow>
+                  )
+                })}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </RisingCard>
     </Container>
   )
