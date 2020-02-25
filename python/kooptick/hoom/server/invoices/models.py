@@ -34,3 +34,17 @@ class CustomLineItem(models.Model):
     cents = models.IntegerField(null=False, default=0)
     timestamp = models.DateTimeField(null=True)
     invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT)
+
+
+class BookingLineItem(models.Model):
+    """
+    We need this because a booking's transaction details could change over time,
+    but an invoice once saved should not be changed unless the user changes it.
+    """
+    history = HistoricalRecords()
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=512, null=False, blank=False)
+    cents = models.IntegerField(null=False, default=0)
+    timestamp = models.DateTimeField(null=False, auto_now_add=True)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT)
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT)
