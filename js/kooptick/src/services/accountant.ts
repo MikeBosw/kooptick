@@ -2,6 +2,7 @@ import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
+import { Realty } from './realtor'
 
 const GET_INVOICES = gql`
   subscription($userId: uuid!) {
@@ -17,6 +18,13 @@ const GET_INVOICES = gql`
         last_name
         phone_number
         user_id
+        invoices_invoiceclient_realties {
+          realties_realty {
+            id
+            address
+            name
+          }
+        }
       }
       invoices_invoice_bookings {
         bookings_booking {
@@ -45,6 +53,13 @@ const GET_INVOICE_CLIENTS = gql`
       last_name
       phone_number
       user_id
+      invoices_invoiceclient_realties {
+        realties_realty {
+          address
+          id
+          name
+        }
+      }
     }
   }
 `
@@ -64,15 +79,35 @@ export interface InvoiceStub {
   readonly invoices_customlineitems: []
 }
 
-export interface InvoiceClientStub {
+export interface CustomLineItemStub {
   readonly cents: number
   readonly name: string
   readonly timestamp: string
   readonly invoice_id: string
 }
 
-export interface InvoiceClient extends InvoiceClientStub {
+export interface InvoiceClientBase {
+  readonly address: string
+  readonly email: string
+  readonly first_name: string
+  readonly last_name: string
+  readonly phone_number: string
+  readonly user_id: string
+}
+
+export interface InvoiceClientStub extends InvoiceClientBase {
+  readonly realties: ReadonlyArray<Realty>
+}
+
+export interface InvoiceClient extends InvoiceClientBase {
   readonly id: string
+  readonly invoices_invoiceclient_realties: ReadonlyArray<{
+    readonly realties_realty: {
+      readonly address: string
+      readonly id: string
+      readonly name: string
+    }
+  }>
 }
 
 export interface Invoice extends InvoiceStub {
@@ -149,28 +184,20 @@ export class Accountant {
   }
 
   async createInvoiceClient(client: InvoiceClientStub): AsyncResult<InvoiceClient, HoomError> {
-    const result: Result<InvoiceClientStub & { url: string }, HoomError> = await this.hoom.httpPost(
-      'clients',
-      client
-    )
-    const idFromUrl = (url: string) =>
-      url.substring(url.substring(0, url.length - 1).lastIndexOf('/'), url.length - 1)
-    return result.map((stub: InvoiceClientStub & { url: string }) => ({
-      ...stub,
-      id: idFromUrl(stub.url)
-    }))
+    const { user_id: user, realties: realtiesAsObjects, ...theRest } = client
+    const realties = realtiesAsObjects.map(r => r.id)
+    const result: Result<InvoiceClient, HoomError> = await this.hoom.httpPost('clients', {
+      user,
+      realties,
+      ...theRest
+    })
+    console.log('result of invoice client creation call:', result)
+    return result
   }
 
   async createInvoice(invoice: InvoiceStub): AsyncResult<Invoice, HoomError> {
-    const result: Result<InvoiceStub & { url: string }, HoomError> = await this.hoom.httpPost(
-      'invoices',
-      invoice
-    )
-    const idFromUrl = (url: string) =>
-      url.substring(url.substring(0, url.length - 1).lastIndexOf('/'), url.length - 1)
-    return result.map((stub: InvoiceStub & { url: string }) => ({
-      ...stub,
-      id: idFromUrl(stub.url)
-    }))
+    const result: Result<Invoice, HoomError> = await this.hoom.httpPost('invoices', invoice)
+    console.log('result of invoice creation call:', result)
+    return result
   }
 }
