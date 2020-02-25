@@ -1,39 +1,44 @@
 from typing import List
 
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import IsAuthenticated, BasePermission
+from rest_framework.permissions import IsAuthenticated
 
 from bookings.models import Booking
-from hoom.common.auth import AuthorizingModelViewSet
+from hoom.common.auth import AuthorizingModelViewSet, ValidatedDataPermission
 from invoices.models import Invoice, CustomLineItem, InvoiceClient, \
     BookingLineItem
 from invoices.serializers import InvoiceSerializer, InvoiceClientSerializer, \
     CustomLineItemSerializer, BookingLineItemSerializer
-from realties.models import Realty
 
 
-class OwnsInvoice(BasePermission):
+class OwnsInvoice(ValidatedDataPermission):
 
-    def has_object_permission(self, request, view, obj: Invoice):
-        return obj.user == request.user and all([b.realty.user == request.user for b in obj.bookings.all()])
-
-
-class OwnsInvoiceClient(BasePermission):
-
-    def has_object_permission(self, request, view, obj: InvoiceClient):
-        return obj.user == request.user and all([r.user == request.user for r in obj.realties.all()])
+    def has_instance_permission(self, request, validated_data):
+        booking_managers = [b.realty.user for b in validated_data['bookings']]
+        manages_bookings = all([o == request.user for o in booking_managers])
+        return validated_data['user'] == request.user and manages_bookings
 
 
-class OwnsCustomLineItem(BasePermission):
+class OwnsInvoiceClient(ValidatedDataPermission):
 
-    def has_object_permission(self, request, view, obj: CustomLineItem):
-        return OwnsInvoice().has_object_permission(request, view, obj.invoice)
+    def has_instance_permission(self, request, validated_data):
+        realty_managers = [r.user for r in validated_data['realties']]
+        manages_realties = all([o == request.user for o in realty_managers])
+        return validated_data['user'] == request.user and manages_realties
 
 
-class OwnsBookingLineItem(BasePermission):
+class OwnsCustomLineItem(ValidatedDataPermission):
 
-    def has_object_permission(self, request, view, obj: BookingLineItem):
-        return OwnsInvoice().has_object_permission(request, view, obj.invoice)
+    def has_instance_permission(self, request, validated_data):
+        invoice = validated_data['invoice']
+        return OwnsInvoice().has_instance_permission(request, invoice)
+
+
+class OwnsBookingLineItem(ValidatedDataPermission):
+
+    def has_instance_permission(self, request, validated_data):
+        invoice = validated_data['invoice']
+        return OwnsInvoice().has_instance_permission(request, invoice)
 
 
 class InvoiceViewSet(AuthorizingModelViewSet):
@@ -42,32 +47,12 @@ class InvoiceViewSet(AuthorizingModelViewSet):
     permission_classes = [IsAuthenticated, OwnsInvoice]
     pagination_class = None
 
-    def get_model(self) -> type:
-        return Invoice
-
-    def perform_create(self, serializer):
-        # we have to write all this just because there's a many-to-many field.
-        # really? the bookings already exist. we just need them related.
-        bookings: List[Booking] = serializer.validated_data.get('bookings')
-        for booking in bookings:
-            if booking.realty.user != self.request.user:
-                raise PermissionDenied()
-        del serializer.validated_data['bookings']
-        invoice: Invoice = super().perform_create(serializer)
-        invoice.save()
-        invoice.bookings.add(*[b.id for b in bookings])
-        invoice.save()
-        print('created', invoice, 'with bookings', bookings)
-
 
 class CustomLineItemViewSet(AuthorizingModelViewSet):
     queryset = CustomLineItem.objects.all()
     serializer_class = CustomLineItemSerializer
     permission_classes = [IsAuthenticated, OwnsCustomLineItem]
     pagination_class = None
-
-    def get_model(self) -> type:
-        return CustomLineItem
 
     def filter_query_by_user(self, queryset):
         return queryset.filter(invoice__user=self.request.user)
@@ -79,9 +64,6 @@ class BookingLineItemViewSet(AuthorizingModelViewSet):
     permission_classes = [IsAuthenticated, OwnsBookingLineItem]
     pagination_class = None
 
-    def get_model(self) -> type:
-        return BookingLineItem
-
     def filter_query_by_user(self, queryset):
         return queryset.filter(invoice__user=self.request.user)
 
@@ -91,20 +73,3 @@ class InvoiceClientViewSet(AuthorizingModelViewSet):
     serializer_class = InvoiceClientSerializer
     permission_classes = [IsAuthenticated, OwnsInvoiceClient]
     pagination_class = None
-
-    def get_model(self) -> type:
-        return InvoiceClient
-
-    def perform_create(self, serializer):
-        # we have to write all this just because there's a many-to-many field.
-        # really? the realties already exist. we just need them related.
-        realties: List[Realty] = serializer.validated_data.get('realties')
-        for realty in realties:
-            if realty.user != self.request.user:
-                raise PermissionDenied()
-        del serializer.validated_data['realties']
-        client: InvoiceClient = super().perform_create(serializer)
-        client.save()
-        client.realties.add(*[b.id for b in realties])
-        client.save()
-        print('created', client, 'with realties', realties)
