@@ -96,10 +96,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   const [lineItemFeeHelperText, setLineItemFeeHelperText] = React.useState('')
   const [lineItemDescriptionHelperText, setLineItemDescriptionHelperText] = React.useState('')
   const [lineItemErrorText, setLineItemErrorText] = React.useState('')
-  const [justAddedLineItem, setJustAddedLineItem]: [
-    CustomLineItem,
-    React.Dispatch<React.SetStateAction<CustomLineItem>>
-  ] = React.useState()
+  const [justAddedLineItem, setJustAddedLineItem] = React.useState()
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
   const { accountant } = useContext(ServicesContext)
   useEffect(() => {
@@ -180,7 +177,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   ) {
     lineItems = [justAddedLineItem, ...invoice.customLineItems].sort(compareDates)
   } else {
-    lineItems = invoice.customLineItems.sort(compareDates)
+    lineItems = [...invoice.customLineItems].sort(compareDates)
   }
 
   return (
@@ -306,11 +303,11 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                   if (value) {
                     setLineItemFeeHelperText('')
                   }
-                  if (isNaN(value)) {
+                  if (isNaN(value as any)) {
                     return
                   }
                   if (Math.round(Number(value) * 100) / 100 !== Number(value)) {
-                    setNewLineItemFee(Math.round(Number(value) * 100) / 100)
+                    setNewLineItemFee(String(Math.round(Number(value) * 100) / 100))
                     return
                   }
                   setNewLineItemFee(value)
@@ -354,7 +351,6 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                     timestamp: newLineItemDate.toISOString(),
                     cents: Number(newLineItemFee) * 100
                   })
-                  console.log('result of creationg custom line item was:', result)
                   result
                     .ifOk(newItem => {
                       setJustAddedLineItem(newItem)
