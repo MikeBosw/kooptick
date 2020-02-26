@@ -193,13 +193,6 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
     bookingsLoaded = true
   }
 
-  let revenue = 0
-  let cleaningFee = 0
-  for (const booking of selected.values()) {
-    revenue += booking.revenue
-    cleaningFee += booking.cleaning_fee
-  }
-
   return (
     <span>
       {bookingsLoaded && (
@@ -217,20 +210,6 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                   : selected.size === 1
                   ? '1 booking selected.'
                   : `${selected.size} bookings selected.`}
-              </Typography>
-            </Grid>
-            <Grid item>
-              <Typography>
-                Revenue:{' '}
-                {!selected || selected.size <= 0 ? 'N/A' : `$${Math.floor(revenue * 100) / 100}`}
-              </Typography>
-            </Grid>
-            <Grid item>
-              <Typography>
-                Cleaning Fee:{' '}
-                {!selected || selected.size <= 0
-                  ? 'N/A'
-                  : `$${Math.floor(cleaningFee * 100) / 100}`}
               </Typography>
             </Grid>
           </Grid>
