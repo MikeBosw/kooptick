@@ -32,11 +32,6 @@ interface IndexPageProps {
 
 const IndexPage: React.FunctionComponent<IndexPageProps & WithSpaghetti> = props => {
   const [hovering, setHovering] = useState(false)
-  const { userStatus } = useContext(AuthContext)
-  if (userStatus === 'authenticated') {
-    navigate('/app').then()
-    return <span />
-  }
   const { classes } = props
   return (
     <Layout hideLinks>

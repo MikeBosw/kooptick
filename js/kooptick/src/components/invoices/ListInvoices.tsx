@@ -1,5 +1,7 @@
 import {
   Container,
+  Fab,
+  Grid,
   makeStyles,
   Paper,
   Table,
@@ -12,23 +14,26 @@ import {
   Typography,
   withStyles
 } from '@material-ui/core'
+import AddIcon from '@material-ui/icons/Add'
 import React, { useContext } from 'react'
 import { RisingCard } from '../RisingCard'
 import { Realty } from '../../services/realtor'
 import { AccountingContext } from '../../context/AccountingContext'
 import { filterInvoicesByRealty } from '../../services/accountant'
 import { Link } from 'gatsby'
+import { navigate } from '@reach/router'
 
 // include a computed check-in to check-out date range
 
 const styles = (theme: Theme) => ({
   invoiceListContainer: {},
   invoiceListContent: {
-    padding: theme.spacing() * 2
+    padding: theme.spacing() * 2.5
   },
-  headerText: {
-    marginBottom: theme.spacing()
-  }
+  headerContainer: {
+    marginBottom: theme.spacing() * 2
+  },
+  addButton: {}
 })
 
 const useStyles = makeStyles(styles)
@@ -51,9 +56,31 @@ const ListInvoicesRaw: React.FunctionComponent<{
   return (
     <Container maxWidth="sm" className={classes.invoiceListContainer}>
       <RisingCard className={classes.invoiceListContent}>
-        <Typography variant={'h6'} className={classes.headerText}>
-          {realty ? `Invoices: ${realty.address}` : 'All Invoices'}
-        </Typography>
+        <Grid
+          className={classes.headerContainer}
+          container
+          direction={'row'}
+          justify={'space-between'}
+          alignItems={'center'}
+        >
+          <Grid item>
+            <Typography variant={'h5'}>
+              {realty ? `Invoices: ${realty.address}` : 'Invoices'}
+            </Typography>
+          </Grid>
+          <Grid item>
+            <Fab
+              size={'small'}
+              color="primary"
+              className={classes.addButton}
+              onClick={async evt => {
+                await navigate('create')
+              }}
+            >
+              <AddIcon />
+            </Fab>
+          </Grid>
+        </Grid>
         <TableContainer component={Paper}>
           <Table aria-label="simple table">
             <TableHead>

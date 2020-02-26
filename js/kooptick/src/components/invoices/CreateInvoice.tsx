@@ -21,6 +21,7 @@ import { InvoiceClient } from '../../services/accountant'
 import { CreateInvoiceClient } from './CreateInvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
+import { Dashboard } from '../Dashboard'
 
 // For the create invoice page...
 // 1. Sort by date descending
@@ -322,6 +323,10 @@ const CreateInvoiceRaw: React.FunctionComponent<{
     },
     variables: { realtyId: realtyId }
   })
+
+  if (!realtyId) {
+    return <Dashboard title={'Select a Property'} create />
+  }
 
   let realty
   if (realtiesLoaded) {

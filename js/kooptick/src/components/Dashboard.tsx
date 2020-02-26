@@ -13,7 +13,10 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-export const Dashboard: React.FunctionComponent<Routable> = () => {
+export const Dashboard: React.FunctionComponent<{
+  title?: string
+  create?: boolean
+} & Routable> = ({ title, create }) => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
   const classes = useStyles()
@@ -44,15 +47,19 @@ export const Dashboard: React.FunctionComponent<Routable> = () => {
             actions={[
               {
                 icon: 'description',
-                tooltip: 'Invoices',
-                onClick: (event, rowData) => {
+                tooltip: create ? 'Create Invoice' : 'Invoices',
+                onClick: async (event, rowData) => {
                   if (!(rowData instanceof Array)) {
-                    navigate(`/app/realty/${rowData.id}/invoice/`)
+                    if (create) {
+                      await navigate(`/app/realty/${rowData.id}/invoice/create/`)
+                    } else {
+                      await navigate(`/app/realty/${rowData.id}/invoice/`)
+                    }
                   }
                 }
               }
             ]}
-            title="Your Properties"
+            title={title || 'Your Properties'}
           />
         </Grid>
       </Container>

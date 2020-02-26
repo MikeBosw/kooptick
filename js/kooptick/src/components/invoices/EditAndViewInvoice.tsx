@@ -36,7 +36,7 @@ const styles = (theme: Theme) =>
     },
     titleText: {
       textAlign: 'center',
-      fontSize: theme.typography.h6.fontSize
+      fontSize: theme.typography.h5.fontSize
     },
     titleHelperText: {
       textAlign: 'center'
@@ -81,13 +81,13 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   return (
     <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
-        <Typography variant={'h5'} className={classes.headerText}>
+        <Typography variant={'h6'} className={classes.headerText}>
           Invoice for {client.first_name} {client.last_name}
         </Typography>
         <Grid container direction={'column'} alignItems={'center'}>
           <Grid item>
             <TextField
-              helperText={'You can edit this title in place.'}
+              helperText={'You can edit the title in place.'}
               FormHelperTextProps={{ className: classes.titleHelperText }}
               value={editedTitle ? title : invoice.name}
               onFocus={() => {
