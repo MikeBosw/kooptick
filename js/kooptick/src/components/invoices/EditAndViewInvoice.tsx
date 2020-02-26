@@ -41,7 +41,7 @@ const styles = (theme: Theme) =>
     titleText: {
       textAlign: 'center',
       fontSize: theme.typography.h5.fontSize,
-      width: theme.spacing() * 50
+      width: theme.spacing() * 40
     },
     titleHelperText: {
       textAlign: 'center'
