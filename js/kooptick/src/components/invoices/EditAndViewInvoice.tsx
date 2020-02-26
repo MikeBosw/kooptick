@@ -24,7 +24,7 @@ import { ServicesContext } from '../../context/ServiceContext'
 import 'date-fns'
 import DateFnsUtils from '@date-io/date-fns'
 import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/pickers'
-import { CustomLineItem } from '../../services/accountant'
+import { CustomLineItem, Invoice } from '../../services/accountant'
 
 // For the edit invoice page...
 // 1. Include custom line items
@@ -56,6 +56,7 @@ const styles = (theme: Theme) =>
       marginTop: theme.spacing() * 2,
       marginBottom: theme.spacing() * 2
     },
+    bookingsSection: {},
     lineItemDatePicker: {
       marginBottom: 0,
       width: theme.spacing() * 17
@@ -78,6 +79,189 @@ const compareDates = (a: { readonly timestamp: string }, b: { readonly timestamp
   return 0
 }
 
+const LineItemsRaw: React.FunctionComponent<{
+  invoice: Invoice
+  setLineItemsWithJustAdded: React.Dispatch<React.SetStateAction<LineItem[]>>
+}> = ({ invoice, setLineItemsWithJustAdded }) => {
+  const classes = useStyles()
+  const { accountant } = useContext(ServicesContext)
+  const [newLineItemDate, setNewLineItemDate] = React.useState(new Date())
+  const [didSelectDate, setDidSelectDate] = React.useState(false)
+  const [newLineItemDescription, setNewLineItemDescription] = React.useState('')
+  const [newLineItemFee, setNewLineItemFee] = React.useState('')
+  const [isLineItemPending, setLineItemPending] = React.useState(false)
+  const [lineItemFeeHelperText, setLineItemFeeHelperText] = React.useState('')
+  const [lineItemDescriptionHelperText, setLineItemDescriptionHelperText] = React.useState('')
+  const [lineItemErrorText, setLineItemErrorText] = React.useState('')
+  const [justAddedLineItem, setJustAddedLineItem] = React.useState()
+
+  const earliestCheckIn = invoice.bookings
+    .map(b => b.bookings_booking.start_at)
+    .map(d => {
+      return d.substring(0, '2014-08-18T21:11:54'.length)
+    })
+    .sort()
+    .find(() => true)
+  const latestCheckOut = invoice.bookings
+    .map(b => b.bookings_booking.end_at)
+    .map(d => {
+      return d.substring(0, '2014-08-18T21:11:54'.length)
+    })
+    .sort()
+    .reverse()
+    .find(() => true)
+  const middleDate =
+    earliestCheckIn &&
+    latestCheckOut &&
+    new Date((new Date(earliestCheckIn).getTime() + new Date(latestCheckOut).getTime()) / 2)
+  const defaultLineItemDate = middleDate || new Date()
+  let lineItems: CustomLineItem[]
+  if (
+    justAddedLineItem &&
+    !invoice.customLineItems.find(item => item.id === justAddedLineItem.id)
+  ) {
+    lineItems = [justAddedLineItem, ...invoice.customLineItems].sort(compareDates)
+  } else {
+    lineItems = [...invoice.customLineItems].sort(compareDates)
+  }
+  return (
+    <div className={classes.lineItemsSection}>
+      <Typography>Line items</Typography>
+      <Grid container direction={'row'} spacing={1} justify={'center'} alignItems={'flex-end'}>
+        <Grid item>
+          <TextField
+            error={!!lineItemDescriptionHelperText}
+            disabled={isLineItemPending}
+            required={!!lineItemDescriptionHelperText}
+            className={classes.lineItemDescription}
+            color={'primary'}
+            label={'Description'}
+            value={newLineItemDescription}
+            onFocus={() => setLineItemDescriptionHelperText('')}
+            onChange={evt => {
+              const value = evt.target.value
+              if (value) {
+                setLineItemDescriptionHelperText('')
+              }
+              setNewLineItemDescription(value)
+            }}
+          />
+        </Grid>
+        <Grid item>
+          <TextField
+            error={!!lineItemFeeHelperText}
+            disabled={isLineItemPending}
+            required={!!lineItemFeeHelperText}
+            className={classes.lineItemField}
+            color={'primary'}
+            label={'Amount'}
+            value={newLineItemFee}
+            onFocus={() => setLineItemFeeHelperText('')}
+            onChange={evt => {
+              const value = evt.target.value
+              if (value) {
+                setLineItemFeeHelperText('')
+              }
+              if (isNaN(value as any)) {
+                return
+              }
+              if (Math.round(Number(value) * 100) / 100 !== Number(value)) {
+                setNewLineItemFee(String(Math.round(Number(value) * 100) / 100))
+                return
+              }
+              setNewLineItemFee(value)
+            }}
+          />
+        </Grid>
+        <Grid item>
+          <MuiPickersUtilsProvider utils={DateFnsUtils}>
+            <KeyboardDatePicker
+              className={classes.lineItemDatePicker}
+              disabled={isLineItemPending}
+              disableToolbar
+              variant="inline"
+              format="yyyy-MM-dd"
+              margin="normal"
+              value={didSelectDate ? newLineItemDate : defaultLineItemDate}
+              onChange={(value: any) => {
+                setDidSelectDate(true)
+                setNewLineItemDate(value)
+              }}
+            />
+          </MuiPickersUtilsProvider>
+        </Grid>
+        <Grid item>
+          <Button
+            disabled={isLineItemPending}
+            onClick={async () => {
+              if (!newLineItemFee) {
+                setLineItemFeeHelperText('Specify the fee.')
+              }
+              if (!newLineItemDescription) {
+                setLineItemDescriptionHelperText('Enter a description.')
+              }
+              if (!newLineItemFee || !newLineItemDescription) {
+                return
+              }
+              setLineItemPending(true)
+              const result = await accountant.createCustomLineItem({
+                invoiceId: invoice.id,
+                name: newLineItemDescription,
+                timestamp: newLineItemDate.toISOString(),
+                cents: Number(newLineItemFee) * 100
+              })
+              result
+                .ifOk(newItem => {
+                  setJustAddedLineItem(newItem)
+                  setLineItemsWithJustAdded([newItem, ...lineItems])
+                  setNewLineItemDescription('')
+                  setNewLineItemFee('')
+                  setLineItemPending(false)
+                })
+                .ifFailure(error => {
+                  console.error('error adding line item:', error)
+                  setLineItemErrorText('An error occurred. Please contact help@kooptick.com.')
+                  setLineItemPending(false)
+                })
+            }}
+            className={classes.lineItemField}
+            color={'primary'}
+          >
+            Add Item
+          </Button>
+        </Grid>
+      </Grid>
+      {lineItemErrorText && <FormHelperText error={true}>{lineItemErrorText}</FormHelperText>}
+      {(lineItems.length || undefined) && (
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Date</TableCell>
+                <TableCell>Description</TableCell>
+                <TableCell align="right">Amount</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {lineItems.map(item => {
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell>{item.timestamp.substring(0, '2020-01-01'.length)}</TableCell>
+                    <TableCell>{item.name}</TableCell>
+                    <TableCell align="right">${item.cents / 100.0}</TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </div>
+  )
+}
+
+const LineItems = withStyles(styles)(LineItemsRaw)
+
 const EditAndViewInvoiceRaw: React.FunctionComponent<{
   default?: boolean
   path?: string
@@ -88,15 +272,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   const [title, setTitle] = useState('')
   const [editedTitle, setEditedTitle] = useState(false)
   const [waitedForJustCreatedInvoice, setWaitedForJustCreatedInvoice] = useState(false)
-  const [newLineItemDate, setNewLineItemDate] = React.useState(new Date())
-  const [didSelectDate, setDidSelectDate] = React.useState(false)
-  const [newLineItemDescription, setNewLineItemDescription] = React.useState('')
-  const [newLineItemFee, setNewLineItemFee] = React.useState('')
-  const [isLineItemPending, setLineItemPending] = React.useState(false)
-  const [lineItemFeeHelperText, setLineItemFeeHelperText] = React.useState('')
-  const [lineItemDescriptionHelperText, setLineItemDescriptionHelperText] = React.useState('')
-  const [lineItemErrorText, setLineItemErrorText] = React.useState('')
-  const [justAddedLineItem, setJustAddedLineItem] = React.useState()
+  const [lineItemsWithJustAdded, setLineItemsWithJustAdded] = useState([])
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
   const { accountant } = useContext(ServicesContext)
   useEffect(() => {
@@ -147,37 +323,12 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     revenue += booking.revenue
     cleaningFee += booking.cleaning_fee
   }
-  for (const lineItem of invoice.customLineItems) {
+  const lineItems =
+    lineItemsWithJustAdded.length <= invoice.customLineItems
+      ? invoice.customLineItems
+      : lineItemsWithJustAdded
+  for (const lineItem of lineItems) {
     adjustments += lineItem.cents
-  }
-  const earliestCheckIn = invoice.bookings
-    .map(b => b.bookings_booking.start_at)
-    .map(d => {
-      return d.substring(0, '2014-08-18T21:11:54'.length)
-    })
-    .sort()
-    .find(() => true)
-  const latestCheckOut = invoice.bookings
-    .map(b => b.bookings_booking.end_at)
-    .map(d => {
-      return d.substring(0, '2014-08-18T21:11:54'.length)
-    })
-    .sort()
-    .reverse()
-    .find(() => true)
-  const middleDate =
-    earliestCheckIn &&
-    latestCheckOut &&
-    new Date((new Date(earliestCheckIn).getTime() + new Date(latestCheckOut).getTime()) / 2)
-  const defaultLineItemDate = middleDate || new Date()
-  let lineItems: CustomLineItem[]
-  if (
-    justAddedLineItem &&
-    !invoice.customLineItems.find(item => item.id === justAddedLineItem.id)
-  ) {
-    lineItems = [justAddedLineItem, ...invoice.customLineItems].sort(compareDates)
-  } else {
-    lineItems = [...invoice.customLineItems].sort(compareDates)
   }
 
   return (
@@ -233,170 +384,42 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             </Grid>
           </Grid>
         </Grid>
-        <Typography>Bookings</Typography>
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Check-In</TableCell>
-                <TableCell>Check-Out</TableCell>
-                {realties.length > 1 && <TableCell>Property</TableCell>}
-                <TableCell align="right">Revenue</TableCell>
-                <TableCell align="right">Cleaning Fee</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoice.bookings
-                .map(b => b.bookings_booking)
-                .map(booking => {
-                  return (
-                    <TableRow key={booking.id}>
-                      <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
-                      <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
-                      {realties.length > 1 && (
-                        <TableCell>
-                          {realties.find(r => r.id === booking.realty_id)?.address}
-                        </TableCell>
-                      )}
-                      <TableCell align="right">{booking.revenue}</TableCell>
-                      <TableCell align="right">{booking.cleaning_fee}</TableCell>
-                    </TableRow>
-                  )
-                })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <div className={classes.lineItemsSection}>
-          <Typography>Line items</Typography>
-          <Grid container direction={'row'} spacing={1} justify={'center'} alignItems={'flex-end'}>
-            <Grid item>
-              <TextField
-                error={!!lineItemDescriptionHelperText}
-                disabled={isLineItemPending}
-                required={!!lineItemDescriptionHelperText}
-                className={classes.lineItemDescription}
-                color={'primary'}
-                label={'Description'}
-                value={newLineItemDescription}
-                onFocus={() => setLineItemDescriptionHelperText('')}
-                onChange={evt => {
-                  const value = evt.target.value
-                  if (value) {
-                    setLineItemDescriptionHelperText('')
-                  }
-                  setNewLineItemDescription(value)
-                }}
-              />
-            </Grid>
-            <Grid item>
-              <TextField
-                error={!!lineItemFeeHelperText}
-                disabled={isLineItemPending}
-                required={!!lineItemFeeHelperText}
-                className={classes.lineItemField}
-                color={'primary'}
-                label={'Amount'}
-                value={newLineItemFee}
-                onFocus={() => setLineItemFeeHelperText('')}
-                onChange={evt => {
-                  const value = evt.target.value
-                  if (value) {
-                    setLineItemFeeHelperText('')
-                  }
-                  if (isNaN(value as any)) {
-                    return
-                  }
-                  if (Math.round(Number(value) * 100) / 100 !== Number(value)) {
-                    setNewLineItemFee(String(Math.round(Number(value) * 100) / 100))
-                    return
-                  }
-                  setNewLineItemFee(value)
-                }}
-              />
-            </Grid>
-            <Grid item>
-              <MuiPickersUtilsProvider utils={DateFnsUtils}>
-                <KeyboardDatePicker
-                  className={classes.lineItemDatePicker}
-                  disabled={isLineItemPending}
-                  disableToolbar
-                  variant="inline"
-                  format="yyyy-MM-dd"
-                  margin="normal"
-                  value={didSelectDate ? newLineItemDate : defaultLineItemDate}
-                  onChange={(value: any) => {
-                    setDidSelectDate(true)
-                    setNewLineItemDate(value)
-                  }}
-                />
-              </MuiPickersUtilsProvider>
-            </Grid>
-            <Grid item>
-              <Button
-                disabled={isLineItemPending}
-                onClick={async () => {
-                  if (!newLineItemFee) {
-                    setLineItemFeeHelperText('Specify the fee.')
-                  }
-                  if (!newLineItemDescription) {
-                    setLineItemDescriptionHelperText('Enter a description.')
-                  }
-                  if (!newLineItemFee || !newLineItemDescription) {
-                    return
-                  }
-                  setLineItemPending(true)
-                  const result = await accountant.createCustomLineItem({
-                    invoiceId,
-                    name: newLineItemDescription,
-                    timestamp: newLineItemDate.toISOString(),
-                    cents: Number(newLineItemFee) * 100
-                  })
-                  result
-                    .ifOk(newItem => {
-                      setJustAddedLineItem(newItem)
-                      setNewLineItemDescription('')
-                      setNewLineItemFee('')
-                      setLineItemPending(false)
-                    })
-                    .ifFailure(error => {
-                      console.error('error adding line item:', error)
-                      setLineItemErrorText('An error occurred. Please contact help@kooptick.com.')
-                      setLineItemPending(false)
-                    })
-                }}
-                className={classes.lineItemField}
-                color={'primary'}
-              >
-                Add Item
-              </Button>
-            </Grid>
-          </Grid>
-          {lineItemErrorText && <FormHelperText error={true}>{lineItemErrorText}</FormHelperText>}
-          {(lineItems.length || undefined) && (
-            <TableContainer component={Paper}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Date</TableCell>
-                    <TableCell>Description</TableCell>
-                    <TableCell align="right">Amount</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {lineItems.map(item => {
+        <div className={classes.bookingsSection}>
+          <Typography>Bookings</Typography>
+          <TableContainer component={Paper}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Check-In</TableCell>
+                  <TableCell>Check-Out</TableCell>
+                  {realties.length > 1 && <TableCell>Property</TableCell>}
+                  <TableCell align="right">Revenue</TableCell>
+                  <TableCell align="right">Cleaning Fee</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {invoice.bookings
+                  .map(b => b.bookings_booking)
+                  .map(booking => {
                     return (
-                      <TableRow key={item.id}>
-                        <TableCell>{item.timestamp.substring(0, '2020-01-01'.length)}</TableCell>
-                        <TableCell>{item.name}</TableCell>
-                        <TableCell align="right">${item.cents / 100.0}</TableCell>
+                      <TableRow key={booking.id}>
+                        <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
+                        <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
+                        {realties.length > 1 && (
+                          <TableCell>
+                            {realties.find(r => r.id === booking.realty_id)?.address}
+                          </TableCell>
+                        )}
+                        <TableCell align="right">{booking.revenue}</TableCell>
+                        <TableCell align="right">{booking.cleaning_fee}</TableCell>
                       </TableRow>
                     )
                   })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
+              </TableBody>
+            </Table>
+          </TableContainer>
         </div>
+        <LineItems invoice={invoice} setLineItemsWithJustAdded={setLineItemsWithJustAdded} />
       </RisingCard>
     </Container>
   )
