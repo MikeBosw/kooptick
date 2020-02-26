@@ -310,12 +310,13 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                     timestamp: newLineItemDate.toISOString(),
                     cents: Number(newLineItemFee) * 100
                   })
+                  console.log('result of creationg custom line item was:', result)
                   result
                     .ifOk(newItem => {
                       setJustAddedLineItem(newItem)
                       setLineItemPending(false)
                     })
-                    .ifError(error => {
+                    .ifFailure(error => {
                       console.error('error adding line item:', error)
                       setLineItemErrorText('An error occurred. Please contact help@kooptick.com.')
                       setLineItemPending(false)
