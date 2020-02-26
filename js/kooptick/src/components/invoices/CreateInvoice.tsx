@@ -25,9 +25,8 @@ import { Dashboard } from '../Dashboard'
 import { navigate } from '@reach/router'
 
 // For the create invoice page...
-// 1. Sort by date descending
-// 2. Include a date range filter
-// 3. The create button stays active after the invoice has been created when there already exists
+// 1. Include a date range filter
+// 2. The create button stays active after the invoice has been created when there already exists
 //    another invoice for the same realty.
 
 const styles = (theme: Theme) => ({
@@ -105,7 +104,7 @@ const HelperTextRaw: React.FunctionComponent<{ helperText?: string; isError: boo
 const HelperText = withStyles(styles)(HelperTextRaw)
 
 const BookingsTable: React.FunctionComponent<{
-  bookings: Booking[]
+  bookings: ReadonlyArray<Booking>
   bookingsSelected: Set<string>
   onSelectionChange: (data: Booking, selected: boolean) => void
 }> = props => {
@@ -128,7 +127,7 @@ const BookingsTable: React.FunctionComponent<{
   return (
     <MaterialTable<Booking & { tableData?: { checked?: boolean } }>
       columns={[
-        { title: 'Check-In', field: 'start_at' },
+        { title: 'Check-In', field: 'start_at', defaultSort: 'desc' },
         { title: 'Check-Out', field: 'end_at' },
         { title: 'Revenue', field: 'revenue' },
         { title: 'Cleaning', field: 'cleaning_fee' },
@@ -136,6 +135,7 @@ const BookingsTable: React.FunctionComponent<{
       ]}
       data={bookings}
       options={{
+        thirdSortClick: false,
         actionsColumnIndex: 4,
         pageSize: Math.min(bookings.length, 100),
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
@@ -158,14 +158,14 @@ const BookingsTable: React.FunctionComponent<{
   )
 }
 
-interface QueryResult {
+interface QueryResult<T> {
   loading: boolean
   error?: ApolloError
-  data: any
+  data?: T
 }
 
 const SelectBookingsHeaderRaw: React.FunctionComponent<{
-  data: QueryResult
+  data: QueryResult<{ bookings_booking: ReadonlyArray<Booking> }>
   selected: Map<string, Booking>
   client: InvoiceClient
 }> = ({ data, selected, client }) => {
@@ -188,7 +188,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   } else if (bookingsError) {
     helperText = `Bookings could not be loaded for this property.`
     isHelperTextError = true
-  } else if (bookings.bookings_booking.length === 0) {
+  } else if (bookings && bookings.bookings_booking.length === 0) {
     helperText = `There are no bookings for this property.`
   } else {
     bookingsLoaded = true
@@ -267,24 +267,24 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
 const SelectBookingsHeader = withStyles(styles)(SelectBookingsHeaderRaw)
 
 const SelectBookingsBodyRaw: React.FunctionComponent<{
-  data: QueryResult
+  data: QueryResult<{ bookings_booking: ReadonlyArray<Booking> }>
   selected: Map<string, Booking>
   setSelected: React.Dispatch<React.SetStateAction<Map<string, Booking>>>
 }> = ({ data, selected, setSelected }) => {
-  const { loading: bookingsLoading, error: bookingsError, data: bookings } = data
-
+  const { loading: bookingsLoading, error: bookingsError, data: bookingsData } = data
   const bookingsLoaded = !(
     bookingsLoading ||
     bookingsError ||
-    bookings.bookings_booking.length === 0
+    (bookingsData && bookingsData.bookings_booking.length === 0)
   )
+  const bookings = (bookingsData && bookingsData.bookings_booking) || []
 
   return (
     <span>
       {bookingsLoaded && (
         <Grid item>
           <BookingsTable
-            bookings={bookings.bookings_booking}
+            bookings={bookings}
             bookingsSelected={new Set(selected.keys())}
             onSelectionChange={(booking, isSelected) => {
               if (!booking) {
@@ -327,7 +327,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const { realties, loaded: realtiesLoaded } = useContext(RealtyContext)
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
   const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
-  const bookingsData = useQuery(GET_BOOKINGS, {
+  const bookingsData: any = useQuery(GET_BOOKINGS, {
     onError: error => {
       console.error(`error loading bookings for ${realtyId}:`, error)
     },
@@ -340,14 +340,12 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   if (!realtyId) {
     return <Dashboard title={'Select a Property'} create />
   }
-
   let realty
   if (realtiesLoaded) {
     realty = realties.find(r => r.id === realtyId)
   } else {
     realty = undefined
   }
-
   let helperText
   let isHelperTextError
   if (!realtiesLoaded) {
@@ -358,10 +356,8 @@ const CreateInvoiceRaw: React.FunctionComponent<{
     helperText = 'No such listing.'
     isHelperTextError = true
   }
-
   // we either need to have them create the invoice client (the name of the property owner), or
   // select bookings to include, depending on whether the client's already been created/specified.
-
   let currentClient: InvoiceClient | undefined
   if (realty && invoiceClientsLoaded) {
     for (const invoiceClient of invoiceClients) {

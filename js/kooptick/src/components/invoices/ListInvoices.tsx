@@ -23,8 +23,6 @@ import { filterInvoicesByRealty } from '../../services/accountant'
 import { Link } from 'gatsby'
 import { navigate } from '@reach/router'
 
-// include a computed check-in to check-out date range
-
 const styles = (theme: Theme) => ({
   invoiceListContainer: {},
   invoiceListContent: {
@@ -87,7 +85,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
               <TableRow>
                 <TableCell>Name</TableCell>
                 {!realty && <TableCell>Property</TableCell>}
-                <TableCell>Check-In to Check-Out</TableCell>
+                <TableCell>Dates</TableCell>
                 <TableCell align="right">Client</TableCell>
               </TableRow>
             </TableHead>

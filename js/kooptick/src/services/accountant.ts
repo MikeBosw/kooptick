@@ -84,8 +84,8 @@ interface InvoiceBookingStub {
     realty_id: string
     start_at: string
     end_at: string
-    revenue: string
-    cleaning_fee: string
+    revenue: number
+    cleaning_fee: number
   }
 }
 

@@ -114,7 +114,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
         <Typography variant={'h6'} className={classes.headerText}>
-          To: {client.first_name} {client.last_name}
+          Bill to: {client.first_name} {client.last_name}
         </Typography>
         <Grid container direction={'column'} alignItems={'center'}>
           <Grid item>
