@@ -103,11 +103,31 @@ export interface InvoiceStub extends InvoiceBase {
   readonly bookings: ReadonlyArray<Booking>
 }
 
-export interface CustomLineItemFromStreem {
+interface CustomLineItemFromStreem {
+  readonly id: string
   readonly cents: number
   readonly name: string
   readonly timestamp: string
   readonly invoice_id: string
+}
+
+interface CustomLineItemFromHoom {
+  readonly id: string
+  readonly cents: number
+  readonly name: string
+  readonly timestamp: string
+  readonly invoice: string
+}
+
+export interface CustomLineItemStub {
+  readonly cents: number
+  readonly name: string
+  readonly timestamp: string
+  readonly invoiceId: string
+}
+
+export interface CustomLineItem extends CustomLineItemStub {
+  readonly id: string
 }
 
 export interface InvoiceClientBase {
@@ -140,7 +160,7 @@ export interface Invoice extends InvoiceBase {
   readonly id: string
   readonly client: InvoiceClient
   readonly bookings: ReadonlyArray<InvoiceBookingStub>
-  readonly customLineItems: ReadonlyArray<CustomLineItemFromStreem>
+  readonly customLineItems: ReadonlyArray<CustomLineItem>
   readonly userId: string
   readonly created: string
 }
@@ -185,7 +205,15 @@ class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
         name: invoice.name,
         client: invoice.invoices_invoiceclient,
         bookings: invoice.invoices_invoice_bookings,
-        customLineItems: invoice.invoices_customlineitems,
+        customLineItems: invoice.invoices_customlineitems.map(item => {
+          // eslint-disable-next-line @typescript-eslint/camelcase
+          const { invoice_id, ...theRest } = item
+          return {
+            // eslint-disable-next-line @typescript-eslint/camelcase
+            invoiceId: invoice_id,
+            ...theRest
+          }
+        }),
         created: invoice.created
       }
     })
@@ -258,6 +286,23 @@ export class Accountant {
     const result: Result<Invoice, HoomError> = await this.hoom.httpPost('invoices', request)
     console.log('result of invoice creation call:', result)
     return result
+  }
+
+  async createCustomLineItem(item: CustomLineItemStub): AsyncResult<CustomLineItem, HoomError> {
+    const { invoiceId, ...theRest } = item
+    const request = {
+      invoice: invoiceId,
+      ...theRest
+    }
+    const result: Result<CustomLineItemFromHoom, HoomError> = await this.hoom.httpPost(
+      'invoices',
+      request
+    )
+    console.log('result of invoice creation call:', result)
+    return result.map(item => {
+      const { invoice, ...other } = item
+      return { invoiceId: invoice, ...other }
+    })
   }
 
   async updateInvoice(invoice: Invoice): AsyncResult<Invoice, HoomError> {
