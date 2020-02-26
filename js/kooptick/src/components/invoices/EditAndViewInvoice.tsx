@@ -150,7 +150,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
               <TableRow>
                 <TableCell>Check-In</TableCell>
                 <TableCell>Check-Out</TableCell>
-                <TableCell>Property</TableCell>
+                {realties.length > 1 && <TableCell>Property</TableCell>}
                 <TableCell align="right">Revenue</TableCell>
                 <TableCell align="right">Cleaning Fee</TableCell>
               </TableRow>
@@ -163,9 +163,11 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                     <TableRow key={booking.id}>
                       <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
                       <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
-                      <TableCell>
-                        {realties.find(r => r.id === booking.realty_id)?.address}
-                      </TableCell>
+                      {realties.length > 1 && (
+                        <TableCell>
+                          {realties.find(r => r.id === booking.realty_id)?.address}
+                        </TableCell>
+                      )}
                       <TableCell align="right">{booking.revenue}</TableCell>
                       <TableCell align="right">{booking.cleaning_fee}</TableCell>
                     </TableRow>
