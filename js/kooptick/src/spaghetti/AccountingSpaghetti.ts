@@ -1,5 +1,5 @@
 import { Invoice, InvoiceClient } from '../services/accountant'
-import { defaultAccountingState, AccountingState } from '../context/AccountingContext'
+import { AccountingState, defaultAccountingState } from '../context/AccountingContext'
 
 export class AccountingSpaghetti {
   private state: AccountingState = defaultAccountingState()

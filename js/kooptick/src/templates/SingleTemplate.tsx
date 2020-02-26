@@ -5,7 +5,7 @@ import { SinglePageQuery } from 'generated/types/gatsby'
 import { Layout } from '../components/Layout'
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const MDXRenderer = require('gatsby-plugin-mdx/mdx-renderer');
+const MDXRenderer = require('gatsby-plugin-mdx/mdx-renderer')
 
 interface ContentTemplateProps {
   readonly data: SinglePageQuery
@@ -14,7 +14,7 @@ interface ContentTemplateProps {
 const ContentTemplate = ({ data }: ContentTemplateProps) => {
   const {
     mdx: { frontmatter, body }
-  } = data;
+  } = data
 
   return (
     <Layout>
@@ -24,7 +24,7 @@ const ContentTemplate = ({ data }: ContentTemplateProps) => {
       <MDXRenderer>{body}</MDXRenderer>
     </Layout>
   )
-};
+}
 
 export default ContentTemplate
 
@@ -39,4 +39,4 @@ export const query = graphql`
       }
     }
   }
-`;
+`

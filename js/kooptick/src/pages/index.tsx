@@ -1,11 +1,9 @@
-import React, { useContext, useState } from 'react'
+import React, { useState } from 'react'
 import { Layout } from '../components/Layout'
 import { Theme, withStyles } from '@material-ui/core/styles'
 import { withSpaghetti, WithSpaghetti } from '../context/SpaghettiContext'
 import { RisingCard } from '../components/RisingCard'
 import { Container, Grid, Typography } from '@material-ui/core'
-import { AuthContext } from '../context/AuthContext'
-import { navigate } from '@reach/router'
 
 const styles = (theme: Theme) => ({
   indexPage: {},

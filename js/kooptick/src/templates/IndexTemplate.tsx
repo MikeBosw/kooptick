@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, graphql } from 'gatsby'
+import { graphql, Link } from 'gatsby'
 import { Helmet } from 'react-helmet'
 import { IndexPageQuery, IndexPageQueryVariables } from 'generated/types/gatsby'
 import { ContentList } from '../components/ContentList'
@@ -27,7 +27,7 @@ const IndexTemplate = ({ data, pageContext }: IndexPageProps) => (
     <hr />
     <Link to="/tags">All tags</Link>
   </Layout>
-);
+)
 
 export default IndexTemplate
 
@@ -50,4 +50,4 @@ export const query = graphql`
       }
     }
   }
-`;
+`

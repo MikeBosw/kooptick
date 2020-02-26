@@ -25,7 +25,7 @@ const TagsPage = ({ data }: TagsPageProps) => {
       </div>
     </Layout>
   )
-};
+}
 
 export default TagsPage
 
@@ -38,4 +38,4 @@ export const query = graphql`
       }
     }
   }
-`;
+`

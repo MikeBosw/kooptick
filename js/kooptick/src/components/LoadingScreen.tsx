@@ -1,7 +1,6 @@
 import React, { useContext } from 'react'
 import { TheemContext } from '../context/TheemContext'
 import { AuthContext } from '../context/AuthContext'
-import { RealtyContext } from '../context/RealtyContext'
 import { Backdrop, Card, Container, Fade, Grid, Modal, Typography } from '@material-ui/core'
 import { Theme } from '@material-ui/core/styles'
 import { makeStyles } from '@material-ui/styles'

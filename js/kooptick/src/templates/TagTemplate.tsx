@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, graphql } from 'gatsby'
+import { graphql, Link } from 'gatsby'
 import Helmet from 'react-helmet'
 import { TagPageQuery, TagPageQueryVariables } from 'generated/types/gatsby'
 import { ContentList } from '../components/ContentList'
@@ -14,8 +14,8 @@ interface TagTemplateProps {
 }
 
 const TagTemplate = (props: TagTemplateProps) => {
-  const { edges } = props.data.allMdx;
-  const { page, prefix, pageTotal, tag } = props.pageContext;
+  const { edges } = props.data.allMdx
+  const { page, prefix, pageTotal, tag } = props.pageContext
 
   return (
     <Layout>
@@ -27,7 +27,7 @@ const TagTemplate = (props: TagTemplateProps) => {
       <Link to="/tags">All tags</Link>
     </Layout>
   )
-};
+}
 
 export default TagTemplate
 
@@ -50,4 +50,4 @@ export const query = graphql`
       }
     }
   }
-`;
+`

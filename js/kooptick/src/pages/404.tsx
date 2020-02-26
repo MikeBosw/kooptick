@@ -6,6 +6,6 @@ const NotFoundPage = () => (
     <h2>Nothing Here</h2>
     <p>Check that you followed the correct address.</p>
   </Layout>
-);
+)
 
 export default NotFoundPage
