@@ -2,6 +2,7 @@ import {
   Button,
   Container,
   createStyles,
+  FormHelperText,
   Grid,
   makeStyles,
   Paper,
@@ -23,6 +24,7 @@ import { ServicesContext } from '../../context/ServiceContext'
 import 'date-fns'
 import DateFnsUtils from '@date-io/date-fns'
 import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/pickers'
+import { CustomLineItem } from '../../services/accountant'
 
 // For the edit invoice page...
 // 1. Include custom line items
@@ -82,6 +84,11 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   const [isLineItemPending, setLineItemPending] = React.useState(false)
   const [lineItemFeeHelperText, setLineItemFeeHelperText] = React.useState('')
   const [lineItemDescriptionHelperText, setLineItemDescriptionHelperText] = React.useState('')
+  const [lineItemErrorText, setLineItemErrorText] = React.useState('')
+  const [justAddedLineItem, setJustAddedLineItem]: [
+    CustomLineItem,
+    React.Dispatch<React.SetStateAction<CustomLineItem>>
+  ] = React.useState()
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
   const { accountant } = useContext(ServicesContext)
   useEffect(() => {
@@ -127,9 +134,13 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   const realties = client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   let revenue = 0
   let cleaningFee = 0
+  let adjustments = 0
   for (const booking of invoice.bookings.map(b => b.bookings_booking)) {
     revenue += booking.revenue
     cleaningFee += booking.cleaning_fee
+  }
+  for (const lineItem of invoice.customLineItems) {
+    adjustments += lineItem.cents
   }
   const earliestCheckIn = invoice.bookings
     .map(b => b.bookings_booking.start_at)
@@ -151,6 +162,15 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     latestCheckOut &&
     new Date((new Date(earliestCheckIn).getTime() + new Date(latestCheckOut).getTime()) / 2)
   const defaultLineItemDate = middleDate || new Date()
+  let lineItems: CustomLineItem[]
+  if (
+    justAddedLineItem &&
+    !invoice.customLineItems.find(item => item.id === justAddedLineItem.id)
+  ) {
+    lineItems = [justAddedLineItem, ...invoice.customLineItems]
+  } else {
+    lineItems = invoice.customLineItems
+  }
 
   return (
     <Container maxWidth="md" className={classes.invoiceContainer}>
@@ -198,8 +218,9 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             <Grid item className={classes.summaryContainer}>
               <Typography>Revenue: ${revenue}</Typography>
               <Typography>Cleaning fees: ${cleaningFee}</Typography>
+              <Typography>Additional fees: ${adjustments / 100.0}</Typography>
               <Typography>
-                Subtotal: ${Math.round((revenue - cleaningFee) * 100) / 100.0}
+                Subtotal: ${Math.round((revenue - cleaningFee - adjustments / 100.0) * 100) / 100.0}
               </Typography>
             </Grid>
           </Grid>
@@ -210,6 +231,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             <Grid item>
               <TextField
                 error={!!lineItemDescriptionHelperText}
+                disabled={isLineItemPending}
                 required={!!lineItemDescriptionHelperText}
                 className={classes.lineItemDescription}
                 color={'primary'}
@@ -227,6 +249,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             <Grid item>
               <TextField
                 error={!!lineItemFeeHelperText}
+                disabled={isLineItemPending}
                 required={!!lineItemFeeHelperText}
                 className={classes.lineItemField}
                 color={'primary'}
@@ -252,6 +275,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
               <MuiPickersUtilsProvider utils={DateFnsUtils}>
                 <KeyboardDatePicker
                   className={classes.lineItemDatePicker}
+                  disabled={isLineItemPending}
                   disableToolbar
                   variant="inline"
                   format="yyyy-MM-dd"
@@ -267,7 +291,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             <Grid item>
               <Button
                 disabled={isLineItemPending}
-                onClick={() => {
+                onClick={async () => {
                   if (!newLineItemFee) {
                     setLineItemFeeHelperText('Specify the fee.')
                   }
@@ -277,9 +301,23 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                   if (!newLineItemFee || !newLineItemDescription) {
                     return
                   }
-                  setLineItemFeeHelperText('')
-                  setLineItemDescriptionHelperText('')
                   setLineItemPending(true)
+                  const result = await accountant.createCustomLineItem({
+                    invoiceId,
+                    name: newLineItemDescription,
+                    timestamp: newLineItemDate.toISOString(),
+                    cents: Number(newLineItemFee) * 100
+                  })
+                  result
+                    .ifOk(newItem => {
+                      setJustAddedLineItem(newItem)
+                      setLineItemPending(false)
+                    })
+                    .ifError(error => {
+                      console.error('error adding line item:', error)
+                      setLineItemErrorText('An error occurred. Please contact help@kooptick.com.')
+                      setLineItemPending(false)
+                    })
                 }}
                 className={classes.lineItemField}
                 color={'primary'}
@@ -288,7 +326,8 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
               </Button>
             </Grid>
           </Grid>
-          {(invoice.customLineItems.length || undefined) && (
+          {lineItemErrorText && <FormHelperText error={true}>{lineItemErrorText}</FormHelperText>}
+          {(lineItems.length || undefined) && (
             <TableContainer component={Paper}>
               <Table>
                 <TableHead>
@@ -298,15 +337,17 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                     <TableCell align="right">Amount</TableCell>
                   </TableRow>
                 </TableHead>
-                {invoice.customLineItems.map(item => {
-                  return (
-                    <TableRow key={item.id}>
-                      <TableCell>{item.timestamp.substring(0, '2020-01-01'.length)}</TableCell>
-                      <TableCell>{item.name}</TableCell>
-                      <TableCell>${Math.round(item.cents * 100) / 100.0}</TableCell>
-                    </TableRow>
-                  )
-                })}
+                <TableBody>
+                  {lineItems.map(item => {
+                    return (
+                      <TableRow key={item.id}>
+                        <TableCell>{item.timestamp.substring(0, '2020-01-01'.length)}</TableCell>
+                        <TableCell>{item.name}</TableCell>
+                        <TableCell align="right">${item.cents / 100.0}</TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
               </Table>
             </TableContainer>
           )}

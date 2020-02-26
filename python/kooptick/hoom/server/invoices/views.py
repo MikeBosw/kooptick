@@ -14,9 +14,15 @@ from invoices.serializers import InvoiceSerializer, InvoiceClientSerializer, \
 class OwnsInvoice(ValidatedDataPermission):
 
     def has_instance_permission(self, request, validated_data):
-        booking_managers = [b.realty.user for b in validated_data['bookings']]
+        if isinstance(validated_data, Invoice):
+            bookings = validated_data.bookings.all()
+            user = validated_data.user
+        else:
+            bookings = validated_data['bookings']
+            user = validated_data['user']
+        booking_managers = [b.realty.user for b in bookings]
         manages_bookings = all([o == request.user for o in booking_managers])
-        return validated_data['user'] == request.user and manages_bookings
+        return user == request.user and manages_bookings
 
 
 class OwnsInvoiceClient(ValidatedDataPermission):

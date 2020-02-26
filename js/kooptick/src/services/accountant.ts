@@ -295,10 +295,10 @@ export class Accountant {
       ...theRest
     }
     const result: Result<CustomLineItemFromHoom, HoomError> = await this.hoom.httpPost(
-      'invoices',
+      'lineitems',
       request
     )
-    console.log('result of invoice creation call:', result)
+    console.log('result of line item creation call:', result)
     return result.map(item => {
       const { invoice, ...other } = item
       return { invoiceId: invoice, ...other }
