@@ -33,7 +33,7 @@ export class Hoom {
   }
 
   private static async http(
-    method: 'POST' | 'GET',
+    method: 'POST' | 'GET' | 'PATCH',
     path: string,
     body: any,
     headers: any
@@ -68,6 +68,13 @@ export class Hoom {
 
   async httpPost(path: string, body: any): Promise<Result<any, HoomError>> {
     return Hoom.http('POST', path, body, {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.accessToken}`
+    })
+  }
+
+  async httpPatch(path: string, body: any): Promise<Result<any, HoomError>> {
+    return Hoom.http('PATCH', path, body, {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${this.accessToken}`
     })

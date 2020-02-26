@@ -1,5 +1,7 @@
 import {
   Container,
+  createStyles,
+  Grid,
   makeStyles,
   Paper,
   Table,
@@ -8,28 +10,38 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
   Theme,
   Typography,
   withStyles
 } from '@material-ui/core'
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { AccountingContext } from '../../context/AccountingContext'
+import { ServicesContext } from '../../context/ServiceContext'
 
 // For the edit invoice page...
 // 1. Include custom line items
 // 2. Include booking line items
 // 3. Custom revenue percentage
 
-const styles = (theme: Theme) => ({
-  invoiceContainer: {},
-  invoiceContent: {
-    padding: theme.spacing() * 2
-  },
-  headerText: {
-    marginBottom: theme.spacing()
-  }
-})
+const styles = (theme: Theme) =>
+  createStyles({
+    invoiceContainer: {},
+    invoiceContent: {
+      padding: theme.spacing() * 2
+    },
+    headerText: {
+      marginBottom: theme.spacing()
+    },
+    titleText: {
+      textAlign: 'center',
+      fontSize: theme.typography.h6.fontSize
+    },
+    titleHelperText: {
+      textAlign: 'center'
+    }
+  })
 
 const useStyles = makeStyles(styles)
 
@@ -40,7 +52,10 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   nonPathInvoiceId?: string // fall back to this if no invoiceId is provided by reach router
 }> = ({ invoiceId: invoiceIdFromPath, nonPathInvoiceId }) => {
   const classes = useStyles()
+  const [title, setTitle] = useState('')
+  const [editedTitle, setEditedTitle] = useState(false)
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
+  const { accountant } = useContext(ServicesContext)
   const invoiceId = invoiceIdFromPath || nonPathInvoiceId
   if (!invoiceId) {
     throw new Error('invoiceId must be specified')
@@ -62,12 +77,50 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   }
   const client = invoice.invoices_invoiceclient
   const realties = client.invoices_invoiceclient_realties.map(r => r.realties_realty)
+
   return (
     <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
-        <Typography variant={'h6'} className={classes.headerText}>
+        <Typography variant={'h5'} className={classes.headerText}>
           Invoice for {client.first_name} {client.last_name}
         </Typography>
+        <Grid container direction={'column'} alignItems={'center'}>
+          <Grid item>
+            <TextField
+              helperText={'You can edit this title in place.'}
+              FormHelperTextProps={{ className: classes.titleHelperText }}
+              value={editedTitle ? title : invoice.name}
+              onFocus={() => {
+                if (!editedTitle) {
+                  setTitle(invoice.name)
+                  setEditedTitle(true)
+                }
+              }}
+              onChange={evt => {
+                if (!evt.target.value) {
+                  setTitle('')
+                } else {
+                  setTitle(evt.target.value)
+                }
+              }}
+              inputProps={{
+                className: classes.titleText
+              }}
+              onBlur={async () => {
+                const { name, ...allButName } = invoice
+                const newTitle = title.trim()
+                if (!newTitle) {
+                  setTitle(invoice.name)
+                  return
+                }
+                if (newTitle === invoice.name) {
+                  return
+                }
+                await accountant.updateInvoice({ name: newTitle, ...allButName })
+              }}
+            />
+          </Grid>
+        </Grid>
         <Typography>Bookings</Typography>
         <TableContainer component={Paper}>
           <Table aria-label="simple table">

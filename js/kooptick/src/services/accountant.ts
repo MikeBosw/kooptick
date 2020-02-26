@@ -232,4 +232,26 @@ export class Accountant {
     console.log('result of invoice creation call:', result)
     return result
   }
+
+  async updateInvoice(invoice: Invoice): AsyncResult<Invoice, HoomError> {
+    const {
+      invoices_invoice_bookings: bookings,
+      user_id: user,
+      invoices_invoiceclient: client,
+      invoices_customlineitems: _,
+      ...theRest
+    } = invoice
+    const request = {
+      bookings: invoice.invoices_invoice_bookings.map(b => b.bookings_booking.id),
+      user,
+      client: invoice.invoices_invoiceclient.id,
+      ...theRest
+    }
+    const result: Result<Invoice, HoomError> = await this.hoom.httpPatch(
+      `invoices/${invoice.id}/`,
+      request
+    )
+    console.log('result of invoice update call:', result)
+    return result
+  }
 }
