@@ -91,7 +91,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
             </TableHead>
             <TableBody>
               {invoicesToList.map(invoice => {
-                const client = invoice.invoices_invoiceclient
+                const client = invoice.client
                 return (
                   <TableRow key={invoice.id}>
                     <TableCell>
@@ -99,20 +99,20 @@ const ListInvoicesRaw: React.FunctionComponent<{
                     </TableCell>
                     {!realty && (
                       <TableCell>
-                        {invoice.invoices_invoiceclient.invoices_invoiceclient_realties.map(
+                        {invoice.client.invoices_invoiceclient_realties.map(
                           r => r.realties_realty.address
                         )}
                       </TableCell>
                     )}
                     <TableCell>
-                      {!invoice.invoices_invoice_bookings.length
+                      {!invoice.bookings.length
                         ? 'N/A'
-                        : invoice.invoices_invoice_bookings
+                        : invoice.bookings
                             .map(b => b.bookings_booking.start_at)
                             .sort()[0]
                             .substring(0, '2020-01-01'.length) +
                           ' to ' +
-                          invoice.invoices_invoice_bookings
+                          invoice.bookings
                             .map(b => b.bookings_booking.end_at)
                             .sort()
                             .reverse()[0]

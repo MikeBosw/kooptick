@@ -101,11 +101,11 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
       </Container>
     )
   }
-  const client = invoice.invoices_invoiceclient
+  const client = invoice.client
   const realties = client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   let revenue = 0
   let cleaningFee = 0
-  for (const booking of invoice.invoices_invoice_bookings.map(b => b.bookings_booking)) {
+  for (const booking of invoice.bookings.map(b => b.bookings_booking)) {
     revenue += booking.revenue
     cleaningFee += booking.cleaning_fee
   }
@@ -173,7 +173,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
               </TableRow>
             </TableHead>
             <TableBody>
-              {invoice.invoices_invoice_bookings
+              {invoice.bookings
                 .map(b => b.bookings_booking)
                 .map(booking => {
                   return (

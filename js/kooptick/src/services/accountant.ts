@@ -76,7 +76,7 @@ const GET_INVOICE_CLIENTS = gql`
 
 export const filterInvoicesByRealty = (invoices: ReadonlyArray<Invoice>, realty: Realty) => {
   return invoices.filter(i => {
-    return !!i.invoices_invoice_bookings.find(b => {
+    return !!i.bookings.find(b => {
       return b.bookings_booking.realty_id === realty.id
     })
   })
@@ -103,7 +103,7 @@ export interface InvoiceStub extends InvoiceBase {
   readonly bookings: ReadonlyArray<Booking>
 }
 
-export interface CustomLineItemStub {
+export interface CustomLineItemFromStreem {
   readonly cents: number
   readonly name: string
   readonly timestamp: string
@@ -138,14 +138,23 @@ export interface InvoiceClient extends InvoiceClientBase {
 //   causing issues with page loads where a Hoom create precedes a Streem subscription update.
 export interface Invoice extends InvoiceBase {
   readonly id: string
+  readonly client: InvoiceClient
+  readonly bookings: ReadonlyArray<InvoiceBookingStub>
+  readonly customLineItems: ReadonlyArray<CustomLineItemFromStreem>
+  readonly userId: string
+  readonly created: string
+}
+
+export interface InvoiceFromStreem extends InvoiceBase {
+  readonly id: string
   readonly invoices_invoiceclient: InvoiceClient
   readonly invoices_invoice_bookings: ReadonlyArray<InvoiceBookingStub>
-  readonly invoices_customlineitems: []
+  readonly invoices_customlineitems: ReadonlyArray<CustomLineItemFromStreem>
   readonly user_id: string
   readonly created: string
 }
 
-type InvoiceData = { invoices_invoice: Invoice[] }
+type InvoiceData = { invoices_invoice: InvoiceFromStreem[] }
 
 type InvoiceClientData = { invoices_invoiceclient: InvoiceClient[] }
 
@@ -168,7 +177,19 @@ class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
     if (!result.data) {
       return
     }
-    this.onInvoices(result.data.invoices_invoice)
+    const invoicesFromStreem = result.data.invoices_invoice
+    const invoices: Invoice[] = invoicesFromStreem.map(invoice => {
+      return {
+        id: invoice.id,
+        userId: invoice.user_id,
+        name: invoice.name,
+        client: invoice.invoices_invoiceclient,
+        bookings: invoice.invoices_invoice_bookings,
+        customLineItems: invoice.invoices_customlineitems,
+        created: invoice.created
+      }
+    })
+    this.onInvoices(invoices)
   }
 }
 
@@ -241,16 +262,16 @@ export class Accountant {
 
   async updateInvoice(invoice: Invoice): AsyncResult<Invoice, HoomError> {
     const {
-      invoices_invoice_bookings: bookings,
-      user_id: user,
-      invoices_invoiceclient: client,
-      invoices_customlineitems: _,
+      bookings: bookingsOld,
+      userId: user,
+      client: clientOld,
+      customLineItems: _,
       ...theRest
     } = invoice
     const request = {
-      bookings: invoice.invoices_invoice_bookings.map(b => b.bookings_booking.id),
+      bookings: invoice.bookings.map(b => b.bookings_booking.id),
       user,
-      client: invoice.invoices_invoiceclient.id,
+      client: invoice.client.id,
       ...theRest
     }
     const result: Result<Invoice, HoomError> = await this.hoom.httpPatch(
