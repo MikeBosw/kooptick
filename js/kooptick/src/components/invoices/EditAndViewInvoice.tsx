@@ -69,7 +69,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   if (!invoiceId) {
     throw new Error('invoiceId must be specified')
   }
-  if (!invoicesLoaded || !waitedForJustCreatedInvoice) {
+  if (!invoicesLoaded) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
         <RisingCard className={classes.invoiceContent}>
@@ -79,6 +79,15 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     )
   }
   const invoice = invoices.find(i => i.id === invoiceId)
+  if (!waitedForJustCreatedInvoice) {
+    return (
+      <Container maxWidth="sm" className={classes.invoiceContainer}>
+        <RisingCard className={classes.invoiceContent}>
+          <Typography>Loading invoice details...</Typography>
+        </RisingCard>
+      </Container>
+    )
+  }
   if (!invoice) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
