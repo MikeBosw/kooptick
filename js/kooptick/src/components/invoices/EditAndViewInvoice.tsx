@@ -227,7 +227,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
           </Grid>
           <Grid container direction={'row'} alignItems={'flex-start'} justify={'flex-start'}>
             <Grid item className={classes.summaryContainer}>
-              <Typography>Revenue: ${revenue}</Typography>
+              <Typography>Revenue: ${Math.round(revenue * 100) / 100.0}</Typography>
               <Typography>Cleaning fees: ${cleaningFee}</Typography>
               <Typography>Additional fees: ${adjustments / 100.0}</Typography>
               <Typography>
