@@ -206,15 +206,32 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
         <Grid item>
           <Grid container direction="column" alignItems="center">
             <Grid item>
-              <Typography>
-                Client: {client.first_name} {client.last_name}
+              <Typography variant={'h6'}>
+                {client.first_name} {client.last_name}
               </Typography>
             </Grid>
             <Grid item>
-              <Typography>Revenue: ${Math.floor(revenue * 100) / 100}</Typography>
+              <Typography>
+                {!selected || selected.size === 0
+                  ? 'No bookings selected.'
+                  : selected.size === 1
+                  ? '1 booking selected.'
+                  : `${selected.size} bookings selected.`}
+              </Typography>
             </Grid>
             <Grid item>
-              <Typography>Cleaning Fee: ${Math.floor(cleaningFee * 100) / 100}</Typography>
+              <Typography>
+                Revenue:{' '}
+                {!selected || selected.size <= 0 ? 'N/A' : `$${Math.floor(revenue * 100) / 100}`}
+              </Typography>
+            </Grid>
+            <Grid item>
+              <Typography>
+                Cleaning Fee:{' '}
+                {!selected || selected.size <= 0
+                  ? 'N/A'
+                  : `$${Math.floor(cleaningFee * 100) / 100}`}
+              </Typography>
             </Grid>
           </Grid>
         </Grid>
@@ -372,7 +389,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             <RisingCard className={classes.headerBlob}>
               <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
                 <Grid item>
-                  <Typography variant={'h6'}>{realty?.address}</Typography>
+                  <Typography variant={'h5'}>{realty?.address}</Typography>
                 </Grid>
                 {!!currentClient && (
                   <SelectBookingsHeader
