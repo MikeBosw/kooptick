@@ -32,7 +32,7 @@ export const Dashboard: React.FunctionComponent<{
         <Grid container direction="column" justify="center" alignItems="center">
           <MaterialTable<Realty>
             columns={[
-              { title: 'Address', field: 'address' },
+              { title: 'Address', field: 'address', defaultSort: 'asc' },
               { title: 'Description', field: 'name' }
             ]}
             data={realtyState.realties.map(r => r)}
