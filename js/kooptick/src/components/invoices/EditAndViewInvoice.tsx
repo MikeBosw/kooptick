@@ -53,6 +53,7 @@ const styles = (theme: Theme) =>
       textAlign: 'center'
     },
     lineItemsSection: {
+      marginTop: theme.spacing() * 2,
       marginBottom: theme.spacing() * 2
     },
     lineItemDatePicker: {
@@ -66,6 +67,16 @@ const styles = (theme: Theme) =>
   })
 
 const useStyles = makeStyles(styles)
+
+const compareDates = (a: { readonly timestamp: string }, b: { readonly timestamp: string }) => {
+  if (a.timestamp < b.timestamp) {
+    return -1
+  }
+  if (a.timestamp > b.timestamp) {
+    return 1
+  }
+  return 0
+}
 
 const EditAndViewInvoiceRaw: React.FunctionComponent<{
   default?: boolean
@@ -167,9 +178,9 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     justAddedLineItem &&
     !invoice.customLineItems.find(item => item.id === justAddedLineItem.id)
   ) {
-    lineItems = [justAddedLineItem, ...invoice.customLineItems]
+    lineItems = [justAddedLineItem, ...invoice.customLineItems].sort(compareDates)
   } else {
-    lineItems = invoice.customLineItems
+    lineItems = invoice.customLineItems.sort(compareDates)
   }
 
   return (
@@ -225,6 +236,39 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             </Grid>
           </Grid>
         </Grid>
+        <Typography>Bookings</Typography>
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Check-In</TableCell>
+                <TableCell>Check-Out</TableCell>
+                {realties.length > 1 && <TableCell>Property</TableCell>}
+                <TableCell align="right">Revenue</TableCell>
+                <TableCell align="right">Cleaning Fee</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {invoice.bookings
+                .map(b => b.bookings_booking)
+                .map(booking => {
+                  return (
+                    <TableRow key={booking.id}>
+                      <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
+                      <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
+                      {realties.length > 1 && (
+                        <TableCell>
+                          {realties.find(r => r.id === booking.realty_id)?.address}
+                        </TableCell>
+                      )}
+                      <TableCell align="right">{booking.revenue}</TableCell>
+                      <TableCell align="right">{booking.cleaning_fee}</TableCell>
+                    </TableRow>
+                  )
+                })}
+            </TableBody>
+          </Table>
+        </TableContainer>
         <div className={classes.lineItemsSection}>
           <Typography>Line items</Typography>
           <Grid container direction={'row'} spacing={1} justify={'center'} alignItems={'flex-end'}>
@@ -314,6 +358,8 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                   result
                     .ifOk(newItem => {
                       setJustAddedLineItem(newItem)
+                      setNewLineItemDescription('')
+                      setNewLineItemFee('')
                       setLineItemPending(false)
                     })
                     .ifFailure(error => {
@@ -355,39 +401,6 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             </TableContainer>
           )}
         </div>
-        <Typography>Bookings</Typography>
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Check-In</TableCell>
-                <TableCell>Check-Out</TableCell>
-                {realties.length > 1 && <TableCell>Property</TableCell>}
-                <TableCell align="right">Revenue</TableCell>
-                <TableCell align="right">Cleaning Fee</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoice.bookings
-                .map(b => b.bookings_booking)
-                .map(booking => {
-                  return (
-                    <TableRow key={booking.id}>
-                      <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
-                      <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
-                      {realties.length > 1 && (
-                        <TableCell>
-                          {realties.find(r => r.id === booking.realty_id)?.address}
-                        </TableCell>
-                      )}
-                      <TableCell align="right">{booking.revenue}</TableCell>
-                      <TableCell align="right">{booking.cleaning_fee}</TableCell>
-                    </TableRow>
-                  )
-                })}
-            </TableBody>
-          </Table>
-        </TableContainer>
       </RisingCard>
     </Container>
   )
