@@ -26,6 +26,8 @@ import { Dashboard } from '../Dashboard'
 // For the create invoice page...
 // 1. Sort by date descending
 // 2. Include a date range filter
+// 3. The create button stays active after the invoice has been created when there already exists
+//    another invoice for the same realty.
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
@@ -227,7 +229,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                 onClick={async () => {
                   setSaveUnderway(true)
                   const result = await accountant.createInvoice({
-                    name: 'Untitled',
+                    name: 'Untitled Invoice',
                     user: userInfo,
                     client: client,
                     bookings: [...selected.values()]

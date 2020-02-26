@@ -82,12 +82,12 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
         <Typography variant={'h6'} className={classes.headerText}>
-          Invoice for {client.first_name} {client.last_name}
+          Client: {client.first_name} {client.last_name}
         </Typography>
         <Grid container direction={'column'} alignItems={'center'}>
           <Grid item>
             <TextField
-              helperText={'You can edit the title in place.'}
+              helperText={'You can edit this title in place.'}
               FormHelperTextProps={{ className: classes.titleHelperText }}
               value={editedTitle ? title : invoice.name}
               onFocus={() => {
