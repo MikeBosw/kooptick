@@ -31,6 +31,10 @@ const styles = (theme: Theme) =>
     invoiceContent: {
       padding: theme.spacing() * 2
     },
+    summaryContainer: {
+      marginTop: theme.spacing() * 2,
+      marginBottom: theme.spacing() * 3
+    },
     headerText: {
       marginBottom: theme.spacing()
     },
@@ -99,12 +103,18 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   }
   const client = invoice.invoices_invoiceclient
   const realties = client.invoices_invoiceclient_realties.map(r => r.realties_realty)
+  let revenue = 0
+  let cleaningFee = 0
+  for (const booking of invoice.invoices_invoice_bookings.map(b => b.bookings_booking)) {
+    revenue += booking.revenue
+    cleaningFee += booking.cleaning_fee
+  }
 
   return (
     <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
         <Typography variant={'h6'} className={classes.headerText}>
-          Client: {client.first_name} {client.last_name}
+          To: {client.first_name} {client.last_name}
         </Typography>
         <Grid container direction={'column'} alignItems={'center'}>
           <Grid item>
@@ -141,6 +151,13 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                 await accountant.updateInvoice({ name: newTitle, ...allButName })
               }}
             />
+          </Grid>
+          <Grid container direction={'row'} alignItems={'flex-start'} justify={'flex-start'}>
+            <Grid item className={classes.summaryContainer}>
+              <Typography>Revenue: ${revenue}</Typography>
+              <Typography>Cleaning fees: ${cleaningFee}</Typography>
+              <Typography>Subtotal: ${revenue - cleaningFee}</Typography>
+            </Grid>
           </Grid>
         </Grid>
         <Typography>Bookings</Typography>
