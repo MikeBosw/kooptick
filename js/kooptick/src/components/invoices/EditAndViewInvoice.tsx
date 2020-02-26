@@ -83,7 +83,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     )
   }
   const invoice = invoices.find(i => i.id === invoiceId)
-  if (!waitedForJustCreatedInvoice) {
+  if (!invoice && !waitedForJustCreatedInvoice) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
         <RisingCard className={classes.invoiceContent}>
