@@ -259,7 +259,49 @@ const LineItemsRaw: React.FunctionComponent<{
     </div>
   )
 }
+const BookingsRaw: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) => {
+  const classes = useStyles()
+  const realties = invoice.client.invoices_invoiceclient_realties.map(r => r.realties_realty)
+  return (
+    <div className={classes.bookingsSection}>
+      <Typography>Bookings</Typography>
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Check-In</TableCell>
+              <TableCell>Check-Out</TableCell>
+              {realties.length > 1 && <TableCell>Property</TableCell>}
+              <TableCell align="right">Revenue</TableCell>
+              <TableCell align="right">Cleaning Fee</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {invoice.bookings
+              .map(b => b.bookings_booking)
+              .map(booking => {
+                return (
+                  <TableRow key={booking.id}>
+                    <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
+                    <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
+                    {realties.length > 1 && (
+                      <TableCell>
+                        {realties.find(r => r.id === booking.realty_id)?.address}
+                      </TableCell>
+                    )}
+                    <TableCell align="right">{booking.revenue}</TableCell>
+                    <TableCell align="right">{booking.cleaning_fee}</TableCell>
+                  </TableRow>
+                )
+              })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </div>
+  )
+}
 
+const Bookings = withStyles(styles)(BookingsRaw)
 const LineItems = withStyles(styles)(LineItemsRaw)
 
 const EditAndViewInvoiceRaw: React.FunctionComponent<{
@@ -315,7 +357,6 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     )
   }
   const client = invoice.client
-  const realties = client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   let revenue = 0
   let cleaningFee = 0
   let adjustments = 0
@@ -384,41 +425,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
             </Grid>
           </Grid>
         </Grid>
-        <div className={classes.bookingsSection}>
-          <Typography>Bookings</Typography>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Check-In</TableCell>
-                  <TableCell>Check-Out</TableCell>
-                  {realties.length > 1 && <TableCell>Property</TableCell>}
-                  <TableCell align="right">Revenue</TableCell>
-                  <TableCell align="right">Cleaning Fee</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {invoice.bookings
-                  .map(b => b.bookings_booking)
-                  .map(booking => {
-                    return (
-                      <TableRow key={booking.id}>
-                        <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
-                        <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
-                        {realties.length > 1 && (
-                          <TableCell>
-                            {realties.find(r => r.id === booking.realty_id)?.address}
-                          </TableCell>
-                        )}
-                        <TableCell align="right">{booking.revenue}</TableCell>
-                        <TableCell align="right">{booking.cleaning_fee}</TableCell>
-                      </TableRow>
-                    )
-                  })}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </div>
+        <Bookings invoice={invoice} />
         <LineItems invoice={invoice} setLineItemsWithJustAdded={setLineItemsWithJustAdded} />
       </RisingCard>
     </Container>
