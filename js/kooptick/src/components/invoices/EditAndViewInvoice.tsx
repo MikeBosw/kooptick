@@ -237,6 +237,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                 color={'primary'}
                 label={'Description'}
                 value={newLineItemDescription}
+                onFocus={() => setLineItemDescriptionHelperText('')}
                 onChange={evt => {
                   const value = evt.target.value
                   if (value) {
@@ -255,6 +256,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                 color={'primary'}
                 label={'Amount'}
                 value={newLineItemFee}
+                onFocus={() => setLineItemFeeHelperText('')}
                 onChange={evt => {
                   const value = evt.target.value
                   if (value) {
@@ -322,7 +324,7 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
                 className={classes.lineItemField}
                 color={'primary'}
               >
-                Add
+                Add Item
               </Button>
             </Grid>
           </Grid>
