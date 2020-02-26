@@ -130,6 +130,8 @@ export interface InvoiceClient extends InvoiceClientBase {
   }>
 }
 
+// TODO: I should have mapped the Hoom and Streem types to a single shared object type. It's
+//   causing issues with page loads where a Hoom create precedes a Streem subscription update.
 export interface Invoice extends InvoiceBase {
   readonly id: string
   readonly invoices_invoiceclient: InvoiceClient

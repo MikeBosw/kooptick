@@ -22,6 +22,7 @@ import { CreateInvoiceClient } from './CreateInvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
 import { Dashboard } from '../Dashboard'
+import { navigate } from '@reach/router'
 
 // For the create invoice page...
 // 1. Sort by date descending
@@ -203,15 +204,6 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                 {client.first_name} {client.last_name}
               </Typography>
             </Grid>
-            <Grid item>
-              <Typography>
-                {!selected || selected.size === 0
-                  ? 'No bookings selected.'
-                  : selected.size === 1
-                  ? '1 booking selected.'
-                  : `${selected.size} bookings selected.`}
-              </Typography>
-            </Grid>
           </Grid>
         </Grid>
       )}
@@ -224,21 +216,44 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                 className={classes.createButton}
                 onClick={async () => {
                   setSaveUnderway(true)
+                  const bookings = [...selected.values()]
+                  const start = bookings
+                    .map(booking => booking.start_at)
+                    .sort()[0]
+                    .substring(0, '2020-02-01'.length)
+                  const end = bookings
+                    .map(booking => booking.end_at)
+                    .sort()
+                    .reverse()[0]
+                    .substring(0, '2020-02-01'.length)
                   const result = await accountant.createInvoice({
-                    name: 'Untitled Invoice',
+                    name: `${start} to ${end}`,
                     user: userInfo,
                     client: client,
-                    bookings: [...selected.values()]
+                    bookings: bookings
                   })
                   setSaveUnderway(false)
-                  result.ifFailure(e => {
-                    console.log('failed to create invoice:', e)
-                    setSaveErrorText("Sorry, that didn't work. Please email help@kooptick.com.")
-                  })
+                  result
+                    .ifFailure(e => {
+                      console.log('failed to create invoice:', e)
+                      setSaveErrorText("Sorry, that didn't work. Please email help@kooptick.com.")
+                    })
+                    .ifOk(invoice => {
+                      navigate(`detail/${invoice.id}`).then()
+                    })
                 }}
               >
                 Create Invoice
               </Button>
+            </Grid>
+            <Grid item>
+              <Typography>
+                {!selected || selected.size === 0
+                  ? 'No bookings selected.'
+                  : selected.size === 1
+                  ? '1 booking selected.'
+                  : `${selected.size} bookings selected.`}
+              </Typography>
             </Grid>
           </Grid>
         </Grid>

@@ -15,7 +15,7 @@ import {
   Typography,
   withStyles
 } from '@material-ui/core'
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { AccountingContext } from '../../context/AccountingContext'
 import { ServicesContext } from '../../context/ServiceContext'
@@ -36,7 +36,8 @@ const styles = (theme: Theme) =>
     },
     titleText: {
       textAlign: 'center',
-      fontSize: theme.typography.h5.fontSize
+      fontSize: theme.typography.h5.fontSize,
+      width: theme.spacing() * 50
     },
     titleHelperText: {
       textAlign: 'center'
@@ -54,16 +55,26 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   const classes = useStyles()
   const [title, setTitle] = useState('')
   const [editedTitle, setEditedTitle] = useState(false)
+  const [waitedForJustCreatedInvoice, setWaitedForJustCreatedInvoice] = useState(false)
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
   const { accountant } = useContext(ServicesContext)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setWaitedForJustCreatedInvoice(true)
+    }, 2000)
+    return () => clearTimeout(timer)
+  }, [])
+
   const invoiceId = invoiceIdFromPath || nonPathInvoiceId
   if (!invoiceId) {
     throw new Error('invoiceId must be specified')
   }
-  if (!invoicesLoaded) {
+  if (!invoicesLoaded || !waitedForJustCreatedInvoice) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
-        <RisingCard className={classes.invoiceContent}>Loading invoice details...</RisingCard>
+        <RisingCard className={classes.invoiceContent}>
+          <Typography>Loading invoice details...</Typography>
+        </RisingCard>
       </Container>
     )
   }
@@ -71,7 +82,9 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   if (!invoice) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
-        <RisingCard className={classes.invoiceContent}>There is no such invoice.</RisingCard>
+        <RisingCard className={classes.invoiceContent}>
+          <Typography>There is no such invoice.</Typography>
+        </RisingCard>
       </Container>
     )
   }
