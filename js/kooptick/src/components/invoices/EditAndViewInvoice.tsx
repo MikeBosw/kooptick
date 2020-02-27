@@ -87,7 +87,7 @@ const compareDates = (a: { readonly timestamp: string }, b: { readonly timestamp
 
 const LineItemsRaw: React.FunctionComponent<{
   invoice: Invoice
-  setLineItemsWithJustAdded: React.Dispatch<React.SetStateAction<LineItem[]>>
+  setLineItemsWithJustAdded: React.Dispatch<React.SetStateAction<CustomLineItem[]>>
 }> = ({ invoice, setLineItemsWithJustAdded }) => {
   const classes = useStyles()
   const { accountant } = useContext(ServicesContext)
@@ -326,7 +326,7 @@ const SummaryRaw: React.FunctionComponent<{
     cleaningFee += booking.cleaning_fee
   }
   const lineItems =
-    lineItemsWithJustAdded.length <= invoice.customLineItems
+    lineItemsWithJustAdded.length <= invoice.customLineItems.length
       ? invoice.customLineItems
       : lineItemsWithJustAdded
   for (const lineItem of lineItems) {

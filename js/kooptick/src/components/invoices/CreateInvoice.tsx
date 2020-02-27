@@ -109,7 +109,6 @@ const BookingsTable: React.FunctionComponent<{
   bookingsSelected: Set<string>
   onSelectionChange: (data: Booking, selected: boolean) => void
 }> = props => {
-  const classes = useStyles()
   const { bookings: bookingsAll, bookingsSelected, onSelectionChange } = props
   const bookings: (Booking & { tableData?: { checked?: boolean }; dates: string })[] = []
   for (const b of bookingsAll) {
