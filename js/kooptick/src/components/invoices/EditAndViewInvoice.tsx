@@ -27,9 +27,8 @@ import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/picker
 import { CustomLineItem, Invoice } from '../../services/accountant'
 
 // For the edit invoice page...
-// 1. Include custom line items
-// 2. Include booking line items
-// 3. Custom revenue percentage
+// 1. Include booking line items
+// 2. Custom revenue percentage
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -53,7 +52,7 @@ const styles = (theme: Theme) =>
       textAlign: 'center'
     },
     lineItemsSection: {
-      marginTop: theme.spacing() * 2,
+      marginTop: theme.spacing() * 4,
       marginBottom: theme.spacing() * 2
     },
     bookingsSection: {},
@@ -64,7 +63,14 @@ const styles = (theme: Theme) =>
     lineItemDescription: {
       width: theme.spacing() * 30
     },
-    lineItemField: {}
+    lineItemField: {},
+    summarySection: {},
+    lineItemSpacerDiv: {
+      marginBottom: theme.spacing() * 2
+    },
+    bookingsSpacerDiv: {
+      marginBottom: theme.spacing() * 1
+    }
   })
 
 const useStyles = makeStyles(styles)
@@ -126,7 +132,6 @@ const LineItemsRaw: React.FunctionComponent<{
   }
   return (
     <div className={classes.lineItemsSection}>
-      <Typography>Line items</Typography>
       <Grid container direction={'row'} spacing={1} justify={'center'} alignItems={'flex-end'}>
         <Grid item>
           <TextField
@@ -227,10 +232,12 @@ const LineItemsRaw: React.FunctionComponent<{
             className={classes.lineItemField}
             color={'primary'}
           >
-            Add Item
+            Add Line Item
           </Button>
         </Grid>
       </Grid>
+      <div className={classes.lineItemSpacerDiv} />
+      <Typography>Line items</Typography>
       {lineItemErrorText && <FormHelperText error={true}>{lineItemErrorText}</FormHelperText>}
       {(lineItems.length || undefined) && (
         <TableContainer component={Paper}>
@@ -265,6 +272,7 @@ const BookingsRaw: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice })
   return (
     <div className={classes.bookingsSection}>
       <Typography>Bookings</Typography>
+      <div className={classes.bookingsSpacerDiv} />
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
@@ -301,6 +309,87 @@ const BookingsRaw: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice })
   )
 }
 
+const SummaryRaw: React.FunctionComponent<{
+  invoice: Invoice
+  lineItemsWithJustAdded: CustomLineItem[]
+}> = ({ invoice, lineItemsWithJustAdded }) => {
+  const classes = useStyles()
+  const [title, setTitle] = useState('')
+  const [editedTitle, setEditedTitle] = useState(false)
+  const { accountant } = useContext(ServicesContext)
+
+  let revenue = 0
+  let cleaningFee = 0
+  let adjustments = 0
+  for (const booking of invoice.bookings.map(b => b.bookings_booking)) {
+    revenue += booking.revenue
+    cleaningFee += booking.cleaning_fee
+  }
+  const lineItems =
+    lineItemsWithJustAdded.length <= invoice.customLineItems
+      ? invoice.customLineItems
+      : lineItemsWithJustAdded
+  for (const lineItem of lineItems) {
+    adjustments += lineItem.cents
+  }
+
+  return (
+    <div className={classes.summarySection}>
+      <Typography variant={'h6'} className={classes.headerText}>
+        Bill to: {invoice.client.first_name} {invoice.client.last_name}
+      </Typography>
+      <Grid container direction={'column'} alignItems={'center'}>
+        <Grid item>
+          <TextField
+            helperText={'You can edit this title.'}
+            FormHelperTextProps={{ className: classes.titleHelperText }}
+            value={editedTitle ? title : invoice.name}
+            onFocus={() => {
+              if (!editedTitle) {
+                setTitle(invoice.name)
+                setEditedTitle(true)
+              }
+            }}
+            onChange={evt => {
+              if (!evt.target.value) {
+                setTitle('')
+              } else {
+                setTitle(evt.target.value)
+              }
+            }}
+            inputProps={{
+              className: classes.titleText
+            }}
+            onBlur={async () => {
+              const { name, ...allButName } = invoice
+              const newTitle = title.trim()
+              if (!newTitle) {
+                setTitle(invoice.name)
+                return
+              }
+              if (newTitle === invoice.name) {
+                return
+              }
+              await accountant.updateInvoice({ name: newTitle, ...allButName })
+            }}
+          />
+        </Grid>
+        <Grid container direction={'row'} alignItems={'flex-start'} justify={'flex-start'}>
+          <Grid item className={classes.summaryContainer}>
+            <Typography>Revenue: ${Math.round(revenue * 100) / 100.0}</Typography>
+            <Typography>Cleaning fees: ${cleaningFee}</Typography>
+            <Typography>Additional fees: ${adjustments / 100.0}</Typography>
+            <Typography>
+              Subtotal: ${Math.round((revenue - cleaningFee - adjustments / 100.0) * 100) / 100.0}
+            </Typography>
+          </Grid>
+        </Grid>
+      </Grid>
+    </div>
+  )
+}
+
+const Summary = withStyles(styles)(SummaryRaw)
 const Bookings = withStyles(styles)(BookingsRaw)
 const LineItems = withStyles(styles)(LineItemsRaw)
 
@@ -311,12 +400,9 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
   nonPathInvoiceId?: string // fall back to this if no invoiceId is provided by reach router
 }> = ({ invoiceId: invoiceIdFromPath, nonPathInvoiceId }) => {
   const classes = useStyles()
-  const [title, setTitle] = useState('')
-  const [editedTitle, setEditedTitle] = useState(false)
   const [waitedForJustCreatedInvoice, setWaitedForJustCreatedInvoice] = useState(false)
   const [lineItemsWithJustAdded, setLineItemsWithJustAdded] = useState([])
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
-  const { accountant } = useContext(ServicesContext)
   useEffect(() => {
     const timer = setTimeout(() => {
       setWaitedForJustCreatedInvoice(true)
@@ -356,75 +442,11 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
       </Container>
     )
   }
-  const client = invoice.client
-  let revenue = 0
-  let cleaningFee = 0
-  let adjustments = 0
-  for (const booking of invoice.bookings.map(b => b.bookings_booking)) {
-    revenue += booking.revenue
-    cleaningFee += booking.cleaning_fee
-  }
-  const lineItems =
-    lineItemsWithJustAdded.length <= invoice.customLineItems
-      ? invoice.customLineItems
-      : lineItemsWithJustAdded
-  for (const lineItem of lineItems) {
-    adjustments += lineItem.cents
-  }
 
   return (
     <Container maxWidth="md" className={classes.invoiceContainer}>
       <RisingCard className={classes.invoiceContent}>
-        <Typography variant={'h6'} className={classes.headerText}>
-          Bill to: {client.first_name} {client.last_name}
-        </Typography>
-        <Grid container direction={'column'} alignItems={'center'}>
-          <Grid item>
-            <TextField
-              helperText={'You can edit this title.'}
-              FormHelperTextProps={{ className: classes.titleHelperText }}
-              value={editedTitle ? title : invoice.name}
-              onFocus={() => {
-                if (!editedTitle) {
-                  setTitle(invoice.name)
-                  setEditedTitle(true)
-                }
-              }}
-              onChange={evt => {
-                if (!evt.target.value) {
-                  setTitle('')
-                } else {
-                  setTitle(evt.target.value)
-                }
-              }}
-              inputProps={{
-                className: classes.titleText
-              }}
-              onBlur={async () => {
-                const { name, ...allButName } = invoice
-                const newTitle = title.trim()
-                if (!newTitle) {
-                  setTitle(invoice.name)
-                  return
-                }
-                if (newTitle === invoice.name) {
-                  return
-                }
-                await accountant.updateInvoice({ name: newTitle, ...allButName })
-              }}
-            />
-          </Grid>
-          <Grid container direction={'row'} alignItems={'flex-start'} justify={'flex-start'}>
-            <Grid item className={classes.summaryContainer}>
-              <Typography>Revenue: ${Math.round(revenue * 100) / 100.0}</Typography>
-              <Typography>Cleaning fees: ${cleaningFee}</Typography>
-              <Typography>Additional fees: ${adjustments / 100.0}</Typography>
-              <Typography>
-                Subtotal: ${Math.round((revenue - cleaningFee - adjustments / 100.0) * 100) / 100.0}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Grid>
+        <Summary invoice={invoice} lineItemsWithJustAdded={lineItemsWithJustAdded} />
         <Bookings invoice={invoice} />
         <LineItems invoice={invoice} setLineItemsWithJustAdded={setLineItemsWithJustAdded} />
       </RisingCard>

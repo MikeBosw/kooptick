@@ -57,7 +57,8 @@ const styles = (theme: Theme) => ({
     },
     marginTop: theme.spacing(),
     marginBottom: theme.spacing()
-  }
+  },
+  bookingsSelectBody: {}
 })
 
 // I would prefer to have booking lookups done via some booking-encapsulating thing so as to stay
@@ -108,18 +109,22 @@ const BookingsTable: React.FunctionComponent<{
   bookingsSelected: Set<string>
   onSelectionChange: (data: Booking, selected: boolean) => void
 }> = props => {
+  const classes = useStyles()
   const { bookings: bookingsAll, bookingsSelected, onSelectionChange } = props
-  const bookings: (Booking & { tableData?: { checked?: boolean } })[] = []
+  const bookings: (Booking & { tableData?: { checked?: boolean }; dates: string })[] = []
   for (const b of bookingsAll) {
     /* eslint-disable @typescript-eslint/camelcase */
+    const start = b.start_at.substring(0, b.start_at.indexOf('T'))
+    const end = b.end_at.substring(0, b.end_at.indexOf('T'))
     bookings.push({
       id: b.id,
-      start_at: b.start_at.substring(0, b.start_at.indexOf('T')),
-      end_at: b.end_at.substring(0, b.end_at.indexOf('T')),
+      start_at: start,
+      end_at: end,
       revenue: b.revenue,
       cleaning_fee: b.cleaning_fee,
       status: toPrettyStatus(b.import_blob_hostfully?.lead.status || 'unknown'),
-      tableData: bookingsSelected.has(b.id) ? { checked: true } : undefined
+      tableData: bookingsSelected.has(b.id) ? { checked: true } : undefined,
+      dates: `${start} to ${end}`
     })
     /* eslint-enable @typescript-eslint/camelcase */
   }
@@ -127,16 +132,43 @@ const BookingsTable: React.FunctionComponent<{
   return (
     <MaterialTable<Booking & { tableData?: { checked?: boolean } }>
       columns={[
-        { title: 'Check-In', field: 'start_at', defaultSort: 'desc' },
-        { title: 'Check-Out', field: 'end_at' },
-        { title: 'Revenue', field: 'revenue' },
-        { title: 'Cleaning', field: 'cleaning_fee' },
-        { title: 'Status', field: 'status' }
+        {
+          title: 'From',
+          field: 'start_at',
+          defaultSort: 'desc',
+          cellStyle: { padding: '0px' },
+          headerStyle: { padding: '0px' }
+        },
+        {
+          title: 'To',
+          field: 'end_at',
+          defaultSort: 'desc',
+          cellStyle: { padding: '0px' },
+          headerStyle: { padding: '0px' }
+        },
+        {
+          title: 'Revenue',
+          field: 'revenue',
+          cellStyle: { padding: '0px', paddingLeft: '12px' },
+          headerStyle: { padding: '0px', paddingLeft: '12px' }
+        },
+        {
+          title: 'Cleaning',
+          field: 'cleaning_fee',
+          cellStyle: { padding: '0px' },
+          headerStyle: { padding: '0px' }
+        },
+        {
+          title: 'Status',
+          field: 'status',
+          cellStyle: { padding: '0px' },
+          headerStyle: { padding: '0px' }
+        }
       ]}
       data={bookings}
       options={{
         thirdSortClick: false,
-        actionsColumnIndex: 4,
+        actionsColumnIndex: 3,
         pageSize: Math.min(bookings.length, 100),
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
@@ -153,7 +185,7 @@ const BookingsTable: React.FunctionComponent<{
       onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
         onSelectionChange(row, !!(row && row.tableData?.checked))
       }}
-      title="Select some bookings."
+      title="Bookings"
     />
   )
 }
@@ -271,6 +303,7 @@ const SelectBookingsBodyRaw: React.FunctionComponent<{
   selected: Map<string, Booking>
   setSelected: React.Dispatch<React.SetStateAction<Map<string, Booking>>>
 }> = ({ data, selected, setSelected }) => {
+  const classes = useStyles()
   const { loading: bookingsLoading, error: bookingsError, data: bookingsData } = data
   const bookingsLoaded = !(
     bookingsLoading ||
@@ -280,7 +313,7 @@ const SelectBookingsBodyRaw: React.FunctionComponent<{
   const bookings = (bookingsData && bookingsData.bookings_booking) || []
 
   return (
-    <span>
+    <span className={classes.bookingsSelectBody}>
       {bookingsLoaded && (
         <Grid item>
           <BookingsTable
