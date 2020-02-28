@@ -6,7 +6,7 @@ const FICK_URL = `${process.env.GATSBY_FICK_URL}`
 
 export class FickError extends RestError {
   static async from(reply: Response): Promise<FickError> {
-    return RestError.from(reply, (message, json) => new FickError(message, json))
+    return RestError.from(reply, (message, json) => new FickError(message, json, reply.status))
   }
 }
 
@@ -45,9 +45,7 @@ export class Fick {
         body: body && JSON.stringify(body)
       })
     } catch (e) {
-      return failure(
-        new FickError('An error occurred. Please contact help@kooptick.com.', undefined)
-      )
+      return failure(new FickError('An error occurred. Please contact help@kooptick.com.'))
     }
     if (reply.status >= 400) {
       return failure(await FickError.from(reply))

@@ -12,7 +12,7 @@ import { IntegrationContext, IntegrationState } from '../context/IntegrationCont
 import { LoadingScreen } from '../components/LoadingScreen'
 
 const isUserBrandNew = (integrationState: IntegrationState, realtyState: RealtyState) => {
-  if (!integrationState.loaded || !realtyState.loaded) {
+  if (!integrationState.integrationsLoaded || !realtyState.realtiesLoaded) {
     return false
   }
   if (integrationState.integrations.length === 0) {
@@ -40,7 +40,7 @@ const MainComponent = () => {
       </Router>
     )
   }
-  const loaded = realtyState.loaded && integrationState.loaded
+  const loaded = realtyState.realtiesLoaded && integrationState.integrationsLoaded
   const brandNewUser = isUserBrandNew(integrationState, realtyState)
   return (
     <div>

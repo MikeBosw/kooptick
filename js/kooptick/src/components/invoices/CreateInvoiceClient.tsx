@@ -16,6 +16,7 @@ import { RisingCard } from '../RisingCard'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
 import { Realty } from '../../services/realtor'
+import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {},
@@ -56,6 +57,15 @@ const TextFieldWithState: React.FunctionComponent<{
     />
   )
 }
+
+const CLIENT_FIELDS = new Set([
+  'address',
+  'email',
+  'first_name',
+  'last_name',
+  'phone_number',
+  'user_id'
+])
 
 const CreateInvoiceClientRaw: React.FunctionComponent<{
   default?: boolean
@@ -172,9 +182,24 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
                 })
                 invoiceClientMaybe
                   .ifFailure(error => {
-                    console.error('error attempting to create an invoice:', error)
+                    if (error.status && error.status >= 500) {
+                      console.error('error attempting to create an invoice:', error)
+                    }
+                    let news: string | undefined
+                    if (error.status === 400 && error.json) {
+                      for (const [key, value] of Object.entries(error.json)) {
+                        if (!value || !key || !Array.isArray(value)) {
+                          continue
+                        }
+                        if (!CLIENT_FIELDS.has(key)) {
+                          continue
+                        }
+                        news = `To continue, ${`${value[0]}`.toLowerCase()}`
+                        break
+                      }
+                    }
                     setSaveUnderway(false)
-                    setHelperText("Sorry, that didn't work. Please email help@kooptick.com.")
+                    setHelperText(news || BOILERPLATE_ERROR_MESSAGE)
                     setHelperTextError(true)
                   })
                   .ifOk(() => {

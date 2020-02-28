@@ -1,13 +1,12 @@
 import fetch from 'isomorphic-fetch'
 import { failure, ok, Result } from '../lib/result'
 import { RestError } from './rest'
-import { FickError } from './fick'
 
 const HOOM_URL = `${process.env.GATSBY_HOOM_URL}`
 
 export class HoomError extends RestError {
   static async from(reply: Response): Promise<HoomError> {
-    return RestError.from(reply, (message, json) => new HoomError(message, json))
+    return RestError.from(reply, (message, json) => new HoomError(message, json, reply.status))
   }
 }
 
@@ -46,9 +45,7 @@ export class Hoom {
         body: body && JSON.stringify(body)
       })
     } catch (e) {
-      return failure(
-        new FickError('An error occurred. Please contact help@kooptick.com.', undefined)
-      )
+      return failure(new HoomError('An error occurred. Please contact help@kooptick.com.'))
     }
     if (reply.status >= 400) {
       return failure(await HoomError.from(reply))

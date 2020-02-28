@@ -1,7 +1,21 @@
 import gql from 'graphql-tag'
-import { StreemResult, StreemSubscriber } from './streem'
+import { ModifiableStreemSubscriber, StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
+
+const GET_BOOKINGS = gql`
+  subscription Bookings($realtyId: uuid!) {
+    bookings_booking(where: { realty_id: { _eq: $realtyId } }) {
+      revenue
+      realty_id
+      id
+      start_at
+      end_at
+      cleaning_fee
+      import_blob_hostfully
+    }
+  }
+`
 
 const GET_REALTIES = gql`
   subscription($userId: uuid!) {
@@ -40,13 +54,11 @@ export interface Booking {
 
 type RealtiesData = { realties_realty: Realty[] }
 
-export class Realtor implements StreemSubscriber<RealtiesData> {
-  private readonly hoom: Hoom
+class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
   private readonly onRealties: (realties: Realty[]) => {}
 
-  constructor(hoom: Hoom, onRealties: (realties: Realty[]) => {}) {
+  constructor(onRealties: (realties: Realty[]) => {}) {
     this.onRealties = onRealties
-    this.hoom = hoom
   }
 
   getQuery(userId: string) {
@@ -66,6 +78,68 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
 
   getUniqueName(): string {
     return 'realties'
+  }
+}
+
+type BookingsData = { bookings_booking: ReadonlyArray<Booking> }
+
+class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
+  private realtyId: string | undefined
+  private readonly onBookings: (bookings: ReadonlyArray<Booking>) => void
+
+  constructor(onBookings: (bookings: ReadonlyArray<Booking>) => void) {
+    super()
+    this.onBookings = onBookings
+  }
+
+  clearRealtyId() {
+    this.realtyId = undefined
+    this.triggerChange()
+  }
+
+  setRealtyId(realtyId: string) {
+    this.realtyId = realtyId
+    this.triggerChange()
+  }
+
+  getQuery(userId: string): { query: any; variables: any } | undefined {
+    if (!this.realtyId) {
+      return undefined
+    }
+    return { query: GET_BOOKINGS, variables: { realtyId: this.realtyId } }
+  }
+
+  onDisconnect() {
+    this.onBookings([])
+  }
+
+  onUpdate(result: StreemResult<BookingsData>) {
+    if (!result.data) {
+      return
+    }
+    this.onBookings(result.data.bookings_booking)
+  }
+
+  getUniqueName(): string {
+    return 'bookings'
+  }
+}
+
+export class Realtor {
+  private readonly hoom: Hoom
+  private readonly subscribers: [StreemSubscriber<RealtiesData>, BookingsSubscriber]
+
+  constructor(
+    hoom: Hoom,
+    onRealties: (realties: Realty[]) => {},
+    onBookings: (bookings: ReadonlyArray<Booking>) => void
+  ) {
+    this.hoom = hoom
+    this.subscribers = [new RealtiesSubscriber(onRealties), new BookingsSubscriber(onBookings)]
+  }
+
+  getSubscribers(): ReadonlyArray<StreemSubscriber<any>> {
+    return this.subscribers
   }
 
   async create(realties: RealtyStub[], userId: string): AsyncResult<Array<Realty>, HoomError> {
@@ -87,5 +161,15 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
         id: idFromUrl(stub.url)
       }))
     )
+  }
+
+  /** Use this with React.useEffect() and clearBookingsSubscription. */
+  setBookingsSubscription(realtyId: string) {
+    this.subscribers[1].setRealtyId(realtyId)
+  }
+
+  /** Use this with React.useEffect() and setBookingsSubscription. */
+  clearBookingsSubscription() {
+    this.subscribers[1].clearRealtyId()
   }
 }

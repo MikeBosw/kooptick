@@ -33,9 +33,15 @@ class WrapperRaw extends React.Component {
 
     const fick = new Fick()
 
-    const realtor = new Realtor(hoom, realties => {
-      spaghetti.setRealties(realties)
-    })
+    const realtor = new Realtor(
+      hoom,
+      realties => {
+        spaghetti.setRealties(realties)
+      },
+      bookings => {
+        spaghetti.setBookings(bookings)
+      }
+    )
 
     const accountant = new Accountant(
       hoom,
@@ -51,7 +57,10 @@ class WrapperRaw extends React.Component {
       spaghetti.setIntegrations(integrations)
     })
 
-    const subscribers = [realtor, integrator]
+    const subscribers = [integrator]
+    for (const subscriber of realtor.getSubscribers()) {
+      subscribers.push(subscriber)
+    }
     for (const subscriber of accountant.getSubscribers()) {
       subscribers.push(subscriber)
     }

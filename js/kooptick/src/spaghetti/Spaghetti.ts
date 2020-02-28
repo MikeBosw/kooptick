@@ -1,6 +1,6 @@
 import { AuthSpaghetti } from './AuthSpaghetti'
 import { RealtySpaghetti } from './RealtySpaghetti'
-import { Realty } from '../services/realtor'
+import { Booking, Realty } from '../services/realtor'
 import { AuthState } from '../context/AuthContext'
 import { RealtyState } from '../context/RealtyContext'
 import { IntegrationSpaghetti } from './IntegrationSpaghetti'
@@ -65,6 +65,10 @@ export class Spaghetti {
 
   setRealties(realties: Realty[]) {
     this.realtySpaghetti.setRealties(realties)
+  }
+
+  setBookings(bookings: ReadonlyArray<Booking>) {
+    this.realtySpaghetti.setBookings(bookings)
   }
 
   setInvoices(invoices: Invoice[]) {

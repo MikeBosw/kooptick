@@ -1,14 +1,18 @@
 import React from 'react'
-import { Realty } from '../services/realtor'
+import { Booking, Realty } from '../services/realtor'
 
 export type RealtyState = {
   readonly realties: ReadonlyArray<Realty>
-  readonly loaded: boolean
+  readonly bookingsForOneRealty: ReadonlyArray<Booking>
+  readonly realtiesLoaded: boolean
+  readonly bookingsForOneRealtyLoaded: boolean
 }
 
 export const defaultRealtyState: () => RealtyState = () => ({
   realties: [],
-  loaded: false
+  realtiesLoaded: false,
+  bookingsForOneRealty: [],
+  bookingsForOneRealtyLoaded: false
 })
 
 export const RealtyContext: React.Context<RealtyState> = React.createContext(defaultRealtyState())

@@ -1,9 +1,11 @@
 export class RestError extends Error {
   readonly json?: any
+  readonly status?: number
 
-  constructor(message: string, json: any) {
+  constructor(message: string, json?: any, status?: number) {
     super(message)
     this.json = json
+    this.status = status
   }
 
   static async from<E extends RestError>(

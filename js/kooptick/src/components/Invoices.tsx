@@ -26,8 +26,8 @@ const InvoicesRaw: React.FunctionComponent<{
 }> = ({ realtyId }) => {
   const classes = useStyles()
   const authState = useContext(AuthContext)
-  const { realties, loaded: realtiesLoaded } = useContext(RealtyContext)
-  const { loaded: integrationsLoaded } = useContext(IntegrationContext)
+  const { realties, realtiesLoaded } = useContext(RealtyContext)
+  const { integrationsLoaded } = useContext(IntegrationContext)
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
 
   if (authState.userStatus !== 'authenticated') {

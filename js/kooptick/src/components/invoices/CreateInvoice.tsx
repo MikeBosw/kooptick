@@ -1,21 +1,10 @@
-import {
-  Container,
-  FormHelperText,
-  Grid,
-  makeStyles,
-  Theme,
-  Typography,
-  withStyles
-} from '@material-ui/core'
-import React, { useContext, useState } from 'react'
+import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
-import gql from 'graphql-tag'
 import { RealtyContext } from '../../context/RealtyContext'
-import { useQuery } from '@apollo/react-hooks'
 import { Booking } from '../../services/realtor'
 import MaterialTable from 'material-table'
 import Button from '@material-ui/core/Button'
-import { ApolloError } from 'apollo-client'
 import { AccountingContext } from '../../context/AccountingContext'
 import { InvoiceClient } from '../../services/accountant'
 import { CreateInvoiceClient } from './CreateInvoiceClient'
@@ -23,6 +12,7 @@ import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
 import { Dashboard } from '../Dashboard'
 import { navigate } from '@reach/router'
+import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -58,25 +48,18 @@ const styles = (theme: Theme) => ({
     marginTop: theme.spacing(),
     marginBottom: theme.spacing()
   },
-  bookingsSelectBody: {}
-})
-
-// I would prefer to have booking lookups done via some booking-encapsulating thing so as to stay
-// consistent with the ServiceContext approach we use in most places but I'm skipping it cuz SHIP
-
-const GET_BOOKINGS = gql`
-  query Bookings($realtyId: uuid!) {
-    bookings_booking(where: { realty_id: { _eq: $realtyId } }) {
-      revenue
-      realty_id
-      id
-      start_at
-      end_at
-      cleaning_fee
-      import_blob_hostfully
-    }
+  bookingsSelectBody: {},
+  helperText: {},
+  helperTextError: {
+    color: 'red'
+  },
+  helperTextBright: {
+    color: 'white'
+  },
+  helperTextBrightError: {
+    color: 'orange'
   }
-`
+})
 
 const toPrettyStatus = (status: string) => {
   const result = status.replace('_', ' ').toLowerCase()
@@ -88,16 +71,25 @@ const toPrettyStatus = (status: string) => {
 
 const useStyles = makeStyles(styles)
 
-const HelperTextRaw: React.FunctionComponent<{ helperText?: string; isError: boolean }> = ({
-  helperText,
-  isError
-}) => {
+const HelperTextRaw: React.FunctionComponent<{
+  helperText?: string
+  contrast?: boolean
+  isError: boolean
+}> = ({ helperText, isError, contrast }) => {
+  const classes = useStyles()
   if (!helperText) {
     return <span />
   }
+  const className = contrast
+    ? isError
+      ? classes.helperTextBrightError
+      : classes.helperTextBright
+    : isError
+    ? classes.helperTextError
+    : classes.helperText
   return (
     <Grid item>
-      <FormHelperText error={isError}>{helperText}</FormHelperText>
+      <Typography className={className}>{helperText}</Typography>
     </Grid>
   )
 }
@@ -189,14 +181,8 @@ const BookingsTable: React.FunctionComponent<{
   )
 }
 
-interface QueryResult<T> {
-  loading: boolean
-  error?: ApolloError
-  data?: T
-}
-
 const SelectBookingsHeaderRaw: React.FunctionComponent<{
-  data: QueryResult<{ bookings_booking: ReadonlyArray<Booking> }>
+  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selected: Map<string, Booking>
   client: InvoiceClient
 }> = ({ data, selected, client }) => {
@@ -205,7 +191,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   const { userInfo } = useContext(AuthContext)
   const [saveUnderway, setSaveUnderway] = useState(false)
   const [saveErrorText, setSaveErrorText] = useState('')
-  const { loading: bookingsLoading, error: bookingsError, data: bookings } = data
+  const { bookingsLoaded, bookings } = data
 
   if (!userInfo) {
     return <span />
@@ -213,21 +199,18 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
 
   let helperText
   let isHelperTextError
-  let bookingsLoaded
-  if (bookingsLoading) {
+  let bookingsReady
+  if (!bookingsLoaded) {
     helperText = `Loading bookings...`
-  } else if (bookingsError) {
-    helperText = `Bookings could not be loaded for this property.`
-    isHelperTextError = true
-  } else if (bookings && bookings.bookings_booking.length === 0) {
+  } else if (bookingsLoaded && bookings.length === 0) {
     helperText = `There are no bookings for this property.`
   } else {
-    bookingsLoaded = true
+    bookingsReady = true
   }
 
   return (
     <span>
-      {bookingsLoaded && (
+      {bookingsReady && (
         <Grid item>
           <Grid container direction="column" alignItems="center">
             <Grid item>
@@ -238,7 +221,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
           </Grid>
         </Grid>
       )}
-      {bookingsLoaded && (
+      {bookingsReady && (
         <Grid item>
           <Grid container direction="column" alignItems="center" justify={'center'}>
             <Grid item>
@@ -267,7 +250,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                   result
                     .ifFailure(e => {
                       console.log('failed to create invoice:', e)
-                      setSaveErrorText("Sorry, that didn't work. Please email help@kooptick.com.")
+                      setSaveErrorText(BOILERPLATE_ERROR_MESSAGE)
                     })
                     .ifOk(invoice => {
                       navigate(`detail/${invoice.id}`).then()
@@ -289,8 +272,10 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
           </Grid>
         </Grid>
       )}
-      {!!helperText && <HelperText helperText={helperText} isError={!!isHelperTextError} />}
-      {!!saveErrorText && <HelperText helperText={saveErrorText} isError />}
+      {!!helperText && (
+        <HelperText contrast helperText={helperText} isError={!!isHelperTextError} />
+      )}
+      {!!saveErrorText && <HelperText contrast helperText={saveErrorText} isError />}
     </span>
   )
 }
@@ -298,22 +283,17 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
 const SelectBookingsHeader = withStyles(styles)(SelectBookingsHeaderRaw)
 
 const SelectBookingsBodyRaw: React.FunctionComponent<{
-  data: QueryResult<{ bookings_booking: ReadonlyArray<Booking> }>
+  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selected: Map<string, Booking>
   setSelected: React.Dispatch<React.SetStateAction<Map<string, Booking>>>
 }> = ({ data, selected, setSelected }) => {
   const classes = useStyles()
-  const { loading: bookingsLoading, error: bookingsError, data: bookingsData } = data
-  const bookingsLoaded = !(
-    bookingsLoading ||
-    bookingsError ||
-    (bookingsData && bookingsData.bookings_booking.length === 0)
-  )
-  const bookings = (bookingsData && bookingsData.bookings_booking) || []
+  const { bookingsLoaded, bookings } = data
+  const bookingsReady = bookingsLoaded && bookings.length !== 0
 
   return (
     <span className={classes.bookingsSelectBody}>
-      {bookingsLoaded && (
+      {bookingsReady && (
         <Grid item>
           <BookingsTable
             bookings={bookings}
@@ -356,18 +336,21 @@ const CreateInvoiceRaw: React.FunctionComponent<{
 }> = props => {
   const { realtyId } = props
   const classes = useStyles()
-  const { realties, loaded: realtiesLoaded } = useContext(RealtyContext)
+  const { realtor } = useContext(ServicesContext)
+  useEffect(() => {
+    if (realtyId) {
+      realtor.setBookingsSubscription(realtyId)
+      return () => realtor.clearBookingsSubscription()
+    }
+  }, [])
+  const {
+    realties,
+    realtiesLoaded,
+    bookingsForOneRealty: bookings,
+    bookingsForOneRealtyLoaded: bookingsLoaded
+  } = useContext(RealtyContext)
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
   const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
-  const bookingsData: any = useQuery(GET_BOOKINGS, {
-    onError: error => {
-      console.error(`error loading bookings for ${realtyId}:`, error)
-    },
-    onCompleted: data => {
-      console.log('bookings:', data)
-    },
-    variables: { realtyId: realtyId }
-  })
 
   if (!realtyId) {
     return <Dashboard title={'Select a Property'} create />
@@ -415,7 +398,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                 </Grid>
                 {!!currentClient && (
                   <SelectBookingsHeader
-                    data={bookingsData}
+                    data={{ bookingsLoaded, bookings }}
                     selected={bookingsSelected}
                     client={currentClient}
                   />
@@ -432,7 +415,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
         )}
         {!!currentClient && (
           <SelectBookingsBody
-            data={bookingsData}
+            data={{ bookingsLoaded, bookings }}
             selected={bookingsSelected}
             setSelected={setBookingsSelected}
           />

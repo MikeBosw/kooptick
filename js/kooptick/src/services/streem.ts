@@ -22,9 +22,9 @@ export interface StreemSubscriber<T> {
 }
 
 export abstract class ModifiableStreemSubscriber<T> implements StreemSubscriber<T> {
-  abstract getQuery: (userId: string) => { query: any; variables: any } | undefined
-  abstract onDisconnect: () => void
-  abstract onUpdate: <T>(result: StreemResult<T>) => void
+  abstract getQuery(userId: string): { query: any; variables: any } | undefined
+  abstract onDisconnect(): void
+  abstract onUpdate(result: StreemResult<T>): void
   abstract getUniqueName(): string
 
   private _streem: Streem | undefined
@@ -33,9 +33,9 @@ export abstract class ModifiableStreemSubscriber<T> implements StreemSubscriber<
     this._streem = value
   }
 
-  triggerChange(userId: string) {
+  triggerChange() {
     if (this._streem) {
-      this._streem.onSubscriptionModified(userId, this)
+      this._streem.onSubscriptionModified(this)
     }
   }
 }
@@ -45,8 +45,14 @@ export class Streem {
   private accessToken?: string
   private readonly subscribers: [StreemSubscriber<any>]
   private readonly subscriptionBySubscriberName: Map<string, ZenObservable.Subscription>
+  private userId?: string
 
   constructor(subscribers: [StreemSubscriber<any>]) {
+    subscribers.forEach((subscriber: StreemSubscriber<any>) => {
+      if (subscriber instanceof ModifiableStreemSubscriber) {
+        subscriber.streem = this
+      }
+    })
     this.subscribers = subscribers
     this.subscriptionBySubscriberName = new Map()
   }
@@ -58,6 +64,7 @@ export class Streem {
     this.client.stop()
     this.client.clearStore().then()
     this.subscriptionBySubscriberName.clear()
+    this.userId = undefined
     this.accessToken = undefined
     this.client = undefined
   }
@@ -68,6 +75,7 @@ export class Streem {
 
   onAuth(accessToken: string, userId: string) {
     this.accessToken = accessToken
+    this.userId = userId
     if (this.client) {
       return
     }
@@ -88,8 +96,10 @@ export class Streem {
       }
       const subscriptionAlready = this.subscriptionBySubscriberName.get(subscriber.getUniqueName())
       if (subscriptionAlready) {
+        console.log('Not subscribing to', subscriber.getUniqueName(), "because it's already there.")
         continue
       }
+      console.log('Subscribing to', subscriber.getUniqueName())
       const subscription = client.subscribe(query).subscribe({
         next: result => {
           subscriber.onUpdate(result)
@@ -107,14 +117,17 @@ export class Streem {
     }
   }
 
-  onSubscriptionModified(userId: string, subscriber: StreemSubscriber<any>) {
-    const subscription = this.subscriptionBySubscriberName.get(subscriber.getUniqueName())
-    if (!subscription || !this.client) {
+  onSubscriptionModified(subscriber: StreemSubscriber<any>) {
+    if (!this.client || !this.userId) {
       return
     }
-    subscription.unsubscribe()
+    console.log('subscription modified:', subscriber.getUniqueName())
+    const subscription = this.subscriptionBySubscriberName.get(subscriber.getUniqueName())
+    if (subscription) {
+      subscription.unsubscribe()
+    }
     this.subscriptionBySubscriberName.delete(subscriber.getUniqueName())
-    this.subscribeAll(userId, this.client)
+    this.subscribeAll(this.userId, this.client)
   }
 
   private wsLink() {

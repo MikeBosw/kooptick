@@ -12,7 +12,7 @@ export class IntegrationSpaghetti {
   }
 
   setIntegrations(integrations: Integration[]) {
-    const newState = { loaded: true, integrations: [...integrations] }
+    const newState = { integrationsLoaded: true, integrations: [...integrations] }
     if (JSON.stringify(newState) === JSON.stringify(this.state)) {
       return
     }

@@ -3,12 +3,12 @@ import { Integration } from '../services/integrator'
 
 export type IntegrationState = {
   readonly integrations: ReadonlyArray<Integration>
-  readonly loaded: boolean
+  readonly integrationsLoaded: boolean
 }
 
 export const defaultIntegrationState: () => IntegrationState = () => ({
   integrations: [],
-  loaded: false
+  integrationsLoaded: false
 })
 
 export const IntegrationContext: React.Context<IntegrationState> = React.createContext(
