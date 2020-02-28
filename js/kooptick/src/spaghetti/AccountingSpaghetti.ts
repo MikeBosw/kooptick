@@ -1,4 +1,4 @@
-import { Invoice, InvoiceClient } from '../services/accountant'
+import { Invoice, InvoiceClientFromStreem } from '../services/accountant'
 import { AccountingState, defaultAccountingState } from '../context/AccountingContext'
 
 export class AccountingSpaghetti {
@@ -27,7 +27,7 @@ export class AccountingSpaghetti {
     this.onChange()
   }
 
-  setInvoiceClients(invoiceClients: InvoiceClient[]) {
+  setInvoiceClients(invoiceClients: InvoiceClientFromStreem[]) {
     const newState = {
       invoices: this.state.invoices,
       invoicesLoaded: this.state.invoicesLoaded,

@@ -6,7 +6,7 @@ import { RealtyState } from '../context/RealtyContext'
 import { IntegrationSpaghetti } from './IntegrationSpaghetti'
 import { IntegrationState } from '../context/IntegrationContext'
 import { Integration } from '../services/integrator'
-import { Invoice, InvoiceClient } from '../services/accountant'
+import { Invoice, InvoiceClientFromStreem } from '../services/accountant'
 import { AccountingSpaghetti } from './AccountingSpaghetti'
 import { AccountingState } from '../context/AccountingContext'
 
@@ -75,7 +75,7 @@ export class Spaghetti {
     this.accountingSpaghetti.setInvoices(invoices)
   }
 
-  setInvoiceClients(invoiceClients: InvoiceClient[]) {
+  setInvoiceClients(invoiceClients: InvoiceClientFromStreem[]) {
     this.accountingSpaghetti.setInvoiceClients(invoiceClients)
   }
 

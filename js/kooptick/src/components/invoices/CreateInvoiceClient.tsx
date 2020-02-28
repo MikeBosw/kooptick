@@ -89,8 +89,8 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
   }
 
   return (
-    <Container maxWidth="sm" className={classes.invoiceClientContainer}>
-      <Card className={classes.invoiceClientContent}>
+    <Container maxWidth="xs" className={classes.invoiceClientContainer}>
+      <Card elevation={0} className={classes.invoiceClientContent}>
         <Grid container direction="column" justify="center" alignItems="flex-start" spacing={2}>
           <Grid item>
             <Typography variant={'h6'}>First, who is the client?</Typography>

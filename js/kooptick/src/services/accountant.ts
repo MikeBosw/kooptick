@@ -95,7 +95,7 @@ interface InvoiceBase {
 
 export interface InvoiceStub extends InvoiceBase {
   readonly user: UserInfo
-  readonly client: InvoiceClient
+  readonly client: InvoiceClientFromStreem
   readonly bookings: ReadonlyArray<Booking>
 }
 
@@ -139,7 +139,8 @@ export interface InvoiceClientStub extends InvoiceClientBase {
   readonly realties: ReadonlyArray<Realty>
 }
 
-export interface InvoiceClient extends InvoiceClientBase {
+// we need to map this to InvoiceClient and not expose it. someday.
+export interface InvoiceClientFromStreem extends InvoiceClientBase {
   readonly id: string
   readonly invoices_invoiceclient_realties: ReadonlyArray<{
     readonly realties_realty: {
@@ -154,7 +155,7 @@ export interface InvoiceClient extends InvoiceClientBase {
 //   causing issues with certain page loads because Hoom creates precede Streem updates.
 export interface Invoice extends InvoiceBase {
   readonly id: string
-  readonly client: InvoiceClient
+  readonly client: InvoiceClientFromStreem
   readonly bookings: ReadonlyArray<InvoiceBookingStub>
   readonly customLineItems: ReadonlyArray<CustomLineItem>
   readonly userId: string
@@ -163,7 +164,7 @@ export interface Invoice extends InvoiceBase {
 
 export interface InvoiceFromStreem extends InvoiceBase {
   readonly id: string
-  readonly invoices_invoiceclient: InvoiceClient
+  readonly invoices_invoiceclient: InvoiceClientFromStreem
   readonly invoices_invoice_bookings: ReadonlyArray<InvoiceBookingStub>
   readonly invoices_customlineitems: ReadonlyArray<CustomLineItemFromStreem>
   readonly user_id: string
@@ -172,7 +173,7 @@ export interface InvoiceFromStreem extends InvoiceBase {
 
 type InvoiceData = { invoices_invoice: InvoiceFromStreem[] }
 
-type InvoiceClientData = { invoices_invoiceclient: InvoiceClient[] }
+type InvoiceClientData = { invoices_invoiceclient: InvoiceClientFromStreem[] }
 
 class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
   private readonly onInvoices: (invoices: Invoice[]) => {}
@@ -222,9 +223,9 @@ class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
 }
 
 class InvoiceClientSubscriber implements StreemSubscriber<InvoiceClientData> {
-  private readonly onInvoiceClients: (invoiceClients: InvoiceClient[]) => {}
+  private readonly onInvoiceClients: (invoiceClients: InvoiceClientFromStreem[]) => {}
 
-  constructor(onInvoiceClients: (invoiceClients: InvoiceClient[]) => {}) {
+  constructor(onInvoiceClients: (invoiceClients: InvoiceClientFromStreem[]) => {}) {
     this.onInvoiceClients = onInvoiceClients
   }
 
@@ -256,7 +257,7 @@ export class Accountant {
   constructor(
     hoom: Hoom,
     onInvoices: (invoices: Invoice[]) => {},
-    onInvoiceClients: (invoiceClients: InvoiceClient[]) => {}
+    onInvoiceClients: (invoiceClients: InvoiceClientFromStreem[]) => {}
   ) {
     this.hoom = hoom
     this.invoiceSubscriber = new InvoiceSubscriber(onInvoices)
@@ -267,10 +268,12 @@ export class Accountant {
     return [this.invoiceSubscriber, this.invoiceClientSubscriber]
   }
 
-  async createInvoiceClient(client: InvoiceClientStub): AsyncResult<InvoiceClient, HoomError> {
+  async createInvoiceClient(
+    client: InvoiceClientStub
+  ): AsyncResult<InvoiceClientFromStreem, HoomError> {
     const { user_id: user, realties: realtiesAsObjects, ...theRest } = client
     const realties = realtiesAsObjects.map(r => r.id)
-    const result: Result<InvoiceClient, HoomError> = await this.hoom.httpPost('clients', {
+    const result: Result<InvoiceClientFromStreem, HoomError> = await this.hoom.httpPost('clients', {
       user,
       realties,
       ...theRest
@@ -311,9 +314,9 @@ export class Accountant {
 
   async updateInvoice(invoice: Invoice): AsyncResult<Invoice, HoomError> {
     const {
-      bookings: bookingsOld,
+      bookings: bookingsIgnored,
       userId: user,
-      client: clientOld,
+      client: clientIgnored,
       customLineItems: _,
       ...theRest
     } = invoice

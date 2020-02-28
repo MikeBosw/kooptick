@@ -1,19 +1,19 @@
-import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import { Container, Grid, makeStyles, Card, Theme, Typography, withStyles } from '@material-ui/core'
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
 import { Booking } from '../../services/realtor'
 import Button from '@material-ui/core/Button'
 import { AccountingContext } from '../../context/AccountingContext'
-import { InvoiceClient } from '../../services/accountant'
+import { InvoiceClientFromStreem } from '../../services/accountant'
 import { CreateInvoiceClient } from './CreateInvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
-import { Dashboard } from '../Dashboard'
 import { navigate } from '@reach/router'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
 import { BasicTable } from '../BasicTable'
+import { ListRealties } from '../realties/ListRealties'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -32,12 +32,10 @@ const styles = (theme: Theme) => ({
     marginBottom: theme.spacing() * 1.5
   },
   headerBlob: {
-    color: 'white',
-    backgroundColor: 'black',
     paddingLeft: theme.spacing(),
     paddingRight: theme.spacing(),
     paddingBottom: theme.spacing(),
-    paddingTop: theme.spacing(),
+    paddingTop: theme.spacing() * 2,
     marginBottom: theme.spacing() * 3,
     minWidth: theme.spacing() * 40
   },
@@ -61,6 +59,12 @@ const styles = (theme: Theme) => ({
   },
   helperTextBrightError: {
     color: 'orange'
+  },
+  nonBookedRow: {
+    backgroundColor: '#D0D0D0'
+  },
+  pleaseSelectText: {
+    fontSize: theme.typography.h6.fontSize
   }
 })
 
@@ -102,15 +106,15 @@ const HelperText = withStyles(styles)(HelperTextRaw)
 const BookingsTable: React.FunctionComponent<{
   bookings: ReadonlyArray<Booking>
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
-}> = props => {
-  const { bookings: bookingsAll, selectionState } = props
+}> = ({ bookings, selectionState }) => {
+  const classes = useStyles()
   const { size } = useWindowDimensions()
-  const bookings: Booking[] = []
-  for (const b of bookingsAll) {
+  const bookingRows: Booking[] = []
+  for (const b of bookings) {
     /* eslint-disable @typescript-eslint/camelcase */
     const start = b.start_at.substring(0, b.start_at.indexOf('T')).replace(/-/g, '/')
     const end = b.end_at.substring(0, b.end_at.indexOf('T')).replace(/-/g, '/')
-    bookings.push({
+    bookingRows.push({
       id: b.id,
       start_at: start,
       end_at: end,
@@ -128,12 +132,15 @@ const BookingsTable: React.FunctionComponent<{
       columns={[
         { field: 'start_at', label: 'From' },
         { field: 'end_at', label: 'To' },
-        { field: 'revenue', label: 'Revenue', numeric: true },
-        { field: 'cleaning_fee', label: 'Cleaning', numeric: true },
+        { field: 'revenue', label: 'Revenue', kind: 'dollars' },
+        { field: 'cleaning_fee', label: 'Cleaning', kind: 'dollars' },
         { field: 'status', label: 'Status' }
       ]}
       selectableRows={true}
-      rows={bookings}
+      rows={bookingRows}
+      rowClass={(row, _) => {
+        return ((row.status || '').trim() !== 'booked' && classes.nonBookedRow) || undefined
+      }}
       sortDirection={'desc'}
       selectionState={selectionState}
     />
@@ -143,7 +150,7 @@ const BookingsTable: React.FunctionComponent<{
 const SelectBookingsHeaderRaw: React.FunctionComponent<{
   data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selected: string[]
-  client: InvoiceClient
+  client: InvoiceClientFromStreem
 }> = ({ data, selected, client }) => {
   const classes = useStyles()
   const { accountant } = useContext(ServicesContext)
@@ -171,18 +178,16 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
     <span>
       {bookingsReady && (
         <Grid item>
-          <Grid container direction="column" alignItems="center">
+          <Grid container direction="column" alignItems="center" justify={'center'}>
             <Grid item>
-              <Typography variant={'h6'}>
-                {client.first_name} {client.last_name}
+              <Typography className={classes.pleaseSelectText}>
+                {!selected || selected.length === 0
+                  ? 'Please select one or more bookings.'
+                  : selected.length === 1
+                  ? '1 booking selected.'
+                  : `${selected.length} bookings selected.`}
               </Typography>
             </Grid>
-          </Grid>
-        </Grid>
-      )}
-      {bookingsReady && (
-        <Grid item>
-          <Grid container direction="column" alignItems="center" justify={'center'}>
             <Grid item>
               <Button
                 disabled={!selected || selected.length <= 0 || saveUnderway}
@@ -221,15 +226,6 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
               >
                 Create Invoice
               </Button>
-            </Grid>
-            <Grid item>
-              <Typography>
-                {!selected || selected.length === 0
-                  ? 'Please select one or more bookings.'
-                  : selected.length === 1
-                  ? '1 booking selected.'
-                  : `${selected.length} bookings selected.`}
-              </Typography>
             </Grid>
           </Grid>
         </Grid>
@@ -276,7 +272,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
       realtor.setBookingsSubscription(realtyId)
       return () => realtor.clearBookingsSubscription()
     }
-  }, [])
+  }, [realtor, realtyId])
   const {
     realties,
     realtiesLoaded,
@@ -288,7 +284,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const [bookingsSelected, setBookingsSelected] = useState<string[]>([])
 
   if (!realtyId) {
-    return <Dashboard title={'Select a Property'} create />
+    return <ListRealties title={'New Invoice'} create />
   }
   let realty
   if (realtiesLoaded) {
@@ -308,7 +304,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   }
   // we either need to have them create the invoice client (the name of the property owner), or
   // select bookings to include, depending on whether the client's already been created/specified.
-  let currentClient: InvoiceClient | undefined
+  let currentClient: InvoiceClientFromStreem | undefined
   if (realty && invoiceClientsLoaded) {
     for (const invoiceClient of invoiceClients) {
       for (const invoiceRealty of invoiceClient.invoices_invoiceclient_realties) {
@@ -327,19 +323,22 @@ const CreateInvoiceRaw: React.FunctionComponent<{
       className={classes.invoiceContainer}
     >
       <RisingCard className={classes.invoiceContent}>
-        <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+        <Grid container direction="column" justify="center" alignItems="center">
           <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
             <Grid item>
               <Typography variant={'h4'}>{'New Invoice'}</Typography>
+              {currentClient && (
+                <Typography variant={'h6'}>
+                  to {currentClient?.first_name} {currentClient?.last_name}
+                </Typography>
+              )}
+              {realty && <Typography variant={'h6'}>for {realty.address}</Typography>}
             </Grid>
           </Grid>
           {realtiesLoaded && (
             <Grid item>
-              <RisingCard className={classes.headerBlob}>
+              <Card className={classes.headerBlob} elevation={0}>
                 <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-                  <Grid item>
-                    <Typography variant={'h5'}>{realty?.address}</Typography>
-                  </Grid>
                   {!!currentClient && (
                     <SelectBookingsHeader
                       data={{ bookingsLoaded, bookings }}
@@ -351,7 +350,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                     <HelperText helperText={helperText} isError={!!isHelperTextError} />
                   )}
                 </Grid>
-              </RisingCard>
+              </Card>
             </Grid>
           )}
           {!!realty && invoiceClientsLoaded && !currentClient && (

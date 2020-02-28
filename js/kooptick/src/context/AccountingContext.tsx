@@ -1,9 +1,9 @@
 import React from 'react'
-import { Invoice, InvoiceClient } from '../services/accountant'
+import { Invoice, InvoiceClientFromStreem } from '../services/accountant'
 
 export type AccountingState = {
   readonly invoices: ReadonlyArray<Invoice>
-  readonly invoiceClients: ReadonlyArray<InvoiceClient>
+  readonly invoiceClients: ReadonlyArray<InvoiceClientFromStreem>
   readonly invoicesLoaded: boolean
   readonly invoiceClientsLoaded: boolean
 }

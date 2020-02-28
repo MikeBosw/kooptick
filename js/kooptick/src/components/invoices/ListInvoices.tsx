@@ -89,7 +89,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
             <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
               <Typography variant={'h4'}>{'Invoices'}</Typography>
               <Typography variant={'h6'}>
-                for: {realty ? realty.address : 'all properties'}
+                for {realty ? realty.address : 'all properties'}
               </Typography>
             </Grid>
           </Grid>

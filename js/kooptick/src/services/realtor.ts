@@ -2,6 +2,7 @@ import gql from 'graphql-tag'
 import { ModifiableStreemSubscriber, StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
+import { InvoiceClient } from '../entity/accounting/InvoiceClient'
 
 const GET_BOOKINGS = gql`
   subscription Bookings($realtyId: uuid!) {
@@ -24,9 +25,36 @@ const GET_REALTIES = gql`
       id
       name
       last_booking_import
+      invoices_invoiceclient_realties {
+        invoices_invoiceclient {
+          id
+          first_name
+          email
+          address
+          last_name
+          phone_number
+        }
+      }
     }
   }
 `
+
+interface RealtyFromStreem {
+  readonly id: string
+  readonly address: string
+  readonly name: string
+  readonly last_booking_import?: string
+  readonly invoices_invoiceclient_realties: {
+    invoices_invoiceclient: {
+      readonly id: string
+      readonly first_name: string
+      readonly email: string
+      readonly address: string
+      readonly last_name: string
+      readonly phone_number: string
+    }
+  }[]
+}
 
 export interface RealtyStub {
   readonly address: string
@@ -36,6 +64,7 @@ export interface RealtyStub {
 
 export interface Realty extends RealtyStub {
   readonly id: string
+  readonly client?: InvoiceClient
 }
 
 export interface Booking {
@@ -52,7 +81,7 @@ export interface Booking {
   }
 }
 
-type RealtiesData = { realties_realty: Realty[] }
+type RealtiesData = { realties_realty: RealtyFromStreem[] }
 
 class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
   private readonly onRealties: (realties: Realty[]) => {}
@@ -73,7 +102,29 @@ class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
     if (!result.data) {
       return
     }
-    this.onRealties(result.data.realties_realty)
+    const realties: Realty[] = result.data.realties_realty.map(r => {
+      /* eslint-disable @typescript-eslint/camelcase */
+      return {
+        id: r.id,
+        address: r.address,
+        name: r.name,
+        last_booking_import: r.last_booking_import,
+        client: r.invoices_invoiceclient_realties
+          .map(c => c.invoices_invoiceclient)
+          .map(c => {
+            return {
+              id: c.id,
+              firstName: c.first_name,
+              lastName: c.last_name,
+              address: c.address,
+              email: c.email,
+              phoneNumber: c.phone_number
+            }
+          })
+          .find(() => true)
+      }
+    })
+    this.onRealties(realties)
   }
 
   getUniqueName(): string {
@@ -102,7 +153,7 @@ class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
     this.triggerChange()
   }
 
-  getQuery(userId: string): { query: any; variables: any } | undefined {
+  getQuery(_: string): { query: any; variables: any } | undefined {
     if (!this.realtyId) {
       return undefined
     }

@@ -18,6 +18,7 @@ import Tooltip from '@material-ui/core/Tooltip'
 import DeleteIcon from '@material-ui/icons/Delete'
 import FilterListIcon from '@material-ui/icons/FilterList'
 import { useWindowDimensions } from '../lib/browser'
+import { toDollarFriendly } from '../lib/money'
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -83,8 +84,13 @@ export interface BasicColumn<RowData> {
   field: keyof RowData
   disablePadding?: boolean
   label: string
-  numeric?: boolean
+  kind?: 'numeric' | 'dollars' | 'text'
   render?: (row: RowData) => JSX.Element
+  disableSorting?: boolean
+}
+
+const isColumnNumeric = (column: BasicColumn<any>) => {
+  return column.kind === 'numeric' || column.kind === 'dollars'
 }
 
 interface EnhancedTableProps<RowData> {
@@ -131,22 +137,26 @@ function EnhancedTableHead<RowData>(props: EnhancedTableProps<RowData>) {
         {headCells.map(headCell => (
           <TableCell
             key={`${headCell.field}`}
-            align={headCell.numeric ? 'right' : 'left'}
+            align={isColumnNumeric(headCell) ? 'right' : 'left'}
             padding={headCell.disablePadding ? 'none' : 'default'}
             sortDirection={orderBy === headCell.field ? order : false}
           >
-            <TableSortLabel
-              active={orderBy === headCell.field}
-              direction={orderBy === headCell.field ? order : 'asc'}
-              onClick={createSortHandler(headCell.field)}
-            >
-              {headCell.label}
-              {orderBy === headCell.field ? (
-                <span className={classes.visuallyHidden}>
-                  {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
-                </span>
-              ) : null}
-            </TableSortLabel>
+            {headCell.disableSorting ? (
+              headCell.label
+            ) : (
+              <TableSortLabel
+                active={orderBy === headCell.field}
+                direction={orderBy === headCell.field ? order : 'asc'}
+                onClick={createSortHandler(headCell.field)}
+              >
+                {headCell.label}
+                {orderBy === headCell.field ? (
+                  <span className={classes.visuallyHidden}>
+                    {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
+                  </span>
+                ) : null}
+              </TableSortLabel>
+            )}
           </TableCell>
         ))}
       </TableRow>
@@ -224,6 +234,7 @@ type BasicTableProps<T> = {
   columnToSortBy?: keyof T
   sortDirection?: 'asc' | 'desc'
   selectionState?: [string[], React.Dispatch<React.SetStateAction<string[]>>]
+  rowClass?: (row: T, index: number) => string | undefined
 }
 
 interface HasId {
@@ -238,7 +249,8 @@ export function BasicTable<RowData extends HasId>({
   columnToSortBy,
   sortDirection,
   selectableRows,
-  selectionState
+  selectionState,
+  rowClass
 }: BasicTableProps<RowData>) {
   const classes = useStyles()
   const { size } = useWindowDimensions()
@@ -249,8 +261,8 @@ export function BasicTable<RowData extends HasId>({
   const [rowsPerPage, setRowsPerPage] = React.useState(25)
 
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
-  const selected = selectionState ? selectedExternal : selectedInternal
-  const setSelected = selectionState ? setSelectedExternal : setSelectedInternal
+  const selected = (selectionState && selectedExternal) || selectedInternal
+  const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
 
   const handleRequestSort = (event: React.MouseEvent<unknown>, property: keyof RowData) => {
     const isAsc = orderBy === property && order === 'asc'
@@ -334,6 +346,7 @@ export function BasicTable<RowData extends HasId>({
 
                   return (
                     <TableRow
+                      className={(rowClass && rowClass(row, index)) || ''}
                       hover
                       onClick={event => selectableRows && handleClick(event, String(row.id))}
                       role="checkbox"
@@ -353,18 +366,23 @@ export function BasicTable<RowData extends HasId>({
                       {columns.map((column, index) => {
                         const cellId = `${row.id}-${column.field}`
                         const cellClass = size === 'sm' ? classes.cellForSmallScreen : classes.cell
+                        const value = column.render
+                          ? column.render(row)
+                          : column.kind === 'dollars'
+                          ? `$${toDollarFriendly(row[column.field] || 0)}`
+                          : row[column.field]
                         return index === 0 ? (
                           <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
-                            {column.render ? column.render(row) : `${row[column.field] || ''}`}
+                            {value}
                           </TableCell>
                         ) : (
                           <TableCell
                             className={cellClass}
                             key={cellId}
                             id={cellId}
-                            align={column.numeric ? 'right' : 'left'}
+                            align={isColumnNumeric(column) ? 'right' : 'left'}
                           >
-                            {column.render ? column.render(row) : `${row[column.field] || ''}`}
+                            {value}
                           </TableCell>
                         )
                       })}
