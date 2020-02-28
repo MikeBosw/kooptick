@@ -3,7 +3,6 @@ import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
 import { Booking } from '../../services/realtor'
-import MaterialTable from 'material-table'
 import Button from '@material-ui/core/Button'
 import { AccountingContext } from '../../context/AccountingContext'
 import { InvoiceClient } from '../../services/accountant'
@@ -14,6 +13,7 @@ import { Dashboard } from '../Dashboard'
 import { navigate } from '@reach/router'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
+import { BasicTable } from '../BasicTable'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -22,7 +22,9 @@ import { useWindowDimensions } from '../../lib/browser'
 
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
-  invoiceContent: {},
+  invoiceContent: {
+    paddingTop: theme.spacing() * 3
+  },
   detailBlob: {
     paddingLeft: theme.spacing(),
     paddingRight: theme.spacing(),
@@ -99,12 +101,11 @@ const HelperText = withStyles(styles)(HelperTextRaw)
 
 const BookingsTable: React.FunctionComponent<{
   bookings: ReadonlyArray<Booking>
-  bookingsSelected: Set<string>
-  onSelectionChange: (data: Booking, selected: boolean) => void
+  selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = props => {
-  const { bookings: bookingsAll, bookingsSelected, onSelectionChange } = props
+  const { bookings: bookingsAll, selectionState } = props
   const { size } = useWindowDimensions()
-  const bookings: (Booking & { tableData?: { checked?: boolean }; dates: string })[] = []
+  const bookings: Booking[] = []
   for (const b of bookingsAll) {
     /* eslint-disable @typescript-eslint/camelcase */
     const start = b.start_at.substring(0, b.start_at.indexOf('T')).replace(/-/g, '/')
@@ -115,86 +116,33 @@ const BookingsTable: React.FunctionComponent<{
       end_at: end,
       revenue: b.revenue,
       cleaning_fee: b.cleaning_fee,
-      status: toPrettyStatus(b.import_blob_hostfully?.lead.status || 'unknown'),
-      tableData: bookingsSelected.has(b.id) ? { checked: true } : undefined,
-      dates: `${start} to ${end}`
+      status: toPrettyStatus(b.import_blob_hostfully?.lead.status || 'unknown')
     })
     /* eslint-enable @typescript-eslint/camelcase */
   }
 
   return (
-    <MaterialTable<Booking & { tableData?: { checked?: boolean } }>
+    <BasicTable<Booking>
+      dense={size === 'sm'}
+      columnToSortBy={'start_at'}
       columns={[
-        {
-          title: 'From',
-          field: 'start_at',
-          defaultSort: 'desc',
-          cellStyle: size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' },
-          headerStyle:
-            size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' }
-        },
-        {
-          title: 'To',
-          field: 'end_at',
-          defaultSort: 'desc',
-          cellStyle: size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' },
-          headerStyle:
-            size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' }
-        },
-        {
-          title: 'Revenue',
-          field: 'revenue',
-          cellStyle:
-            size === 'sm' ? { padding: '0px', paddingLeft: '12px', fontSize: '0.7675rem' } : {},
-          headerStyle:
-            size === 'sm' ? { padding: '0px', paddingLeft: '12px', fontSize: '0.7675rem' } : {}
-        },
-        {
-          title: 'Cleaning',
-          field: 'cleaning_fee',
-          cellStyle: size === 'sm' ? { padding: '0px', fontSize: '0.7675rem' } : { padding: '0px' },
-          headerStyle:
-            size === 'sm' ? { padding: '2px', fontSize: '0.7675rem' } : { padding: '0px' },
-          sorting: size !== 'sm'
-        },
-        {
-          title: 'Status',
-          field: 'status',
-          cellStyle: size === 'sm' ? { padding: '0px', fontSize: '0.7675rem' } : { padding: '0px' },
-          headerStyle:
-            size === 'sm' ? { padding: '2px', fontSize: '0.7675rem' } : { padding: '0px' },
-          sorting: size !== 'sm'
-        }
+        { field: 'start_at', label: 'From' },
+        { field: 'end_at', label: 'To' },
+        { field: 'revenue', label: 'Revenue', numeric: true },
+        { field: 'cleaning_fee', label: 'Cleaning', numeric: true },
+        { field: 'status', label: 'Status' }
       ]}
-      data={bookings}
-      options={{
-        thirdSortClick: false,
-        actionsColumnIndex: 3,
-        pageSize: Math.min(bookings.length, 100),
-        pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
-        selection: true,
-        showSelectAllCheckbox: false,
-        search: true,
-        showTextRowsSelected: false,
-        headerStyle: size === 'sm' ? { padding: '0px' } : {},
-        rowStyle: rowData => {
-          if (rowData.status !== 'booked') {
-            return { backgroundColor: '#DADADA' }
-          }
-          return { backgroundColor: 'white' }
-        }
-      }}
-      onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
-        onSelectionChange(row, !!(row && row.tableData?.checked))
-      }}
-      title={size === 'sm' ? 'Stays' : 'Bookings'}
+      selectableRows={true}
+      rows={bookings}
+      sortDirection={'desc'}
+      selectionState={selectionState}
     />
   )
 }
 
 const SelectBookingsHeaderRaw: React.FunctionComponent<{
   data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
-  selected: Map<string, Booking>
+  selected: string[]
   client: InvoiceClient
 }> = ({ data, selected, client }) => {
   const classes = useStyles()
@@ -237,17 +185,18 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
           <Grid container direction="column" alignItems="center" justify={'center'}>
             <Grid item>
               <Button
-                disabled={!selected || selected.size <= 0 || saveUnderway}
+                disabled={!selected || selected.length <= 0 || saveUnderway}
                 className={classes.createButton}
                 onClick={async () => {
                   setSaveUnderway(true)
-                  const bookings = [...selected.values()]
-                  const start = bookings
+                  const selectedBookingIds = new Set([...selected.values()])
+                  const bookingsSelected = bookings.filter(b => selectedBookingIds.has(b.id))
+                  const start = bookingsSelected
                     .map(booking => booking.start_at)
                     .sort()[0]
                     .substring(0, '2020-02-01'.length)
                     .replace(/-/g, '/')
-                  const end = bookings
+                  const end = bookingsSelected
                     .map(booking => booking.end_at)
                     .sort()
                     .reverse()[0]
@@ -257,7 +206,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                     name: `${start} to ${end}`,
                     user: userInfo,
                     client: client,
-                    bookings: bookings
+                    bookings: bookingsSelected
                   })
                   setSaveUnderway(false)
                   result
@@ -275,11 +224,11 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
             </Grid>
             <Grid item>
               <Typography>
-                {!selected || selected.size === 0
+                {!selected || selected.length === 0
                   ? 'Please select one or more bookings.'
-                  : selected.size === 1
+                  : selected.length === 1
                   ? '1 booking selected.'
-                  : `${selected.size} bookings selected.`}
+                  : `${selected.length} bookings selected.`}
               </Typography>
             </Grid>
           </Grid>
@@ -297,46 +246,18 @@ const SelectBookingsHeader = withStyles(styles)(SelectBookingsHeaderRaw)
 
 const SelectBookingsBodyRaw: React.FunctionComponent<{
   data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
-  selected: Map<string, Booking>
-  setSelected: React.Dispatch<React.SetStateAction<Map<string, Booking>>>
-}> = ({ data, selected, setSelected }) => {
+  selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
+}> = ({ data, selectionState }) => {
   const classes = useStyles()
   const { bookingsLoaded, bookings } = data
   const bookingsReady = bookingsLoaded && bookings.length !== 0
 
   return (
-    <span className={classes.bookingsSelectBody}>
-      {bookingsReady && (
-        <Grid item>
-          <BookingsTable
-            bookings={bookings}
-            bookingsSelected={new Set(selected.keys())}
-            onSelectionChange={(booking, isSelected) => {
-              if (!booking) {
-                return
-              }
-              const selectedNew = new Map(selected)
-              let somethingChanged = false
-              if (isSelected) {
-                if (!selectedNew.has(booking.id)) {
-                  selectedNew.set(booking.id, booking)
-                  somethingChanged = true
-                }
-              } else {
-                if (selectedNew.has(booking.id)) {
-                  selectedNew.delete(booking.id)
-                  somethingChanged = true
-                }
-              }
-              if (!somethingChanged) {
-                return
-              }
-              setSelected(selectedNew)
-            }}
-          />
-        </Grid>
-      )}
-    </span>
+    (bookingsReady && (
+      <Grid item className={classes.bookingsSelectBody}>
+        <BookingsTable bookings={bookings} selectionState={selectionState} />
+      </Grid>
+    )) || <span />
   )
 }
 
@@ -362,8 +283,9 @@ const CreateInvoiceRaw: React.FunctionComponent<{
     bookingsForOneRealty: bookings,
     bookingsForOneRealtyLoaded: bookingsLoaded
   } = useContext(RealtyContext)
+  const { size } = useWindowDimensions()
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
-  const [bookingsSelected, setBookingsSelected] = useState(new Map<string, Booking>())
+  const [bookingsSelected, setBookingsSelected] = useState<string[]>([])
 
   if (!realtyId) {
     return <Dashboard title={'Select a Property'} create />
@@ -400,40 +322,41 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   }
 
   return (
-    <Container maxWidth={'md'}>
-      <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-        {realtiesLoaded && (
-          <Grid item>
-            <RisingCard className={classes.headerBlob}>
-              <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-                <Grid item>
-                  <Typography variant={'h5'}>{realty?.address}</Typography>
+    <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
+      <RisingCard className={classes.invoiceContent}>
+        <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+          {realtiesLoaded && (
+            <Grid item>
+              <RisingCard className={classes.headerBlob}>
+                <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+                  <Grid item>
+                    <Typography variant={'h5'}>{realty?.address}</Typography>
+                  </Grid>
+                  {!!currentClient && (
+                    <SelectBookingsHeader
+                      data={{ bookingsLoaded, bookings }}
+                      selected={bookingsSelected}
+                      client={currentClient}
+                    />
+                  )}
+                  {!!helperText && (
+                    <HelperText helperText={helperText} isError={!!isHelperTextError} />
+                  )}
                 </Grid>
-                {!!currentClient && (
-                  <SelectBookingsHeader
-                    data={{ bookingsLoaded, bookings }}
-                    selected={bookingsSelected}
-                    client={currentClient}
-                  />
-                )}
-                {!!helperText && (
-                  <HelperText helperText={helperText} isError={!!isHelperTextError} />
-                )}
-              </Grid>
-            </RisingCard>
-          </Grid>
-        )}
-        {!!realty && invoiceClientsLoaded && !currentClient && (
-          <CreateInvoiceClient realty={realty} />
-        )}
+              </RisingCard>
+            </Grid>
+          )}
+          {!!realty && invoiceClientsLoaded && !currentClient && (
+            <CreateInvoiceClient realty={realty} />
+          )}
+        </Grid>
         {!!currentClient && (
           <SelectBookingsBody
             data={{ bookingsLoaded, bookings }}
-            selected={bookingsSelected}
-            setSelected={setBookingsSelected}
+            selectionState={[bookingsSelected, setBookingsSelected]}
           />
         )}
-      </Grid>
+      </RisingCard>
     </Container>
   )
 }

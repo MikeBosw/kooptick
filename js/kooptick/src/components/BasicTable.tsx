@@ -17,6 +17,7 @@ import IconButton from '@material-ui/core/IconButton'
 import Tooltip from '@material-ui/core/Tooltip'
 import DeleteIcon from '@material-ui/icons/Delete'
 import FilterListIcon from '@material-ui/icons/FilterList'
+import { useWindowDimensions } from '../lib/browser'
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -38,7 +39,12 @@ const useStyles = makeStyles((theme: Theme) =>
       position: 'absolute',
       top: 20,
       width: 1
-    }
+    },
+    cellForSmallScreen: {
+      fontSize: theme.typography.caption.fontSize,
+      padding: '6px 10px 6px 10px'
+    },
+    cell: {}
   })
 )
 
@@ -216,6 +222,8 @@ type BasicTableProps<T> = {
   title?: string
   rows: ReadonlyArray<T>
   columnToSortBy?: keyof T
+  sortDirection?: 'asc' | 'desc'
+  selectionState?: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }
 
 interface HasId {
@@ -228,14 +236,21 @@ export function BasicTable<RowData extends HasId>({
   title,
   rows,
   columnToSortBy,
-  selectableRows
+  sortDirection,
+  selectableRows,
+  selectionState
 }: BasicTableProps<RowData>) {
   const classes = useStyles()
-  const [order, setOrder] = React.useState<Order>('asc')
+  const { size } = useWindowDimensions()
+  const [order, setOrder] = React.useState<Order>(sortDirection || 'asc')
   const [orderBy, setOrderBy] = React.useState<keyof RowData | undefined>(columnToSortBy)
-  const [selected, setSelected] = React.useState<string[]>([])
+  const [selectedInternal, setSelectedInternal] = React.useState<string[]>([])
   const [page, setPage] = React.useState(0)
   const [rowsPerPage, setRowsPerPage] = React.useState(25)
+
+  const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
+  const selected = selectionState ? selectedExternal : selectedInternal
+  const setSelected = selectionState ? setSelectedExternal : setSelectedInternal
 
   const handleRequestSort = (event: React.MouseEvent<unknown>, property: keyof RowData) => {
     const isAsc = orderBy === property && order === 'asc'
@@ -337,17 +352,19 @@ export function BasicTable<RowData extends HasId>({
                       )}
                       {columns.map((column, index) => {
                         const cellId = `${row.id}-${column.field}`
+                        const cellClass = size === 'sm' ? classes.cellForSmallScreen : classes.cell
                         return index === 0 ? (
-                          <TableCell key={cellId} id={cellId} scope="row">
-                            {column.render ? column.render(row) : `${row[column.field]}`}
+                          <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
+                            {column.render ? column.render(row) : `${row[column.field] || ''}`}
                           </TableCell>
                         ) : (
                           <TableCell
+                            className={cellClass}
                             key={cellId}
                             id={cellId}
                             align={column.numeric ? 'right' : 'left'}
                           >
-                            {column.render ? column.render(row) : `${row[column.field]}`}
+                            {column.render ? column.render(row) : `${row[column.field] || ''}`}
                           </TableCell>
                         )
                       })}

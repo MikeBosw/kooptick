@@ -86,9 +86,12 @@ const ListInvoicesRaw: React.FunctionComponent<{
           alignItems={'center'}
         >
           <Grid item>
-            <Typography variant={'h5'}>
-              {realty ? `Invoices: ${realty.address}` : 'Invoices'}
-            </Typography>
+            <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
+              <Typography variant={'h4'}>{'Invoices'}</Typography>
+              <Typography variant={'h6'}>
+                for: {realty ? realty.address : 'all properties'}
+              </Typography>
+            </Grid>
           </Grid>
           <Grid item>
             <Fab
@@ -115,13 +118,15 @@ const ListInvoicesRaw: React.FunctionComponent<{
               : invoice.bookings
                   .map(b => b.bookings_booking.start_at)
                   .sort()[0]
-                  .substring(0, '2020-01-01'.length) +
+                  .substring(0, '2020-01-01'.length)
+                  .replace(/-/g, '/') +
                 ' to ' +
                 invoice.bookings
                   .map(b => b.bookings_booking.end_at)
                   .sort()
                   .reverse()[0]
                   .substring(0, '2020-01-01'.length)
+                  .replace(/-/g, '/')
             return { id, name, client, dates, invoice }
           })}
         />
