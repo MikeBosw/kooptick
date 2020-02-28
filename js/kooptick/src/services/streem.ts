@@ -15,18 +15,40 @@ export type StreemResult<T> = ExecutionResult<T> & {
 }
 
 export interface StreemSubscriber<T> {
-  getQuery: (userId: string) => { query: any; variables: any }
+  getUniqueName(): string
+  getQuery: (userId: string) => { query: any; variables: any } | undefined
   onUpdate: (result: StreemResult<T>) => void
   onDisconnect: () => void
+}
+
+export abstract class ModifiableStreemSubscriber<T> implements StreemSubscriber<T> {
+  abstract getQuery: (userId: string) => { query: any; variables: any } | undefined
+  abstract onDisconnect: () => void
+  abstract onUpdate: <T>(result: StreemResult<T>) => void
+  abstract getUniqueName(): string
+
+  private _streem: Streem | undefined
+
+  set streem(value: Streem | undefined) {
+    this._streem = value
+  }
+
+  triggerChange(userId: string) {
+    if (this._streem) {
+      this._streem.onSubscriptionModified(userId, this)
+    }
+  }
 }
 
 export class Streem {
   public client?: ApolloClient<NormalizedCacheObject>
   private accessToken?: string
   private readonly subscribers: [StreemSubscriber<any>]
+  private readonly subscriptionBySubscriberName: Map<string, ZenObservable.Subscription>
 
   constructor(subscribers: [StreemSubscriber<any>]) {
     this.subscribers = subscribers
+    this.subscriptionBySubscriberName = new Map()
   }
 
   onSignOut() {
@@ -35,6 +57,7 @@ export class Streem {
     }
     this.client.stop()
     this.client.clearStore().then()
+    this.subscriptionBySubscriberName.clear()
     this.accessToken = undefined
     this.client = undefined
   }
@@ -53,8 +76,21 @@ export class Streem {
       link: this.wsLink(),
       cache: new InMemoryCache()
     })
+    this.subscribeAll(userId, client)
+    this.client = client
+  }
+
+  private subscribeAll(userId: string, client: ApolloClient<NormalizedCacheObject>) {
     for (const subscriber of this.subscribers) {
-      client.subscribe(subscriber.getQuery(userId)).subscribe({
+      const query = subscriber.getQuery(userId)
+      if (!query) {
+        continue
+      }
+      const subscriptionAlready = this.subscriptionBySubscriberName.get(subscriber.getUniqueName())
+      if (subscriptionAlready) {
+        continue
+      }
+      const subscription = client.subscribe(query).subscribe({
         next: result => {
           subscriber.onUpdate(result)
         },
@@ -67,8 +103,18 @@ export class Streem {
           )
         }
       })
+      this.subscriptionBySubscriberName.set(subscriber.getUniqueName(), subscription)
     }
-    this.client = client
+  }
+
+  onSubscriptionModified(userId: string, subscriber: StreemSubscriber<any>) {
+    const subscription = this.subscriptionBySubscriberName.get(subscriber.getUniqueName())
+    if (!subscription || !this.client) {
+      return
+    }
+    subscription.unsubscribe()
+    this.subscriptionBySubscriberName.delete(subscriber.getUniqueName())
+    this.subscribeAll(userId, this.client)
   }
 
   private wsLink() {

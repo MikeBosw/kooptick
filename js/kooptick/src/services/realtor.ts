@@ -64,6 +64,10 @@ export class Realtor implements StreemSubscriber<RealtiesData> {
     this.onRealties(result.data.realties_realty)
   }
 
+  getUniqueName(): string {
+    return 'realties'
+  }
+
   async create(realties: RealtyStub[], userId: string): AsyncResult<Array<Realty>, HoomError> {
     const realtiesWithUser = realties.map((stub: RealtyStub) => ({
       name: stub.name,

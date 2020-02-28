@@ -54,6 +54,10 @@ export class Integrator implements StreemSubscriber<IntegrationsData> {
     this.onIntegrations(result.data.integrations_integration)
   }
 
+  getUniqueName(): string {
+    return 'integrations'
+  }
+
   async integrate(apiKey: string): AsyncResult<Integration, FickError> {
     return this.fick.httpPost('integrate', { apiKey })
   }

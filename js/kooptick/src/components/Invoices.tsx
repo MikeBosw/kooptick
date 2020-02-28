@@ -44,7 +44,6 @@ const InvoicesRaw: React.FunctionComponent<{
   if (!defaultIsCreate && !defaultIsList) {
     navigate('/app').then()
   }
-  console.log('defaultIsCreate:', defaultIsCreate, 'defaultIsList:', defaultIsList)
   const loaded = realtiesLoaded && integrationsLoaded && invoicesLoaded
 
   return (
