@@ -182,7 +182,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
             <Grid item>
               <Typography className={classes.pleaseSelectText}>
                 {!selected || selected.length === 0
-                  ? 'Please select one or more bookings.'
+                  ? 'Select one or more bookings.'
                   : selected.length === 1
                   ? '1 booking selected.'
                   : `${selected.length} bookings selected.`}
