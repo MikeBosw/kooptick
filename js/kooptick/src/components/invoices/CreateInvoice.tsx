@@ -13,6 +13,7 @@ import { AuthContext } from '../../context/AuthContext'
 import { Dashboard } from '../Dashboard'
 import { navigate } from '@reach/router'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
+import { useWindowDimensions } from '../../lib/browser'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -102,11 +103,12 @@ const BookingsTable: React.FunctionComponent<{
   onSelectionChange: (data: Booking, selected: boolean) => void
 }> = props => {
   const { bookings: bookingsAll, bookingsSelected, onSelectionChange } = props
+  const { size } = useWindowDimensions()
   const bookings: (Booking & { tableData?: { checked?: boolean }; dates: string })[] = []
   for (const b of bookingsAll) {
     /* eslint-disable @typescript-eslint/camelcase */
-    const start = b.start_at.substring(0, b.start_at.indexOf('T'))
-    const end = b.end_at.substring(0, b.end_at.indexOf('T'))
+    const start = b.start_at.substring(0, b.start_at.indexOf('T')).replace(/-/g, '/')
+    const end = b.end_at.substring(0, b.end_at.indexOf('T')).replace(/-/g, '/')
     bookings.push({
       id: b.id,
       start_at: start,
@@ -127,33 +129,41 @@ const BookingsTable: React.FunctionComponent<{
           title: 'From',
           field: 'start_at',
           defaultSort: 'desc',
-          cellStyle: { padding: '0px' },
-          headerStyle: { padding: '0px' }
+          cellStyle: size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' },
+          headerStyle:
+            size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' }
         },
         {
           title: 'To',
           field: 'end_at',
           defaultSort: 'desc',
-          cellStyle: { padding: '0px' },
-          headerStyle: { padding: '0px' }
+          cellStyle: size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' },
+          headerStyle:
+            size === 'sm' ? { padding: '4px', fontSize: '0.7675rem' } : { padding: '8px' }
         },
         {
           title: 'Revenue',
           field: 'revenue',
-          cellStyle: { padding: '0px', paddingLeft: '12px' },
-          headerStyle: { padding: '0px', paddingLeft: '12px' }
+          cellStyle:
+            size === 'sm' ? { padding: '0px', paddingLeft: '12px', fontSize: '0.7675rem' } : {},
+          headerStyle:
+            size === 'sm' ? { padding: '0px', paddingLeft: '12px', fontSize: '0.7675rem' } : {}
         },
         {
           title: 'Cleaning',
           field: 'cleaning_fee',
-          cellStyle: { padding: '0px' },
-          headerStyle: { padding: '0px' }
+          cellStyle: size === 'sm' ? { padding: '0px', fontSize: '0.7675rem' } : { padding: '0px' },
+          headerStyle:
+            size === 'sm' ? { padding: '2px', fontSize: '0.7675rem' } : { padding: '0px' },
+          sorting: size !== 'sm'
         },
         {
           title: 'Status',
           field: 'status',
-          cellStyle: { padding: '0px' },
-          headerStyle: { padding: '0px' }
+          cellStyle: size === 'sm' ? { padding: '0px', fontSize: '0.7675rem' } : { padding: '0px' },
+          headerStyle:
+            size === 'sm' ? { padding: '2px', fontSize: '0.7675rem' } : { padding: '0px' },
+          sorting: size !== 'sm'
         }
       ]}
       data={bookings}
@@ -163,9 +173,10 @@ const BookingsTable: React.FunctionComponent<{
         pageSize: Math.min(bookings.length, 100),
         pageSizeOptions: bookings.length < 20 ? [20] : [20, Math.min(bookings.length, 100)],
         selection: true,
-        showSelectAllCheckbox: true,
+        showSelectAllCheckbox: false,
         search: true,
         showTextRowsSelected: false,
+        headerStyle: size === 'sm' ? { padding: '0px' } : {},
         rowStyle: rowData => {
           if (rowData.status !== 'booked') {
             return { backgroundColor: '#DADADA' }
@@ -176,7 +187,7 @@ const BookingsTable: React.FunctionComponent<{
       onSelectionChange={(rows, row: Booking & { tableData: { checked?: boolean } }) => {
         onSelectionChange(row, !!(row && row.tableData?.checked))
       }}
-      title="Bookings"
+      title={size === 'sm' ? 'Stays' : 'Bookings'}
     />
   )
 }
@@ -235,11 +246,13 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
                     .map(booking => booking.start_at)
                     .sort()[0]
                     .substring(0, '2020-02-01'.length)
+                    .replace(/-/g, '/')
                   const end = bookings
                     .map(booking => booking.end_at)
                     .sort()
                     .reverse()[0]
                     .substring(0, '2020-02-01'.length)
+                    .replace(/-/g, '/')
                   const result = await accountant.createInvoice({
                     name: `${start} to ${end}`,
                     user: userInfo,
@@ -263,7 +276,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
             <Grid item>
               <Typography>
                 {!selected || selected.size === 0
-                  ? 'No bookings selected.'
+                  ? 'Please select one or more bookings.'
                   : selected.size === 1
                   ? '1 booking selected.'
                   : `${selected.size} bookings selected.`}

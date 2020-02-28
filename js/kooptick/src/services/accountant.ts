@@ -5,10 +5,6 @@ import { AsyncResult, Result } from '../lib/result'
 import { Booking, Realty } from './realtor'
 import { UserInfo } from './auth'
 
-// having this constant suppresses some strange error from the TS checker
-// noinspection JSUnusedLocalSymbols
-const result = ''
-
 const GET_INVOICES = gql`
   subscription($userId: uuid!) {
     invoices_invoice(where: { user_id: { _eq: $userId } }) {
