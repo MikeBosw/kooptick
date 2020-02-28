@@ -6,6 +6,7 @@ import { Routable } from '../lib/routable'
 import MaterialTable from 'material-table'
 import { RealtyContext } from '../context/RealtyContext'
 import { Realty } from '../services/realtor'
+import { useWindowDimensions } from '../lib/browser'
 
 const styles = (theme: Theme) => ({
   dashboardContainer: {}
@@ -17,9 +18,10 @@ export const Dashboard: React.FunctionComponent<{
   title?: string
   create?: boolean
 } & Routable> = ({ title, create }) => {
+  const classes = useStyles()
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
-  const classes = useStyles()
+  const { size } = useWindowDimensions()
 
   if (!authState.userInfo) {
     navigate('/app/signin').then()
@@ -28,7 +30,7 @@ export const Dashboard: React.FunctionComponent<{
 
   return (
     <div>
-      <Container className={classes.dashboardContainer}>
+      <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.dashboardContainer}>
         <Grid container direction="column" justify="center" alignItems="center">
           <MaterialTable<Realty>
             columns={[

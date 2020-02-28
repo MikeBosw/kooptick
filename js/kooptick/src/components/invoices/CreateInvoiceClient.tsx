@@ -1,5 +1,6 @@
 import {
   Button,
+  Card,
   Container,
   Fade,
   FormHelperText,
@@ -12,7 +13,6 @@ import {
   withStyles
 } from '@material-ui/core'
 import React, { useContext, useState } from 'react'
-import { RisingCard } from '../RisingCard'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
 import { Realty } from '../../services/realtor'
@@ -90,10 +90,10 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
 
   return (
     <Container maxWidth="sm" className={classes.invoiceClientContainer}>
-      <RisingCard className={classes.invoiceClientContent}>
+      <Card className={classes.invoiceClientContent}>
         <Grid container direction="column" justify="center" alignItems="flex-start" spacing={2}>
           <Grid item>
-            <Typography variant={'h6'}>Who is the client?</Typography>
+            <Typography variant={'h6'}>First, who is the client?</Typography>
           </Grid>
         </Grid>
         <Grid container direction={'column'} justify={'center'} alignItems="center" spacing={2}>
@@ -212,7 +212,7 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
             </Button>
           </Grid>
         </Grid>
-      </RisingCard>
+      </Card>
     </Container>
   )
 }

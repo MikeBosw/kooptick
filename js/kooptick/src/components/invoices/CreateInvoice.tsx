@@ -23,7 +23,7 @@ import { BasicTable } from '../BasicTable'
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {
-    paddingTop: theme.spacing() * 3
+    padding: theme.spacing() * 2.5
   },
   detailBlob: {
     paddingLeft: theme.spacing(),
@@ -322,9 +322,17 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   }
 
   return (
-    <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
+    <Container
+      maxWidth={size === 'sm' && currentClient ? 'sm' : 'md'}
+      className={classes.invoiceContainer}
+    >
       <RisingCard className={classes.invoiceContent}>
         <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
+          <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
+            <Grid item>
+              <Typography variant={'h4'}>{'New Invoice'}</Typography>
+            </Grid>
+          </Grid>
           {realtiesLoaded && (
             <Grid item>
               <RisingCard className={classes.headerBlob}>
