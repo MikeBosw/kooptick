@@ -34,7 +34,6 @@ import com.kooptick.fick.entity.toStub
 import com.kooptick.fick.hoom.HoomConstants.HOOM_URL
 import com.kooptick.fick.hoom.HoomSharedState.hatByUser
 import com.kooptick.fick.hoom.HoomSharedState.hatForFick
-import kotlinx.coroutines.future.await
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -43,6 +42,7 @@ import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse
 import java.time.Duration
 import javax.inject.Inject
+import kotlinx.coroutines.future.await
 
 private object HoomSharedState {
     /** The Hoom access token for Fick's service account. */
@@ -119,7 +119,7 @@ class HoomClientImpl @Inject constructor(
         return JsonParser().parse(response.body())
     }
 
-     suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
+    suspend fun post(request: HttpRequest.Builder, body: String): JsonElement {
         val response =
                 http.sendAsync(
                         request.POST(BodyPublishers.ofString(body)).build(),
@@ -154,16 +154,18 @@ class HoomClientImpl @Inject constructor(
     }
 
     override suspend fun updateRealties(realties: Set<HoomRealty>) {
+        val now = clock.rightNow()
         for (realty in realties) {
             updateRealty(realty)
         }
+        logger.atInfo().log("updated %s realties in %s seconds", realties.size, Duration.between(now, clock.rightNow()).toMillis() / 1000.0)
     }
 
     override suspend fun updateRealty(realty: HoomRealty) {
         put(hoom("realties/${realty.id}/"), gson.toJson(realty.toStub(user.id())))
     }
 
-    override suspend fun createRealties(realties: List<HoomRealtyStub>):
+    override suspend fun createRealties(realties: Collection<HoomRealtyStub>):
             ImmutableList<HoomRealty> {
         val result = post(
                 hoom("realties/"), gson.toJson(realties.map { r -> r.copy(user = user.id()) }))
@@ -180,7 +182,7 @@ class HoomClientImpl @Inject constructor(
         }.stream().collect(toImmutableList())
     }
 
-    override suspend fun createVendorBookings(bookings: List<HoomBooking>, realty: HoomRealty):
+    override suspend fun createVendorBookings(bookings: Collection<HoomBooking>, realty: HoomRealty):
             ImmutableList<HoomBooking> {
         if (bookings.isEmpty()) {
             return ImmutableList.of()

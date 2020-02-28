@@ -47,6 +47,7 @@ class RealtyViewSet(ModelViewSet):
         serializer.save(requester=self.request.user)
 
     def perform_update(self, serializer):
+        print('performing update; new value:', serializer.validated_data)
         serializer.save(requester=self.request.user)
 
     def perform_destroy(self, instance):

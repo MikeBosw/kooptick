@@ -14,8 +14,8 @@ interface HoomClient {
     suspend fun getRealties(): Set<HoomRealty>
     suspend fun updateRealties(realties: Set<HoomRealty>)
     suspend fun updateRealty(realty: HoomRealty)
-    suspend fun createRealties(realties: List<HoomRealtyStub>): ImmutableList<HoomRealty>
-    suspend fun createVendorBookings(bookings: List<HoomBooking>, realty: HoomRealty): ImmutableList<HoomBooking>
+    suspend fun createRealties(realties: Collection<HoomRealtyStub>): ImmutableList<HoomRealty>
+    suspend fun createVendorBookings(bookings: Collection<HoomBooking>, realty: HoomRealty): ImmutableList<HoomBooking>
     suspend fun updateVendorBookings(bookings: List<HoomBooking>)
 
     interface Factory {

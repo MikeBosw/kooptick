@@ -69,7 +69,6 @@ class BookingViewSet(ModelViewSet):
             print('created', len(as_created), 'bookings in', elapsed, 's')
         if len(to_update) > 0:
             print('updated', len(to_update), 'bookings in', elapsed, 's')
-            print('example updated booking:', to_update[0])
         # this terrible hack is here simply because i couldn't be bothered
         # to figure out a nice way to include the id when serializing the
         # bulk-created bookings.

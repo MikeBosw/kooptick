@@ -3,6 +3,7 @@ package com.kooptick.fick.service.importer.hostfully
 import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableList.toImmutableList
+import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.ImmutableSet.toImmutableSet
 import com.google.common.collect.Iterables
@@ -29,6 +30,7 @@ import com.kooptick.fick.entity.computePayout
 import com.kooptick.fick.entity.parseCheckInDate
 import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
+import com.kooptick.fick.entity.toRealty
 import com.kooptick.fick.hoom.HoomClient
 import com.kooptick.fick.hostfully.HostfullyHttpApiKeyException
 import com.kooptick.fick.hostfully.HostfullyClient
@@ -41,6 +43,9 @@ import javax.inject.Inject
 
 class IntegrationException(val status: IntegrationStatus, message: String?, cause: Throwable?) :
         Exception(message, cause)
+
+private data class RealtiesFetched(val toCreate: ImmutableSet<HoomRealtyStub>,
+                                   val toUpdate: ImmutableSet<HoomRealty>)
 
 @Singleton
 class HostfullyImporterImpl @Inject private constructor(
@@ -147,8 +152,9 @@ class HostfullyImporterImpl @Inject private constructor(
         val realtiesKnown = hoom.getRealties().filter { r ->
             r.vendor_id_hostfully != null
         }.stream().collect(toImmutableSet())
-        val realtiesNewAsFetched = fetchNewRealties(hoom, realtiesHostfully, realtiesKnown)
-        val realtiesCreated = hoom.createRealties(realtiesNewAsFetched)
+        val realtiesFetched = fetchRealties(hoom, realtiesHostfully, realtiesKnown)
+        hoom.updateRealties(realtiesFetched.toUpdate)
+        val realtiesCreated = hoom.createRealties(realtiesFetched.toCreate)
         updateStatus(hoom, integrationPendingImport, IntegrationStatus.STORED_REALTIES)
         val allRealties = ImmutableSet.copyOf(Iterables.concat(realtiesKnown, realtiesCreated))
         val bookingsPartial = loadBookingsWithoutFinances(hoom, agency, allRealties, credentials)
@@ -156,16 +162,16 @@ class HostfullyImporterImpl @Inject private constructor(
         loadFinancesSlowly(hoom, agency, bookingsPartial, credentials)
         updateStatus(hoom, integrationPendingImport.copy(
                 lastImported = clock.rightNow(),
-                lastImportBlob = gson.toJson(realtiesNewAsFetched)),
+                lastImportBlob = gson.toJson(realtiesFetched)),
                 IntegrationStatus.STORED_ALL_BOOKINGS_WITH_FINANCES)
     }
 
-    private fun fetchNewRealties(
+    private fun fetchRealties(
         hoom: HoomClient,
         realtiesHostfully: ImmutableSet<HostfullyRealty>,
         realtiesKnown: ImmutableSet<HoomRealty>
     ):
-            ImmutableList<HoomRealtyStub> {
+            RealtiesFetched {
         val lastBookingImportByRealtyVendorId = realtiesKnown.map { r ->
             r.vendor_id_hostfully to r.last_booking_import?.let(HOOM_TIMESTAMP_FORMAT::format)
         }.toMap()
@@ -178,12 +184,20 @@ class HostfullyImporterImpl @Inject private constructor(
                     last_booking_import = lastBookingImportByRealtyVendorId[r.details.uid]
             )
         }.stream().collect(toImmutableList())
-        val realtyVendorIdsKnown = realtiesKnown.map { r ->
-            r.vendor_id_hostfully
+        val realtiesKnownByVendorId = realtiesKnown.filter{ r ->
+            r.vendor_id_hostfully != null
+        }.map { r ->
+            r.vendor_id_hostfully to r
+        }.toMap()
+        val realtiesToCreate = realtiesAsFetched.filter { r ->
+            r.vendor_id_hostfully != null && realtiesKnownByVendorId[r.vendor_id_hostfully] == null
         }.stream().collect(toImmutableSet())
-        return realtiesAsFetched.filter { r ->
-            r.vendor_id_hostfully != null && !realtyVendorIdsKnown.contains(r.vendor_id_hostfully)
-        }.stream().collect(toImmutableList())
+        val realtiesToUpdate = realtiesAsFetched.filter { r ->
+            r.vendor_id_hostfully != null && realtiesKnownByVendorId[r.vendor_id_hostfully] != null
+        }.map { r ->
+            r.toRealty(realtiesKnownByVendorId.getValue(r.vendor_id_hostfully).id)
+        }.stream().collect(toImmutableSet())
+        return RealtiesFetched(realtiesToCreate, realtiesToUpdate)
     }
 
     @NonPrivateForDebugging
