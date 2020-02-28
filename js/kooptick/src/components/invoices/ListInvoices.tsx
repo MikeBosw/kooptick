@@ -1,27 +1,14 @@
-import {
-  Container,
-  Fab,
-  Grid,
-  makeStyles,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Theme,
-  Typography,
-  withStyles
-} from '@material-ui/core'
+import { Container, Fab, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
 import AddIcon from '@material-ui/icons/Add'
 import React, { useContext } from 'react'
 import { RisingCard } from '../RisingCard'
 import { Realty } from '../../services/realtor'
 import { AccountingContext } from '../../context/AccountingContext'
-import { filterInvoicesByRealty } from '../../services/accountant'
+import { filterInvoicesByRealty, Invoice } from '../../services/accountant'
 import { Link } from 'gatsby'
 import { navigate } from '@reach/router'
+import { BasicColumn, BasicTable } from '../BasicTable'
+import { useWindowDimensions } from '../../lib/browser'
 
 const styles = (theme: Theme) => ({
   invoiceListContainer: {},
@@ -42,6 +29,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
   realty?: Realty
 }> = ({ realty }) => {
   const classes = useStyles()
+  const { size } = useWindowDimensions()
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
   if (!invoicesLoaded) {
     return (
@@ -51,8 +39,44 @@ const ListInvoicesRaw: React.FunctionComponent<{
     )
   }
   const invoicesToList = !realty ? invoices : filterInvoicesByRealty(invoices, realty)
+
+  type InvoiceRow = { id: string; name: string; dates: string; client: string; invoice: Invoice }
+
+  const toInvoiceNameLink: (invoice: InvoiceRow) => JSX.Element = (invoice: InvoiceRow) => {
+    return <Link to={'/app/invoice/detail/' + invoice.id}>{invoice.name}</Link>
+  }
+
+  const toRealtyLinks: (invoice: InvoiceRow) => JSX.Element = ({ invoice }: InvoiceRow) => {
+    const realtyIds = new Set(invoice.bookings.map(b => b.bookings_booking.realty_id))
+    const realties = invoice.client.invoices_invoiceclient_realties
+      .filter(r => {
+        return realtyIds.has(r.realties_realty.id)
+      })
+      .map(r => r.realties_realty)
+    return (
+      <span>
+        {realties.map(realty => (
+          <div key={`${invoice.id}-${realty.id}`}>
+            <Link to={'/app/realty/' + realty.id + '/invoice'}>{realty.address}</Link>
+          </div>
+        ))}
+      </span>
+    )
+  }
+
+  const rowsWithoutProperty: BasicColumn<InvoiceRow>[] = [
+    { field: 'name', label: 'Invoice', render: toInvoiceNameLink },
+    { field: 'dates', label: 'Dates' },
+    { field: 'client', label: 'Client' }
+  ]
+  const rowsWithProperty: BasicColumn<InvoiceRow>[] = [
+    { field: 'name', label: 'Invoice', render: toInvoiceNameLink },
+    { field: 'invoice', label: 'Property', render: toRealtyLinks },
+    { field: 'dates', label: 'Dates' },
+    { field: 'client', label: 'Client' }
+  ]
   return (
-    <Container maxWidth="sm" className={classes.invoiceListContainer}>
+    <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceListContainer}>
       <RisingCard className={classes.invoiceListContent}>
         <Grid
           className={classes.headerContainer}
@@ -71,7 +95,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
               size={'small'}
               color="primary"
               className={classes.addButton}
-              onClick={async evt => {
+              onClick={async () => {
                 await navigate('create')
               }}
             >
@@ -79,54 +103,28 @@ const ListInvoicesRaw: React.FunctionComponent<{
             </Fab>
           </Grid>
         </Grid>
-        <TableContainer component={Paper}>
-          <Table aria-label="simple table">
-            <TableHead>
-              <TableRow>
-                <TableCell>Name</TableCell>
-                {!realty && <TableCell>Property</TableCell>}
-                <TableCell>Dates</TableCell>
-                <TableCell align="right">Client</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoicesToList.map(invoice => {
-                const client = invoice.client
-                return (
-                  <TableRow key={invoice.id}>
-                    <TableCell>
-                      <Link to={'/app/invoice/detail/' + invoice.id}>{invoice.name}</Link>
-                    </TableCell>
-                    {!realty && (
-                      <TableCell>
-                        {invoice.client.invoices_invoiceclient_realties.map(
-                          r => r.realties_realty.address
-                        )}
-                      </TableCell>
-                    )}
-                    <TableCell>
-                      {!invoice.bookings.length
-                        ? 'N/A'
-                        : invoice.bookings
-                            .map(b => b.bookings_booking.start_at)
-                            .sort()[0]
-                            .substring(0, '2020-01-01'.length) +
-                          ' to ' +
-                          invoice.bookings
-                            .map(b => b.bookings_booking.end_at)
-                            .sort()
-                            .reverse()[0]
-                            .substring(0, '2020-01-01'.length)}
-                    </TableCell>
-                    <TableCell align="right">
-                      {client.first_name} {client.last_name}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+
+        <BasicTable<InvoiceRow>
+          dense={size === 'sm'}
+          columns={realty ? rowsWithoutProperty : rowsWithProperty}
+          rows={invoicesToList.map(invoice => {
+            const { id, name } = invoice
+            const client = `${invoice.client.first_name} ${invoice.client.last_name}`
+            const dates = !invoice.bookings.length
+              ? 'N/A'
+              : invoice.bookings
+                  .map(b => b.bookings_booking.start_at)
+                  .sort()[0]
+                  .substring(0, '2020-01-01'.length) +
+                ' to ' +
+                invoice.bookings
+                  .map(b => b.bookings_booking.end_at)
+                  .sort()
+                  .reverse()[0]
+                  .substring(0, '2020-01-01'.length)
+            return { id, name, client, dates, invoice }
+          })}
+        />
       </RisingCard>
     </Container>
   )

@@ -96,10 +96,9 @@ export class Streem {
       }
       const subscriptionAlready = this.subscriptionBySubscriberName.get(subscriber.getUniqueName())
       if (subscriptionAlready) {
-        console.log('Not subscribing to', subscriber.getUniqueName(), "because it's already there.")
         continue
       }
-      console.log('Subscribing to', subscriber.getUniqueName())
+      console.log('subscribing to', subscriber.getUniqueName())
       const subscription = client.subscribe(query).subscribe({
         next: result => {
           subscriber.onUpdate(result)
