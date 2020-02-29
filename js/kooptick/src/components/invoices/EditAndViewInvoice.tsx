@@ -97,6 +97,7 @@ const LineItems: React.FunctionComponent<{
   setLineItemsWithJustAdded: React.Dispatch<React.SetStateAction<CustomLineItem[]>>
 }> = ({ invoice, setLineItemsWithJustAdded }) => {
   const classes = useStyles()
+  const { size } = useWindowDimensions()
   const { accountant } = useContext(ServicesContext)
   const [newLineItemDate, setNewLineItemDate] = React.useState(new Date())
   const [didSelectDate, setDidSelectDate] = React.useState(false)
@@ -139,13 +140,20 @@ const LineItems: React.FunctionComponent<{
   }
   return (
     <div className={classes.lineItemsSection}>
-      <Grid container direction={'row'} spacing={1} justify={'center'} alignItems={'flex-end'}>
+      <Grid
+        container
+        direction={size === 'sm' ? 'column' : 'row'}
+        spacing={size === 'sm' ? 2 : 1}
+        justify={'center'}
+        alignItems={size === 'sm' ? 'center' : 'flex-end'}
+      >
         <Grid item>
           <TextField
+            size={size === 'sm' ? 'small' : 'medium'}
             error={!!lineItemDescriptionHelperText}
             disabled={isLineItemPending}
             required={!!lineItemDescriptionHelperText}
-            className={classes.lineItemDescription}
+            className={size !== 'sm' ? classes.lineItemDescription : undefined}
             color={'primary'}
             label={'Description'}
             value={newLineItemDescription}
@@ -161,6 +169,7 @@ const LineItems: React.FunctionComponent<{
         </Grid>
         <Grid item>
           <TextField
+            size={size === 'sm' ? 'small' : 'medium'}
             error={!!lineItemFeeHelperText}
             disabled={isLineItemPending}
             required={!!lineItemFeeHelperText}
@@ -204,6 +213,7 @@ const LineItems: React.FunctionComponent<{
         </Grid>
         <Grid item>
           <Button
+            size={size === 'sm' ? 'small' : 'medium'}
             disabled={isLineItemPending}
             onClick={async () => {
               if (!newLineItemFee) {
