@@ -7,6 +7,7 @@ import HomeIcon from '@material-ui/icons/Home'
 import { navigate } from '@reach/router'
 
 import { BottomNavigation, BottomNavigationAction, Theme, withStyles } from '@material-ui/core'
+import { AuthContext } from '../context/AuthContext'
 
 const styles = (theme: Theme) => ({
   defaultLayout: {
@@ -63,6 +64,8 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
       }
     }
   `)
+  const { userStatus } = React.useContext(AuthContext)
+  const showAppBar = userStatus === 'authenticated'
 
   return (
     <main className={classes.main}>
@@ -86,33 +89,35 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
 
       <div className={classes.defaultLayout}>
         {children}
-        <div className={classes.spacerToCompensateForFloater} />
+        {showAppBar && <div className={classes.spacerToCompensateForFloater} />}
       </div>
 
-      <BottomNavigation
-        onChange={(event, newValue) => {
-          navigate(newValue).then()
-        }}
-        className={classes.appBar}
-        color="primary"
-      >
-        <div className={classes.grow} />
-        <BottomNavigationAction
-          showLabel
-          value={'/app/realty'}
-          label="Properties"
-          icon={<HomeIcon />}
-          className={classes.bottomIcon}
-        />
-        <BottomNavigationAction
-          showLabel
-          value={'/app/invoice'}
-          label="Invoices"
-          icon={<InfoIcon />}
-          className={classes.bottomIcon}
-        />
-        <div className={classes.grow} />
-      </BottomNavigation>
+      {showAppBar && (
+        <BottomNavigation
+          onChange={(event, newValue) => {
+            navigate(newValue).then()
+          }}
+          className={classes.appBar}
+          color="primary"
+        >
+          <div className={classes.grow} />
+          <BottomNavigationAction
+            showLabel
+            value={'/app/realty'}
+            label="Properties"
+            icon={<HomeIcon />}
+            className={classes.bottomIcon}
+          />
+          <BottomNavigationAction
+            showLabel
+            value={'/app/invoice'}
+            label="Invoices"
+            icon={<InfoIcon />}
+            className={classes.bottomIcon}
+          />
+          <div className={classes.grow} />
+        </BottomNavigation>
+      )}
     </main>
   )
 }
