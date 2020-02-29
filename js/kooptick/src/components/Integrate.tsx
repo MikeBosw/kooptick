@@ -111,7 +111,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
     <Container maxWidth="sm" className={classes.registerContainer}>
       <div className={classes.header}>
         <Grid container direction="column" justify="center" alignItems="center">
-          <Typography variant={'h5'}>Describe Your Needs</Typography>
+          <Typography variant={'h5'}>Welcome!</Typography>
         </Grid>
       </div>
       <RisingCard className={classes.registerForm}>
