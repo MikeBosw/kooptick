@@ -429,6 +429,18 @@
               }
             }
           }
+        },
+        {
+          "name": "invoices_invoiceclient_realties",
+          "using": {
+            "foreign_key_constraint_on": {
+              "column": "realty_id",
+              "table": {
+                "schema": "public",
+                "name": "invoices_invoiceclient_realties"
+              }
+            }
+          }
         }
       ],
       "select_permissions": [
