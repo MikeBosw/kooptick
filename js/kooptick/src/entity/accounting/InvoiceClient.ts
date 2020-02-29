@@ -5,4 +5,5 @@ export interface InvoiceClient {
   readonly address: string
   readonly lastName: string
   readonly phoneNumber: string
+  readonly userId: string
 }

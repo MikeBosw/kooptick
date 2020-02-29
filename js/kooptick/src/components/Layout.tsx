@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet'
 import { Header } from './Header'
 import InfoIcon from '@material-ui/icons/Info'
 import HomeIcon from '@material-ui/icons/Home'
+import PeopleAltIcon from '@material-ui/icons/PeopleAlt'
 import { navigate } from '@reach/router'
 
 import { BottomNavigation, BottomNavigationAction, makeStyles, Theme } from '@material-ui/core'
@@ -47,7 +48,6 @@ const styles = (theme: Theme) => ({
 
 interface LayoutProps {
   readonly children?: React.ReactNode | readonly React.ReactNode[]
-  readonly classes: any
   readonly restricted?: boolean
   readonly hideLinks?: boolean
 }
@@ -123,6 +123,13 @@ export const Layout = ({ children, hideLinks }: LayoutProps) => {
             value={'/app/invoice'}
             label="Invoices"
             icon={<InfoIcon />}
+            className={classes.bottomIcon}
+          />
+          <BottomNavigationAction
+            showLabel
+            value={'/app/client'}
+            label="Clients"
+            icon={<PeopleAltIcon />}
             className={classes.bottomIcon}
           />
           <Filler />

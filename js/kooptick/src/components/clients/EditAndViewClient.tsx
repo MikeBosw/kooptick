@@ -9,14 +9,17 @@ import {
   TextField,
   TextFieldProps,
   Theme,
-  Typography,
-  withStyles
+  Typography
 } from '@material-ui/core'
 import React, { useContext, useState } from 'react'
 import { ServicesContext } from '../../context/ServiceContext'
-import { AuthContext } from '../../context/AuthContext'
 import { Realty } from '../../services/realtor'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
+import { AccountingContext } from '../../context/AccountingContext'
+import { RisingCard } from '../RisingCard'
+import { toNormalClient } from '../../services/accountant'
+import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
+import { RealtyContext } from '../../context/RealtyContext'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {},
@@ -67,33 +70,28 @@ const CLIENT_FIELDS = new Set([
   'user_id'
 ])
 
-const CreateInvoiceClientRaw: React.FunctionComponent<{
-  default?: boolean
-  path?: string
-  realty: Realty
-}> = ({ realty }) => {
-  const classes = useStyles()
+const EditAndViewClientImpl: React.FunctionComponent<{
+  client: InvoiceClient
+  realties: ReadonlyArray<Realty>
+  title?: string
+}> = ({ client, realties, title }) => {
   const { accountant } = useContext(ServicesContext)
-  const { userInfo } = useContext(AuthContext)
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [email, setEmail] = useState('')
-  const [address, setAddress] = useState('')
-  const [phoneNumber, setPhoneNumber] = useState('')
+  const classes = useStyles()
+  const [firstName, setFirstName] = useState(client.firstName)
+  const [lastName, setLastName] = useState(client.lastName)
+  const [email, setEmail] = useState(client.email)
+  const [address, setAddress] = useState(client.address)
+  const [phoneNumber, setPhoneNumber] = useState(client.phoneNumber)
   const [saveUnderway, setSaveUnderway] = useState(false)
   const [helperText, setHelperText] = useState('')
   const [isHelperTextError, setHelperTextError] = useState(false)
-
-  if (!userInfo) {
-    return <span />
-  }
 
   return (
     <Container maxWidth="xs" className={classes.invoiceClientContainer}>
       <Card elevation={0} className={classes.invoiceClientContent}>
         <Grid container direction="column" justify="center" alignItems="flex-start" spacing={2}>
           <Grid item>
-            <Typography variant={'h5'}>First, who is the client?</Typography>
+            <Typography variant={'h5'}>{title || 'Client Details'}</Typography>
           </Grid>
         </Grid>
         <Grid container direction={'column'} justify={'center'} alignItems="center" spacing={2}>
@@ -171,15 +169,18 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
                 setHelperText('')
                 setHelperTextError(false)
                 /* eslint-disable @typescript-eslint/camelcase */
-                const invoiceClientMaybe = await accountant.createInvoiceClient({
-                  address,
-                  email,
-                  first_name: firstName,
-                  last_name: lastName,
-                  phone_number: phoneNumber,
-                  user_id: userInfo.id,
-                  realties: [realty]
-                })
+                const invoiceClientMaybe = await accountant.updateInvoiceClient(
+                  {
+                    id: client.id,
+                    firstName,
+                    lastName,
+                    email,
+                    phoneNumber,
+                    address,
+                    userId: client.userId
+                  },
+                  realties
+                )
                 invoiceClientMaybe
                   .ifFailure(error => {
                     if (error.status && error.status >= 500) {
@@ -198,14 +199,14 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
                         break
                       }
                     }
-                    setSaveUnderway(false)
                     setHelperText(news || BOILERPLATE_ERROR_MESSAGE)
                     setHelperTextError(true)
                   })
                   .ifOk(() => {
-                    setHelperText('Setting up invoice...')
+                    setHelperText('Changes saved.')
                     setHelperTextError(false)
                   })
+                setSaveUnderway(false)
               }}
             >
               Save
@@ -217,4 +218,31 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
   )
 }
 
-export const CreateInvoiceClient = withStyles(styles)(CreateInvoiceClientRaw)
+export const EditAndViewClient: React.FunctionComponent<{
+  default?: boolean
+  path?: string
+  clientId?: string // has to be a ? because we use reach router to pass in this prop
+  nonPathClientId?: string // fall back to this if no invoiceId is provided by reach router
+  title?: string
+}> = ({ title, clientId: clientIdFromPath, nonPathClientId }) => {
+  const classes = useStyles()
+  const { realties: realtiesAll, realtiesLoaded } = useContext(RealtyContext)
+  const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
+
+  const clientId = clientIdFromPath || nonPathClientId
+  const everythingLoaded = invoiceClientsLoaded && realtiesLoaded
+  const client = everythingLoaded && invoiceClients.find(client => client.id === clientId)
+  const realties = (everythingLoaded && realtiesAll.filter(r => r.client?.id === clientId)) || []
+  if (!everythingLoaded || !client) {
+    return (
+      <Container maxWidth="sm" className={classes.invoiceClientContainer}>
+        <RisingCard className={classes.invoiceClientContent}>
+          {!everythingLoaded && <Typography>Loading client details...</Typography>}
+          {everythingLoaded && <Typography>There is no such client.</Typography>}
+        </RisingCard>
+      </Container>
+    )
+  }
+
+  return <EditAndViewClientImpl client={toNormalClient(client)} realties={realties} title={title} />
+}

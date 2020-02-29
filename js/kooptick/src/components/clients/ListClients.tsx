@@ -1,0 +1,109 @@
+import { Container, Fab, Grid, makeStyles, Theme, Typography } from '@material-ui/core'
+import AddIcon from '@material-ui/icons/Add'
+import React, { useContext } from 'react'
+import { RisingCard } from '../RisingCard'
+import { AccountingContext } from '../../context/AccountingContext'
+import { Link } from 'gatsby'
+import { navigate } from '@reach/router'
+import { BasicColumn, BasicTable } from '../BasicTable'
+import { useWindowDimensions } from '../../lib/browser'
+
+const styles = (theme: Theme) => ({
+  clientListContainer: {},
+  clientListContent: {
+    padding: theme.spacing() * 2.5
+  },
+  headerContainer: {
+    marginBottom: theme.spacing() * 2
+  },
+  addButton: {}
+})
+
+const useStyles = makeStyles(styles)
+
+export const ListClients: React.FunctionComponent<{
+  default?: boolean
+  path?: string
+}> = () => {
+  const classes = useStyles()
+  const { size } = useWindowDimensions()
+  const { invoiceClients: clients, invoiceClientsLoaded } = useContext(AccountingContext)
+  if (!invoiceClientsLoaded) {
+    return (
+      <Container maxWidth="sm" className={classes.clientListContainer}>
+        <RisingCard className={classes.clientListContent}>Loading client details...</RisingCard>
+      </Container>
+    )
+  }
+
+  type ClientRow = { id: string; name: string; address: string; phoneNumber: string; email: string }
+
+  const toClientNameLink: (client: ClientRow) => JSX.Element = (client: ClientRow) => {
+    return <Link to={'/app/client/detail/' + client.id}>{client.name}</Link>
+  }
+
+  const columns: BasicColumn<ClientRow>[] = [
+    { field: 'name', label: 'Name', render: toClientNameLink },
+    { field: 'email', label: 'Email' },
+    { field: 'phoneNumber', label: 'Phone Number' }
+  ]
+
+  if (size !== 'sm') {
+    columns.push({ field: 'address', label: 'Address' })
+  }
+
+  return (
+    <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.clientListContainer}>
+      <RisingCard className={classes.clientListContent}>
+        <Grid
+          className={classes.headerContainer}
+          container
+          direction={'row'}
+          justify={'space-between'}
+          alignItems={'center'}
+        >
+          <Grid item>
+            <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
+              <Typography variant={'h4'}>Clients</Typography>
+            </Grid>
+          </Grid>
+          <Grid item>
+            <Fab
+              size={'small'}
+              color="primary"
+              className={classes.addButton}
+              onClick={async () => {
+                await navigate('client/create')
+              }}
+            >
+              <AddIcon />
+            </Fab>
+          </Grid>
+        </Grid>
+
+        {(!clients.length || undefined) && (
+          <Typography>You have not created any clients yet.</Typography>
+        )}
+
+        {(clients.length || undefined) && (
+          <BasicTable<ClientRow>
+            dense={size === 'sm'}
+            columns={columns}
+            rows={clients.map(invoice => {
+              const {
+                id,
+                first_name: firstName,
+                last_name: lastName,
+                email,
+                phone_number: phoneNumber,
+                address
+              } = invoice
+              const name = `${firstName} ${lastName}`
+              return { id, name, email, phoneNumber, address }
+            })}
+          />
+        )}
+      </RisingCard>
+    </Container>
+  )
+}

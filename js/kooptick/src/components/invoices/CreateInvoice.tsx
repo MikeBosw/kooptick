@@ -17,7 +17,7 @@ import { Booking } from '../../services/realtor'
 import Button from '@material-ui/core/Button'
 import { AccountingContext } from '../../context/AccountingContext'
 import { InvoiceClientFromStreem } from '../../services/accountant'
-import { CreateInvoiceClient } from './CreateInvoiceClient'
+import { CreateInvoiceClient } from '../clients/CreateInvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
 import { navigate } from '@reach/router'
@@ -522,7 +522,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             </Grid>
           )}
           {!!realty && invoiceClientsLoaded && !currentClient && (
-            <CreateInvoiceClient realty={realty} />
+            <CreateInvoiceClient realty={realty} title={'First, who is the client?'} />
           )}
         </Grid>
         {defaultFrom && defaultTo && (

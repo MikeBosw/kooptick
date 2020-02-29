@@ -33,6 +33,7 @@ const GET_REALTIES = gql`
           address
           last_name
           phone_number
+          user_id
         }
       }
     }
@@ -52,6 +53,7 @@ interface RealtyFromStreem {
       readonly address: string
       readonly last_name: string
       readonly phone_number: string
+      readonly user_id: string
     }
   }[]
 }
@@ -118,7 +120,8 @@ class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
               lastName: c.last_name,
               address: c.address,
               email: c.email,
-              phoneNumber: c.phone_number
+              phoneNumber: c.phone_number,
+              userId: c.user_id
             }
           })
           .find(() => true)

@@ -69,7 +69,7 @@ const styles = (theme: Theme) =>
       marginBottom: theme.spacing() * 2
     },
     bookingsSpacerDiv: {
-      marginBottom: theme.spacing() * 1
+      marginBottom: theme.spacing()
     }
   })
 

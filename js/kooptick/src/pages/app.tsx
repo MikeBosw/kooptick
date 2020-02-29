@@ -10,6 +10,7 @@ import { RealtyContext, RealtyState } from '../context/RealtyContext'
 import { IntegrationContext, IntegrationState } from '../context/IntegrationContext'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { ListRealties } from '../components/realties/ListRealties'
+import { InvoiceClients } from '../components/InvoiceClients'
 
 const isUserBrandNew = (integrationState: IntegrationState, realtyState: RealtyState) => {
   if (!integrationState.integrationsLoaded || !realtyState.realtiesLoaded) {
@@ -51,6 +52,7 @@ const MainComponent = () => {
           <Invoices key={'invoicesForRealty'} path={'realty/:realtyId/invoice/*'} />
           <Invoices key={'invoices'} path={'invoice/*'} />
           <ListRealties key={'realties'} path={'realties'} default={!brandNewUser} />
+          <InvoiceClients key={'clients'} path={'client/*'} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>
       )}

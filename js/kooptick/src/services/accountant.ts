@@ -4,6 +4,7 @@ import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
 import { Booking, Realty } from './realtor'
 import { UserInfo } from './auth'
+import { InvoiceClient } from '../entity/accounting/InvoiceClient'
 
 const GET_INVOICES = gql`
   subscription($userId: uuid!) {
@@ -76,6 +77,18 @@ export const filterInvoicesByRealty = (invoices: ReadonlyArray<Invoice>, realty:
       return b.bookings_booking.realty_id === realty.id
     })
   })
+}
+
+export const toNormalClient = (client: InvoiceClientFromStreem): InvoiceClient => {
+  return {
+    id: client.id,
+    firstName: client.first_name,
+    lastName: client.last_name,
+    address: client.address,
+    email: client.email,
+    phoneNumber: client.phone_number,
+    userId: client.user_id
+  }
 }
 
 interface InvoiceBookingStub {
@@ -310,6 +323,35 @@ export class Accountant {
       const { invoice, ...other } = item
       return { invoiceId: invoice, ...other }
     })
+  }
+
+  async updateInvoiceClient(
+    client: InvoiceClient,
+    realties: ReadonlyArray<Realty>
+  ): AsyncResult<InvoiceClient, HoomError> {
+    /* eslint-disable @typescript-eslint/camelcase */
+    const {
+      userId: user,
+      firstName: first_name,
+      lastName: last_name,
+      phoneNumber: phone_number,
+      ...theRest
+    } = client
+    /* eslint-disable @typescript-eslint/camelcase */
+    const request = {
+      user,
+      first_name,
+      last_name,
+      phone_number,
+      realties: realties.map(r => r.id),
+      ...theRest
+    }
+    const result: Result<any, HoomError> = await this.hoom.httpPatch(
+      `clients/${client.id}/`,
+      request
+    )
+    console.log('result of invoice client update call:', result)
+    return result
   }
 
   async updateInvoice(invoice: Invoice): AsyncResult<Invoice, HoomError> {

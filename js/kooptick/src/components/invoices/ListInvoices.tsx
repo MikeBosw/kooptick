@@ -99,7 +99,11 @@ const ListInvoicesRaw: React.FunctionComponent<{
               color="primary"
               className={classes.addButton}
               onClick={async () => {
-                await navigate('invoice/create')
+                if (!realty) {
+                  await navigate('invoice/create')
+                } else {
+                  await navigate('create')
+                }
               }}
             >
               <AddIcon />
