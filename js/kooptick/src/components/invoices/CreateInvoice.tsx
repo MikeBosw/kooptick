@@ -1,4 +1,4 @@
-import { Container, Grid, makeStyles, Card, Theme, Typography, withStyles } from '@material-ui/core'
+import { Card, Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
@@ -14,6 +14,8 @@ import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
 import { BasicTable } from '../BasicTable'
 import { ListRealties } from '../realties/ListRealties'
+import DateFnsUtils from '@date-io/date-fns'
+import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -36,8 +38,17 @@ const styles = (theme: Theme) => ({
     paddingRight: theme.spacing(),
     paddingBottom: theme.spacing(),
     paddingTop: theme.spacing() * 2,
-    marginBottom: theme.spacing() * 3,
+    marginBottom: 0,
     minWidth: theme.spacing() * 40
+  },
+  dateRangeElement: {
+    paddingTop: theme.spacing()
+  },
+  dateRangeContainer: {
+    marginBottom: theme.spacing() * 2
+  },
+  dateRangeFilterContainer: {
+    marginRight: theme.spacing() * 3.5
   },
   createButton: {
     backgroundColor: theme.palette.primary.main,
@@ -47,7 +58,7 @@ const styles = (theme: Theme) => ({
       color: theme.palette.primary.contrastText
     },
     marginTop: theme.spacing(),
-    marginBottom: theme.spacing()
+    marginBottom: 0
   },
   bookingsSelectBody: {},
   helperText: {},
@@ -65,6 +76,9 @@ const styles = (theme: Theme) => ({
   },
   pleaseSelectText: {
     fontSize: theme.typography.h6.fontSize
+  },
+  datePicker: {
+    width: theme.spacing() * 17
   }
 })
 
@@ -77,6 +91,86 @@ const toPrettyStatus = (status: string) => {
 }
 
 const useStyles = makeStyles(styles)
+
+const DatePickerRaw: React.FunctionComponent<{
+  defaultDate: Date
+  onChange: (date: Date) => void
+}> = ({ defaultDate, onChange }) => {
+  const classes = useStyles()
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>()
+  return (
+    <MuiPickersUtilsProvider utils={DateFnsUtils}>
+      <KeyboardDatePicker
+        className={classes.datePicker}
+        disableToolbar
+        variant="inline"
+        format="yyyy-MM-dd"
+        margin="normal"
+        value={selectedDate || defaultDate}
+        onChange={(value: any) => {
+          setSelectedDate(value)
+          onChange(value)
+        }}
+      />
+    </MuiPickersUtilsProvider>
+  )
+}
+
+const DatePicker = withStyles(styles)(DatePickerRaw)
+
+const DateRangeFilter: React.FunctionComponent<{
+  defaultCheckIn: Date
+  defaultCheckOut: Date
+  onChange: (from: Date, to: Date) => void
+}> = ({ defaultCheckIn, defaultCheckOut, onChange }) => {
+  const classes = useStyles()
+  const [checkInDate, setCheckInDate] = useState<Date | undefined>()
+  const [checkOutDate, setCheckOutDate] = useState<Date | undefined>()
+  return (
+    <div className={classes.dateRangeFilterContainer}>
+      <Grid
+        container
+        direction={'column'}
+        justify={'center'}
+        alignItems={'flex-end'}
+        alignContent={'center'}
+      >
+        <Grid item>
+          <Grid container direction={'row'} justify={'center'} alignItems={'center'} spacing={1}>
+            <Grid item>
+              <Typography className={classes.dateRangeElement}>From:</Typography>
+            </Grid>
+            <Grid item>
+              <DatePicker
+                defaultDate={defaultCheckIn}
+                onChange={date => {
+                  setCheckInDate(date)
+                  onChange(date, checkOutDate || defaultCheckOut)
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item>
+          <Grid container direction={'row'} justify={'center'} alignItems={'center'} spacing={1}>
+            <Grid item>
+              <Typography className={classes.dateRangeElement}>To:</Typography>
+            </Grid>
+            <Grid item>
+              <DatePicker
+                defaultDate={defaultCheckOut}
+                onChange={date => {
+                  setCheckOutDate(date)
+                  onChange(checkInDate || defaultCheckIn, date)
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+      </Grid>
+    </div>
+  )
+}
 
 const HelperTextRaw: React.FunctionComponent<{
   helperText?: string
@@ -131,10 +225,15 @@ const BookingsTable: React.FunctionComponent<{
       columnToSortBy={'start_at'}
       columns={[
         { field: 'start_at', label: 'From' },
-        { field: 'end_at', label: 'To' },
-        { field: 'revenue', label: 'Revenue', kind: 'dollars' },
-        { field: 'cleaning_fee', label: 'Cleaning', kind: 'dollars' },
-        { field: 'status', label: 'Status' }
+        { field: 'end_at', label: 'To', disableSorting: size === 'sm' },
+        { field: 'revenue', label: 'Revenue', kind: 'dollars', disableSorting: size === 'sm' },
+        {
+          field: 'cleaning_fee',
+          label: 'Cleaning',
+          kind: 'dollars',
+          disableSorting: size === 'sm'
+        },
+        { field: 'status', label: 'Status', hidden: size === 'sm' }
       ]}
       selectableRows={true}
       rows={bookingRows}
@@ -173,6 +272,43 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   } else {
     bookingsReady = true
   }
+  const onCreateClick = async () => {
+    setSaveUnderway(true)
+    const selectedBookingIds = new Set([...selected.values()])
+    const bookingsSelected = bookings.filter(b => selectedBookingIds.has(b.id))
+    const start = bookingsSelected
+      .map(booking => booking.start_at)
+      .sort()[0]
+      .substring(0, '2020-02-01'.length)
+      .replace(/-/g, '/')
+    const end = bookingsSelected
+      .map(booking => booking.end_at)
+      .sort()
+      .reverse()[0]
+      .substring(0, '2020-02-01'.length)
+      .replace(/-/g, '/')
+    const result = await accountant.createInvoice({
+      name: `${start} to ${end}`,
+      user: userInfo,
+      client: client,
+      bookings: bookingsSelected
+    })
+    setSaveUnderway(false)
+    result
+      .ifFailure(e => {
+        console.log('failed to create invoice:', e)
+        setSaveErrorText(BOILERPLATE_ERROR_MESSAGE)
+      })
+      .ifOk(invoice => {
+        navigate(`detail/${invoice.id}`).then()
+      })
+  }
+  const promptText =
+    !selected || selected.length === 0
+      ? 'Select one or more bookings.'
+      : selected.length === 1
+      ? '1 booking selected.'
+      : `${selected.length} bookings selected.`
 
   return (
     <span>
@@ -180,49 +316,13 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
         <Grid item>
           <Grid container direction="column" alignItems="center" justify={'center'}>
             <Grid item>
-              <Typography className={classes.pleaseSelectText}>
-                {!selected || selected.length === 0
-                  ? 'Select one or more bookings.'
-                  : selected.length === 1
-                  ? '1 booking selected.'
-                  : `${selected.length} bookings selected.`}
-              </Typography>
+              <Typography className={classes.pleaseSelectText}>{promptText}</Typography>
             </Grid>
             <Grid item>
               <Button
                 disabled={!selected || selected.length <= 0 || saveUnderway}
                 className={classes.createButton}
-                onClick={async () => {
-                  setSaveUnderway(true)
-                  const selectedBookingIds = new Set([...selected.values()])
-                  const bookingsSelected = bookings.filter(b => selectedBookingIds.has(b.id))
-                  const start = bookingsSelected
-                    .map(booking => booking.start_at)
-                    .sort()[0]
-                    .substring(0, '2020-02-01'.length)
-                    .replace(/-/g, '/')
-                  const end = bookingsSelected
-                    .map(booking => booking.end_at)
-                    .sort()
-                    .reverse()[0]
-                    .substring(0, '2020-02-01'.length)
-                    .replace(/-/g, '/')
-                  const result = await accountant.createInvoice({
-                    name: `${start} to ${end}`,
-                    user: userInfo,
-                    client: client,
-                    bookings: bookingsSelected
-                  })
-                  setSaveUnderway(false)
-                  result
-                    .ifFailure(e => {
-                      console.log('failed to create invoice:', e)
-                      setSaveErrorText(BOILERPLATE_ERROR_MESSAGE)
-                    })
-                    .ifOk(invoice => {
-                      navigate(`detail/${invoice.id}`).then()
-                    })
-                }}
+                onClick={onCreateClick}
               >
                 Create Invoice
               </Button>
@@ -276,12 +376,14 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const {
     realties,
     realtiesLoaded,
-    bookingsForOneRealty: bookings,
+    bookingsForOneRealty: bookingsUnfiltered,
     bookingsForOneRealtyLoaded: bookingsLoaded
   } = useContext(RealtyContext)
   const { size } = useWindowDimensions()
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
   const [bookingsSelected, setBookingsSelected] = useState<string[]>([])
+  const [minDate, setMinDate] = useState<Date | undefined>()
+  const [maxDate, setMaxDate] = useState<Date | undefined>()
 
   if (!realtyId) {
     return <ListRealties title={'New Invoice'} create />
@@ -316,6 +418,35 @@ const CreateInvoiceRaw: React.FunctionComponent<{
       }
     }
   }
+  const bookings =
+    (bookingsLoaded &&
+      bookingsUnfiltered.filter(b => {
+        if (minDate && new Date(b.start_at) < minDate) {
+          return false
+        }
+        if (maxDate && new Date(b.end_at) > maxDate) {
+          return false
+        }
+        return true
+      })) ||
+    []
+  const minCheckIn: Date | undefined =
+    bookingsLoaded && !!currentClient
+      ? bookings
+          .map(b => b.start_at)
+          .sort()
+          .map(b => new Date(b))
+          .find(() => true)
+      : undefined
+  const maxCheckOut: Date | undefined =
+    bookingsLoaded && !!currentClient
+      ? bookings
+          .map(b => b.start_at)
+          .sort()
+          .reverse()
+          .map(b => new Date(b))
+          .find(() => true)
+      : undefined
 
   return (
     <Container
@@ -357,6 +488,22 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             <CreateInvoiceClient realty={realty} />
           )}
         </Grid>
+        {minCheckIn && maxCheckOut && (
+          <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
+            <Grid item>
+              <div className={classes.dateRangeContainer}>
+                <DateRangeFilter
+                  defaultCheckIn={minCheckIn}
+                  defaultCheckOut={maxCheckOut}
+                  onChange={(checkIn, checkOut) => {
+                    setMinDate(checkIn)
+                    setMaxDate(checkOut)
+                  }}
+                />
+              </div>
+            </Grid>
+          </Grid>
+        )}
         {!!currentClient && (
           <SelectBookingsBody
             data={{ bookingsLoaded, bookings }}

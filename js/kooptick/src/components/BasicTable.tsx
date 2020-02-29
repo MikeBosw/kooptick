@@ -87,6 +87,7 @@ export interface BasicColumn<RowData> {
   kind?: 'numeric' | 'dollars' | 'text'
   render?: (row: RowData) => JSX.Element
   disableSorting?: boolean
+  hidden?: boolean
 }
 
 const isColumnNumeric = (column: BasicColumn<any>) => {
@@ -134,31 +135,33 @@ function EnhancedTableHead<RowData>(props: EnhancedTableProps<RowData>) {
             />
           </TableCell>
         )}
-        {headCells.map(headCell => (
-          <TableCell
-            key={`${headCell.field}`}
-            align={isColumnNumeric(headCell) ? 'right' : 'left'}
-            padding={headCell.disablePadding ? 'none' : 'default'}
-            sortDirection={orderBy === headCell.field ? order : false}
-          >
-            {headCell.disableSorting ? (
-              headCell.label
-            ) : (
-              <TableSortLabel
-                active={orderBy === headCell.field}
-                direction={orderBy === headCell.field ? order : 'asc'}
-                onClick={createSortHandler(headCell.field)}
-              >
-                {headCell.label}
-                {orderBy === headCell.field ? (
-                  <span className={classes.visuallyHidden}>
-                    {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
-                  </span>
-                ) : null}
-              </TableSortLabel>
-            )}
-          </TableCell>
-        ))}
+        {headCells
+          .filter(headCell => !headCell.hidden)
+          .map(headCell => (
+            <TableCell
+              key={`${headCell.field}`}
+              align={isColumnNumeric(headCell) ? 'right' : 'left'}
+              padding={headCell.disablePadding ? 'none' : 'default'}
+              sortDirection={orderBy === headCell.field ? order : false}
+            >
+              {headCell.disableSorting ? (
+                headCell.label
+              ) : (
+                <TableSortLabel
+                  active={orderBy === headCell.field}
+                  direction={orderBy === headCell.field ? order : 'asc'}
+                  onClick={createSortHandler(headCell.field)}
+                >
+                  {headCell.label}
+                  {orderBy === headCell.field ? (
+                    <span className={classes.visuallyHidden}>
+                      {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
+                    </span>
+                  ) : null}
+                </TableSortLabel>
+              )}
+            </TableCell>
+          ))}
       </TableRow>
     </TableHead>
   )
@@ -363,29 +366,32 @@ export function BasicTable<RowData extends HasId>({
                           />
                         </TableCell>
                       )}
-                      {columns.map((column, index) => {
-                        const cellId = `${row.id}-${column.field}`
-                        const cellClass = size === 'sm' ? classes.cellForSmallScreen : classes.cell
-                        const value = column.render
-                          ? column.render(row)
-                          : column.kind === 'dollars'
-                          ? `$${toDollarFriendly(row[column.field] || 0)}`
-                          : row[column.field]
-                        return index === 0 ? (
-                          <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
-                            {value}
-                          </TableCell>
-                        ) : (
-                          <TableCell
-                            className={cellClass}
-                            key={cellId}
-                            id={cellId}
-                            align={isColumnNumeric(column) ? 'right' : 'left'}
-                          >
-                            {value}
-                          </TableCell>
-                        )
-                      })}
+                      {columns
+                        .filter(column => !column.hidden)
+                        .map((column, index) => {
+                          const cellId = `${row.id}-${column.field}`
+                          const cellClass =
+                            size === 'sm' ? classes.cellForSmallScreen : classes.cell
+                          const value = column.render
+                            ? column.render(row)
+                            : column.kind === 'dollars'
+                            ? `$${toDollarFriendly(row[column.field] || 0)}`
+                            : row[column.field]
+                          return index === 0 ? (
+                            <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
+                              {value}
+                            </TableCell>
+                          ) : (
+                            <TableCell
+                              className={cellClass}
+                              key={cellId}
+                              id={cellId}
+                              align={isColumnNumeric(column) ? 'right' : 'left'}
+                            >
+                              {value}
+                            </TableCell>
+                          )
+                        })}
                     </TableRow>
                   )
                 })}
