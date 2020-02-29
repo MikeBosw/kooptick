@@ -5,6 +5,11 @@ import { AsyncResult, Result } from '../lib/result'
 import { Booking, Realty } from './realtor'
 import { UserInfo } from './auth'
 import { InvoiceClient } from '../entity/accounting/InvoiceClient'
+import {
+  ManagementFeeFormula,
+  ManagementFeeFormulaFromHoom,
+  ManagementFeeFormulaStub
+} from '../entity/preference/ManagementFeeFormula'
 
 const GET_INVOICES = gql`
   subscription($userId: uuid!) {
@@ -322,6 +327,38 @@ export class Accountant {
     return result.map(item => {
       const { invoice, ...other } = item
       return { invoiceId: invoice, ...other }
+    })
+  }
+
+  async createManagementFeeFormula(
+    formula: ManagementFeeFormulaStub
+  ): AsyncResult<ManagementFeeFormula, HoomError> {
+    const { userId: user, ...theRest } = formula
+    const request = { user, ...theRest }
+    const result: Result<ManagementFeeFormulaFromHoom, HoomError> = await this.hoom.httpPost(
+      `preferences/fees/`,
+      request
+    )
+    console.log('result of management fee formula creation call:', result)
+    return result.map(item => {
+      const { user: userId, id, percentage } = item
+      return { userId, id, percentage: Number(percentage) }
+    })
+  }
+
+  async updateManagementFeeFormula(
+    formula: ManagementFeeFormula
+  ): AsyncResult<ManagementFeeFormula, HoomError> {
+    const { userId: user, ...theRest } = formula
+    const request = { user, ...theRest }
+    const result: Result<ManagementFeeFormulaFromHoom, HoomError> = await this.hoom.httpPatch(
+      `preferences/fees/${formula.id}/`,
+      request
+    )
+    console.log('result of management fee formula creation call:', result)
+    return result.map(item => {
+      const { user: userId, id, percentage } = item
+      return { userId, id, percentage: Number(percentage) }
     })
   }
 
