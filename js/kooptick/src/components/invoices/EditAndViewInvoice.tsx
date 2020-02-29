@@ -26,6 +26,7 @@ import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/picker
 import { CustomLineItem, Invoice } from '../../services/accountant'
 import { toDollarFriendly } from '../../lib/money'
 import { dateFromIso } from '../../lib/datetimes'
+import { useWindowDimensions } from '../../lib/browser'
 
 // For the edit invoice page...
 // 1. Include booking line items
@@ -71,7 +72,12 @@ const styles = (theme: Theme) =>
     },
     bookingsSpacerDiv: {
       marginBottom: theme.spacing()
-    }
+    },
+    smallCell: {
+      padding: theme.spacing() * 0.5,
+      fontSize: theme.typography.body2.fontSize
+    },
+    normalCell: {}
   })
 
 const useStyles = makeStyles(styles)
@@ -274,6 +280,8 @@ const LineItems: React.FunctionComponent<{
 
 const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) => {
   const classes = useStyles()
+  const { size } = useWindowDimensions()
+  const cellClass = size === 'sm' ? classes.smallCell : classes.normalCell
   const realtyIds = new Set(invoice.bookings.map(booking => booking.bookings_booking.realty_id))
   const realties = invoice.client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   return (
@@ -284,11 +292,15 @@ const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) =>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Check-In</TableCell>
-              <TableCell>Check-Out</TableCell>
-              {realtyIds.length > 1 && <TableCell>Property</TableCell>}
-              <TableCell align="right">Revenue</TableCell>
-              <TableCell align="right">Cleaning Fee</TableCell>
+              <TableCell className={cellClass}>Check-In</TableCell>
+              <TableCell className={cellClass}>Check-Out</TableCell>
+              {realtyIds.size > 1 && <TableCell>Property</TableCell>}
+              <TableCell className={cellClass} align="right">
+                Revenue
+              </TableCell>
+              <TableCell className={cellClass} align="right">
+                {size === 'sm' ? 'Cleaning' : 'Cleaning Fee'}
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -297,15 +309,19 @@ const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) =>
               .map(booking => {
                 return (
                   <TableRow key={booking.id}>
-                    <TableCell>{dateFromIso(booking.start_at)}</TableCell>
-                    <TableCell>{dateFromIso(booking.end_at)}</TableCell>
-                    {realtyIds.length > 1 && (
-                      <TableCell>
+                    <TableCell className={cellClass}>{dateFromIso(booking.start_at)}</TableCell>
+                    <TableCell className={cellClass}>{dateFromIso(booking.end_at)}</TableCell>
+                    {realtyIds.size > 1 && (
+                      <TableCell className={cellClass}>
                         {realties.find(r => r.id === booking.realty_id)?.address}
                       </TableCell>
                     )}
-                    <TableCell align="right">${toDollarFriendly(booking.revenue)}</TableCell>
-                    <TableCell align="right">${toDollarFriendly(booking.cleaning_fee)}</TableCell>
+                    <TableCell className={cellClass} align="right">
+                      ${toDollarFriendly(booking.revenue)}
+                    </TableCell>
+                    <TableCell className={cellClass} align="right">
+                      ${toDollarFriendly(booking.cleaning_fee)}
+                    </TableCell>
                   </TableRow>
                 )
               })}
