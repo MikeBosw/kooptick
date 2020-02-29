@@ -14,8 +14,7 @@ import {
   TableRow,
   TextField,
   Theme,
-  Typography,
-  withStyles
+  Typography
 } from '@material-ui/core'
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
@@ -85,7 +84,7 @@ const compareDates = (a: { readonly timestamp: string }, b: { readonly timestamp
   return 0
 }
 
-const LineItemsRaw: React.FunctionComponent<{
+const LineItems: React.FunctionComponent<{
   invoice: Invoice
   setLineItemsWithJustAdded: React.Dispatch<React.SetStateAction<CustomLineItem[]>>
 }> = ({ invoice, setLineItemsWithJustAdded }) => {
@@ -270,7 +269,8 @@ const LineItemsRaw: React.FunctionComponent<{
     </div>
   )
 }
-const BookingsRaw: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) => {
+
+const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) => {
   const classes = useStyles()
   const realties = invoice.client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   return (
@@ -313,7 +313,7 @@ const BookingsRaw: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice })
   )
 }
 
-const SummaryRaw: React.FunctionComponent<{
+const Summary: React.FunctionComponent<{
   invoice: Invoice
   lineItemsWithJustAdded: CustomLineItem[]
 }> = ({ invoice, lineItemsWithJustAdded }) => {
@@ -393,11 +393,7 @@ const SummaryRaw: React.FunctionComponent<{
   )
 }
 
-const Summary = withStyles(styles)(SummaryRaw)
-const Bookings = withStyles(styles)(BookingsRaw)
-const LineItems = withStyles(styles)(LineItemsRaw)
-
-const EditAndViewInvoiceRaw: React.FunctionComponent<{
+export const EditAndViewInvoice: React.FunctionComponent<{
   default?: boolean
   path?: string
   invoiceId?: string // has to be a ? because we use reach router to pass in this prop
@@ -457,5 +453,3 @@ const EditAndViewInvoiceRaw: React.FunctionComponent<{
     </Container>
   )
 }
-
-export const EditAndViewInvoice = withStyles(styles)(EditAndViewInvoiceRaw)
