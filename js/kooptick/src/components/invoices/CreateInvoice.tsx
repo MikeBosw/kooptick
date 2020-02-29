@@ -1,4 +1,15 @@
-import { Card, Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import {
+  Card,
+  Collapse,
+  Container,
+  FormControlLabel,
+  Grid,
+  makeStyles,
+  Switch,
+  Theme,
+  Typography,
+  withStyles
+} from '@material-ui/core'
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
@@ -38,7 +49,7 @@ const styles = (theme: Theme) => ({
     paddingRight: theme.spacing(),
     paddingBottom: theme.spacing(),
     paddingTop: theme.spacing() * 2,
-    marginBottom: 0,
+    marginBottom: theme.spacing() * 1.5,
     minWidth: theme.spacing() * 40
   },
   dateRangeElement: {
@@ -92,10 +103,12 @@ const toPrettyStatus = (status: string) => {
 
 const useStyles = makeStyles(styles)
 
-const DatePickerRaw: React.FunctionComponent<{
+const DatePicker: React.FunctionComponent<{
   defaultDate: Date
-  onChange: (date: Date) => void
-}> = ({ defaultDate, onChange }) => {
+  minDate?: Date
+  maxDate?: Date
+  onChange: (date: Date) => boolean | undefined
+}> = ({ defaultDate, onChange, minDate, maxDate }) => {
   const classes = useStyles()
   const [selectedDate, setSelectedDate] = useState<Date | undefined>()
   return (
@@ -105,27 +118,33 @@ const DatePickerRaw: React.FunctionComponent<{
         disableToolbar
         variant="inline"
         format="yyyy-MM-dd"
+        minDate={minDate}
+        maxDate={maxDate}
         margin="normal"
         value={selectedDate || defaultDate}
         onChange={(value: any) => {
-          setSelectedDate(value)
-          onChange(value)
+          if (onChange(value) !== false) {
+            setSelectedDate(value)
+          }
         }}
       />
     </MuiPickersUtilsProvider>
   )
 }
 
-const DatePicker = withStyles(styles)(DatePickerRaw)
-
 const DateRangeFilter: React.FunctionComponent<{
-  defaultCheckIn: Date
-  defaultCheckOut: Date
+  defaultFrom: Date
+  defaultTo: Date
   onChange: (from: Date, to: Date) => void
-}> = ({ defaultCheckIn, defaultCheckOut, onChange }) => {
+}> = ({ defaultFrom, defaultTo, onChange }) => {
   const classes = useStyles()
-  const [checkInDate, setCheckInDate] = useState<Date | undefined>()
-  const [checkOutDate, setCheckOutDate] = useState<Date | undefined>()
+  const [fromDate, setFromDate] = useState<Date | undefined>()
+  const [toDate, setToDate] = useState<Date | undefined>()
+  if (defaultFrom > defaultTo) {
+    throw new Error(
+      `default from-date must not be greater than default to-date: ${defaultFrom.toISOString()} > ${defaultTo.toISOString()}`
+    )
+  }
   return (
     <div className={classes.dateRangeFilterContainer}>
       <Grid
@@ -142,10 +161,14 @@ const DateRangeFilter: React.FunctionComponent<{
             </Grid>
             <Grid item>
               <DatePicker
-                defaultDate={defaultCheckIn}
+                defaultDate={defaultFrom}
+                maxDate={toDate || defaultTo}
                 onChange={date => {
-                  setCheckInDate(date)
-                  onChange(date, checkOutDate || defaultCheckOut)
+                  if (date > (toDate || defaultTo)) {
+                    return false
+                  }
+                  setFromDate(date)
+                  onChange(date, toDate || defaultTo)
                 }}
               />
             </Grid>
@@ -158,10 +181,14 @@ const DateRangeFilter: React.FunctionComponent<{
             </Grid>
             <Grid item>
               <DatePicker
-                defaultDate={defaultCheckOut}
+                defaultDate={defaultTo}
+                minDate={fromDate || defaultFrom}
                 onChange={date => {
-                  setCheckOutDate(date)
-                  onChange(checkInDate || defaultCheckIn, date)
+                  if ((fromDate || defaultFrom) > date) {
+                    return false
+                  }
+                  setToDate(date)
+                  onChange(fromDate || defaultFrom, date)
                 }}
               />
             </Grid>
@@ -359,6 +386,28 @@ const SelectBookingsBodyRaw: React.FunctionComponent<{
 
 const SelectBookingsBody = withStyles(styles)(SelectBookingsBodyRaw)
 
+function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
+  const now = new Date()
+  const checkInDates = bookings.map(b => b.start_at).map(s => new Date(s).getTime())
+  const recentCheckIn = [...checkInDates]
+    .filter(d => d < now.getTime())
+    .sort()
+    .map(t => new Date(t))
+    .reverse()[0]
+  if (recentCheckIn) {
+    const recentCheckInStr = recentCheckIn.toISOString()
+    const prefix = recentCheckInStr.substring(0, '3000-01-'.length)
+    const firstOfMonth = `${prefix}01${recentCheckInStr.substring('3000-01-01'.length)}`
+    return { defaultFrom: new Date(firstOfMonth), defaultTo: now }
+  }
+  const minCheckIn: Date | undefined = [...checkInDates].sort().map(t => new Date(t))[0]
+  const maxCheckIn: Date | undefined = [...checkInDates]
+    .sort()
+    .reverse()
+    .map(t => new Date(t))[0]
+  return { defaultFrom: minCheckIn, defaultTo: maxCheckIn }
+}
+
 const CreateInvoiceRaw: React.FunctionComponent<{
   default?: boolean
   path?: string
@@ -382,8 +431,9 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const { size } = useWindowDimensions()
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
   const [bookingsSelected, setBookingsSelected] = useState<string[]>([])
-  const [minDate, setMinDate] = useState<Date | undefined>()
-  const [maxDate, setMaxDate] = useState<Date | undefined>()
+  const [isFiltering, setFiltering] = useState(false)
+  const [selectedMinDate, setSelectedMinDate] = useState<Date | undefined>()
+  const [selectedMaxDate, setSelectedMaxDate] = useState<Date | undefined>()
 
   if (!realtyId) {
     return <ListRealties title={'New Invoice'} create />
@@ -418,35 +468,22 @@ const CreateInvoiceRaw: React.FunctionComponent<{
       }
     }
   }
+  const { defaultFrom, defaultTo } =
+    (bookingsLoaded && currentClient && getDefaultDateRange(bookingsUnfiltered)) || {}
   const bookings =
     (bookingsLoaded &&
       bookingsUnfiltered.filter(b => {
-        if (minDate && new Date(b.start_at) < minDate) {
+        const minDate = selectedMinDate || defaultFrom
+        const maxDate = selectedMaxDate || defaultTo
+        if (isFiltering && minDate && new Date(b.start_at) < minDate) {
           return false
         }
-        if (maxDate && new Date(b.end_at) > maxDate) {
+        if (isFiltering && maxDate && new Date(b.start_at) > maxDate) {
           return false
         }
         return true
       })) ||
     []
-  const minCheckIn: Date | undefined =
-    bookingsLoaded && !!currentClient
-      ? bookings
-          .map(b => b.start_at)
-          .sort()
-          .map(b => new Date(b))
-          .find(() => true)
-      : undefined
-  const maxCheckOut: Date | undefined =
-    bookingsLoaded && !!currentClient
-      ? bookings
-          .map(b => b.start_at)
-          .sort()
-          .reverse()
-          .map(b => new Date(b))
-          .find(() => true)
-      : undefined
 
   return (
     <Container
@@ -488,19 +525,33 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             <CreateInvoiceClient realty={realty} />
           )}
         </Grid>
-        {minCheckIn && maxCheckOut && (
+        {defaultFrom && defaultTo && (
           <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
             <Grid item>
-              <div className={classes.dateRangeContainer}>
-                <DateRangeFilter
-                  defaultCheckIn={minCheckIn}
-                  defaultCheckOut={maxCheckOut}
-                  onChange={(checkIn, checkOut) => {
-                    setMinDate(checkIn)
-                    setMaxDate(checkOut)
-                  }}
-                />
-              </div>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={isFiltering}
+                    onChange={evt => setFiltering(evt.target.checked)}
+                    color="primary"
+                  />
+                }
+                label="Filter by date"
+              />
+            </Grid>
+            <Grid item>
+              <Collapse in={isFiltering}>
+                <div className={classes.dateRangeContainer}>
+                  <DateRangeFilter
+                    defaultFrom={defaultFrom}
+                    defaultTo={defaultTo}
+                    onChange={(checkIn, checkOut) => {
+                      setSelectedMinDate(checkIn)
+                      setSelectedMaxDate(checkOut)
+                    }}
+                  />
+                </div>
+              </Collapse>
             </Grid>
           </Grid>
         )}
