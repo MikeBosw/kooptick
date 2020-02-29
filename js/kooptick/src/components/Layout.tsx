@@ -6,7 +6,7 @@ import InfoIcon from '@material-ui/icons/Info'
 import HomeIcon from '@material-ui/icons/Home'
 import { navigate } from '@reach/router'
 
-import { BottomNavigation, BottomNavigationAction, Theme, withStyles } from '@material-ui/core'
+import { BottomNavigation, BottomNavigationAction, makeStyles, Theme } from '@material-ui/core'
 import { AuthContext } from '../context/AuthContext'
 
 const styles = (theme: Theme) => ({
@@ -27,10 +27,9 @@ const styles = (theme: Theme) => ({
   },
   appBar: {
     top: 'auto',
-    bottom: 0,
+    bottom: '0px',
     width: '100%',
-    position: 'fixed',
-    backgroundColor: '#404fa3'
+    background: '#384275'
   },
   grow: {
     flexGrow: 1
@@ -53,7 +52,15 @@ interface LayoutProps {
   readonly hideLinks?: boolean
 }
 
-const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
+const useStyles = makeStyles(styles)
+
+const Filler: React.FunctionComponent<{ showLabel?: boolean }> = () => {
+  const classes = useStyles()
+  return <div className={classes.grow} />
+}
+
+export const Layout = ({ children, hideLinks }: LayoutProps) => {
+  const classes = useStyles()
   const data = useStaticQuery(graphql`
     query SiteMetadata {
       site {
@@ -98,9 +105,12 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
             navigate(newValue).then()
           }}
           className={classes.appBar}
+          style={{
+            position: 'fixed'
+          }}
           color="primary"
         >
-          <div className={classes.grow} />
+          <Filler />
           <BottomNavigationAction
             showLabel
             value={'/app/realty'}
@@ -115,11 +125,9 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
             icon={<InfoIcon />}
             className={classes.bottomIcon}
           />
-          <div className={classes.grow} />
+          <Filler />
         </BottomNavigation>
       )}
     </main>
   )
 }
-
-export const Layout = withStyles(styles)(LayoutUnstyled)

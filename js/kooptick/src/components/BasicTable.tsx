@@ -49,6 +49,8 @@ const useStyles = makeStyles((theme: Theme) =>
   })
 )
 
+const defaultRowsPerPage = 100
+
 function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
   if (b[orderBy] < a[orderBy]) {
     return -1
@@ -261,7 +263,7 @@ export function BasicTable<RowData extends HasId>({
   const [orderBy, setOrderBy] = React.useState<keyof RowData | undefined>(columnToSortBy)
   const [selectedInternal, setSelectedInternal] = React.useState<string[]>([])
   const [page, setPage] = React.useState(0)
-  const [rowsPerPage, setRowsPerPage] = React.useState(25)
+  const [rowsPerPage, setRowsPerPage] = React.useState(defaultRowsPerPage)
 
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
   const selected = (selectionState && selectedExternal) || selectedInternal
@@ -403,9 +405,9 @@ export function BasicTable<RowData extends HasId>({
             </TableBody>
           </Table>
         </TableContainer>
-        {rows.length > 25 && (
+        {rows.length > defaultRowsPerPage && (
           <TablePagination
-            rowsPerPageOptions={[25, 125]}
+            rowsPerPageOptions={[defaultRowsPerPage, 250, 500]}
             component="div"
             count={rows.length}
             rowsPerPage={rowsPerPage}

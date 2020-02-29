@@ -93,7 +93,7 @@ const CreateInvoiceClientRaw: React.FunctionComponent<{
       <Card elevation={0} className={classes.invoiceClientContent}>
         <Grid container direction="column" justify="center" alignItems="flex-start" spacing={2}>
           <Grid item>
-            <Typography variant={'h6'}>First, who is the client?</Typography>
+            <Typography variant={'h5'}>First, who is the client?</Typography>
           </Grid>
         </Grid>
         <Grid container direction={'column'} justify={'center'} alignItems="center" spacing={2}>
