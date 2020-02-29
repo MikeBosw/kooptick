@@ -24,6 +24,8 @@ import 'date-fns'
 import DateFnsUtils from '@date-io/date-fns'
 import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/pickers'
 import { CustomLineItem, Invoice } from '../../services/accountant'
+import { toDollarFriendly } from '../../lib/money'
+import { dateFromIso } from '../../lib/datetimes'
 
 // For the edit invoice page...
 // 1. Include booking line items
@@ -256,9 +258,9 @@ const LineItems: React.FunctionComponent<{
               {lineItems.map(item => {
                 return (
                   <TableRow key={item.id}>
-                    <TableCell>{item.timestamp.substring(0, '2020-01-01'.length)}</TableCell>
+                    <TableCell>{dateFromIso(item.timestamp)}</TableCell>
                     <TableCell>{item.name}</TableCell>
-                    <TableCell align="right">${item.cents / 100.0}</TableCell>
+                    <TableCell align="right">${toDollarFriendly(item.cents / 100.0)}</TableCell>
                   </TableRow>
                 )
               })}
@@ -294,15 +296,15 @@ const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) =>
               .map(booking => {
                 return (
                   <TableRow key={booking.id}>
-                    <TableCell>{booking.start_at.substring(0, '2020-01-01'.length)}</TableCell>
-                    <TableCell>{booking.end_at.substring(0, '2020-01-01'.length)}</TableCell>
+                    <TableCell>{dateFromIso(booking.start_at)}</TableCell>
+                    <TableCell>{dateFromIso(booking.end_at)}</TableCell>
                     {realties.length > 1 && (
                       <TableCell>
                         {realties.find(r => r.id === booking.realty_id)?.address}
                       </TableCell>
                     )}
-                    <TableCell align="right">{booking.revenue}</TableCell>
-                    <TableCell align="right">{booking.cleaning_fee}</TableCell>
+                    <TableCell align="right">${toDollarFriendly(booking.revenue)}</TableCell>
+                    <TableCell align="right">${toDollarFriendly(booking.cleaning_fee)}</TableCell>
                   </TableRow>
                 )
               })}
@@ -327,7 +329,7 @@ const Summary: React.FunctionComponent<{
   let adjustments = 0
   for (const booking of invoice.bookings.map(b => b.bookings_booking)) {
     revenue += booking.revenue
-    cleaningFee += booking.cleaning_fee
+    cleaningFee = booking.cleaning_fee
   }
   const lineItems =
     lineItemsWithJustAdded.length <= invoice.customLineItems.length
@@ -336,6 +338,9 @@ const Summary: React.FunctionComponent<{
   for (const lineItem of lineItems) {
     adjustments += lineItem.cents
   }
+  adjustments = adjustments / 100.0
+  const managementFee = (revenue - cleaningFee) * 0.2
+  const subtotal = revenue - cleaningFee - adjustments - managementFee
 
   return (
     <div className={classes.summarySection}>
@@ -378,14 +383,28 @@ const Summary: React.FunctionComponent<{
             }}
           />
         </Grid>
-        <Grid container direction={'row'} alignItems={'flex-start'} justify={'flex-start'}>
-          <Grid item className={classes.summaryContainer}>
-            <Typography>Revenue: ${Math.round(revenue * 100) / 100.0}</Typography>
-            <Typography>Cleaning fees: ${cleaningFee}</Typography>
-            <Typography>Additional fees: ${adjustments / 100.0}</Typography>
-            <Typography>
-              Subtotal: ${Math.round((revenue - cleaningFee - adjustments / 100.0) * 100) / 100.0}
+        <Grid
+          container
+          direction={'column'}
+          alignItems={'flex-start'}
+          justify={'flex-start'}
+          spacing={1}
+          className={classes.summaryContainer}
+        >
+          <Grid item>
+            <Typography variant={'subtitle2'}>Revenue: ${toDollarFriendly(revenue)}</Typography>
+            <Typography variant={'subtitle2'}>
+              Cleaning fees: ${toDollarFriendly(cleaningFee)}
             </Typography>
+            <Typography variant={'subtitle2'}>
+              Additional fees: ${toDollarFriendly(adjustments)}
+            </Typography>
+            <Typography variant={'subtitle2'}>
+              Management fee: ${toDollarFriendly(managementFee)}
+            </Typography>
+          </Grid>
+          <Grid item>
+            <Typography variant={'subtitle2'}>Subtotal: ${toDollarFriendly(subtotal)}</Typography>
           </Grid>
         </Grid>
       </Grid>
