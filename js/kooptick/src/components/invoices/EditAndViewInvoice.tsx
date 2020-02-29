@@ -356,7 +356,7 @@ const Summary: React.FunctionComponent<{
   let adjustments = 0
   for (const booking of invoice.bookings.map(b => b.bookings_booking)) {
     revenue += booking.revenue
-    cleaningFee = booking.cleaning_fee
+    cleaningFee += booking.cleaning_fee
   }
   const lineItems =
     lineItemsWithJustAdded.length <= invoice.customLineItems.length
