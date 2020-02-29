@@ -75,7 +75,6 @@ const ClientComboBox: React.FunctionComponent<{
           />
         )
       }}
-      defaultValue={(clients.length && clients[0]) || undefined}
       onChange={async (_: any, newClient: InvoiceClient | null) => {
         onSelect(newClient)
       }}
