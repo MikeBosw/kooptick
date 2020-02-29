@@ -547,15 +547,21 @@ const CreateInvoiceRaw: React.FunctionComponent<{
     >
       <RisingCard className={classes.invoiceContent}>
         <Grid container direction="column" justify="center" alignItems="center">
-          <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
-            <Grid item>
-              <Typography variant={'h4'}>{'New Invoice'}</Typography>
-              {currentClient && (
-                <Typography variant={'h6'}>
-                  to {currentClient?.first_name} {currentClient?.last_name}
-                </Typography>
-              )}
-              {realty && <Typography variant={'h6'}>for {realty.address}</Typography>}
+          <Grid item>
+            <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
+              <Grid item>
+                <Typography variant={'h4'}>{'New Invoice'}</Typography>
+                {currentClient && (
+                  <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
+                    to {currentClient?.first_name} {currentClient?.last_name}
+                  </Typography>
+                )}
+                {realty && (
+                  <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
+                    for {realty.address}
+                  </Typography>
+                )}
+              </Grid>
             </Grid>
           </Grid>
           {(!!realty && invoiceClientsLoaded && !currentClient && invoiceClients.length && (
@@ -575,16 +581,18 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             <Grid item>
               <Card className={classes.headerBlob} elevation={0}>
                 <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
-                  {!!currentClient && (
-                    <SelectBookingsHeader
-                      data={{ bookingsLoaded, bookings }}
-                      selected={bookingsSelected}
-                      client={currentClient}
-                    />
-                  )}
-                  {!!helperText && (
-                    <HelperText helperText={helperText} isError={!!isHelperTextError} />
-                  )}
+                  <Grid item>
+                    {!!currentClient && (
+                      <SelectBookingsHeader
+                        data={{ bookingsLoaded, bookings }}
+                        selected={bookingsSelected}
+                        client={currentClient}
+                      />
+                    )}
+                    {!!helperText && (
+                      <HelperText helperText={helperText} isError={!!isHelperTextError} />
+                    )}
+                  </Grid>
                 </Grid>
               </Card>
             </Grid>

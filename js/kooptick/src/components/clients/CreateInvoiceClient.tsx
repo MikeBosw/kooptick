@@ -19,13 +19,17 @@ import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
 
 const styles = (theme: Theme) => ({
-  invoiceClientContainer: {},
+  invoiceClientContainer: {
+    padding: 0
+  },
+  title: {
+    padding: theme.spacing() * 2
+  },
   invoiceClientContent: {
-    padding: theme.spacing() * 2,
     paddingBottom: theme.spacing() * 3
   },
   textFieldVanilla: {
-    width: theme.spacing() * 30
+    width: theme.spacing() * 28
   },
   textFieldWide: {
     width: theme.spacing() * 40
@@ -45,8 +49,10 @@ const TextFieldWithState: React.FunctionComponent<{
   validate?: (v: string) => boolean
 } & TextFieldProps> = props => {
   const { setter, validate, ...standardTextFieldProps } = props
+  const { size } = useWindowDimensions()
   return (
     <TextField
+      size={size === 'sm' ? 'small' : 'medium'}
       {...standardTextFieldProps}
       onChange={event => {
         const {
@@ -103,17 +109,13 @@ export const CreateInvoiceClient: React.FunctionComponent<{
           {!noTitle && (
             <Grid container direction="column" justify="center" alignItems="flex-start" spacing={2}>
               <Grid item>
-                <Typography variant={'h5'}>{title || 'New Client'}</Typography>
+                <div className={classes.title}>
+                  <Typography variant={'h5'}>{title || 'New Client'}</Typography>
+                </div>
               </Grid>
             </Grid>
           )}
-          <Grid
-            container
-            direction={'column'}
-            justify={'space-between'}
-            alignItems="center"
-            spacing={0}
-          >
+          <Grid container direction={'column'} justify={'center'} alignItems="center" spacing={0}>
             <Grid item>
               <Grid
                 container
