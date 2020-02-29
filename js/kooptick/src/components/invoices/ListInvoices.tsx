@@ -59,7 +59,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
       <span>
         {realties.map(realty => (
           <div key={`${invoice.id}-${realty.id}`}>
-            <Link to={'/app/realty/' + realty.id + '/invoice'}>{realty.address}</Link>
+            <Link to={'/app/realty/' + realty.id + '/invoice/'}>{realty.address}</Link>
           </div>
         ))}
       </span>
