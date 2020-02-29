@@ -99,7 +99,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
               color="primary"
               className={classes.addButton}
               onClick={async () => {
-                await navigate('create')
+                await navigate('invoice/create')
               }}
             >
               <AddIcon />
@@ -107,29 +107,35 @@ const ListInvoicesRaw: React.FunctionComponent<{
           </Grid>
         </Grid>
 
-        <BasicTable<InvoiceRow>
-          dense={size === 'sm'}
-          columns={realty ? rowsWithoutProperty : rowsWithProperty}
-          rows={invoicesToList.map(invoice => {
-            const { id, name } = invoice
-            const client = `${invoice.client.first_name} ${invoice.client.last_name}`
-            const dates = !invoice.bookings.length
-              ? 'N/A'
-              : invoice.bookings
-                  .map(b => b.bookings_booking.start_at)
-                  .sort()[0]
-                  .substring(0, '2020-01-01'.length)
-                  .replace(/-/g, '/') +
-                ' to ' +
-                invoice.bookings
-                  .map(b => b.bookings_booking.end_at)
-                  .sort()
-                  .reverse()[0]
-                  .substring(0, '2020-01-01'.length)
-                  .replace(/-/g, '/')
-            return { id, name, client, dates, invoice }
-          })}
-        />
+        {(!invoices.length || undefined) && (
+          <Typography>You have not created any invoices yet.</Typography>
+        )}
+
+        {(invoices.length || undefined) && (
+          <BasicTable<InvoiceRow>
+            dense={size === 'sm'}
+            columns={realty ? rowsWithoutProperty : rowsWithProperty}
+            rows={invoicesToList.map(invoice => {
+              const { id, name } = invoice
+              const client = `${invoice.client.first_name} ${invoice.client.last_name}`
+              const dates = !invoice.bookings.length
+                ? 'N/A'
+                : invoice.bookings
+                    .map(b => b.bookings_booking.start_at)
+                    .sort()[0]
+                    .substring(0, '2020-01-01'.length)
+                    .replace(/-/g, '/') +
+                  ' to ' +
+                  invoice.bookings
+                    .map(b => b.bookings_booking.end_at)
+                    .sort()
+                    .reverse()[0]
+                    .substring(0, '2020-01-01'.length)
+                    .replace(/-/g, '/')
+              return { id, name, client, dates, invoice }
+            })}
+          />
+        )}
       </RisingCard>
     </Container>
   )

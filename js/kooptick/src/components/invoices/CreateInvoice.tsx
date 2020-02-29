@@ -436,7 +436,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const [selectedMaxDate, setSelectedMaxDate] = useState<Date | undefined>()
 
   if (!realtyId) {
-    return <ListRealties title={'New Invoice'} create />
+    return <ListRealties title={'New Invoice'} subtitle={'Select a property.'} create />
   }
   let realty
   if (realtiesLoaded) {

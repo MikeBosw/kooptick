@@ -237,7 +237,11 @@ const LineItemsRaw: React.FunctionComponent<{
         </Grid>
       </Grid>
       <div className={classes.lineItemSpacerDiv} />
-      <Typography>Line items</Typography>
+      <Grid container direction={'column'} alignItems={lineItems.length ? 'flex-start' : 'center'}>
+        <Typography>
+          {lineItems.length ? 'Line items' : 'You have not added any line items yet.'}
+        </Typography>
+      </Grid>
       {lineItemErrorText && <FormHelperText error={true}>{lineItemErrorText}</FormHelperText>}
       {(lineItems.length || undefined) && (
         <TableContainer component={Paper}>

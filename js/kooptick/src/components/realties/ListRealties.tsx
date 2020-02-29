@@ -2,7 +2,7 @@ import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@mat
 import React, { useContext } from 'react'
 import { RisingCard } from '../RisingCard'
 import { Realty } from '../../services/realtor'
-import InfoIcon from '@material-ui/icons/Info'
+import ArrowForwardIcon from '@material-ui/icons/ArrowForward'
 import { Link } from 'gatsby'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
@@ -27,7 +27,8 @@ const ListRealtiesRaw: React.FunctionComponent<{
   path?: string
   create?: boolean
   title?: string
-}> = ({ create, title }) => {
+  subtitle?: string
+}> = ({ create, title, subtitle }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
   const { realties, realtiesLoaded } = useContext(RealtyContext)
@@ -45,7 +46,7 @@ const ListRealtiesRaw: React.FunctionComponent<{
     return (
       <Tooltip title={create ? 'Create Invoice' : 'Invoices'}>
         <Link to={`/app/realty/${realty.id}/invoice/${create ? 'create/' : ''}`}>
-          <InfoIcon />
+          <ArrowForwardIcon />
         </Link>
       </Tooltip>
     )
@@ -75,6 +76,7 @@ const ListRealtiesRaw: React.FunctionComponent<{
           <Grid item>
             <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
               <Typography variant={'h4'}>{title || 'Properties'}</Typography>
+              {subtitle && <Typography variant={'h6'}>{subtitle}</Typography>}
             </Grid>
           </Grid>
         </Grid>
