@@ -407,9 +407,60 @@
     {
       "table": {
         "schema": "public",
+        "name": "preferences_managementfeeformula"
+      },
+      "object_relationships": [
+        {
+          "name": "users_user",
+          "using": {
+            "foreign_key_constraint_on": "user_id"
+          }
+        }
+      ],
+      "array_relationships": [
+        {
+          "name": "realties_realties",
+          "using": {
+            "foreign_key_constraint_on": {
+              "column": "management_fee_formula_id",
+              "table": {
+                "schema": "public",
+                "name": "realties_realty"
+              }
+            }
+          }
+        }
+      ],
+      "select_permissions": [
+        {
+          "role": "user",
+          "permission": {
+            "columns": [
+              "id",
+              "percentage",
+              "user_id"
+            ],
+            "filter": {
+              "user_id": {
+                "_eq": "X-Hasura-User-Id"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "table": {
+        "schema": "public",
         "name": "realties_realty"
       },
       "object_relationships": [
+        {
+          "name": "preferences_managementfeeformula",
+          "using": {
+            "foreign_key_constraint_on": "management_fee_formula_id"
+          }
+        },
         {
           "name": "users_user",
           "using": {
