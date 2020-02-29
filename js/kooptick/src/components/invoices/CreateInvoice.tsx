@@ -367,7 +367,7 @@ const SelectBookingsHeader: React.FunctionComponent<{
         setSaveErrorText(BOILERPLATE_ERROR_MESSAGE)
       })
       .ifOk(invoice => {
-        navigate(`detail/${invoice.id}`).then()
+        navigate(`/app/invoice/detail/${invoice.id}`).then()
       })
   }
   const promptText =
