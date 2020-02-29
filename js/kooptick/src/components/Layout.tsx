@@ -2,7 +2,11 @@ import React from 'react'
 import { graphql, useStaticQuery } from 'gatsby'
 import { Helmet } from 'react-helmet'
 import { Header } from './Header'
-import { Theme, withStyles } from '@material-ui/core'
+import InfoIcon from '@material-ui/icons/Info'
+import HomeIcon from '@material-ui/icons/Home'
+import { navigate } from '@reach/router'
+
+import { BottomNavigation, BottomNavigationAction, Theme, withStyles } from '@material-ui/core'
 
 const styles = (theme: Theme) => ({
   defaultLayout: {
@@ -19,6 +23,25 @@ const styles = (theme: Theme) => ({
     display: 'flex',
     flexFlow: 'column',
     height: '100vh'
+  },
+  appBar: {
+    top: 'auto',
+    bottom: 0,
+    width: '100%',
+    position: 'fixed',
+    backgroundColor: '#404fa3'
+  },
+  grow: {
+    flexGrow: 1
+  },
+  spacerToCompensateForFloater: {
+    height: theme.spacing() * 10,
+    top: 'auto',
+    bottom: 0,
+    width: '100%'
+  },
+  bottomIcon: {
+    color: 'white'
   }
 })
 
@@ -61,7 +84,35 @@ const LayoutUnstyled = ({ classes, children, hideLinks }: LayoutProps) => {
 
       <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
 
-      <div className={classes.defaultLayout}>{children}</div>
+      <div className={classes.defaultLayout}>
+        {children}
+        <div className={classes.spacerToCompensateForFloater} />
+      </div>
+
+      <BottomNavigation
+        onChange={(event, newValue) => {
+          navigate(newValue).then()
+        }}
+        className={classes.appBar}
+        color="primary"
+      >
+        <div className={classes.grow} />
+        <BottomNavigationAction
+          showLabel
+          value={'/app/realty'}
+          label="Properties"
+          icon={<HomeIcon />}
+          className={classes.bottomIcon}
+        />
+        <BottomNavigationAction
+          showLabel
+          value={'/app/invoice'}
+          label="Invoices"
+          icon={<InfoIcon />}
+          className={classes.bottomIcon}
+        />
+        <div className={classes.grow} />
+      </BottomNavigation>
     </main>
   )
 }
