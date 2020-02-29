@@ -274,6 +274,7 @@ const LineItems: React.FunctionComponent<{
 
 const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) => {
   const classes = useStyles()
+  const realtyIds = new Set(invoice.bookings.map(booking => booking.bookings_booking.realty_id))
   const realties = invoice.client.invoices_invoiceclient_realties.map(r => r.realties_realty)
   return (
     <div className={classes.bookingsSection}>
@@ -285,7 +286,7 @@ const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) =>
             <TableRow>
               <TableCell>Check-In</TableCell>
               <TableCell>Check-Out</TableCell>
-              {realties.length > 1 && <TableCell>Property</TableCell>}
+              {realtyIds.length > 1 && <TableCell>Property</TableCell>}
               <TableCell align="right">Revenue</TableCell>
               <TableCell align="right">Cleaning Fee</TableCell>
             </TableRow>
@@ -298,7 +299,7 @@ const Bookings: React.FunctionComponent<{ invoice: Invoice }> = ({ invoice }) =>
                   <TableRow key={booking.id}>
                     <TableCell>{dateFromIso(booking.start_at)}</TableCell>
                     <TableCell>{dateFromIso(booking.end_at)}</TableCell>
-                    {realties.length > 1 && (
+                    {realtyIds.length > 1 && (
                       <TableCell>
                         {realties.find(r => r.id === booking.realty_id)?.address}
                       </TableCell>
