@@ -2,15 +2,10 @@ import {
   Container,
   Grid,
   makeStyles,
+  TextField,
   Theme,
   Typography,
-  withStyles,
-  IconButton,
-  Select,
-  InputLabel,
-  MenuItem,
-  FormControl,
-  TextField
+  withStyles
 } from '@material-ui/core'
 import Autocomplete from '@material-ui/lab/Autocomplete'
 import React, { useContext, useEffect, useRef, useState } from 'react'
@@ -21,10 +16,9 @@ import { Link } from 'gatsby'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
 import { RealtyContext } from '../../context/RealtyContext'
-import EditIcon from '@material-ui/icons/Edit'
 import Tooltip from '@material-ui/core/Tooltip'
 import { AccountingContext } from '../../context/AccountingContext'
-import { InvoiceClientFromStreem, toNormalClient } from '../../services/accountant'
+import { toNormalClient } from '../../services/accountant'
 import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 

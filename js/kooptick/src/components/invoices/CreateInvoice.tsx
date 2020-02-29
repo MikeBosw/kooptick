@@ -1,4 +1,5 @@
 import {
+  Box,
   Card,
   Collapse,
   Container,
@@ -6,6 +7,8 @@ import {
   Grid,
   makeStyles,
   Switch,
+  Tab,
+  Tabs,
   Theme,
   Typography,
   withStyles
@@ -27,6 +30,7 @@ import { BasicTable } from '../BasicTable'
 import { ListRealties } from '../realties/ListRealties'
 import DateFnsUtils from '@date-io/date-fns'
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
+import { SelectInvoiceClient } from '../clients/SelectInvoiceClient'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -37,6 +41,9 @@ const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {
     padding: theme.spacing() * 2.5
+  },
+  createInvoiceClientWithTitleEmbedded: {
+    marginTop: theme.spacing() * 2
   },
   detailBlob: {
     paddingLeft: theme.spacing(),
@@ -53,6 +60,10 @@ const styles = (theme: Theme) => ({
     marginBottom: theme.spacing() * 1.5,
     minWidth: theme.spacing() * 40
   },
+  tabPanel: {
+    width: theme.spacing() * 40,
+    height: theme.spacing() * 45
+  },
   dateRangeElement: {
     paddingTop: theme.spacing()
   },
@@ -61,6 +72,9 @@ const styles = (theme: Theme) => ({
   },
   dateRangeFilterContainer: {
     marginRight: theme.spacing() * 3.5
+  },
+  createOrReuseTabHeader: {
+    marginTop: theme.spacing() * 2
   },
   createButton: {
     backgroundColor: theme.palette.primary.main,
@@ -131,6 +145,19 @@ const DatePicker: React.FunctionComponent<{
         }}
       />
     </MuiPickersUtilsProvider>
+  )
+}
+
+const TabPanel: React.FunctionComponent<{
+  children?: React.ReactNode
+  className?: string
+  index: any
+  value: any
+}> = ({ children, index, value, className }) => {
+  return (
+    <Box className={className} hidden={value !== index} p={3}>
+      {children}
+    </Box>
   )
 }
 
@@ -443,6 +470,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const [isFiltering, setFiltering] = useState(false)
   const [selectedMinDate, setSelectedMinDate] = useState<Date | undefined>()
   const [selectedMaxDate, setSelectedMaxDate] = useState<Date | undefined>()
+  const [tabIndex, setTabIndex] = useState(0)
 
   if (!realtyId) {
     return <ListRealties title={'New Invoice'} subtitle={'Select a property.'} create />
@@ -530,7 +558,20 @@ const CreateInvoiceRaw: React.FunctionComponent<{
               {realty && <Typography variant={'h6'}>for {realty.address}</Typography>}
             </Grid>
           </Grid>
-          {realtiesLoaded && (
+          {(!!realty && invoiceClientsLoaded && !currentClient && invoiceClients.length && (
+            <Grid item>
+              <Tabs
+                className={classes.createOrReuseTabHeader}
+                value={tabIndex}
+                onChange={(_: any, newValue: any) => setTabIndex(newValue)}
+              >
+                <Tab label="Create Client" />
+                <Tab label="Use Existing" />
+              </Tabs>
+            </Grid>
+          )) ||
+            undefined}
+          {realtiesLoaded && (currentClient || helperText || undefined) && (
             <Grid item>
               <Card className={classes.headerBlob} elevation={0}>
                 <Grid container direction="column" justify="center" alignItems="center" spacing={1}>
@@ -548,9 +589,27 @@ const CreateInvoiceRaw: React.FunctionComponent<{
               </Card>
             </Grid>
           )}
-          {!!realty && invoiceClientsLoaded && !currentClient && (
-            <CreateInvoiceClient realty={realty} title={'First, who is the client?'} />
-          )}
+          {!!realty &&
+            invoiceClientsLoaded &&
+            !currentClient &&
+            (invoiceClients.length ? (
+              <Grid item>
+                <TabPanel className={classes.tabPanel} index={0} value={tabIndex}>
+                  <CreateInvoiceClient realty={realty} noTitle />
+                </TabPanel>
+                <TabPanel className={classes.tabPanel} index={1} value={tabIndex}>
+                  <SelectInvoiceClient realty={realty} />
+                </TabPanel>
+              </Grid>
+            ) : (
+              <Grid item>
+                <CreateInvoiceClient
+                  className={classes.createInvoiceClientWithTitleEmbedded}
+                  realty={realty}
+                  title={'First, who is the client?'}
+                />
+              </Grid>
+            ))}
         </Grid>
         {defaultFrom && defaultTo && (
           <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
