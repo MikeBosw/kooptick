@@ -83,7 +83,8 @@ function stableSort<T>(array: ReadonlyArray<T>, comparator: (a: T, b: T) => numb
 }
 
 export interface BasicColumn<RowData> {
-  field: keyof RowData
+  key?: string
+  field?: keyof RowData
   disablePadding?: boolean
   label: string
   kind?: 'numeric' | 'dollars' | 'text'
@@ -141,12 +142,12 @@ function EnhancedTableHead<RowData>(props: EnhancedTableProps<RowData>) {
           .filter(headCell => !headCell.hidden)
           .map(headCell => (
             <TableCell
-              key={`${headCell.field}`}
+              key={`${headCell.key || headCell.field}`}
               align={isColumnNumeric(headCell) ? 'right' : 'left'}
               padding={headCell.disablePadding ? 'none' : 'default'}
               sortDirection={orderBy === headCell.field ? order : false}
             >
-              {headCell.disableSorting ? (
+              {headCell.disableSorting || !headCell.field ? (
                 headCell.label
               ) : (
                 <TableSortLabel
@@ -268,6 +269,14 @@ export function BasicTable<RowData extends HasId>({
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
+  columns.forEach(column => {
+    if (!column.field && !column.key) {
+      throw new Error('must specify either a key or field for column:', column)
+    }
+    if (!column.field && !column.render) {
+      throw new Error('must specify either a render function or a field for column:', column)
+    }
+  })
 
   const handleRequestSort = (event: React.MouseEvent<unknown>, property: keyof RowData) => {
     const isAsc = orderBy === property && order === 'asc'
@@ -371,11 +380,13 @@ export function BasicTable<RowData extends HasId>({
                       {columns
                         .filter(column => !column.hidden)
                         .map((column, index) => {
-                          const cellId = `${row.id}-${column.field}`
+                          const cellId = `${row.id}-${column.key || column.field}`
                           const cellClass =
                             size === 'sm' ? classes.cellForSmallScreen : classes.cell
                           const value = column.render
                             ? column.render(row)
+                            : !column.field
+                            ? ''
                             : column.kind === 'dollars'
                             ? `$${toDollarFriendly(row[column.field] || 0)}`
                             : row[column.field]
