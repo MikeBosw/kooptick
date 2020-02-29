@@ -33,8 +33,10 @@ const ListInvoicesRaw: React.FunctionComponent<{
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
   if (!invoicesLoaded) {
     return (
-      <Container maxWidth="sm" className={classes.invoiceListContainer}>
-        <RisingCard className={classes.invoiceListContent}>Loading invoice details...</RisingCard>
+      <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceListContainer}>
+        <RisingCard className={classes.invoiceListContent}>
+          <Typography variant={'h6'}>Loading invoice details...</Typography>
+        </RisingCard>
       </Container>
     )
   }

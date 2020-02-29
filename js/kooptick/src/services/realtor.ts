@@ -149,6 +149,7 @@ class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
   clearRealtyId() {
     this.realtyId = undefined
     this.triggerChange()
+    this.onBookings([])
   }
 
   setRealtyId(realtyId: string) {

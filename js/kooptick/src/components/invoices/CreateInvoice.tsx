@@ -49,6 +49,7 @@ const styles = (theme: Theme) => ({
     paddingRight: theme.spacing(),
     paddingBottom: theme.spacing(),
     paddingTop: theme.spacing() * 2,
+    marginTop: theme.spacing() * 2,
     marginBottom: theme.spacing() * 1.5,
     minWidth: theme.spacing() * 40
   },
@@ -86,7 +87,8 @@ const styles = (theme: Theme) => ({
     backgroundColor: '#D0D0D0'
   },
   pleaseSelectText: {
-    fontSize: theme.typography.h6.fontSize
+    fontSize: theme.typography.h6.fontSize,
+    marginBottom: theme.spacing() * 2
   },
   datePicker: {
     width: theme.spacing() * 17
@@ -273,12 +275,13 @@ const BookingsTable: React.FunctionComponent<{
   )
 }
 
-const SelectBookingsHeaderRaw: React.FunctionComponent<{
+const SelectBookingsHeader: React.FunctionComponent<{
   data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selected: string[]
   client: InvoiceClientFromStreem
 }> = ({ data, selected, client }) => {
   const classes = useStyles()
+  const { size } = useWindowDimensions()
   const { accountant } = useContext(ServicesContext)
   const { userInfo } = useContext(AuthContext)
   const [saveUnderway, setSaveUnderway] = useState(false)
@@ -293,7 +296,17 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   let isHelperTextError
   let bookingsReady
   if (!bookingsLoaded) {
-    helperText = `Loading bookings...`
+    return (
+      <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
+        <RisingCard className={classes.invoiceContent}>
+          <Grid container direction={'row'} justify={'center'} alignItems={'center'}>
+            <Grid item>
+              <Typography variant={'h6'}>Loading bookings...</Typography>
+            </Grid>
+          </Grid>
+        </RisingCard>
+      </Container>
+    )
   } else if (bookingsLoaded && bookings.length === 0) {
     helperText = `There are no bookings for this property.`
   } else {
@@ -332,7 +345,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   }
   const promptText =
     !selected || selected.length === 0
-      ? 'Select one or more bookings.'
+      ? 'Select the booking(s) to include.'
       : selected.length === 1
       ? '1 booking selected.'
       : `${selected.length} bookings selected.`
@@ -365,9 +378,7 @@ const SelectBookingsHeaderRaw: React.FunctionComponent<{
   )
 }
 
-const SelectBookingsHeader = withStyles(styles)(SelectBookingsHeaderRaw)
-
-const SelectBookingsBodyRaw: React.FunctionComponent<{
+const SelectBookingsBody: React.FunctionComponent<{
   data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = ({ data, selectionState }) => {
@@ -383,8 +394,6 @@ const SelectBookingsBodyRaw: React.FunctionComponent<{
     )) || <span />
   )
 }
-
-const SelectBookingsBody = withStyles(styles)(SelectBookingsBodyRaw)
 
 function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
   const now = new Date()
@@ -447,9 +456,21 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   let helperText
   let isHelperTextError
   if (!realtiesLoaded) {
-    helperText = 'Loading realty details...'
+    return (
+      <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
+        <RisingCard className={classes.invoiceContent}>
+          <Typography>Loading realties...</Typography>
+        </RisingCard>
+      </Container>
+    )
   } else if (!invoiceClientsLoaded) {
-    helperText = 'Loading invoicing details...'
+    return (
+      <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
+        <RisingCard className={classes.invoiceContent}>
+          <Typography>Preparing invoice details...</Typography>
+        </RisingCard>
+      </Container>
+    )
   } else if (!realty) {
     helperText = 'No such listing.'
     isHelperTextError = true
@@ -470,20 +491,26 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   }
   const { defaultFrom, defaultTo } =
     (bookingsLoaded && currentClient && getDefaultDateRange(bookingsUnfiltered)) || {}
-  const bookings =
+
+  const getBookingsFiltered = (shouldFilter: boolean) =>
     (bookingsLoaded &&
       bookingsUnfiltered.filter(b => {
+        if (!shouldFilter) {
+          return true
+        }
         const minDate = selectedMinDate || defaultFrom
         const maxDate = selectedMaxDate || defaultTo
-        if (isFiltering && minDate && new Date(b.start_at) < minDate) {
+        if (minDate && new Date(b.start_at) < minDate) {
           return false
         }
-        if (isFiltering && maxDate && new Date(b.start_at) > maxDate) {
+        if (maxDate && new Date(b.start_at) > maxDate) {
           return false
         }
         return true
       })) ||
     []
+
+  const bookings = getBookingsFiltered(isFiltering)
 
   return (
     <Container
@@ -532,7 +559,15 @@ const CreateInvoiceRaw: React.FunctionComponent<{
                 control={
                   <Switch
                     checked={isFiltering}
-                    onChange={evt => setFiltering(evt.target.checked)}
+                    onChange={evt => {
+                      setFiltering(evt.target.checked)
+                      const bookingsFiltered = getBookingsFiltered(true)
+                      setBookingsSelected(
+                        bookingsSelected.filter(id => {
+                          return !!bookingsFiltered.find(b => b.id === id)
+                        })
+                      )
+                    }}
                     color="primary"
                   />
                 }
