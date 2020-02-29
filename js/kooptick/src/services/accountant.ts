@@ -355,7 +355,7 @@ export class Accountant {
       `preferences/fees/${formula.id}/`,
       request
     )
-    console.log('result of management fee formula creation call:', result)
+    console.log('result of management fee formula update call:', result)
     return result.map(item => {
       const { user: userId, id, percentage } = item
       return { userId, id, percentage: Number(percentage) }

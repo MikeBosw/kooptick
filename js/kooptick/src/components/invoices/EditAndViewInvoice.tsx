@@ -22,11 +22,14 @@ import { AccountingContext } from '../../context/AccountingContext'
 import { ServicesContext } from '../../context/ServiceContext'
 import 'date-fns'
 import DateFnsUtils from '@date-io/date-fns'
-import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/pickers'
+import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
 import { CustomLineItem, Invoice } from '../../services/accountant'
 import { toDollarFriendly } from '../../lib/money'
 import { dateFromIso } from '../../lib/datetimes'
 import { useWindowDimensions } from '../../lib/browser'
+import { RealtyContext } from '../../context/RealtyContext'
+import { ManagementFeeFormulaStub } from '../../entity/preference/ManagementFeeFormula'
+import { AuthContext } from '../../context/AuthContext'
 
 // For the edit invoice page...
 // 1. Include booking line items
@@ -349,8 +352,40 @@ const Summary: React.FunctionComponent<{
   const classes = useStyles()
   const [title, setTitle] = useState('')
   const [editedTitle, setEditedTitle] = useState(false)
-  const { accountant } = useContext(ServicesContext)
+  const { userInfo } = useContext(AuthContext)
+  const { accountant, realtor } = useContext(ServicesContext)
+  const { realties, realtiesLoaded } = useContext(RealtyContext)
+  const [selectedFeePct, setSelectedFeePct] = useState<string | undefined>()
 
+  if (!userInfo) {
+    return <span />
+  }
+  if (!realtiesLoaded) {
+    throw new Error('this component must only be rendered once realties are loaded')
+  }
+  const realtiesInvoiced = [
+    ...new Set(
+      invoice.bookings.map(b => {
+        return b.bookings_booking.realty_id
+      })
+    )
+  ]
+    .map(id => {
+      return realties.find(r => r.id === id)
+    })
+    .filter(r => {
+      return !!r
+    })
+  console.log('realties invoiced:', realtiesInvoiced)
+  const formula = realtiesInvoiced
+    .map(r => {
+      return r?.managementFeeFormula
+    })
+    .find(() => true)
+  console.log('formula found:', formula)
+  const managementPercentage =
+    selectedFeePct !== undefined ? Number(selectedFeePct) : formula ? formula.percentage : 20
+  console.log('management fee:', managementPercentage)
   let revenue = 0
   let cleaningFee = 0
   let adjustments = 0
@@ -366,14 +401,72 @@ const Summary: React.FunctionComponent<{
     adjustments += lineItem.cents
   }
   adjustments = adjustments / 100.0
-  const managementFee = (revenue - cleaningFee) * 0.2
+  const managementFee = (revenue - cleaningFee) * (managementPercentage / 100.0)
   const subtotal = revenue - cleaningFee - adjustments - managementFee
 
   return (
     <div className={classes.summarySection}>
-      <Typography variant={'h6'} className={classes.headerText}>
-        Bill to: {invoice.client.first_name} {invoice.client.last_name}
-      </Typography>
+      <Grid container direction={'column'}>
+        <Grid item>
+          <Typography variant={'h6'} className={classes.headerText}>
+            Bill to: {invoice.client.first_name} {invoice.client.last_name}
+          </Typography>
+        </Grid>
+        <Grid item>
+          <TextField
+            style={{ width: '120px' }}
+            inputProps={{ style: { textAlign: 'right' } }}
+            variant={'filled'}
+            size={'small'}
+            label={'Management Fee %'}
+            value={managementPercentage}
+            onChange={evt => {
+              const value = evt.target.value
+              if (isNaN(value as any)) {
+                return
+              }
+              setSelectedFeePct(value)
+            }}
+            onBlur={async () => {
+              if (selectedFeePct === undefined) {
+                return
+              }
+              if (formula) {
+                if (formula.percentage === Number(selectedFeePct)) {
+                  return
+                }
+                const result = await accountant.updateManagementFeeFormula({
+                  id: formula.id,
+                  userId: formula.userId,
+                  percentage: Number(selectedFeePct)
+                })
+                result.ifFailure(error => console.error('could not update formula:', error))
+              } else {
+                const stub: ManagementFeeFormulaStub = {
+                  userId: userInfo.id,
+                  percentage: Number(selectedFeePct)
+                }
+                const result = await accountant.createManagementFeeFormula(stub)
+                const newFormula = result.orElseThrow()
+                for (const realty of realtiesInvoiced) {
+                  if (!realty) {
+                    continue
+                  }
+                  const { managementFeeFormula: ignored, ...theRest } = realty
+                  const step = await realtor.updateManagementFeeFormula(
+                    {
+                      managementFeeFormula: newFormula,
+                      ...theRest
+                    },
+                    userInfo.id
+                  )
+                  step.ifFailure(error => console.error("could not set realty's formula:", error))
+                }
+              }
+            }}
+          />
+        </Grid>
+      </Grid>
       <Grid container direction={'column'} alignItems={'center'}>
         <Grid item>
           <TextField
@@ -449,6 +542,7 @@ export const EditAndViewInvoice: React.FunctionComponent<{
   const [waitedForJustCreatedInvoice, setWaitedForJustCreatedInvoice] = useState(false)
   const [lineItemsWithJustAdded, setLineItemsWithJustAdded] = useState([])
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
+  const { realtiesLoaded } = useContext(RealtyContext)
   useEffect(() => {
     const timer = setTimeout(() => {
       setWaitedForJustCreatedInvoice(true)
@@ -460,7 +554,7 @@ export const EditAndViewInvoice: React.FunctionComponent<{
   if (!invoiceId) {
     throw new Error('invoiceId must be specified')
   }
-  if (!invoicesLoaded) {
+  if (!invoicesLoaded || !realtiesLoaded) {
     return (
       <Container maxWidth="sm" className={classes.invoiceContainer}>
         <RisingCard className={classes.invoiceContent}>

@@ -216,6 +216,20 @@ export class Realtor {
     return this.subscribers
   }
 
+  async updateManagementFeeFormula(realty: Realty, userId: string): AsyncResult<Realty, HoomError> {
+    const request = {
+      realty: realty.id,
+      user: userId,
+      management_fee_formula: realty.managementFeeFormula?.id || null
+    }
+    const result: Result<Realty, HoomError> = await this.hoom.httpPatch(
+      `realties/${realty.id}/`,
+      request
+    )
+    console.log('result of updating management fee formula for', realty, 'was:', result)
+    return result
+  }
+
   async create(realties: RealtyStub[], userId: string): AsyncResult<Array<Realty>, HoomError> {
     const realtiesWithUser = realties.map((stub: RealtyStub) => ({
       name: stub.name,
