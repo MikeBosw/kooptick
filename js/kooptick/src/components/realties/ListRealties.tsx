@@ -205,7 +205,9 @@ const ListRealtiesRaw: React.FunctionComponent<{
         <BasicTable<RealtyRow>
           dense={size === 'sm'}
           columnToSortBy={'address'}
-          columns={size === 'sm' ? rowsWithoutClient : rowsWithClient}
+          columns={
+            size === 'sm' || !realties.find(r => !!r.client) ? rowsWithoutClient : rowsWithClient
+          }
           rows={realties.map(realty => {
             const { id, name, address } = realty
             const client = realty.client
