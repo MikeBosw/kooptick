@@ -40,7 +40,9 @@ import { SelectInvoiceClient } from '../clients/SelectInvoiceClient'
 const styles = (theme: Theme) => ({
   invoiceContainer: {},
   invoiceContent: {
-    padding: theme.spacing() * 2.5
+    padding: theme.spacing() * 2.5,
+    paddingLeft: 0,
+    paddingRight: 0
   },
   createInvoiceClientWithTitleEmbedded: {
     marginTop: theme.spacing() * 2
