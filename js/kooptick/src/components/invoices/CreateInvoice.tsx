@@ -62,7 +62,9 @@ const styles = (theme: Theme) => ({
   },
   tabPanel: {
     width: theme.spacing() * 40,
-    height: theme.spacing() * 45
+    height: theme.spacing() * 45,
+    paddingLeft: 0,
+    paddingRight: 0
   },
   dateRangeElement: {
     paddingTop: theme.spacing()

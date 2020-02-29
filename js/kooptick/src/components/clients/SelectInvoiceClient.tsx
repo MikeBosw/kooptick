@@ -7,7 +7,6 @@ import {
   Grid,
   makeStyles,
   TextField,
-  TextFieldProps,
   Theme,
   Typography
 } from '@material-ui/core'
@@ -16,7 +15,6 @@ import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
 import { Realty } from '../../services/realtor'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
-import { useWindowDimensions } from '../../lib/browser'
 import { RealtyContext } from '../../context/RealtyContext'
 import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import Autocomplete from '@material-ui/lab/Autocomplete'

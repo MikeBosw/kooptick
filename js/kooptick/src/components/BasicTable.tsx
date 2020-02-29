@@ -271,10 +271,10 @@ export function BasicTable<RowData extends HasId>({
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
   columns.forEach(column => {
     if (!column.field && !column.key) {
-      throw new Error('must specify either a key or field for column:', column)
+      throw new Error('must specify either a key or field for column:' + column)
     }
     if (!column.field && !column.render) {
-      throw new Error('must specify either a render function or a field for column:', column)
+      throw new Error('must specify either a render function or a field for column:' + column)
     }
   })
 
