@@ -64,7 +64,7 @@ const styles = (theme: Theme) => ({
   },
   tabPanel: {
     width: theme.spacing() * 40,
-    height: theme.spacing() * 45,
+    height: theme.spacing() * 50,
     paddingLeft: 0,
     paddingRight: 0
   },

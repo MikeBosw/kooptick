@@ -17,6 +17,7 @@ import { AuthContext } from '../../context/AuthContext'
 import { Realty } from '../../services/realtor'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
+import { createOrUpdateFee } from './CreateEditCommon'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {
@@ -94,6 +95,7 @@ export const CreateInvoiceClient: React.FunctionComponent<{
   const { userInfo } = useContext(AuthContext)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [managementFeePercentage, setManagementFeePercentage] = useState<string | undefined>()
   const [email, setEmail] = useState('')
   const [address, setAddress] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -165,6 +167,15 @@ export const CreateInvoiceClient: React.FunctionComponent<{
                     </Grid>
                     <Grid item>
                       <TextFieldWithState
+                        className={classes.textFieldWide}
+                        label={'Management Fee (%)'}
+                        value={managementFeePercentage || ''}
+                        setter={setManagementFeePercentage}
+                        validate={(s: any) => !isNaN(s)}
+                      />
+                    </Grid>
+                    <Grid item>
+                      <TextFieldWithState
                         className={textFieldClass}
                         label={'Email'}
                         value={email}
@@ -217,6 +228,11 @@ export const CreateInvoiceClient: React.FunctionComponent<{
                   setHelperText('')
                   setHelperTextError(false)
                   /* eslint-disable @typescript-eslint/camelcase */
+                  const managementFeeFormula = await createOrUpdateFee(
+                    accountant,
+                    userInfo.id,
+                    managementFeePercentage
+                  )
                   const invoiceClientMaybe = await accountant.createInvoiceClient({
                     address,
                     email,
@@ -224,7 +240,8 @@ export const CreateInvoiceClient: React.FunctionComponent<{
                     last_name: lastName,
                     phone_number: phoneNumber,
                     user_id: userInfo.id,
-                    realties: realty ? [realty] : []
+                    realties: realty ? [realty] : [],
+                    management_fee_formula: managementFeeFormula?.id
                   })
                   invoiceClientMaybe
                     .ifFailure(error => {

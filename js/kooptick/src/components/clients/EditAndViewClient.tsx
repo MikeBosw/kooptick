@@ -20,10 +20,7 @@ import { RisingCard } from '../RisingCard'
 import { toNormalClient } from '../../services/accountant'
 import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { RealtyContext } from '../../context/RealtyContext'
-import {
-  DEFAULT_FEE_PERCENTAGE,
-  ManagementFeeFormula
-} from '../../entity/preference/ManagementFeeFormula'
+import { createOrUpdateFee } from './CreateEditCommon'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {},
@@ -90,10 +87,10 @@ const EditAndViewClientImpl: React.FunctionComponent<{
   const classes = useStyles()
   const [firstName, setFirstName] = useState(client.firstName)
   const [lastName, setLastName] = useState(client.lastName)
+  const [managementFeePercentage, setManagementFeePercentage] = useState(getFeePctAsString(client))
   const [email, setEmail] = useState(client.email)
   const [address, setAddress] = useState(client.address)
   const [phoneNumber, setPhoneNumber] = useState(client.phoneNumber)
-  const [managementFeePercentage, setManagementFeePercentage] = useState(getFeePctAsString(client))
   const [saveUnderway, setSaveUnderway] = useState(false)
   const [helperText, setHelperText] = useState('')
   const [isHelperTextError, setHelperTextError] = useState(false)
@@ -189,50 +186,13 @@ const EditAndViewClientImpl: React.FunctionComponent<{
                 setSaveUnderway(true)
                 setHelperText('')
                 setHelperTextError(false)
-                const percentage =
-                  managementFeePercentage !== undefined
-                    ? Number(managementFeePercentage)
-                    : DEFAULT_FEE_PERCENTAGE
                 const userId = client.userId
-                let managementFeeFormula: ManagementFeeFormula | undefined
-                if (managementFeePercentage !== undefined) {
-                  if (!client.managementFeeFormula) {
-                    const toCreate = {
-                      userId: userId,
-                      percentage
-                    }
-                    const step = await accountant.createManagementFeeFormula(toCreate)
-                    step.ifFailure(error =>
-                      console.log(
-                        'failed to create management fee formula',
-                        toCreate,
-                        'due to error:',
-                        error
-                      )
-                    )
-                    managementFeeFormula = step.orElseThrow()
-                  } else {
-                    if (client.managementFeeFormula.percentage === percentage) {
-                      managementFeeFormula = client.managementFeeFormula
-                    } else {
-                      const toUpdate = {
-                        id: client.managementFeeFormula.id,
-                        userId: userId,
-                        percentage
-                      }
-                      const step = await accountant.updateManagementFeeFormula(toUpdate)
-                      step.ifFailure(error =>
-                        console.log(
-                          'failed to update management fee formula',
-                          toUpdate,
-                          'due to error:',
-                          error
-                        )
-                      )
-                      managementFeeFormula = step.orElseThrow()
-                    }
-                  }
-                }
+                const managementFeeFormula = await createOrUpdateFee(
+                  accountant,
+                  userId,
+                  managementFeePercentage,
+                  client
+                )
                 /* eslint-disable @typescript-eslint/camelcase */
                 const invoiceClientMaybe = await accountant.updateInvoiceClient(
                   {

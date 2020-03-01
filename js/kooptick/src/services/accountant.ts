@@ -173,6 +173,7 @@ export interface InvoiceClientBase {
 
 export interface InvoiceClientStub extends InvoiceClientBase {
   readonly realties: ReadonlyArray<Realty>
+  readonly management_fee_formula?: string
 }
 
 // we need to map this to InvoiceClient and not expose it. someday.
