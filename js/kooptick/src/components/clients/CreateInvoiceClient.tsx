@@ -20,6 +20,9 @@ import { useWindowDimensions } from '../../lib/browser'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {
+    padding: theme.spacing() * 2
+  },
+  invoiceClientContainerEmbedded: {
     padding: 0
   },
   title: {
@@ -82,8 +85,9 @@ export const CreateInvoiceClient: React.FunctionComponent<{
   realty?: Realty
   title?: string
   noTitle?: boolean
+  embedded?: boolean
   className?: string
-}> = ({ realty, title, noTitle, className }) => {
+}> = ({ realty, title, noTitle, className, embedded }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
   const { accountant } = useContext(ServicesContext)
@@ -104,7 +108,12 @@ export const CreateInvoiceClient: React.FunctionComponent<{
 
   return (
     <div className={className}>
-      <Container maxWidth="xs" className={classes.invoiceClientContainer}>
+      <Container
+        maxWidth="xs"
+        className={
+          embedded ? classes.invoiceClientContainerEmbedded : classes.invoiceClientContainer
+        }
+      >
         <Card elevation={0} className={classes.invoiceClientContent}>
           {!noTitle && (
             <Grid container direction="column" justify="center" alignItems="flex-start" spacing={2}>

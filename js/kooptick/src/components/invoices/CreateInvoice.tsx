@@ -607,7 +607,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             (invoiceClients.length ? (
               <Grid item>
                 <TabPanel className={classes.tabPanel} index={0} value={tabIndex}>
-                  <CreateInvoiceClient realty={realty} noTitle />
+                  <CreateInvoiceClient realty={realty} noTitle embedded />
                 </TabPanel>
                 <TabPanel className={classes.tabPanel} index={1} value={tabIndex}>
                   <SelectInvoiceClient realty={realty} />
@@ -616,6 +616,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
             ) : (
               <Grid item>
                 <CreateInvoiceClient
+                  embedded
                   className={classes.createInvoiceClientWithTitleEmbedded}
                   realty={realty}
                   title={'First, who is the client?'}

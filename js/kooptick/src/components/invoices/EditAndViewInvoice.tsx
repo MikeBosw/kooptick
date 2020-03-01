@@ -29,7 +29,8 @@ import { dateFromIso } from '../../lib/datetimes'
 import { useWindowDimensions } from '../../lib/browser'
 import { RealtyContext } from '../../context/RealtyContext'
 import { AuthContext } from '../../context/AuthContext'
-import { ManagementFeeFormulaStub } from '../../entity/preference/ManagementFeeFormula'
+import { DEFAULT_FEE_PERCENTAGE } from '../../entity/preference/ManagementFeeFormula'
+import { Link } from 'gatsby'
 
 // For the edit invoice page...
 // 1. Include booking line items
@@ -353,39 +354,13 @@ const Summary: React.FunctionComponent<{
   const [title, setTitle] = useState('')
   const [editedTitle, setEditedTitle] = useState(false)
   const { userInfo } = useContext(AuthContext)
-  const { accountant, realtor } = useContext(ServicesContext)
-  const { realties, realtiesLoaded } = useContext(RealtyContext)
-  const [selectedFeePct, setSelectedFeePct] = useState<string | undefined>()
+  const { accountant } = useContext(ServicesContext)
 
   if (!userInfo) {
     return <span />
   }
-  if (!realtiesLoaded) {
-    throw new Error('this component must only be rendered once realties are loaded')
-  }
-  const realtiesInvoiced = [
-    ...new Set(
-      invoice.bookings.map(b => {
-        return b.bookings_booking.realty_id
-      })
-    )
-  ]
-    .map(id => {
-      return realties.find(r => r.id === id)
-    })
-    .filter(r => {
-      return !!r
-    })
-  console.log('realties invoiced:', realtiesInvoiced)
-  const formula = realtiesInvoiced
-    .map(r => {
-      return r?.managementFeeFormula
-    })
-    .find(() => true)
-  console.log('formula found:', formula)
-  const managementPercentage =
-    selectedFeePct !== undefined ? Number(selectedFeePct) : formula ? formula.percentage : 20
-  console.log('management fee:', managementPercentage)
+  const formula = invoice.client.preferences_managementfeeformula
+  const managementPercentage = formula ? formula.percentage : DEFAULT_FEE_PERCENTAGE
   let revenue = 0
   let cleaningFee = 0
   let adjustments = 0
@@ -409,62 +384,14 @@ const Summary: React.FunctionComponent<{
       <Grid container direction={'column'}>
         <Grid item>
           <Typography variant={'h6'} className={classes.headerText}>
-            Bill to: {invoice.client.first_name} {invoice.client.last_name}
+            Bill to:{' '}
+            <Link to={'/app/client/detail/' + invoice.client.id + '/'}>
+              {invoice.client.first_name} {invoice.client.last_name}
+            </Link>
           </Typography>
         </Grid>
         <Grid item>
-          <TextField
-            style={{ width: '120px' }}
-            inputProps={{ style: { textAlign: 'right' } }}
-            variant={'filled'}
-            size={'small'}
-            label={'Management Fee %'}
-            value={managementPercentage}
-            onChange={evt => {
-              const value = evt.target.value
-              if (isNaN(value as any)) {
-                return
-              }
-              setSelectedFeePct(value)
-            }}
-            onBlur={async () => {
-              if (selectedFeePct === undefined) {
-                return
-              }
-              if (formula) {
-                if (formula.percentage === Number(selectedFeePct)) {
-                  return
-                }
-                const result = await accountant.updateManagementFeeFormula({
-                  id: formula.id,
-                  userId: formula.userId,
-                  percentage: Number(selectedFeePct)
-                })
-                result.ifFailure(error => console.error('could not update formula:', error))
-              } else {
-                const stub: ManagementFeeFormulaStub = {
-                  userId: userInfo.id,
-                  percentage: Number(selectedFeePct)
-                }
-                const result = await accountant.createManagementFeeFormula(stub)
-                const newFormula = result.orElseThrow()
-                for (const realty of realtiesInvoiced) {
-                  if (!realty) {
-                    continue
-                  }
-                  const { managementFeeFormula: ignored, ...theRest } = realty
-                  const step = await realtor.updateManagementFeeFormula(
-                    {
-                      managementFeeFormula: newFormula,
-                      ...theRest
-                    },
-                    userInfo.id
-                  )
-                  step.ifFailure(error => console.error("could not set realty's formula:", error))
-                }
-              }
-            }}
-          />
+          <Typography>{`Management fee: ${managementPercentage}%`}</Typography>
         </Grid>
       </Grid>
       <Grid container direction={'column'} alignItems={'center'}>
