@@ -1,3 +1,5 @@
+import { ManagementFeeFormula } from '../preference/ManagementFeeFormula'
+
 export interface InvoiceClient {
   readonly id: string
   readonly firstName: string
@@ -6,4 +8,5 @@ export interface InvoiceClient {
   readonly lastName: string
   readonly phoneNumber: string
   readonly userId: string
+  readonly managementFeeFormula?: ManagementFeeFormula
 }

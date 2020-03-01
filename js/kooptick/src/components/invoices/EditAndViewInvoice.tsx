@@ -28,8 +28,8 @@ import { toDollarFriendly } from '../../lib/money'
 import { dateFromIso } from '../../lib/datetimes'
 import { useWindowDimensions } from '../../lib/browser'
 import { RealtyContext } from '../../context/RealtyContext'
-import { ManagementFeeFormulaStub } from '../../entity/preference/ManagementFeeFormula'
 import { AuthContext } from '../../context/AuthContext'
+import { ManagementFeeFormulaStub } from '../../entity/preference/ManagementFeeFormula'
 
 // For the edit invoice page...
 // 1. Include booking line items

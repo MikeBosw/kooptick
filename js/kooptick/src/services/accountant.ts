@@ -8,6 +8,7 @@ import { InvoiceClient } from '../entity/accounting/InvoiceClient'
 import {
   ManagementFeeFormula,
   ManagementFeeFormulaFromHoom,
+  ManagementFeeFormulaFromStreem,
   ManagementFeeFormulaStub
 } from '../entity/preference/ManagementFeeFormula'
 
@@ -32,6 +33,11 @@ const GET_INVOICES = gql`
             address
             name
           }
+        }
+        preferences_managementfeeformula {
+          id
+          percentage
+          user_id
         }
       }
       invoices_invoice_bookings {
@@ -72,6 +78,11 @@ const GET_INVOICE_CLIENTS = gql`
           name
         }
       }
+      preferences_managementfeeformula {
+        id
+        percentage
+        user_id
+      }
     }
   }
 `
@@ -92,7 +103,14 @@ export const toNormalClient = (client: InvoiceClientFromStreem): InvoiceClient =
     address: client.address,
     email: client.email,
     phoneNumber: client.phone_number,
-    userId: client.user_id
+    userId: client.user_id,
+    managementFeeFormula:
+      (client.preferences_managementfeeformula && {
+        id: client.preferences_managementfeeformula.id,
+        userId: client.preferences_managementfeeformula.user_id,
+        percentage: client.preferences_managementfeeformula.percentage
+      }) ||
+      undefined
   }
 }
 
@@ -167,6 +185,7 @@ export interface InvoiceClientFromStreem extends InvoiceClientBase {
       readonly name: string
     }
   }>
+  readonly preferences_managementfeeformula: ManagementFeeFormulaFromStreem | null
 }
 
 // TODO: I should have mapped the Hoom and Streem types to a single shared object type. It's
@@ -214,6 +233,7 @@ class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
     }
     const invoicesFromStreem = result.data.invoices_invoice
     const invoices: Invoice[] = invoicesFromStreem.map(invoice => {
+      const feeFormula = invoice.invoices_invoiceclient.preferences_managementfeeformula
       return {
         id: invoice.id,
         userId: invoice.user_id,
@@ -229,7 +249,14 @@ class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
             ...theRest
           }
         }),
-        created: invoice.created
+        created: invoice.created,
+        managementFeeFormula:
+          (feeFormula && {
+            userId: feeFormula.user_id,
+            id: feeFormula.id,
+            percentage: feeFormula.percentage
+          }) ||
+          undefined
       }
     })
     this.onInvoices(invoices)
@@ -286,12 +313,10 @@ export class Accountant {
     return [this.invoiceSubscriber, this.invoiceClientSubscriber]
   }
 
-  async createInvoiceClient(
-    client: InvoiceClientStub
-  ): AsyncResult<InvoiceClientFromStreem, HoomError> {
+  async createInvoiceClient(client: InvoiceClientStub): AsyncResult<any, HoomError> {
     const { user_id: user, realties: realtiesAsObjects, ...theRest } = client
     const realties = realtiesAsObjects.map(r => r.id)
-    const result: Result<InvoiceClientFromStreem, HoomError> = await this.hoom.httpPost('clients', {
+    const result: Result<any, HoomError> = await this.hoom.httpPost('clients', {
       user,
       realties,
       ...theRest
@@ -372,6 +397,7 @@ export class Accountant {
       firstName: first_name,
       lastName: last_name,
       phoneNumber: phone_number,
+      managementFeeFormula,
       ...theRest
     } = client
     /* eslint-disable @typescript-eslint/camelcase */
@@ -380,6 +406,7 @@ export class Accountant {
       first_name,
       last_name,
       phone_number,
+      management_fee_formula: managementFeeFormula?.id,
       realties: realties.map(r => r.id),
       ...theRest
     }

@@ -12,3 +12,11 @@ export interface ManagementFeeFormulaFromHoom {
   readonly user: string
   readonly percentage: string
 }
+
+export interface ManagementFeeFormulaFromStreem {
+  readonly id: string
+  readonly percentage: number
+  readonly user_id: string
+}
+
+export const DEFAULT_FEE_PERCENTAGE = 20

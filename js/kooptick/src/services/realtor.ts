@@ -3,7 +3,10 @@ import { ModifiableStreemSubscriber, StreemResult, StreemSubscriber } from './st
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
 import { InvoiceClient } from '../entity/accounting/InvoiceClient'
-import { ManagementFeeFormula } from '../entity/preference/ManagementFeeFormula'
+import {
+  ManagementFeeFormula,
+  ManagementFeeFormulaFromStreem
+} from '../entity/preference/ManagementFeeFormula'
 
 const GET_BOOKINGS = gql`
   subscription Bookings($realtyId: uuid!) {
@@ -62,11 +65,7 @@ interface RealtyFromStreem {
       readonly user_id: string
     }
   }[]
-  readonly preferences_managementfeeformula: {
-    readonly id: string
-    readonly percentage: number
-    readonly user_id: string
-  } | null
+  readonly preferences_managementfeeformula: ManagementFeeFormulaFromStreem | null
 }
 
 export interface RealtyStub {

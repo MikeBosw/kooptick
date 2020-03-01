@@ -20,6 +20,10 @@ import { RisingCard } from '../RisingCard'
 import { toNormalClient } from '../../services/accountant'
 import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { RealtyContext } from '../../context/RealtyContext'
+import {
+  DEFAULT_FEE_PERCENTAGE,
+  ManagementFeeFormula
+} from '../../entity/preference/ManagementFeeFormula'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {},
@@ -70,6 +74,13 @@ const CLIENT_FIELDS = new Set([
   'user_id'
 ])
 
+const getFeePctAsString = (client: InvoiceClient) => {
+  if (!client.managementFeeFormula) {
+    return undefined
+  }
+  return String(client.managementFeeFormula.percentage)
+}
+
 const EditAndViewClientImpl: React.FunctionComponent<{
   client: InvoiceClient
   realties: ReadonlyArray<Realty>
@@ -82,6 +93,7 @@ const EditAndViewClientImpl: React.FunctionComponent<{
   const [email, setEmail] = useState(client.email)
   const [address, setAddress] = useState(client.address)
   const [phoneNumber, setPhoneNumber] = useState(client.phoneNumber)
+  const [managementFeePercentage, setManagementFeePercentage] = useState(getFeePctAsString(client))
   const [saveUnderway, setSaveUnderway] = useState(false)
   const [helperText, setHelperText] = useState('')
   const [isHelperTextError, setHelperTextError] = useState(false)
@@ -117,6 +129,15 @@ const EditAndViewClientImpl: React.FunctionComponent<{
                   placeholder={'Doe'}
                   required
                   validate={s => s.length <= 150}
+                />
+              </Grid>
+              <Grid item>
+                <TextFieldWithState
+                  className={classes.textFieldWide}
+                  label={'Management Fee (%)'}
+                  value={managementFeePercentage || ''}
+                  setter={setManagementFeePercentage}
+                  validate={(s: any) => !isNaN(s)}
                 />
               </Grid>
               <Grid item>
@@ -168,6 +189,50 @@ const EditAndViewClientImpl: React.FunctionComponent<{
                 setSaveUnderway(true)
                 setHelperText('')
                 setHelperTextError(false)
+                const percentage =
+                  managementFeePercentage !== undefined
+                    ? Number(managementFeePercentage)
+                    : DEFAULT_FEE_PERCENTAGE
+                const userId = client.userId
+                let managementFeeFormula: ManagementFeeFormula | undefined
+                if (managementFeePercentage !== undefined) {
+                  if (!client.managementFeeFormula) {
+                    const toCreate = {
+                      userId: userId,
+                      percentage
+                    }
+                    const step = await accountant.createManagementFeeFormula(toCreate)
+                    step.ifFailure(error =>
+                      console.log(
+                        'failed to create management fee formula',
+                        toCreate,
+                        'due to error:',
+                        error
+                      )
+                    )
+                    managementFeeFormula = step.orElseThrow()
+                  } else {
+                    if (client.managementFeeFormula.percentage === percentage) {
+                      managementFeeFormula = client.managementFeeFormula
+                    } else {
+                      const toUpdate = {
+                        id: client.managementFeeFormula.id,
+                        userId: userId,
+                        percentage
+                      }
+                      const step = await accountant.updateManagementFeeFormula(toUpdate)
+                      step.ifFailure(error =>
+                        console.log(
+                          'failed to update management fee formula',
+                          toUpdate,
+                          'due to error:',
+                          error
+                        )
+                      )
+                      managementFeeFormula = step.orElseThrow()
+                    }
+                  }
+                }
                 /* eslint-disable @typescript-eslint/camelcase */
                 const invoiceClientMaybe = await accountant.updateInvoiceClient(
                   {
@@ -177,7 +242,8 @@ const EditAndViewClientImpl: React.FunctionComponent<{
                     email,
                     phoneNumber,
                     address,
-                    userId: client.userId
+                    userId,
+                    managementFeeFormula
                   },
                   realties
                 )
@@ -232,6 +298,7 @@ export const EditAndViewClient: React.FunctionComponent<{
   const clientId = clientIdFromPath || nonPathClientId
   const everythingLoaded = invoiceClientsLoaded && realtiesLoaded
   const client = everythingLoaded && invoiceClients.find(client => client.id === clientId)
+  console.log('displaying client', client)
   const realties = (everythingLoaded && realtiesAll.filter(r => r.client?.id === clientId)) || []
   if (!everythingLoaded || !client) {
     return (
