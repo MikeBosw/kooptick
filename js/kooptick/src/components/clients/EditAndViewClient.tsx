@@ -130,7 +130,7 @@ const EditAndViewClientImpl: React.FunctionComponent<{
               </Grid>
               <Grid item>
                 <TextFieldWithState
-                  className={classes.textFieldWide}
+                  className={classes.textFieldVanilla}
                   label={'Management Fee (%)'}
                   value={managementFeePercentage || ''}
                   setter={setManagementFeePercentage}
