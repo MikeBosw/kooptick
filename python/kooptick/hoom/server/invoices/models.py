@@ -7,6 +7,7 @@ from simple_history.models import HistoricalRecords
 
 from bookings.models import Booking
 from hoom.common import timestamps
+from preferences.models import ManagementFeeFormula
 from realties.models import Realty
 
 
@@ -20,6 +21,7 @@ class InvoiceClient(models.Model):
     address = models.CharField(max_length=512, blank=True)
     phone_number = models.CharField(max_length=30, blank=True)
     realties = models.ManyToManyField(Realty, blank=True)
+    management_fee_formula = models.ForeignKey(ManagementFeeFormula, on_delete=models.PROTECT, null=True)
 
 
 class Invoice(models.Model):

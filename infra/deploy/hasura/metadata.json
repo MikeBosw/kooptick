@@ -300,6 +300,12 @@
       },
       "object_relationships": [
         {
+          "name": "preferences_managementfeeformula",
+          "using": {
+            "foreign_key_constraint_on": "management_fee_formula_id"
+          }
+        },
+        {
           "name": "users_user",
           "using": {
             "foreign_key_constraint_on": "user_id"
@@ -337,11 +343,12 @@
           "role": "user",
           "permission": {
             "columns": [
-              "id",
-              "first_name",
-              "last_name",
-              "email",
               "address",
+              "email",
+              "first_name",
+              "id",
+              "last_name",
+              "management_fee_formula_id",
               "phone_number",
               "user_id"
             ],
@@ -418,6 +425,18 @@
         }
       ],
       "array_relationships": [
+        {
+          "name": "invoices_invoiceclients",
+          "using": {
+            "foreign_key_constraint_on": {
+              "column": "management_fee_formula_id",
+              "table": {
+                "schema": "public",
+                "name": "invoices_invoiceclient"
+              }
+            }
+          }
+        },
         {
           "name": "realties_realties",
           "using": {
@@ -502,6 +521,7 @@
               "address",
               "id",
               "last_booking_import",
+              "management_fee_formula_id",
               "name",
               "user_id"
             ],
