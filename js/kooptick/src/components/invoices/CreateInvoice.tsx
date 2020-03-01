@@ -315,6 +315,7 @@ const SelectBookingsHeader: React.FunctionComponent<{
   const { size } = useWindowDimensions()
   const { accountant } = useContext(ServicesContext)
   const { userInfo } = useContext(AuthContext)
+  const { invoices, invoicesLoaded } = useContext(AccountingContext)
   const [saveUnderway, setSaveUnderway] = useState(false)
   const [saveErrorText, setSaveErrorText] = useState('')
   const { bookingsLoaded, bookings } = data
@@ -326,7 +327,7 @@ const SelectBookingsHeader: React.FunctionComponent<{
   let helperText
   let isHelperTextError
   let bookingsReady
-  if (!bookingsLoaded) {
+  if (!bookingsLoaded || !invoicesLoaded) {
     return (
       <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
         <RisingCard className={classes.invoiceContent}>
@@ -347,19 +348,9 @@ const SelectBookingsHeader: React.FunctionComponent<{
     setSaveUnderway(true)
     const selectedBookingIds = new Set([...selected.values()])
     const bookingsSelected = bookings.filter(b => selectedBookingIds.has(b.id))
-    const start = bookingsSelected
-      .map(booking => booking.start_at)
-      .sort()[0]
-      .substring(0, '2020-02-01'.length)
-      .replace(/-/g, '/')
-    const end = bookingsSelected
-      .map(booking => booking.end_at)
-      .sort()
-      .reverse()[0]
-      .substring(0, '2020-02-01'.length)
-      .replace(/-/g, '/')
+    const invoiceCount = invoices.filter(i => i.client.id === client.id).length
     const result = await accountant.createInvoice({
-      name: `${start} to ${end}`,
+      name: `Invoice ${invoiceCount + 1} - ${client.last_name}`,
       user: userInfo,
       client: client,
       bookings: bookingsSelected
