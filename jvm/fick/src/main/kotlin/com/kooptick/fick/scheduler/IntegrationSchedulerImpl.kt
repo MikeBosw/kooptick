@@ -16,11 +16,8 @@ import com.kooptick.fick.entity.event.HoomIntegrationCreated
 import com.kooptick.fick.entity.event.HoomIntegrationUpdated
 import com.kooptick.fick.entity.toIntegration
 import com.kooptick.fick.hoom.HoomClientAdmin
+import com.kooptick.fick.scheduler.SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES
 import com.kooptick.fick.service.importer.hostfully.HostfullyImporter
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.future.future
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.time.delay
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
@@ -28,15 +25,20 @@ import java.util.concurrent.ConcurrentMap
 import java.util.stream.Collectors
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.future.future
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.time.delay
 
-private val IMPORT_REFRESH_INTERVAL = Duration.ofMinutes(60)
+private val IMPORT_REFRESH_INTERVAL = Duration.ofMinutes(HOSTFULLY_REFRESH_INTERVAL_MINUTES.get())
 
 @Singleton
 class IntegrationSchedulerImpl @Inject private constructor(
-        private val hoomAdmin: HoomClientAdmin,
-        private val importer: HostfullyImporter,
-        bus: EventBus,
-        private val clock: WallClock) : IntegrationScheduler {
+    private val hoomAdmin: HoomClientAdmin,
+    private val importer: HostfullyImporter,
+    bus: EventBus,
+    private val clock: WallClock
+) : IntegrationScheduler {
 
     private val logger = FluentLogger.forEnclosingClass()
 
@@ -145,7 +147,10 @@ class IntegrationSchedulerImpl @Inject private constructor(
     }
 
     private fun compareAndSet(
-            user: User, expected: HostfullyIntegration, update: HostfullyIntegration): Boolean {
+        user: User,
+        expected: HostfullyIntegration,
+        update: HostfullyIntegration
+    ): Boolean {
         checkArgument(expected != update, "compareAndSet won't work as intended!")
         return integrationByUser.compute(user) { _, i ->
             if (i != expected) {
