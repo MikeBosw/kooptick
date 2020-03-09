@@ -16,8 +16,8 @@ export class RealtySpaghetti {
     const newState = {
       realtiesLoaded: true,
       realties: [...realties],
-      bookingsForOneRealtyLoaded: this.state.bookingsForOneRealtyLoaded,
-      bookingsForOneRealty: this.state.bookingsForOneRealty
+      bookingsForOneQueryLoaded: this.state.bookingsForOneQueryLoaded,
+      bookingsForOneQuery: this.state.bookingsForOneQuery
     }
     if (JSON.stringify(newState) === JSON.stringify(this.state)) {
       return
@@ -31,8 +31,8 @@ export class RealtySpaghetti {
     const newState = {
       realtiesLoaded: this.state.realtiesLoaded,
       realties: this.state.realties,
-      bookingsForOneRealty: [...bookings],
-      bookingsForOneRealtyLoaded: true
+      bookingsForOneQuery: [...bookings],
+      bookingsForOneQueryLoaded: true
     }
     if (JSON.stringify(newState) === JSON.stringify(this.state)) {
       return

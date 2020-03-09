@@ -461,8 +461,8 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const {
     realties,
     realtiesLoaded,
-    bookingsForOneRealty: bookingsUnfiltered,
-    bookingsForOneRealtyLoaded: bookingsLoaded
+    bookingsForOneQuery: bookingsUnfiltered,
+    bookingsForOneQueryLoaded: bookingsLoaded
   } = useContext(RealtyContext)
   const { size } = useWindowDimensions()
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
