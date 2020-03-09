@@ -95,6 +95,10 @@ export const filterInvoicesByRealty = (invoices: ReadonlyArray<Invoice>, realty:
   })
 }
 
+export const filterInvoicesByClient = (invoices: ReadonlyArray<Invoice>, client: InvoiceClient) => {
+  return invoices.filter(i => i.client.id === client.id)
+}
+
 export const toNormalClient = (client: InvoiceClientFromStreem): InvoiceClient => {
   return {
     id: client.id,

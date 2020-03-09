@@ -10,3 +10,7 @@ export interface InvoiceClient {
   readonly userId: string
   readonly managementFeeFormula?: ManagementFeeFormula
 }
+
+export const fullNameOf = (client: InvoiceClient) => {
+  return `${client.firstName} ${client.lastName}`
+}

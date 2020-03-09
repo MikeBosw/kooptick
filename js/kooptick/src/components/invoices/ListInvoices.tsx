@@ -1,14 +1,20 @@
-import { Container, Fab, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import { Container, Fab, Grid, makeStyles, Theme, Typography } from '@material-ui/core'
 import AddIcon from '@material-ui/icons/Add'
 import React, { useContext } from 'react'
 import { RisingCard } from '../RisingCard'
 import { Realty } from '../../services/realtor'
 import { AccountingContext } from '../../context/AccountingContext'
-import { filterInvoicesByRealty, Invoice } from '../../services/accountant'
+import {
+  filterInvoicesByClient,
+  filterInvoicesByRealty,
+  Invoice,
+  toNormalClient
+} from '../../services/accountant'
 import { Link } from 'gatsby'
 import { navigate } from '@reach/router'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
+import { fullNameOf, InvoiceClient } from '../../entity/accounting/InvoiceClient'
 
 const styles = (theme: Theme) => ({
   invoiceListContainer: {},
@@ -23,11 +29,16 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const ListInvoicesRaw: React.FunctionComponent<{
+export const ListInvoices: React.FunctionComponent<{
   default?: boolean
   path?: string
   realty?: Realty
-}> = ({ realty }) => {
+  client?: InvoiceClient
+  embedded?: boolean
+}> = ({ realty, client, embedded }) => {
+  if (!!realty && !!client) {
+    throw new Error('either realty or client may be specified, but not both')
+  }
   const classes = useStyles()
   const { size } = useWindowDimensions()
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
@@ -40,12 +51,21 @@ const ListInvoicesRaw: React.FunctionComponent<{
       </Container>
     )
   }
-  const invoicesToList = !realty ? invoices : filterInvoicesByRealty(invoices, realty)
+  const invoicesToList = realty
+    ? filterInvoicesByRealty(invoices, realty)
+    : client
+    ? filterInvoicesByClient(invoices, client)
+    : invoices
 
   type InvoiceRow = { id: string; name: string; dates: string; client: string; invoice: Invoice }
 
   const toInvoiceNameLink: (invoice: InvoiceRow) => JSX.Element = (invoice: InvoiceRow) => {
     return <Link to={'/app/invoice/detail/' + invoice.id}>{invoice.name}</Link>
+  }
+
+  const toClientViewLink: (invoice: InvoiceRow) => JSX.Element = (invoice: InvoiceRow) => {
+    const client = toNormalClient(invoice.invoice.client)
+    return <Link to={'/app/client/detail/' + client.id}>{fullNameOf(client)}</Link>
   }
 
   const toRealtyLinks: (invoice: InvoiceRow) => JSX.Element = ({ invoice }: InvoiceRow) => {
@@ -69,13 +89,13 @@ const ListInvoicesRaw: React.FunctionComponent<{
   const rowsWithoutProperty: BasicColumn<InvoiceRow>[] = [
     { field: 'name', label: 'Invoice', render: toInvoiceNameLink },
     { field: 'dates', label: 'Dates' },
-    { field: 'client', label: 'Client' }
+    { field: 'client', label: 'Client', render: toClientViewLink }
   ]
   const rowsWithProperty: BasicColumn<InvoiceRow>[] = [
     { field: 'name', label: 'Invoice', render: toInvoiceNameLink },
     { field: 'invoice', label: 'Property', render: toRealtyLinks },
     { field: 'dates', label: 'Dates' },
-    { field: 'client', label: 'Client' }
+    { field: 'client', label: 'Client', render: toClientViewLink }
   ]
   return (
     <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceListContainer}>
@@ -89,28 +109,30 @@ const ListInvoicesRaw: React.FunctionComponent<{
         >
           <Grid item>
             <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
-              <Typography variant={'h4'}>{'Invoices'}</Typography>
-              <Typography variant={'h6'}>
-                for {realty ? realty.address : 'all properties'}
+              <Typography variant={embedded ? 'h5' : 'h4'}>{'Invoices'}</Typography>
+              <Typography variant={embedded ? 'body2' : 'h6'}>
+                for {realty ? realty.address : client ? fullNameOf(client) : 'all properties'}
               </Typography>
             </Grid>
           </Grid>
-          <Grid item>
-            <Fab
-              size={'small'}
-              color="primary"
-              className={classes.addButton}
-              onClick={async () => {
-                if (!realty) {
-                  await navigate('invoice/create')
-                } else {
-                  await navigate('create')
-                }
-              }}
-            >
-              <AddIcon />
-            </Fab>
-          </Grid>
+          {!embedded && (
+            <Grid item>
+              <Fab
+                size={'small'}
+                color="primary"
+                className={classes.addButton}
+                onClick={async () => {
+                  if (!realty) {
+                    await navigate('invoice/create')
+                  } else {
+                    await navigate('create')
+                  }
+                }}
+              >
+                <AddIcon />
+              </Fab>
+            </Grid>
+          )}
         </Grid>
 
         {(!invoices.length || undefined) && (
@@ -120,7 +142,7 @@ const ListInvoicesRaw: React.FunctionComponent<{
         {(invoices.length || undefined) && (
           <BasicTable<InvoiceRow>
             dense={size === 'sm'}
-            columns={realty ? rowsWithoutProperty : rowsWithProperty}
+            columns={realty || client ? rowsWithoutProperty : rowsWithProperty}
             rows={invoicesToList.map(invoice => {
               const { id, name } = invoice
               const client = `${invoice.client.first_name} ${invoice.client.last_name}`
@@ -146,5 +168,3 @@ const ListInvoicesRaw: React.FunctionComponent<{
     </Container>
   )
 }
-
-export const ListInvoices = withStyles(styles)(ListInvoicesRaw)

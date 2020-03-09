@@ -21,6 +21,7 @@ import { toNormalClient } from '../../services/accountant'
 import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { RealtyContext } from '../../context/RealtyContext'
 import { createOrUpdateFee } from './CreateEditCommon'
+import { ListInvoices } from '../invoices/ListInvoices'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {},
@@ -250,14 +251,16 @@ export const EditAndViewClient: React.FunctionComponent<{
   clientId?: string // has to be a ? because we use reach router to pass in this prop
   nonPathClientId?: string // fall back to this if no invoiceId is provided by reach router
   title?: string
-}> = ({ title, clientId: clientIdFromPath, nonPathClientId }) => {
+  embedded?: boolean
+}> = ({ title, clientId: clientIdFromPath, nonPathClientId, embedded }) => {
   const classes = useStyles()
   const { realties: realtiesAll, realtiesLoaded } = useContext(RealtyContext)
   const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
 
   const clientId = clientIdFromPath || nonPathClientId
   const everythingLoaded = invoiceClientsLoaded && realtiesLoaded
-  const client = everythingLoaded && invoiceClients.find(client => client.id === clientId)
+  const client =
+    everythingLoaded && invoiceClients.map(toNormalClient).find(client => client.id === clientId)
   console.log('displaying client', client)
   const realties = (everythingLoaded && realtiesAll.filter(r => r.client?.id === clientId)) || []
   if (!everythingLoaded || !client) {
@@ -271,5 +274,18 @@ export const EditAndViewClient: React.FunctionComponent<{
     )
   }
 
-  return <EditAndViewClientImpl client={toNormalClient(client)} realties={realties} title={title} />
+  if (embedded) {
+    return <EditAndViewClientImpl client={client} realties={realties} title={title} />
+  }
+
+  return (
+    <Grid container direction={'column'} justify={'center'} alignItems={'center'} spacing={4}>
+      <Grid item>
+        <EditAndViewClientImpl client={client} realties={realties} title={title} />
+      </Grid>
+      <Grid item>
+        <ListInvoices embedded client={client} />
+      </Grid>
+    </Grid>
+  )
 }
