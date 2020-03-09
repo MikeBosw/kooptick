@@ -44,6 +44,9 @@ const styles = (theme: Theme) => ({
     paddingLeft: 0,
     paddingRight: 0
   },
+  titleContent: {
+    marginLeft: theme.spacing(2.5)
+  },
   createInvoiceClientWithTitleEmbedded: {
     marginTop: theme.spacing() * 2
   },
@@ -541,24 +544,24 @@ const CreateInvoiceRaw: React.FunctionComponent<{
       className={classes.invoiceContainer}
     >
       <RisingCard className={classes.invoiceContent}>
-        <Grid container direction="column" justify="center" alignItems="center">
-          <Grid item>
-            <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
-              <Grid item>
-                <Typography variant={'h4'}>{'New Invoice'}</Typography>
-                {currentClient && (
-                  <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
-                    to {currentClient?.first_name} {currentClient?.last_name}
-                  </Typography>
-                )}
-                {realty && (
-                  <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
-                    for {realty.address}
-                  </Typography>
-                )}
-              </Grid>
+        <div className={classes.titleContent}>
+          <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
+            <Grid item>
+              <Typography variant={'h4'}>{'New Invoice'}</Typography>
+              {currentClient && (
+                <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
+                  to {currentClient?.first_name} {currentClient?.last_name}
+                </Typography>
+              )}
+              {realty && (
+                <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
+                  for {realty.address}
+                </Typography>
+              )}
             </Grid>
           </Grid>
+        </div>
+        <Grid container direction="column" justify="center" alignItems="center">
           {(!!realty && invoiceClientsLoaded && !currentClient && invoiceClients.length && (
             <Grid item>
               <Tabs
