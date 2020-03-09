@@ -21,7 +21,7 @@ export interface StreemSubscriber<T> {
   onDisconnect: () => void
 }
 
-export abstract class ModifiableStreemSubscriber<T> implements StreemSubscriber<T> {
+export abstract class ModifiableSubscriber<T> implements StreemSubscriber<T> {
   abstract getQuery(userId: string): { query: any; variables: any } | undefined
   abstract onDisconnect(): void
   abstract onUpdate(result: StreemResult<T>): void
@@ -49,7 +49,7 @@ export class Streem {
 
   constructor(subscribers: [StreemSubscriber<any>]) {
     subscribers.forEach((subscriber: StreemSubscriber<any>) => {
-      if (subscriber instanceof ModifiableStreemSubscriber) {
+      if (subscriber instanceof ModifiableSubscriber) {
         subscriber.streem = this
       }
     })

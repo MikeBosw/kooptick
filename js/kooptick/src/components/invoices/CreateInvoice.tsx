@@ -447,7 +447,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const { realtor } = useContext(ServicesContext)
   useEffect(() => {
     if (realtyId) {
-      realtor.setBookingsSubscription(realtyId)
+      realtor.setBookingsSubscriptionRealty(realtyId)
       return () => realtor.clearBookingsSubscription()
     }
   }, [realtor, realtyId])

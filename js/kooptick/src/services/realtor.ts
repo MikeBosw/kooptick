@@ -1,5 +1,5 @@
 import gql from 'graphql-tag'
-import { ModifiableStreemSubscriber, StreemResult, StreemSubscriber } from './streem'
+import { ModifiableSubscriber, StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
 import { InvoiceClient } from '../entity/accounting/InvoiceClient'
@@ -9,7 +9,7 @@ import {
 } from '../entity/preference/ManagementFeeFormula'
 import { Booking } from '../entity/realty/Booking'
 
-const GET_BOOKINGS = gql`
+const GET_BOOKINGS_BY_REALTY = gql`
   subscription Bookings($realtyId: uuid!) {
     bookings_booking(where: { realty_id: { _eq: $realtyId } }) {
       revenue
@@ -19,6 +19,25 @@ const GET_BOOKINGS = gql`
       end_at
       cleaning_fee
       import_blob_hostfully
+    }
+  }
+`
+
+const GET_BOOKINGS_BY_CLIENT = gql`
+  subscription Bookings($clientId: uuid!) {
+    bookings_booking(
+      where: {
+        realties_realty: {
+          invoices_invoiceclient_realties: { invoiceclient_id: { _eq: $clientId } }
+        }
+      }
+    ) {
+      cleaning_fee
+      end_at
+      id
+      realty_id
+      revenue
+      start_at
     }
   }
 `
@@ -176,8 +195,22 @@ class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
 
 type BookingsData = { bookings_booking: ReadonlyArray<BookingFromStreem> }
 
-class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
-  private realtyId: string | undefined
+class RealtyId {
+  realtyId: string
+  constructor(realtyId: string) {
+    this.realtyId = realtyId
+  }
+}
+
+class ClientId {
+  clientId: string
+  constructor(clientId: string) {
+    this.clientId = clientId
+  }
+}
+
+class BookingsSubscriber extends ModifiableSubscriber<BookingsData> {
+  private entityId?: RealtyId | ClientId
   private readonly onBookings: (bookings: ReadonlyArray<Booking>) => void
 
   constructor(onBookings: (bookings: ReadonlyArray<Booking>) => void) {
@@ -185,22 +218,31 @@ class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
     this.onBookings = onBookings
   }
 
-  clearRealtyId() {
-    this.realtyId = undefined
+  clearEntityId() {
+    this.entityId = undefined
     this.triggerChange()
     this.onBookings([])
   }
 
   setRealtyId(realtyId: string) {
-    this.realtyId = realtyId
+    this.entityId = new RealtyId(realtyId)
+    this.triggerChange()
+  }
+
+  setClientId(clientId: string) {
+    this.entityId = new ClientId(clientId)
     this.triggerChange()
   }
 
   getQuery(_: string): { query: any; variables: any } | undefined {
-    if (!this.realtyId) {
+    if (!this.entityId) {
       return undefined
     }
-    return { query: GET_BOOKINGS, variables: { realtyId: this.realtyId } }
+    if (this.entityId instanceof RealtyId) {
+      return { query: GET_BOOKINGS_BY_REALTY, variables: { realtyId: this.entityId.realtyId } }
+    } else {
+      return { query: GET_BOOKINGS_BY_CLIENT, variables: { clientId: this.entityId.clientId } }
+    }
   }
 
   onDisconnect() {
@@ -272,12 +314,17 @@ export class Realtor {
   }
 
   /** Use this with React.useEffect() and clearBookingsSubscription. */
-  setBookingsSubscription(realtyId: string) {
+  setBookingsSubscriptionRealty(realtyId: string) {
     this.subscribers[1].setRealtyId(realtyId)
+  }
+
+  /** Use this with React.useEffect() and clearBookingsSubscription. */
+  setBookingsSubscriptionClient(clientId: string) {
+    this.subscribers[1].setClientId(clientId)
   }
 
   /** Use this with React.useEffect() and setBookingsSubscription. */
   clearBookingsSubscription() {
-    this.subscribers[1].clearRealtyId()
+    this.subscribers[1].clearEntityId()
   }
 }
