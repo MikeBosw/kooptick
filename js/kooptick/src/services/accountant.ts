@@ -2,7 +2,7 @@ import gql from 'graphql-tag'
 import { StreemResult, StreemSubscriber } from './streem'
 import { Hoom, HoomError } from './hoom'
 import { AsyncResult, Result } from '../lib/result'
-import { BookingFromStreem, Realty } from './realtor'
+import { Realty } from './realtor'
 import { UserInfo } from './auth'
 import { InvoiceClient } from '../entity/accounting/InvoiceClient'
 import {
@@ -11,6 +11,7 @@ import {
   ManagementFeeFormulaFromStreem,
   ManagementFeeFormulaStub
 } from '../entity/preference/ManagementFeeFormula'
+import { Booking } from '../entity/realty/Booking'
 
 const GET_INVOICES = gql`
   subscription($userId: uuid!) {
@@ -136,7 +137,7 @@ interface InvoiceBase {
 export interface InvoiceStub extends InvoiceBase {
   readonly user: UserInfo
   readonly client: InvoiceClientFromStreem
-  readonly bookings: ReadonlyArray<BookingFromStreem>
+  readonly bookings: ReadonlyArray<Booking>
 }
 
 interface CustomLineItemFromStreem {

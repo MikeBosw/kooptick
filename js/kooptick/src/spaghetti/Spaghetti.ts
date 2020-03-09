@@ -1,6 +1,6 @@
 import { AuthSpaghetti } from './AuthSpaghetti'
 import { RealtySpaghetti } from './RealtySpaghetti'
-import { BookingFromStreem, Realty } from '../services/realtor'
+import { Realty } from '../services/realtor'
 import { AuthState } from '../context/AuthContext'
 import { RealtyState } from '../context/RealtyContext'
 import { IntegrationSpaghetti } from './IntegrationSpaghetti'
@@ -9,6 +9,7 @@ import { Integration } from '../services/integrator'
 import { Invoice, InvoiceClientFromStreem } from '../services/accountant'
 import { AccountingSpaghetti } from './AccountingSpaghetti'
 import { AccountingState } from '../context/AccountingContext'
+import { Booking } from '../entity/realty/Booking'
 
 /**
  * Global, stateful context for the entire app.
@@ -67,7 +68,7 @@ export class Spaghetti {
     this.realtySpaghetti.setRealties(realties)
   }
 
-  setBookings(bookings: ReadonlyArray<BookingFromStreem>) {
+  setBookings(bookings: ReadonlyArray<Booking>) {
     this.realtySpaghetti.setBookings(bookings)
   }
 

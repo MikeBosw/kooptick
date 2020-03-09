@@ -16,7 +16,6 @@ import {
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
-import { BookingFromStreem } from '../../services/realtor'
 import Button from '@material-ui/core/Button'
 import { AccountingContext } from '../../context/AccountingContext'
 import { InvoiceClientFromStreem } from '../../services/accountant'
@@ -31,6 +30,7 @@ import { ListRealties } from '../realties/ListRealties'
 import DateFnsUtils from '@date-io/date-fns'
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
 import { SelectInvoiceClient } from '../clients/SelectInvoiceClient'
+import { Booking } from '../../entity/realty/Booking'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -115,14 +115,6 @@ const styles = (theme: Theme) => ({
     width: theme.spacing() * 17
   }
 })
-
-const toPrettyStatus = (status: string) => {
-  const result = status.replace('_', ' ').toLowerCase()
-  if (result.startsWith('cancel')) {
-    return 'cancelled'
-  }
-  return result
-}
 
 const useStyles = makeStyles(styles)
 
@@ -261,33 +253,34 @@ const HelperTextRaw: React.FunctionComponent<{
 const HelperText = withStyles(styles)(HelperTextRaw)
 
 const BookingsTable: React.FunctionComponent<{
-  bookings: ReadonlyArray<BookingFromStreem>
+  bookings: ReadonlyArray<Booking>
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = ({ bookings, selectionState }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
-  const bookingRows: BookingFromStreem[] = []
+  const bookingRows: Booking[] = []
   for (const b of bookings) {
     /* eslint-disable @typescript-eslint/camelcase */
-    const start = b.start_at.substring(0, b.start_at.indexOf('T')).replace(/-/g, '/')
-    const end = b.end_at.substring(0, b.end_at.indexOf('T')).replace(/-/g, '/')
+    const start = b.startAt.substring(0, b.startAt.indexOf('T')).replace(/-/g, '/')
+    const end = b.endAt.substring(0, b.endAt.indexOf('T')).replace(/-/g, '/')
     bookingRows.push({
       id: b.id,
-      start_at: start,
-      end_at: end,
+      realtyId: b.realtyId,
+      startAt: start,
+      endAt: end,
       revenue: b.revenue,
-      cleaning_fee: b.cleaning_fee,
-      status: toPrettyStatus(b.import_blob_hostfully?.lead.status || 'unknown')
+      cleaningFee: b.cleaningFee,
+      status: b.status
     })
     /* eslint-enable @typescript-eslint/camelcase */
   }
 
-  const columns: BasicColumn<BookingFromStreem>[] = [
-    { field: 'start_at', label: 'From' },
-    { field: 'end_at', label: 'To', disableSorting: size === 'sm' },
+  const columns: BasicColumn<Booking>[] = [
+    { field: 'startAt', label: 'From' },
+    { field: 'endAt', label: 'To', disableSorting: size === 'sm' },
     { field: 'revenue', label: 'Revenue', kind: 'dollars', disableSorting: size === 'sm' },
     {
-      field: 'cleaning_fee',
+      field: 'cleaningFee',
       label: 'Cleaning',
       kind: 'dollars',
       disableSorting: size === 'sm'
@@ -296,9 +289,9 @@ const BookingsTable: React.FunctionComponent<{
   ]
 
   return (
-    <BasicTable<BookingFromStreem>
+    <BasicTable<Booking>
       dense={size === 'sm'}
-      columnToSortBy={'start_at'}
+      columnToSortBy={'startAt'}
       columns={columns}
       selectableRows={true}
       rows={bookingRows}
@@ -312,7 +305,7 @@ const BookingsTable: React.FunctionComponent<{
 }
 
 const SelectBookingsHeader: React.FunctionComponent<{
-  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<BookingFromStreem> }
+  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selected: string[]
   client: InvoiceClientFromStreem
 }> = ({ data, selected, client }) => {
@@ -406,7 +399,7 @@ const SelectBookingsHeader: React.FunctionComponent<{
 }
 
 const SelectBookingsBody: React.FunctionComponent<{
-  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<BookingFromStreem> }
+  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = ({ data, selectionState }) => {
   const classes = useStyles()
@@ -422,9 +415,9 @@ const SelectBookingsBody: React.FunctionComponent<{
   )
 }
 
-function getDefaultDateRange(bookings: ReadonlyArray<BookingFromStreem>) {
+function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
   const now = new Date()
-  const checkInDates = bookings.map(b => b.start_at).map(s => new Date(s).getTime())
+  const checkInDates = bookings.map(b => b.startAt).map(s => new Date(s).getTime())
   const recentCheckIn = [...checkInDates]
     .filter(d => d < now.getTime())
     .sort()
@@ -528,10 +521,10 @@ const CreateInvoiceRaw: React.FunctionComponent<{
         }
         const minDate = selectedMinDate || defaultFrom
         const maxDate = selectedMaxDate || defaultTo
-        if (minDate && new Date(b.start_at) < minDate) {
+        if (minDate && new Date(b.startAt) < minDate) {
           return false
         }
-        if (maxDate && new Date(b.start_at) > maxDate) {
+        if (maxDate && new Date(b.startAt) > maxDate) {
           return false
         }
         return true

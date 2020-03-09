@@ -7,6 +7,7 @@ import {
   ManagementFeeFormula,
   ManagementFeeFormulaFromStreem
 } from '../entity/preference/ManagementFeeFormula'
+import { Booking } from '../entity/realty/Booking'
 
 const GET_BOOKINGS = gql`
   subscription Bookings($realtyId: uuid!) {
@@ -49,6 +50,26 @@ const GET_REALTIES = gql`
   }
 `
 
+const toNormalBooking = (booking: BookingFromStreem): Booking => {
+  const toPrettyStatus = (status: string) => {
+    const result = status.replace('_', ' ').toLowerCase()
+    if (result.startsWith('cancel')) {
+      return 'cancelled'
+    }
+    return result
+  }
+
+  return {
+    id: booking.id,
+    realtyId: booking.realty_id,
+    startAt: booking.start_at,
+    endAt: booking.end_at,
+    revenue: booking.revenue,
+    cleaningFee: booking.cleaning_fee,
+    status: toPrettyStatus(booking.import_blob_hostfully?.lead.status || 'unknown')
+  }
+}
+
 interface RealtyFromStreem {
   readonly id: string
   readonly address: string
@@ -82,11 +103,11 @@ export interface Realty extends RealtyStub {
 
 export interface BookingFromStreem {
   readonly id: string
+  readonly realty_id: string
   readonly start_at: string
   readonly end_at: string
   readonly revenue: number
   readonly cleaning_fee: number
-  readonly status: string
   readonly import_blob_hostfully?: {
     readonly lead: {
       readonly status: string
@@ -157,9 +178,9 @@ type BookingsData = { bookings_booking: ReadonlyArray<BookingFromStreem> }
 
 class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
   private realtyId: string | undefined
-  private readonly onBookings: (bookings: ReadonlyArray<BookingFromStreem>) => void
+  private readonly onBookings: (bookings: ReadonlyArray<Booking>) => void
 
-  constructor(onBookings: (bookings: ReadonlyArray<BookingFromStreem>) => void) {
+  constructor(onBookings: (bookings: ReadonlyArray<Booking>) => void) {
     super()
     this.onBookings = onBookings
   }
@@ -190,7 +211,7 @@ class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
     if (!result.data) {
       return
     }
-    this.onBookings(result.data.bookings_booking)
+    this.onBookings(result.data.bookings_booking.map(toNormalBooking))
   }
 
   getUniqueName(): string {
@@ -205,7 +226,7 @@ export class Realtor {
   constructor(
     hoom: Hoom,
     onRealties: (realties: Realty[]) => {},
-    onBookings: (bookings: ReadonlyArray<BookingFromStreem>) => void
+    onBookings: (bookings: ReadonlyArray<Booking>) => void
   ) {
     this.hoom = hoom
     this.subscribers = [new RealtiesSubscriber(onRealties), new BookingsSubscriber(onBookings)]
