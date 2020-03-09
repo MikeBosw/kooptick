@@ -68,32 +68,8 @@ export const ListInvoices: React.FunctionComponent<{
     return <Link to={'/app/client/detail/' + client.id}>{fullNameOf(client)}</Link>
   }
 
-  const toRealtyLinks: (invoice: InvoiceRow) => JSX.Element = ({ invoice }: InvoiceRow) => {
-    const realtyIds = new Set(invoice.bookings.map(b => b.bookings_booking.realty_id))
-    const realties = invoice.client.invoices_invoiceclient_realties
-      .filter(r => {
-        return realtyIds.has(r.realties_realty.id)
-      })
-      .map(r => r.realties_realty)
-    return (
-      <span>
-        {realties.map(realty => (
-          <div key={`${invoice.id}-${realty.id}`}>
-            <Link to={'/app/realty/' + realty.id + '/invoice/'}>{realty.address}</Link>
-          </div>
-        ))}
-      </span>
-    )
-  }
-
   const rowsWithoutProperty: BasicColumn<InvoiceRow>[] = [
     { field: 'name', label: 'Invoice', render: toInvoiceNameLink },
-    { field: 'dates', label: 'Dates' },
-    { field: 'client', label: 'Client', render: toClientViewLink }
-  ]
-  const rowsWithProperty: BasicColumn<InvoiceRow>[] = [
-    { field: 'name', label: 'Invoice', render: toInvoiceNameLink },
-    { field: 'invoice', label: 'Property', render: toRealtyLinks },
     { field: 'dates', label: 'Dates' },
     { field: 'client', label: 'Client', render: toClientViewLink }
   ]
@@ -111,7 +87,7 @@ export const ListInvoices: React.FunctionComponent<{
             <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
               <Typography variant={embedded ? 'h5' : 'h4'}>{'Invoices'}</Typography>
               <Typography variant={embedded ? 'body2' : 'h6'}>
-                for {realty ? realty.address : client ? fullNameOf(client) : 'all properties'}
+                for {realty ? realty.address : client ? fullNameOf(client) : 'all clients'}
               </Typography>
             </Grid>
           </Grid>
@@ -142,7 +118,7 @@ export const ListInvoices: React.FunctionComponent<{
         {(invoices.length || undefined) && (
           <BasicTable<InvoiceRow>
             dense={size === 'sm'}
-            columns={realty || client ? rowsWithoutProperty : rowsWithProperty}
+            columns={rowsWithoutProperty}
             rows={invoicesToList.map(invoice => {
               const { id, name } = invoice
               const client = `${invoice.client.first_name} ${invoice.client.last_name}`
