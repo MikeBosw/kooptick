@@ -1,9 +1,9 @@
 import React from 'react'
-import { Booking, Realty } from '../services/realtor'
+import { BookingFromStreem, Realty } from '../services/realtor'
 
 export type RealtyState = {
   readonly realties: ReadonlyArray<Realty>
-  readonly bookingsForOneRealty: ReadonlyArray<Booking>
+  readonly bookingsForOneRealty: ReadonlyArray<BookingFromStreem>
   readonly realtiesLoaded: boolean
   readonly bookingsForOneRealtyLoaded: boolean
 }

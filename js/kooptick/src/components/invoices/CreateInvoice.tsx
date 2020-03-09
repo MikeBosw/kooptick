@@ -16,7 +16,7 @@ import {
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
-import { Booking } from '../../services/realtor'
+import { BookingFromStreem } from '../../services/realtor'
 import Button from '@material-ui/core/Button'
 import { AccountingContext } from '../../context/AccountingContext'
 import { InvoiceClientFromStreem } from '../../services/accountant'
@@ -26,7 +26,7 @@ import { AuthContext } from '../../context/AuthContext'
 import { navigate } from '@reach/router'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
-import { BasicTable } from '../BasicTable'
+import { BasicColumn, BasicTable } from '../BasicTable'
 import { ListRealties } from '../realties/ListRealties'
 import DateFnsUtils from '@date-io/date-fns'
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
@@ -261,12 +261,12 @@ const HelperTextRaw: React.FunctionComponent<{
 const HelperText = withStyles(styles)(HelperTextRaw)
 
 const BookingsTable: React.FunctionComponent<{
-  bookings: ReadonlyArray<Booking>
+  bookings: ReadonlyArray<BookingFromStreem>
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = ({ bookings, selectionState }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
-  const bookingRows: Booking[] = []
+  const bookingRows: BookingFromStreem[] = []
   for (const b of bookings) {
     /* eslint-disable @typescript-eslint/camelcase */
     const start = b.start_at.substring(0, b.start_at.indexOf('T')).replace(/-/g, '/')
@@ -282,22 +282,24 @@ const BookingsTable: React.FunctionComponent<{
     /* eslint-enable @typescript-eslint/camelcase */
   }
 
+  const columns: BasicColumn<BookingFromStreem>[] = [
+    { field: 'start_at', label: 'From' },
+    { field: 'end_at', label: 'To', disableSorting: size === 'sm' },
+    { field: 'revenue', label: 'Revenue', kind: 'dollars', disableSorting: size === 'sm' },
+    {
+      field: 'cleaning_fee',
+      label: 'Cleaning',
+      kind: 'dollars',
+      disableSorting: size === 'sm'
+    },
+    { field: 'status', label: 'Status', hidden: size === 'sm' }
+  ]
+
   return (
-    <BasicTable<Booking>
+    <BasicTable<BookingFromStreem>
       dense={size === 'sm'}
       columnToSortBy={'start_at'}
-      columns={[
-        { field: 'start_at', label: 'From' },
-        { field: 'end_at', label: 'To', disableSorting: size === 'sm' },
-        { field: 'revenue', label: 'Revenue', kind: 'dollars', disableSorting: size === 'sm' },
-        {
-          field: 'cleaning_fee',
-          label: 'Cleaning',
-          kind: 'dollars',
-          disableSorting: size === 'sm'
-        },
-        { field: 'status', label: 'Status', hidden: size === 'sm' }
-      ]}
+      columns={columns}
       selectableRows={true}
       rows={bookingRows}
       rowClass={(row, _) => {
@@ -310,7 +312,7 @@ const BookingsTable: React.FunctionComponent<{
 }
 
 const SelectBookingsHeader: React.FunctionComponent<{
-  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
+  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<BookingFromStreem> }
   selected: string[]
   client: InvoiceClientFromStreem
 }> = ({ data, selected, client }) => {
@@ -404,7 +406,7 @@ const SelectBookingsHeader: React.FunctionComponent<{
 }
 
 const SelectBookingsBody: React.FunctionComponent<{
-  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
+  data: { bookingsLoaded: boolean; bookings: ReadonlyArray<BookingFromStreem> }
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = ({ data, selectionState }) => {
   const classes = useStyles()
@@ -420,7 +422,7 @@ const SelectBookingsBody: React.FunctionComponent<{
   )
 }
 
-function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
+function getDefaultDateRange(bookings: ReadonlyArray<BookingFromStreem>) {
   const now = new Date()
   const checkInDates = bookings.map(b => b.start_at).map(s => new Date(s).getTime())
   const recentCheckIn = [...checkInDates]

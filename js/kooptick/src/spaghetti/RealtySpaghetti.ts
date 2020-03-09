@@ -1,4 +1,4 @@
-import { Booking, Realty } from '../services/realtor'
+import { BookingFromStreem, Realty } from '../services/realtor'
 import { defaultRealtyState, RealtyState } from '../context/RealtyContext'
 
 export class RealtySpaghetti {
@@ -27,7 +27,7 @@ export class RealtySpaghetti {
     this.onChange()
   }
 
-  setBookings(bookings: ReadonlyArray<Booking>) {
+  setBookings(bookings: ReadonlyArray<BookingFromStreem>) {
     const newState = {
       realtiesLoaded: this.state.realtiesLoaded,
       realties: this.state.realties,

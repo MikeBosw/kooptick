@@ -80,7 +80,7 @@ export interface Realty extends RealtyStub {
   readonly managementFeeFormula?: ManagementFeeFormula
 }
 
-export interface Booking {
+export interface BookingFromStreem {
   readonly id: string
   readonly start_at: string
   readonly end_at: string
@@ -153,13 +153,13 @@ class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
   }
 }
 
-type BookingsData = { bookings_booking: ReadonlyArray<Booking> }
+type BookingsData = { bookings_booking: ReadonlyArray<BookingFromStreem> }
 
 class BookingsSubscriber extends ModifiableStreemSubscriber<BookingsData> {
   private realtyId: string | undefined
-  private readonly onBookings: (bookings: ReadonlyArray<Booking>) => void
+  private readonly onBookings: (bookings: ReadonlyArray<BookingFromStreem>) => void
 
-  constructor(onBookings: (bookings: ReadonlyArray<Booking>) => void) {
+  constructor(onBookings: (bookings: ReadonlyArray<BookingFromStreem>) => void) {
     super()
     this.onBookings = onBookings
   }
@@ -205,7 +205,7 @@ export class Realtor {
   constructor(
     hoom: Hoom,
     onRealties: (realties: Realty[]) => {},
-    onBookings: (bookings: ReadonlyArray<Booking>) => void
+    onBookings: (bookings: ReadonlyArray<BookingFromStreem>) => void
   ) {
     this.hoom = hoom
     this.subscribers = [new RealtiesSubscriber(onRealties), new BookingsSubscriber(onBookings)]
