@@ -10,8 +10,7 @@ import {
   Tab,
   Tabs,
   Theme,
-  Typography,
-  withStyles
+  Typography
 } from '@material-ui/core'
 import React, { useContext, useEffect, useState } from 'react'
 import { RisingCard } from '../RisingCard'
@@ -32,6 +31,7 @@ import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/picker
 import { SelectInvoiceClient } from '../clients/SelectInvoiceClient'
 import { Booking } from '../../entity/realty/Booking'
 import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
+import { Realty } from '../../services/realtor'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -228,7 +228,7 @@ const DateRangeFilter: React.FunctionComponent<{
   )
 }
 
-const HelperTextRaw: React.FunctionComponent<{
+const HelperText: React.FunctionComponent<{
   helperText?: string
   contrast?: boolean
   isError: boolean
@@ -251,14 +251,15 @@ const HelperTextRaw: React.FunctionComponent<{
   )
 }
 
-const HelperText = withStyles(styles)(HelperTextRaw)
-
 const BookingsTable: React.FunctionComponent<{
   bookings: ReadonlyArray<Booking>
+  realties: ReadonlyArray<Realty>
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
-}> = ({ bookings, selectionState }) => {
+}> = ({ bookings, realties, selectionState }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
+  const realtyById = new Map(realties.map(r => [r.id, r]))
+  const singleRealty = new Set(bookings.map(b => b.realtyId)).size === 1
   const bookingRows: Booking[] = []
   for (const b of bookings) {
     /* eslint-disable @typescript-eslint/camelcase */
@@ -276,6 +277,9 @@ const BookingsTable: React.FunctionComponent<{
     /* eslint-enable @typescript-eslint/camelcase */
   }
 
+  const toRealtyName = (row: Booking) => {
+    return <span>{realtyById.get(row.realtyId)?.name}</span>
+  }
   const columns: BasicColumn<Booking>[] = [
     { field: 'startAt', label: 'From' },
     { field: 'endAt', label: 'To', disableSorting: size === 'sm' },
@@ -286,7 +290,13 @@ const BookingsTable: React.FunctionComponent<{
       kind: 'dollars',
       disableSorting: size === 'sm'
     },
-    { field: 'status', label: 'Status', hidden: size === 'sm' }
+    { field: 'status', label: 'Status', hidden: size === 'sm' },
+    {
+      field: 'realtyId',
+      label: 'Property',
+      hidden: singleRealty,
+      render: toRealtyName
+    }
   ]
 
   return (
@@ -404,13 +414,14 @@ const SelectBookingsBody: React.FunctionComponent<{
   selectionState: [string[], React.Dispatch<React.SetStateAction<string[]>>]
 }> = ({ data, selectionState }) => {
   const classes = useStyles()
+  const { realtiesLoaded, realties } = useContext(RealtyContext)
   const { bookingsLoaded, bookings } = data
-  const bookingsReady = bookingsLoaded && bookings.length !== 0
+  const bookingsReady = realtiesLoaded && bookingsLoaded && bookings.length !== 0
 
   return (
     (bookingsReady && (
       <Grid item className={classes.bookingsSelectBody}>
-        <BookingsTable bookings={bookings} selectionState={selectionState} />
+        <BookingsTable bookings={bookings} realties={realties} selectionState={selectionState} />
       </Grid>
     )) || <span />
   )
