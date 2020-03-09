@@ -1,4 +1,4 @@
-import { makeStyles, Theme, withStyles } from '@material-ui/core'
+import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
 import React, { useContext } from 'react'
 import { RealtyContext } from '../context/RealtyContext'
 import { AuthContext } from '../context/AuthContext'
@@ -10,10 +10,14 @@ import { AccountingContext } from '../context/AccountingContext'
 import { ListInvoices } from './invoices/ListInvoices'
 import { EditAndViewInvoice } from './invoices/EditAndViewInvoice'
 import { filterInvoicesByRealty } from '../services/accountant'
+import { RisingCard } from './RisingCard'
 
 const styles = (theme: Theme) => ({
   containerDiv: {
     minWidth: theme.spacing()
+  },
+  notFoundContent: {
+    padding: theme.spacing(2.5)
   }
 })
 
@@ -35,7 +39,19 @@ const InvoicesRaw: React.FunctionComponent<{
   }
   const realty = realties.find(r => r.id === realtyId)
   if (realtyId && !realty) {
-    return <div className={classes.containerDiv}>There is no such property.</div>
+    return (
+      <div className={classes.containerDiv}>
+        <Container maxWidth={'sm'}>
+          <RisingCard className={classes.notFoundContent}>
+            <Grid container direction={'row'} justify={'center'} alignItems={'center'}>
+              <Grid item>
+                <Typography variant={'h6'}>There is no such property.</Typography>
+              </Grid>
+            </Grid>
+          </RisingCard>
+        </Container>
+      </div>
+    )
   }
   const invoicesForRealty = !realty ? [] : filterInvoicesByRealty(invoices, realty)
   const invoiceToViewAndEdit = invoicesForRealty.length === 1 ? invoicesForRealty[0] : undefined

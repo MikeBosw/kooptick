@@ -196,14 +196,14 @@ class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
 type BookingsData = { bookings_booking: ReadonlyArray<BookingFromStreem> }
 
 class RealtyId {
-  realtyId: string
+  readonly realtyId: string
   constructor(realtyId: string) {
     this.realtyId = realtyId
   }
 }
 
 class ClientId {
-  clientId: string
+  readonly clientId: string
   constructor(clientId: string) {
     this.clientId = clientId
   }

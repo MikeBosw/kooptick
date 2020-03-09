@@ -18,7 +18,7 @@ import { RisingCard } from '../RisingCard'
 import { RealtyContext } from '../../context/RealtyContext'
 import Button from '@material-ui/core/Button'
 import { AccountingContext } from '../../context/AccountingContext'
-import { InvoiceClientFromStreem } from '../../services/accountant'
+import { toNormalClient } from '../../services/accountant'
 import { CreateInvoiceClient } from '../clients/CreateInvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 import { AuthContext } from '../../context/AuthContext'
@@ -31,6 +31,7 @@ import DateFnsUtils from '@date-io/date-fns'
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
 import { SelectInvoiceClient } from '../clients/SelectInvoiceClient'
 import { Booking } from '../../entity/realty/Booking'
+import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -307,7 +308,7 @@ const BookingsTable: React.FunctionComponent<{
 const SelectBookingsHeader: React.FunctionComponent<{
   data: { bookingsLoaded: boolean; bookings: ReadonlyArray<Booking> }
   selected: string[]
-  client: InvoiceClientFromStreem
+  client: InvoiceClient
 }> = ({ data, selected, client }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
@@ -346,9 +347,9 @@ const SelectBookingsHeader: React.FunctionComponent<{
     setSaveUnderway(true)
     const selectedBookingIds = new Set([...selected.values()])
     const bookingsSelected = bookings.filter(b => selectedBookingIds.has(b.id))
-    const invoiceCount = invoices.filter(i => i.client.id === client.id).length
+    const invoiceCount = invoices.length
     const result = await accountant.createInvoice({
-      name: `Invoice ${invoiceCount + 1} - ${client.last_name}`,
+      name: `Invoice ${invoiceCount + 1} - ${client.lastName}`,
       user: userInfo,
       client: client,
       bookings: bookingsSelected
@@ -437,20 +438,23 @@ function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
   return { defaultFrom: minCheckIn, defaultTo: maxCheckIn }
 }
 
-const CreateInvoiceRaw: React.FunctionComponent<{
+export const CreateInvoice: React.FunctionComponent<{
   default?: boolean
   path?: string
   realtyId?: string
-}> = props => {
-  const { realtyId } = props
+  clientId?: string
+}> = ({ realtyId, clientId }) => {
   const classes = useStyles()
   const { realtor } = useContext(ServicesContext)
   useEffect(() => {
     if (realtyId) {
       realtor.setBookingsSubscriptionRealty(realtyId)
       return () => realtor.clearBookingsSubscription()
+    } else if (clientId) {
+      realtor.setBookingsSubscriptionClient(clientId)
+      return () => realtor.clearBookingsSubscription()
     }
-  }, [realtor, realtyId])
+  }, [realtor, realtyId, clientId])
   const {
     realties,
     realtiesLoaded,
@@ -465,11 +469,15 @@ const CreateInvoiceRaw: React.FunctionComponent<{
   const [selectedMaxDate, setSelectedMaxDate] = useState<Date | undefined>()
   const [tabIndex, setTabIndex] = useState(0)
 
-  if (!realtyId) {
+  if (realtyId && clientId) {
+    throw new Error('either realtyId or clientId may be specified as a prop, but not both')
+  }
+
+  if (!realtyId && !clientId) {
     return <ListRealties title={'New Invoice'} subtitle={'Select a property.'} create />
   }
   let realty
-  if (realtiesLoaded) {
+  if (realtiesLoaded && realtyId) {
     realty = realties.find(r => r.id === realtyId)
   } else {
     realty = undefined
@@ -492,27 +500,23 @@ const CreateInvoiceRaw: React.FunctionComponent<{
         </RisingCard>
       </Container>
     )
-  } else if (!realty) {
+  } else if (realtyId && !realty) {
     helperText = 'No such listing.'
+    isHelperTextError = true
+  } else if (clientId && !invoiceClients.filter(c => c.id === clientId).length) {
+    helperText = 'No such client.'
     isHelperTextError = true
   }
   // we either need to have them create the invoice client (the name of the property owner), or
   // select bookings to include, depending on whether the client's already been created/specified.
-  let currentClient: InvoiceClientFromStreem | undefined
-  if (realty && invoiceClientsLoaded) {
-    for (const invoiceClient of invoiceClients) {
-      for (const invoiceRealty of invoiceClient.invoices_invoiceclient_realties) {
-        if (invoiceRealty.realties_realty.id === realtyId) {
-          // ASSUMPTION: only one client per realty - at least for now
-          currentClient = invoiceClient
-          break
-        }
-      }
-    }
+  let currentClient: InvoiceClient | undefined
+  if (realtyId && realty && invoiceClientsLoaded) {
+    currentClient = realty.client
+  } else if (clientId && invoiceClientsLoaded) {
+    currentClient = invoiceClients.map(toNormalClient).find(client => client.id === clientId)
   }
   const { defaultFrom, defaultTo } =
     (bookingsLoaded && currentClient && getDefaultDateRange(bookingsUnfiltered)) || {}
-
   const getBookingsFiltered = (shouldFilter: boolean) =>
     (bookingsLoaded &&
       bookingsUnfiltered.filter(b => {
@@ -530,8 +534,8 @@ const CreateInvoiceRaw: React.FunctionComponent<{
         return true
       })) ||
     []
-
   const bookings = getBookingsFiltered(isFiltering)
+  const entityFound = (realtyId && !!realty) || (clientId && !!currentClient)
 
   return (
     <Container
@@ -545,10 +549,10 @@ const CreateInvoiceRaw: React.FunctionComponent<{
               <Typography variant={'h4'}>{'New Invoice'}</Typography>
               {currentClient && (
                 <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
-                  to {currentClient?.first_name} {currentClient?.last_name}
+                  to {currentClient?.firstName} {currentClient?.lastName}
                 </Typography>
               )}
-              {realty && (
+              {realtyId && realty && (
                 <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
                   for {realty.address}
                 </Typography>
@@ -557,7 +561,7 @@ const CreateInvoiceRaw: React.FunctionComponent<{
           </Grid>
         </div>
         <Grid container direction="column" justify="center" alignItems="center">
-          {(!!realty && invoiceClientsLoaded && !currentClient && invoiceClients.length && (
+          {(entityFound && invoiceClientsLoaded && !currentClient && invoiceClients.length && (
             <Grid item>
               <Tabs
                 className={classes.createOrReuseTabHeader}
@@ -590,7 +594,8 @@ const CreateInvoiceRaw: React.FunctionComponent<{
               </Card>
             </Grid>
           )}
-          {!!realty &&
+          {realtyId &&
+            !!realty &&
             invoiceClientsLoaded &&
             !currentClient &&
             (invoiceClients.length ? (
@@ -661,5 +666,3 @@ const CreateInvoiceRaw: React.FunctionComponent<{
     </Container>
   )
 }
-
-export const CreateInvoice = withStyles(styles)(CreateInvoiceRaw)

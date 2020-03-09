@@ -136,7 +136,7 @@ interface InvoiceBase {
 
 export interface InvoiceStub extends InvoiceBase {
   readonly user: UserInfo
-  readonly client: InvoiceClientFromStreem
+  readonly client: InvoiceClient
   readonly bookings: ReadonlyArray<Booking>
 }
 
