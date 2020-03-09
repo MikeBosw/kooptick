@@ -18,8 +18,8 @@ import { useWindowDimensions } from '../../lib/browser'
 import { RealtyContext } from '../../context/RealtyContext'
 import Tooltip from '@material-ui/core/Tooltip'
 import { AccountingContext } from '../../context/AccountingContext'
-import { toNormalClient } from '../../services/accountant'
-import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
+import { Invoice, toNormalClient } from '../../services/accountant'
+import { fullNameOf, InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { ServicesContext } from '../../context/ServiceContext'
 
 const styles = (theme: Theme) => ({
@@ -66,7 +66,7 @@ const EditableClientField: React.FunctionComponent<{
       size={'small'}
       options={clients}
       disabled={isSavePending}
-      getOptionLabel={client => `${client.firstName} ${client.lastName}`}
+      getOptionLabel={fullNameOf}
       renderInput={params => {
         return (
           <TextField
@@ -116,6 +116,16 @@ const EditableClientField: React.FunctionComponent<{
   )
 }
 
+const realtyHasInvoice = (realty: Realty, invoices: ReadonlyArray<Invoice>) =>
+  realty.client &&
+  invoices
+    .map(
+      invoice =>
+        invoice.client.id === realty.client?.id &&
+        invoice.bookings.some(booking => booking.bookings_booking.realty_id === realty.id)
+    )
+    .some(includesBookingForThisRealty => includesBookingForThisRealty)
+
 const ListRealtiesRaw: React.FunctionComponent<{
   default?: boolean
   path?: string
@@ -126,9 +136,11 @@ const ListRealtiesRaw: React.FunctionComponent<{
   const classes = useStyles()
   const { size } = useWindowDimensions()
   const { realties, realtiesLoaded } = useContext(RealtyContext)
-  const { invoiceClients, invoiceClientsLoaded } = useContext(AccountingContext)
+  const { invoiceClients, invoiceClientsLoaded, invoices, invoicesLoaded } = useContext(
+    AccountingContext
+  )
 
-  if (!realtiesLoaded || !invoiceClientsLoaded) {
+  if (!realtiesLoaded || !invoiceClientsLoaded || !invoicesLoaded) {
     return (
       <Container maxWidth="sm" className={classes.realtiesListContainer}>
         <RisingCard className={classes.realtiesListContent}>Loading invoice details...</RisingCard>
@@ -143,7 +155,6 @@ const ListRealtiesRaw: React.FunctionComponent<{
     address: string
     realty: Realty
   }
-
   const toInvoiceViewLink: (realty: RealtyRow) => JSX.Element = (realty: RealtyRow) => {
     return (
       <Tooltip title={create ? 'Create Invoice' : 'Invoices'}>
@@ -153,20 +164,22 @@ const ListRealtiesRaw: React.FunctionComponent<{
       </Tooltip>
     )
   }
-
   const clients = invoiceClients.map(toNormalClient)
   const realtiesMutable = [...realties]
+  const invoiceExistenceByRealtyId = new Map(
+    realties.map(realty => [realty.id, realtyHasInvoice(realty, invoices)])
+  )
 
-  const toClientEdit: (realty: RealtyRow) => JSX.Element = realty => {
+  const toClientEdit: (realty: RealtyRow) => JSX.Element = ({ realty }) => {
+    if (invoiceExistenceByRealtyId.get(realty.id) && realty.client) {
+      return <span>{fullNameOf(realty.client)}</span>
+    }
+
     return (
       <Grid container direction={'column'} alignItems={'center'} justify={'center'}>
         <Grid item>
           <Grid container direction={'row'} alignContent={'center'} alignItems={'center'}>
-            <EditableClientField
-              realty={realty.realty}
-              clients={clients}
-              realties={realtiesMutable}
-            />
+            <EditableClientField realty={realty} clients={clients} realties={realtiesMutable} />
           </Grid>
         </Grid>
       </Grid>
