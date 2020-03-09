@@ -1,12 +1,4 @@
-import {
-  Container,
-  Grid,
-  makeStyles,
-  TextField,
-  Theme,
-  Typography,
-  withStyles
-} from '@material-ui/core'
+import { Container, Grid, makeStyles, TextField, Theme, Typography } from '@material-ui/core'
 import Autocomplete from '@material-ui/lab/Autocomplete'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { RisingCard } from '../RisingCard'
@@ -126,7 +118,7 @@ const realtyHasInvoice = (realty: Realty, invoices: ReadonlyArray<Invoice>) =>
     )
     .some(includesBookingForThisRealty => includesBookingForThisRealty)
 
-const ListRealtiesRaw: React.FunctionComponent<{
+export const ListRealties: React.FunctionComponent<{
   default?: boolean
   path?: string
   create?: boolean
@@ -209,7 +201,7 @@ const ListRealtiesRaw: React.FunctionComponent<{
         >
           <Grid item>
             <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
-              <Typography variant={'h4'}>{title || 'Properties'}</Typography>
+              {title !== '' && <Typography variant={'h4'}>{title || 'Properties'}</Typography>}
               {subtitle && <Typography variant={'h6'}>{subtitle}</Typography>}
             </Grid>
           </Grid>
@@ -233,5 +225,3 @@ const ListRealtiesRaw: React.FunctionComponent<{
     </Container>
   )
 }
-
-export const ListRealties = withStyles(styles)(ListRealtiesRaw)
