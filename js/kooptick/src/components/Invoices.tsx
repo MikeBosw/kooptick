@@ -1,4 +1,4 @@
-import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import { Container, Grid, makeStyles, Theme, Typography } from '@material-ui/core'
 import React, { useContext } from 'react'
 import { RealtyContext } from '../context/RealtyContext'
 import { AuthContext } from '../context/AuthContext'
@@ -23,7 +23,7 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const InvoicesRaw: React.FunctionComponent<{
+export const Invoices: React.FunctionComponent<{
   default?: boolean
   path?: string
   realtyId?: string
@@ -84,5 +84,3 @@ const InvoicesRaw: React.FunctionComponent<{
     </div>
   )
 }
-
-export const Invoices = withStyles(styles)(InvoicesRaw)

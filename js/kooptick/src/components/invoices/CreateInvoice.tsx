@@ -467,7 +467,6 @@ const CreateInvoiceTitle: React.FunctionComponent<{
   realty?: Realty
   className?: string
 }> = ({ realty, currentClient, className }) => {
-  const classes = useStyles()
   const { size } = useWindowDimensions()
   return (
     <div className={className}>

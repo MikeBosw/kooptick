@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 import { Layout } from '../components/Layout'
-import { Router } from '@reach/router'
+import { Router, useLocation } from '@reach/router'
 import SignInOrUpForm from '../components/SignInOrUpForm'
 import { SignOut } from '../components/SignOut'
 import { Integrate } from '../components/Integrate'
@@ -34,6 +34,7 @@ const MainComponent = () => {
   const authState = useContext(AuthContext)
   const realtyState = useContext(RealtyContext)
   const integrationState = useContext(IntegrationContext)
+  const location = useLocation()
   if (authState.userStatus === 'anonymous') {
     return (
       <Router basepath={'app'}>
@@ -45,7 +46,9 @@ const MainComponent = () => {
   const brandNewUser = isUserBrandNew(integrationState, realtyState)
   const realtyWithClientExists = loaded && realtyState.realties.some(r => !!r.client)
   const defaultToRegister = brandNewUser
-  const defaultToInvoices = !brandNewUser && realtyWithClientExists
+  const pathConflictsWithInvoicesRouting = location.pathname.startsWith('/app/invoice/')
+  const defaultToInvoices =
+    !brandNewUser && realtyWithClientExists && !pathConflictsWithInvoicesRouting
   const defaultToRealties = !brandNewUser && !realtyWithClientExists
   return (
     <div>
