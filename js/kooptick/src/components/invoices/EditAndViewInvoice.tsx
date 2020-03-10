@@ -2,10 +2,14 @@ import {
   Button,
   Container,
   createStyles,
+  FormControl,
+  FormControlLabel,
   FormHelperText,
   Grid,
   makeStyles,
   Paper,
+  Radio,
+  RadioGroup,
   Table,
   TableBody,
   TableCell,
@@ -81,7 +85,8 @@ const styles = (theme: Theme) =>
       padding: theme.spacing() * 0.5,
       fontSize: theme.typography.body2.fontSize
     },
-    normalCell: {}
+    normalCell: {},
+    formControl: {}
   })
 
 const useStyles = makeStyles(styles)
@@ -353,6 +358,7 @@ const Summary: React.FunctionComponent<{
   const classes = useStyles()
   const [title, setTitle] = useState('')
   const [editedTitle, setEditedTitle] = useState(false)
+  const [direction, setDirection] = useState(invoice.direction || 'payout')
   const { userInfo } = useContext(AuthContext)
   const { accountant } = useContext(ServicesContext)
 
@@ -377,21 +383,31 @@ const Summary: React.FunctionComponent<{
   }
   adjustments = adjustments / 100.0
   const managementFee = (revenue - cleaningFee) * (managementPercentage / 100.0)
-  const subtotal = revenue - cleaningFee - adjustments - managementFee
+  const subtotal =
+    direction === 'payout'
+      ? revenue - cleaningFee - adjustments - managementFee
+      : cleaningFee + adjustments + managementFee
 
   return (
     <div className={classes.summarySection}>
-      <Grid container direction={'column'}>
+      <Grid container direction={'row'} alignItems={'center'} justify={'space-between'}>
         <Grid item>
-          <Typography variant={'h6'} className={classes.headerText}>
-            Bill to:{' '}
-            <Link to={'/app/client/detail/' + invoice.client.id + '/'}>
-              {invoice.client.first_name} {invoice.client.last_name}
-            </Link>
-          </Typography>
+          <Grid container direction={'column'}>
+            <Grid item>
+              <Typography variant={'h6'} className={classes.headerText}>
+                Bill to:{' '}
+                <Link to={'/app/client/detail/' + invoice.client.id + '/'}>
+                  {invoice.client.first_name} {invoice.client.last_name}
+                </Link>
+              </Typography>
+            </Grid>
+            <Grid item>
+              <Typography>{`Management fee: ${managementPercentage}%`}</Typography>
+            </Grid>
+          </Grid>
         </Grid>
         <Grid item>
-          <Typography>{`Management fee: ${managementPercentage}%`}</Typography>
+          <SelectDirection current={direction} onSelect={setDirection} />
         </Grid>
       </Grid>
       <Grid container direction={'column'} alignItems={'center'}>
@@ -451,11 +467,45 @@ const Summary: React.FunctionComponent<{
             </Typography>
           </Grid>
           <Grid item>
-            <Typography variant={'subtitle2'}>Subtotal: ${toDollarFriendly(subtotal)}</Typography>
+            <Typography variant={'subtitle2'}>
+              Subtotal: {direction === 'payout' ? '-' : ''}${toDollarFriendly(subtotal)}
+            </Typography>
           </Grid>
         </Grid>
       </Grid>
     </div>
+  )
+}
+
+const SelectDirection: React.FunctionComponent<{
+  current?: 'payout' | 'charge'
+  onSelect?: (selection: 'payout' | 'charge') => void
+}> = ({ current, onSelect }) => {
+  const classes = useStyles()
+  const [value, setValue] = React.useState(current || 'payout')
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = (event.target as HTMLInputElement).value
+    const newValue = selectedValue === 'payout' ? 'payout' : 'charge'
+    if (onSelect) {
+      onSelect(newValue)
+    }
+    setValue(newValue)
+  }
+
+  return (
+    <FormControl className={classes.formControl}>
+      <RadioGroup aria-label="gender" name="gender1" value={value} onChange={handleChange}>
+        <Grid container direction={'row'}>
+          <Grid item>
+            <FormControlLabel value="payout" control={<Radio color={'primary'} />} label="Payout" />
+          </Grid>
+          <Grid item>
+            <FormControlLabel value="charge" control={<Radio color={'primary'} />} label="Charge" />
+          </Grid>
+        </Grid>
+      </RadioGroup>
+    </FormControl>
   )
 }
 

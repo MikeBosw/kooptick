@@ -203,6 +203,7 @@ export interface Invoice extends InvoiceBase {
   readonly customLineItems: ReadonlyArray<CustomLineItem>
   readonly userId: string
   readonly created: string
+  readonly direction?: 'payout' | 'charge'
 }
 
 export interface InvoiceFromStreem extends InvoiceBase {
