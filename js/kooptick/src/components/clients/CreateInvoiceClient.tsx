@@ -18,6 +18,7 @@ import { Realty } from '../../services/realtor'
 import { BOILERPLATE_ERROR_MESSAGE } from '../../lib/words'
 import { useWindowDimensions } from '../../lib/browser'
 import { createOrUpdateFee } from './CreateEditCommon'
+import { navigate } from '@reach/router'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {
@@ -266,8 +267,12 @@ export const CreateInvoiceClient: React.FunctionComponent<{
                       setHelperTextError(true)
                     })
                     .ifOk(() => {
-                      setHelperText('Setting up invoice...')
-                      setHelperTextError(false)
+                      if (embedded) {
+                        setHelperText('Setting up invoice...')
+                        setHelperTextError(false)
+                      } else {
+                        navigate('/app/client')
+                      }
                     })
                 }}
               >

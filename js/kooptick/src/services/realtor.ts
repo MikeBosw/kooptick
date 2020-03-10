@@ -32,12 +32,13 @@ const GET_BOOKINGS_BY_CLIENT = gql`
         }
       }
     ) {
-      cleaning_fee
-      end_at
-      id
-      realty_id
       revenue
+      realty_id
+      id
       start_at
+      end_at
+      cleaning_fee
+      import_blob_hostfully
     }
   }
 `

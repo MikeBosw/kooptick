@@ -30,8 +30,9 @@ import DateFnsUtils from '@date-io/date-fns'
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers'
 import { SelectInvoiceClient } from '../clients/SelectInvoiceClient'
 import { Booking } from '../../entity/realty/Booking'
-import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
+import { fullNameOf, InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { Realty } from '../../services/realtor'
+import { Link } from 'gatsby'
 
 // For the create invoice page...
 // 1. Include a date range filter
@@ -44,6 +45,12 @@ const styles = (theme: Theme) => ({
     padding: theme.spacing() * 2.5,
     paddingLeft: 0,
     paddingRight: 0
+  },
+  invoiceHeadsUpContent: {
+    padding: theme.spacing() * 2.5
+  },
+  invoiceHeadsUpText: {
+    marginTop: theme.spacing(3)
   },
   titleContent: {
     marginLeft: theme.spacing(2.5)
@@ -281,13 +288,19 @@ const BookingsTable: React.FunctionComponent<{
     return <span>{realtyById.get(row.realtyId)?.name}</span>
   }
   const columns: BasicColumn<Booking>[] = [
-    { field: 'startAt', label: 'From' },
-    { field: 'endAt', label: 'To', disableSorting: size === 'sm' },
+    { field: 'startAt', label: size === 'sm' && !singleRealty ? 'Date' : 'From' },
+    {
+      field: 'endAt',
+      label: 'To',
+      disableSorting: size === 'sm',
+      hidden: size === 'sm' && !singleRealty
+    },
     { field: 'revenue', label: 'Revenue', kind: 'dollars', disableSorting: size === 'sm' },
     {
       field: 'cleaningFee',
       label: 'Cleaning',
       kind: 'dollars',
+      hidden: size === 'sm',
       disableSorting: size === 'sm'
     },
     { field: 'status', label: 'Status', hidden: size === 'sm' },
@@ -449,6 +462,31 @@ function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
   return { defaultFrom: minCheckIn, defaultTo: maxCheckIn }
 }
 
+const CreateInvoiceTitle: React.FunctionComponent<{
+  currentClient?: InvoiceClient
+  realty?: Realty
+}> = ({ realty, currentClient }) => {
+  const classes = useStyles()
+  const { size } = useWindowDimensions()
+  return (
+    <div className={classes.titleContent}>
+      <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
+        <Grid item>
+          <Typography variant={'h4'}>{'New Invoice'}</Typography>
+          {currentClient && (
+            <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
+              to {fullNameOf(currentClient)}
+            </Typography>
+          )}
+          {realty && (
+            <Typography variant={size === 'sm' ? 'body2' : 'h6'}>for {realty.address}</Typography>
+          )}
+        </Grid>
+      </Grid>
+    </div>
+  )
+}
+
 export const CreateInvoice: React.FunctionComponent<{
   default?: boolean
   path?: string
@@ -483,7 +521,6 @@ export const CreateInvoice: React.FunctionComponent<{
   if (realtyId && clientId) {
     throw new Error('either realtyId or clientId may be specified as a prop, but not both')
   }
-
   if (!realtyId && !clientId) {
     return <ListRealties title={'New Invoice'} subtitle={'Select a property.'} create />
   }
@@ -495,19 +532,68 @@ export const CreateInvoice: React.FunctionComponent<{
   }
   let helperText
   let isHelperTextError
+  const realtiesForClient =
+    realtiesLoaded && clientId ? realties.filter(r => r.client?.id === clientId) : []
+  const singleClientRealty =
+    realtiesLoaded && clientId && realtiesForClient.length === 1 ? realtiesForClient[0] : undefined
+  // we either need to have them create the invoice client (the property owner), or select bookings
+  // to include, depending on whether the client's already been created / specified.
+  let currentClient: InvoiceClient | undefined
+  if (realtyId && realty && invoiceClientsLoaded) {
+    currentClient = realty.client
+  } else if (clientId && invoiceClientsLoaded) {
+    currentClient = invoiceClients.map(toNormalClient).find(client => client.id === clientId)
+  }
+
   if (!realtiesLoaded) {
     return (
       <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
-        <RisingCard className={classes.invoiceContent}>
-          <Typography>Loading realties...</Typography>
+        <RisingCard className={classes.invoiceHeadsUpContent}>
+          <CreateInvoiceTitle currentClient={currentClient} />
+          <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
+            <Grid item>
+              <div className={classes.invoiceHeadsUpText}>
+                <Typography>Loading properties...</Typography>
+              </div>
+            </Grid>
+          </Grid>
         </RisingCard>
       </Container>
     )
   } else if (!invoiceClientsLoaded) {
     return (
       <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
-        <RisingCard className={classes.invoiceContent}>
-          <Typography>Preparing invoice details...</Typography>
+        <RisingCard className={classes.invoiceHeadsUpContent}>
+          <CreateInvoiceTitle currentClient={currentClient} />
+          <Grid container direction={'column'} justify={'center'} alignItems={'center'}>
+            <Grid item>
+              <div className={classes.invoiceHeadsUpText}>
+                <Typography>Preparing invoice details...</Typography>
+              </div>
+            </Grid>
+          </Grid>
+        </RisingCard>
+      </Container>
+    )
+  } else if (clientId && realtiesForClient.length === 0) {
+    return (
+      <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceContainer}>
+        <RisingCard className={classes.invoiceHeadsUpContent}>
+          <CreateInvoiceTitle currentClient={currentClient} />
+          <Grid container direction={'column'} justify={'center'} alignItems={'center'} spacing={3}>
+            <Grid item>
+              <div className={classes.invoiceHeadsUpText}>
+                <Typography variant={size === 'sm' ? 'body2' : 'body1'}>
+                  You have assigned this client no properties.
+                </Typography>
+              </div>
+            </Grid>
+            <Grid item>
+              <Typography variant={size === 'sm' ? 'body2' : 'body1'}>
+                To change that, just go to <Link to={'/app/realty'}>Properties</Link>.
+              </Typography>
+            </Grid>
+          </Grid>
         </RisingCard>
       </Container>
     )
@@ -517,14 +603,6 @@ export const CreateInvoice: React.FunctionComponent<{
   } else if (clientId && !invoiceClients.filter(c => c.id === clientId).length) {
     helperText = 'No such client.'
     isHelperTextError = true
-  }
-  // we either need to have them create the invoice client (the name of the property owner), or
-  // select bookings to include, depending on whether the client's already been created/specified.
-  let currentClient: InvoiceClient | undefined
-  if (realtyId && realty && invoiceClientsLoaded) {
-    currentClient = realty.client
-  } else if (clientId && invoiceClientsLoaded) {
-    currentClient = invoiceClients.map(toNormalClient).find(client => client.id === clientId)
   }
   const { defaultFrom, defaultTo } =
     (bookingsLoaded && currentClient && getDefaultDateRange(bookingsUnfiltered)) || {}
@@ -554,23 +632,10 @@ export const CreateInvoice: React.FunctionComponent<{
       className={classes.invoiceContainer}
     >
       <RisingCard className={classes.invoiceContent}>
-        <div className={classes.titleContent}>
-          <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
-            <Grid item>
-              <Typography variant={'h4'}>{'New Invoice'}</Typography>
-              {currentClient && (
-                <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
-                  to {currentClient?.firstName} {currentClient?.lastName}
-                </Typography>
-              )}
-              {realtyId && realty && (
-                <Typography variant={size === 'sm' ? 'body2' : 'h6'}>
-                  for {realty.address}
-                </Typography>
-              )}
-            </Grid>
-          </Grid>
-        </div>
+        <CreateInvoiceTitle
+          realty={(realtyId && realty) || singleClientRealty}
+          currentClient={currentClient}
+        />
         <Grid container direction="column" justify="center" alignItems="center">
           {(entityFound && invoiceClientsLoaded && !currentClient && invoiceClients.length && (
             <Grid item>

@@ -7,6 +7,8 @@ import { Link } from 'gatsby'
 import { navigate } from '@reach/router'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
+import Tooltip from '@material-ui/core/Tooltip'
+import InfoIcon from '@material-ui/icons/Info'
 
 const styles = (theme: Theme) => ({
   clientListContainer: {},
@@ -41,16 +43,25 @@ export const ListClients: React.FunctionComponent<{
   const toClientNameLink: (client: ClientRow) => JSX.Element = (client: ClientRow) => {
     return <Link to={'/app/client/detail/' + client.id}>{client.name}</Link>
   }
+  const toInvoiceLink: (client: ClientRow) => JSX.Element = client => {
+    return (
+      <Tooltip title="Create Invoice">
+        <Link to={`/app/client/detail/${client.id}/invoice/create`}>
+          <InfoIcon />
+        </Link>
+      </Tooltip>
+    )
+  }
 
   const columns: BasicColumn<ClientRow>[] = [
     { field: 'name', label: 'Name', render: toClientNameLink },
     { field: 'email', label: 'Email' },
-    { field: 'phoneNumber', label: 'Phone Number' }
+    { field: 'phoneNumber', label: 'Phone' }
   ]
-
   if (size !== 'sm') {
     columns.push({ field: 'address', label: 'Address' })
   }
+  columns.push({ field: 'id', label: '', render: toInvoiceLink, disableSorting: true })
 
   return (
     <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.clientListContainer}>

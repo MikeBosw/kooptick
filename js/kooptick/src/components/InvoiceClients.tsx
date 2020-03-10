@@ -7,6 +7,7 @@ import { AccountingContext } from '../context/AccountingContext'
 import { ListClients } from './clients/ListClients'
 import { CreateInvoiceClient } from './clients/CreateInvoiceClient'
 import { EditAndViewClient } from './clients/EditAndViewClient'
+import { CreateInvoice } from './invoices/CreateInvoice'
 
 const styles = (theme: Theme) => ({
   containerDiv: {
@@ -47,6 +48,7 @@ export const InvoiceClients: React.FunctionComponent<{
             path={'/detail/:clientId'}
             nonPathClientId={clientToViewAndEdit?.id}
           />
+          <CreateInvoice key={'create-invoice'} path={'/detail/:clientId/invoice/create'} />
         </Router>
       )}
     </div>

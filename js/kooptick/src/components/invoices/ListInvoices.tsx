@@ -91,31 +91,31 @@ export const ListInvoices: React.FunctionComponent<{
               </Typography>
             </Grid>
           </Grid>
-          {!embedded && (
-            <Grid item>
-              <Fab
-                size={'small'}
-                color="primary"
-                className={classes.addButton}
-                onClick={async () => {
-                  if (!realty) {
-                    await navigate('invoice/create')
-                  } else {
-                    await navigate('create')
-                  }
-                }}
-              >
-                <AddIcon />
-              </Fab>
-            </Grid>
-          )}
+          <Grid item>
+            <Fab
+              size={'small'}
+              color="primary"
+              className={classes.addButton}
+              onClick={async () => {
+                if (client) {
+                  await navigate(`/app/client/detail/${client.id}/invoice/create`)
+                } else if (realty) {
+                  await navigate('create')
+                } else {
+                  await navigate('invoice/create')
+                }
+              }}
+            >
+              <AddIcon />
+            </Fab>
+          </Grid>
         </Grid>
 
-        {(!invoices.length || undefined) && (
+        {(!invoicesToList.length || undefined) && (
           <Typography>You have not created any invoices yet.</Typography>
         )}
 
-        {(invoices.length || undefined) && (
+        {(invoicesToList.length || undefined) && (
           <BasicTable<InvoiceRow>
             dense={size === 'sm'}
             columns={rowsWithoutProperty}
