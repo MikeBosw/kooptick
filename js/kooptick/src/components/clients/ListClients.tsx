@@ -26,7 +26,12 @@ const useStyles = makeStyles(styles)
 export const ListClients: React.FunctionComponent<{
   default?: boolean
   path?: string
-}> = () => {
+  location?: { state: { creatingAnInvoice?: boolean } }
+}> = ({
+  location: {
+    state: { creatingAnInvoice }
+  }
+}) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
   const { invoiceClients: clients, invoiceClientsLoaded } = useContext(AccountingContext)
@@ -41,6 +46,9 @@ export const ListClients: React.FunctionComponent<{
   type ClientRow = { id: string; name: string; address: string; phoneNumber: string; email: string }
 
   const toClientNameLink: (client: ClientRow) => JSX.Element = (client: ClientRow) => {
+    if (creatingAnInvoice) {
+      return <span>{client.name}</span>
+    }
     return <Link to={'/app/client/detail/' + client.id}>{client.name}</Link>
   }
   const toInvoiceLink: (client: ClientRow) => JSX.Element = client => {
@@ -75,21 +83,25 @@ export const ListClients: React.FunctionComponent<{
         >
           <Grid item>
             <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
-              <Typography variant={'h4'}>Clients</Typography>
+              {!creatingAnInvoice && <Typography variant={'h4'}>Clients</Typography>}
+              {creatingAnInvoice && <Typography variant={'h4'}>New Invoice</Typography>}
+              {creatingAnInvoice && <Typography variant={'h6'}>Select a client.</Typography>}
             </Grid>
           </Grid>
-          <Grid item>
-            <Fab
-              size={'small'}
-              color="primary"
-              className={classes.addButton}
-              onClick={async () => {
-                await navigate('client/create')
-              }}
-            >
-              <AddIcon />
-            </Fab>
-          </Grid>
+          {!creatingAnInvoice && (
+            <Grid item>
+              <Fab
+                size={'small'}
+                color="primary"
+                className={classes.addButton}
+                onClick={async () => {
+                  await navigate('client/create')
+                }}
+              >
+                <AddIcon />
+              </Fab>
+            </Grid>
+          )}
         </Grid>
 
         {(!clients.length || undefined) && (

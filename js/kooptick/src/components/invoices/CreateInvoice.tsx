@@ -465,11 +465,12 @@ function getDefaultDateRange(bookings: ReadonlyArray<Booking>) {
 const CreateInvoiceTitle: React.FunctionComponent<{
   currentClient?: InvoiceClient
   realty?: Realty
-}> = ({ realty, currentClient }) => {
+  className?: string
+}> = ({ realty, currentClient, className }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
   return (
-    <div className={classes.titleContent}>
+    <div className={className}>
       <Grid container direction={'column'} justify={'center'} alignItems={'flex-start'}>
         <Grid item>
           <Typography variant={'h4'}>{'New Invoice'}</Typography>
@@ -633,6 +634,7 @@ export const CreateInvoice: React.FunctionComponent<{
     >
       <RisingCard className={classes.invoiceContent}>
         <CreateInvoiceTitle
+          className={classes.titleContent}
           realty={(realtyId && realty) || singleClientRealty}
           currentClient={currentClient}
         />

@@ -41,8 +41,10 @@ export const ListInvoices: React.FunctionComponent<{
   }
   const classes = useStyles()
   const { size } = useWindowDimensions()
-  const { invoices, invoicesLoaded } = useContext(AccountingContext)
-  if (!invoicesLoaded) {
+  const { invoices, invoicesLoaded, invoiceClients, invoiceClientsLoaded } = useContext(
+    AccountingContext
+  )
+  if (!invoicesLoaded || !invoiceClientsLoaded) {
     return (
       <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceListContainer}>
         <RisingCard className={classes.invoiceListContent}>
@@ -102,7 +104,11 @@ export const ListInvoices: React.FunctionComponent<{
                 } else if (realty) {
                   await navigate('create')
                 } else {
-                  await navigate('invoice/create')
+                  if (invoiceClients.length === 0) {
+                    await navigate('invoice/create')
+                  } else {
+                    await navigate('/app/client', { state: { creatingAnInvoice: true } })
+                  }
                 }
               }}
             >
