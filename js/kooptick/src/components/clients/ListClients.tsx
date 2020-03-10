@@ -27,11 +27,7 @@ export const ListClients: React.FunctionComponent<{
   default?: boolean
   path?: string
   location?: { state: { creatingAnInvoice?: boolean } }
-}> = ({
-  location: {
-    state: { creatingAnInvoice }
-  }
-}) => {
+}> = ({ location }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
   const { invoiceClients: clients, invoiceClientsLoaded } = useContext(AccountingContext)
@@ -43,8 +39,8 @@ export const ListClients: React.FunctionComponent<{
     )
   }
 
+  const creatingAnInvoice = !!location && !!location.state.creatingAnInvoice
   type ClientRow = { id: string; name: string; address: string; phoneNumber: string; email: string }
-
   const toClientNameLink: (client: ClientRow) => JSX.Element = (client: ClientRow) => {
     if (creatingAnInvoice) {
       return <span>{client.name}</span>
