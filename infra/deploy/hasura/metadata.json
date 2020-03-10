@@ -228,6 +228,7 @@
             "columns": [
               "client_id",
               "created",
+              "direction",
               "id",
               "name",
               "user_id"
@@ -347,6 +348,7 @@
               "email",
               "first_name",
               "id",
+              "invoice_direction",
               "last_name",
               "management_fee_formula_id",
               "phone_number",
