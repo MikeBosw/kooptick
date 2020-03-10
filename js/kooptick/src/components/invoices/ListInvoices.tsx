@@ -52,7 +52,7 @@ const ChooseCreationMethod: React.FunctionComponent<{
 }> = ({ isOpen, close }) => {
   return (
     <Dialog open={isOpen} onBackdropClick={close}>
-      <DialogTitle>Choose the property or the client?</DialogTitle>
+      <DialogTitle>New Invoice</DialogTitle>
       <List>
         <ListItem
           button
