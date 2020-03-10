@@ -10,6 +10,8 @@ from hoom.common import timestamps
 from preferences.models import ManagementFeeFormula
 from realties.models import Realty
 
+INVOICE_DIRECTIONS = ['payout', 'charge']
+
 
 class InvoiceClient(models.Model):
     history = HistoricalRecords()
@@ -22,6 +24,8 @@ class InvoiceClient(models.Model):
     phone_number = models.CharField(max_length=30, blank=True)
     realties = models.ManyToManyField(Realty, blank=True)
     management_fee_formula = models.ForeignKey(ManagementFeeFormula, on_delete=models.PROTECT, null=True)
+    # can be 'payout' or 'charge'
+    invoice_direction = models.CharField(max_length=16, null=False, blank=False, default='payout')
 
 
 class Invoice(models.Model):
@@ -32,6 +36,8 @@ class Invoice(models.Model):
     client = models.ForeignKey(InvoiceClient, on_delete=models.PROTECT)
     bookings = models.ManyToManyField(Booking, blank=True)
     created = models.DateTimeField(null=False, default=timestamps.now_utc)
+    # can be 'payout' or 'charge'
+    direction = models.CharField(max_length=16, blank=True)
 
 
 class CustomLineItem(models.Model):

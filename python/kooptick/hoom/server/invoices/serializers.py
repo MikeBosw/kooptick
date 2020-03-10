@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from bookings.models import Booking
 from invoices.models import Invoice, InvoiceClient, CustomLineItem, \
-    BookingLineItem
+    BookingLineItem, INVOICE_DIRECTIONS as DIRECTIONS
 
 
 class InvoiceSerializer(serializers.ModelSerializer):
@@ -22,6 +22,8 @@ class InvoiceSerializer(serializers.ModelSerializer):
             return super().validate(attrs)
         if 'client' not in attrs:
             raise serializers.ValidationError({'client': 'You must specify this field.'})
+        if 'direction' in attrs and attrs['direction'] not in DIRECTIONS:
+            raise serializers.ValidationError({'direction': 'Expected "payout" or "charge" for this field.'})
         bookings: List[Booking] = attrs['bookings']
         client: InvoiceClient = attrs['client']
         client_realties = client.realties.all()
@@ -52,6 +54,11 @@ class InvoiceClientSerializer(serializers.ModelSerializer):
                     'user': 'You must not change this field.',
                 })
         return super().update(instance, validated_data)
+
+    def validate(self, attrs):
+        if 'direction' in attrs and attrs['direction'] not in DIRECTIONS:
+            raise serializers.ValidationError({'direction': 'Expected "payout" or "charge" for this field.'})
+        return super().validate(attrs)
 
     class Meta:
         model = InvoiceClient
