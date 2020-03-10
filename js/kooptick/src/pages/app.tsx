@@ -55,7 +55,7 @@ const MainComponent = () => {
           <Integrate key={'register'} path={'register'} default={defaultToRegister} />
           <Invoices key={'invoicesForRealty'} path={'realty/:realtyId/invoice/*'} />
           <Invoices key={'invoices'} path={'invoice/*'} default={defaultToInvoices} />
-          <ListRealties key={'realties'} path={'realties'} default={defaultToRealties} />
+          <ListRealties key={'realties'} path={'realty'} default={defaultToRealties} />
           <InvoiceClients key={'clients'} path={'client/*'} />
           <SignOut key={'signout'} redirect={'/'} path={'signout'} />
         </Router>

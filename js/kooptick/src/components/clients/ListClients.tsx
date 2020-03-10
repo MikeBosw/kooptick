@@ -60,7 +60,7 @@ export const ListClients: React.FunctionComponent<{
   const columns: BasicColumn<ClientRow>[] = [
     { field: 'name', label: 'Name', render: toClientNameLink },
     { field: 'email', label: 'Email' },
-    { field: 'phoneNumber', label: 'Phone' }
+    { field: 'phoneNumber', label: 'Phone', hidden: size === 'sm' }
   ]
   if (size !== 'sm') {
     columns.push({ field: 'address', label: 'Address' })
