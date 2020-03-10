@@ -1,6 +1,22 @@
-import { Container, Fab, Grid, makeStyles, Theme, Typography } from '@material-ui/core'
+import {
+  Avatar,
+  Container,
+  Dialog,
+  DialogTitle,
+  Fab,
+  Grid,
+  List,
+  ListItem,
+  ListItemAvatar,
+  ListItemText,
+  makeStyles,
+  Theme,
+  Typography
+} from '@material-ui/core'
 import AddIcon from '@material-ui/icons/Add'
-import React, { useContext } from 'react'
+import HomeIcon from '@material-ui/icons/Home'
+import PeopleAltIcon from '@material-ui/icons/PeopleAlt'
+import React, { useContext, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { Realty } from '../../services/realtor'
 import { AccountingContext } from '../../context/AccountingContext'
@@ -15,6 +31,7 @@ import { navigate } from '@reach/router'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
 import { fullNameOf, InvoiceClient } from '../../entity/accounting/InvoiceClient'
+import { RealtyContext } from '../../context/RealtyContext'
 
 const styles = (theme: Theme) => ({
   invoiceListContainer: {},
@@ -28,6 +45,38 @@ const styles = (theme: Theme) => ({
 })
 
 const useStyles = makeStyles(styles)
+
+const ChooseCreationMethod: React.FunctionComponent<{
+  isOpen: boolean
+  close: () => void
+}> = ({ isOpen, close }) => {
+  return (
+    <Dialog open={isOpen} onBackdropClick={close}>
+      <DialogTitle>Choose the property or the client?</DialogTitle>
+      <List>
+        <ListItem
+          button
+          onClick={async () => navigate('/app/client', { state: { creatingAnInvoice: true } })}
+        >
+          <ListItemAvatar>
+            <Avatar>
+              <PeopleAltIcon />
+            </Avatar>
+          </ListItemAvatar>
+          <ListItemText primary="Choose the client" />
+        </ListItem>
+        <ListItem button onClick={async () => navigate('invoice/create')}>
+          <ListItemAvatar>
+            <Avatar>
+              <HomeIcon />
+            </Avatar>
+          </ListItemAvatar>
+          <ListItemText primary="Choose the property" />
+        </ListItem>
+      </List>
+    </Dialog>
+  )
+}
 
 export const ListInvoices: React.FunctionComponent<{
   default?: boolean
@@ -44,7 +93,9 @@ export const ListInvoices: React.FunctionComponent<{
   const { invoices, invoicesLoaded, invoiceClients, invoiceClientsLoaded } = useContext(
     AccountingContext
   )
-  if (!invoicesLoaded || !invoiceClientsLoaded) {
+  const { realties, realtiesLoaded } = useContext(RealtyContext)
+  const [showDialog, setShowDialog] = useState(false)
+  if (!invoicesLoaded || !invoiceClientsLoaded || !realtiesLoaded) {
     return (
       <Container maxWidth={size === 'sm' ? 'sm' : 'md'} className={classes.invoiceListContainer}>
         <RisingCard className={classes.invoiceListContent}>
@@ -53,6 +104,7 @@ export const ListInvoices: React.FunctionComponent<{
       </Container>
     )
   }
+  const realtiesWithoutClients = realties.filter(r => !r.client)
   const invoicesToList = realty
     ? filterInvoicesByRealty(invoices, realty)
     : client
@@ -106,8 +158,11 @@ export const ListInvoices: React.FunctionComponent<{
                 } else {
                   if (invoiceClients.length === 0) {
                     await navigate('invoice/create')
-                  } else {
+                  } else if (realtiesWithoutClients.length === 0) {
                     await navigate('/app/client', { state: { creatingAnInvoice: true } })
+                  } else {
+                    // make them choose
+                    setShowDialog(true)
                   }
                 }
               }}
@@ -116,6 +171,8 @@ export const ListInvoices: React.FunctionComponent<{
             </Fab>
           </Grid>
         </Grid>
+
+        <ChooseCreationMethod isOpen={showDialog} close={() => setShowDialog(false)} />
 
         {(!invoicesToList.length || undefined) && (
           <Typography>You have not created any invoices yet.</Typography>
