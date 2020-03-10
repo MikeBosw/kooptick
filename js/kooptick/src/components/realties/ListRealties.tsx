@@ -3,7 +3,7 @@ import Autocomplete from '@material-ui/lab/Autocomplete'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { RisingCard } from '../RisingCard'
 import { Realty } from '../../services/realtor'
-import InfoIcon from '@material-ui/icons/Info'
+import AssignmentIcon from '@material-ui/icons/Assignment'
 import { Link } from 'gatsby'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
@@ -151,7 +151,7 @@ export const ListRealties: React.FunctionComponent<{
     return (
       <Tooltip title={create ? 'Create Invoice' : 'Invoices'}>
         <Link to={`/app/realty/${realty.id}/invoice/${create ? 'create/' : ''}`}>
-          <InfoIcon />
+          <AssignmentIcon />
         </Link>
       </Tooltip>
     )

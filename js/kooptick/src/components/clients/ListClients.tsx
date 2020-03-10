@@ -8,7 +8,7 @@ import { navigate } from '@reach/router'
 import { BasicColumn, BasicTable } from '../BasicTable'
 import { useWindowDimensions } from '../../lib/browser'
 import Tooltip from '@material-ui/core/Tooltip'
-import InfoIcon from '@material-ui/icons/Info'
+import AssignmentIcon from '@material-ui/icons/Assignment'
 
 const styles = (theme: Theme) => ({
   clientListContainer: {},
@@ -51,7 +51,7 @@ export const ListClients: React.FunctionComponent<{
     return (
       <Tooltip title="Create Invoice">
         <Link to={`/app/client/detail/${client.id}/invoice/create`}>
-          <InfoIcon />
+          <AssignmentIcon />
         </Link>
       </Tooltip>
     )

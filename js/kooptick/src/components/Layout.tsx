@@ -2,7 +2,7 @@ import React from 'react'
 import { graphql, useStaticQuery } from 'gatsby'
 import { Helmet } from 'react-helmet'
 import { Header } from './Header'
-import InfoIcon from '@material-ui/icons/Info'
+import AssignmentIcon from '@material-ui/icons/Assignment'
 import HomeIcon from '@material-ui/icons/Home'
 import PeopleAltIcon from '@material-ui/icons/PeopleAlt'
 import { navigate } from '@reach/router'
@@ -122,7 +122,7 @@ export const Layout = ({ children, hideLinks }: LayoutProps) => {
             showLabel
             value={'/app/invoice'}
             label="Invoices"
-            icon={<InfoIcon />}
+            icon={<AssignmentIcon />}
             className={classes.bottomIcon}
           />
           <BottomNavigationAction
