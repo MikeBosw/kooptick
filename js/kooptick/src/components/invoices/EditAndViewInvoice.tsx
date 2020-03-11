@@ -2,14 +2,10 @@ import {
   Button,
   Container,
   createStyles,
-  FormControl,
-  FormControlLabel,
   FormHelperText,
   Grid,
   makeStyles,
   Paper,
-  Radio,
-  RadioGroup,
   Table,
   TableBody,
   TableCell,
@@ -35,6 +31,7 @@ import { RealtyContext } from '../../context/RealtyContext'
 import { AuthContext } from '../../context/AuthContext'
 import { DEFAULT_FEE_PERCENTAGE } from '../../entity/preference/ManagementFeeFormula'
 import { Link } from 'gatsby'
+import { SelectInvoiceDirection } from '../accounting/SelectInvoiceDirection'
 
 // For the edit invoice page...
 // 1. Include booking line items
@@ -407,7 +404,7 @@ const Summary: React.FunctionComponent<{
           </Grid>
         </Grid>
         <Grid item>
-          <SelectDirection current={direction} onSelect={setDirection} />
+          <SelectInvoiceDirection current={direction} onSelect={setDirection} />
         </Grid>
       </Grid>
       <Grid container direction={'column'} alignItems={'center'}>
@@ -474,38 +471,6 @@ const Summary: React.FunctionComponent<{
         </Grid>
       </Grid>
     </div>
-  )
-}
-
-const SelectDirection: React.FunctionComponent<{
-  current?: 'payout' | 'charge'
-  onSelect?: (selection: 'payout' | 'charge') => void
-}> = ({ current, onSelect }) => {
-  const classes = useStyles()
-  const [value, setValue] = React.useState(current || 'payout')
-
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedValue = (event.target as HTMLInputElement).value
-    const newValue = selectedValue === 'payout' ? 'payout' : 'charge'
-    if (onSelect) {
-      onSelect(newValue)
-    }
-    setValue(newValue)
-  }
-
-  return (
-    <FormControl className={classes.formControl}>
-      <RadioGroup aria-label="gender" name="gender1" value={value} onChange={handleChange}>
-        <Grid container direction={'row'}>
-          <Grid item>
-            <FormControlLabel value="payout" control={<Radio color={'primary'} />} label="Payout" />
-          </Grid>
-          <Grid item>
-            <FormControlLabel value="charge" control={<Radio color={'primary'} />} label="Charge" />
-          </Grid>
-        </Grid>
-      </RadioGroup>
-    </FormControl>
   )
 }
 
