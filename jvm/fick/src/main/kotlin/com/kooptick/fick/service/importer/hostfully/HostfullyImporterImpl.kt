@@ -31,20 +31,22 @@ import com.kooptick.fick.entity.parseCheckOutDate
 import com.kooptick.fick.entity.parseStayDate
 import com.kooptick.fick.entity.toRealty
 import com.kooptick.fick.hoom.HoomClient
-import com.kooptick.fick.hostfully.HostfullyHttpApiKeyException
 import com.kooptick.fick.hostfully.HostfullyClient
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import com.kooptick.fick.hostfully.HostfullyHttpApiKeyException
 import java.io.IOException
 import java.math.BigDecimal
 import java.time.Duration
 import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class IntegrationException(val status: IntegrationStatus, message: String?, cause: Throwable?) :
         Exception(message, cause)
 
-private data class RealtiesFetched(val toCreate: ImmutableSet<HoomRealtyStub>,
-                                   val toUpdate: ImmutableSet<HoomRealty>)
+private data class RealtiesFetched(
+    val toCreate: ImmutableSet<HoomRealtyStub>,
+    val toUpdate: ImmutableSet<HoomRealty>
+)
 
 @Singleton
 class HostfullyImporterImpl @Inject private constructor(
@@ -183,7 +185,7 @@ class HostfullyImporterImpl @Inject private constructor(
                     last_booking_import = lastBookingImportByRealtyVendorId[r.details.uid]
             )
         }.stream().collect(toImmutableList())
-        val realtiesKnownByVendorId = realtiesKnown.filter{ r ->
+        val realtiesKnownByVendorId = realtiesKnown.filter { r ->
             r.vendor_id_hostfully != null
         }.map { r ->
             r.vendor_id_hostfully to r
@@ -371,13 +373,13 @@ class HostfullyImporterImpl @Inject private constructor(
             return true
         }
         // if we checked for the order and never got it, and it's old enough, let's not check again.
-        // if we have the order, but it's old, let's not refresh. either way, old -> skip
+        // if we have the order, but it's old, let's not refresh. either way, old -> skip.
         if (parseCheckOutDate(booking.lead.checkOutDate) < clock.ago(Duration.ofDays(31))) {
             return false
         }
         // whether we have the order or we've checked for the order and never got it, there's no
         // need to refresh $ info for a block or a decline because no money changed hands.
-        if (booking.lead.status.toUpperCase().trim().let {it == "BLOCKED" || it == "DECLINED"}) {
+        if (booking.lead.status.toUpperCase().trim().let { it == "BLOCKED" || it == "DECLINED" }) {
             return false
         }
         if (booking.knownToBeOrderless) {
@@ -386,7 +388,7 @@ class HostfullyImporterImpl @Inject private constructor(
                 return false
             } else {
                 // even though we've confirmed this booking had no financial details, we re-check
-                // because we don't understand why. it's not old, blocked, cancelled, or declined.
+                // because we don't understand why. it's not blocked, cancelled, declined, or old.
                 logger.atWarning().log("will fetch $ info for booking with Hostfully lead id %s; " +
                         "we know it had no order last time, but it's not blocked, cancelled, " +
                         "declined, or old: %s", booking.lead.uid, booking)
