@@ -54,7 +54,6 @@ data class HostfullyAgency(val uid: String, val name: String)
 data class HostfullyRealtyDetails(
         val uid: String,
         val name: String,
-        val cleaningFeeAmount: Float,
         val address1: String,
         val address2: String,
         val airBnBID: String
@@ -85,8 +84,7 @@ data class HostfullyLeadDates(
 )
 
 data class HostfullyPropertyDetails(
-        val uid: String,
-        val cleaningFeeAmount: Float
+        val uid: String
 )
 
 data class HostfullyBooking(
@@ -97,7 +95,7 @@ data class HostfullyBooking(
 )
 
 data class HostfullyOrder(
-        /** "125.00" --- covered by the HostfullyPropertyDetails but for logging let's keep this */
+        /** "125.00" */
         val cleaningFeeAmount: String,
         /** "0038cc82-b395-4c1a-b514-b767b70b1cd2" */
         val uid: String?,

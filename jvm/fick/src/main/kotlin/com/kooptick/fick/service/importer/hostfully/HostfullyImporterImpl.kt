@@ -3,7 +3,6 @@ package com.kooptick.fick.service.importer.hostfully
 import com.google.common.base.Preconditions.checkArgument
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableList.toImmutableList
-import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.google.common.collect.ImmutableSet.toImmutableSet
 import com.google.common.collect.Iterables
@@ -223,13 +222,15 @@ class HostfullyImporterImpl @Inject private constructor(
         bookingsByRealty: List<Pair<HoomRealty, ImmutableList<HoomBooking>>>,
         credentials: HostfullyCredentials
     ) = coroutineScope {
-        bookingsByRealty.map { (realty, bookings) ->
+        val bookingsFetchedIndividually = bookingsByRealty.map { (realty, bookings) ->
             async {
                 loadFinancesSlowly(hoom, agency, realty, bookings, credentials)
             }
         }.map { deferredBookings ->
             deferredBookings.await()
-        }
+        }.sum()
+        logger.atInfo().log("fetched a total of %s bookings individually for agency %s (%s)",
+                bookingsFetchedIndividually, agency.name, agency.uid)
     }
 
     @NonPrivateForDebugging
@@ -302,7 +303,7 @@ class HostfullyImporterImpl @Inject private constructor(
         realty: HoomRealty,
         bookings: ImmutableList<HoomBooking>,
         credentials: HostfullyCredentials
-    ) {
+    ): Int {
         checkArgument(bookings.all { it.id != null })
         logger.atInfo().log("ensuring all ${bookings.size} bookings' transactions for realty " +
                 "${realty.vendor_id_hostfully} using Hoom client @${hoom.hashCode()} and " +
@@ -332,9 +333,10 @@ class HostfullyImporterImpl @Inject private constructor(
             }
         }
 
-        // then, query the financial details of each bloody booking, one by one
+        // then, for the remainder, query the financial details of each bloody booking, one by one
+        val bookingIdsHydrated = bookingsUpdated.map { b -> b.id }.toSet()
         val bookingsToHydrate = bookings.filter {
-            isWorthRefreshing(it.importBlobHostfully!!)
+            !bookingIdsHydrated.contains(it.id) && isWorthRefreshing(it.importBlobHostfully!!)
         }.sortedWith(Comparator { b1, b2 -> comparePriority(clock, b1, b2) })
         logger.atInfo().log("querying payment info for %s booking(s) one by one",
                 bookingsToHydrate.size)
@@ -356,31 +358,50 @@ class HostfullyImporterImpl @Inject private constructor(
             return@map withOrder(it, order)
         }.filterNotNull()
         hoom.updateVendorBookings(bookingsHydrated)
+        return bookingsToHydrate.size
     }
 
     private fun isWorthRefreshing(booking: HostfullyBooking): Boolean {
-        if (booking.order != null) {
+        checkArgument(!booking.knownToBeOrderless || booking.order == null,
+                "booking is \"known to be orderless\" but has an order: %s", booking)
+        // if we've never tried fetching this order, this isn't a "refresh," it's a first-time fetch
+        if (booking.order == null && !booking.knownToBeOrderless) {
+            logger.atFine().log("will try for the very first time to fetch $ info for \"lead\" %s",
+                    booking.lead.uid)
+            return true
+        }
+        // if we checked for the order and never got it, and it's old enough, let's not check again.
+        // if we have the order, but it's old, let's not refresh. either way, old -> skip
+        if (parseCheckOutDate(booking.lead.checkOutDate) < clock.ago(Duration.ofDays(31))) {
             return false
         }
-        val status = booking.lead.status.toUpperCase()
+        // whether we have the order or we've checked for the order and never got it, there's no
+        // need to refresh $ info for a block or a decline because no money changed hands.
+        if (booking.lead.status.toUpperCase().trim().let {it == "BLOCKED" || it == "DECLINED"}) {
+            return false
+        }
         if (booking.knownToBeOrderless) {
-            if (status == "BLOCKED" || status.startsWith("CANCELLED") || status == "DECLINED") {
+            // if we checked for an order, never got one, and it's just a cancel, skip it.
+            if (booking.lead.status.toUpperCase().trim().startsWith("CANCELLED")) {
                 return false
+            } else {
+                // even though we've confirmed this booking had no financial details, we re-check
+                // because we don't understand why. it's not old, blocked, cancelled, or declined.
+                logger.atWarning().log("will fetch $ info for booking with Hostfully lead id %s; " +
+                        "we know it had no order last time, but it's not blocked, cancelled, " +
+                        "declined, or old: %s", booking.lead.uid, booking)
             }
-            val checkOut = parseCheckOutDate(booking.lead.checkOutDate)
-            if (checkOut < clock.rightNow().minus(Duration.ofDays(60))) {
-                return false
-            }
-            // even though we've confirmed this booking had no financial details, we check again
-            // because we don't understand why. it's not old, it's not blocked/cancelled/declined.
-            logger.atWarning().log("will fetch $ info for booking with Hostfully lead id %s; " +
-                    "we know it had no order last time, but it's not blocked, cancelled, " +
-                    "declined, or old: %s", booking.lead.uid, booking)
         }
         return true
     }
 
-    private fun withOrder(booking: HoomBooking, order: HostfullyOrder): HoomBooking {
+    private fun withOrder(booking: HoomBooking, orderUnadjusted: HostfullyOrder): HoomBooking {
+        val status = booking.importBlobHostfully?.lead?.status ?: ""
+        val isAborted = status.toLowerCase().trim().let {
+            it.startsWith("cancel") || it.startsWith("decline") || it.startsWith("blocked")
+        }
+        val cleaningFeeAmount = if (isAborted) "0" else orderUnadjusted.cleaningFeeAmount
+        val order = orderUnadjusted.copy(cleaningFeeAmount = cleaningFeeAmount)
         return booking.copy(
                 revenue = order.computePayout(),
                 cleaningFee = Cents(

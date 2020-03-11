@@ -10,7 +10,7 @@ final class SchedulerFlagz {
       help =
           "How many minutes to wait between the completion of the last Hostfully data refresh "
               + "and the beginning of the next one.")
-  static final Flag<Long> HOSTFULLY_REFRESH_INTERVAL_MINUTES = Flagz.valueOf(12L);
+  static final Flag<Long> HOSTFULLY_REFRESH_INTERVAL_MINUTES = Flagz.valueOf(15L);
 
   private SchedulerFlagz() {}
 }
