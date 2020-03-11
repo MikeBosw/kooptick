@@ -59,6 +59,7 @@ const GET_REALTIES = gql`
           last_name
           phone_number
           user_id
+          invoice_direction
         }
       }
       preferences_managementfeeformula {
@@ -104,6 +105,7 @@ interface RealtyFromStreem {
       readonly last_name: string
       readonly phone_number: string
       readonly user_id: string
+      readonly invoice_direction: 'payout' | 'charge'
     }
   }[]
   readonly preferences_managementfeeformula: ManagementFeeFormulaFromStreem | null
@@ -173,7 +175,8 @@ class RealtiesSubscriber implements StreemSubscriber<RealtiesData> {
               address: c.address,
               email: c.email,
               phoneNumber: c.phone_number,
-              userId: c.user_id
+              userId: c.user_id,
+              invoiceDirection: c.invoice_direction
             }
           })
           .find(() => true),

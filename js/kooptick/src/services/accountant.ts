@@ -28,6 +28,7 @@ const GET_INVOICES = gql`
         last_name
         phone_number
         user_id
+        invoice_direction
         invoices_invoiceclient_realties {
           realties_realty {
             id
@@ -72,6 +73,7 @@ const GET_INVOICE_CLIENTS = gql`
       last_name
       phone_number
       user_id
+      invoice_direction
       invoices_invoiceclient_realties {
         realties_realty {
           address
@@ -115,7 +117,8 @@ export const toNormalClient = (client: InvoiceClientFromStreem): InvoiceClient =
         userId: client.preferences_managementfeeformula.user_id,
         percentage: client.preferences_managementfeeformula.percentage
       }) ||
-      undefined
+      undefined,
+    invoiceDirection: client.invoice_direction
   }
 }
 
@@ -174,6 +177,7 @@ export interface InvoiceClientBase {
   readonly last_name: string
   readonly phone_number: string
   readonly user_id: string
+  readonly invoice_direction: 'payout' | 'charge'
 }
 
 export interface InvoiceClientStub extends InvoiceClientBase {

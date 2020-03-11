@@ -8,6 +8,7 @@ export interface InvoiceClient {
   readonly lastName: string
   readonly phoneNumber: string
   readonly userId: string
+  readonly invoiceDirection: 'payout' | 'charge'
   readonly managementFeeFormula?: ManagementFeeFormula
 }
 

@@ -168,7 +168,7 @@ export const CreateInvoiceClient: React.FunctionComponent<{
                     </Grid>
                     <Grid item>
                       <TextFieldWithState
-                        className={classes.textFieldWide}
+                        className={textFieldClass}
                         label={'Management Fee (%)'}
                         value={managementFeePercentage || ''}
                         setter={setManagementFeePercentage}
@@ -242,7 +242,8 @@ export const CreateInvoiceClient: React.FunctionComponent<{
                     phone_number: phoneNumber,
                     user_id: userInfo.id,
                     realties: realty ? [realty] : [],
-                    management_fee_formula: managementFeeFormula?.id
+                    management_fee_formula: managementFeeFormula?.id,
+                    invoice_direction: 'payout'
                   })
                   invoiceClientMaybe
                     .ifFailure(error => {
