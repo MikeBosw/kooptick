@@ -20,6 +20,7 @@ const GET_INVOICES = gql`
       name
       user_id
       created
+      direction
       invoices_invoiceclient {
         id
         address
@@ -135,6 +136,7 @@ interface InvoiceBookingStub {
 
 interface InvoiceBase {
   readonly name: string
+  readonly direction?: 'payout' | 'charge'
 }
 
 export interface InvoiceStub extends InvoiceBase {
@@ -207,7 +209,6 @@ export interface Invoice extends InvoiceBase {
   readonly customLineItems: ReadonlyArray<CustomLineItem>
   readonly userId: string
   readonly created: string
-  readonly direction?: 'payout' | 'charge'
 }
 
 export interface InvoiceFromStreem extends InvoiceBase {
@@ -267,7 +268,8 @@ class InvoiceSubscriber implements StreemSubscriber<InvoiceData> {
             id: feeFormula.id,
             percentage: feeFormula.percentage
           }) ||
-          undefined
+          undefined,
+        direction: invoice.direction
       }
     })
     this.onInvoices(invoices)
@@ -409,6 +411,7 @@ export class Accountant {
       lastName: last_name,
       phoneNumber: phone_number,
       managementFeeFormula,
+      invoiceDirection,
       ...theRest
     } = client
     /* eslint-disable @typescript-eslint/camelcase */
@@ -418,6 +421,7 @@ export class Accountant {
       last_name,
       phone_number,
       management_fee_formula: managementFeeFormula?.id,
+      invoice_direction: invoiceDirection,
       realties: realties.map(r => r.id),
       ...theRest
     }

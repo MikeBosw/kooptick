@@ -355,7 +355,7 @@ const Summary: React.FunctionComponent<{
   const classes = useStyles()
   const [title, setTitle] = useState('')
   const [editedTitle, setEditedTitle] = useState(false)
-  const [direction, setDirection] = useState(invoice.direction || 'payout')
+  const [direction, setDirection] = useState(invoice.direction || invoice.client.invoice_direction)
   const { userInfo } = useContext(AuthContext)
   const { accountant } = useContext(ServicesContext)
 
@@ -404,7 +404,14 @@ const Summary: React.FunctionComponent<{
           </Grid>
         </Grid>
         <Grid item>
-          <SelectInvoiceDirection current={direction} onSelect={setDirection} />
+          <SelectInvoiceDirection
+            current={direction}
+            onSelect={async direction => {
+              setDirection(direction)
+              const { direction: _, ...allButDirection } = invoice
+              await accountant.updateInvoice({ direction, ...allButDirection })
+            }}
+          />
         </Grid>
       </Grid>
       <Grid container direction={'column'} alignItems={'center'}>

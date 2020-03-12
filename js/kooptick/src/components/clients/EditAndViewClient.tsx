@@ -22,6 +22,7 @@ import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
 import { RealtyContext } from '../../context/RealtyContext'
 import { createOrUpdateFee } from './CreateEditCommon'
 import { ListInvoices } from '../invoices/ListInvoices'
+import { SelectInvoiceDirection } from '../accounting/SelectInvoiceDirection'
 
 const styles = (theme: Theme) => ({
   invoiceClientContainer: {},
@@ -35,7 +36,10 @@ const styles = (theme: Theme) => ({
   textFieldWide: {
     width: theme.spacing() * 40
   },
-  saveButton: {}
+  saveButton: {},
+  selectInvoiceDirection: {
+    marginTop: theme.spacing(2)
+  }
 })
 
 const useStyles = makeStyles(styles)
@@ -92,6 +96,7 @@ const EditAndViewClientImpl: React.FunctionComponent<{
   const [email, setEmail] = useState(client.email)
   const [address, setAddress] = useState(client.address)
   const [phoneNumber, setPhoneNumber] = useState(client.phoneNumber)
+  const [invoiceDirection, setInvoiceDirection] = useState(client.invoiceDirection)
   const [saveUnderway, setSaveUnderway] = useState(false)
   const [helperText, setHelperText] = useState('')
   const [isHelperTextError, setHelperTextError] = useState(false)
@@ -165,6 +170,15 @@ const EditAndViewClientImpl: React.FunctionComponent<{
                   validate={s => s.length <= 512}
                 />
               </Grid>
+              <Grid item>
+                <div className={classes.selectInvoiceDirection}>
+                  <Typography>Preferred Invoice Type</Typography>
+                  <SelectInvoiceDirection
+                    current={invoiceDirection}
+                    onSelect={setInvoiceDirection}
+                  />
+                </div>
+              </Grid>
             </Grid>
           </Grid>
           <Fade in={!!helperText}>
@@ -204,7 +218,8 @@ const EditAndViewClientImpl: React.FunctionComponent<{
                     phoneNumber,
                     address,
                     userId,
-                    managementFeeFormula
+                    managementFeeFormula,
+                    invoiceDirection
                   },
                   realties
                 )
