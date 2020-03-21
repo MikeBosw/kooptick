@@ -6,29 +6,12 @@ import { SignOut } from '../components/SignOut'
 import { Integrate } from '../components/Integrate'
 import { Invoices } from '../components/Invoices'
 import { AuthContext } from '../context/AuthContext'
-import { RealtyContext, RealtyState } from '../context/RealtyContext'
-import { IntegrationContext, IntegrationState } from '../context/IntegrationContext'
+import { RealtyContext } from '../context/RealtyContext'
+import { IntegrationContext } from '../context/IntegrationContext'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { ListRealties } from '../components/realties/ListRealties'
 import { InvoiceClients } from '../components/InvoiceClients'
-
-const isUserBrandNew = (integrationState: IntegrationState, realtyState: RealtyState) => {
-  if (!integrationState.integrationsLoaded || !realtyState.realtiesLoaded) {
-    return false
-  }
-  if (integrationState.integrations.length === 0) {
-    return true
-  }
-  const integration = integrationState.integrations[0]
-  if (integration.last_imported) {
-    return false
-  }
-  const lastIntegrationUpdate = integration.created
-  const unimported = realtyState.realties.filter(r => {
-    return !(r.last_booking_import && r.last_booking_import > lastIntegrationUpdate)
-  }).length
-  return unimported > 0
-}
+import { isUserBrandNew } from '../lib/onboarding'
 
 const MainComponent = () => {
   const authState = useContext(AuthContext)

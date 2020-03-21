@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { graphql, useStaticQuery } from 'gatsby'
 import { Helmet } from 'react-helmet'
 import { Header } from './Header'
@@ -9,6 +9,9 @@ import { navigate } from '@reach/router'
 
 import { BottomNavigation, BottomNavigationAction, makeStyles, Theme } from '@material-ui/core'
 import { AuthContext } from '../context/AuthContext'
+import { RealtyContext } from '../context/RealtyContext'
+import { isUserBrandNew } from '../lib/onboarding'
+import { IntegrationContext } from '../context/IntegrationContext'
 
 const styles = (theme: Theme) => ({
   defaultLayout: {
@@ -71,8 +74,10 @@ export const Layout = ({ children, hideLinks }: LayoutProps) => {
       }
     }
   `)
-  const { userStatus } = React.useContext(AuthContext)
-  const showAppBar = userStatus === 'authenticated'
+  const { userStatus } = useContext(AuthContext)
+  const realty = useContext(RealtyContext)
+  const integration = useContext(IntegrationContext)
+  const showAppBar = userStatus === 'authenticated' && !isUserBrandNew(integration, realty)
 
   return (
     <main className={classes.main}>
