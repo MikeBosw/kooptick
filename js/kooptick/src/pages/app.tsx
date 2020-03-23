@@ -3,7 +3,6 @@ import { Layout } from '../components/Layout'
 import { Router, useLocation } from '@reach/router'
 import SignInOrUpForm from '../components/SignInOrUpForm'
 import { SignOut } from '../components/SignOut'
-import { Integrate } from '../components/Integrate'
 import { Invoices } from '../components/Invoices'
 import { AuthContext } from '../context/AuthContext'
 import { RealtyContext } from '../context/RealtyContext'
@@ -12,6 +11,7 @@ import { LoadingScreen } from '../components/LoadingScreen'
 import { ListRealties } from '../components/realties/ListRealties'
 import { InvoiceClients } from '../components/InvoiceClients'
 import { isUserBrandNew } from '../lib/onboarding'
+import { Onboarding } from '../components/Onboarding'
 
 const MainComponent = () => {
   const authState = useContext(AuthContext)
@@ -28,7 +28,7 @@ const MainComponent = () => {
   const loaded = realtyState.realtiesLoaded && integrationState.integrationsLoaded
   const brandNewUser = isUserBrandNew(integrationState, realtyState)
   const realtyWithClientExists = loaded && realtyState.realties.some(r => !!r.client)
-  const defaultToRegister = brandNewUser
+  const defaultToOnboarding = brandNewUser
   const pathConflictsWithInvoicesRouting = location.pathname.startsWith('/app/invoice/')
   const defaultToInvoices =
     !brandNewUser && realtyWithClientExists && !pathConflictsWithInvoicesRouting
@@ -38,7 +38,7 @@ const MainComponent = () => {
       <LoadingScreen loading={!loaded} title={'Signing you in...'} />
       {loaded && (
         <Router basepath={'app'}>
-          <Integrate key={'register'} path={'register'} default={defaultToRegister} />
+          <Onboarding key={'onboarding'} path={'onboarding'} default={defaultToOnboarding} />
           <Invoices key={'invoicesForRealty'} path={'realty/:realtyId/invoice/*'} />
           <Invoices key={'invoices'} path={'invoice/*'} default={defaultToInvoices} />
           <ListRealties key={'realties'} path={'realty'} default={defaultToRealties} />

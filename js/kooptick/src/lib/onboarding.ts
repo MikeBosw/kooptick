@@ -12,9 +12,5 @@ export const isUserBrandNew = (integrationState: IntegrationState, realtyState: 
   if (integration.last_imported) {
     return false
   }
-  const lastIntegrationUpdate = integration.created
-  const unimported = realtyState.realties.filter(r => {
-    return !(r.last_booking_import && r.last_booking_import > lastIntegrationUpdate)
-  }).length
-  return unimported > 0
+  return (integration.last_status || '').trim().toUpperCase() !== 'STORED_REALTIES'
 }

@@ -1,4 +1,4 @@
-import { Container, Grid, makeStyles, Theme, Typography, withStyles } from '@material-ui/core'
+import { Container, Grid, makeStyles, Theme, Typography } from '@material-ui/core'
 import React from 'react'
 import { RisingCard } from './RisingCard'
 
@@ -9,7 +9,7 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const TemplateRaw: React.FunctionComponent<{
+export const Template: React.FunctionComponent<{
   default?: boolean
   path?: string
 }> = () => {
@@ -26,5 +26,3 @@ const TemplateRaw: React.FunctionComponent<{
     </Container>
   )
 }
-
-export const Template = withStyles(styles)(TemplateRaw)
