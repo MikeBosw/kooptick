@@ -50,8 +50,8 @@ export const HostfullyProgress: React.FunctionComponent<{
           </Grid>
           <Grid item>
             <Typography>
-              Once the initial import completes, bookings will be refreshed for you automatically.
-              Updates in Hostfully will be visible here within half an hour or less.
+              Once the initial import completes, bookings will be refreshed automatically. Updates
+              in Hostfully will be visible here within half an hour or less.
             </Typography>
           </Grid>
           <Grid item>
