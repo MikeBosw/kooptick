@@ -79,3 +79,10 @@ class InvoiceClientViewSet(AuthorizingModelViewSet):
     serializer_class = InvoiceClientSerializer
     permission_classes = [IsAuthenticated, OwnsInvoiceClient]
     pagination_class = None
+
+    def perform_destroy(self, instance: InvoiceClient):
+        for invoice in Invoice.objects.filter(client_id=instance.id):
+            BookingLineItem.objects.filter(invoice_id=invoice.id).delete()
+            CustomLineItem.objects.filter(invoice_id=invoice.id).delete()
+            invoice.delete()
+        super().perform_destroy(instance)
