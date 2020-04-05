@@ -1,4 +1,4 @@
-import { RisingCard } from './RisingCard'
+import { RisingCard } from '../RisingCard'
 import {
   Button,
   Container,
@@ -11,10 +11,11 @@ import {
   withStyles
 } from '@material-ui/core'
 import { Home } from '@material-ui/icons'
-import React from 'react'
-import { ServicesContext } from '../context/ServiceContext'
-import { IntegrationContext } from '../context/IntegrationContext'
-import { RealtyContext } from '../context/RealtyContext'
+import React, { useEffect } from 'react'
+import { ServicesContext } from '../../context/ServiceContext'
+import { IntegrationContext } from '../../context/IntegrationContext'
+import { RealtyContext } from '../../context/RealtyContext'
+import { useNavigate } from '@reach/router'
 
 const styles = (theme: Theme) => ({
   registerContainer: {},
@@ -51,13 +52,29 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
 }> = () => {
   const classes = useStyles()
   const services = React.useContext(ServicesContext)
-  const integrationState = React.useContext(IntegrationContext)
-  const realtyState = React.useContext(RealtyContext)
+  const { integrations, integrationsLoaded } = React.useContext(IntegrationContext)
+  const { realties, realtiesLoaded } = React.useContext(RealtyContext)
 
   const [apiKey, setApiKey] = React.useState('')
   const [pending, setPending] = React.useState(false)
   const [integrationId, setIntegrationId] = React.useState('')
   const [hasInternalFailure, setHasInternalFailure] = React.useState(false)
+
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!realtiesLoaded || !integrationsLoaded) {
+      return
+    }
+    const status = (integrations.find(v => v.id === integrationId)?.last_status || '').trim()
+    if (status.toUpperCase() === 'STORED_REALTIES') {
+      navigate('progress').then()
+    }
+  }, [realties, realtiesLoaded, integrations, integrationsLoaded, navigate])
+
+  if (!integrationsLoaded || !realtiesLoaded) {
+    return <span />
+  }
 
   const handleInputChange = (event: any) => {
     setApiKey(event.target.value)
@@ -82,7 +99,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
       })
   }
 
-  const integration = integrationState.integrations.find(v => v.id === integrationId)
+  const integration = integrations.find(v => v.id === integrationId)
   const hasIntegrationFailure = !!integration?.last_failed
   let helperText
   if (hasInternalFailure) {
@@ -91,18 +108,7 @@ const RegisterListingsCountRaw: React.FunctionComponent<{
     helperText = 'That key did not work. Please try again.'
   } else {
     if (pending) {
-      if (
-        integration?.last_status === 'FETCHED_REALTIES' ||
-        integration?.last_status === 'STORED_REALTIES'
-      ) {
-        const lastIntegrationUpdate = integration.last_imported || integration.created
-        const unimported = realtyState.realties.filter(r => {
-          return !(r.last_booking_import && r.last_booking_import > lastIntegrationUpdate)
-        }).length
-        helperText = `Loading bookings for ${unimported ? `${unimported} more` : 'all'} realties...`
-      } else {
-        helperText = 'Integrating with Hostfully...'
-      }
+      helperText = 'Integrating with Hostfully...'
     }
   }
   const hasError = hasInternalFailure || hasIntegrationFailure

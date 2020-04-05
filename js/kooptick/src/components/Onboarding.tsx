@@ -1,7 +1,7 @@
 import { makeStyles, Theme } from '@material-ui/core'
 import React from 'react'
 import { Router } from '@reach/router'
-import { Integrate } from './Integrate'
+import { Integrate } from './onboarding/Integrate'
 import { HostfullyProgress } from './onboarding/HostfullyProgress'
 
 const styles = (theme: Theme) => ({
