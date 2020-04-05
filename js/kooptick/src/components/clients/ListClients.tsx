@@ -7,6 +7,7 @@ import {
   DialogContentText,
   DialogTitle,
   Fab,
+  FormHelperText,
   Grid,
   IconButton,
   makeStyles,
@@ -24,6 +25,9 @@ import { useWindowDimensions } from '../../lib/browser'
 import Tooltip from '@material-ui/core/Tooltip'
 import AssignmentIcon from '@material-ui/icons/Assignment'
 import DeleteIcon from '@material-ui/icons/Delete'
+import { ServicesContext } from '../../context/ServiceContext'
+import { InvoiceClient } from '../../entity/accounting/InvoiceClient'
+import { toNormalClient } from '../../services/accountant'
 
 const styles = (theme: Theme) => ({
   clientListContainer: {},
@@ -33,51 +37,76 @@ const styles = (theme: Theme) => ({
   headerContainer: {
     marginBottom: theme.spacing() * 2
   },
-  addButton: {}
+  addButton: {},
+  errorHelperText: {
+    marginBottom: theme.spacing() * 2,
+    color: theme.palette.error.main
+  }
 })
 
 const useStyles = makeStyles(styles)
 
-type ClientRow = { id: string; name: string; address: string; phoneNumber: string; email: string }
+type ClientRow = {
+  id: string
+  name: string
+  address: string
+  phoneNumber: string
+  email: string
+  client: InvoiceClient
+}
 
 const ConfirmClientDeletion: React.FunctionComponent<{
-  client?: ClientRow
+  client?: InvoiceClient
   close: () => void
 }> = ({ client, close }) => {
-  type DeletionStatus = 'pending' | 'deleted' | 'error'
+  type DeletionStatus = 'pending' | 'error'
+  const classes = useStyles()
   const [deletionStatus, setDeletionStatus] = useState<DeletionStatus | undefined>()
+  const [errorHelperText, setErrorHelperText] = useState('')
   const { invoices, invoicesLoaded } = useContext(AccountingContext)
+  const { accountant } = useContext(ServicesContext)
   if (!invoicesLoaded || !client) {
     return <span />
   }
-  const deleteClient = () => {
+  const deleteClient = async (client: InvoiceClient) => {
     setDeletionStatus('pending')
-    console.log('pretending to delete client', client)
+    const result = await accountant.deleteInvoiceClient(client)
+    result.ifFailure(e => {
+      console.error('error deleting client:', e)
+      setErrorHelperText('An error occurred. Please try again.')
+      setDeletionStatus('error')
+    })
   }
   const invoicesOwned = invoices.filter(i => client && i.client.id === client.id)
+  const isDeleteInProgress = deletionStatus && deletionStatus !== 'error'
   return (
-    <Dialog open={!!client} onBackdropClick={deletionStatus ? undefined : close}>
+    <Dialog open={!!client} onBackdropClick={isDeleteInProgress ? undefined : close}>
       <DialogTitle>Delete Client</DialogTitle>
       <DialogContent>
+        {errorHelperText && (
+          <DialogContentText className={classes.errorHelperText}>
+            {errorHelperText}
+          </DialogContentText>
+        )}
         <DialogContentText>
-          You are about to permanently delete {client?.name}
+          You are about to permanently delete {client.firstName} {client.lastName}
           {!invoicesOwned.length
-            ? '. This client has no ' + 'invoices.'
+            ? `. This client has no invoices.`
             : ` and their ${invoicesOwned.length} invoices.`}
         </DialogContentText>
         <DialogContentText>Continue?</DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={close} disabled={!!deletionStatus}>
+        <Button onClick={close} disabled={isDeleteInProgress}>
           Cancel
         </Button>
         <Button
-          onClick={() => {
-            deleteClient()
+          onClick={async () => {
+            await deleteClient(client)
           }}
-          disabled={!!deletionStatus}
+          disabled={isDeleteInProgress}
         >
-          Delete
+          {!isDeleteInProgress ? 'Delete' : 'Deleting...'}
         </Button>
       </DialogActions>
     </Dialog>
@@ -91,7 +120,7 @@ export const ListClients: React.FunctionComponent<{
 }> = ({ location }) => {
   const classes = useStyles()
   const { size } = useWindowDimensions()
-  const [clientToDelete, setClientToDelete] = useState<ClientRow | undefined>()
+  const [clientToDelete, setClientToDelete] = useState<InvoiceClient | undefined>()
   const { invoiceClients: clients, invoiceClientsLoaded } = useContext(AccountingContext)
 
   if (!invoiceClientsLoaded) {
@@ -127,7 +156,7 @@ export const ListClients: React.FunctionComponent<{
       <Tooltip title={'Delete'}>
         <IconButton
           onClick={() => {
-            setClientToDelete(client)
+            setClientToDelete(client.client)
           }}
         >
           <DeleteIcon />
@@ -207,7 +236,7 @@ export const ListClients: React.FunctionComponent<{
           <BasicTable<ClientRow>
             dense={size === 'sm'}
             columns={columns}
-            rows={clients.map(invoice => {
+            rows={clients.map(client => {
               const {
                 id,
                 first_name: firstName,
@@ -215,9 +244,9 @@ export const ListClients: React.FunctionComponent<{
                 email,
                 phone_number: phoneNumber,
                 address
-              } = invoice
+              } = client
               const name = `${firstName} ${lastName}`
-              return { id, name, email, phoneNumber, address }
+              return { id, name, email, phoneNumber, address, client: toNormalClient(client) }
             })}
           />
         )}

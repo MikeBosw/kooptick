@@ -32,7 +32,7 @@ export class Hoom {
   }
 
   private static async http(
-    method: 'POST' | 'GET' | 'PATCH',
+    method: 'POST' | 'GET' | 'PATCH' | 'DELETE',
     path: string,
     body: any,
     headers: any
@@ -45,14 +45,17 @@ export class Hoom {
         body: body && JSON.stringify(body)
       })
     } catch (e) {
+      console.error(`HTTP fetch failed for ${normalizedPath(path)}:`, e)
       return failure(new HoomError('An error occurred. Please contact help@kooptick.com.'))
     }
     if (reply.status >= 400) {
       return failure(await HoomError.from(reply))
     }
     try {
-      return ok(await reply.json())
+      const text = await reply.text()
+      return ok((text && text.trim() && JSON.parse(text)) || undefined)
     } catch (error) {
+      console.error(`HTTP fetch succeeded, but could not get JSON from response:`, error)
       return failure(await HoomError.from(reply))
     }
   }
@@ -79,6 +82,13 @@ export class Hoom {
 
   async httpGet(path: string, accessToken?: string): Promise<Result<any, HoomError>> {
     return Hoom.http('GET', path, undefined, {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken || this.accessToken}`
+    })
+  }
+
+  async httpDelete(path: string, accessToken?: string): Promise<Result<any, HoomError>> {
+    return Hoom.http('DELETE', path, undefined, {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken || this.accessToken}`
     })

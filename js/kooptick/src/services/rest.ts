@@ -14,16 +14,16 @@ export class RestError extends Error {
   ): Promise<RestError> {
     let message: string, json: any
     try {
-      json = await reply.json()
-      message = 'HTTP error ' + reply.status
-    } catch (_) {
-      try {
-        message = await reply.text()
-      } catch (error) {
-        // we can't even fetch what the error message was?
-        console.log(error)
-        message = 'An error occurred. Please contact help@kooptick.com.'
-      }
+      message = await reply.text()
+    } catch (error) {
+      // we can't even fetch what the error message was?
+      console.error('unable to read text from HTTP response:', error)
+      message = 'An error occurred. Please contact help@kooptick.com.'
+    }
+    try {
+      json = (message && JSON.parse(message)) || undefined
+    } catch (error) {
+      console.log('unable to parse JSON from HTTP response; treating as text:', error)
     }
     return factory(message, json)
   }

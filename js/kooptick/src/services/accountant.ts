@@ -338,6 +338,12 @@ export class Accountant {
     return result
   }
 
+  async deleteInvoiceClient(client: InvoiceClient): AsyncResult<any, HoomError> {
+    const result: Result<any, HoomError> = await this.hoom.httpDelete(`clients/${client.id}/`)
+    console.log('result of invoice client deletion call:', result)
+    return result
+  }
+
   async createInvoice(invoice: InvoiceStub): AsyncResult<Invoice, HoomError> {
     const { bookings, user, client, ...theRest } = invoice
     const request = {
