@@ -1,6 +1,5 @@
 FROM linuxserver/letsencrypt
 ENV URL kooptick.com
-ENV SUBDOMAINS www
 ENV VALIDATION http
 ENV EMAIL mb@kootick.com
 ENV EXTRA_DOMAINS hoom.kooptick.com,graph.kooptick.com,api.kooptick.com,rest.kooptick.com,fick.kooptick.com

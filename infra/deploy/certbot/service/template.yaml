@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: certbot-${ENVIRONMENT}
+  labels:
+    app: certbot-${ENVIRONMENT}
+spec:
+  type: LoadBalancer
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+  - name: https
+    port: 443
+    targetPort: 443
+  selector:
+    app: certbot-${ENVIRONMENT}
+  type: LoadBalancer
+  # certbot-ip
+  loadBalancerIP: "35.223.213.113"
+
