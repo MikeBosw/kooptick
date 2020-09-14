@@ -5,11 +5,9 @@ set -eu
 sh_import kooptick/common/trim
 
 ensure_var() {
-  local VAR
-  local MSG
   VAR=$1
   MSG=${2:-}
-  VAL=$(eval 'echo ${'${VAR}':-}' | trim)
+  VAL=$(eval 'echo ${'"${VAR}"':-}' | trim)
   if [ -z "${VAL:-}" ] ; then
     if [ -z "${MSG}" ] ; then
       echo "must specify a value for ${VAR}" >&2
@@ -18,6 +16,6 @@ ensure_var() {
     fi
     false
   fi
-  echo $VAL
+  echo "${VAL}"
 }
 
