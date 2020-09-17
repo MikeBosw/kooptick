@@ -101,6 +101,8 @@ prepare_docker_rootless() {
   sudo -u rootless chmod +x /home/rootless/setup_001_install_rootless_docker.sh
   # it says we need this on https://docs.docker.com/engine/security/rootless/
   sudo loginctl enable-linger rootless
+  # to enable privileged ports
+  sudo setcap cap_net_bind_service=ep /home/rootless/bin/rootlesskit
 }
 
 install_cron() {

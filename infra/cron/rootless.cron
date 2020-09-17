@@ -1,3 +1,1 @@
 # not starting dockerd here because we SHOULD be covered having run systemctl --user enable docker
-
-docker run hello-world > /home/rootless/docker-hi.out 2> /home/rootless/docker-hi.err
