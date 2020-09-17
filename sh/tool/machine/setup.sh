@@ -37,7 +37,8 @@ install_dev_tools() {
     curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh \
       -o ~/install-oh-my-zsh.sh
     chmod +x ~/install-oh-my-zsh.sh
-    (cd ~ && ~/install-oh-my-zsh.sh) || echo "oh-my-zsh installation may have failed"
+    (cd ~ && ~/install-oh-my-zsh.sh) ||
+      echo "oh-my-zsh installation may have failed; try running ~/install-oh-my-zsh.sh" >&2
   fi
   if [ -e ~/.zshrc-footer ]; then
     grep "trim()" ~/.zshrc || cat ~/.zshrc-footer >> ~/.zshrc
