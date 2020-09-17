@@ -75,7 +75,7 @@ install_docker() {
   sudo apt-get install -y docker-ce docker-ce-cli containerd.io
 }
 
-install_docker_rootless() {
+prepare_docker_rootless() {
   ROOTLESS_NEEDED=$(sudo -u rootless echo "false" 2>/dev/null || echo "true")
   if [ "${ROOTLESS_NEEDED}" = "true" ]; then
     sudo adduser --disabled-password --gecos "" rootless
@@ -85,15 +85,13 @@ install_docker_rootless() {
     return
   fi
   install_if_missing newuidmap uidmap
-  curl -fsSL https://get.docker.com/rootless | sudo -u rootless sh
-  # not clear whether we need these variables to be in rootless's env, our env, or both...
-  # so let's add them to both, I guess
-  echo 'export XDG_RUNTIME_DIR=/home/rootless/.docker/run
-export PATH=/home/rootless/bin:$PATH
-export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' | \
-    sudo -u rootless tee -a /home/rootless/.bashrc
   # disable default docker launch
   echo manual | sudo tee /etc/init/docker.override
+  # make it possible to ssh in as this user
+  sudo -u rootless mkdir -p /home/rootless/.ssh
+  sudo -u rootless chmod 700 /home/rootless/.ssh
+  cat ~/.ssh/authorized_keys | sudo -u rootless tee /home/rootless/.ssh/authorized_keys
+  sudo -u rootless chmod 700 /home/rootless/.ssh/authorized_keys
 }
 
 install_cron() {
@@ -103,7 +101,7 @@ install_cron() {
 
 install_dev_tools
 install_docker
-install_docker_rootless
+prepare_docker_rootless
 install_cron
 
 set +eux
