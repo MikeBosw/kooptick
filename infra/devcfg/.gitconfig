@@ -1,0 +1,36 @@
+[core]
+  # editor = emacsclient
+  autocrlf = input
+	excludesfile = ~/.gitignore
+	pager = cat
+[difftool "sourcetree"]
+        prompt = false
+	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
+	path =
+[mergetool "p4merge"]
+	cmd = p4merge \"$BASE\" \"$LOCAL\" \"$REMOTE\" \"$MERGED\"
+	trustExitCode = false
+	keepBackup = false
+[alias]
+	st = status --short
+	ci = commit
+	br = branch
+	co = checkout
+	df = diff
+	lg = log -p
+	ff = merge --ff-only
+	pl = pull --ff-only
+	nuke = !git reset --hard && git clean -f -d
+	lol = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr)%Creset' --abbrev-commit --date=relative
+	who = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr)%Creset %an' --abbrev-commit --date=relative
+	uncommit = !CURRENT=$(git rev-parse HEAD) && git stash && git reset --hard HEAD\\^ && git cherry-pick -n $CURRENT && echo "use 'git stash apply' if there were changes in t\
+he working directory"
+	tweak = !git add --all && git commit --amend
+	when-merged=!/usr/local/share/git-core/contrib/git-when-merged
+[merge]
+	tool = p4merge
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process

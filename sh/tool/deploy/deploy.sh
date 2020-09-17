@@ -36,6 +36,6 @@ install_git_repo
 ssh "${MACHINE}" 'cd kooptick && ./sh/tool/machine/setup.sh'
 ssh rootless@"${MACHINE}" './setup_001_install_rootless_docker.sh'
 ssh "${MACHINE}" './install-oh-my-zsh.sh && cat ./.zshrc-footer >> ~/.zshrc'
-ssh "${MACHINE}" 'find . | xargs chmod og-wrx'
+ssh "${MACHINE}" 'chmod og-rx . && find . | xargs chmod og-wrx'
 
 set +eux
