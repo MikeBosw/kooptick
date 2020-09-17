@@ -15,6 +15,6 @@ spawn sudo su -l rootless
 expect "rootless@$env(HOST):~$ "
 send -- "$CMD\r"
 expect "rootless@$env(HOST):~$ "
-send --
+send -- 
 
 expect eof
