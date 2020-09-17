@@ -81,8 +81,7 @@ install_docker_rootless() {
   curl -fsSL https://get.docker.com/rootless | sudo -u rootless sh
   echo 'export XDG_RUNTIME_DIR=/home/rootless/.docker/run
 export PATH=/home/rootless/bin:$PATH
-export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' | \
-    sudo -u rootless tee -a /home/rootless/.bashrc
+export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' >> ~/.zshrc
 }
 
 install_dev_tools
