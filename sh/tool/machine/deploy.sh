@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
+# This script is to be run locally from your dev machine.
+
 set -eux
 
 # shellcheck disable=SC1090

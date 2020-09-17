@@ -103,6 +103,8 @@ prepare_docker_rootless() {
   sudo loginctl enable-linger rootless
   # to enable privileged ports
   sudo setcap cap_net_bind_service=ep /home/rootless/bin/rootlesskit
+  # because I can't figure out how to interact with rootless docker non-interactively
+  sudo apt-get install -y expect
 }
 
 install_cron() {
@@ -110,9 +112,14 @@ install_cron() {
   cat "${REPO}/infra/cron/rootless.cron" | sudo -u rootless crontab
 }
 
+upgrade_everything() {
+  sudo apt-get upgrade -y
+}
+
 install_dev_tools
 install_docker
 prepare_docker_rootless
 install_cron
+upgrade_everything
 
 set +eux

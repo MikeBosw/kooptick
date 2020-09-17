@@ -1,0 +1,20 @@
+#!/usr/bin/expect -f
+
+# this syntax is a superset of a shell scripting language known as tcl
+
+if { ![info exists ::env(ROOTLESS_CMD)] || "$env(ROOTLESS_CMD)" eq "" } {
+  puts stdout "ROOTLESS_CMD env variable must be set"
+  exit 1
+}
+
+set CMD "$env(ROOTLESS_CMD)"
+
+set timeout -1
+
+spawn sudo su -l rootless
+expect "rootless@$env(HOST):~$ "
+send -- "$CMD\r"
+expect "rootless@$env(HOST):~$ "
+send --
+
+expect eof
