@@ -38,7 +38,7 @@ install_dev_tools() {
       -o ~/install-oh-my-zsh.sh
     chmod +x ~/install-oh-my-zsh.sh
     (cd ~ && ~/install-oh-my-zsh.sh) ||
-      echo "oh-my-zsh installation may have failed; try running ~/install-oh-my-zsh.sh" >&2
+      echo "oh-my-zsh can only be installed manually; run ~/install-oh-my-zsh.sh"
   fi
   if [ -e ~/.zshrc-footer ]; then
     HAS_ZSHRC_FOOTER=$(grep "trim()" ~/.zshrc || echo "")
@@ -46,10 +46,6 @@ install_dev_tools() {
       echo ".zshrc footer installed already; not installing"
     else
       cat ~/.zshrc-footer >> ~/.zshrc
-      echo 'export XDG_RUNTIME_DIR=/home/rootless/.docker/run
-export PATH=/home/rootless/bin:$PATH
-export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock
-' >> ~/.zshrc
     fi
   fi
 }
@@ -95,8 +91,9 @@ install_docker_rootless() {
   echo 'export XDG_RUNTIME_DIR=/home/rootless/.docker/run
 export PATH=/home/rootless/bin:$PATH
 export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' | \
-    sudo -u rootless tee -a /home/rootless/.bashrc | \
-    tee -a ~/.zshrc
+    sudo -u rootless tee -a /home/rootless/.bashrc
+  # disable default docker launch
+  echo manual | sudo tee /etc/init/docker.override
 }
 
 install_cron() {

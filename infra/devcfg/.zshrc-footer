@@ -3,3 +3,7 @@ path+=~/bin
 trim() {
   sed 's/^[ \t]*//;s/[ \t]*$//' $*
 }
+
+export XDG_RUNTIME_DIR=/home/rootless/.docker/run
+export PATH=/home/rootless/bin:"${PATH}"
+export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock
