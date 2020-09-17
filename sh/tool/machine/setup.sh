@@ -46,10 +46,10 @@ install_dev_tools() {
       echo ".zshrc footer installed already; not installing"
     else
       cat ~/.zshrc-footer >> ~/.zshrc
-      echo "export XDG_RUNTIME_DIR=/home/rootless/.docker/run
+      echo 'export XDG_RUNTIME_DIR=/home/rootless/.docker/run
 export PATH=/home/rootless/bin:$PATH
 export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock
-" >> ~/.zshrc
+' >> ~/.zshrc
     fi
   fi
 }
