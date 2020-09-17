@@ -99,6 +99,8 @@ prepare_docker_rootless() {
   cat "${REPO}/sh/tool/machine/setup_001_install_rootless_docker.sh" |
     sudo -u rootless tee /home/rootless/setup_001_install_rootless_docker.sh
   sudo -u rootless chmod +x /home/rootless/setup_001_install_rootless_docker.sh
+  # it says we need this on https://docs.docker.com/engine/security/rootless/
+  sudo loginctl enable-linger rootless
 }
 
 install_cron() {
