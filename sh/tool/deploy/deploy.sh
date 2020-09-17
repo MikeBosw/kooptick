@@ -33,6 +33,6 @@ install_git_repo() {
 install_dot_files
 setup_git_ssh
 install_git_repo
-ssh "${MACHINE}" kooptick/sh/tool/machine/setup.sh
+ssh "${MACHINE}" 'cd kooptick && ./sh/tool/machine/setup.sh'
 
 set +eux

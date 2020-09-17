@@ -26,7 +26,7 @@ install_dev_tools() {
   install_if_missing less less
   install_if_missing curl curl
   install_if_missing wget wget
-  install_if_missing python python3
+  install_if_missing python python-is-python3
   install_if_missing http httpie
   install_if_missing jq jq
   install_if_missing zsh zsh
