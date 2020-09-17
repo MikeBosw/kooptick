@@ -1,1 +1,3 @@
-@reboot dockerd-rootless.sh --experimental
+SHELL=/bin/bash
+
+@reboot source ~/.bashrc; dockerd-rootless.sh --experimental > ~/dockerd.out 2> ~/dockerd.err
