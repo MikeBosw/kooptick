@@ -3,7 +3,7 @@
 set -eu
 
 # shellcheck disable=SC1090
-. "$(git rev-parse --show-toplevel)/sh/init.sh"
+. "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
 
 # your logic goes here
 sh_import db/db_pass_for_user

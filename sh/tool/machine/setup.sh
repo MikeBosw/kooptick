@@ -3,7 +3,7 @@
 set -eux
 
 # shellcheck disable=SC1090
-. "$(git rev-parse --show-toplevel)/sh/init.sh"
+. "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
 
 APT_UPDATED=false
 apt_update() {
