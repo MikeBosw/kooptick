@@ -79,9 +79,13 @@ install_docker_rootless() {
   apt_update
   sudo apt-get install -y uidmap
   curl -fsSL https://get.docker.com/rootless | sudo -u rootless sh
+  # I'm not sure whether we need to add these env variables to rootless's .bashrc or our .zshrc
+  # ...so let's add them to both, I guess
   echo 'export XDG_RUNTIME_DIR=/home/rootless/.docker/run
 export PATH=/home/rootless/bin:$PATH
-export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' >> ~/.zshrc
+export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' | \
+    sudo -u rootless tee -a /home/rootless/.bashrc | \
+    tee -a ~/.zshrc
 }
 
 install_dev_tools
