@@ -31,6 +31,7 @@ resource "google_compute_network" "vpc_network" {
 resource "google_compute_instance" "vm_instance" {
   name         = "ktlb-001"
   machine_type = "f1-micro"
+  tags = ["ssh","http","https"]
 
   boot_disk {
     initialize_params {
