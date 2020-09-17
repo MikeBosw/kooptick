@@ -14,11 +14,12 @@ apt_update() {
   APT_UPDATED=true
 }
 
+install_if_missing() {
+  (command -v "$1" >/dev/null && echo "$1 already installed; not installing") || \
+    (apt_update && sudo apt-get install -y "$2")
+}
+
 install_dev_tools() {
-  install_if_missing() {
-    (command -v "$1" >/dev/null && echo "$1 already installed; not installing") || \
-      (apt_update && sudo apt-get install -y "$2")
-  }
   install_if_missing git git
   install_if_missing tmux tmux
   install_if_missing vi vim
@@ -76,8 +77,7 @@ install_docker_rootless() {
     echo "run 'sudo deluser testusername' to (re-)install rootless mode"
     return
   fi
-  apt_update
-  sudo apt-get install -y uidmap
+  install_if_missing newuidmap uidmap
   curl -fsSL https://get.docker.com/rootless | sudo -u rootless sh
   # I'm not sure whether we need to add these env variables to rootless's .bashrc or our .zshrc
   # ...so let's add them to both, I guess
@@ -88,8 +88,14 @@ export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock' | \
     tee -a ~/.zshrc
 }
 
+install_cron() {
+  install_if_missing crontab cron
+  cat "${REPO}/infra/cron/rootless.cron" | sudo -u rootless crontab
+}
+
 install_dev_tools
 install_docker
 install_docker_rootless
+install_cron
 
 set +eux
