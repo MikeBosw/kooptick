@@ -1,0 +1,87 @@
+#!/usr/bin/env sh
+
+set -eux
+
+# shellcheck disable=SC1090
+. "$(git rev-parse --show-toplevel)/sh/init.sh"
+
+APT_UPDATED=false
+apt_update() {
+  if [ "${APT_UPDATED}" = true ]; then
+    return
+  fi
+  sudo apt-get update
+  APT_UPDATED=true
+}
+
+install_dev_tools() {
+  install_if_missing() {
+    (command -v "$1" >/dev/null && echo "$1 already installed; not installing") || \
+      (apt_update && sudo apt-get install -y "$2")
+  }
+  install_if_missing git git
+  install_if_missing tmux tmux
+  install_if_missing vi vim
+  install_if_missing less less
+  install_if_missing curl curl
+  install_if_missing wget wget
+  install_if_missing python python3
+  install_if_missing http httpie
+  install_if_missing jq jq
+  install_if_missing zsh zsh
+  sudo chsh -s "$(command -v zsh)" "$(whoami)"
+  if [ -e ~/.oh-my-zsh ]; then
+    echo "oh-my-zsh already installed; not installing"
+  else
+    sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" || \
+      echo "oh-my-zsh installation may have failed"
+    if [ -e ~/.zshrc-footer ]; then
+      cat ~/.zshrc-footer >> ~/.zshrc
+    fi
+  fi
+}
+
+install_docker() {
+  HAS_DOCKER=$(command -v docker || echo "")
+  if [ -n "${HAS_DOCKER}" ]; then
+    echo "Docker already installed, not installing"
+    return
+  fi
+  apt_update
+  sudo apt-get install -y \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg-agent \
+    software-properties-common
+  curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+  sudo apt-key fingerprint 0EBFCD88 | grep "9DC8 5822 9FC7 DD38 854A  E2D8 8D81 803C 0EBF CD88"
+  sudo add-apt-repository \
+    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) \
+    stable"
+  # force a re-update
+  sudo apt-get update
+  # this gets us vanilla Docker
+  sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+}
+
+install_docker_rootless() {
+  ROOTLESS_NEEDED=$(sudo -u rootless echo "false" 2>/dev/null || echo "true")
+  if [ "${ROOTLESS_NEEDED}" = "true" ]; then
+    sudo adduser --disabled-password --gecos "" rootless
+  else
+    echo "inferring that rootless mode has been set up already because rootless user already exists"
+    echo "run 'sudo deluser testusername' to (re-)install rootless mode"
+    return
+  fi
+  apt_update
+  sudo apt-get install -y uidmap
+  curl -fsSL https://get.docker.com/rootless | sudo -u rootless sh
+}
+
+install_dev_tools
+install_docker
+install_docker_rootless
+
+set +eux

@@ -1,0 +1,13 @@
+#!/usr/bin/env zsh
+
+set -eux
+
+# shellcheck disable=SC1090
+. "$(git rev-parse --show-toplevel)/sh/init.sh"
+
+sh_import docker/docker_compose
+
+docker_compose build hasura
+docker_compose up hasura
+
+set +eux

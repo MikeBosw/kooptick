@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+
+sh_import() {
+  REPO=$(git rev-parse --show-toplevel)
+  # shellcheck source=infra/lib/$1
+  . "${REPO}/sh/lib/${1}"
+}
+
+export sh_import

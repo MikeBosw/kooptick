@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+
+sh_import common/ensure_var
+
+db_pass_for_user() {
+  USER=${1:-}
+  ensure_var USER "no user specified; usage: \n$0 the_db_user" > /dev/null
+  DB_PASS_VAR=postgres-${USER}-${ENV}
+  ensure_var "${DB_PASS_VAR}"
+}

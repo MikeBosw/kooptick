@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+sh_import common/trim
+
+ensure_var() {
+  VAR=$1
+  MSG=${2:-}
+  VAL=$(printenv "${VAR}")
+  if [ -z "${VAL:-}" ] ; then
+    if [ -z "${MSG}" ] ; then
+      echo "no value found for env variable ${VAR}" >&2
+    else
+      echo "$MSG" >&2
+    fi
+    false
+  fi
+  echo "${VAL}"
+}

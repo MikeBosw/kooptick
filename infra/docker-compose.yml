@@ -1,0 +1,27 @@
+version: '3'
+
+services:
+  db:
+    image: postgres
+    ports:
+      - "5432:5432"
+  hasura:
+    build:
+      context: ./hasura/docker
+    ports:
+      - "8083:8080"
+    depends_on:
+      - "db"
+    restart: always
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:@db:5432/postgres
+      HASURA_GRAPHQL_ENABLE_CONSOLE: ${HASURA_GRAPHQL_ENABLE_CONSOLE}
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
+  ktlb:
+    build:
+      context: ./ktlb/docker
+    ports:
+      - "8081:80"
+      - "8082:443"
+    environment:
+      STAGING: ${KTLB_STAGING}

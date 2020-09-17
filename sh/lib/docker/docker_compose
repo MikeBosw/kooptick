@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+
+docker_compose() {
+  docker-compose -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/${ENV}.env" "$@"
+}
