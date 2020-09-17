@@ -39,5 +39,7 @@ ssh "${MACHINE}" 'cd kooptick && ./sh/tool/machine/setup.sh'
 ssh rootless@"${MACHINE}" './setup_001_install_rootless_docker.sh'
 ssh "${MACHINE}" './install-oh-my-zsh.sh && cat ./.zshrc-footer >> ~/.zshrc'
 ssh "${MACHINE}" 'chmod og-rx . && find . | xargs chmod og-wrx'
+# to enable privileged ports for Docker
+ssh "${MACHINE}" 'sudo setcap cap_net_bind_service=ep /home/rootless/bin/rootlesskit'
 
 set +eux
