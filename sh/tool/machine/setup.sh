@@ -36,7 +36,6 @@ install_dev_tools() {
   else
     curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh \
       -o ~/install-oh-my-zsh.sh
-    echo 'cat ~/.zshrc-footer >> ~/.zshrc' >> ~/install-oh-my-zsh.sh
     chmod +x ~/install-oh-my-zsh.sh
     (cd ~ && ~/install-oh-my-zsh.sh) ||
       echo "oh-my-zsh installation may have failed; try running ~/install-oh-my-zsh.sh" >&2
@@ -47,6 +46,10 @@ install_dev_tools() {
       echo ".zshrc footer installed already; not installing"
     else
       cat ~/.zshrc-footer >> ~/.zshrc
+      echo "export XDG_RUNTIME_DIR=/home/rootless/.docker/run
+export PATH=/home/rootless/bin:$PATH
+export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock
+" >> ~/.zshrc
     fi
   fi
 }
