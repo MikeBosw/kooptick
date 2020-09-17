@@ -41,7 +41,12 @@ install_dev_tools() {
       echo "oh-my-zsh installation may have failed; try running ~/install-oh-my-zsh.sh" >&2
   fi
   if [ -e ~/.zshrc-footer ]; then
-    grep "trim()" ~/.zshrc || cat ~/.zshrc-footer >> ~/.zshrc
+    HAS_ZSHRC_FOOTER=$(grep "trim()" ~/.zshrc || echo "")
+    if [ -n "${HAS_ZSHRC_FOOTER}" ]; then
+      echo ".zshrc footer installed already; not installing"
+    else
+      cat ~/.zshrc-footer >> ~/.zshrc
+    fi
   fi
 }
 
