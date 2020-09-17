@@ -33,7 +33,8 @@ install_dev_tools() {
   if [ -e ~/.oh-my-zsh ]; then
     echo "oh-my-zsh already installed; not installing"
   else
-    sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" || \
+    (cd ~ && \
+      sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)") || \
       echo "oh-my-zsh installation may have failed"
     if [ -e ~/.zshrc-footer ]; then
       cat ~/.zshrc-footer >> ~/.zshrc
