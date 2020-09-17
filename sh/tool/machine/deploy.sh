@@ -28,8 +28,14 @@ setup_git_ssh() {
 }
 
 install_git_repo() {
+  ssh "${MACHINE}" 'git config --global user.email $(whoami)@kooptick.com'
+  ssh "${MACHINE}" 'git config --global user.name $(whoami)@kooptick.com'
   ssh "${MACHINE}" sudo apt-get install -y git
-  ssh "${MACHINE}" "git clone git@github.com:kooptick/kooptick.git"
+  ssh ktlb "if [ ! -e kooptick ] ; then;
+      git clone git@github.com:kooptick/kooptick.git;
+    else;
+      cd kooptick && git pull;
+    fi"
 }
 
 install_dot_files
