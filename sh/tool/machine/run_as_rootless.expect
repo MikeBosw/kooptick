@@ -7,14 +7,15 @@ if { ![info exists ::env(ROOTLESS_CMD)] || "$env(ROOTLESS_CMD)" eq "" } {
   exit 1
 }
 
+set HOST [exec hostname]
 set CMD "$env(ROOTLESS_CMD)"
 
 set timeout -1
 
 spawn sudo su -l rootless
-expect "rootless@$env(HOST):~$ "
+expect "rootless@$HOST:~$ "
 send -- "$CMD\r"
-expect "rootless@$env(HOST):~$ "
+expect "rootless@$HOST:~$ "
 send -- 
 
 expect eof
