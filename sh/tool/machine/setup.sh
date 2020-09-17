@@ -34,13 +34,14 @@ install_dev_tools() {
   if [ -e ~/.oh-my-zsh ]; then
     echo "oh-my-zsh already installed; not installing"
   else
+    git clone https://github.com/ohmyzsh/ohmyzsh ~/.oh-my-zsh
     curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh \
       -o ~/install-oh-my-zsh.sh
     chmod +x ~/install-oh-my-zsh.sh
     (cd ~ && ~/install-oh-my-zsh.sh) || echo "oh-my-zsh installation may have failed"
-    if [ -e ~/.zshrc-footer ]; then
-      cat ~/.zshrc-footer >> ~/.zshrc
-    fi
+  fi
+  if [ -e ~/.zshrc-footer ]; then
+    grep "trim()" ~/.zshrc || cat ~/.zshrc-footer >> ~/.zshrc
   fi
 }
 

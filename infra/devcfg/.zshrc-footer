@@ -1,5 +1,5 @@
 path+=~/bin
 
-trim () {
+trim() {
   sed 's/^[ \t]*//;s/[ \t]*$//' $*
 }
