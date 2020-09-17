@@ -34,6 +34,7 @@ install_dot_files
 setup_git_ssh
 install_git_repo
 ssh "${MACHINE}" 'cd kooptick && ./sh/tool/machine/setup.sh'
-ssh rootless@"${MACHINE}" setup_001_install_rootless_docker.sh
+ssh rootless@"${MACHINE}" './setup_001_install_rootless_docker.sh'
+ssh "${MACHINE}" 'cd kooptick && ./sh/tool/machine/setup_002_install_oh_my_zsh.sh'
 
 set +eux

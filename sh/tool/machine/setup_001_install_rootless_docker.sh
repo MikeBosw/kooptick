@@ -8,5 +8,6 @@ curl -fsSL https://get.docker.com/rootless | sh
 echo "export PATH=/home/rootless/bin:\$PATH" >> ~/.bashrc
 echo 'export DOCKER_HOST=unix:///run/user/1002/docker.sock' >> ~/.bashrc
 systemctl --user start docker
+systemctl --user enable docker
 
 set +eux

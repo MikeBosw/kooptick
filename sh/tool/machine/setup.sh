@@ -88,8 +88,10 @@ prepare_docker_rootless() {
   install_if_missing newuidmap uidmap
   sudo systemctl stop docker
   # disable default docker launch
+  sudo systemctl disable docker
   echo manual | sudo tee /etc/init/docker.override
-  # make it possible to ssh in as this user
+  # make it possible to ssh in as this user; somehow, we cannot install rootless docker without
+  # sshing as the rootless user, per https://unix.stackexchange.com/questions/587674/
   sudo -u rootless mkdir -p /home/rootless/.ssh
   sudo -u rootless chmod 700 /home/rootless/.ssh
   cat ~/.ssh/authorized_keys | sudo -u rootless tee /home/rootless/.ssh/authorized_keys
