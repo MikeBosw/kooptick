@@ -86,6 +86,7 @@ prepare_docker_rootless() {
     return
   fi
   install_if_missing newuidmap uidmap
+  sudo systemctl stop docker
   # disable default docker launch
   echo manual | sudo tee /etc/init/docker.override
   # make it possible to ssh in as this user
@@ -93,6 +94,9 @@ prepare_docker_rootless() {
   sudo -u rootless chmod 700 /home/rootless/.ssh
   cat ~/.ssh/authorized_keys | sudo -u rootless tee /home/rootless/.ssh/authorized_keys
   sudo -u rootless chmod 700 /home/rootless/.ssh/authorized_keys
+  cat "${REPO}/sh/tool/machine/setup_001_install_rootless_docker.sh" |
+    sudo -u rootless tee /home/rootless/setup_001_install_rootless_docker.sh
+  sudo -u rootless chmod +x /home/rootless/setup_001_install_rootless_docker.sh
 }
 
 install_cron() {
