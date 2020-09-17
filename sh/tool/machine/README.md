@@ -3,8 +3,12 @@ some dev tools are installed for whoever is setting up the machine, and beyond t
 within a Docker container.
 
 To define which processes start automatically when the box starts, right now, it's a matter of 
-running `docker run --restart always <image-name>` as the `rootless` user, either via `ssh` as the
-`rootless` user or from within an interactive shell using `sudo su rootless`. There must be some way
-to accomplish this non-interactively, if nothing else by using `expect`.
+running `docker run --restart always <image-name>` as the `rootless` user, which is most easily done
+by using the `run_as_rootless.sh` script on the machine itself. Here would be an example.
+
+```
+./sh/tool/machine/run_as_rootless.sh \
+  docker run --restart always --name nginx -d -p 80:80 nginx
+```
 
 No thanks, Kubernetes.
