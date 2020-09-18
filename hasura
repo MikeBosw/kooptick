@@ -1,3 +1,3 @@
 #!/usr/bin/env sh
 
-hasura --project infra/hasura/ktdb $*
+hasura --project infra/hasura/schema $*
