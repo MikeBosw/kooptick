@@ -1,3 +1,6 @@
 - table:
     schema: public
     name: koopter
+- table:
+    schema: public
+    name: koopter_revision
