@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+
+set -eu
+
+SRC_TABLE="$1"
+
+echo "${SRC_TABLE}" | grep -q -E -v "[^a-zA-Z]" || (echo "table name can only have letters"; false)
+
+echo "CREATE TABLE ${SRC_TABLE}_revision ( LIKE ${SRC_TABLE}, revision serial NOT NULL);
+
+ALTER TABLE ${SRC_TABLE}_revision
+    ADD CONSTRAINT \"${SRC_TABLE}_revision_id_fkey\"
+        FOREIGN KEY (\"id\") REFERENCES ${SRC_TABLE}(\"id\")
+            ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+ALTER TABLE ONLY ${SRC_TABLE}_revision
+    ADD CONSTRAINT ${SRC_TABLE}_revision_pkey PRIMARY KEY (id, revision);
+
+CREATE OR REPLACE FUNCTION insert_${SRC_TABLE}_revision() RETURNS TRIGGER AS \$${SRC_TABLE}_upsert$
+    BEGIN
+        INSERT INTO ${SRC_TABLE}_revision SELECT NEW.*;
+        RETURN NEW;
+    END;
+\$${SRC_TABLE}_upsert$ LANGUAGE plpgsql;
+
+CREATE TRIGGER ${SRC_TABLE}_revision_trigger
+AFTER INSERT OR UPDATE ON ${SRC_TABLE}
+FOR EACH ROW EXECUTE PROCEDURE insert_${SRC_TABLE}_revision();
+"
+
+set +eu
