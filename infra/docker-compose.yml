@@ -14,6 +14,9 @@ services:
     depends_on:
       - "ktdb"
     restart: always
+    volumes:
+      - ./hasura/schema/migrations:/hasura-migrations
+      - ./hasura/schema/metadata:/hasura-metadata
     environment:
       HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:@ktdb:5432/kooptick
       HASURA_GRAPHQL_ENABLE_CONSOLE: ${HASURA_GRAPHQL_ENABLE_CONSOLE}
