@@ -1,7 +1,7 @@
 version: '3'
 
 services:
-  db:
+  ktdb:
     image: postgres
     ports:
       - "5432:5432"
@@ -11,10 +11,10 @@ services:
     ports:
       - "8083:8080"
     depends_on:
-      - "db"
+      - "ktdb"
     restart: always
     environment:
-      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:@db:5432/postgres
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:@ktdb:5432/postgres
       HASURA_GRAPHQL_ENABLE_CONSOLE: ${HASURA_GRAPHQL_ENABLE_CONSOLE}
       HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
   ktlb:
