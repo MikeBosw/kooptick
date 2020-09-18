@@ -2,7 +2,8 @@ version: '3'
 
 services:
   ktdb:
-    image: postgres
+    build:
+      context: ./dev/ktdb/docker
     ports:
       - "5432:5432"
   hasura:
