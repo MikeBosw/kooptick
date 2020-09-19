@@ -1,0 +1,2 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE "public"."client"("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "kooptian_id" uuid NOT NULL, "first_name" varchar(64) NOT NULL, "last_name" varchar(256) NOT NULL, "email" varchar(256) NOT NULL, "mailing_address" varchar(1024) NOT NULL, "phone_number" varchar(32) NOT NULL, PRIMARY KEY ("id") , FOREIGN KEY ("kooptian_id") REFERENCES "public"."kooptian"("id") ON UPDATE restrict ON DELETE restrict);

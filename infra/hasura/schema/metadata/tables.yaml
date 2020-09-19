@@ -1,3 +1,6 @@
 - table:
     schema: public
+    name: client
+- table:
+    schema: public
     name: kooptian
