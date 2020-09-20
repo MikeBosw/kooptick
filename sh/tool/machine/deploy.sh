@@ -12,7 +12,7 @@ GITHUB_SSH_KEY="$2"
 
 install_dot_files() {
   # shellcheck disable=SC2046
-  scp $(find "${REPO}/infra/devcfg" -type f) "${MACHINE}":
+  scp $(find "${REPO}/infra/dev/dotfiles" -type f) "${MACHINE}":
 }
 
 setup_git_ssh() {
