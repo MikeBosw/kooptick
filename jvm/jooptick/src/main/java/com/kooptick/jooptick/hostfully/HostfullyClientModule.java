@@ -1,0 +1,5 @@
+package com.kooptick.jooptick.hostfully;
+
+import com.google.inject.AbstractModule;
+
+public final class HostfullyClientModule extends AbstractModule {}

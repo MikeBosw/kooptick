@@ -1,0 +1,26 @@
+package com.kooptick.jooptick.service.echo;
+
+import com.google.common.collect.ImmutableList;
+import com.google.inject.Singleton;
+import com.kooptick.jooptick.entity.Echo;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+@Singleton
+final class EchoStorageInMemory implements EchoStorage {
+
+  private final ConcurrentLinkedQueue<Echo> history;
+
+  EchoStorageInMemory() {
+    this.history = new ConcurrentLinkedQueue<>();
+  }
+
+  @Override
+  public void insert(Echo message) {
+    history.add(message);
+  }
+
+  @Override
+  public ImmutableList<Echo> getAll() {
+    return ImmutableList.copyOf(history).reverse();
+  }
+}
