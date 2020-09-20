@@ -1,0 +1,2 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE "public"."hostfully_realty"("kooptick_id" uuid NOT NULL DEFAULT uuid_generate_v4(), "hostfully_id" text NOT NULL, "blob" jsonb NOT NULL, PRIMARY KEY ("kooptick_id") , FOREIGN KEY ("kooptick_id") REFERENCES "public"."realty"("id") ON UPDATE restrict ON DELETE restrict, UNIQUE ("kooptick_id"), UNIQUE ("hostfully_id")); COMMENT ON TABLE "public"."hostfully_realty" IS E'realty info imported from hostfully';

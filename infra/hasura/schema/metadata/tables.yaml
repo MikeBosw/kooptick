@@ -3,6 +3,9 @@
     name: client
 - table:
     schema: public
+    name: hostfully_realty
+- table:
+    schema: public
     name: kooptian
 - table:
     schema: public
