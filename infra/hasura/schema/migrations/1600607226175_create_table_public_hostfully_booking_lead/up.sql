@@ -1,0 +1,1 @@
+CREATE TABLE "public"."hostfully_booking_lead"("kooptick_id" uuid NOT NULL, "hostfully_id" text NOT NULL, "blob" jsonb NOT NULL, "import_ts" timestamp with time zone NOT NULL DEFAULT now(), PRIMARY KEY ("kooptick_id") , UNIQUE ("kooptick_id"), UNIQUE ("hostfully_id"));

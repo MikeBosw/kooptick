@@ -1,9 +1,27 @@
 - table:
     schema: public
+    name: booking
+- table:
+    schema: public
+    name: booking_revision
+- table:
+    schema: public
     name: client
 - table:
     schema: public
     name: client_revision
+- table:
+    schema: public
+    name: hostfully_booking_lead
+- table:
+    schema: public
+    name: hostfully_booking_lead_revision
+- table:
+    schema: public
+    name: hostfully_booking_order
+- table:
+    schema: public
+    name: hostfully_booking_order_revision
 - table:
     schema: public
     name: hostfully_realty
