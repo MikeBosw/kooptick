@@ -19,3 +19,6 @@
 - table:
     schema: public
     name: realty
+- table:
+    schema: public
+    name: realty_revision
