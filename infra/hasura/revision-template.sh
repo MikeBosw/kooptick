@@ -4,7 +4,7 @@ set -eu
 
 SRC_TABLE="$1"
 
-echo "${SRC_TABLE}" | grep -q -E -v "[^a-zA-Z]" || (echo "table name can only have letters"; false)
+echo "${SRC_TABLE}" | grep -q -E -v "[^a-zA-Z_]" || (echo "table name can only have letters and underscores"; false)
 
 echo "CREATE TABLE ${SRC_TABLE}_revision ( LIKE ${SRC_TABLE}, revision serial NOT NULL);
 
