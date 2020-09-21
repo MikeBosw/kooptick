@@ -1,5 +1,11 @@
 - table:
     schema: public
+    name: activity
+- table:
+    schema: public
+    name: activity_revision
+- table:
+    schema: public
     name: booking
 - table:
     schema: public
