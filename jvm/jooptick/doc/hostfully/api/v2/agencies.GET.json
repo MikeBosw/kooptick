@@ -1,0 +1,16 @@
+[
+  {
+    "uid": "718c887f-d3f6-4022-9c8f-abcbbd4b1701",
+    "name": "Book NOLA",
+    "agencyEmailAddress": "info@booknola.com",
+    "phoneNumber": "5043008225",
+    "website": "https://booknola.com/",
+    "address1": "3944 Clermont Drive",
+    "city": "New Orleans",
+    "zipCode": "70122",
+    "state": "LA",
+    "countryCode": "US",
+    "defaultCheckInTime": 16,
+    "defaultCheckOutTime": 11
+  }
+]

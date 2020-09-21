@@ -1,0 +1,69 @@
+{
+  "balance": "703.44",
+  "baseAmount": "598.00",
+  "channelCommission": 0,
+  "cleaningFeeAmount": null,
+  "cleaningFeeTaxAmount": null,
+  "currency": "USD",
+  "extraGuestFeeAmount": "0.00",
+  "leadUid": "474b1f82-33d8-45fa-bb6d-392c423df389",
+  "orderFees": [
+    {
+      "amount": "26.62",
+      "name": "General Sales and Use Tax (Louisiana)"
+    },
+    {
+      "amount": "29.90",
+      "name": "Accommodations Tax (New Orleans)"
+    },
+    {
+      "amount": "1.00",
+      "name": "Hotel Daily Fee (New Orleans)"
+    },
+    {
+      "amount": "2.00",
+      "name": "Additional Fee (New Orleans)"
+    },
+    {
+      "amount": "0.00",
+      "name": "General Sales and Use Tax (New Orleans)"
+    },
+    {
+      "amount": "0.00",
+      "name": "Lodging Tax (New Orleans)"
+    },
+    {
+      "amount": "2.66",
+      "name": "General Sales and Use Tax (Louisiana)"
+    },
+    {
+      "amount": "3.00",
+      "name": "Accommodations Tax (New Orleans)"
+    },
+    {
+      "amount": "0.00",
+      "name": "General Sales and Use Tax (New Orleans)"
+    },
+    {
+      "amount": "0.00",
+      "name": "Lodging Tax (New Orleans)"
+    },
+    {
+      "amount": "0.00",
+      "name": "General Sales and Use Tax (Louisiana)"
+    },
+    {
+      "amount": "0.00",
+      "name": "General Sales and Use Tax (New Orleans)"
+    },
+    {
+      "amount": "-19.74",
+      "name": "Airbnb Host Service Fee"
+    }
+  ],
+  "securityDepositAmount": "0.00",
+  "subTotal": "598.00",
+  "taxAmount": "0.00",
+  "total": "703.44",
+  "uid": "4f38febf-4755-4e57-9806-a17e9cd74092"
+}
