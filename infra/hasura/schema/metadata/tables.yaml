@@ -24,6 +24,12 @@
     name: hostfully_booking_order_revision
 - table:
     schema: public
+    name: hostfully_client
+- table:
+    schema: public
+    name: hostfully_client_revision
+- table:
+    schema: public
     name: hostfully_realty
 - table:
     schema: public
