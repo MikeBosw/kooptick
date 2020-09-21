@@ -3,6 +3,7 @@
 set -eu
 
 SRC_TABLE="$1"
+ID_FIELD="${2:-id}"
 
 echo "${SRC_TABLE}" | grep -q -E -v "[^a-zA-Z_]" || (echo "table name can only have letters and underscores"; false)
 
@@ -10,11 +11,11 @@ echo "CREATE TABLE ${SRC_TABLE}_revision ( LIKE ${SRC_TABLE}, revision serial NO
 
 ALTER TABLE ${SRC_TABLE}_revision
     ADD CONSTRAINT \"${SRC_TABLE}_revision_id_fkey\"
-        FOREIGN KEY (\"id\") REFERENCES ${SRC_TABLE}(\"id\")
+        FOREIGN KEY (\"${ID_FIELD}\") REFERENCES ${SRC_TABLE}(\"${ID_FIELD}\")
             ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 ALTER TABLE ONLY ${SRC_TABLE}_revision
-    ADD CONSTRAINT ${SRC_TABLE}_revision_pkey PRIMARY KEY (id, revision);
+    ADD CONSTRAINT ${SRC_TABLE}_revision_pkey PRIMARY KEY (${ID_FIELD}, revision);
 
 CREATE OR REPLACE FUNCTION insert_${SRC_TABLE}_revision() RETURNS TRIGGER AS \$${SRC_TABLE}_upsert$
     BEGIN
