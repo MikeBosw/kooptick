@@ -16,6 +16,9 @@ final class EchoStorageInMemory implements EchoStorage {
 
   @Override
   public void insert(Echo message) {
+    if (history.size() > 100 || message.message().length() > 1000) {
+      return;
+    }
     history.add(message);
   }
 

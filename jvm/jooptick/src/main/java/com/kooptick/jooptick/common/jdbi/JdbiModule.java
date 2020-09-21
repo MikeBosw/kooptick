@@ -16,7 +16,7 @@ import org.jdbi.v3.postgres.PostgresPlugin;
 public final class JdbiModule extends AbstractModule {
 
   @FlagInfo(name = "db", altName = "database", help = "the name of the database")
-  private static final Flag<String> DB_NAME = Flagz.valueOf("postgres");
+  private static final Flag<String> DB_NAME = Flagz.valueOf("kooptick");
 
   @FlagInfo(name = "db_user", altName = "database_user", help = "the database user")
   private static final Flag<String> DB_USER = Flagz.valueOf("postgres");
@@ -24,17 +24,11 @@ public final class JdbiModule extends AbstractModule {
   @Provides
   @Singleton
   Jdbi provideJdbi(Gson gson, Env env) {
-    int port;
-    switch (env) {
-      case TEST:
-        port = 5428;
-        break;
-      case PROD:
-        port = 5432;
-        break;
-      default:
-        throw new IllegalArgumentException("unrecognized env: " + env);
-    }
+    int port = switch (env) {
+      case TEST -> 5428;
+      case PROD -> 5432;
+      default -> throw new IllegalArgumentException("unrecognized env: " + env);
+    };
     String url = String.format("jdbc:postgresql://%s:%d/%s", DB_USER.get(), port, DB_NAME.get());
     Jdbi jdbi = Jdbi.create(url);
     jdbi.installPlugin(new Gson2Plugin());
