@@ -45,6 +45,12 @@
     name: import_request
 - table:
     schema: public
+    name: invoice
+- table:
+    schema: public
+    name: invoice_revision
+- table:
+    schema: public
     name: kooptian
 - table:
     schema: public

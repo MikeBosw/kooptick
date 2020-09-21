@@ -1,0 +1,2 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE "public"."invoice"("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "client_id" UUID NOT NULL, "name" varchar(128) NOT NULL, "archived" boolean NOT NULL DEFAULT false, PRIMARY KEY ("id") , FOREIGN KEY ("client_id") REFERENCES "public"."client"("id") ON UPDATE restrict ON DELETE restrict, UNIQUE ("client_id", "name", "archived")); COMMENT ON TABLE "public"."invoice" IS E'an invoice for a client';
