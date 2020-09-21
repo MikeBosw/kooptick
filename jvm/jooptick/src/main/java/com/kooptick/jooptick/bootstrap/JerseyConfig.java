@@ -3,7 +3,7 @@ package com.kooptick.jooptick.bootstrap;
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
 import com.kooptick.jooptick.common.Env;
-import com.kooptick.jooptick.entity.User;
+import com.kooptick.jooptick.entity.Kooptian;
 import javax.inject.Inject;
 import org.glassfish.hk2.api.ServiceLocator;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
@@ -49,7 +49,7 @@ final class JerseyConfig extends ResourceConfig {
         new AbstractBinder() {
           @Override
           protected void configure() {
-            bindFactory(UserProvider.class).to(User.class).in(RequestScoped.class);
+            bindFactory(KooptianProvider.class).to(Kooptian.class).in(RequestScoped.class);
           }
         });
   }

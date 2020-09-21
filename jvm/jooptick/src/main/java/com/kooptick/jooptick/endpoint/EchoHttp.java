@@ -2,7 +2,7 @@ package com.kooptick.jooptick.endpoint;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Echo;
-import com.kooptick.jooptick.entity.User;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.service.echo.EchoService;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -29,8 +29,8 @@ public final class EchoHttp {
 
   @POST
   @Produces(MediaType.APPLICATION_JSON)
-  public Echo echo(Echo message, @Context User user) {
-    System.out.println("echoing a message to " + user.username());
+  public Echo echo(Echo message, @Context Kooptian kooptian) {
+    System.out.println("echoing a message to " + kooptian.username());
     return echoService.echo(message);
   }
 
