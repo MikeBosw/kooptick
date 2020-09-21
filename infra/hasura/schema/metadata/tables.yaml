@@ -36,6 +36,9 @@
     name: hostfully_realty_revision
 - table:
     schema: public
+    name: import_request
+- table:
+    schema: public
     name: kooptian
 - table:
     schema: public
