@@ -48,6 +48,12 @@
     name: invoice
 - table:
     schema: public
+    name: invoice_activity
+- table:
+    schema: public
+    name: invoice_activity_revision
+- table:
+    schema: public
     name: invoice_booking
 - table:
     schema: public
