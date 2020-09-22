@@ -15,7 +15,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,10 +32,12 @@ public final class IntegrationScheduler {
   private final ConcurrentSkipListMap<ImportRequest, ImportTask> stateByRequest;
   private final ExecutorService importExecutor;
   private final ScheduledExecutorService requestPoller;
+  private final IntegrationStepperHostfully stepperHostfully;
 
   @Inject
-  IntegrationScheduler(Ktdb ktdb) {
+  IntegrationScheduler(Ktdb ktdb, IntegrationStepperHostfully stepperHostfully) {
     this.ktdb = ktdb;
+    this.stepperHostfully = stepperHostfully;
     this.stateByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
@@ -95,9 +96,13 @@ public final class IntegrationScheduler {
     }
   }
 
+  /** Performs the next step this task needs and then updates that task in the database. */
   private ImportTask iterate(ImportTask task) {
     try {
-      return getNextStep(task).call();
+      var stepper = getIntegrationStepper(task.request().vendor());
+      var nextStep = stepper.getNextStep(task);
+      var updatedTask = nextStep.call();
+      return persistPersistently(updatedTask);
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("failed to iterate on task %s", task);
       var failedTask =
@@ -118,6 +123,14 @@ public final class IntegrationScheduler {
     }
   }
 
+  private IntegrationStepper getIntegrationStepper(Vendor vendor) {
+    if (vendor == Vendor.HOSTFULLY) {
+      return stepperHostfully;
+    } else {
+      throw new UnsupportedOperationException("Vendor %s is not supported".formatted(vendor));
+    }
+  }
+
   private ImportTask persistPersistently(ImportTask task) {
     while (true) {
       try {
@@ -135,10 +148,6 @@ public final class IntegrationScheduler {
       }
     }
     return task;
-  }
-
-  private Callable<ImportTask> getNextStep(ImportTask task) {
-    throw new UnsupportedOperationException("Unimplemented method.");
   }
 
   private Optional<ImportTask> claimAvailableTask() {
