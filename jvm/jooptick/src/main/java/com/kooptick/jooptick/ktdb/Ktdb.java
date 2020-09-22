@@ -7,6 +7,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyBooking;
 import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestId;
@@ -102,6 +103,10 @@ INSERT INTO import_state VALUES (:request_id::uuid, :blob)
                 .bind("request_id", state.requestId().value())
                 .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
                 .execute());
+  }
+
+  public ImmutableList<HostfullyBooking> getHostfullyBookings(Kooptian kooptian) {
+    throw new UnsupportedOperationException("Unimplemented method.");
   }
 
   private static record HostfullyRequestDetails(String apiKey) {}

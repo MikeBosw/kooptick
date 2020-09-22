@@ -10,6 +10,8 @@ public class JsonModule extends AbstractModule {
   @Singleton
   @Provides
   Gson provideGson() {
-    return new GsonBuilder().create();
+    return new GsonBuilder()
+        .registerTypeAdapterFactory(ImmutableCollectionAdapterFactory.create())
+        .create();
   }
 }

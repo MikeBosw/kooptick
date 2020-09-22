@@ -2,6 +2,7 @@ package com.kooptick.jooptick.scheduler.entity;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.google.common.collect.ComparisonChain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import java.time.Instant;
@@ -10,10 +11,19 @@ import java.util.Optional;
 public record ImportRequest(
     ImportRequestId id,
     Instant created,
-    Kooptian user,
+    Kooptian kooptian,
     Vendor vendor,
-    Optional<ImportCredentialsHostfully> credentialsHostfully) {
+    Optional<ImportCredentialsHostfully> credentialsHostfully)
+    implements Comparable<ImportRequest> {
   public ImportRequest {
     checkArgument(credentialsHostfully.isPresent() == (vendor == Vendor.HOSTFULLY));
+  }
+
+  @Override
+  public int compareTo(ImportRequest o) {
+    return ComparisonChain.start()
+        .compare(created, o.created)
+        .compare(id.value(), o.id.value())
+        .result();
   }
 }

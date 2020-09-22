@@ -3,6 +3,7 @@ package com.kooptick.jooptick.ktdb;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.truth.Truth.assertThat;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.bootstrap.Modules;
@@ -24,8 +25,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class KtdbTest {
+
   private static final ImportCredentialsHostfully REQUEST_DETAILS =
       new ImportCredentialsHostfully("apiKey");
+  private static final ImmutableList<String> LIST_OF_FAILURES =
+      ImmutableList.of("because I failed this one time");
   private static Ktdb ktdb;
   private static Jdbi jdbi;
   private String kooptianId;
@@ -51,15 +55,12 @@ class KtdbTest {
             new ImportRequestId(requestId),
             Vendor.HOSTFULLY,
             ImportStatus.IN_PROGRESS,
-            Optional.of(
-                new ImportBlobHostfully(
-                    Optional.of("agencyUid"), Optional.of("leads"), Optional.of("orders"))));
+            LIST_OF_FAILURES,
+            Optional.of(new ImportBlobHostfully(Optional.of("anAgencyUid"), Optional.empty())));
     ktdb.updateImport(expected);
 
     final ImmutableSet<ImportState> result =
-        ktdb.getAllImports().stream()
-            .map(ImportRequestState::state)
-            .collect(toImmutableSet());
+        ktdb.getAllImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
 
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }

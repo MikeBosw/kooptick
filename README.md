@@ -10,3 +10,8 @@
 3. For each machine created, run the following.
 
    `./sh/tool/machine/deploy.sh each-ssh-alias ~/.ssh/some_local_key_with_git_access`
+
+# TODO
+
+* Confirm that there is always a client in Hostfully for every property. Otherwise, we need a 
+client creation screen.

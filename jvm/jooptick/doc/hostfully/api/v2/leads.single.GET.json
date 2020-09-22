@@ -1,0 +1,21 @@
+{
+  "adultCount": 2,
+  "booked": null,
+  "checkInDate": "2019-04-18",
+  "checkOutDate": "2019-04-19",
+  "childrenCount": 0,
+  "city": null,
+  "email": "kayla-89kmq70oqbg9iwl4@guest.airbnb.com",
+  "externalBookingID": "HMAFACZRQK",
+  "firstName": "Kayla",
+  "lastName": "Keys",
+  "petCount": 0,
+  "phoneNumber": "15044323041",
+  "preferredCurrency": "USD",
+  "preferredLocale": "en",
+  "propertyUid": "0becbe67-6dc1-4230-920c-57224d8bf5cf",
+  "source": "DIRECT_AIRBNB",
+  "state": null,
+  "status": "ARCHIVED",
+  "uid": "25f254ae-5e66-47b7-bbac-8e77ce2054b0"
+}
