@@ -30,9 +30,14 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     }
     var hostfullyBlob = hostfullyBlobMaybe.get();
     if (hostfullyBlob.properties().isEmpty()) {
-      return () -> initHostfullyProperties(task);
+      return () -> initHostfullyPropertyUids(task);
     }
     var hostfullyProperties = hostfullyBlob.properties().get();
+    var propertyWithoutBlob =
+        hostfullyProperties.stream().filter(p -> p.blob().isEmpty()).findAny();
+    if (propertyWithoutBlob.isPresent()) {
+      return () -> initHostfullyPropertyBlob(task, propertyWithoutBlob.get());
+    }
     var propertyWithoutLeads =
         hostfullyProperties.stream().filter(p -> p.leads().isEmpty()).findAny();
     if (propertyWithoutLeads.isPresent()) {
@@ -64,7 +69,12 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 
-  ImportTask initHostfullyProperties(ImportTask task) {
+  private ImportTask initHostfullyPropertyBlob(
+      ImportTask task, HostfullyProperty hostfullyProperty) {
+    throw new UnsupportedOperationException("Unimplemented method.");
+  }
+
+  ImportTask initHostfullyPropertyUids(ImportTask task) {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 

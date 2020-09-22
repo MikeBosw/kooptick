@@ -1,6 +1,5 @@
 package com.kooptick.jooptick.hostfully;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.common.flogger.FluentLogger;
@@ -60,9 +59,6 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   @Override
   public JsonElement get(String uri, HostfullyCredentials credentials)
       throws HostfullyRateLimitException {
-    checkArgument(
-        !uri.startsWith("/")
-            && (!uri.contains("?") || uri.substring(0, uri.indexOf('?')).endsWith("/")));
     try {
       connections.acquire();
       var rateLimit =

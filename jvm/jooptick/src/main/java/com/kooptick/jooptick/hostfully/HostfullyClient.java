@@ -1,8 +1,15 @@
 package com.kooptick.jooptick.hostfully;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
+
+import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -29,7 +36,7 @@ public final class HostfullyClient {
       this.credentials = credentials;
     }
 
-    public String getAgencyId() throws HostfullyRateLimitException {
+    public HostfullyAgency getAgency() throws HostfullyRateLimitException {
       var agencies = http.get("/agencies", credentials).getAsJsonArray();
       if (agencies.size() > 1) {
         throw new HumanReadableException(
@@ -42,7 +49,26 @@ public final class HostfullyClient {
             "This Hostfully account has no agencies.",
             "user %s has %s agencies: %s".formatted(kooptian, agencies.size(), agencies));
       }
-      return agencies.get(0).getAsJsonObject().get("uid").getAsString();
+      return new HostfullyAgency(agencies.get(0).getAsJsonObject());
+    }
+
+    public ImmutableList<HostfullyProperty> getProperties(HostfullyAgency agency)
+        throws HostfullyRateLimitException {
+      var propertyUids =
+          http.get("/properties?agencyUid=%s".formatted(agency.id()), credentials)
+              .getAsJsonObject()
+              .get("propertiesUids")
+              .getAsJsonArray();
+      return ImmutableList.copyOf(propertyUids).stream()
+          .map(
+              uid ->
+                  new HostfullyProperty(
+                      new HostfullyPropertyId(uid.getAsString()),
+                      Optional.empty(),
+                      Optional.empty(),
+                      Optional.empty(),
+                      Optional.empty()))
+          .collect(toImmutableList());
     }
   }
 }
