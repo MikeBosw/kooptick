@@ -1,7 +1,9 @@
 package com.kooptick.jooptick.scheduler;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
+import com.google.common.base.Throwables;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -9,8 +11,11 @@ import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
 import com.kooptick.jooptick.scheduler.entity.ImportStatus;
+import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.ConcurrentNavigableMap;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,8 +28,9 @@ import javax.inject.Singleton;
 @Singleton
 public final class IntegrationScheduler {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private static final int IMPORT_RUNNER_COUNT = 8;
   private final Ktdb ktdb;
-  private final ConcurrentNavigableMap<ImportRequest, ImportTask> stateByRequest;
+  private final ConcurrentSkipListMap<ImportRequest, ImportTask> stateByRequest;
   private final ExecutorService importExecutor;
   private final ScheduledExecutorService requestPoller;
 
@@ -35,7 +41,7 @@ public final class IntegrationScheduler {
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
         Executors.newFixedThreadPool(
-            8,
+            IMPORT_RUNNER_COUNT,
             r -> {
               var t = new Thread(r);
               t.setName("import-runner-%d".formatted(importThreadCount.incrementAndGet()));
@@ -59,32 +65,125 @@ public final class IntegrationScheduler {
   }
 
   private void runImportsForever() {
+    // the reason to avoid busy-waiting is that we use up resources unnecessarily, but I don't think
+    // we actually are doing that, so let's busy-wait, 'cuz that's conceptually a lot simpler than
+    // setting up a wait-notify mechanism.
+    for (int i = 0; i < IMPORT_RUNNER_COUNT; i++) {
+      this.importExecutor.submit(
+          () -> {
+            while (true) {
+              try {
+                claimAvailableTask()
+                    .ifPresent(
+                        t -> {
+                          var updatedTask = iterate(t);
+                          if (updatedTask.importState().status() == ImportStatus.TERMINATED) {
+                            stateByRequest.remove(updatedTask.request());
+                          } else {
+                            stateByRequest.replace(updatedTask.request(), updatedTask);
+                          }
+                        });
+                //noinspection BusyWait
+                Thread.sleep(10);
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                logger.atInfo().log("terminating import worker because thread was interrupted");
+                break;
+              }
+            }
+          });
+    }
+  }
+
+  private ImportTask iterate(ImportTask task) {
+    try {
+      return getNextStep(task).call();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("failed to iterate on task %s", task);
+      var failedTask =
+          task.withStatus(ImportTask.Status.AVAILABLE)
+              .withImportState(
+                  task.importState()
+                      .withFailure(
+                          "%s: %s: %s"
+                              .formatted(
+                                  e.getClass(),
+                                  e.getMessage(),
+                                  Throwables.getStackTraceAsString(e))));
+      if (failedTask.failures().size() >= 3) {
+        return persistPersistently(
+            task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED)));
+      }
+      return task;
+    }
+  }
+
+  private ImportTask persistPersistently(ImportTask task) {
+    while (true) {
+      try {
+        ktdb.updateImport(task.importState());
+        break;
+      } catch (Exception exception) {
+        logger.atSevere().withCause(exception).log(
+            "was unable to persist %s to ktdb; this will be retried until it works", task);
+        try {
+          //noinspection BusyWait
+          Thread.sleep(10000);
+        } catch (InterruptedException interruptedException) {
+          throw new RuntimeException(interruptedException);
+        }
+      }
+    }
+    return task;
+  }
+
+  private Callable<ImportTask> getNextStep(ImportTask task) {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 
+  private Optional<ImportTask> claimAvailableTask() {
+    final var tasksAvailableMaybe =
+        stateByRequest.values().stream()
+            .filter(e -> e.taskStatus() == ImportTask.Status.AVAILABLE)
+            .collect(toImmutableSet());
+    Optional<ImportTask> result = Optional.empty();
+    for (ImportTask task : tasksAvailableMaybe) {
+      final var old =
+          stateByRequest.replace(task.request(), task.withStatus(ImportTask.Status.OWNED));
+      if (Objects.requireNonNull(old).taskStatus() == ImportTask.Status.AVAILABLE) {
+        // we got it
+        result = Optional.of(task);
+        break;
+      }
+    }
+    return result;
+  }
+
   private void pollRequestsForever() {
+    // if polling the database every 50 ms turns out to be expensive then let's add a Hasura Action.
+    // the reason to avoid busy-waiting is that we use up resources unnecessarily, but I don't think
+    // we actually are doing that, so let's busy-wait, 'cuz that's a lot conceptually simpler than
+    // setting up a wait-notify mechanism.
     this.requestPoller.scheduleWithFixedDelay(
         () -> {
           try {
             pollRequests();
           } catch (Exception e) {
-            logger.atSevere().withCause(e).log("ktdb request poll failed, busy-waiting for 30s");
+            logger.atSevere().withCause(e).log("ktdb request poll failed, pausing for 30s");
             try {
-              Thread.sleep(30);
+              Thread.sleep(Duration.ofSeconds(30).toMillis());
             } catch (InterruptedException interruptedException) {
-              Thread.currentThread().interrupt();
-              logger.atInfo().withCause(e).log(
-                  "while busy-waiting in response to a ktdb request poll failure, was interrupted");
+              throw new RuntimeException(interruptedException);
             }
           }
         },
         0,
-        1,
-        TimeUnit.SECONDS);
+        50,
+        TimeUnit.MILLISECONDS);
   }
 
   private void pollRequests() {
-    final List<ImportRequestState> allImports = ktdb.getAllImports();
+    final List<ImportRequestState> allImports = ktdb.getLiveImports();
     for (ImportRequestState integration : allImports) {
       if (integration.state().status() == ImportStatus.TERMINATED) {
         continue;

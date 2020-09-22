@@ -45,7 +45,7 @@ class KtdbTest {
   @Test
   void test_updateState_success() {
     assertThat(
-            ktdb.getAllImports().stream()
+            ktdb.getLiveImports().stream()
                 .map(ImportRequestState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
@@ -60,7 +60,7 @@ class KtdbTest {
     ktdb.updateImport(expected);
 
     final ImmutableSet<ImportState> result =
-        ktdb.getAllImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
+        ktdb.getLiveImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
 
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }

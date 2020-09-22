@@ -7,12 +7,12 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.hostfully.HostfullyBooking;
 import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestId;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
+import com.kooptick.jooptick.scheduler.entity.ImportStatus;
 import java.time.Instant;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -34,7 +34,7 @@ public final class Ktdb {
     this.gson = gson;
   }
 
-  public ImmutableList<ImportRequestState> getAllImports() {
+  public ImmutableList<ImportRequestState> getLiveImports() {
     record Row(
         String userId,
         String username,
@@ -58,7 +58,9 @@ public final class Ktdb {
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN import_state ON import_request.id = import_state.import_request_id
-                    WHERE import_request.vendor = 'hostfully'
+                    WHERE import_request.vendor = 'hostfully' AND (
+                      import_state.terminated IS NULL or import_state.terminated <> true
+                    )
                     ORDER BY import_request.created_ts DESC
                     """)
                     .map(
@@ -96,17 +98,14 @@ public final class Ktdb {
         h ->
             h.createUpdate(
                     """
-INSERT INTO import_state VALUES (:request_id::uuid, :blob)
-  ON CONFLICT (import_request_id) DO UPDATE
-    SET blob = :blob
+INSERT INTO import_state (import_request_id, blob, terminated)
+  VALUES (:request_id::uuid, :blob, :terminated)
+  ON CONFLICT (import_request_id) DO UPDATE SET blob = :blob, terminated = :terminated
 """)
                 .bind("request_id", state.requestId().value())
                 .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
+                .bind("terminated", state.status() == ImportStatus.TERMINATED)
                 .execute());
-  }
-
-  public ImmutableList<HostfullyBooking> getHostfullyBookings(Kooptian kooptian) {
-    throw new UnsupportedOperationException("Unimplemented method.");
   }
 
   private static record HostfullyRequestDetails(String apiKey) {}

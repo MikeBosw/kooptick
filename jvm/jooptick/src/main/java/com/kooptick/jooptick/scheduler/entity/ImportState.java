@@ -19,4 +19,17 @@ public record ImportState(
   public ImportState(ImportRequestId requestId, Vendor vendor) {
     this(requestId, vendor, ImportStatus.NOT_YET_STARTED, ImmutableList.of(), Optional.empty());
   }
+
+  public ImportState withFailure(String failure) {
+    return new ImportState(
+        requestId,
+        vendor,
+        status,
+        ImmutableList.<String>builder().addAll(failures).add(failure).build(),
+        blobFromHostfully);
+  }
+
+  public ImportState withStatus(ImportStatus status) {
+    return new ImportState(requestId, vendor, status, failures, blobFromHostfully);
+  }
 }
