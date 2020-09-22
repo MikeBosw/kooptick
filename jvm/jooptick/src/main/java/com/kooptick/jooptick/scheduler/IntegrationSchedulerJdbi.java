@@ -4,6 +4,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
+import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
@@ -24,14 +25,15 @@ final class IntegrationSchedulerJdbi {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final Jdbi jdbi;
+  private final Gson gson;
 
   @Inject
-  IntegrationSchedulerJdbi(Jdbi jdbi) {
+  IntegrationSchedulerJdbi(Jdbi jdbi, Gson gson) {
     this.jdbi = jdbi;
+    this.gson = gson;
   }
 
   ImmutableList<ImportRequestState> getAllRequestState() {
-    record HostfullyRequestDetails(String apiKey) {}
     record Row(
         String userId,
         String username,
@@ -39,9 +41,10 @@ final class IntegrationSchedulerJdbi {
         Instant created,
         HostfullyRequestDetails details,
         Optional<ImportState> state) {}
-    return jdbi.withHandle(
-            handle ->
-                handle
+    return jdbi
+        .withHandle(
+            h ->
+                h
                     .createQuery(
                         """
                     SELECT
@@ -57,28 +60,42 @@ final class IntegrationSchedulerJdbi {
                     WHERE import_request.vendor = 'hostfully'
                     ORDER BY import_request.created_ts DESC
                     """)
-                    .mapTo(QualifiedType.of(Row.class).with(Json.class)))
+                    .map(
+                        row ->
+                            new Row(
+                                row.getColumn("user_id", String.class),
+                                row.getColumn("username", String.class),
+                                row.getColumn("request_id", String.class),
+                                row.getColumn("created", Instant.class),
+                                gson.fromJson(
+                                    row.getColumn("details", String.class),
+                                    HostfullyRequestDetails.class),
+                                Optional.ofNullable(row.getColumn("state", String.class))
+                                    .map(s -> gson.fromJson(s, ImportState.class))))
+                    .stream()
+                    .collect(toImmutableList()))
+        .stream()
         .map(
-            r ->
+            row ->
                 new ImportRequestState(
                     new ImportRequest(
-                        new ImportRequestId(r.requestId),
-                        r.created,
-                        new Kooptian(r.userId, r.username),
+                        new ImportRequestId(row.requestId),
+                        row.created,
+                        new Kooptian(row.userId, row.username),
                         Vendor.HOSTFULLY,
-                        new ImportCredentialsHostfully(r.details.apiKey)),
-                    r.state.orElse(new ImportState(new ImportRequestId(r.requestId)))))
+                        Optional.of(new ImportCredentialsHostfully(row.details.apiKey))),
+                    row.state.orElse(
+                        new ImportState(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
         .collect(toImmutableList());
   }
 
   void updateState(ImportState state) {
     logger.atInfo().log("import state update: %s", state);
     jdbi.useHandle(
-        handle ->
-            handle
-                .createUpdate(
+        h ->
+            h.createUpdate(
                     """
-INSERT INTO import_state VALUES (:request_id, :blob)
+INSERT INTO import_state VALUES (:request_id::uuid, :blob)
   ON CONFLICT (import_request_id) DO UPDATE
     SET blob = :blob
 """)
@@ -86,4 +103,6 @@ INSERT INTO import_state VALUES (:request_id, :blob)
                 .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
                 .execute());
   }
+
+  private static record HostfullyRequestDetails(String apiKey) {}
 }

@@ -23,9 +23,8 @@ final class EchoStorageJdbi implements EchoStorage {
   @Override
   public void insert(Echo echo) {
     jdbi.useHandle(
-        handle ->
-            handle
-                .createUpdate("INSERT INTO echo (json) VALUES (:echo)")
+        h ->
+            h.createUpdate("INSERT INTO echo (blob) VALUES (:echo)")
                 .bindByType("echo", echo, QualifiedType.of(Echo.class).with(Json.class))
                 .execute());
   }
@@ -33,9 +32,8 @@ final class EchoStorageJdbi implements EchoStorage {
   @Override
   public ImmutableList<Echo> getAll() {
     return jdbi.withHandle(
-        handle ->
-            handle
-                .createQuery("SELECT json FROM echo ORDER BY created DESC")
+        h ->
+            h.createQuery("SELECT blob FROM echo ORDER BY created DESC")
                 .mapTo(QualifiedType.of(Echo.class).with(Json.class))
                 .collect(toImmutableList()));
   }
