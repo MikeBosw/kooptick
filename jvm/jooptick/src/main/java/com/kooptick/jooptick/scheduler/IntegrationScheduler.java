@@ -74,16 +74,23 @@ public final class IntegrationScheduler {
           () -> {
             while (true) {
               try {
-                claimAvailableTask()
-                    .ifPresent(
-                        t -> {
-                          var updatedTask = iterate(t);
-                          if (updatedTask.importState().status() == ImportStatus.TERMINATED) {
-                            stateByRequest.remove(updatedTask.request());
-                          } else {
-                            stateByRequest.replace(updatedTask.request(), updatedTask);
-                          }
-                        });
+                var availableTaskMaybe = claimAvailableTask();
+                if (availableTaskMaybe.isEmpty()) {
+                  //noinspection BusyWait
+                  Thread.sleep(100);
+                  continue;
+                }
+                var task = availableTaskMaybe.get();
+                var updatedTask = iterate(task);
+                if (task.importState().equals(updatedTask.importState())) {
+                  logger.atWarning().log(
+                      "%s: was unable to progress on this, perhaps we hit a rate limit?", task);
+                }
+                if (updatedTask.importState().status() == ImportStatus.TERMINATED) {
+                  stateByRequest.remove(updatedTask.request());
+                } else {
+                  stateByRequest.replace(updatedTask.request(), updatedTask);
+                }
                 //noinspection BusyWait
                 Thread.sleep(10);
               } catch (InterruptedException e) {
@@ -102,7 +109,10 @@ public final class IntegrationScheduler {
       var stepper = getIntegrationStepper(task.request().vendor());
       var nextStep = stepper.getNextStep(task);
       var updatedTask = nextStep.call();
-      return persistPersistently(updatedTask);
+      if (!task.importState().equals(updatedTask.importState())) {
+        persistPersistently(updatedTask);
+      }
+      return updatedTask;
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("failed to iterate on task %s", task);
       var failedTask =

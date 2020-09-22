@@ -4,13 +4,22 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.util.concurrent.Callables;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.hostfully.HostfullyClient;
 import com.kooptick.jooptick.scheduler.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportStatus;
 import java.util.concurrent.Callable;
+import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
 final class IntegrationStepperHostfully implements IntegrationStepper {
+  private final HostfullyClient hostfully;
+
+  @Inject
+  IntegrationStepperHostfully(HostfullyClient hostfully) {
+    this.hostfully = hostfully;
+  }
+
   @Override
   public Callable<ImportTask> getNextStep(ImportTask task) {
     checkArgument(task.importState().status() != ImportStatus.TERMINATED);
