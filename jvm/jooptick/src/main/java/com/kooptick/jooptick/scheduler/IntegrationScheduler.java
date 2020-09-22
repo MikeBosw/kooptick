@@ -5,8 +5,10 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.base.Throwables;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
@@ -33,11 +35,14 @@ public final class IntegrationScheduler {
   private final ExecutorService importExecutor;
   private final ScheduledExecutorService requestPoller;
   private final IntegrationStepperHostfully stepperHostfully;
+  private final KooptianNotifier notifier;
 
   @Inject
-  IntegrationScheduler(Ktdb ktdb, IntegrationStepperHostfully stepperHostfully) {
+  IntegrationScheduler(
+      Ktdb ktdb, IntegrationStepperHostfully stepperHostfully, KooptianNotifier notifier) {
     this.ktdb = ktdb;
     this.stepperHostfully = stepperHostfully;
+    this.notifier = notifier;
     this.stateByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
@@ -125,7 +130,10 @@ public final class IntegrationScheduler {
                                   e.getClass(),
                                   e.getMessage(),
                                   Throwables.getStackTraceAsString(e))));
-      if (failedTask.failures().size() >= 3) {
+      if (e instanceof HumanReadableException) {
+        notifier.tell(e.getMessage());
+      }
+      if (failedTask.failures().size() >= 3 || e instanceof HumanReadableException) {
         return persistPersistently(
             task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED)));
       }

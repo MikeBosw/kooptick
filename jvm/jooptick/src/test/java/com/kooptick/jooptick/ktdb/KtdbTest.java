@@ -5,12 +5,14 @@ import static com.google.common.truth.Truth.assertThat;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
+import com.google.gson.JsonParser;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.bootstrap.Modules;
 import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
+import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.scheduler.entity.ImportBlobHostfully;
-import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestId;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
@@ -26,8 +28,7 @@ import org.junit.jupiter.api.Test;
 
 class KtdbTest {
 
-  private static final ImportCredentialsHostfully REQUEST_DETAILS =
-      new ImportCredentialsHostfully("apiKey");
+  private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("apiKey");
   private static final ImmutableList<String> LIST_OF_FAILURES =
       ImmutableList.of("because I failed this one time");
   private static Ktdb ktdb;
@@ -42,6 +43,24 @@ class KtdbTest {
     jdbi = injector.getInstance(Jdbi.class);
   }
 
+  private static ImportState createImportState(String requestId) {
+    return new ImportState(
+        new ImportRequestId(requestId),
+        Vendor.HOSTFULLY,
+        ImportStatus.IN_PROGRESS,
+        LIST_OF_FAILURES,
+        Optional.of(
+            new ImportBlobHostfully(
+                Optional.of(
+                    new HostfullyAgency(
+                        JsonParser.parseString(
+                                """
+                            {"uid": "anAgencyUid"}
+                            """)
+                            .getAsJsonObject())),
+                Optional.empty())));
+  }
+
   @Test
   void test_updateState_success() {
     assertThat(
@@ -50,18 +69,12 @@ class KtdbTest {
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
-    final ImportState expected =
-        new ImportState(
-            new ImportRequestId(requestId),
-            Vendor.HOSTFULLY,
-            ImportStatus.IN_PROGRESS,
-            LIST_OF_FAILURES,
-            Optional.of(new ImportBlobHostfully(Optional.of("anAgencyUid"), Optional.empty())));
+    final ImportState expected = createImportState(requestId);
+
     ktdb.updateImport(expected);
 
     final ImmutableSet<ImportState> result =
         ktdb.getLiveImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
-
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }
 
@@ -88,7 +101,7 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
                           .bindByType(
                               "blob",
                               REQUEST_DETAILS,
-                              QualifiedType.of(ImportCredentialsHostfully.class).with(Json.class))
+                              QualifiedType.of(HostfullyCredentials.class).with(Json.class))
                           .bind("kooptian_id", kooptianId)
                           .executeAndReturnGeneratedKeys("id")
                           .mapTo(String.class)

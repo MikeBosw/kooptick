@@ -7,7 +7,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
+import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestId;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
@@ -86,7 +86,7 @@ public final class Ktdb {
                         row.created,
                         new Kooptian(row.userId, row.username),
                         Vendor.HOSTFULLY,
-                        Optional.of(new ImportCredentialsHostfully(row.details.apiKey))),
+                        Optional.of(new HostfullyCredentials(row.details.apiKey))),
                     row.state.orElse(
                         new ImportState(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
         .collect(toImmutableList());

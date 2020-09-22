@@ -25,8 +25,8 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     checkArgument(task.importState().status() != ImportStatus.TERMINATED);
     checkArgument(task.taskStatus() != ImportTask.Status.AVAILABLE);
     var hostfullyBlobMaybe = task.importState().blobFromHostfully();
-    if (hostfullyBlobMaybe.flatMap(ImportBlobHostfully::agencyUid).isEmpty()) {
-      return () -> initHostfullyBlob(task);
+    if (hostfullyBlobMaybe.flatMap(ImportBlobHostfully::agency).isEmpty()) {
+      return () -> initHostfullyAgency(task);
     }
     var hostfullyBlob = hostfullyBlobMaybe.get();
     if (hostfullyBlob.properties().isEmpty()) {
@@ -68,7 +68,7 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 
-  ImportTask initHostfullyBlob(ImportTask task) {
+  ImportTask initHostfullyAgency(ImportTask task) {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 }

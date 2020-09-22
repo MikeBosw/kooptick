@@ -4,14 +4,13 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.common.flogger.FluentLogger;
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.common.thread.RateLimit;
-import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
+import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -41,7 +40,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final Env env;
   private final HttpClient http;
   private final RateLimit.Factory rateLimitFactory;
-  private final ConcurrentMap<ImportCredentialsHostfully, RateLimit> rateLimitByCredentials;
+  private final ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials;
   private final Semaphore connections = new Semaphore(6);
   private final ExecutorService recordingExecutor;
 
@@ -50,7 +49,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
       Env env,
       HttpClient http,
       RateLimit.Factory rateLimitFactory,
-      ConcurrentMap<ImportCredentialsHostfully, RateLimit> rateLimitByCredentials) {
+      ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials) {
     this.env = env;
     this.http = http;
     this.rateLimitFactory = rateLimitFactory;
@@ -58,7 +57,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     this.recordingExecutor = Executors.newSingleThreadExecutor();
   }
 
-  private JsonElement get(String uri, ImportCredentialsHostfully credentials)
+  @Override
+  public JsonElement get(String uri, HostfullyCredentials credentials)
       throws HostfullyRateLimitException {
     checkArgument(
         !uri.startsWith("/")
@@ -118,7 +118,6 @@ final class HostfullyHttpImpl implements HostfullyHttp {
       } catch (Exception e) {
         logger.atSevere().withCause(e).log("could not determine remaining Hostfully quota");
       }
-      new Gson();
       var json = JsonParser.parseString(response.body());
       record(uri, json);
       return json;
@@ -129,7 +128,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     }
   }
 
-  private void record(String url, JsonElement json) {
+  private void record(String url, JsonElement content) {
     var recordingDirAsString = HostfullyFlagz.HOSTFULLY_RECORDING_DIR.get();
     if (recordingDirAsString.isEmpty()) {
       return;
@@ -152,7 +151,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
             Path file = Files.createFile(dir.resolve("$name.json"));
             var jsonWithUrl = new JsonObject();
             jsonWithUrl.add("uri", new JsonPrimitive(url));
-            jsonWithUrl.add("response", json);
+            jsonWithUrl.add("response", content);
             Files.writeString(file, jsonWithUrl.toString());
           } catch (IOException | NoSuchAlgorithmException e) {
             logger.atSevere().withCause(e).log();

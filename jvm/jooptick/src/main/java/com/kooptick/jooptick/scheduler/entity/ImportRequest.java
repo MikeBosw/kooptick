@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.common.collect.ComparisonChain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -13,7 +14,7 @@ public record ImportRequest(
     Instant created,
     Kooptian kooptian,
     Vendor vendor,
-    Optional<ImportCredentialsHostfully> credentialsHostfully)
+    Optional<HostfullyCredentials> credentialsHostfully)
     implements Comparable<ImportRequest> {
   public ImportRequest {
     checkArgument(credentialsHostfully.isPresent() == (vendor == Vendor.HOSTFULLY));
