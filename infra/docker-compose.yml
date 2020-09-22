@@ -29,3 +29,12 @@ services:
       - "8082:443"
     environment:
       STAGING: ${KTLB_STAGING}
+  jooptick-build:
+    build:
+      context: ../jvm/jooptick/build/docker
+    environment:
+      ENV: test
+      KTDB_PORT: ${KTDB_PORT}
+    volumes:
+      - ~/.m2:/root/.m2
+      - ../jvm/jooptick/build/docker/app:/usr/src/app

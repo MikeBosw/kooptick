@@ -2,6 +2,14 @@
 
 set -eux
 
+set -eux
+
+export ENV=test
+# shellcheck disable=SC1090
+. "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
+
+sh_import docker/docker_compose
+
 if [ "${1:-}" = "--reset" ]; then
   RESET=true
   shift
@@ -12,16 +20,18 @@ fi
 HERE=$(dirname "$0")
 SRC="${HERE}/.."
 DST="${HERE}/docker/app/"
-DOCKER_FILE="${HERE}/docker/docker-compose.yml"
 APP="jooptick-build"
 rm -rf app/src app/lib app/pom.xml
 cp -R "${HERE}/docker/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
 if [ "${RESET}" = "true" ]; then
-  docker-compose -p "${APP}" -f "${DOCKER_FILE}" build "${APP}"
-  docker-compose -p "${APP}" -f "${DOCKER_FILE}" down
-  docker-compose -p "${APP}" -f "${DOCKER_FILE}" run -e BUILD_CACHE=true "${APP}"
-  docker-compose -p "${APP}" -f "${DOCKER_FILE}" up -d "${APP}"
+  docker_compose build jooptick-build
+  docker_compose kill jooptick-build
+  docker_compose rm -f jooptick-build
+  # this terminates
+  docker_compose run -e BUILD_CACHE=true jooptick-build
+  # this does not
+  docker_compose up -d jooptick-build
 fi
-docker-compose -p "${APP}" -f "${DOCKER_FILE}" exec "${APP}" "$@"
+docker_compose exec "${APP}" "$@"
 
 set +eux
