@@ -72,6 +72,7 @@ final class IntegrationSchedulerJdbi {
   }
 
   void updateState(ImportState state) {
+    logger.atInfo().log("import state update: %s", state);
     jdbi.useHandle(
         handle ->
             handle
