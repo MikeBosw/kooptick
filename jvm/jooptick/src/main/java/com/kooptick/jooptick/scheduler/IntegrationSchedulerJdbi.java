@@ -2,8 +2,17 @@ package com.kooptick.jooptick.scheduler;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.entity.Echo;
+import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
+import com.kooptick.jooptick.scheduler.entity.ImportRequest;
+import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
+import com.kooptick.jooptick.scheduler.entity.ImportState;
+import java.time.Instant;
+import java.util.Optional;
+import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;
@@ -15,17 +24,46 @@ final class IntegrationSchedulerJdbi {
 
   private final Jdbi jdbi;
 
+  @Inject
   IntegrationSchedulerJdbi(Jdbi jdbi) {
     this.jdbi = jdbi;
   }
 
-  public void start() {
-    logger.atInfo().log("starting integration scheduler");
-    jdbi.withHandle(
-        handle ->
-            handle
-                .createQuery("SELECT blob FROM echo ORDER BY created DESC")
-                .mapTo(QualifiedType.of(Echo.class).with(Json.class))
-                .collect(toImmutableList()));
+  ImmutableList<ImportRequestState> getAllRequestState() {
+    record HostfullyRequestDetails(String apiKey) {}
+    record Row(
+        String userId,
+        String username,
+        Instant created,
+        HostfullyRequestDetails details,
+        Optional<ImportState> state) {}
+    return jdbi.withHandle(
+            handle ->
+                handle
+                    .createQuery(
+                        """
+                    SELECT
+                      kooptian_id as user_id,
+                      kooptian.username,
+                      import_request.created_ts as created,
+                      import_request.blob as details,
+                      import_state.blob as state
+                    FROM import_request
+                    INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+                    LEFT JOIN import_state ON import_request.id = import_state.import_request_id
+                    WHERE import_request.vendor = 'hostfully'
+                    ORDER BY import_request.created_ts DESC
+                    """)
+                    .mapTo(QualifiedType.of(Row.class).with(Json.class)))
+        .map(
+            r ->
+                new ImportRequestState(
+                    new ImportRequest(
+                        r.created,
+                        new Kooptian(r.userId, r.username),
+                        Vendor.HOSTFULLY,
+                        new ImportCredentialsHostfully(r.details.apiKey)),
+                    r.state.orElse(new ImportState())))
+        .collect(toImmutableList());
   }
 }
