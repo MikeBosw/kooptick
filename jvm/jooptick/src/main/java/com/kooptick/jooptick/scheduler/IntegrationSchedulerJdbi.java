@@ -75,7 +75,12 @@ final class IntegrationSchedulerJdbi {
     jdbi.useHandle(
         handle ->
             handle
-                .createUpdate("INSERT INTO import_state VALUES (:request_id, :blob)")
+                .createUpdate(
+                    """
+INSERT INTO import_state VALUES (:request_id, :blob)
+  ON CONFLICT (import_request_id) DO UPDATE
+    SET blob = :blob
+""")
                 .bind("request_id", state.requestId().value())
                 .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
                 .execute());
