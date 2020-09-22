@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler;
+package com.kooptick.jooptick.ktdb;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.truth.Truth.assertThat;
@@ -23,10 +23,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class IntegrationSchedulerJdbiTest {
+class KtdbTest {
   private static final ImportCredentialsHostfully REQUEST_DETAILS =
       new ImportCredentialsHostfully("apiKey");
-  private static IntegrationSchedulerJdbi scheduler;
+  private static Ktdb ktdb;
   private static Jdbi jdbi;
   private String kooptianId;
   private String requestId;
@@ -34,14 +34,14 @@ class IntegrationSchedulerJdbiTest {
   @BeforeAll
   static void beforeAll() {
     Injector injector = Modules.injector(Env.TEST);
-    scheduler = injector.getInstance(IntegrationSchedulerJdbi.class);
+    ktdb = injector.getInstance(Ktdb.class);
     jdbi = injector.getInstance(Jdbi.class);
   }
 
   @Test
   void test_updateState_success() {
     assertThat(
-            scheduler.getAllRequestState().stream()
+            ktdb.getAllImports().stream()
                 .map(ImportRequestState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
@@ -54,10 +54,10 @@ class IntegrationSchedulerJdbiTest {
             Optional.of(
                 new ImportBlobHostfully(
                     Optional.of("agencyUid"), Optional.of("leads"), Optional.of("orders"))));
-    scheduler.updateState(expected);
+    ktdb.updateImport(expected);
 
     final ImmutableSet<ImportState> result =
-        scheduler.getAllRequestState().stream()
+        ktdb.getAllImports().stream()
             .map(ImportRequestState::state)
             .collect(toImmutableSet());
 

@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler;
+package com.kooptick.jooptick.ktdb;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
@@ -21,19 +21,19 @@ import org.jdbi.v3.core.qualifier.QualifiedType;
 import org.jdbi.v3.json.Json;
 
 @Singleton
-final class IntegrationSchedulerJdbi {
+public final class Ktdb {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final Jdbi jdbi;
   private final Gson gson;
 
   @Inject
-  IntegrationSchedulerJdbi(Jdbi jdbi, Gson gson) {
+  Ktdb(Jdbi jdbi, Gson gson) {
     this.jdbi = jdbi;
     this.gson = gson;
   }
 
-  ImmutableList<ImportRequestState> getAllRequestState() {
+  public ImmutableList<ImportRequestState> getAllImports() {
     record Row(
         String userId,
         String username,
@@ -89,7 +89,7 @@ final class IntegrationSchedulerJdbi {
         .collect(toImmutableList());
   }
 
-  void updateState(ImportState state) {
+  public void updateImport(ImportState state) {
     logger.atInfo().log("import state update: %s", state);
     jdbi.useHandle(
         h ->
