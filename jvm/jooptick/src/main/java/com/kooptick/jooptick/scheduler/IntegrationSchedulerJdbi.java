@@ -8,6 +8,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.scheduler.entity.ImportCredentialsHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
+import com.kooptick.jooptick.scheduler.entity.ImportRequestId;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
 import java.time.Instant;
@@ -34,6 +35,7 @@ final class IntegrationSchedulerJdbi {
     record Row(
         String userId,
         String username,
+        String requestId,
         Instant created,
         HostfullyRequestDetails details,
         Optional<ImportState> state) {}
@@ -45,6 +47,7 @@ final class IntegrationSchedulerJdbi {
                     SELECT
                       kooptian_id as user_id,
                       kooptian.username,
+                      import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.blob as details,
                       import_state.blob as state
@@ -59,11 +62,12 @@ final class IntegrationSchedulerJdbi {
             r ->
                 new ImportRequestState(
                     new ImportRequest(
+                        new ImportRequestId(r.requestId),
                         r.created,
                         new Kooptian(r.userId, r.username),
                         Vendor.HOSTFULLY,
                         new ImportCredentialsHostfully(r.details.apiKey)),
-                    r.state.orElse(new ImportState())))
+                    r.state.orElse(new ImportState(new ImportRequestId(r.requestId)))))
         .collect(toImmutableList());
   }
 }
