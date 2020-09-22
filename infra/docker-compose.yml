@@ -5,12 +5,12 @@ services:
     build:
       context: ./dev/ktdb/docker
     ports:
-      - "5432:5432"
+      - ${EXPOSED_KTDB_PORT}:5432
   hasura:
     build:
       context: ./hasura/docker
     ports:
-      - "8083:8080"
+      - ${EXPOSED_HASURA_PORT}:8080
     depends_on:
       - "ktdb"
     restart: always

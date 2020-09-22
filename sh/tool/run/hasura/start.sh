@@ -7,7 +7,6 @@ set -eux
 
 sh_import docker/docker_compose
 
-docker_compose build hasura
-docker_compose up hasura
+docker_compose up --build -d hasura
 
 set +eux
