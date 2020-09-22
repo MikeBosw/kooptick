@@ -1,0 +1,1 @@
+COMMENT ON TABLE "public"."import_state" IS E'the current state of a Kooptian\'s import request. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.';
