@@ -24,11 +24,12 @@ public final class JdbiModule extends AbstractModule {
   @Provides
   @Singleton
   Jdbi provideJdbi(Gson gson, Env env) {
-    int port = switch (env) {
-      case TEST -> 5428;
-      case PROD -> 5432;
-      default -> throw new IllegalArgumentException("unrecognized env: " + env);
-    };
+    int port =
+        switch (env) {
+          case TEST -> 5428;
+          case PROD -> 5432;
+          default -> throw new IllegalArgumentException("unrecognized env: " + env);
+        };
     String url = String.format("jdbc:postgresql://%s:%d/%s", DB_USER.get(), port, DB_NAME.get());
     Jdbi jdbi = Jdbi.create(url);
     jdbi.installPlugin(new Gson2Plugin());
