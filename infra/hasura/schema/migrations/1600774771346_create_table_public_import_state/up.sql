@@ -1,0 +1,1 @@
+CREATE TABLE "public"."import_state"("import_request_id" uuid NOT NULL, "blob" jsonb NOT NULL, PRIMARY KEY ("import_request_id") , FOREIGN KEY ("import_request_id") REFERENCES "public"."import_request"("id") ON UPDATE restrict ON DELETE restrict);
