@@ -70,4 +70,14 @@ final class IntegrationSchedulerJdbi {
                     r.state.orElse(new ImportState(new ImportRequestId(r.requestId)))))
         .collect(toImmutableList());
   }
+
+  void updateState(ImportState state) {
+    jdbi.useHandle(
+        handle ->
+            handle
+                .createUpdate("INSERT INTO import_state VALUES (:request_id, :blob)")
+                .bind("request_id", state.requestId().value())
+                .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
+                .execute());
+  }
 }

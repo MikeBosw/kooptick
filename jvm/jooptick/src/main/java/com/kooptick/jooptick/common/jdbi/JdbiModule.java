@@ -26,8 +26,7 @@ public final class JdbiModule extends AbstractModule {
   Jdbi provideJdbi(Gson gson, Env env) {
     int port =
         switch (env) {
-          case TEST -> 5428;
-          case PROD -> 5432;
+          case TEST, PROD -> 5432;
           default -> throw new IllegalArgumentException("unrecognized env: " + env);
         };
     String url = String.format("jdbc:postgresql://%s:%d/%s", DB_USER.get(), port, DB_NAME.get());
