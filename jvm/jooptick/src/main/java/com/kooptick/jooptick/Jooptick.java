@@ -1,8 +1,8 @@
 package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.integration.IntegrationScheduler;
 import com.kooptick.jooptick.main.ServerMain;
-import com.kooptick.jooptick.scheduler.IntegrationScheduler;
 import javax.inject.Inject;
 import org.glassfish.grizzly.http.server.HttpServer;
 

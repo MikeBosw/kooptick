@@ -14,7 +14,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.scheduler.entity.ImportTask;
+import com.kooptick.jooptick.integration.entity.ImportTask;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 

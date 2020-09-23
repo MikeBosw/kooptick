@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler;
+package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
@@ -15,9 +15,9 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.hostfully.HostfullyClient;
 import com.kooptick.jooptick.hostfully.WrongNumberOfOwnersException;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
-import com.kooptick.jooptick.scheduler.entity.ImportBlobHostfully;
-import com.kooptick.jooptick.scheduler.entity.ImportStatus;
-import com.kooptick.jooptick.scheduler.entity.ImportTask;
+import com.kooptick.jooptick.integration.entity.ImportBlobHostfully;
+import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportTask;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;

@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler.entity;
+package com.kooptick.jooptick.integration.entity;
 
 import static com.google.common.base.Preconditions.checkArgument;
 

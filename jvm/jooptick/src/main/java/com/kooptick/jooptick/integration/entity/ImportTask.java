@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler.entity;
+package com.kooptick.jooptick.integration.entity;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;

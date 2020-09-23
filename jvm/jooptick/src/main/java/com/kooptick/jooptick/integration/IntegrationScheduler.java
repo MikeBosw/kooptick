@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler;
+package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
@@ -13,11 +13,11 @@ import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
-import com.kooptick.jooptick.scheduler.entity.ImportRequest;
-import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
-import com.kooptick.jooptick.scheduler.entity.ImportState;
-import com.kooptick.jooptick.scheduler.entity.ImportStatus;
-import com.kooptick.jooptick.scheduler.entity.ImportTask;
+import com.kooptick.jooptick.integration.entity.ImportRequest;
+import com.kooptick.jooptick.integration.entity.ImportRequestState;
+import com.kooptick.jooptick.integration.entity.ImportState;
+import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportTask;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;

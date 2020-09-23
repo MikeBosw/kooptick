@@ -19,7 +19,7 @@ import com.kooptick.jooptick.common.thread.ThreadModule;
 import com.kooptick.jooptick.common.time.TimeModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
-import com.kooptick.jooptick.scheduler.IntegrationSchedulerModule;
+import com.kooptick.jooptick.integration.IntegrationSchedulerModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;

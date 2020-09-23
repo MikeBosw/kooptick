@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.scheduler;
+package com.kooptick.jooptick.integration;
 
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
