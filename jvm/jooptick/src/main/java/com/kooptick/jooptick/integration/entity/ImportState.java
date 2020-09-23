@@ -19,6 +19,7 @@ public record ImportState(
 
   public ImportState {
     checkArgument(blobFromHostfully.isEmpty() || vendor == Vendor.HOSTFULLY);
+    checkArgument(status == ImportStatus.TERMINATED || successness != ImportSuccess.SUCCESS);
   }
 
   public ImportState(ImportRequestId requestId, Vendor vendor) {

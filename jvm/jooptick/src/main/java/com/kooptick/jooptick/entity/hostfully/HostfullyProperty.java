@@ -9,7 +9,7 @@ import java.util.Optional;
 public record HostfullyProperty(
     HostfullyPropertyId id,
     Optional<JsonObject> blob,
-    Optional<HostfullyOwner> owner,
+    Optional<HostfullyOwnerOrNobody> owner,
     Optional<ImmutableList<HostfullyLead>> leads,
     Optional<ImmutableList<HostfullyOrder>> orders) {
   public HostfullyProperty(HostfullyPropertyId id) {
@@ -29,7 +29,7 @@ public record HostfullyProperty(
     return new HostfullyProperty(id, blob, owner, leads, Optional.of(orders));
   }
 
-  public HostfullyProperty withOwner(HostfullyOwner owner) {
+  public HostfullyProperty withOwner(HostfullyOwnerOrNobody owner) {
     return new HostfullyProperty(id, blob, Optional.of(owner), leads, orders);
   }
 }

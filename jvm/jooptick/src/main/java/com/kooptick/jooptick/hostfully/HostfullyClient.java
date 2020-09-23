@@ -15,6 +15,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -65,7 +66,7 @@ final class HostfullyClient {
     public ImmutableList<HostfullyProperty> getProperties(HostfullyAgency agency)
         throws RateLimitException {
       var propertyUids =
-          http.get("/properties?agencyUid=%s".formatted(agency.id()), credentials)
+          http.get("/properties?agencyUid=%s".formatted(agency.id().value()), credentials)
               .getAsJsonObject()
               .get("propertiesUids")
               .getAsJsonArray();
@@ -78,7 +79,8 @@ final class HostfullyClient {
         throws RateLimitException {
       checkArgument(property.leads().isEmpty());
       var leads =
-          http.get("/leads?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
+          http.get("/leads?propertyUid=%s".formatted(property.id().value()), credentials)
+              .getAsJsonArray();
       return ImmutableList.copyOf(leads).stream()
           .map(o -> new HostfullyLead(o.getAsJsonObject()))
           .collect(toImmutableList());
@@ -88,22 +90,26 @@ final class HostfullyClient {
         throws RateLimitException {
       checkArgument(property.orders().isEmpty());
       var orders =
-          http.get("/leads?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
+          http.get("/orders?propertyUid=%s".formatted(property.id().value()), credentials)
+              .getAsJsonArray();
       return ImmutableList.copyOf(orders).stream()
           .map(o -> new HostfullyOrder(o.getAsJsonObject()))
           .collect(toImmutableList());
     }
 
-    public HostfullyOwner getOwner(HostfullyProperty property)
+    public Optional<HostfullyOwner> getOwner(HostfullyProperty property)
         throws RateLimitException, WrongNumberOfOwnersException {
       checkArgument(property.owner().isEmpty());
       var owners =
-          http.get("/owner?propertyUid=%s".formatted(property.id().value()), credentials)
+          http.get("/owners?propertyUid=%s".formatted(property.id().value()), credentials)
               .getAsJsonArray();
-      if (owners.size() != 1) {
+      if (owners.size() > 1) {
         throw new WrongNumberOfOwnersException(kooptian, property, owners);
       }
-      return new HostfullyOwner(owners.get(0).getAsJsonObject());
+      if (owners.size() == 0) {
+        return Optional.empty();
+      }
+      return Optional.of(new HostfullyOwner(owners.get(0).getAsJsonObject()));
     }
 
     public HostfullyProperty getPropertyWithBlob(HostfullyProperty property)

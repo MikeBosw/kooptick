@@ -12,7 +12,7 @@ public final class WrongNumberOfOwnersException extends Exception {
 
   public WrongNumberOfOwnersException(
       Kooptian kooptian, HostfullyProperty property, JsonArray owners) {
-    super("%s has %s owner(s); should have 1: %s".formatted(kooptian, owners.size(), owners));
+    super("%s has %s owner(s); should have <= 1: %s".formatted(kooptian, owners.size(), owners));
     this.kooptian = kooptian;
     this.property = property;
     this.owners = owners;

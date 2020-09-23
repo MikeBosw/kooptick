@@ -139,7 +139,7 @@ public final class IntegrationScheduler {
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("failed to iterate on task %s", task);
       var failedTask =
-          task.withStatus(ImportTask.Status.AVAILABLE)
+          task.withAvailability(ImportTask.Availability.AVAILABLE)
               .withImportState(
                   task.importState()
                       .withFailure(
@@ -202,16 +202,23 @@ public final class IntegrationScheduler {
   private Optional<ImportTask> claimAvailableTask() {
     final var tasksAvailableMaybe =
         stateByRequest.values().stream()
-            .filter(e -> e.taskStatus() == ImportTask.Status.AVAILABLE)
+            .filter(e -> e.taskAvailability() == ImportTask.Availability.AVAILABLE)
             .filter(e -> e.waitUntil().map(t -> clock.rightNow().compareTo(t) > 0).orElse(true))
             .collect(toImmutableSet());
     Optional<ImportTask> result = Optional.empty();
-    for (ImportTask task : tasksAvailableMaybe) {
+    for (ImportTask taskAvailable : tasksAvailableMaybe) {
+      var taskClaimed = taskAvailable.withAvailability(ImportTask.Availability.CLAIMED);
       final var old =
-          stateByRequest.replace(task.request(), task.withStatus(ImportTask.Status.OWNED));
-      if (Objects.requireNonNull(old).taskStatus() == ImportTask.Status.AVAILABLE) {
+          Objects.requireNonNull(stateByRequest.replace(taskClaimed.request(), taskClaimed));
+      if (old.taskAvailability() == ImportTask.Availability.AVAILABLE
+          && old.importState().status() != ImportStatus.TERMINATED) {
         // we got it
-        result = Optional.of(task);
+        result =
+            Optional.of(
+                taskClaimed.withImportState(
+                    taskClaimed
+                        .importState()
+                        .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS)));
         break;
       }
     }
@@ -258,7 +265,6 @@ public final class IntegrationScheduler {
 
   private void enqueue(ImportRequest request, ImportState state) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
-    this.stateByRequest.putIfAbsent(
-        request, new ImportTask(ImportTask.Status.AVAILABLE, request, state, Optional.empty()));
+    this.stateByRequest.putIfAbsent(request, new ImportTask(request, state));
   }
 }

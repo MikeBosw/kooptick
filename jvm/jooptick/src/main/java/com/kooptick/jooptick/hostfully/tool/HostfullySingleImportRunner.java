@@ -1,0 +1,53 @@
+package com.kooptick.jooptick.hostfully.tool;
+
+import com.google.common.flogger.FluentLogger;
+import com.google.gson.Gson;
+import com.kooptick.jooptick.bootstrap.Flags;
+import com.kooptick.jooptick.bootstrap.Logging;
+import com.kooptick.jooptick.bootstrap.Modules;
+import com.kooptick.jooptick.common.EnvFlagz;
+import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.hostfully.HostfullyIntegrationStepper;
+import com.kooptick.jooptick.integration.entity.ImportRequest;
+import com.kooptick.jooptick.integration.entity.ImportRequestId;
+import com.kooptick.jooptick.integration.entity.ImportState;
+import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportSuccess;
+import com.kooptick.jooptick.integration.entity.ImportTask;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.logging.Level;
+
+final class HostfullySingleImportRunner {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
+  public static void main(String[] args) throws RateLimitException {
+    Logging.setFormat();
+    Logging.setLevel(Level.FINE);
+    Flags.initFlagz(args);
+    var stepper = Modules.injector(EnvFlagz.env()).getInstance(HostfullyIntegrationStepper.class);
+    var request =
+        new ImportRequest(
+            new ImportRequestId("manual"),
+            Instant.now(),
+            new Kooptian("me", "me"),
+            Vendor.HOSTFULLY,
+            Optional.of(new HostfullyCredentials(ToolFlagz.API_KEY.get())));
+    var state = new ImportState(request.id(), Vendor.HOSTFULLY);
+    var task =
+        new ImportTask(request, state)
+            .withAvailability(ImportTask.Availability.CLAIMED)
+            .withImportState(state.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
+    var gson = new Gson();
+    while (task.importState().status() != ImportStatus.TERMINATED) {
+      var step = stepper.getNextStep(task);
+      var newTask = step.perform();
+      logger.atFiner().log("old task: %s", gson.toJson(task));
+      logger.atFiner().log("new task: %s", gson.toJson(newTask));
+      task = newTask;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.main;
 
 import com.kooptick.jooptick.bootstrap.Flags;
+import com.kooptick.jooptick.bootstrap.Logging;
 import com.kooptick.jooptick.bootstrap.Modules;
 import com.kooptick.jooptick.common.EnvFlagz;
 import java.io.IOException;
@@ -20,6 +21,7 @@ public abstract class ServerMain {
   }
 
   public static <T extends ServerMain> void run(String[] args, Class<T> caller) throws Exception {
+    Logging.setFormat();
     Flags.initFlagz(args);
     Modules.injector(EnvFlagz.env()).getInstance(caller).start();
   }

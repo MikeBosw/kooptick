@@ -6,11 +6,13 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
@@ -25,6 +27,7 @@ import javax.inject.Singleton;
 
 @Singleton
 public final class HostfullyIntegrationStepper implements IntegrationStepper {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final HostfullyClient hostfully;
 
   @Inject
@@ -80,7 +83,9 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   @Override
   public IntegrationStep getNextStep(ImportTask task) {
     checkArgument(task.importState().status() != ImportStatus.TERMINATED);
-    checkArgument(task.taskStatus() != ImportTask.Status.AVAILABLE);
+    checkArgument(
+        task.taskAvailability() != ImportTask.Availability.AVAILABLE,
+        "cannot proceed with an integration that nobody has claimed");
     var hostfullyBlobMaybe = task.importState().blobFromHostfully();
     if (hostfullyBlobMaybe.flatMap(ImportBlobHostfully::agency).isEmpty()) {
       return () -> initHostfullyAgency(task);
@@ -90,6 +95,11 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       return () -> initHostfullyPropertyUids(task);
     }
     var hostfullyProperties = hostfullyBlob.properties().get();
+    var propertyWithoutOwner =
+        hostfullyProperties.stream().filter(p -> p.owner().isEmpty()).findAny();
+    if (propertyWithoutOwner.isPresent()) {
+      return () -> initOwner(task, propertyWithoutOwner.get());
+    }
     var propertyWithoutBlob =
         hostfullyProperties.stream().filter(p -> p.blob().isEmpty()).findAny();
     if (propertyWithoutBlob.isPresent()) {
@@ -105,11 +115,6 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     if (propertyWithoutOrders.isPresent()) {
       return () -> initOrders(task, propertyWithoutOrders.get());
     }
-    var propertyWithoutOwner =
-        hostfullyProperties.stream().filter(p -> p.owner().isEmpty()).findAny();
-    if (propertyWithoutOwner.isPresent()) {
-      return () -> initOwner(task, propertyWithoutOwner.get());
-    }
     return () -> complete(task);
   }
 
@@ -124,7 +129,9 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
 
   ImportTask initOwner(ImportTask task, HostfullyProperty propertyWithoutOwner)
       throws RateLimitException {
-    HostfullyOwner owner;
+    logger.atFine().log(
+        "initializing Hostfully owner for %s, property %s", task.request(), propertyWithoutOwner);
+    Optional<HostfullyOwner> owner;
     try {
       owner = hostfully.withCredentials(task).getOwner(propertyWithoutOwner);
     } catch (WrongNumberOfOwnersException e) {
@@ -135,23 +142,33 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
           "task:\n%s\nproperty:\n%s\nowners found:\n%s"
               .formatted(task, e.getProperty(), e.getOwners()));
     }
-    return taskWithPropertyUpdated(task, propertyWithoutOwner.withOwner(owner));
+    return taskWithPropertyUpdated(
+        task, propertyWithoutOwner.withOwner(new HostfullyOwnerOrNobody(owner)));
   }
 
   ImportTask initOrders(ImportTask task, HostfullyProperty propertyWithoutOrders)
       throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully property orders for %s, property %s",
+        task.request(), propertyWithoutOrders);
     var orders = hostfully.withCredentials(task).getOrders(propertyWithoutOrders);
     return taskWithPropertyUpdated(task, propertyWithoutOrders.withOrders(orders));
   }
 
   ImportTask initLeads(ImportTask task, HostfullyProperty propertyWithoutLeads)
       throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully property leads for %s, property %s",
+        task.request(), propertyWithoutLeads);
     var leads = hostfully.withCredentials(task).getLeads(propertyWithoutLeads);
     return taskWithPropertyUpdated(task, propertyWithoutLeads.withLeads(leads));
   }
 
   private ImportTask initHostfullyPropertyBlob(ImportTask task, HostfullyProperty propertyUnblobbed)
       throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully property blob for %s, property %s",
+        task.request(), propertyUnblobbed);
     var propertyWithBlob = hostfully.withCredentials(task).getPropertyWithBlob(propertyUnblobbed);
     return taskWithPropertyUpdated(task, propertyWithBlob);
   }
@@ -161,6 +178,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
         task.importState().blobFromHostfully().isPresent()
             && task.importState().blobFromHostfully().get().agency().isPresent()
             && task.importState().blobFromHostfully().get().properties().isEmpty());
+    logger.atFine().log("initializing Hostfully property UIDs for %s", task.request());
     var properties =
         hostfully
             .withCredentials(task)
@@ -181,6 +199,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   ImportTask initHostfullyAgency(ImportTask task) throws RateLimitException {
     checkArgument(
         task.importState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
+    logger.atFine().log("initializing Hostfully agency for %s", task.request());
     var agency = hostfully.withCredentials(task).getAgency();
     var blobUpdated =
         task.importState()
