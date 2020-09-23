@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.hostfully;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.common.collect.Maps;
@@ -27,15 +28,17 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
 final class HostfullyHttpImpl implements HostfullyHttp {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private static final URI HOSTFULLY_URI = URI.create("https://api.hostfully.com/v1/");
+  private static final URI HOSTFULLY_URI = URI.create("https://api.hostfully.com/v2/");
   private static final String HOSTFULLY_API_KEY_HTTP_HEADER = "X-HOSTFULLY-APIKEY";
   private static final String HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER = "x-ratelimit-remaining";
 
@@ -54,11 +57,14 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     this.rateLimitFactory = rateLimitFactory;
     this.rateLimitByCredentials = Maps.newConcurrentMap();
     this.clock = clock;
-    this.recordingExecutor = Executors.newSingleThreadExecutor();
+    // threads (up to 32) are created as needed, but killed after 10 seconds of disuse
+    this.recordingExecutor =
+        new ThreadPoolExecutor(0, 32, 10L, TimeUnit.SECONDS, new SynchronousQueue<>());
   }
 
   @Override
   public JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException {
+    checkArgument(uri.startsWith("/"));
     try {
       connections.acquire();
       var rateLimit =
@@ -74,7 +80,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
       if (!timeToWait.isZero()) {
         throw new RateLimitException(clock.rightNow().plus(timeToWait));
       }
-      var url = HOSTFULLY_URI.resolve(uri);
+      var url = HOSTFULLY_URI.resolve(uri.substring(1));
       logger.atInfo().log("Hostfully HTTP GET: %s", url);
       var response =
           http.send(
@@ -144,8 +150,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                     Base64.getUrlEncoder()
                         .encode(MessageDigest.getInstance("SHA-256").digest(url.getBytes(UTF_8))),
                     UTF_8);
-            logger.atFine().log("recorded Hostfully response for %s to %s.json", url, name);
-            Path file = Files.createFile(dir.resolve("$name.json"));
+            logger.atFine().log("recording Hostfully response for %s to %s.json", url, name);
+            Path file = Files.createFile(dir.resolve("%s.json".formatted(name)));
             var jsonWithUrl = new JsonObject();
             jsonWithUrl.add("uri", new JsonPrimitive(url));
             jsonWithUrl.add("response", content);
