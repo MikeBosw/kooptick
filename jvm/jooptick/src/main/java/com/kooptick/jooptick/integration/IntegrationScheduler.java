@@ -4,20 +4,22 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.common.time.WallClock;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.ktdb.Ktdb;
-import com.kooptick.jooptick.notify.admin.AdminNotifier;
-import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.notify.admin.AdminNotifier;
+import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
@@ -28,6 +30,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -39,7 +42,7 @@ public final class IntegrationScheduler {
   private final ConcurrentSkipListMap<ImportRequest, ImportTask> stateByRequest;
   private final ExecutorService importExecutor;
   private final ScheduledExecutorService requestPoller;
-  private final IntegrationStepperHostfully stepperHostfully;
+  private final ImmutableMap<Vendor, IntegrationStepper> stepperByVendor;
   private final KooptianNotifier kooptianNotifier;
   private final AdminNotifier adminNotifier;
   private final WallClock clock;
@@ -47,12 +50,14 @@ public final class IntegrationScheduler {
   @Inject
   IntegrationScheduler(
       Ktdb ktdb,
-      IntegrationStepperHostfully stepperHostfully,
+      ImmutableSet<IntegrationStepper> steppers,
       KooptianNotifier kooptianNotifier,
       AdminNotifier adminNotifier,
       WallClock clock) {
     this.ktdb = ktdb;
-    this.stepperHostfully = stepperHostfully;
+    this.stepperByVendor =
+        ImmutableMap.copyOf(
+            steppers.stream().collect(Collectors.toMap(IntegrationStepper::vendor, s -> s)));
     this.kooptianNotifier = kooptianNotifier;
     this.adminNotifier = adminNotifier;
     this.clock = clock;
@@ -165,8 +170,9 @@ public final class IntegrationScheduler {
   }
 
   private IntegrationStepper getIntegrationStepper(Vendor vendor) {
-    if (vendor == Vendor.HOSTFULLY) {
-      return stepperHostfully;
+    var stepper = stepperByVendor.get(vendor);
+    if (stepper != null) {
+      return stepper;
     } else {
       throw new UnsupportedOperationException("Vendor %s is not supported".formatted(vendor));
     }

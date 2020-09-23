@@ -12,7 +12,7 @@ import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.integration.entity.ImportBlobHostfully;
+import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;

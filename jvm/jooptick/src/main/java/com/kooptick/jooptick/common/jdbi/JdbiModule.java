@@ -53,8 +53,7 @@ public final class JdbiModule extends AbstractModule {
   private static int getDefaultPort(Env env) {
     return switch (env) {
       case TEST -> 5428;
-      case PROD -> 5432;
-      default -> throw new IllegalArgumentException("unrecognized env: " + env);
+      case DEV, PROD -> 5432;
     };
   }
 }

@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import java.util.Optional;
 
 public record ImportState(

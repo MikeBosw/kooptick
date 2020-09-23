@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.integration.entity;
+package com.kooptick.jooptick.hostfully.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;

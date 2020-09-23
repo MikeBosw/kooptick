@@ -19,7 +19,8 @@ import com.kooptick.jooptick.common.thread.ThreadModule;
 import com.kooptick.jooptick.common.time.TimeModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
-import com.kooptick.jooptick.integration.IntegrationSchedulerModule;
+import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
+import com.kooptick.jooptick.integration.IntegrationModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
@@ -71,7 +72,8 @@ public final class Modules {
     }
     return ImmutableList.of(
         new EchoServiceModule(),
-        new IntegrationSchedulerModule(),
+        new IntegrationModule(),
+        new HostfullyIntegrationModule(),
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
             : new HostfullyClientModule());

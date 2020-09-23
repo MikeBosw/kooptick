@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.integration;
+package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
@@ -9,25 +9,25 @@ import com.google.common.collect.ImmutableMap;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.hostfully.HostfullyClient;
-import com.kooptick.jooptick.hostfully.WrongNumberOfOwnersException;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
-import com.kooptick.jooptick.integration.entity.ImportBlobHostfully;
+import com.kooptick.jooptick.integration.IntegrationStepper;
+import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-final class IntegrationStepperHostfully implements IntegrationStepper {
+public final class HostfullyIntegrationStepper implements IntegrationStepper {
   private final HostfullyClient hostfully;
 
   @Inject
-  IntegrationStepperHostfully(HostfullyClient hostfully) {
+  HostfullyIntegrationStepper(HostfullyClient hostfully) {
     this.hostfully = hostfully;
   }
 
@@ -68,6 +68,11 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
             .orElseThrow()
             .withProperties(propertiesWithUpdate(task, propertyUpdated));
     return task.withImportState(task.importState().withBlobFromHostfully(hostfullyBlobUpdated));
+  }
+
+  @Override
+  public Vendor vendor() {
+    return Vendor.HOSTFULLY;
   }
 
   @SuppressWarnings("OptionalIsPresent")

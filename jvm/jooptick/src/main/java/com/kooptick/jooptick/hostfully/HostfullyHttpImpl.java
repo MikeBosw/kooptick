@@ -2,6 +2,7 @@ package com.kooptick.jooptick.hostfully;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -47,16 +48,11 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final WallClock clock;
 
   @Inject
-  HostfullyHttpImpl(
-      Env env,
-      HttpClient http,
-      RateLimit.Factory rateLimitFactory,
-      ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials,
-      WallClock clock) {
+  HostfullyHttpImpl(Env env, HttpClient http, RateLimit.Factory rateLimitFactory, WallClock clock) {
     this.env = env;
     this.http = http;
     this.rateLimitFactory = rateLimitFactory;
-    this.rateLimitByCredentials = rateLimitByCredentials;
+    this.rateLimitByCredentials = Maps.newConcurrentMap();
     this.clock = clock;
     this.recordingExecutor = Executors.newSingleThreadExecutor();
   }

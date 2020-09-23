@@ -19,7 +19,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class HostfullyClient {
+final class HostfullyClient {
   private final HostfullyHttp http;
 
   @Inject
