@@ -6,8 +6,10 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import com.google.common.base.Throwables;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.error.HumanReadableException;
+import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
@@ -35,14 +37,19 @@ public final class IntegrationScheduler {
   private final ExecutorService importExecutor;
   private final ScheduledExecutorService requestPoller;
   private final IntegrationStepperHostfully stepperHostfully;
-  private final KooptianNotifier notifier;
+  private final KooptianNotifier kooptianNotifier;
+  private final AdminNotifier adminNotifier;
 
   @Inject
   IntegrationScheduler(
-      Ktdb ktdb, IntegrationStepperHostfully stepperHostfully, KooptianNotifier notifier) {
+      Ktdb ktdb,
+      IntegrationStepperHostfully stepperHostfully,
+      KooptianNotifier kooptianNotifier,
+      AdminNotifier adminNotifier) {
     this.ktdb = ktdb;
     this.stepperHostfully = stepperHostfully;
-    this.notifier = notifier;
+    this.kooptianNotifier = kooptianNotifier;
+    this.adminNotifier = adminNotifier;
     this.stateByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
@@ -130,8 +137,11 @@ public final class IntegrationScheduler {
                                   e.getClass(),
                                   e.getMessage(),
                                   Throwables.getStackTraceAsString(e))));
-      if (e instanceof HumanReadableException) {
-        notifier.tell(e.getMessage());
+      if (e instanceof HumanReadableException he) {
+        kooptianNotifier.tell(he.getMessage());
+      }
+      if (e instanceof MichaelException me) {
+        adminNotifier.tell(me.getKey(), me.getDetail());
       }
       if (failedTask.failures().size() >= 3 || e instanceof HumanReadableException) {
         return persistPersistently(

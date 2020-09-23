@@ -2,12 +2,11 @@ package com.kooptick.jooptick.entity.hostfully;
 
 import com.google.gson.JsonObject;
 
-public record HostfullyOrder(JsonObject blob) {
-  public HostfullyOrderId id() {
-    return new HostfullyOrderId(blob.get("uid").getAsString());
-  }
-
-  public HostfullyLeadId leadId() {
-    return new HostfullyLeadId(blob.get("leadUid").getAsString());
+public record HostfullyOrder(HostfullyOrderId id, HostfullyLeadId leadId, JsonObject blob) {
+  public HostfullyOrder(JsonObject blob) {
+    this(
+        new HostfullyOrderId(blob.get("uid").getAsString()),
+        new HostfullyLeadId(blob.get("leadUid").getAsString()),
+        blob);
   }
 }

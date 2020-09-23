@@ -7,9 +7,11 @@ import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -60,15 +62,36 @@ public final class HostfullyClient {
               .get("propertiesUids")
               .getAsJsonArray();
       return ImmutableList.copyOf(propertyUids).stream()
-          .map(
-              uid ->
-                  new HostfullyProperty(
-                      new HostfullyPropertyId(uid.getAsString()),
-                      Optional.empty(),
-                      Optional.empty(),
-                      Optional.empty(),
-                      Optional.empty()))
+          .map(uid -> new HostfullyProperty(new HostfullyPropertyId(uid.getAsString())))
           .collect(toImmutableList());
+    }
+
+    public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
+        throws HostfullyRateLimitException {
+      var leads =
+          http.get("/leads?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
+      return ImmutableList.copyOf(leads).stream()
+          .map(o -> new HostfullyLead(o.getAsJsonObject()))
+          .collect(toImmutableList());
+    }
+
+    public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
+        throws HostfullyRateLimitException {
+      var orders =
+          http.get("/leads?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
+      return ImmutableList.copyOf(orders).stream()
+          .map(o -> new HostfullyOrder(o.getAsJsonObject()))
+          .collect(toImmutableList());
+    }
+
+    public HostfullyOwner getOwner(HostfullyProperty property)
+        throws HostfullyRateLimitException, WrongNumberOfOwnersException {
+      var owners =
+          http.get("/owner?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
+      if (owners.size() != 1) {
+        throw new WrongNumberOfOwnersException(kooptian, property, owners);
+      }
+      return new HostfullyOwner(owners.get(0).getAsJsonObject());
     }
   }
 }

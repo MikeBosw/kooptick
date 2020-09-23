@@ -9,4 +9,8 @@ public record HostfullyProperty(
     Optional<JsonObject> blob,
     Optional<HostfullyOwner> owner,
     Optional<ImmutableList<HostfullyLead>> leads,
-    Optional<ImmutableList<HostfullyOrder>> orders) {}
+    Optional<ImmutableList<HostfullyOrder>> orders) {
+  public HostfullyProperty(HostfullyPropertyId id) {
+    this(id, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+  }
+}
