@@ -27,7 +27,7 @@ public record ImportTask(
   }
 
   public ImportTask withHiatus(Instant whenToRetry) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+    return new ImportTask(taskStatus, request, importState, Optional.of(whenToRetry));
   }
 
   public enum Status {

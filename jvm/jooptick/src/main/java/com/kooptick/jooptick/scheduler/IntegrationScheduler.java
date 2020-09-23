@@ -150,7 +150,7 @@ public final class IntegrationScheduler {
         // human-readable exceptions are intended to stop the import and require some action on the
         // part of the Kooptian
         if (e instanceof HumanReadableException he) {
-          kooptianNotifier.tell(he.getMessage());
+          kooptianNotifier.tell(task.request().kooptian(), he.getMessage());
         }
         return persistPersistently(
             task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED)));

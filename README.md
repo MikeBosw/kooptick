@@ -15,3 +15,5 @@
 
 * Confirm that there is always a client in Hostfully for every property. Otherwise, we need a 
 client creation screen.
+* Implement admin notification
+* Implement kooptian notification
