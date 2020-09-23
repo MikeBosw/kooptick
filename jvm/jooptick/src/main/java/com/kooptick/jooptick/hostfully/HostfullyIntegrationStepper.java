@@ -29,10 +29,12 @@ import javax.inject.Singleton;
 public final class HostfullyIntegrationStepper implements IntegrationStepper {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final HostfullyClient hostfully;
+  private final HostfullyBlobNormalizer normalizer;
 
   @Inject
-  HostfullyIntegrationStepper(HostfullyClient hostfully) {
+  HostfullyIntegrationStepper(HostfullyClient hostfully, HostfullyBlobNormalizer normalizer) {
     this.hostfully = hostfully;
+    this.normalizer = normalizer;
   }
 
   private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
@@ -119,10 +121,8 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   }
 
   private ImportTask complete(ImportTask task) {
-    // all data has been gathered; populate Kooptian tables and terminate the task
-    if (System.currentTimeMillis() > 0) {
-      throw new UnsupportedOperationException("Not yet implemented");
-    }
+    normalizer.migrate(
+        task.request().kooptian(), task.importState().blobFromHostfully().orElseThrow());
     return task.withImportState(
         task.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
   }

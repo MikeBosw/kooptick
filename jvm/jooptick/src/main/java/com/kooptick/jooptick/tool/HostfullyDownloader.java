@@ -1,7 +1,7 @@
-package com.kooptick.jooptick.hostfully.tool;
+package com.kooptick.jooptick.tool;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.bootstrap.Flags;
+import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.bootstrap.Modules;
 import com.kooptick.jooptick.common.EnvFlagz;
 import com.kooptick.jooptick.common.error.RateLimitException;

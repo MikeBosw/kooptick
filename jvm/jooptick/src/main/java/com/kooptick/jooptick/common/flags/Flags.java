@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.bootstrap;
+package com.kooptick.jooptick.common.flags;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;

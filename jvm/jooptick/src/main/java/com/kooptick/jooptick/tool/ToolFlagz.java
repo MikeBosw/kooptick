@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.hostfully.tool;
+package com.kooptick.jooptick.tool;
 
 import org.flagz.Flag;
 import org.flagz.FlagInfo;

@@ -39,7 +39,7 @@ import javax.inject.Singleton;
 public final class IntegrationScheduler {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final int IMPORT_RUNNER_COUNT = 8;
-  private final Ktdb ktdb;
+  private final Ktdb db;
   private final ConcurrentSkipListMap<ImportRequest, ImportTask> stateByRequest;
   private final ExecutorService importExecutor;
   private final ScheduledExecutorService requestPoller;
@@ -55,7 +55,7 @@ public final class IntegrationScheduler {
       KooptianNotifier kooptianNotifier,
       AdminNotifier adminNotifier,
       WallClock clock) {
-    this.ktdb = ktdb;
+    this.db = ktdb;
     this.stepperByVendor =
         ImmutableMap.copyOf(
             steppers.stream().collect(Collectors.toMap(IntegrationStepper::vendor, s -> s)));
@@ -183,7 +183,7 @@ public final class IntegrationScheduler {
   private ImportTask persistPersistently(ImportTask task) {
     while (true) {
       try {
-        ktdb.updateImport(task.importState());
+        db.updateImport(task.importState());
         break;
       } catch (Exception exception) {
         logger.atSevere().withCause(exception).log(
@@ -249,7 +249,7 @@ public final class IntegrationScheduler {
   }
 
   private void pollRequests() {
-    final List<ImportRequestState> allImports = ktdb.getLiveImports();
+    final List<ImportRequestState> allImports = db.getLiveImports();
     for (ImportRequestState integration : allImports) {
       if (integration.state().status() == ImportStatus.TERMINATED) {
         continue;

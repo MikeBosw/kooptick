@@ -1,3 +1,5 @@
 package com.kooptick.jooptick.entity;
 
-public record BookingId(String id) {}
+import java.util.UUID;
+
+public record BookingId(UUID value) {}

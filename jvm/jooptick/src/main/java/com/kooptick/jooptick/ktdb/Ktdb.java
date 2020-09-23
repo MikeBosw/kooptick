@@ -3,11 +3,18 @@ package com.kooptick.jooptick.ktdb;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.kooptick.jooptick.entity.Booking;
+import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
@@ -109,4 +116,34 @@ INSERT INTO import_state (import_request_id, blob, terminated)
   }
 
   private static record HostfullyRequestDetails(String apiKey) {}
+
+  public WithKooptian withKooptian(Kooptian kooptian) {
+    return new WithKooptian(kooptian);
+  }
+
+  public class WithKooptian {
+    private final Kooptian kooptian;
+
+    private WithKooptian(Kooptian kooptian) {
+      this.kooptian = kooptian;
+    }
+
+    public void createClientsIfAbsent(ImmutableMap<HostfullyOwner, Client> clientbyOwner) {
+      logger.atInfo().log("creating (up to) %s clients for %s", clientbyOwner.size(), kooptian);
+      throw new UnsupportedOperationException("Unimplemented method.");
+    }
+
+    public void createRealtiesIfAbsent(ImmutableMap<HostfullyProperty, Realty> realtyByProperty) {
+      logger.atInfo().log("creating (up to) %s realties for %s", realtyByProperty.size(), kooptian);
+      throw new UnsupportedOperationException("Unimplemented method.");
+    }
+
+    public void createBookingsIfAbsent(
+        Realty realty, ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
+      logger.atInfo().log(
+          "creating (up to) %s bookings for realty %s for %s",
+          bookingByLeadAndOrder.size(), realty.id(), kooptian);
+      throw new UnsupportedOperationException("Unimplemented method.");
+    }
+  }
 }

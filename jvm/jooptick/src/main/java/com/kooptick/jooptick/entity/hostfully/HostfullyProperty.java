@@ -12,6 +12,11 @@ public record HostfullyProperty(
     Optional<HostfullyOwnerOrNobody> owner,
     Optional<ImmutableList<HostfullyLead>> leads,
     Optional<ImmutableList<HostfullyOrder>> orders) {
+
+  public HostfullyProperty {
+    checkArgument(blob.isEmpty() || blob.get().has("name"));
+  }
+
   public HostfullyProperty(HostfullyPropertyId id) {
     this(id, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
   }

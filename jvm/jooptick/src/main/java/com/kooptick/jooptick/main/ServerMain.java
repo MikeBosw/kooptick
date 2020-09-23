@@ -1,9 +1,9 @@
 package com.kooptick.jooptick.main;
 
-import com.kooptick.jooptick.bootstrap.Flags;
-import com.kooptick.jooptick.bootstrap.Logging;
 import com.kooptick.jooptick.bootstrap.Modules;
 import com.kooptick.jooptick.common.EnvFlagz;
+import com.kooptick.jooptick.common.flags.Flags;
+import com.kooptick.jooptick.common.logging.Logging;
 import java.io.IOException;
 import javax.inject.Inject;
 import javax.inject.Singleton;
