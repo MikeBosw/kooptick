@@ -4,20 +4,30 @@ import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
+import java.time.Instant;
+import java.util.Optional;
 
 /** An in-memory-only entity used to track whether anyone is currently working on this import. */
-public record ImportTask(Status taskStatus, ImportRequest request, ImportState importState) {
+public record ImportTask(
+    Status taskStatus,
+    ImportRequest request,
+    ImportState importState,
+    Optional<Instant> waitUntil) {
 
   public ImportTask withStatus(Status taskStatus) {
-    return new ImportTask(taskStatus, request, importState);
+    return new ImportTask(taskStatus, request, importState, waitUntil);
   }
 
   public ImportTask withImportState(ImportState newImportState) {
-    return new ImportTask(taskStatus, request, importState);
+    return new ImportTask(taskStatus, request, newImportState, waitUntil);
   }
 
   public ImmutableList<String> failures() {
     return importState.failures();
+  }
+
+  public ImportTask withHiatus(Instant whenToRetry) {
+    throw new UnsupportedOperationException("Unimplemented method.");
   }
 
   public enum Status {

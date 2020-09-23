@@ -4,6 +4,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.common.error.HumanReadableException;
+import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -12,6 +13,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.scheduler.ImportTask;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -22,6 +24,11 @@ public final class HostfullyClient {
   @Inject
   HostfullyClient(HostfullyHttp http) {
     this.http = http;
+  }
+
+  public WithCredentials withCredentials(ImportTask task) {
+    return withCredentials(
+        task.request().kooptian(), task.request().credentialsHostfully().orElseThrow());
   }
 
   public WithCredentials withCredentials(Kooptian kooptian, HostfullyCredentials credentials) {
@@ -38,7 +45,7 @@ public final class HostfullyClient {
       this.credentials = credentials;
     }
 
-    public HostfullyAgency getAgency() throws HostfullyRateLimitException {
+    public HostfullyAgency getAgency() throws RateLimitException {
       var agencies = http.get("/agencies", credentials).getAsJsonArray();
       if (agencies.size() > 1) {
         throw new HumanReadableException(
@@ -55,7 +62,7 @@ public final class HostfullyClient {
     }
 
     public ImmutableList<HostfullyProperty> getProperties(HostfullyAgency agency)
-        throws HostfullyRateLimitException {
+        throws RateLimitException {
       var propertyUids =
           http.get("/properties?agencyUid=%s".formatted(agency.id()), credentials)
               .getAsJsonObject()
@@ -67,7 +74,7 @@ public final class HostfullyClient {
     }
 
     public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
-        throws HostfullyRateLimitException {
+        throws RateLimitException {
       var leads =
           http.get("/leads?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
       return ImmutableList.copyOf(leads).stream()
@@ -76,7 +83,7 @@ public final class HostfullyClient {
     }
 
     public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
-        throws HostfullyRateLimitException {
+        throws RateLimitException {
       var orders =
           http.get("/leads?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
       return ImmutableList.copyOf(orders).stream()
@@ -85,7 +92,7 @@ public final class HostfullyClient {
     }
 
     public HostfullyOwner getOwner(HostfullyProperty property)
-        throws HostfullyRateLimitException, WrongNumberOfOwnersException {
+        throws RateLimitException, WrongNumberOfOwnersException {
       var owners =
           http.get("/owner?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
       if (owners.size() != 1) {

@@ -1,7 +1,11 @@
 package com.kooptick.jooptick.scheduler;
 
-import java.util.concurrent.Callable;
+import com.kooptick.jooptick.common.error.RateLimitException;
 
 interface IntegrationStepper {
-  Callable<ImportTask> getNextStep(ImportTask task);
+  IntegrationStep getNextStep(ImportTask task);
+
+  interface IntegrationStep {
+    ImportTask perform() throws RateLimitException;
+  }
 }

@@ -8,7 +8,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.common.Env;
+import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.common.thread.RateLimit;
+import com.kooptick.jooptick.common.time.WallClock;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import java.io.IOException;
 import java.net.URI;
@@ -42,23 +44,25 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials;
   private final Semaphore connections = new Semaphore(6);
   private final ExecutorService recordingExecutor;
+  private final WallClock clock;
 
   @Inject
   HostfullyHttpImpl(
       Env env,
       HttpClient http,
       RateLimit.Factory rateLimitFactory,
-      ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials) {
+      ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials,
+      WallClock clock) {
     this.env = env;
     this.http = http;
     this.rateLimitFactory = rateLimitFactory;
     this.rateLimitByCredentials = rateLimitByCredentials;
+    this.clock = clock;
     this.recordingExecutor = Executors.newSingleThreadExecutor();
   }
 
   @Override
-  public JsonElement get(String uri, HostfullyCredentials credentials)
-      throws HostfullyRateLimitException {
+  public JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException {
     try {
       connections.acquire();
       var rateLimit =
@@ -70,8 +74,9 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                 // rate limiting within a single process like this is completely non-scalable.
                 return rateLimitFactory.create(Duration.ofHours(1), 975);
               });
-      if (!rateLimit.acquirePermission()) {
-        throw new HostfullyRateLimitException();
+      var timeToWait = rateLimit.getTimeToWait();
+      if (!timeToWait.isZero()) {
+        throw new RateLimitException(clock.rightNow().plus(timeToWait));
       }
       var url = HOSTFULLY_URI.resolve(uri);
       logger.atInfo().log("Hostfully HTTP GET: %s", url);

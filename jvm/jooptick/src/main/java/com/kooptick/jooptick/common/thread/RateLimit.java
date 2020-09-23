@@ -1,5 +1,8 @@
 package com.kooptick.jooptick.common.thread;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
+import com.google.common.collect.Ordering;
 import com.google.inject.assistedinject.Assisted;
 import com.kooptick.jooptick.common.time.WallClock;
 import java.time.Duration;
@@ -19,6 +22,7 @@ public final class RateLimit {
 
   @Inject
   RateLimit(@Assisted Duration window, @Assisted int maxCalls, WallClock clock) {
+    checkArgument(maxCalls > 0);
     this.maxCalls = maxCalls;
     this.window = window;
     this.clock = clock;
@@ -27,15 +31,21 @@ public final class RateLimit {
 
   /** Gets permission to execute the rate-limited task. Returns whether permission was granted. */
   public boolean acquirePermission() {
+    return getTimeToWait().isZero();
+  }
+
+  /** Returns how much time needs to be waited. If {@link Duration#isZero}, the call can proceed. */
+  public Duration getTimeToWait() {
     try {
       callsLock.lock();
       Instant now = clock.rightNow();
       calls.removeIf(call -> Duration.between(call, now).compareTo(window) > 0);
-      if (calls.size() >= maxCalls) {
-        return false;
+      if (calls.size() < maxCalls) {
+        calls.add(now);
+        return Duration.ZERO;
       }
-      calls.add(now);
-      return true;
+      return Ordering.natural()
+          .max(window.minus(Duration.between(calls.getFirst(), now)), Duration.ZERO);
     } finally {
       callsLock.unlock();
     }

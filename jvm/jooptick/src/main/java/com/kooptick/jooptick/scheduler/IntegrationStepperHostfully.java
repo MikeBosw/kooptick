@@ -2,12 +2,11 @@ package com.kooptick.jooptick.scheduler;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import com.google.common.util.concurrent.Callables;
+import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.hostfully.HostfullyClient;
 import com.kooptick.jooptick.scheduler.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportStatus;
-import java.util.concurrent.Callable;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -20,8 +19,9 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     this.hostfully = hostfully;
   }
 
+  @SuppressWarnings("OptionalIsPresent")
   @Override
-  public Callable<ImportTask> getNextStep(ImportTask task) {
+  public IntegrationStep getNextStep(ImportTask task) {
     checkArgument(task.importState().status() != ImportStatus.TERMINATED);
     checkArgument(task.taskStatus() != ImportTask.Status.AVAILABLE);
     var hostfullyBlobMaybe = task.importState().blobFromHostfully();
@@ -53,8 +53,7 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     if (propertyWithoutOwner.isPresent()) {
       return () -> initOwner(task, propertyWithoutOwner.get());
     }
-    return Callables.returning(
-        task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED)));
+    return () -> task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED));
   }
 
   ImportTask initOwner(ImportTask task, HostfullyProperty hostfullyProperty) {
@@ -78,7 +77,8 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 
-  ImportTask initHostfullyAgency(ImportTask task) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  ImportTask initHostfullyAgency(ImportTask task) throws RateLimitException {
+    hostfully.withCredentials(task).getAgency();
+    throw new UnsupportedOperationException();
   }
 }

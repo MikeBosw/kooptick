@@ -7,6 +7,8 @@ import com.google.common.base.Throwables;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.common.error.MichaelException;
+import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.common.time.WallClock;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
@@ -39,17 +41,20 @@ public final class IntegrationScheduler {
   private final IntegrationStepperHostfully stepperHostfully;
   private final KooptianNotifier kooptianNotifier;
   private final AdminNotifier adminNotifier;
+  private final WallClock clock;
 
   @Inject
   IntegrationScheduler(
       Ktdb ktdb,
       IntegrationStepperHostfully stepperHostfully,
       KooptianNotifier kooptianNotifier,
-      AdminNotifier adminNotifier) {
+      AdminNotifier adminNotifier,
+      WallClock clock) {
     this.ktdb = ktdb;
     this.stepperHostfully = stepperHostfully;
     this.kooptianNotifier = kooptianNotifier;
     this.adminNotifier = adminNotifier;
+    this.clock = clock;
     this.stateByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
@@ -119,8 +124,7 @@ public final class IntegrationScheduler {
   private ImportTask iterate(ImportTask task) {
     try {
       var stepper = getIntegrationStepper(task.request().vendor());
-      var nextStep = stepper.getNextStep(task);
-      var updatedTask = nextStep.call();
+      var updatedTask = stepper.getNextStep(task).perform();
       if (!task.importState().equals(updatedTask.importState())) {
         persistPersistently(updatedTask);
       }
@@ -137,15 +141,23 @@ public final class IntegrationScheduler {
                                   e.getClass(),
                                   e.getMessage(),
                                   Throwables.getStackTraceAsString(e))));
-      if (e instanceof HumanReadableException he) {
-        kooptianNotifier.tell(he.getMessage());
-      }
       if (e instanceof MichaelException me) {
         adminNotifier.tell(me.getKey(), me.getDetail());
-      }
-      if (failedTask.failures().size() >= 3 || e instanceof HumanReadableException) {
+      } else if (e instanceof RateLimitException re) {
+        logger.atWarning().withCause(e).log("task %s got rate-limited", task);
+        return persistPersistently(task.withHiatus(re.getWhenToRetry()));
+      } else if (failedTask.failures().size() >= 3 || e instanceof HumanReadableException) {
+        // human-readable exceptions are intended to stop the import and require some action on the
+        // part of the Kooptian
+        if (e instanceof HumanReadableException he) {
+          kooptianNotifier.tell(he.getMessage());
+        }
         return persistPersistently(
             task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED)));
+      } else {
+        // we haven't reached the max number of failures, and the error does not require Kooptian
+        // intervention. add a sleep to the task in case this failure is caused by some outage.
+        return persistPersistently(task.withHiatus(clock.rightNow().plus(Duration.ofSeconds(15))));
       }
       return task;
     }
@@ -182,6 +194,7 @@ public final class IntegrationScheduler {
     final var tasksAvailableMaybe =
         stateByRequest.values().stream()
             .filter(e -> e.taskStatus() == ImportTask.Status.AVAILABLE)
+            .filter(e -> e.waitUntil().map(t -> clock.rightNow().compareTo(t) > 0).orElse(true))
             .collect(toImmutableSet());
     Optional<ImportTask> result = Optional.empty();
     for (ImportTask task : tasksAvailableMaybe) {
@@ -237,6 +250,6 @@ public final class IntegrationScheduler {
   private void enqueue(ImportRequest request, ImportState state) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     this.stateByRequest.putIfAbsent(
-        request, new ImportTask(ImportTask.Status.AVAILABLE, request, state));
+        request, new ImportTask(ImportTask.Status.AVAILABLE, request, state, Optional.empty()));
   }
 }
