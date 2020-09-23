@@ -16,6 +16,7 @@ import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
@@ -159,7 +160,8 @@ public final class IntegrationScheduler {
           kooptianNotifier.tell(task.request().kooptian(), he.getMessage());
         }
         return persistPersistently(
-            task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED)));
+            task.withImportState(
+                task.importState().withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED)));
       } else {
         // we haven't reached the max number of failures, and the error does not require Kooptian
         // intervention. add a sleep to the task in case this failure is caused by some outage.

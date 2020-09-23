@@ -13,9 +13,10 @@ import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.integration.IntegrationStepper;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
+import com.kooptick.jooptick.integration.IntegrationStepper;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import java.util.Optional;
@@ -109,7 +110,16 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     if (propertyWithoutOwner.isPresent()) {
       return () -> initOwner(task, propertyWithoutOwner.get());
     }
-    return () -> task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED));
+    return () -> complete(task);
+  }
+
+  private ImportTask complete(ImportTask task) {
+    // all data has been gathered; populate Kooptian tables and terminate the task
+    if (System.currentTimeMillis() > 0) {
+      throw new UnsupportedOperationException("Not yet implemented");
+    }
+    return task.withImportState(
+        task.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
   }
 
   ImportTask initOwner(ImportTask task, HostfullyProperty propertyWithoutOwner)

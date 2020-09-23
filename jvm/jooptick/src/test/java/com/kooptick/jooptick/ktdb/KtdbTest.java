@@ -17,6 +17,7 @@ import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import java.util.Optional;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;
@@ -49,6 +50,7 @@ class KtdbTest {
         Vendor.HOSTFULLY,
         ImportStatus.IN_PROGRESS,
         LIST_OF_FAILURES,
+        ImportSuccess.NON_SUCCESS,
         Optional.of(
             new ImportBlobHostfully(
                 Optional.of(

@@ -12,13 +12,27 @@ public record ImportState(
     Vendor vendor,
     ImportStatus status,
     ImmutableList<String> failures,
+    ImportSuccess successness,
     Optional<ImportBlobHostfully> blobFromHostfully) {
+
+  private static final ImmutableList<String> NO_FAILURES = ImmutableList.of();
+
   public ImportState {
     checkArgument(blobFromHostfully.isEmpty() || vendor == Vendor.HOSTFULLY);
   }
 
   public ImportState(ImportRequestId requestId, Vendor vendor) {
-    this(requestId, vendor, ImportStatus.NOT_YET_STARTED, ImmutableList.of(), Optional.empty());
+    this(
+        requestId,
+        vendor,
+        ImportStatus.NOT_YET_STARTED,
+        NO_FAILURES,
+        ImportSuccess.NON_SUCCESS,
+        noHostfullyBlob());
+  }
+
+  private static Optional<ImportBlobHostfully> noHostfullyBlob() {
+    return Optional.empty();
   }
 
   public ImportState withFailure(String failure) {
@@ -27,14 +41,16 @@ public record ImportState(
         vendor,
         status,
         ImmutableList.<String>builder().addAll(failures).add(failure).build(),
+        successness,
         blobFromHostfully);
   }
 
-  public ImportState withStatus(ImportStatus status) {
-    return new ImportState(requestId, vendor, status, failures, blobFromHostfully);
+  public ImportState withStatus(ImportSuccess successness, ImportStatus status) {
+    return new ImportState(requestId, vendor, status, failures, successness, blobFromHostfully);
   }
 
   public ImportState withBlobFromHostfully(ImportBlobHostfully blobFromHostfully) {
-    return new ImportState(requestId, vendor, status, failures, Optional.of(blobFromHostfully));
+    return new ImportState(
+        requestId, vendor, status, failures, successness, Optional.of(blobFromHostfully));
   }
 }
