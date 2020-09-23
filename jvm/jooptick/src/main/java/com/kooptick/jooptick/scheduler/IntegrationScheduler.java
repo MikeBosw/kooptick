@@ -17,6 +17,7 @@ import com.kooptick.jooptick.scheduler.entity.ImportRequest;
 import com.kooptick.jooptick.scheduler.entity.ImportRequestState;
 import com.kooptick.jooptick.scheduler.entity.ImportState;
 import com.kooptick.jooptick.scheduler.entity.ImportStatus;
+import com.kooptick.jooptick.scheduler.entity.ImportTask;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;

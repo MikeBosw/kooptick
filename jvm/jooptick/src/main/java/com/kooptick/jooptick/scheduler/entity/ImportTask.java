@@ -1,9 +1,7 @@
-package com.kooptick.jooptick.scheduler;
+package com.kooptick.jooptick.scheduler.entity;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.kooptick.jooptick.scheduler.entity.ImportRequest;
-import com.kooptick.jooptick.scheduler.entity.ImportState;
 import java.time.Instant;
 import java.util.Optional;
 
