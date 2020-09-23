@@ -32,4 +32,8 @@ public record ImportState(
   public ImportState withStatus(ImportStatus status) {
     return new ImportState(requestId, vendor, status, failures, blobFromHostfully);
   }
+
+  public ImportState withBlobFromHostfully(ImportBlobHostfully blobFromHostfully) {
+    return new ImportState(requestId, vendor, status, failures, Optional.of(blobFromHostfully));
+  }
 }

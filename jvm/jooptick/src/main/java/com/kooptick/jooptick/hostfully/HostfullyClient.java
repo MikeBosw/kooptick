@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.hostfully;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
@@ -94,11 +95,21 @@ public final class HostfullyClient {
     public HostfullyOwner getOwner(HostfullyProperty property)
         throws RateLimitException, WrongNumberOfOwnersException {
       var owners =
-          http.get("/owner?propertyUid=%s".formatted(property.id()), credentials).getAsJsonArray();
+          http.get("/owner?propertyUid=%s".formatted(property.id().value()), credentials)
+              .getAsJsonArray();
       if (owners.size() != 1) {
         throw new WrongNumberOfOwnersException(kooptian, property, owners);
       }
       return new HostfullyOwner(owners.get(0).getAsJsonObject());
+    }
+
+    public HostfullyProperty getPropertyWithBlob(HostfullyProperty property)
+        throws RateLimitException {
+      checkArgument(property.blob().isEmpty());
+      var blob =
+          http.get("/properties/%s".formatted(property.id().value()), credentials)
+              .getAsJsonObject();
+      return property.withBlob(blob);
     }
   }
 }

@@ -1,12 +1,23 @@
 package com.kooptick.jooptick.scheduler;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.kooptick.jooptick.common.error.HumanReadableException;
+import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.hostfully.HostfullyClient;
+import com.kooptick.jooptick.hostfully.WrongNumberOfOwnersException;
+import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.kooptick.jooptick.scheduler.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.scheduler.entity.ImportStatus;
+import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -17,6 +28,45 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
   @Inject
   IntegrationStepperHostfully(HostfullyClient hostfully) {
     this.hostfully = hostfully;
+  }
+
+  private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
+      ImportTask task, HostfullyProperty propertyUpdated) {
+    var propertyById =
+        toPropertyById(
+            task.importState().blobFromHostfully().orElseThrow().properties().orElseThrow());
+    checkArgument(propertyById.containsKey(propertyUpdated.id()));
+    var result =
+        propertyById.entrySet().stream()
+            .map(e -> e.getKey().equals(propertyUpdated.id()) ? propertyUpdated : e.getValue())
+            .collect(toImmutableList());
+    assert result.stream()
+        .map(HostfullyProperty::id)
+        .collect(toImmutableSet())
+        .equals(
+            task.importState().blobFromHostfully().orElseThrow().properties().orElseThrow().stream()
+                .map(HostfullyProperty::id)
+                .collect(toImmutableSet()));
+    return result;
+  }
+
+  private static ImmutableMap<HostfullyPropertyId, HostfullyProperty> toPropertyById(
+      ImmutableList<HostfullyProperty> properties) {
+    var propertyByIdBuilder = ImmutableMap.<HostfullyPropertyId, HostfullyProperty>builder();
+    for (var property : properties) {
+      propertyByIdBuilder.put(property.id(), property);
+    }
+    return propertyByIdBuilder.build();
+  }
+
+  private static ImportTask taskWithPropertyUpdated(
+      ImportTask task, HostfullyProperty propertyUpdated) {
+    ImportBlobHostfully hostfullyBlobUpdated =
+        task.importState()
+            .blobFromHostfully()
+            .orElseThrow()
+            .withProperties(propertiesWithUpdate(task, propertyUpdated));
+    return task.withImportState(task.importState().withBlobFromHostfully(hostfullyBlobUpdated));
   }
 
   @SuppressWarnings("OptionalIsPresent")
@@ -56,29 +106,71 @@ final class IntegrationStepperHostfully implements IntegrationStepper {
     return () -> task.withImportState(task.importState().withStatus(ImportStatus.TERMINATED));
   }
 
-  ImportTask initOwner(ImportTask task, HostfullyProperty hostfullyProperty) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  ImportTask initOwner(ImportTask task, HostfullyProperty propertyWithoutOwner)
+      throws RateLimitException {
+    HostfullyOwner owner;
+    try {
+      owner = hostfully.withCredentials(task).getOwner(propertyWithoutOwner);
+    } catch (WrongNumberOfOwnersException e) {
+      throw new MichaelException(
+          new NotificationKey(
+              "could not determine owner of one or more property for %s"
+                  .formatted(e.getKooptian())),
+          "task:\n%s\nproperty:\n%s\nowners found:\n%s"
+              .formatted(task, e.getProperty(), e.getOwners()));
+    }
+    return taskWithPropertyUpdated(task, propertyWithoutOwner.withOwner(owner));
   }
 
-  ImportTask initOrders(ImportTask task, HostfullyProperty hostfullyProperty) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  ImportTask initOrders(ImportTask task, HostfullyProperty propertyWithoutOrders)
+      throws RateLimitException {
+    var orders = hostfully.withCredentials(task).getOrders(propertyWithoutOrders);
+    return taskWithPropertyUpdated(task, propertyWithoutOrders.withOrders(orders));
   }
 
-  ImportTask initLeads(ImportTask task, HostfullyProperty hostfullyProperty) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  ImportTask initLeads(ImportTask task, HostfullyProperty propertyWithoutLeads)
+      throws RateLimitException {
+    var leads = hostfully.withCredentials(task).getLeads(propertyWithoutLeads);
+    return taskWithPropertyUpdated(task, propertyWithoutLeads.withLeads(leads));
   }
 
-  private ImportTask initHostfullyPropertyBlob(
-      ImportTask task, HostfullyProperty hostfullyProperty) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  private ImportTask initHostfullyPropertyBlob(ImportTask task, HostfullyProperty propertyUnblobbed)
+      throws RateLimitException {
+    var propertyWithBlob = hostfully.withCredentials(task).getPropertyWithBlob(propertyUnblobbed);
+    return taskWithPropertyUpdated(task, propertyWithBlob);
   }
 
-  ImportTask initHostfullyPropertyUids(ImportTask task) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  ImportTask initHostfullyPropertyUids(ImportTask task) throws RateLimitException {
+    checkArgument(
+        task.importState().blobFromHostfully().isPresent()
+            && task.importState().blobFromHostfully().get().agency().isPresent()
+            && task.importState().blobFromHostfully().get().properties().isEmpty());
+    var properties =
+        hostfully
+            .withCredentials(task)
+            .getProperties(
+                task.importState()
+                    .blobFromHostfully()
+                    .flatMap(ImportBlobHostfully::agency)
+                    .orElseThrow());
+    if (properties.isEmpty()) {
+      throw new HumanReadableException(
+          "This Hostfully account does not have any properties.", task.toString());
+    }
+    var hostfullyBlobUpdated =
+        task.importState().blobFromHostfully().orElseThrow().withProperties(properties);
+    return task.withImportState(task.importState().withBlobFromHostfully(hostfullyBlobUpdated));
   }
 
   ImportTask initHostfullyAgency(ImportTask task) throws RateLimitException {
-    hostfully.withCredentials(task).getAgency();
-    throw new UnsupportedOperationException();
+    checkArgument(
+        task.importState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
+    var agency = hostfully.withCredentials(task).getAgency();
+    var blobUpdated =
+        task.importState()
+            .blobFromHostfully()
+            .map(b -> b.withAgency(agency))
+            .orElse(new ImportBlobHostfully(Optional.of(agency), Optional.empty()));
+    return task.withImportState(task.importState().withBlobFromHostfully(blobUpdated));
   }
 }
