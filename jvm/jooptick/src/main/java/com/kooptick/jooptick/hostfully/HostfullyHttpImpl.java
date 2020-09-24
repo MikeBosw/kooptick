@@ -57,7 +57,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     this.rateLimitFactory = rateLimitFactory;
     this.rateLimitByCredentials = Maps.newConcurrentMap();
     this.clock = clock;
-    // threads (up to 32) are created as needed, but killed after 10 seconds of disuse
+    // recorder threads (up to 32) are created as needed, but killed after 10 seconds of disuse
     this.recordingExecutor =
         new ThreadPoolExecutor(0, 32, 10L, TimeUnit.SECONDS, new SynchronousQueue<>());
   }

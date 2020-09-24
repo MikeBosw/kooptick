@@ -24,7 +24,7 @@ final class HostfullyClient {
   private final HostfullyHttp http;
 
   @Inject
-  HostfullyClient(HostfullyHttp http) {
+  HostfullyClient(HostfullyMeasuredHttp http) {
     this.http = http;
   }
 
