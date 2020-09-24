@@ -1,4 +1,20 @@
 # Kooptick
+
+## TODO
+
+* Introduce data refreshes
+    * Property details can update
+    * Orders may arrive for leads without orders (?)
+    * New properties can arrive
+    * New leads and orders can arrive
+    * Regression test at least some of this
+* Add formula tables to database
+* Implement admin notification
+* Implement kooptian notification
+* Make time zone lookup async (i.e., its own import task)
+* Handle case where user creates a client manually and then also creates it in Hostfully and
+  there's thus a conflict
+
 ## Deployment
 
 1. Download a service key with the Project Editor role from Google to the following location.
@@ -10,17 +26,8 @@
 3. For each machine created, run the following.
 
    `./sh/tool/machine/deploy.sh each-ssh-alias ~/.ssh/some_local_key_with_git_access`
-
-# TODO
-
-* Implement admin notification
-* Implement kooptian notification
-* Make time zone lookup async (i.e., its own import task)
-* Handle case where user creates a client manually and then also creates it in Hostfully and
-  there's thus a conflict
   
-  
-# Assumptions / Know-How
+## Assumptions / Know-How
 
 - Whenever creating a new table, generate and execute _revision SQL using
 
