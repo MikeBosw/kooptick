@@ -1,0 +1,150 @@
+#!/bin/sh
+# husky
+
+# Hook created by Husky
+#   Version: 3.1.0
+#   At: 11/21/2019, 12:22:23 AM
+#   See: https://github.com/typicode/husky#readme
+
+# From
+#   Directory: /Users/bosworth/code/poly/gitlab.com/kooptick/js/kooptick/node_modules/husky
+#   Homepage: https://github.com/typicode/husky#readme
+
+scriptPath="js/kooptick/node_modules/husky/run.js"
+hookName=`basename "$0"`
+gitParams="$*"
+
+debug() {
+  if [ "${HUSKY_DEBUG}" = "true" ] || [ "${HUSKY_DEBUG}" = "1" ]; then
+    echo "husky:debug $1"
+  fi
+}
+
+debug "husky v3.1.0 (created at 11/21/2019, 12:22:23 AM)"
+debug "$hookName hook started"
+debug "Current working directory is '`pwd`'"
+
+if [ "${HUSKY_SKIP_HOOKS}" = "true" ] || [ "${HUSKY_SKIP_HOOKS}" = "1" ]; then
+  debug "HUSKY_SKIP_HOOKS is set to ${HUSKY_SKIP_HOOKS}, skipping hook"
+  exit 0
+fi
+
+if [ "${HUSKY_USE_YARN}" = "true" ] || [ "${HUSKY_USE_YARN}" = "1" ]; then
+  debug "Calling husky through Yarn"
+  yarn husky-run $hookName "$gitParams"
+else
+
+  if ! command -v node >/dev/null 2>&1; then
+    echo "Info: can't find node in PATH, trying to find a node binary on your system"
+  fi
+
+  if [ -f "$scriptPath" ]; then
+    # if [ -t 1 ]; then
+    #   exec < /dev/tty
+    # fi
+    if [ -f ~/.huskyrc ]; then
+      debug "Sourcing '~/.huskyrc'"
+      . ~/.huskyrc
+    fi
+    js/kooptick/node_modules/run-node/run-node "$scriptPath" $hookName "$gitParams"
+  else
+    echo "Can't find Husky, skipping $hookName hook"
+    echo "You can reinstall it using 'npm install husky --save-dev' or delete this hook"
+  fi
+fi
+
+### yapf (added by kooptick)
+
+run_yapf() {
+  set -e
+  yapf=$(which yapf || echo "")
+
+  if [ -z "$yapf" ] ; then
+    echo "Not running yapf because it's not installed."
+    return 0
+  fi
+
+  # determine which Python files are to be modified by this commit.
+
+  pyfiles=$(git diff --cached --name-only --diff-filter=ACM | grep '.py$' | tr "\n" "\ " || true)
+  [ -z "$pyfiles" ] && return 0
+
+  # does the working directory have unstaged changes?
+unstagedpyfiles=$(git diff --name-only --diff-filter=ACM -- ${pyfiles} | grep '.py$' | tr "\n" "\ " || echo "could not determine.")
+if [ ! -z "$unstagedpyfiles" ] ; then
+  # in this case, what's been git-added and what's in the working directory differ
+  # so... don't do anything.
+  echo "Working directory has conflicting unstaged changes: ${unstagedpyfiles}"
+  return 1
+fi
+
+
+# format the Python files modified by this commit.
+
+echo "Running yapf on: ${pyfiles}"
+yapf --style='{based_on_style: google, column_limit: 120}' -i $pyfiles
+if [ $? -ne 0 ] ; then
+  echo 'could not format the Python files staged for commit'
+  return 1
+fi
+
+git add $pyfiles
+if [ $? -ne 0 ] ; then
+  echo 'could not stage newly formatted files (i.e., "git add" failed)'
+  return 1
+fi
+set +e
+}
+
+run_yapf $*
+
+### google-java-format (added by kooptick)
+
+rungjf() {
+  set -e
+  
+  gjf=$(which google-java-format || echo "")
+  
+  if [ -z "$gjf" ] ; then
+    echo "Not running google-java-format because it's not installed."
+    return
+  fi
+  
+  javafiles=$(git diff --cached --name-only --diff-filter=ACM | grep '.java$' || true)
+  [ -z "$javafiles" ] && return
+  unformatted=$(google-java-format -n $javafiles | tr "\n" " ")
+  [ -z "$unformatted" ] && return
+  
+  unstagedjavafiles=$(git diff --name-only --diff-filter=ACM | grep '.java$' || true)
+  if [ ! -z "$unstagedjavafiles" ] ; then
+    # in this case, what's been git-added and what's in the working directory differ
+    # so... don't format anything, just ensure working directory files are formatted
+    echo "Not all Java changes are formatted, and working directory has unstaged changes. Run the following.\ngoogle-java-format -r ${unformatted}\ngit add ${unformatted}"
+    exit 1
+  fi
+  
+  echo "Running google-java-format on: $unformatted"
+  google-java-format -i $unformatted
+  formatted=$unformatted
+  
+  git add $formatted
+  
+  if [ $? -ne 0 ] ; then
+    echo 'could not stage newly formatted files (i.e., "git add" failed)'
+    exit 1
+  fi
+  
+  set +e
+}
+
+rungjf $*
+
+### schema check
+
+set -ex
+
+echo "running schema check"
+./sh/tool/schema_check.sh
+
+set +ex
+
