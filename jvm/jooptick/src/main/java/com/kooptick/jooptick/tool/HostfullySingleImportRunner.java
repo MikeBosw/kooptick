@@ -41,8 +41,8 @@ final class HostfullySingleImportRunner {
             kooptian,
             Vendor.HOSTFULLY,
             Optional.of(new HostfullyCredentials(ToolFlagz.API_KEY.get())));
-    ktdb.admin().createRequest(request);
     try {
+      ktdb.admin().createRequest(request);
       var state = new ImportState(request.id(), Vendor.HOSTFULLY);
       var task =
           new ImportTask(request, state)
@@ -58,7 +58,7 @@ final class HostfullySingleImportRunner {
         task = newTask;
       }
     } finally {
-      ktdb.admin().destroyRequest(request);
+      ktdb.admin().destroyRequestIfPresent(request);
     }
   }
 }

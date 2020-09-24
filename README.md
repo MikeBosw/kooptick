@@ -16,3 +16,34 @@
 * Implement admin notification
 * Implement kooptian notification
 * Make time zone lookup async (i.e., its own import task)
+* Handle case where user creates a client manually and then also creates it in Hostfully and
+  there's thus a conflict
+  
+  
+# Assumptions / Know-How
+
+- Whenever creating a new table, generate and execute _revision SQL using
+
+   `./infra/hasura/revision-template.sh table_name pk_column`
+
+- Whenever altering the columns of a table, make exactly the same changes to its _revision table.
+
+- To run tests containerized, use one of the following
+
+    `./jvm/jooptick/build/build.sh mvn test`
+    
+    or
+    
+    `./jvm/jooptick/build/build.sh --reset mvn test`
+
+- For debugging or testing purposes, the program args from IntelliJ for using
+`HostfullySingleImportRunner` are as follows
+
+    ```
+    --key=THE_HOSTFULLY_API_KEY \
+    --env=DEV \
+    --hostfully_recording_dir=$ProjectFileDir$/jvm/jooptick/build/docker/app/cache/hostfully \
+    --fall_back_to_real_http \
+    --use_simulated_hostfully \
+    --fake_time_zone_service_response=America/Chicago
+    ```

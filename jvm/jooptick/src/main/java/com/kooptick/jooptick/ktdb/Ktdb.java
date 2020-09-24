@@ -2,22 +2,28 @@ package com.kooptick.jooptick.ktdb;
 
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static java.util.Objects.requireNonNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.google.gson.JsonParser;
 import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
+import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrderId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
@@ -30,6 +36,7 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;
 import org.jdbi.v3.json.Json;
@@ -190,12 +197,12 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
 
   private static record HostfullyRequestDetails(String apiKey) {}
 
-  public WithKooptian withKooptian(Kooptian kooptian) {
+  public WithKooptian of(Kooptian kooptian) {
     return new WithKooptian(kooptian);
   }
 
   public class WithAdmin {
-    public void destroyRequest(ImportRequest request) {
+    public void destroyRequestIfPresent(ImportRequest request) {
       jdbi.useHandle(
           h ->
               h.useTransaction(
@@ -233,7 +240,7 @@ VALUES (:id, :vendor, :blob::jsonb, :kooptian_id)
     }
 
     public void createClientsIfAbsent(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
-      logger.atInfo().log("creating (up to) %s clients for %s", clientByOwner.size(), kooptian);
+      logger.atInfo().log("ensuring existence of %s's %s clients", clientByOwner.size(), kooptian);
       jdbi.useHandle(
           h ->
               clientByOwner.forEach(
@@ -307,16 +314,22 @@ SELECT COUNT(*) FROM hostfully_realty
 INNER JOIN realty r on hostfully_realty.kooptick_id = r.id
 INNER JOIN kooptian k on r.kooptian_id = k.id
 WHERE (
-    hostfully_id = :hostfully_id OR (
-        (r.address->>'complete')::text = (:complete_address)::text
-    )
+    hostfully_id = :hostfully_id
 ) AND kooptian_id = :kooptian_id
                 """)
+                                    .bind("kooptian_id", kooptian.id())
+                                    .bind("hostfully_id", property.id().value())
+                                    .bind("complete_address", realty.address().complete())
                                     .mapTo(Integer.class)
                                     .stream()
                                     .findFirst()
                                     .orElseThrow();
                             if (existing > 0) {
+                              logger.atFine().log(
+                                  "not creating realty %s for Hostfully property %s because it"
+                                      + " already exists or something with the same address"
+                                      + " already exists",
+                                  realty, property);
                               return;
                             }
                             ht.createUpdate(
@@ -391,19 +404,94 @@ VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
                                 .bind("hostfully_id", leadAndOrder.lead().id().value())
                                 .bind("blob", leadAndOrder.lead().blob().toString())
                                 .execute();
+                            if (leadAndOrder.order().isEmpty()) {
+                              return;
+                            }
+                            var order = leadAndOrder.order().get();
                             ht.createUpdate(
                                     """
 INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
-VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
+VALUES (:kooptick_id, :hostfully_id, :blob::jsonb, :hostfully_lead_id)
 """)
                                 .bind("kooptick_id", booking.id())
-                                .bind(
-                                    "hostfully_id",
-                                    leadAndOrder.order().id().map(HostfullyOrderId::value))
-                                .bind("blob", leadAndOrder.order().blob().toString())
+                                .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
+                                .bind("blob", order.blob().toString())
                                 .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
                                 .execute();
                           })));
     }
+
+    public ImmutableMap<HostfullyOwner, Client> getClientsHostfully() {
+      return jdbi.withHandle(
+          h ->
+              h.createQuery(
+                      """
+SELECT id, hostfully_id, first_name, last_name, email, mailing_address, phone_number, blob::text
+FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
+""")
+                  .map(
+                      (r, k) ->
+                          new ClientWithHostfullyOwner(
+                              new Client(
+                                  r.getObject("id", UUID.class),
+                                  r.getString("first_name"),
+                                  r.getString("last_name"),
+                                  r.getString("email"),
+                                  r.getString("mailing_address"),
+                                  r.getString("phone_number")),
+                              new HostfullyOwner(
+                                  new HostfullyOwnerId(r.getString("hostfully_id")),
+                                  JsonParser.parseString(r.getString("blob")).getAsJsonObject())))
+                  .collect(toImmutableMap(co -> co.owner, co -> co.client)));
+    }
+
+    public ImmutableMap<HostfullyPropertyId, Realty> getRealtiesHostfully() {
+      return jdbi.withHandle(
+          h ->
+              h.inTransaction(
+                  ht -> {
+                    var clientById = getClientById(ht);
+                    return h.createQuery(
+                            """
+SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id
+FROM realty INNER JOIN hostfully_realty hr on realty.id = hr.kooptick_id
+""")
+                        .map(
+                            (r, k) ->
+                                new RealtyWithHostfullyPropertyId(
+                                    new Realty(
+                                        r.getObject("id", UUID.class),
+                                        r.getString("name"),
+                                        gson.fromJson(r.getString("address"), StreetAddress.class),
+                                        Optional.ofNullable(r.getObject("client_id", UUID.class))
+                                            .map(requireNonNull(clientById::get)),
+                                        Optional.ofNullable(r.getString("time_zone_id"))
+                                            .map(ZoneId::of)),
+                                    new HostfullyPropertyId(r.getString("hostfully_id"))))
+                        .collect(toImmutableMap(r -> r.property, r -> r.realty));
+                  }));
+    }
+
+    private ImmutableMap<UUID, Client> getClientById(Handle h) {
+      return h.createQuery(
+              """
+SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number
+FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
+""")
+          .map(
+              (r, k) ->
+                  new Client(
+                      r.getObject("id", UUID.class),
+                      r.getString("first_name"),
+                      r.getString("last_name"),
+                      r.getString("email"),
+                      r.getString("mailing_address"),
+                      r.getString("phone_number")))
+          .collect(toImmutableMap(Client::id, c -> c));
+    }
   }
+
+  private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
+
+  private record RealtyWithHostfullyPropertyId(Realty realty, HostfullyPropertyId property) {}
 }

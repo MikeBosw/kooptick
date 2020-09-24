@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static java.util.stream.Collectors.joining;
 
 import com.google.common.collect.ImmutableList;
@@ -13,11 +14,14 @@ import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -48,60 +52,6 @@ final class HostfullyBlobNormalizer {
     this.db = ktdb;
     this.timeZoneService = timeZoneService;
     this.adminNotifier = adminNotifier;
-  }
-
-  void migrate(Kooptian kooptian, ImportBlobHostfully blob) {
-    ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(blob);
-    ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
-        toRealties(kooptian, blob, clientByOwner);
-    db.withKooptian(kooptian).createClientsIfAbsent(clientByOwner);
-    db.withKooptian(kooptian).createRealtiesIfAbsent(realtyByProperty);
-    realtyByProperty.forEach(
-        (property, realty) -> {
-          ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
-              toBookings(realty, property);
-          db.withKooptian(kooptian).createBookingsIfAbsent(realty, bookingByLeadAndOrder);
-        });
-  }
-
-  private ImmutableMap<HostfullyLeadAndOrder, Booking> toBookings(
-      Realty realty, HostfullyProperty property) {
-    var orderByLeadId =
-        property.orders().orElseThrow().stream()
-            .collect(toImmutableMap(HostfullyOrder::leadId, o -> o));
-    return property.leads().orElseThrow().stream()
-        .map(lead -> new HostfullyLeadAndOrder(lead, orderByLeadId.get(lead.id())))
-        .collect(
-            toImmutableMap(
-                lao -> lao, lao -> toBooking(realty.timeZoneId().orElse(ZoneId.of("EST")), lao)));
-  }
-
-  private ImmutableMap<HostfullyProperty, Realty> toRealties(
-      Kooptian kooptian,
-      ImportBlobHostfully blob,
-      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
-    return blob.properties().orElseThrow().stream()
-        .collect(toImmutableMap(p -> p, p -> toRealty(kooptian, p, clientByOwner)));
-  }
-
-  private Realty toRealty(
-      Kooptian kooptian,
-      HostfullyProperty property,
-      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
-    var timeZoneId = getTimeZoneId(property);
-    if (timeZoneId.isEmpty()) {
-      adminNotifier.tell(
-          new NotificationKey(
-              "could not determine time zone for %s's property".formatted(kooptian)),
-          "" + property,
-          property.blob());
-    }
-    return new Realty(
-        UUID.randomUUID(),
-        Json.getString(property.blob().orElseThrow(), "name").orElse(""),
-        getStreetAddress(property),
-        property.owner().flatMap(o -> o.owner().map(clientByOwner::get)),
-        timeZoneId);
   }
 
   private static StreetAddress getStreetAddress(HostfullyProperty property) {
@@ -138,17 +88,7 @@ final class HostfullyBlobNormalizer {
             .getAsJsonObject());
   }
 
-  private static ImmutableMap<HostfullyOwner, Client> toClients(ImportBlobHostfully blob) {
-    return blob.properties().orElseThrow().stream()
-        .map(p -> p.owner().orElseThrow())
-        .map(HostfullyOwnerOrNobody::owner)
-        .filter(Optional::isPresent)
-        .map(Optional::orElseThrow)
-        .distinct()
-        .collect(toImmutableMap(o -> o, HostfullyBlobNormalizer::toClient));
-  }
-
-  private static Client toClient(HostfullyOwner owner) {
+  private static Client toNewClient(HostfullyOwner owner) {
     return new Client(
         UUID.randomUUID(),
         Json.getString(owner.blob(), "firstName").orElse("").trim(),
@@ -158,7 +98,97 @@ final class HostfullyBlobNormalizer {
         Json.getString(owner.blob(), "phoneNumber").orElse("").trim());
   }
 
-  private Booking toBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {
+  void migrate(Kooptian kooptian, ImportBlobHostfully blob) {
+    ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(kooptian, blob);
+    ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
+        toRealties(kooptian, blob, clientByOwner);
+    db.of(kooptian).createClientsIfAbsent(clientByOwner);
+    db.of(kooptian).createRealtiesIfAbsent(realtyByProperty);
+    realtyByProperty.forEach(
+        (property, realty) -> {
+          ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
+              toBookings(realty, property);
+          db.of(kooptian).createBookingsIfAbsent(realty, bookingByLeadAndOrder);
+        });
+  }
+
+  private ImmutableMap<HostfullyLeadAndOrder, Booking> toBookings(
+      Realty realty, HostfullyProperty property) {
+    var orderByLeadId =
+        property.orders().orElseThrow().stream()
+            .collect(toImmutableMap(HostfullyOrder::leadId, o -> o));
+    var leadsWithoutOrders =
+        property.leads().orElseThrow().stream()
+            .filter(l -> orderByLeadId.get(l.id()) == null)
+            .map(HostfullyLead::id)
+            .map(HostfullyLeadId::value)
+            .collect(toImmutableSet());
+    if (!leadsWithoutOrders.isEmpty()) {
+      logger.atInfo().log(
+          "realty %s has orders (financial info) available for these leads (bookings): %s"
+              .formatted(
+                  realty,
+                  orderByLeadId.keySet().stream()
+                      .map(HostfullyLeadId::value)
+                      .collect(toImmutableSet())));
+      logger.atInfo().log(
+          "realty %s has no order (financial info) available for these leads (bookings): %s"
+              .formatted(realty, leadsWithoutOrders));
+    }
+    return property.leads().orElseThrow().stream()
+        .map(
+            lead ->
+                new HostfullyLeadAndOrder(lead, Optional.ofNullable(orderByLeadId.get(lead.id()))))
+        .collect(
+            toImmutableMap(
+                lao -> lao, lao -> toNewBooking(realty.timeZoneId().orElseThrow(), lao)));
+  }
+
+  private ImmutableMap<HostfullyProperty, Realty> toRealties(
+      Kooptian kooptian,
+      ImportBlobHostfully blob,
+      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
+    ImmutableMap<HostfullyPropertyId, Realty> existing = db.of(kooptian).getRealtiesHostfully();
+    return blob.properties().orElseThrow().stream()
+        .collect(
+            toImmutableMap(
+                p -> p,
+                p -> existing.getOrDefault(p.id(), toNewRealty(kooptian, p, clientByOwner))));
+  }
+
+  private Realty toNewRealty(
+      Kooptian kooptian,
+      HostfullyProperty property,
+      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
+    var timeZoneId = getTimeZoneId(property);
+    if (timeZoneId.isEmpty()) {
+      adminNotifier.tell(
+          new NotificationKey(
+              "could not determine time zone for %s's property".formatted(kooptian)),
+          "" + property,
+          property.blob());
+    }
+    return new Realty(
+        UUID.randomUUID(),
+        Json.getString(property.blob().orElseThrow(), "name").orElse(""),
+        getStreetAddress(property),
+        property.owner().flatMap(o -> o.owner().map(clientByOwner::get)),
+        timeZoneId);
+  }
+
+  private ImmutableMap<HostfullyOwner, Client> toClients(
+      Kooptian kooptian, ImportBlobHostfully blob) {
+    ImmutableMap<HostfullyOwner, Client> existing = db.of(kooptian).getClientsHostfully();
+    return blob.properties().orElseThrow().stream()
+        .map(p -> p.owner().orElseThrow())
+        .map(HostfullyOwnerOrNobody::owner)
+        .filter(Optional::isPresent)
+        .map(Optional::orElseThrow)
+        .distinct()
+        .collect(toImmutableMap(o -> o, o -> existing.getOrDefault(o, toNewClient(o))));
+  }
+
+  private Booking toNewBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {
     var checkInStr = Json.getString(leadAndOrder.lead().blob(), "checkInDate").orElseThrow();
     var checkOutStr = Json.getString(leadAndOrder.lead().blob(), "checkOutDate").orElseThrow();
     return new Booking(
