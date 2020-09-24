@@ -1,11 +1,13 @@
 package com.kooptick.jooptick.ktdb;
 
+import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -38,11 +40,13 @@ public final class Ktdb {
 
   private final Jdbi jdbi;
   private final Gson gson;
+  private final App app;
 
   @Inject
-  Ktdb(Jdbi jdbi, Gson gson) {
+  Ktdb(Jdbi jdbi, Gson gson, App app) {
     this.jdbi = jdbi;
     this.gson = gson;
+    this.app = app;
   }
 
   public ImmutableList<ImportRequestState> getLiveImports() {
@@ -165,10 +169,60 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
                 .execute());
   }
 
+  public Optional<Kooptian> findKooptian(String username) {
+    return jdbi.withHandle(
+        h ->
+            h
+                .createQuery("SELECT id, username FROM kooptian WHERE username = :username")
+                .bind("username", username)
+                .map(
+                    (r, k) ->
+                        new Kooptian(
+                            r.getObject("id", UUID.class), r.getObject("username", String.class)))
+                .stream()
+                .findFirst());
+  }
+
+  public WithAdmin admin() {
+    checkState(app == App.CLI_TOOL, "cannot run admin ktdb commands except from the command-line");
+    return new WithAdmin();
+  }
+
   private static record HostfullyRequestDetails(String apiKey) {}
 
   public WithKooptian withKooptian(Kooptian kooptian) {
     return new WithKooptian(kooptian);
+  }
+
+  public class WithAdmin {
+    public void destroyRequest(ImportRequest request) {
+      jdbi.useHandle(
+          h ->
+              h.useTransaction(
+                  ht -> {
+                    ht.createUpdate("DELETE FROM import_state WHERE import_request_id = :id")
+                        .bind("id", request.id().value())
+                        .execute();
+                    ht.createUpdate("DELETE FROM import_request WHERE id = :id")
+                        .bind("id", request.id().value())
+                        .execute();
+                  }));
+    }
+
+    public void createRequest(ImportRequest request) {
+      jdbi.useHandle(
+          h ->
+              h.createUpdate(
+                      """
+INSERT INTO import_request (id, vendor, blob, kooptian_id)
+VALUES (:id, :vendor, :blob::jsonb, :kooptian_id)
+""")
+                  .bind("id", request.id().value())
+                  .bind("vendor", request.vendor().toString().toLowerCase())
+                  .bind("blob", gson.toJson(request.credentialsHostfully().orElseThrow()))
+                  .bind("kooptian_id", request.kooptian().id())
+                  .execute());
+    }
   }
 
   public class WithKooptian {
@@ -218,12 +272,17 @@ VALUES (
 );\
 """)
                                 .bind("kooptian_id", kooptian.id())
-                                .bindFields(client)
+                                .bind("id", client.id())
+                                .bind("last_name", client.lastName())
+                                .bind("first_name", client.firstName())
+                                .bind("email", client.email())
+                                .bind("mailing_address", client.mailingAddress())
+                                .bind("phone_number", client.phoneNumber())
                                 .execute();
                             ht.createUpdate(
                                     """
 INSERT INTO hostfully_client (kooptick_id, hostfully_id, blob)
-VALUES (:kooptick_id, hostfully_id::uuid, blob::jsonb);\
+VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
 """)
                                 .bind("kooptick_id", client.id())
                                 .bind("hostfully_id", owner.id().value())

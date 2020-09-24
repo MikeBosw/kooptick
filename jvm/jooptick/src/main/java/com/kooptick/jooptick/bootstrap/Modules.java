@@ -7,8 +7,10 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.common.EnvModule;
+import com.kooptick.jooptick.common.EnvVarz;
 import com.kooptick.jooptick.common.bus.EventBusModule;
 import com.kooptick.jooptick.common.http.HttpModule;
 import com.kooptick.jooptick.common.id.IdModule;
@@ -51,19 +53,22 @@ public final class Modules {
    * Modules.injector()}, provided that there is only one {@link Modules} class per JVM (which there
    * should be).
    */
-  public static Injector injector(Env env, Module... modules) {
+  public static Injector injector(Env env, App app, Module... customModules) {
     if (injector == null) {
       synchronized (INJECTOR_LOCK) {
-        if (injector == null) {
-          injector = Guice.createInjector(Iterables.concat(modules(env), Arrays.asList(modules)));
+        if (injector != null) {
+          return injector;
         }
+        EnvVarz.setApp(app);
+        injector = Guice.createInjector(modules(env, app, customModules));
       }
     }
     return injector;
   }
 
-  private static Iterable<Module> modules(Env env) {
-    return Iterables.concat(getCommonModules(env), getBusinessModules(env));
+  private static Iterable<Module> modules(Env env, App app, Module... customModules) {
+    return Iterables.concat(
+        getCommonModules(env, app), getBusinessModules(env), Arrays.asList(customModules));
   }
 
   private static ImmutableList<Module> getBusinessModules(Env env) {
@@ -79,9 +84,9 @@ public final class Modules {
             : new HostfullyClientModule());
   }
 
-  private static ImmutableList<Module> getCommonModules(Env env) {
+  private static ImmutableList<Module> getCommonModules(Env env, App app) {
     return ImmutableList.of(
-        new EnvModule(env),
+        new EnvModule(env, app),
         new JsonModule(),
         new TimeModule(),
         new IdModule(),

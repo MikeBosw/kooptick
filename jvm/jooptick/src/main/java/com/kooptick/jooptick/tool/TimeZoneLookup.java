@@ -3,6 +3,7 @@ package com.kooptick.jooptick.tool;
 import static com.google.common.base.Preconditions.checkState;
 
 import com.kooptick.jooptick.bootstrap.Modules;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.common.EnvFlagz;
 import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.common.logging.Logging;
@@ -14,7 +15,7 @@ final class TimeZoneLookup {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
-    var tzs = Modules.injector(EnvFlagz.env()).getInstance(TimeZoneService.class);
+    var tzs = Modules.injector(EnvFlagz.env(), App.CLI_TOOL).getInstance(TimeZoneService.class);
     var lat = 29.939545;
     var lng = -90.082031;
     var unfetched = System.currentTimeMillis();
@@ -26,6 +27,6 @@ final class TimeZoneLookup {
         "time to fetch first: %s, time to fetch second: %s%n",
         fetched1 - unfetched, fetched2 - fetched1);
     checkState(tz1.equals(tz2));
-    System.out.printf("timezone: %s%n", tz2);
+    System.out.printf("timezone: %s%n", tz2.orElseThrow().toZoneId().getId());
   }
 }

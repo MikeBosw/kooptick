@@ -1,14 +1,15 @@
 package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.integration.IntegrationScheduler;
 import com.kooptick.jooptick.main.ServerMain;
 import javax.inject.Inject;
 import org.glassfish.grizzly.http.server.HttpServer;
 
 public class Jooptick extends ServerMain {
-
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
   private final IntegrationScheduler integrationScheduler;
 
   @Inject
@@ -18,7 +19,7 @@ public class Jooptick extends ServerMain {
   }
 
   public static void main(String[] args) throws Exception {
-    ServerMain.run(args, Jooptick.class);
+    ServerMain.run(args, Jooptick.class, App.JOOPTICK);
   }
 
   @Override

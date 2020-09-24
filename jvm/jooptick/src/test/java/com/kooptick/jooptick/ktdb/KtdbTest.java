@@ -8,6 +8,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonParser;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.bootstrap.Modules;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
@@ -69,7 +70,7 @@ class KtdbTest {
 
   @BeforeAll
   static void beforeAll() {
-    Injector injector = Modules.injector(Env.TEST);
+    Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
     ktdb = injector.getInstance(Ktdb.class);
     jdbi = injector.getInstance(Jdbi.class);
   }

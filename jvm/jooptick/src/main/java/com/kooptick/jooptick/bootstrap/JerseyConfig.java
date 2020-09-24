@@ -2,6 +2,7 @@ package com.kooptick.jooptick.bootstrap;
 
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.entity.Kooptian;
 import javax.inject.Inject;
@@ -29,15 +30,17 @@ import org.jvnet.hk2.guice.bridge.api.GuiceIntoHK2Bridge;
  */
 @Singleton
 final class JerseyConfig extends ResourceConfig {
+
   @Inject
   JerseyConfig(
       Env env,
+      App app,
       JerseyGsonAdapter jerseyGsonAdapter,
       CorsFilter corsFilter,
       UncaughtExceptionLogger exceptionLogger) {
     setUpRestEndpoints();
     setUpJsonSupport(jerseyGsonAdapter);
-    setUpGuiceSupport(env);
+    setUpGuiceSupport(env, app);
     setUpAuth();
     setUpCors(corsFilter);
     register(exceptionLogger);
@@ -71,7 +74,7 @@ final class JerseyConfig extends ResourceConfig {
     register(jerseyGsonAdapter);
   }
 
-  private void setUpGuiceSupport(Env env) {
+  private void setUpGuiceSupport(Env env, App app) {
     register(
         new ContainerLifecycleListener() {
           public void onStartup(Container container) {
@@ -85,7 +88,7 @@ final class JerseyConfig extends ResourceConfig {
             // Get an instance of the (now prepared) Guice-into-Jersey bridge.
             GuiceIntoHK2Bridge bridge = injectorJ.getInstance(GuiceIntoHK2Bridge.class);
             // Get Guice's dependency injector.
-            Injector injectorG = Modules.injector(env);
+            Injector injectorG = Modules.injector(env, app);
             // Use the Guice-into-Jersey bridge.
             bridge.bridgeGuiceInjector(injectorG);
           }

@@ -1,10 +1,11 @@
 package com.kooptick.jooptick.tool;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.bootstrap.Modules;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.common.EnvFlagz;
 import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.hostfully.HostfullyHttp;
 import java.io.IOException;
@@ -26,7 +27,7 @@ final class HostfullyDownloader {
   public static void main(String[] args) throws RateLimitException, IOException {
     Flags.initFlagz(args);
     logger.atInfo().log("running downloader with uri=%s, out=%s", URI.get(), OUT.get());
-    var http = Modules.injector(EnvFlagz.env()).getInstance(HostfullyHttp.class);
+    var http = Modules.injector(EnvFlagz.env(), App.CLI_TOOL).getInstance(HostfullyHttp.class);
     var result = http.get(URI.get(), new HostfullyCredentials(ToolFlagz.API_KEY.get()));
     logger.atInfo().log("writing result to %s:\n%s", OUT.get(), result);
     Files.writeString(Path.of(OUT.get()), result.toString());

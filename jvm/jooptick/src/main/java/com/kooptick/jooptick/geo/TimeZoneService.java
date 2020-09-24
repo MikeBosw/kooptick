@@ -12,6 +12,7 @@ import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
@@ -58,6 +59,9 @@ public final class TimeZoneService {
     if (env == Env.TEST) {
       logger.atInfo().log("not fetching time zone for %s, %s because env is %s", lat, lng, env);
       return Optional.empty();
+    }
+    if (env != Env.PROD && !HARD_CODED_TIME_ZONE_ID.get().isBlank()) {
+      return Optional.of(TimeZone.getTimeZone(ZoneId.of(HARD_CODED_TIME_ZONE_ID.get())));
     }
     var timeZoneFromDb = ktdb.getTimeZoneId(lat, lng).map(TimeZone::getTimeZone);
     if (timeZoneFromDb.isPresent()) {

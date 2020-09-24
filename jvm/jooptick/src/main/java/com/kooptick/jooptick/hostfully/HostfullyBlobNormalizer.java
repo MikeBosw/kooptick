@@ -144,6 +144,7 @@ final class HostfullyBlobNormalizer {
         .map(HostfullyOwnerOrNobody::owner)
         .filter(Optional::isPresent)
         .map(Optional::orElseThrow)
+        .distinct()
         .collect(toImmutableMap(o -> o, HostfullyBlobNormalizer::toClient));
   }
 

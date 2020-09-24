@@ -1,10 +1,14 @@
 package com.kooptick.jooptick.main;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.kooptick.jooptick.bootstrap.Modules;
+import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.common.EnvFlagz;
 import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.common.logging.Logging;
 import java.io.IOException;
+import java.util.Objects;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.glassfish.grizzly.http.server.HttpServer;
@@ -13,6 +17,8 @@ import org.glassfish.grizzly.http.server.HttpServer;
 @Singleton
 public abstract class ServerMain {
 
+  private static final Object lock = new Object();
+  private static ServerMain main;
   private final HttpServer server;
 
   @Inject
@@ -20,10 +26,15 @@ public abstract class ServerMain {
     this.server = server;
   }
 
-  public static <T extends ServerMain> void run(String[] args, Class<T> caller) throws Exception {
-    Logging.setFormat();
-    Flags.initFlagz(args);
-    Modules.injector(EnvFlagz.env()).getInstance(caller).start();
+  public static <T extends ServerMain> void run(String[] args, Class<T> caller, App app)
+      throws Exception {
+    synchronized (lock) {
+      checkState(main != null, "already started using %s", Objects.requireNonNull(main).getClass());
+      Logging.setFormat();
+      Flags.initFlagz(args);
+      main = Modules.injector(EnvFlagz.env(), app).getInstance(caller);
+    }
+    main.start();
   }
 
   final void start() throws IOException {
