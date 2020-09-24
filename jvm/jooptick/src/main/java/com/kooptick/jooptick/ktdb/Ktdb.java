@@ -21,6 +21,7 @@ import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
+import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -48,7 +49,7 @@ public final class Ktdb {
     record Row(
         UUID kooptianId,
         String username,
-        String requestId,
+        UUID requestId,
         Instant created,
         HostfullyRequestDetails details,
         Optional<ImportState> state) {}
@@ -78,7 +79,7 @@ public final class Ktdb {
                             new Row(
                                 row.getColumn("kooptian_id", UUID.class),
                                 row.getColumn("username", String.class),
-                                row.getColumn("request_id", String.class),
+                                row.getColumn("request_id", UUID.class),
                                 row.getColumn("created", Instant.class),
                                 gson.fromJson(
                                     row.getColumn("details", String.class),
@@ -106,16 +107,34 @@ public final class Ktdb {
     logger.atInfo().log("import state update: %s", state);
     jdbi.useHandle(
         h ->
-            h.createUpdate(
-                    """
-INSERT INTO import_state (import_request_id, blob, terminated)
-  VALUES (:request_id::uuid, :blob, :terminated)
-  ON CONFLICT (import_request_id) DO UPDATE SET blob = :blob, terminated = :terminated
+            h.useTransaction(
+                ht -> {
+                  ht.createUpdate(
+                          """
+  INSERT INTO import_state (import_request_id, blob, terminated)
+  VALUES (
+  :request_id::uuid, :blob, :terminated
+  )
+  ON CONFLICT (import_request_id)
+  DO UPDATE SET
+  blob = :blob, terminated = :terminated
+  """)
+                      .bind("request_id", state.requestId().value())
+                      .bindByType(
+                          "blob", state, QualifiedType.of(ImportState.class).with(Json.class))
+                      .bind("terminated", state.status() == ImportStatus.TERMINATED)
+                      .execute();
+                  if (state.successness() != ImportSuccess.SUCCESS) {
+                    return;
+                  }
+                  ht.createUpdate(
+                          """
+UPDATE import_state SET succeeded_ever = true
+WHERE import_request_id = :request_id
 """)
-                .bind("request_id", state.requestId().value())
-                .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
-                .bind("terminated", state.status() == ImportStatus.TERMINATED)
-                .execute());
+                      .bind("request_id", state.requestId().value())
+                      .execute();
+                }));
   }
 
   public Optional<ZoneId> getTimeZoneId(double lat, double lng) {

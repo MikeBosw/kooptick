@@ -19,6 +19,7 @@ import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import java.util.Optional;
+import java.util.UUID;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;
 import org.jdbi.v3.json.Json;
@@ -35,7 +36,7 @@ class KtdbTest {
   private static Ktdb ktdb;
   private static Jdbi jdbi;
   private String kooptianId;
-  private String requestId;
+  private UUID requestId;
 
   private static final ImmutableList<String> TABLES =
       ImmutableList.of(
@@ -73,7 +74,7 @@ class KtdbTest {
     jdbi = injector.getInstance(Jdbi.class);
   }
 
-  private static ImportState createImportState(String requestId) {
+  private static ImportState createImportState(UUID requestId) {
     return new ImportState(
         new ImportRequestId(requestId),
         Vendor.HOSTFULLY,
@@ -109,6 +110,39 @@ class KtdbTest {
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }
 
+  @Test
+  void test_updateState_successThenFailure_succeededEverFieldIsStillTrue() {
+    assertThat(
+            ktdb.getLiveImports().stream()
+                .map(ImportRequestState::state)
+                .map(ImportState::status)
+                .collect(toImmutableSet()))
+        .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
+    final ImportState success =
+        createImportState(requestId).withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
+    final ImportState failure =
+        createImportState(requestId).withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED);
+
+    ktdb.updateImport(success);
+    ktdb.updateImport(failure);
+
+    var result =
+        jdbi.withHandle(
+            h ->
+                h
+                    .createQuery(
+                        """
+SELECT succeeded_ever FROM import_state WHERE import_request_id = :request_id
+""")
+                    .bind("request_id", requestId)
+                    .mapTo(Boolean.class)
+                    .stream()
+                    .findFirst()
+                    .orElseThrow());
+
+    assertThat(result).isTrue();
+  }
+
   @BeforeEach
   void setUp() {
     jdbi.useHandle(
@@ -135,7 +169,7 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
                               QualifiedType.of(HostfullyCredentials.class).with(Json.class))
                           .bind("kooptian_id", kooptianId)
                           .executeAndReturnGeneratedKeys("id")
-                          .mapTo(String.class)
+                          .mapTo(UUID.class)
                           .stream()
                           .findFirst()
                           .orElseThrow();

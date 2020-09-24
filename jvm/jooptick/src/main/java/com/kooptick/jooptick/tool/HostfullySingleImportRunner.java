@@ -32,7 +32,7 @@ final class HostfullySingleImportRunner {
     var stepper = Modules.injector(EnvFlagz.env()).getInstance(HostfullyIntegrationStepper.class);
     var request =
         new ImportRequest(
-            new ImportRequestId("manual"),
+            new ImportRequestId(new UUID(0, 0)),
             Instant.now(),
             new Kooptian(new UUID(0, 0), "me"),
             Vendor.HOSTFULLY,

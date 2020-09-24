@@ -1,3 +1,5 @@
 package com.kooptick.jooptick.integration.entity;
 
-public record ImportRequestId(String value) {}
+import java.util.UUID;
+
+public record ImportRequestId(UUID value) {}
