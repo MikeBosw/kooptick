@@ -21,7 +21,7 @@ HERE=$(dirname "$0")
 SRC="${HERE}/.."
 DST="${HERE}/docker/app/"
 APP="jooptick-build"
-rm -rf app/src app/lib app/pom.xml
+rm -rf "${DST}/src" "${DST}/lib" "${DST}/pom.xml"
 cp -R "${HERE}/docker/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
 if [ "${RESET}" = "true" ]; then
   docker_compose build jooptick-build

@@ -1,55 +1,142 @@
 package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static java.util.stream.Collectors.joining;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.flogger.FluentLogger;
+import com.google.gson.JsonParser;
 import com.kooptick.jooptick.common.json.Json;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
+import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.googletz.GoogleTimeZoneService;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.notify.admin.AdminNotifier;
+import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Optional;
+import java.util.TimeZone;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
 final class HostfullyBlobNormalizer {
-
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final String NO_MAILING_ADDRESS = "";
+
   private final Ktdb db;
+  private final GoogleTimeZoneService timeZoneService;
+  private final AdminNotifier adminNotifier;
 
   @Inject
-  HostfullyBlobNormalizer(Ktdb ktdb) {
+  HostfullyBlobNormalizer(
+      Ktdb ktdb, GoogleTimeZoneService timeZoneService, AdminNotifier adminNotifier) {
     this.db = ktdb;
+    this.timeZoneService = timeZoneService;
+    this.adminNotifier = adminNotifier;
   }
 
   void migrate(Kooptian kooptian, ImportBlobHostfully blob) {
-    ImmutableMap<HostfullyOwner, Client> clientbyOwner = toClients(blob);
-    ImmutableMap<HostfullyProperty, Realty> realtyByProperty = toRealties(blob, clientbyOwner);
-    db.withKooptian(kooptian).createClientsIfAbsent(clientbyOwner);
+    ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(blob);
+    ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
+        toRealties(kooptian, blob, clientByOwner);
+    db.withKooptian(kooptian).createClientsIfAbsent(clientByOwner);
     db.withKooptian(kooptian).createRealtiesIfAbsent(realtyByProperty);
     realtyByProperty.forEach(
         (property, realty) -> {
-          ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder = toBookings(property);
+          ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
+              toBookings(realty, property);
           db.withKooptian(kooptian).createBookingsIfAbsent(realty, bookingByLeadAndOrder);
         });
   }
 
-  private static ImmutableMap<HostfullyLeadAndOrder, Booking> toBookings(
-      HostfullyProperty property) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  private ImmutableMap<HostfullyLeadAndOrder, Booking> toBookings(
+      Realty realty, HostfullyProperty property) {
+    var orderByLeadId =
+        property.orders().orElseThrow().stream()
+            .collect(toImmutableMap(HostfullyOrder::leadId, o -> o));
+    return property.leads().orElseThrow().stream()
+        .map(lead -> new HostfullyLeadAndOrder(lead, orderByLeadId.get(lead.id())))
+        .collect(
+            toImmutableMap(
+                lao -> lao, lao -> toBooking(realty.timeZoneId().orElse(ZoneId.of("EST")), lao)));
   }
 
-  private static ImmutableMap<HostfullyProperty, Realty> toRealties(
-      ImportBlobHostfully blob, ImmutableMap<HostfullyOwner, Client> clientbyOwner) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  private ImmutableMap<HostfullyProperty, Realty> toRealties(
+      Kooptian kooptian,
+      ImportBlobHostfully blob,
+      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
+    return blob.properties().orElseThrow().stream()
+        .collect(toImmutableMap(p -> p, p -> toRealty(kooptian, p, clientByOwner)));
+  }
+
+  private Realty toRealty(
+      Kooptian kooptian,
+      HostfullyProperty property,
+      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
+    var timeZoneId = getTimeZoneId(property);
+    if (timeZoneId.isEmpty()) {
+      adminNotifier.tell(
+          new NotificationKey(
+              "could not determine time zone for %s's property".formatted(kooptian)),
+          "" + property,
+          property.blob());
+    }
+    return new Realty(
+        UUID.randomUUID(),
+        Json.getString(property.blob().orElseThrow(), "name").orElse(""),
+        getStreetAddress(property),
+        property.owner().flatMap(o -> o.owner().map(clientByOwner::get)),
+        timeZoneId);
+  }
+
+  private static StreetAddress getStreetAddress(HostfullyProperty property) {
+    var blob = property.blob().orElseThrow();
+    var address1 = Json.getString(blob, "address1").orElse("");
+    var address2 = Json.getString(blob, "address2").orElse("");
+    var city = Json.getString(blob, "city").orElse("");
+    var state = Json.getString(blob, "state").orElse("");
+    var country = Json.getString(blob, "countryCode").orElse("");
+    var zip = Json.getString(blob, "postalCode").orElse("");
+    var cityStateCountryZip =
+        ImmutableList.of(city, state, country, zip).stream()
+            .filter(Predicate.not(String::isBlank))
+            .collect(joining(", "));
+    var lines =
+        ImmutableList.of(address1, address2, cityStateCountryZip).stream()
+            .filter(Predicate.not(String::isBlank))
+            .collect(joining("\n"));
+    return new StreetAddress(
+        lines,
+        address1,
+        JsonParser.parseString(
+                """
+{
+  "address1": "%s",
+  "address2": "%s",
+  "zip": "%s",
+  "city": "%s",
+  "state": "%s",
+  "country": "%s"
+}
+"""
+                    .formatted(address1, address2, zip, city, state, country))
+            .getAsJsonObject());
   }
 
   private static ImmutableMap<HostfullyOwner, Client> toClients(ImportBlobHostfully blob) {
@@ -64,10 +151,40 @@ final class HostfullyBlobNormalizer {
   private static Client toClient(HostfullyOwner owner) {
     return new Client(
         UUID.randomUUID(),
-        Json.getString(owner.blob(), "firstName", "").trim(),
-        Json.getString(owner.blob(), "lastName", "").trim(),
-        Json.getString(owner.blob(), "email", "").trim(),
+        Json.getString(owner.blob(), "firstName").orElse("").trim(),
+        Json.getString(owner.blob(), "lastName").orElse("").trim(),
+        Json.getString(owner.blob(), "email").orElse("").trim(),
         NO_MAILING_ADDRESS,
-        Json.getString(owner.blob(), "phoneNumber", "").trim());
+        Json.getString(owner.blob(), "phoneNumber").orElse("").trim());
+  }
+
+  private Booking toBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {
+    var checkInStr = Json.getString(leadAndOrder.lead().blob(), "checkInDate").orElseThrow();
+    var checkOutStr = Json.getString(leadAndOrder.lead().blob(), "checkOutDate").orElseThrow();
+    return new Booking(
+        UUID.randomUUID(),
+        ZonedDateTime.of(LocalDate.parse(checkInStr).atTime(LocalTime.NOON), zoneId).toInstant(),
+        ZonedDateTime.of(LocalDate.parse(checkOutStr).atTime(LocalTime.NOON), zoneId).toInstant());
+  }
+
+  private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {
+    var latStr = Json.getString(property.blob().orElseThrow(), "latitude");
+    var lngStr = Json.getString(property.blob().orElseThrow(), "longitude");
+    if (latStr.isEmpty() || lngStr.isEmpty()) {
+      logger.atSevere().log(
+          "%s is missing a latitude and/or longitude: (%s, %s)", property, latStr, lngStr);
+      return Optional.empty();
+    }
+    double lat, lng;
+    try {
+      lat = Double.parseDouble(latStr.get());
+      lng = Double.parseDouble(lngStr.get());
+    } catch (RuntimeException e) {
+      logger.atSevere().withCause(e).log(
+          "%s has non-double latitude and/or longitude: (%s, %s)",
+          property, latStr.get(), lngStr.get());
+      return Optional.empty();
+    }
+    return timeZoneService.getTimeZone(lat, lng).map(TimeZone::toZoneId);
   }
 }

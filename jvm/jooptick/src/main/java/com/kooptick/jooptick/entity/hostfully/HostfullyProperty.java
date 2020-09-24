@@ -37,4 +37,9 @@ public record HostfullyProperty(
   public HostfullyProperty withOwner(HostfullyOwnerOrNobody owner) {
     return new HostfullyProperty(id, blob, Optional.of(owner), leads, orders);
   }
+
+  @Override
+  public String toString() {
+    return "%s[%s]".formatted(getClass().getSimpleName(), id.value());
+  }
 }

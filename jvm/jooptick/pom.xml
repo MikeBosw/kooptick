@@ -227,6 +227,17 @@
       <artifactId>javax.annotation-api</artifactId>
       <version>1.3.2</version>
     </dependency>
+    <dependency>
+      <groupId>com.google.maps</groupId>
+      <artifactId>google-maps-services</artifactId>
+      <version>0.15.0</version>
+    </dependency>
+    <!-- including this jar at compile-time scope suppresses some slf4j error -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.0-alpha1</version>
+    </dependency>
 
 
     <!-- runtime -->
@@ -253,6 +264,13 @@
       <artifactId>postgresql</artifactId>
       <groupId>org.postgresql</groupId>
       <version>42.2.16.jre7</version>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- various libraries expect an slf4j binding -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>2.0.0-alpha1</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>

@@ -37,6 +37,35 @@ class KtdbTest {
   private String kooptianId;
   private String requestId;
 
+  private static final ImmutableList<String> TABLES =
+      ImmutableList.of(
+          "hostfully_booking_lead_revision",
+          "hostfully_booking_lead",
+          "hostfully_booking_order_revision",
+          "hostfully_booking_order",
+          "hostfully_client_revision",
+          "hostfully_client",
+          "hostfully_realty_revision",
+          "hostfully_realty",
+          "activity_revision",
+          "activity",
+          "booking_revision",
+          "booking",
+          "import_state",
+          "import_request",
+          "invoice_activity_revision",
+          "invoice_activity",
+          "invoice_booking_revision",
+          "invoice_booking",
+          "invoice_revision",
+          "invoice",
+          "realty_revision",
+          "realty",
+          "client_revision",
+          "client",
+          "kooptian_revision",
+          "kooptian");
+
   @BeforeAll
   static void beforeAll() {
     Injector injector = Modules.injector(Env.TEST);
@@ -118,11 +147,10 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
     jdbi.useHandle(
         handle ->
             handle.useTransaction(
-                h -> {
-                  h.createUpdate("DELETE FROM import_state WHERE blob IS NOT NULL").execute();
-                  h.createUpdate("DELETE FROM import_request WHERE id IS NOT NULL").execute();
-                  h.createUpdate("DELETE FROM kooptian_revision WHERE id IS NOT NULL").execute();
-                  h.createUpdate("DELETE FROM kooptian WHERE id IS NOT NULL").execute();
-                }));
+                h ->
+                    TABLES.forEach(
+                        table ->
+                            h.createUpdate("DELETE FROM %s WHERE true".formatted(table))
+                                .execute())));
   }
 }

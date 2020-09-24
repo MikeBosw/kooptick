@@ -2,11 +2,11 @@ package com.kooptick.jooptick.tool;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
-import com.kooptick.jooptick.common.flags.Flags;
-import com.kooptick.jooptick.common.logging.Logging;
 import com.kooptick.jooptick.bootstrap.Modules;
 import com.kooptick.jooptick.common.EnvFlagz;
 import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.common.flags.Flags;
+import com.kooptick.jooptick.common.logging.Logging;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -19,6 +19,7 @@ import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.logging.Level;
 
 final class HostfullySingleImportRunner {
@@ -33,7 +34,7 @@ final class HostfullySingleImportRunner {
         new ImportRequest(
             new ImportRequestId("manual"),
             Instant.now(),
-            new Kooptian("me", "me"),
+            new Kooptian(new UUID(0, 0), "me"),
             Vendor.HOSTFULLY,
             Optional.of(new HostfullyCredentials(ToolFlagz.API_KEY.get())));
     var state = new ImportState(request.id(), Vendor.HOSTFULLY);
