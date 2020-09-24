@@ -1,7 +1,7 @@
 path+=~/bin
 
 trim() {
-  sed 's/^[ \t]*//;s/[ \t]*$//' $*
+  sed 's/^[ ]*//;s/[ ]*$//' $*
 }
 
 export XDG_RUNTIME_DIR=/home/rootless/.docker/run
