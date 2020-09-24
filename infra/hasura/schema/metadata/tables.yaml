@@ -68,6 +68,11 @@
                 import_states:
                   terminated:
                     _eq: false
+          - _not:
+              import_requests:
+                import_states:
+                  succeeded_ever:
+                    _eq: true
       columns:
       - blob
       - kooptian_id
