@@ -1,3 +1,5 @@
 package com.kooptick.jooptick.entity;
 
-public record Kooptian(String id, String username) {}
+import java.util.UUID;
+
+public record Kooptian(UUID id, String username) {}

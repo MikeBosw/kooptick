@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableMap;
 import com.kooptick.jooptick.common.json.Json;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
-import com.kooptick.jooptick.entity.ClientId;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
@@ -64,11 +63,11 @@ final class HostfullyBlobNormalizer {
 
   private static Client toClient(HostfullyOwner owner) {
     return new Client(
-        new ClientId(UUID.randomUUID()),
-        Json.getString(owner.blob(), "firstName", ""),
-        Json.getString(owner.blob(), "lastName", ""),
-        Json.getString(owner.blob(), "email", ""),
-        Json.getString(owner.blob(), "phoneNumber", ""),
-        NO_MAILING_ADDRESS);
+        UUID.randomUUID(),
+        Json.getString(owner.blob(), "firstName", "").trim(),
+        Json.getString(owner.blob(), "lastName", "").trim(),
+        Json.getString(owner.blob(), "email", "").trim(),
+        NO_MAILING_ADDRESS,
+        Json.getString(owner.blob(), "phoneNumber", "").trim());
   }
 }

@@ -1,3 +1,6 @@
 package com.kooptick.jooptick.entity;
 
-public record Booking(BookingId id) {}
+import java.time.Instant;
+import java.util.UUID;
+
+public record Booking(UUID id, Instant start, Instant end) {}

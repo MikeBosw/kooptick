@@ -13,6 +13,7 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOrderId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
@@ -22,6 +23,7 @@ import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.jdbi.v3.core.Jdbi;
@@ -43,7 +45,7 @@ public final class Ktdb {
 
   public ImmutableList<ImportRequestState> getLiveImports() {
     record Row(
-        String userId,
+        UUID kooptianId,
         String username,
         String requestId,
         Instant created,
@@ -56,7 +58,7 @@ public final class Ktdb {
                     .createQuery(
                         """
                     SELECT
-                      kooptian_id as user_id,
+                      kooptian_id,
                       kooptian.username,
                       import_request.id as request_id,
                       import_request.created_ts as created,
@@ -73,7 +75,7 @@ public final class Ktdb {
                     .map(
                         row ->
                             new Row(
-                                row.getColumn("user_id", String.class),
+                                row.getColumn("kooptian_id", UUID.class),
                                 row.getColumn("username", String.class),
                                 row.getColumn("request_id", String.class),
                                 row.getColumn("created", Instant.class),
@@ -91,7 +93,7 @@ public final class Ktdb {
                     new ImportRequest(
                         new ImportRequestId(row.requestId),
                         row.created,
-                        new Kooptian(row.userId, row.username),
+                        new Kooptian(row.kooptianId, row.username),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.details.apiKey))),
                     row.state.orElse(
@@ -128,14 +130,109 @@ INSERT INTO import_state (import_request_id, blob, terminated)
       this.kooptian = kooptian;
     }
 
-    public void createClientsIfAbsent(ImmutableMap<HostfullyOwner, Client> clientbyOwner) {
-      logger.atInfo().log("creating (up to) %s clients for %s", clientbyOwner.size(), kooptian);
-      throw new UnsupportedOperationException("Unimplemented method.");
+    public void createClientsIfAbsent(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
+      logger.atInfo().log("creating (up to) %s clients for %s", clientByOwner.size(), kooptian);
+      jdbi.useHandle(
+          h ->
+              clientByOwner.forEach(
+                  (owner, client) ->
+                      h.useTransaction(
+                          ht -> {
+                            var existing =
+                                ht
+                                    .createQuery(
+                                        """
+SELECT COUNT(*) FROM hostfully_client
+INNER JOIN client c on hostfully_client.kooptick_id = c.id
+INNER JOIN kooptian k on c.kooptian_id = k.id
+WHERE (
+hostfully_id = :owner_id OR (
+    c.first_name = :first_name AND c.last_name = :last_name AND c.email = :email
+)
+) AND kooptian_id = :kooptian_id
+""")
+                                    .bind("owner_id", owner.id().value())
+                                    .bind("kooptian_id", kooptian.id())
+                                    .bind("first_name", client.firstName())
+                                    .bind("last_name", client.lastName())
+                                    .bind("email", client.email())
+                                    .mapTo(Integer.class)
+                                    .stream()
+                                    .findFirst();
+                            if (existing.orElseThrow() > 0) {
+                              return;
+                            }
+                            ht.createUpdate(
+                                    """
+INSERT INTO client (id, kooptian_id, first_name, last_name, email, mailing_address, phone_number)
+VALUES (
+:id::uuid, :kooptian_id, :first_name, :last_name, :email, :mailing_address, :phone_number
+);\
+""")
+                                .bind("kooptian_id", kooptian.id())
+                                .bindFields(client)
+                                .execute();
+                            ht.createUpdate(
+                                    """
+INSERT INTO hostfully_client (kooptick_id, hostfully_id, blob)
+VALUES (:kooptick_id, hostfully_id::uuid, blob::jsonb);\
+""")
+                                .bind("kooptick_id", client.id())
+                                .bind("hostfully_id", owner.id().value())
+                                .bind("blob", owner.blob().toString())
+                                .execute();
+                          })));
     }
 
     public void createRealtiesIfAbsent(ImmutableMap<HostfullyProperty, Realty> realtyByProperty) {
       logger.atInfo().log("creating (up to) %s realties for %s", realtyByProperty.size(), kooptian);
-      throw new UnsupportedOperationException("Unimplemented method.");
+      jdbi.useHandle(
+          h ->
+              realtyByProperty.forEach(
+                  (property, realty) ->
+                      h.useTransaction(
+                          ht -> {
+                            var existing =
+                                ht
+                                    .createQuery(
+                                        """
+SELECT COUNT(*) FROM hostfully_realty
+INNER JOIN realty r on hostfully_realty.kooptick_id = r.id
+INNER JOIN kooptian k on r.kooptian_id = k.id
+WHERE (
+    hostfully_id = :hostfully_id OR (
+        (r.address->>'complete')::text = (:complete_address)::text
+    )
+) AND kooptian_id = :kooptian_id
+                """)
+                                    .mapTo(Integer.class)
+                                    .stream()
+                                    .findFirst()
+                                    .orElseThrow();
+                            if (existing > 0) {
+                              return;
+                            }
+                            ht.createUpdate(
+                                    """
+INSERT INTO realty (id, kooptian_id, name, address, client_id)
+VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id)
+""")
+                                .bind("id", realty.id())
+                                .bind("kooptian_id", kooptian.id())
+                                .bind("name", realty.name())
+                                .bind("address", gson.toJson(realty.address()))
+                                .bind("client_id", realty.client().map(Client::id))
+                                .execute();
+                            ht.createUpdate(
+                                    """
+INSERT INTO hostfully_realty (kooptick_id, hostfully_id, blob)
+VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
+""")
+                                .bind("kooptick_id", realty.id())
+                                .bind("hostfully_id", property.id().value())
+                                .bind("blob", property.blob().orElseThrow().toString())
+                                .execute();
+                          })));
     }
 
     public void createBookingsIfAbsent(
@@ -143,7 +240,62 @@ INSERT INTO import_state (import_request_id, blob, terminated)
       logger.atInfo().log(
           "creating (up to) %s bookings for realty %s for %s",
           bookingByLeadAndOrder.size(), realty.id(), kooptian);
-      throw new UnsupportedOperationException("Unimplemented method.");
+      jdbi.useHandle(
+          h ->
+              bookingByLeadAndOrder.forEach(
+                  (leadAndOrder, booking) ->
+                      h.useTransaction(
+                          ht -> {
+                            var existing =
+                                ht
+                                    .createQuery(
+                                        """
+            SELECT COUNT(*) FROM hostfully_booking_lead
+            INNER JOIN booking b on b.id = hostfully_booking_lead.kooptick_id
+            INNER JOIN realty r on b.realty_id = r.id
+            INNER JOIN kooptian k on r.kooptian_id = k.id
+            WHERE hostfully_id = :lead_id
+            """)
+                                    .bind("lead_id", leadAndOrder.lead().id().value())
+                                    .mapTo(Integer.class)
+                                    .stream()
+                                    .findFirst()
+                                    .orElseThrow();
+                            if (existing > 0) {
+                              return;
+                            }
+                            ht.createUpdate(
+                                    """
+INSERT INTO booking (id, start_ts, end_ts, realty_id)
+VALUES (:id, :start_ts, :end_ts, :realty_id)
+""")
+                                .bind("id", booking.id())
+                                .bind("start_ts", booking.start())
+                                .bind("end_ts", booking.end())
+                                .bind("realty_id", realty.id())
+                                .execute();
+                            ht.createUpdate(
+                                    """
+INSERT INTO hostfully_booking_lead (kooptick_id, hostfully_id, blob)
+VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
+""")
+                                .bind("kooptick_id", booking.id())
+                                .bind("hostfully_id", leadAndOrder.lead().id().value())
+                                .bind("blob", leadAndOrder.lead().blob().toString())
+                                .execute();
+                            ht.createUpdate(
+                                    """
+INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
+VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
+""")
+                                .bind("kooptick_id", booking.id())
+                                .bind(
+                                    "hostfully_id",
+                                    leadAndOrder.order().id().map(HostfullyOrderId::value))
+                                .bind("blob", leadAndOrder.order().blob().toString())
+                                .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
+                                .execute();
+                          })));
     }
   }
 }
