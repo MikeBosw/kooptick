@@ -15,4 +15,4 @@
 
 * Implement admin notification
 * Implement kooptian notification
-* Cache time zone lookups
+* Make time zone lookup async (i.e., its own import task)

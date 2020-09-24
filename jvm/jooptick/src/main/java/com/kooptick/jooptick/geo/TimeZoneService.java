@@ -14,6 +14,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
@@ -41,6 +42,13 @@ public final class TimeZoneService {
         HARD_CODED_TIME_ZONE_ID.get().isBlank() || env != Env.PROD,
         "cannot specify hard-coded TimeZoneService time zone id in env %s",
         env);
+    if (env == Env.PROD) {
+      try {
+        keychain.getKey(KeyUsage.GOOGLE_TIME_ZONE_API);
+      } catch (Exception e) {
+        throw new IllegalStateException("must have an API key specified when in %s".formatted(env));
+      }
+    }
     this.ktdb = ktdb;
     this.keychain = keychain;
     this.env = env;
@@ -60,7 +68,8 @@ public final class TimeZoneService {
       ktdb.storeTimeZoneId(timeZoneFromGoogle.toZoneId(), lat, lng);
       return Optional.of(timeZoneFromGoogle);
     } catch (ApiException | InterruptedException | IOException e) {
-      logger.atSevere().log("Google Maps Time Zone API returned an error for (%s, %s)", lat, lng);
+      logger.atSevere().withCause(e).log(
+          "Google Maps Time Zone API returned an error for (%s, %s)", lat, lng);
       return Optional.empty();
     }
   }
@@ -70,8 +79,10 @@ public final class TimeZoneService {
     return TimeZoneApi.getTimeZone(
             new GeoApiContext.Builder()
                 .apiKey(keychain.getKey(KeyUsage.GOOGLE_TIME_ZONE_API).toString())
+                .connectTimeout(3, TimeUnit.SECONDS)
+                .maxRetries(3)
                 .build(),
-            new LatLng(lng, lat))
+            new LatLng(lat, lng))
         .await();
   }
 }
