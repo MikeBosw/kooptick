@@ -1,0 +1,1 @@
+CREATE TABLE "public"."time_zone"("latitude" Numeric NOT NULL, "longitude" numeric NOT NULL, "time_zone_id" varchar(32) NOT NULL, PRIMARY KEY ("time_zone_id") , UNIQUE ("latitude", "longitude")); COMMENT ON TABLE "public"."time_zone" IS E'cache of time zone ids';

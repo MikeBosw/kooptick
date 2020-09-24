@@ -125,3 +125,6 @@
 - table:
     schema: public
     name: realty_revision
+- table:
+    schema: public
+    name: time_zone
