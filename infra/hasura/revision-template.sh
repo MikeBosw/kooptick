@@ -7,7 +7,7 @@ ID_FIELD="${2:-id}"
 
 echo "${SRC_TABLE}" | grep -q -E -v "[^a-zA-Z_]" || (echo "table name can only have letters and underscores"; false)
 
-echo "CREATE TABLE ${SRC_TABLE}_revision ( LIKE ${SRC_TABLE}, revision serial NOT NULL, revision_ts TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now() );
+echo "CREATE TABLE ${SRC_TABLE}_revision ( revision serial NOT NULL, revision_ts TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), LIKE ${SRC_TABLE} );
 
 ALTER TABLE ${SRC_TABLE}_revision
     ADD CONSTRAINT \"${SRC_TABLE}_revision_id_fkey\"
@@ -19,7 +19,7 @@ ALTER TABLE ONLY ${SRC_TABLE}_revision
 
 CREATE OR REPLACE FUNCTION insert_${SRC_TABLE}_revision() RETURNS TRIGGER AS \$${SRC_TABLE}_upsert$
     BEGIN
-        INSERT INTO ${SRC_TABLE}_revision SELECT NEW.*;
+        INSERT INTO ${SRC_TABLE}_revision nextval(pg_get_serial_sequence('${SRC_TABLE}_revision', 'revision')), now(), SELECT NEW.*;
         RETURN NEW;
     END;
 \$${SRC_TABLE}_upsert$ LANGUAGE plpgsql;

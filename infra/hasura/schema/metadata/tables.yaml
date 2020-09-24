@@ -3,43 +3,22 @@
     name: activity
 - table:
     schema: public
-    name: activity_revision
-- table:
-    schema: public
     name: booking
-- table:
-    schema: public
-    name: booking_revision
 - table:
     schema: public
     name: client
 - table:
     schema: public
-    name: client_revision
-- table:
-    schema: public
     name: hostfully_booking_lead
-- table:
-    schema: public
-    name: hostfully_booking_lead_revision
 - table:
     schema: public
     name: hostfully_booking_order
 - table:
     schema: public
-    name: hostfully_booking_order_revision
-- table:
-    schema: public
     name: hostfully_client
 - table:
     schema: public
-    name: hostfully_client_revision
-- table:
-    schema: public
     name: hostfully_realty
-- table:
-    schema: public
-    name: hostfully_realty_revision
 - table:
     schema: public
     name: import_request
@@ -100,16 +79,7 @@
     name: invoice_activity
 - table:
     schema: public
-    name: invoice_activity_revision
-- table:
-    schema: public
     name: invoice_booking
-- table:
-    schema: public
-    name: invoice_booking_revision
-- table:
-    schema: public
-    name: invoice_revision
 - table:
     schema: public
     name: kooptian
@@ -123,13 +93,7 @@
           name: import_request
 - table:
     schema: public
-    name: kooptian_revision
-- table:
-    schema: public
     name: realty
-- table:
-    schema: public
-    name: realty_revision
 - table:
     schema: public
     name: time_zone

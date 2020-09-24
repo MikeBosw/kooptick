@@ -1,0 +1,12 @@
+DROP TRIGGER activity_revision_trigger ON activity; DROP TABLE activity_revision;
+DROP TRIGGER booking_revision_trigger ON booking; DROP TABLE booking_revision;
+DROP TRIGGER client_revision_trigger ON client; DROP TABLE client_revision;
+DROP TRIGGER hostfully_booking_lead_revision_trigger ON hostfully_booking_lead; DROP TABLE hostfully_booking_lead_revision;
+DROP TRIGGER hostfully_booking_order_revision_trigger ON hostfully_booking_order; DROP TABLE hostfully_booking_order_revision;
+DROP TRIGGER hostfully_client_revision_trigger ON hostfully_client; DROP TABLE hostfully_client_revision;
+DROP TRIGGER hostfully_realty_revision_trigger ON hostfully_realty; DROP TABLE hostfully_realty_revision;
+DROP TRIGGER invoice_revision_trigger ON invoice; DROP TABLE invoice_revision;
+DROP TRIGGER invoice_activity_revision_trigger ON invoice_activity; DROP TABLE invoice_activity_revision;
+DROP TRIGGER invoice_booking_revision_trigger ON invoice_booking; DROP TABLE invoice_booking_revision;
+DROP TRIGGER kooptian_revision_trigger ON kooptian; DROP TABLE kooptian_revision;
+DROP TRIGGER realty_revision_trigger ON realty; DROP TABLE realty_revision;
