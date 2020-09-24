@@ -18,7 +18,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
-import com.kooptick.jooptick.googletz.GoogleTimeZoneService;
+import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
@@ -40,12 +40,11 @@ final class HostfullyBlobNormalizer {
   private static final String NO_MAILING_ADDRESS = "";
 
   private final Ktdb db;
-  private final GoogleTimeZoneService timeZoneService;
+  private final TimeZoneService timeZoneService;
   private final AdminNotifier adminNotifier;
 
   @Inject
-  HostfullyBlobNormalizer(
-      Ktdb ktdb, GoogleTimeZoneService timeZoneService, AdminNotifier adminNotifier) {
+  HostfullyBlobNormalizer(Ktdb ktdb, TimeZoneService timeZoneService, AdminNotifier adminNotifier) {
     this.db = ktdb;
     this.timeZoneService = timeZoneService;
     this.adminNotifier = adminNotifier;

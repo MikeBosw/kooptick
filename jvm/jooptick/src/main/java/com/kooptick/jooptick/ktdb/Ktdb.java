@@ -22,6 +22,7 @@ import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 import javax.inject.Inject;
@@ -114,6 +115,34 @@ INSERT INTO import_state (import_request_id, blob, terminated)
                 .bind("request_id", state.requestId().value())
                 .bindByType("blob", state, QualifiedType.of(ImportState.class).with(Json.class))
                 .bind("terminated", state.status() == ImportStatus.TERMINATED)
+                .execute());
+  }
+
+  public Optional<ZoneId> getTimeZoneId(double lat, double lng) {
+    return jdbi.withHandle(
+            h ->
+                h
+                    .createQuery(
+                        "SELECT time_zone_id FROM time_zone WHERE latitude = :lat AND longitude ="
+                            + " :lng")
+                    .bind("lat", lat)
+                    .bind("lng", lng)
+                    .mapTo(String.class)
+                    .stream()
+                    .findFirst())
+        .map(ZoneId::of);
+  }
+
+  public void storeTimeZoneId(ZoneId zoneId, double lat, double lng) {
+    jdbi.useHandle(
+        h ->
+            h.createUpdate(
+                    """
+INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :zone_id)
+""")
+                .bind("lat", lat)
+                .bind("lng", lng)
+                .bind("zone_id", zoneId.normalized().toString())
                 .execute());
   }
 
@@ -214,14 +243,15 @@ WHERE (
                             }
                             ht.createUpdate(
                                     """
-INSERT INTO realty (id, kooptian_id, name, address, client_id)
-VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id)
+INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id)
+VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id)
 """)
                                 .bind("id", realty.id())
                                 .bind("kooptian_id", kooptian.id())
                                 .bind("name", realty.name())
                                 .bind("address", gson.toJson(realty.address()))
                                 .bind("client_id", realty.client().map(Client::id))
+                                .bind("time_zone_id", realty.timeZoneId())
                                 .execute();
                             ht.createUpdate(
                                     """
