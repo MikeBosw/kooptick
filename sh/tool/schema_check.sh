@@ -36,7 +36,7 @@ check_table() {
 }
 
 list_tables() {
-  psql -d kooptick -p 5428 -h localhost -U postgres -c '\d' | \
+  psql -d kooptick -p 5432 -h localhost -U postgres -c '\d' | \
     grep -v '_revision ' | \
     grep -v revision_seq | \
     tail +4 | \
