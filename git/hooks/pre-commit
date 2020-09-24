@@ -143,8 +143,11 @@ rungjf $*
 
 set -ex
 
-echo "running schema check"
-./sh/tool/schema_check.sh
+sqlchanges=$(git diff --cached --name-only --diff-filter=ACM | grep '.sql$' || true)
+if [ -n "${sqlchanges}" ]; then
+  echo "running schema check"
+  ./sh/tool/schema_check.sh
+fi
 
 set +ex
 
