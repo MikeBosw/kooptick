@@ -1,0 +1,1 @@
+COMMENT ON COLUMN "public"."hostfully_booking_order"."hostfully_lead_id" IS E'every single order corresponds uniquely to a single lead. To everyone outside Hostfully, an order and a lead are conceptually the same thing. Inside of Hostfully, orders are where booking financial info goes and leads are where booking date info goes.';
