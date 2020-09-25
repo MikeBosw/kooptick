@@ -8,7 +8,7 @@
     * New properties can arrive
     * New leads and orders can arrive
     * Regression test at least some of this
-* Add formula tables to database
+* Add formula tables (or columns?) to database
 * Implement admin notification
 * Implement kooptian notification
 * Make time zone lookup async (i.e., its own import task)
