@@ -1,0 +1,2 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE "public"."booking_valuation"("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "field_names" Text[] NOT NULL, "net_income_formula" JSONB NOT NULL, "named_fee_formulas" JSONB NOT NULL, "vendor" varchar(16) NOT NULL DEFAULT 'hostfully', PRIMARY KEY ("id") ); COMMENT ON TABLE "public"."booking_valuation" IS E'formulas for booking valuation, which can be applied to any number of bookings';

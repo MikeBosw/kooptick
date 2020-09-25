@@ -1,0 +1,1 @@
+COMMENT ON TABLE "public"."booking_valuation" IS E'formulas for booking valuation, which can be applied to any number of bookings. I\'m envisioning this table as append-only but I\'ve included a _revision table in case I\'m wrong.';

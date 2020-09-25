@@ -1,0 +1,2 @@
+ALTER TABLE "public"."booking_valuation" ALTER COLUMN "field_names" TYPE text[];
+COMMENT ON COLUMN "public"."booking_valuation"."field_names" IS E'all the fields used by this valuation\'s formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be \'order.cleaningFeeAmount\' for simple JSON properties and \'order.orderFees[name="Airbnb Host Service Fee"]\' for an array-contained field.';

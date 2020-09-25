@@ -12,6 +12,12 @@
     name: booking_revision
 - table:
     schema: public
+    name: booking_valuation
+- table:
+    schema: public
+    name: booking_valuation_revision
+- table:
+    schema: public
     name: client
 - table:
     schema: public
