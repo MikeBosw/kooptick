@@ -21,6 +21,12 @@ public record ImportRequest(
   }
 
   @Override
+  public String toString() {
+    return "%s[%s, %s, %s]"
+        .formatted(getClass().getSimpleName(), kooptian.username(), id.value(), vendor);
+  }
+
+  @Override
   public int compareTo(ImportRequest o) {
     return ComparisonChain.start()
         .compare(created, o.created)

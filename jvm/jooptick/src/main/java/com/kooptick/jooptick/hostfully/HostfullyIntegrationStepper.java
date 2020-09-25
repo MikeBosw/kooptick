@@ -20,14 +20,18 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.integration.IntegrationStepper;
+import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import com.kooptick.jooptick.integration.entity.ImportTasklet;
+import com.kooptick.jooptick.integration.entity.ImportTasklet.ImportStateTransformer;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.TimeZone;
+import java.util.function.Predicate;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -80,14 +84,39 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     return propertyByIdBuilder.build();
   }
 
-  private static ImportTask taskWithPropertyUpdated(
+  private static ImportState stateWithPropertyUpdated(
       ImportTask task, HostfullyProperty propertyUpdated) {
     ImportBlobHostfully hostfullyBlobUpdated =
         task.importState()
             .blobFromHostfully()
             .orElseThrow()
             .withProperties(propertiesWithUpdate(task, propertyUpdated));
-    return task.withImportState(task.importState().withBlobFromHostfully(hostfullyBlobUpdated));
+    return task.importState().withBlobFromHostfully(hostfullyBlobUpdated);
+  }
+
+  private static ImmutableList<ImportTasklet> getPropertyTasklets(
+      ImportTask task,
+      Predicate<HostfullyProperty> filter,
+      ImportStateTransformerPropertyFunction function,
+      String description) {
+    return task.importState().blobFromHostfully().orElseThrow().properties().orElseThrow().stream()
+        .filter(filter)
+        .collect(toImmutableList())
+        .stream()
+        .map(
+            property ->
+                createStep(
+                    (t) -> function.prepareTransformation(t, property),
+                    ("%s of %s").formatted(description, property),
+                    task))
+        .collect(toImmutableList());
+  }
+
+  private static ImportTasklet createStep(
+      ImportStateTransformerFunction step, String type, ImportTask task) {
+    return new ImportTasklet(
+        "%s for %s".formatted(type, task.request().kooptian()),
+        () -> step.prepareTransformation(task));
   }
 
   @Override
@@ -95,77 +124,93 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     return Vendor.HOSTFULLY;
   }
 
-  @SuppressWarnings("OptionalIsPresent")
   @Override
-  public IntegrationStep getNextStep(ImportTask task) {
+  public ImmutableList<ImportTasklet> getNextSteps(ImportTask task) {
     checkArgument(task.importState().status() != ImportStatus.TERMINATED);
     checkArgument(
-        task.taskAvailability() != ImportTask.Availability.AVAILABLE,
+        task.availability() != ImportTask.TaskAvailability.AVAILABLE,
         "cannot proceed with an integration that nobody has claimed");
+    var unfinished =
+        task.tasklets().stream().filter(t -> t.result().isEmpty()).collect(toImmutableList());
+    if (!unfinished.isEmpty()) {
+      return unfinished;
+    }
     var hostfullyBlobMaybe = task.importState().blobFromHostfully();
     if (hostfullyBlobMaybe.flatMap(ImportBlobHostfully::agency).isEmpty()) {
-      return () -> initHostfullyAgency(task);
+      return ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task));
     }
     var hostfullyBlob = hostfullyBlobMaybe.get();
     if (hostfullyBlob.properties().isEmpty()) {
-      return () -> initHostfullyPropertyUids(task);
+      return ImmutableList.of(
+          createStep(this::initHostfullyPropertyUids, "get property ids", task));
     }
-    var hostfullyProperties = hostfullyBlob.properties().get();
-    var propertyWithoutOwner =
-        hostfullyProperties.stream().filter(p -> p.owner().isEmpty()).findAny();
-    if (propertyWithoutOwner.isPresent()) {
-      return () -> initOwner(task, propertyWithoutOwner.get());
+    {
+      var tasklets =
+          getPropertyTasklets(task, p -> p.owner().isEmpty(), this::initOwner, "get owner");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
     }
-    var propertyWithoutBlob =
-        hostfullyProperties.stream().filter(p -> p.blob().isEmpty()).findAny();
-    if (propertyWithoutBlob.isPresent()) {
-      return () -> initHostfullyPropertyBlob(task, propertyWithoutBlob.get());
+    {
+      var tasklets =
+          getPropertyTasklets(
+              task, p -> p.blob().isEmpty(), this::initHostfullyPropertyBlob, "get property blob");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
     }
-    var propertyWithoutTimeZone =
-        hostfullyProperties.stream().filter(p -> p.timeZone().isEmpty()).findAny();
-    if (propertyWithoutTimeZone.isPresent()) {
-      return () -> initTimeZone(task, propertyWithoutTimeZone.get());
+    {
+      var tasklets =
+          getPropertyTasklets(
+              task, p -> p.timeZone().isEmpty(), this::initTimeZone, "get time zone");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
     }
-    var propertyWithoutLeads =
-        hostfullyProperties.stream().filter(p -> p.leads().isEmpty()).findAny();
-    if (propertyWithoutLeads.isPresent()) {
-      return () -> initLeads(task, propertyWithoutLeads.get());
+    {
+      var tasklets =
+          getPropertyTasklets(task, p -> p.leads().isEmpty(), this::initLeads, "get leads");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
     }
-    var propertyWithoutOrders =
-        hostfullyProperties.stream().filter(p -> p.orders().isEmpty()).findAny();
-    if (propertyWithoutOrders.isPresent()) {
-      return () -> initOrders(task, propertyWithoutOrders.get());
+    {
+      var tasklets =
+          getPropertyTasklets(task, p -> p.orders().isEmpty(), this::initOrders, "get orders");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
     }
-    return () -> complete(task);
+    return ImmutableList.of(createStep(this::complete, "normalize completed import", task));
   }
 
-  private ImportTask complete(ImportTask task) {
+  ImportStateTransformer complete(ImportTask init) {
     normalizer.migrate(
-        task.request().kooptian(), task.importState().blobFromHostfully().orElseThrow());
-    return task.withImportState(
-        task.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
+        init.request().kooptian(), init.importState().blobFromHostfully().orElseThrow());
+    return (t) -> t.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
   }
 
-  ImportTask initOwner(ImportTask task, HostfullyProperty propertyWithoutOwner)
+  ImportStateTransformer initOwner(ImportTask init, HostfullyProperty propertyWithoutOwner)
       throws RateLimitException {
     logger.atFine().log(
-        "initializing Hostfully owner for %s, property %s", task.request(), propertyWithoutOwner);
+        "initializing Hostfully owner for %s, property %s", init.request(), propertyWithoutOwner);
     Optional<HostfullyOwner> owner;
     try {
-      owner = hostfully.withCredentials(task).getOwner(propertyWithoutOwner);
+      owner = hostfully.withCredentials(init).getOwner(propertyWithoutOwner);
     } catch (WrongNumberOfOwnersException e) {
       throw new MichaelException(
           new NotificationKey(
               "could not determine owner of one or more property for %s"
                   .formatted(e.getKooptian())),
           "task:\n%s\nproperty:\n%s\nowners found:\n%s"
-              .formatted(task, e.getProperty(), e.getOwners()));
+              .formatted(init, e.getProperty(), e.getOwners()));
     }
-    return taskWithPropertyUpdated(
-        task, propertyWithoutOwner.withOwner(new HostfullyOwnerOrNobody(owner)));
+    return t ->
+        stateWithPropertyUpdated(
+            t, propertyWithoutOwner.withOwner(new HostfullyOwnerOrNobody(owner)));
   }
 
-  ImportTask initTimeZone(ImportTask task, HostfullyProperty property) {
+  ImportStateTransformer initTimeZone(ImportTask task, HostfullyProperty property) {
     var timeZoneId = getTimeZoneId(property);
     if (timeZoneId.isEmpty()) {
       adminNotifier.tell(
@@ -175,70 +220,72 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
           "" + property,
           property.blob());
     }
-    return taskWithPropertyUpdated(task, property.withTimeZone(new TimeZoneResult(timeZoneId)));
+    return t -> stateWithPropertyUpdated(t, property.withTimeZone(new TimeZoneResult(timeZoneId)));
   }
 
-  ImportTask initOrders(ImportTask task, HostfullyProperty propertyWithoutOrders)
+  ImportStateTransformer initOrders(ImportTask task, HostfullyProperty propertyWithoutOrders)
       throws RateLimitException {
     logger.atFine().log(
         "initializing Hostfully property orders for %s, property %s",
         task.request(), propertyWithoutOrders);
     var orders = hostfully.withCredentials(task).getOrders(propertyWithoutOrders);
-    return taskWithPropertyUpdated(task, propertyWithoutOrders.withOrders(orders));
+    return t -> stateWithPropertyUpdated(t, propertyWithoutOrders.withOrders(orders));
   }
 
-  ImportTask initLeads(ImportTask task, HostfullyProperty propertyWithoutLeads)
+  ImportStateTransformer initLeads(ImportTask task, HostfullyProperty propertyWithoutLeads)
       throws RateLimitException {
     logger.atFine().log(
         "initializing Hostfully property leads for %s, property %s",
         task.request(), propertyWithoutLeads);
     var leads = hostfully.withCredentials(task).getLeads(propertyWithoutLeads);
-    return taskWithPropertyUpdated(task, propertyWithoutLeads.withLeads(leads));
+    return t -> stateWithPropertyUpdated(t, propertyWithoutLeads.withLeads(leads));
   }
 
-  private ImportTask initHostfullyPropertyBlob(ImportTask task, HostfullyProperty propertyUnblobbed)
-      throws RateLimitException {
+  private ImportStateTransformer initHostfullyPropertyBlob(
+      ImportTask task, HostfullyProperty propertyUnblobbed) throws RateLimitException {
     logger.atFine().log(
         "initializing Hostfully property blob for %s, property %s",
         task.request(), propertyUnblobbed);
     var propertyWithBlob = hostfully.withCredentials(task).getPropertyWithBlob(propertyUnblobbed);
-    return taskWithPropertyUpdated(task, propertyWithBlob);
+    return t -> stateWithPropertyUpdated(t, propertyWithBlob);
   }
 
-  ImportTask initHostfullyPropertyUids(ImportTask task) throws RateLimitException {
+  ImportStateTransformer initHostfullyPropertyUids(ImportTask init) throws RateLimitException {
     checkArgument(
-        task.importState().blobFromHostfully().isPresent()
-            && task.importState().blobFromHostfully().get().agency().isPresent()
-            && task.importState().blobFromHostfully().get().properties().isEmpty());
-    logger.atFine().log("initializing Hostfully property UIDs for %s", task.request());
+        init.importState().blobFromHostfully().isPresent()
+            && init.importState().blobFromHostfully().get().agency().isPresent()
+            && init.importState().blobFromHostfully().get().properties().isEmpty());
+    logger.atFine().log("initializing Hostfully property UIDs for %s", init.request());
     var properties =
         hostfully
-            .withCredentials(task)
+            .withCredentials(init)
             .getProperties(
-                task.importState()
+                init.importState()
                     .blobFromHostfully()
                     .flatMap(ImportBlobHostfully::agency)
                     .orElseThrow());
     if (properties.isEmpty()) {
       throw new HumanReadableException(
-          "This Hostfully account does not have any properties.", task.toString());
+          "This Hostfully account does not have any properties.", init.toString());
     }
-    var hostfullyBlobUpdated =
-        task.importState().blobFromHostfully().orElseThrow().withProperties(properties);
-    return task.withImportState(task.importState().withBlobFromHostfully(hostfullyBlobUpdated));
+    return t ->
+        t.importState()
+            .withBlobFromHostfully(
+                t.importState().blobFromHostfully().orElseThrow().withProperties(properties));
   }
 
-  ImportTask initHostfullyAgency(ImportTask task) throws RateLimitException {
+  ImportStateTransformer initHostfullyAgency(ImportTask init) throws RateLimitException {
     checkArgument(
-        task.importState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
-    logger.atFine().log("initializing Hostfully agency for %s", task.request());
-    var agency = hostfully.withCredentials(task).getAgency();
-    var blobUpdated =
-        task.importState()
-            .blobFromHostfully()
-            .map(b -> b.withAgency(agency))
-            .orElse(new ImportBlobHostfully(Optional.of(agency), Optional.empty()));
-    return task.withImportState(task.importState().withBlobFromHostfully(blobUpdated));
+        init.importState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
+    logger.atFine().log("initializing Hostfully agency for %s", init.request());
+    var agency = hostfully.withCredentials(init).getAgency();
+    return t ->
+        t.importState()
+            .withBlobFromHostfully(
+                t.importState()
+                    .blobFromHostfully()
+                    .map(b -> b.withAgency(agency))
+                    .orElse(new ImportBlobHostfully(Optional.of(agency), Optional.empty())));
   }
 
   private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {
@@ -260,5 +307,14 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       return Optional.empty();
     }
     return timeZoneService.getTimeZone(lat, lng).map(TimeZone::toZoneId);
+  }
+
+  private interface ImportStateTransformerFunction {
+    ImportStateTransformer prepareTransformation(ImportTask task) throws RateLimitException;
+  }
+
+  private interface ImportStateTransformerPropertyFunction {
+    ImportStateTransformer prepareTransformation(ImportTask task, HostfullyProperty property)
+        throws RateLimitException;
   }
 }

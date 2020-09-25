@@ -110,7 +110,7 @@ public final class Ktdb {
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.details.apiKey))),
                     row.state.orElse(
-                        new ImportState(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
+                        ImportState.blank(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
         .collect(toImmutableList());
   }
 

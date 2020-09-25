@@ -78,6 +78,7 @@ class KtdbTest {
   private static ImportState createImportState(UUID requestId) {
     return new ImportState(
         new ImportRequestId(requestId),
+        0,
         Vendor.HOSTFULLY,
         ImportStatus.IN_PROGRESS,
         LIST_OF_FAILURES,
