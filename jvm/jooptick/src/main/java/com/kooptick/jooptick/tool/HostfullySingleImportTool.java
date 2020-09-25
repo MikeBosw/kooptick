@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
 
-final class HostfullySingleImportRunner {
+final class HostfullySingleImportTool {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   public static void main(String[] args) throws RateLimitException {

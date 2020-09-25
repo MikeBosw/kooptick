@@ -10,7 +10,7 @@ import com.kooptick.jooptick.common.logging.Logging;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import java.util.logging.Level;
 
-final class TimeZoneLookup {
+final class TimeZoneTool {
   public static void main(String[] args) {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);

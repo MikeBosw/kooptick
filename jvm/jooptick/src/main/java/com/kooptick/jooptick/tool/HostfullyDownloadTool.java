@@ -15,7 +15,7 @@ import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
-final class HostfullyDownloader {
+final class HostfullyDownloadTool {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @FlagInfo(name = "uri", help = "The URI to fetch, starting with a \"/\"")

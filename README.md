@@ -2,6 +2,7 @@
 
 ## TODO
 
+* Make time zone lookup async (i.e., its own import task)
 * Introduce data refreshes
     * Property details can update
     * Orders may arrive for leads without orders (?)
@@ -11,7 +12,6 @@
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
 * Implement kooptian notification
-* Make time zone lookup async (i.e., its own import task)
 * Handle case where user creates a client manually and then also creates it in Hostfully and
   there's thus a conflict
 
