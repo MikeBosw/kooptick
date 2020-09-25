@@ -37,7 +37,7 @@ final class HostfullyMeasuredHttp implements HostfullyHttp {
         .addShutdownHook(
             new Thread(
                 () -> {
-                  logger.atInfo().log("total number of Hostfully HTTP queries run:  %s", queries);
+                  logger.atInfo().log("total number of Hostfully HTTP requests made:  %s", queries);
                   // because JVM can sometimes exit to fast for the above message to make it out
                   // ...I think
                   System.out.flush();
