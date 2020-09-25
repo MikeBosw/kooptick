@@ -18,6 +18,9 @@ import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,7 +29,7 @@ import java.util.logging.Level;
 final class HostfullySingleImportTool {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  public static void main(String[] args) throws RateLimitException {
+  public static void main(String[] args) throws RateLimitException, IOException {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
@@ -57,6 +60,9 @@ final class HostfullySingleImportTool {
         logger.atFiner().log("new task: %s", gson.toJson(newTask));
         task = newTask;
       }
+      Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));
+      System.out.println("printing single import to " + out.toAbsolutePath());
+      Files.writeString(out, gson.toJson(task.importState()));
     } finally {
       ktdb.admin().destroyRequestIfPresent(request);
     }
