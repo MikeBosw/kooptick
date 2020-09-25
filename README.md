@@ -2,7 +2,6 @@
 
 ## TODO
 
-* Make time zone lookup async (i.e., its own import task)
 * Introduce data refreshes
     * Property details can update
     * Orders may arrive for leads without orders (?)

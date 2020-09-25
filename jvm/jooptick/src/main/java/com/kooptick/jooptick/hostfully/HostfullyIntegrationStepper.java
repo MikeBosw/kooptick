@@ -10,18 +10,24 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.common.error.RateLimitException;
+import com.kooptick.jooptick.common.json.Json;
+import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.integration.IntegrationStepper;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import java.time.ZoneId;
 import java.util.Optional;
+import java.util.TimeZone;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -30,11 +36,19 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final HostfullyClient hostfully;
   private final HostfullyBlobNormalizer normalizer;
+  private final AdminNotifier adminNotifier;
+  private final TimeZoneService timeZoneService;
 
   @Inject
-  HostfullyIntegrationStepper(HostfullyClient hostfully, HostfullyBlobNormalizer normalizer) {
+  HostfullyIntegrationStepper(
+      HostfullyClient hostfully,
+      HostfullyBlobNormalizer normalizer,
+      AdminNotifier adminNotifier,
+      TimeZoneService timeZoneService) {
     this.hostfully = hostfully;
     this.normalizer = normalizer;
+    this.adminNotifier = adminNotifier;
+    this.timeZoneService = timeZoneService;
   }
 
   private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
@@ -107,6 +121,11 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     if (propertyWithoutBlob.isPresent()) {
       return () -> initHostfullyPropertyBlob(task, propertyWithoutBlob.get());
     }
+    var propertyWithoutTimeZone =
+        hostfullyProperties.stream().filter(p -> p.timeZone().isEmpty()).findAny();
+    if (propertyWithoutTimeZone.isPresent()) {
+      return () -> initTimeZone(task, propertyWithoutTimeZone.get());
+    }
     var propertyWithoutLeads =
         hostfullyProperties.stream().filter(p -> p.leads().isEmpty()).findAny();
     if (propertyWithoutLeads.isPresent()) {
@@ -144,6 +163,19 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     }
     return taskWithPropertyUpdated(
         task, propertyWithoutOwner.withOwner(new HostfullyOwnerOrNobody(owner)));
+  }
+
+  ImportTask initTimeZone(ImportTask task, HostfullyProperty property) {
+    var timeZoneId = getTimeZoneId(property);
+    if (timeZoneId.isEmpty()) {
+      adminNotifier.tell(
+          new NotificationKey(
+              "could not determine time zone for %s's property"
+                  .formatted(task.request().kooptian())),
+          "" + property,
+          property.blob());
+    }
+    return taskWithPropertyUpdated(task, property.withTimeZone(new TimeZoneResult(timeZoneId)));
   }
 
   ImportTask initOrders(ImportTask task, HostfullyProperty propertyWithoutOrders)
@@ -207,5 +239,26 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
             .map(b -> b.withAgency(agency))
             .orElse(new ImportBlobHostfully(Optional.of(agency), Optional.empty()));
     return task.withImportState(task.importState().withBlobFromHostfully(blobUpdated));
+  }
+
+  private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {
+    var latStr = Json.getString(property.blob().orElseThrow(), "latitude");
+    var lngStr = Json.getString(property.blob().orElseThrow(), "longitude");
+    if (latStr.isEmpty() || lngStr.isEmpty()) {
+      logger.atSevere().log(
+          "%s is missing a latitude and/or longitude: (%s, %s)", property, latStr, lngStr);
+      return Optional.empty();
+    }
+    double lat, lng;
+    try {
+      lat = Double.parseDouble(latStr.get());
+      lng = Double.parseDouble(lngStr.get());
+    } catch (RuntimeException e) {
+      logger.atSevere().withCause(e).log(
+          "%s has non-double latitude and/or longitude: (%s, %s)",
+          property, latStr.get(), lngStr.get());
+      return Optional.empty();
+    }
+    return timeZoneService.getTimeZone(lat, lng).map(TimeZone::toZoneId);
   }
 }

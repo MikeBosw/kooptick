@@ -22,17 +22,13 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.kooptick.jooptick.notify.admin.AdminNotifier;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Optional;
-import java.util.TimeZone;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.inject.Inject;
@@ -44,14 +40,10 @@ final class HostfullyBlobNormalizer {
   private static final String NO_MAILING_ADDRESS = "";
 
   private final Ktdb db;
-  private final TimeZoneService timeZoneService;
-  private final AdminNotifier adminNotifier;
 
   @Inject
-  HostfullyBlobNormalizer(Ktdb ktdb, TimeZoneService timeZoneService, AdminNotifier adminNotifier) {
+  HostfullyBlobNormalizer(Ktdb ktdb) {
     this.db = ktdb;
-    this.timeZoneService = timeZoneService;
-    this.adminNotifier = adminNotifier;
   }
 
   private static StreetAddress getStreetAddress(HostfullyProperty property) {
@@ -152,28 +144,17 @@ final class HostfullyBlobNormalizer {
     return blob.properties().orElseThrow().stream()
         .collect(
             toImmutableMap(
-                p -> p,
-                p -> existing.getOrDefault(p.id(), toNewRealty(kooptian, p, clientByOwner))));
+                p -> p, p -> existing.getOrDefault(p.id(), toNewRealty(p, clientByOwner))));
   }
 
   private Realty toNewRealty(
-      Kooptian kooptian,
-      HostfullyProperty property,
-      ImmutableMap<HostfullyOwner, Client> clientByOwner) {
-    var timeZoneId = getTimeZoneId(property);
-    if (timeZoneId.isEmpty()) {
-      adminNotifier.tell(
-          new NotificationKey(
-              "could not determine time zone for %s's property".formatted(kooptian)),
-          "" + property,
-          property.blob());
-    }
+      HostfullyProperty property, ImmutableMap<HostfullyOwner, Client> clientByOwner) {
     return new Realty(
         UUID.randomUUID(),
         Json.getString(property.blob().orElseThrow(), "name").orElse(""),
         getStreetAddress(property),
         property.owner().flatMap(o -> o.owner().map(clientByOwner::get)),
-        timeZoneId);
+        property.timeZone().orElseThrow().value());
   }
 
   private ImmutableMap<HostfullyOwner, Client> toClients(
@@ -195,26 +176,5 @@ final class HostfullyBlobNormalizer {
         UUID.randomUUID(),
         ZonedDateTime.of(LocalDate.parse(checkInStr).atTime(LocalTime.NOON), zoneId).toInstant(),
         ZonedDateTime.of(LocalDate.parse(checkOutStr).atTime(LocalTime.NOON), zoneId).toInstant());
-  }
-
-  private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {
-    var latStr = Json.getString(property.blob().orElseThrow(), "latitude");
-    var lngStr = Json.getString(property.blob().orElseThrow(), "longitude");
-    if (latStr.isEmpty() || lngStr.isEmpty()) {
-      logger.atSevere().log(
-          "%s is missing a latitude and/or longitude: (%s, %s)", property, latStr, lngStr);
-      return Optional.empty();
-    }
-    double lat, lng;
-    try {
-      lat = Double.parseDouble(latStr.get());
-      lng = Double.parseDouble(lngStr.get());
-    } catch (RuntimeException e) {
-      logger.atSevere().withCause(e).log(
-          "%s has non-double latitude and/or longitude: (%s, %s)",
-          property, latStr.get(), lngStr.get());
-      return Optional.empty();
-    }
-    return timeZoneService.getTimeZone(lat, lng).map(TimeZone::toZoneId);
   }
 }
