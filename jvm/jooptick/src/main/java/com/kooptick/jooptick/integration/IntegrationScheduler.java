@@ -3,6 +3,7 @@ package com.kooptick.jooptick.integration;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -50,7 +51,7 @@ public final class IntegrationScheduler {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private static final int IMPORT_RUNNER_COUNT = 8;
-  private static final int MAX_TASKLET_FAILURES = 10;
+  private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, ImportState> stateToPersistByRequest;
   private final ConcurrentSkipListMap<ImportRequest, ImportTask> taskByRequest;
@@ -114,6 +115,7 @@ public final class IntegrationScheduler {
     // we actually are doing that, so let's busy-wait, 'cuz that's conceptually a lot simpler than
     // setting up a wait-notify mechanism.
     for (int i = 0; i < IMPORT_RUNNER_COUNT; i++) {
+      int workerId = i + 1;
       Future<?> loop =
           this.importExecutor.submit(
               () -> {
@@ -147,7 +149,7 @@ public final class IntegrationScheduler {
                       // A replace is safe because nobody else will operate on an OWNED task.
                       taskByRequest.replace(
                           task.request(), task.withAvailability(TaskAvailability.AVAILABLE));
-                      Thread.sleep(100);
+                      Thread.sleep(10);
                       continue;
                     }
                     var tasklet = taskletMaybe.get();
@@ -162,6 +164,8 @@ public final class IntegrationScheduler {
                             .withTaskletUpdated(
                                 tasklet.withAvailability(TaskletAvailability.CLAIMED)));
                     // This thread will now be occupied by running the tasklet.
+                    logger.atFine().log(
+                        "import worker %s is running tasklet %s", workerId, tasklet.name());
                     var transformation = runTasklet(task.request(), tasklet);
                     // Assuming the task hasn't already been terminated, let's now update it.
                     var ourTaskUpdate =
@@ -180,7 +184,8 @@ public final class IntegrationScheduler {
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    logger.atInfo().log("terminating import worker because thread was interrupted");
+                    logger.atInfo().log(
+                        "terminating import worker %s because thread was interrupted", workerId);
                     break;
                   }
                 }
@@ -213,13 +218,14 @@ public final class IntegrationScheduler {
       }
       return (t) -> {
         var hiatus = Ordering.natural().max(t.waitUntil().orElse(whenToRetry), whenToRetry);
-        var importState =
-            t.importState()
-                .withFailure(
-                    "%s: %s: %s"
-                        .formatted(
-                            e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e)));
-        if (t.failures().size() >= MAX_TASKLET_FAILURES || e instanceof HumanReadableException) {
+        String errorDetail =
+            "%s: %s: %s"
+                .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
+        var importState = t.importState().withFailure(errorDetail);
+        if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof HumanReadableException) {
+          adminNotifier.tell(
+              createFailureNotificationKey(request),
+              "%s failure: %s".formatted(request.toString(), errorDetail));
           return t.withImportState(
                   importState.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
               .withTaskletRemoved(tasklet);
@@ -262,6 +268,12 @@ public final class IntegrationScheduler {
       }
       return t.withImportState(newImportState).withTaskletRemoved(tasklet);
     };
+  }
+
+  @VisibleForTesting
+  static NotificationKey createFailureNotificationKey(ImportRequest request) {
+    return new NotificationKey(
+        "import %s failed for %s".formatted(request.id().value(), request.kooptian().username()));
   }
 
   private IntegrationStepper getIntegrationStepper(Vendor vendor) {

@@ -19,6 +19,7 @@ import java.util.UUID;
 public final class EntityTestSupport {
   private static final ImmutableList<String> LIST_OF_FAILURES =
       ImmutableList.of("because I failed this one time");
+  public static final Kooptian TEST_HUMAN = new Kooptian(new UUID(0, 0), "nobody");
 
   public static ImportState createImportState(UUID requestId) {
     return new ImportState(
@@ -44,7 +45,7 @@ public final class EntityTestSupport {
     return new ImportRequest(
         new ImportRequestId(id),
         Instant.now(),
-        new Kooptian(new UUID(0, 0), "nobody"),
+        TEST_HUMAN,
         Vendor.HOSTFULLY,
         Optional.of(new HostfullyCredentials("")));
   }

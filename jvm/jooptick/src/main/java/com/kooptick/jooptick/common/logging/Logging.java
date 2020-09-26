@@ -13,7 +13,7 @@ import java.util.logging.SimpleFormatter;
 public final class Logging {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final String NICE_LINES =
-      "%1$tY-%1$tm-%1$td %1$tH:%1$tM:%1$tS %4$s %2$s: %5$s%6$s%n";
+      "%1$tY-%1$tm-%1$td %1$tH:%1$tM:%1$tS.%1$tL %4$s %2$s: %5$s%6$s%n";
   private static final String LOG_FMT_PROPERTY = "java.util.logging.SimpleFormatter.format";
 
   public static void setLevel(Level level) {
