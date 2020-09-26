@@ -9,12 +9,14 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
+import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.error.HumanReadableException;
 import com.kooptick.jooptick.common.error.MichaelException;
 import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.common.time.WallClock;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
@@ -63,6 +65,7 @@ public final class IntegrationScheduler {
   private final AdminNotifier adminNotifier;
   private final WallClock clock;
   private final ConcurrentLinkedQueue<Future<?>> loops;
+  private final EventBus bus;
 
   @Inject
   IntegrationScheduler(
@@ -70,7 +73,8 @@ public final class IntegrationScheduler {
       ImmutableSet<IntegrationStepper> steppers,
       KooptianNotifier kooptianNotifier,
       AdminNotifier adminNotifier,
-      WallClock clock) {
+      WallClock clock,
+      EventBus bus) {
     this.db = ktdb;
     this.stepperByVendor =
         ImmutableMap.copyOf(
@@ -78,6 +82,7 @@ public final class IntegrationScheduler {
     this.kooptianNotifier = kooptianNotifier;
     this.adminNotifier = adminNotifier;
     this.clock = clock;
+    this.bus = bus;
     this.taskByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
@@ -180,6 +185,9 @@ public final class IntegrationScheduler {
                               ourStateUpdate.version() > theirState.version()
                                   ? ourStateUpdate
                                   : theirState);
+                      if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
+                        bus.post(new ImportTerminated(ourTaskUpdate));
+                      }
                     }
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
@@ -415,7 +423,7 @@ public final class IntegrationScheduler {
     ImportTask transform(ImportTask task);
   }
 
-  void stop() {
+  public void stop() {
     loops.forEach(loop -> loop.cancel(true));
     requestPoller.shutdown();
     importExecutor.shutdown();

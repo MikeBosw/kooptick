@@ -23,6 +23,11 @@ public class Jooptick extends ServerMain {
   }
 
   @Override
+  protected void stop() {
+    this.integrationScheduler.stop();
+  }
+
+  @Override
   protected void initBeforeServerStart() {
     try {
       integrationScheduler.start();

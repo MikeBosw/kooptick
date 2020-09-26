@@ -41,7 +41,10 @@ public abstract class ServerMain {
     initBeforeServerStart();
     server.start();
     Runtime.getRuntime().addShutdownHook(new Thread(server::shutdownNow, "shutdown-hook"));
+    Runtime.getRuntime().addShutdownHook(new Thread(this::stop, "shutdown-hook"));
   }
+
+  protected abstract void stop();
 
   protected abstract void initBeforeServerStart();
 }

@@ -1,5 +1,7 @@
 package com.kooptick.jooptick.tool;
 
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.bootstrap.Modules;
@@ -9,8 +11,10 @@ import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.common.logging.Logging;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationStepper;
+import com.kooptick.jooptick.integration.IntegrationScheduler;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportState;
@@ -26,11 +30,16 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
+import org.flagz.Flag;
+import org.flagz.Flagz;
 
 final class HostfullySingleImportTool {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private static final Flag<Boolean> SINGLE_THREADED = Flagz.valueOf(false);
+  private volatile ImportTask result;
 
-  public static void main(String[] args) throws RateLimitException, IOException {
+  public static void main(String[] args)
+      throws RateLimitException, IOException, InterruptedException {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
@@ -46,13 +55,37 @@ final class HostfullySingleImportTool {
             Optional.of(new HostfullyCredentials(ToolFlagz.API_KEY.get())));
     try {
       ktdb.admin().createRequest(request);
-      var task = new HostfullySingleImportTool().runSingleThreaded(request);
+      ImportTask task;
+      if (SINGLE_THREADED.get()) {
+        task = new HostfullySingleImportTool().runSingleThreaded(request);
+      } else {
+        task = new HostfullySingleImportTool().runMultiThreaded();
+      }
       Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));
       System.out.println("printing single import to " + out.toAbsolutePath());
       Files.writeString(out, new Gson().toJson(task.importState()));
     } finally {
       ktdb.admin().destroyRequestIfPresent(request);
     }
+  }
+
+  @Subscribe
+  void handleImportTermination(ImportTerminated event) {
+    this.result = event.task();
+  }
+
+  @SuppressWarnings("BusyWait")
+  private ImportTask runMultiThreaded() throws InterruptedException {
+    var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
+    EventBus bus = injector.getInstance(EventBus.class);
+    bus.register(this);
+    IntegrationScheduler scheduler = injector.getInstance(IntegrationScheduler.class);
+    scheduler.start();
+    while (this.result == null) {
+      Thread.sleep(10);
+    }
+    scheduler.stop();
+    return this.result;
   }
 
   private ImportTask runSingleThreaded(ImportRequest request) throws RateLimitException {

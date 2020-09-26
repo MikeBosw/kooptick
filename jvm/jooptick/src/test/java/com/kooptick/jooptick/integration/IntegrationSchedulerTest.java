@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.logging.Logging;
 import com.kooptick.jooptick.common.testing.EntityTestSupport;
@@ -52,6 +53,7 @@ class IntegrationSchedulerTest {
   private AdminNotifier adminNotifier;
   private FakeIntegrationStepper stepper;
   private IntegrationScheduler scheduler;
+  private EventBus bus;
 
   @BeforeAll
   static void beforeAll() {
@@ -65,11 +67,12 @@ class IntegrationSchedulerTest {
     clock = new FakeClock();
     kooptianNotifier = Mockito.mock(KooptianNotifier.class);
     adminNotifier = Mockito.mock(AdminNotifier.class);
+    bus = Mockito.mock(EventBus.class);
   }
 
   private IntegrationScheduler createScheduler(FakeIntegrationStepper stepper) {
     return new IntegrationScheduler(
-        ktdb, ImmutableSet.of(stepper), kooptianNotifier, adminNotifier, clock);
+        ktdb, ImmutableSet.of(stepper), kooptianNotifier, adminNotifier, clock, bus);
   }
 
   @SuppressWarnings("BusyWait")
