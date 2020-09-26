@@ -36,7 +36,6 @@ final class HostfullySingleImportTool {
     Flags.initFlagz(args);
     var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     var ktdb = injector.getInstance(Ktdb.class);
-    var stepper = injector.getInstance(HostfullyIntegrationStepper.class);
     var kooptian = ktdb.findKooptian("mb@kooptick.com").orElseThrow();
     var request =
         new ImportRequest(
@@ -47,28 +46,34 @@ final class HostfullySingleImportTool {
             Optional.of(new HostfullyCredentials(ToolFlagz.API_KEY.get())));
     try {
       ktdb.admin().createRequest(request);
-      var state = ImportState.blank(request.id(), Vendor.HOSTFULLY);
-      var task =
-          new ImportTask(request, state)
-              .withAvailability(ImportTask.TaskAvailability.CLAIMED)
-              .withImportState(
-                  state.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
-      var gson = new Gson();
-      while (task.importState().status() != ImportStatus.TERMINATED) {
-        var steps = stepper.getNextSteps(task);
-        var newTask = task;
-        for (ImportTasklet step : steps) {
-          newTask = task.withImportState(step.step().prepareTransformation().transform(task));
-          logger.atFiner().log("old task: %s", gson.toJson(task));
-          logger.atFiner().log("new task: %s", gson.toJson(newTask));
-        }
-        task = newTask;
-      }
+      var task = new HostfullySingleImportTool().runSingleThreaded(request);
       Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));
       System.out.println("printing single import to " + out.toAbsolutePath());
-      Files.writeString(out, gson.toJson(task.importState()));
+      Files.writeString(out, new Gson().toJson(task.importState()));
     } finally {
       ktdb.admin().destroyRequestIfPresent(request);
     }
+  }
+
+  private ImportTask runSingleThreaded(ImportRequest request) throws RateLimitException {
+    var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
+    var stepper = injector.getInstance(HostfullyIntegrationStepper.class);
+    var state = ImportState.blank(request.id(), Vendor.HOSTFULLY);
+    var task =
+        new ImportTask(request, state)
+            .withAvailability(ImportTask.TaskAvailability.CLAIMED)
+            .withImportState(state.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
+    var gson = new Gson();
+    while (task.importState().status() != ImportStatus.TERMINATED) {
+      var steps = stepper.getNextSteps(task);
+      var newTask = task;
+      for (ImportTasklet step : steps) {
+        newTask = task.withImportState(step.step().prepareTransformation().transform(task));
+        logger.atFiner().log("old task: %s", gson.toJson(task));
+        logger.atFiner().log("new task: %s", gson.toJson(newTask));
+      }
+      task = newTask;
+    }
+    return task;
   }
 }
