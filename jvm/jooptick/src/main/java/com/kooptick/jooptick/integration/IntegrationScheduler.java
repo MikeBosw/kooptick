@@ -32,10 +32,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -46,11 +48,12 @@ import javax.inject.Singleton;
 @Singleton
 public final class IntegrationScheduler {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
   private static final int IMPORT_RUNNER_COUNT = 8;
   private static final int MAX_TASKLET_FAILURES = 10;
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, ImportState> stateToPersistByRequest;
-  private final ConcurrentSkipListMap<ImportRequest, ImportTask> stateByRequest;
+  private final ConcurrentSkipListMap<ImportRequest, ImportTask> taskByRequest;
   private final ExecutorService importExecutor;
   private final ExecutorService importSaver;
   private final ScheduledExecutorService requestPoller;
@@ -58,6 +61,7 @@ public final class IntegrationScheduler {
   private final KooptianNotifier kooptianNotifier;
   private final AdminNotifier adminNotifier;
   private final WallClock clock;
+  private final ConcurrentLinkedQueue<Future<?>> loops;
 
   @Inject
   IntegrationScheduler(
@@ -73,7 +77,7 @@ public final class IntegrationScheduler {
     this.kooptianNotifier = kooptianNotifier;
     this.adminNotifier = adminNotifier;
     this.clock = clock;
-    this.stateByRequest = new ConcurrentSkipListMap<>();
+    this.taskByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
         Executors.newFixedThreadPool(
@@ -94,6 +98,7 @@ public final class IntegrationScheduler {
             });
     stateToPersistByRequest = Maps.newConcurrentMap();
     importSaver = Executors.newSingleThreadExecutor();
+    loops = new ConcurrentLinkedQueue<>();
   }
 
   public void start() {
@@ -109,70 +114,78 @@ public final class IntegrationScheduler {
     // we actually are doing that, so let's busy-wait, 'cuz that's conceptually a lot simpler than
     // setting up a wait-notify mechanism.
     for (int i = 0; i < IMPORT_RUNNER_COUNT; i++) {
-      this.importExecutor.submit(
-          () -> {
-            while (true) {
-              try {
-                var taskMaybe = claimAvailableUnterminatedTask();
-                if (taskMaybe.isEmpty()) {
-                  // there are no imports pending.
-                  Thread.sleep(100);
-                  continue;
+      Future<?> loop =
+          this.importExecutor.submit(
+              () -> {
+                while (true) {
+                  try {
+                    var taskMaybe = claimAvailableUnterminatedTask();
+                    if (taskMaybe.isEmpty()) {
+                      // there are no imports pending.
+                      Thread.sleep(100);
+                      continue;
+                    }
+                    var task = taskMaybe.get();
+                    if (task.tasklets().isEmpty()) {
+                      // This import is waiting for us to give it its next batch of tasklets.
+                      var nextSteps =
+                          getIntegrationStepper(task.request().vendor()).getNextSteps(task);
+                      // replace is safe because nobody else will operate on an OWNED task
+                      taskByRequest.replace(
+                          task.request(),
+                          task.withTasklets(nextSteps)
+                              .withAvailability(TaskAvailability.AVAILABLE));
+                      Thread.sleep(10);
+                      continue;
+                    }
+                    var taskletMaybe =
+                        task.tasklets().stream()
+                            .filter(t -> t.availability() == TaskletAvailability.AVAILABLE)
+                            .findAny();
+                    if (taskletMaybe.isEmpty()) {
+                      // This import is waiting for its remaining tasklet(s) to complete.
+                      // A replace is safe because nobody else will operate on an OWNED task.
+                      taskByRequest.replace(
+                          task.request(), task.withAvailability(TaskAvailability.AVAILABLE));
+                      Thread.sleep(100);
+                      continue;
+                    }
+                    var tasklet = taskletMaybe.get();
+                    /*
+                     Claim the tasklet, but make its parent available again.
+                     This part is delicate and suspect and susceptible to race conditions.
+                     A replace is safe because nobody else will operate on this task while OWNED.
+                    */
+                    taskByRequest.replace(
+                        task.request(),
+                        task.withAvailability(TaskAvailability.AVAILABLE)
+                            .withTaskletUpdated(
+                                tasklet.withAvailability(TaskletAvailability.CLAIMED)));
+                    // This thread will now be occupied by running the tasklet.
+                    var transformation = runTasklet(task.request(), tasklet);
+                    // Assuming the task hasn't already been terminated, let's now update it.
+                    var ourTaskUpdate =
+                        taskByRequest.computeIfPresent(
+                            task.request(), (r, t) -> transformation.transform(t));
+                    // Let the import persistence thread know there's something new to persist.
+                    if (ourTaskUpdate != null) {
+                      var ourStateUpdate = ourTaskUpdate.importState();
+                      stateToPersistByRequest.computeIfPresent(
+                          task.request(),
+                          (r, theirState) ->
+                              ourStateUpdate.version() > theirState.version()
+                                  ? ourStateUpdate
+                                  : theirState);
+                    }
+                    Thread.sleep(10);
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    logger.atInfo().log("terminating import worker because thread was interrupted");
+                    break;
+                  }
                 }
-                var task = taskMaybe.get();
-                if (task.tasklets().isEmpty()) {
-                  // This import is waiting for us to give it its next batch of tasklets.
-                  var nextSteps = getIntegrationStepper(task.request().vendor()).getNextSteps(task);
-                  // replace is safe because nobody else will operate on this task while it's OWNED
-                  stateByRequest.replace(
-                      task.request(),
-                      task.withTasklets(nextSteps).withAvailability(TaskAvailability.AVAILABLE));
-                  Thread.sleep(10);
-                  continue;
-                }
-                var taskletMaybe =
-                    task.tasklets().stream()
-                        .filter(t -> t.availability() == TaskletAvailability.AVAILABLE)
-                        .findAny();
-                if (taskletMaybe.isEmpty()) {
-                  // This import is waiting for its remaining tasklet(s) to complete.
-                  Thread.sleep(100);
-                  continue;
-                }
-                var tasklet = taskletMaybe.get();
-                /*
-                 Claim the tasklet, but make its parent available again.
-                 This part is delicate and suspect and susceptible to race conditions.
-                 A replace is safe because nobody else will operate on this task while it's OWNED.
-                */
-                stateByRequest.replace(
-                    task.request(),
-                    task.withAvailability(TaskAvailability.AVAILABLE)
-                        .withTaskletUpdated(tasklet.withAvailability(TaskletAvailability.CLAIMED)));
-                // This thread will now be occupied by running the tasklet.
-                var transformation = runTasklet(task.request(), tasklet);
-                // Assuming the task hasn't already been terminated, let's now update it.
-                var ourTaskUpdate =
-                    stateByRequest.computeIfPresent(
-                        task.request(), (r, t) -> transformation.transform(t));
-                // Let the import persistence thread know there's something new to persist.
-                if (ourTaskUpdate != null) {
-                  var ourStateUpdate = ourTaskUpdate.importState();
-                  stateToPersistByRequest.computeIfPresent(
-                      task.request(),
-                      (r, theirState) ->
-                          ourStateUpdate.version() > theirState.version()
-                              ? ourStateUpdate
-                              : theirState);
-                }
-                Thread.sleep(10);
-              } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                logger.atInfo().log("terminating import worker because thread was interrupted");
-                break;
-              }
-            }
-          });
+              });
+      loops.add(loop);
     }
   }
 
@@ -262,30 +275,32 @@ public final class IntegrationScheduler {
 
   @SuppressWarnings("BusyWait")
   private void persistForever() {
-    this.importSaver.submit(
-        () -> {
-          Map<ImportRequest, ImportState> statePersistedByRequest = Maps.newHashMap();
-          while (true) {
-            try {
-              for (Map.Entry<ImportRequest, ImportState> entry :
-                  stateToPersistByRequest.entrySet()) {
-                ImportRequest importRequest = entry.getKey();
-                ImportState importState = entry.getValue();
-                if (!statePersistedByRequest.containsKey(importRequest)
-                    || statePersistedByRequest.get(importRequest).version()
-                        < importState.version()) {
-                  persistPersistently(importState);
-                  statePersistedByRequest.put(importRequest, importState);
+    loops.add(
+        this.importSaver.submit(
+            () -> {
+              Map<ImportRequest, ImportState> statePersistedByRequest = Maps.newHashMap();
+              while (true) {
+                try {
+                  for (Map.Entry<ImportRequest, ImportState> entry :
+                      stateToPersistByRequest.entrySet()) {
+                    ImportRequest importRequest = entry.getKey();
+                    ImportState importState = entry.getValue();
+                    if (!statePersistedByRequest.containsKey(importRequest)
+                        || statePersistedByRequest.get(importRequest).version()
+                            < importState.version()) {
+                      persistPersistently(importState);
+                      statePersistedByRequest.put(importRequest, importState);
+                    }
+                  }
+                  Thread.sleep(100);
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  logger.atInfo().log(
+                      "terminating import persistence loop because it was interrupted");
+                  break;
                 }
               }
-              Thread.sleep(100);
-            } catch (InterruptedException e) {
-              Thread.currentThread().interrupt();
-              logger.atInfo().log("terminating import persistence loop because it was interrupted");
-              break;
-            }
-          }
-        });
+            }));
   }
 
   /**
@@ -307,7 +322,7 @@ public final class IntegrationScheduler {
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
     final var tasksAvailableMaybe =
-        stateByRequest.values().stream()
+        taskByRequest.values().stream()
             .filter(e -> e.availability() == TaskAvailability.AVAILABLE)
             .filter(e -> e.importState().status() != ImportStatus.TERMINATED)
             .filter(e -> e.waitUntil().map(t -> clock.rightNow().compareTo(t) > 0).orElse(true))
@@ -316,7 +331,7 @@ public final class IntegrationScheduler {
     for (ImportTask taskAvailable : tasksAvailableMaybe) {
       var taskClaimAttempted = taskAvailable.withAvailability(TaskAvailability.CLAIMED);
       final var taskClaimResult =
-          stateByRequest.computeIfPresent(
+          taskByRequest.computeIfPresent(
               taskAvailable.request(),
               (r, t) ->
                   (t == taskAvailable && t.availability() == TaskAvailability.AVAILABLE)
@@ -341,24 +356,26 @@ public final class IntegrationScheduler {
     // the reason to avoid busy-waiting is that we use up resources unnecessarily, but I don't think
     // we actually are doing that, so let's busy-wait, 'cuz that's a lot conceptually simpler than
     // setting up a wait-notify mechanism.
-    this.requestPoller.scheduleWithFixedDelay(
-        () -> {
-          try {
-            pollRequests();
-          } catch (Exception e) {
-            logger.atSevere().withCause(e).log("ktdb request poll failed, pausing for 30s");
-            try {
-              Thread.sleep(Duration.ofSeconds(30).toMillis());
-            } catch (InterruptedException ie) {
-              Thread.currentThread().interrupt();
-              logger.atInfo().withCause(ie).log("request poller was interrupted; shutting it down");
-              this.requestPoller.shutdown();
-            }
-          }
-        },
-        0,
-        50,
-        TimeUnit.MILLISECONDS);
+    loops.add(
+        this.requestPoller.scheduleWithFixedDelay(
+            () -> {
+              try {
+                pollRequests();
+              } catch (Exception e) {
+                logger.atSevere().withCause(e).log("ktdb request poll failed, pausing for 30s");
+                try {
+                  Thread.sleep(Duration.ofSeconds(30).toMillis());
+                } catch (InterruptedException ie) {
+                  Thread.currentThread().interrupt();
+                  logger.atInfo().withCause(ie).log(
+                      "request poller was interrupted; shutting it down");
+                  this.requestPoller.shutdown();
+                }
+              }
+            },
+            0,
+            50,
+            TimeUnit.MILLISECONDS));
   }
 
   private void pollRequests() {
@@ -378,11 +395,18 @@ public final class IntegrationScheduler {
 
   private void enqueue(ImportRequest request, ImportState state) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
-    this.stateByRequest.putIfAbsent(request, new ImportTask(request, state));
+    this.taskByRequest.putIfAbsent(request, new ImportTask(request, state));
   }
 
   private interface ImportTaskTransformer {
     /** An idempotent transformation on a task. */
     ImportTask transform(ImportTask task);
+  }
+
+  void stop() {
+    loops.forEach(loop -> loop.cancel(true));
+    requestPoller.shutdown();
+    importExecutor.shutdown();
+    importSaver.shutdown();
   }
 }
