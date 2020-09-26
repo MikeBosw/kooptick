@@ -7,7 +7,8 @@
     * Orders may arrive for leads without orders (?)
     * New properties can arrive
     * New leads and orders can arrive
-    * Regression test at least some of this
+    * Leads can change (cancellation) and assume orders too
+    * Regression testing for at least some of this
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
 * Implement kooptian notification

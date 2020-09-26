@@ -151,7 +151,10 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                         .encode(MessageDigest.getInstance("SHA-256").digest(url.getBytes(UTF_8))),
                     UTF_8);
             logger.atFine().log("recording Hostfully response for %s to %s.json", url, name);
-            Path file = Files.createFile(dir.resolve("%s.json".formatted(name)));
+            Path file = dir.resolve("%s.json".formatted(name));
+            if (!Files.exists(file)) {
+              Files.createFile(file);
+            }
             var jsonWithUrl = new JsonObject();
             jsonWithUrl.add("uri", new JsonPrimitive(url));
             jsonWithUrl.add("response", content);
