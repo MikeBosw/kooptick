@@ -72,6 +72,7 @@ class IntegrationSchedulerTest {
         ktdb, ImmutableSet.of(stepper), kooptianNotifier, adminNotifier, clock);
   }
 
+  @SuppressWarnings("BusyWait")
   @Test
   void start_stop__success() throws InterruptedException {
     when(ktdb.getLiveImports())
@@ -89,6 +90,7 @@ class IntegrationSchedulerTest {
     assertThat(stepper.failures).isEmpty();
   }
 
+  @SuppressWarnings("BusyWait")
   @Test
   void start_stop__withTemporaryFailures__retrySucceeds() throws InterruptedException {
     when(ktdb.getLiveImports())
@@ -111,6 +113,7 @@ class IntegrationSchedulerTest {
     assertThat(stepper.failures).hasSize(15);
   }
 
+  @SuppressWarnings("BusyWait")
   @Test
   void start_stop__withUnrecoverableFailures__taskFails() throws InterruptedException {
     when(ktdb.getLiveImports())
@@ -140,7 +143,6 @@ class IntegrationSchedulerTest {
     private final AtomicInteger phase = new AtomicInteger();
     private final ImmutableMap<Integer, ImmutableList<ImportTasklet>> phases;
     private final ConcurrentLinkedQueue<FakeTasklet> preparations;
-    private final ConcurrentLinkedQueue<FakeTasklet> transformations;
     private final ConcurrentLinkedQueue<FakeTasklet> preparationCompletions;
     private final ConcurrentLinkedQueue<FakeTasklet> preparationFailures;
     private final ConcurrentLinkedQueue<Exception> failures;
@@ -158,7 +160,6 @@ class IntegrationSchedulerTest {
                               .mapToObj(index -> createTasklet(phase, index))
                               .collect(toImmutableList())));
       preparations = new ConcurrentLinkedQueue<>();
-      transformations = new ConcurrentLinkedQueue<>();
       preparationCompletions = new ConcurrentLinkedQueue<>();
       failures = new ConcurrentLinkedQueue<>();
       preparationFailures = new ConcurrentLinkedQueue<>();
@@ -201,7 +202,6 @@ class IntegrationSchedulerTest {
             return task -> {
               var event = "running task %s.%s transformation".formatted(phase, index);
               logger.atInfo().log(event);
-              transformations.add(new FakeTasklet(phase, index, event));
               ImportState s = task.importState();
               return new ImportState(
                   task.request().id(),
