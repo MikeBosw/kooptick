@@ -17,6 +17,7 @@ import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import com.kooptick.jooptick.integration.entity.ImportTasklet;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -46,18 +47,21 @@ final class HostfullySingleImportTool {
             Optional.of(new HostfullyCredentials(ToolFlagz.API_KEY.get())));
     try {
       ktdb.admin().createRequest(request);
-      var state = new ImportState(request.id(), Vendor.HOSTFULLY);
+      var state = ImportState.blank(request.id(), Vendor.HOSTFULLY);
       var task =
           new ImportTask(request, state)
-              .withAvailability(ImportTask.Availability.CLAIMED)
+              .withAvailability(ImportTask.TaskAvailability.CLAIMED)
               .withImportState(
                   state.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
       var gson = new Gson();
       while (task.importState().status() != ImportStatus.TERMINATED) {
-        var step = stepper.getNextStep(task);
-        var newTask = step.perform();
-        logger.atFiner().log("old task: %s", gson.toJson(task));
-        logger.atFiner().log("new task: %s", gson.toJson(newTask));
+        var steps = stepper.getNextSteps(task);
+        var newTask = task;
+        for (ImportTasklet step : steps) {
+          newTask = task.withImportState(step.step().prepareTransformation().transform(task));
+          logger.atFiner().log("old task: %s", gson.toJson(task));
+          logger.atFiner().log("new task: %s", gson.toJson(newTask));
+        }
         task = newTask;
       }
       Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));

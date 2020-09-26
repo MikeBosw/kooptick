@@ -9,6 +9,7 @@ import java.util.Optional;
 
 public record ImportState(
     ImportRequestId requestId,
+    int version,
     Vendor vendor,
     ImportStatus status,
     ImmutableList<String> failures,
@@ -22,9 +23,10 @@ public record ImportState(
     checkArgument(status == ImportStatus.TERMINATED || successness != ImportSuccess.SUCCESS);
   }
 
-  public ImportState(ImportRequestId requestId, Vendor vendor) {
-    this(
+  public static ImportState blank(ImportRequestId requestId, Vendor vendor) {
+    return new ImportState(
         requestId,
+        0,
         vendor,
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,
@@ -39,6 +41,7 @@ public record ImportState(
   public ImportState withFailure(String failure) {
     return new ImportState(
         requestId,
+        version + 1,
         vendor,
         status,
         ImmutableList.<String>builder().addAll(failures).add(failure).build(),
@@ -47,11 +50,18 @@ public record ImportState(
   }
 
   public ImportState withStatus(ImportSuccess successness, ImportStatus status) {
-    return new ImportState(requestId, vendor, status, failures, successness, blobFromHostfully);
+    return new ImportState(
+        requestId, version + 1, vendor, status, failures, successness, blobFromHostfully);
   }
 
   public ImportState withBlobFromHostfully(ImportBlobHostfully blobFromHostfully) {
     return new ImportState(
-        requestId, vendor, status, failures, successness, Optional.of(blobFromHostfully));
+        requestId,
+        version + 1,
+        vendor,
+        status,
+        failures,
+        successness,
+        Optional.of(blobFromHostfully));
   }
 }

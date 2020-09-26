@@ -1,5 +1,8 @@
 package com.kooptick.jooptick.integration.entity;
 
+import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.collect.ImmutableList.toImmutableList;
+
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
 import java.time.Instant;
@@ -7,34 +10,55 @@ import java.util.Optional;
 
 /** An in-memory-only entity used to track whether anyone is currently working on this import. */
 public record ImportTask(
-    Availability taskAvailability,
+    TaskAvailability availability,
     ImportRequest request,
     ImportState importState,
-    Optional<Instant> waitUntil) {
+    Optional<Instant> waitUntil,
+    ImmutableList<ImportTasklet> tasklets) {
 
   public ImportTask(ImportRequest request, ImportState importState) {
-    this(Availability.AVAILABLE, request, importState, Optional.empty());
+    this(TaskAvailability.AVAILABLE, request, importState, Optional.empty(), ImmutableList.of());
   }
 
-  public ImportTask withAvailability(Availability taskAvailability) {
-    return new ImportTask(taskAvailability, request, importState, waitUntil);
+  public ImportTask withAvailability(TaskAvailability taskAvailability) {
+    return new ImportTask(taskAvailability, request, importState, waitUntil, tasklets);
   }
 
   public ImportTask withImportState(ImportState newImportState) {
-    return new ImportTask(taskAvailability, request, newImportState, waitUntil);
+    return new ImportTask(availability, request, newImportState, waitUntil, tasklets);
+  }
+
+  public ImportTask withHiatus(Instant whenToRetry) {
+    return new ImportTask(availability, request, importState, Optional.of(whenToRetry), tasklets);
+  }
+
+  public ImportTask withTasklets(ImmutableList<ImportTasklet> tasklets) {
+    checkState(this.tasklets.isEmpty());
+    return new ImportTask(availability, request, importState, waitUntil, tasklets);
+  }
+
+  public ImportTask withTaskletUpdated(ImportTasklet tasklet) {
+    return new ImportTask(
+        availability,
+        request,
+        importState,
+        waitUntil,
+        tasklets.stream()
+            .map(t -> tasklet.id().equals(t.id()) ? tasklet : t)
+            .collect(toImmutableList()));
+  }
+
+  public ImportTask withTaskletRemoved(ImportTasklet tasklet) {
+    return new ImportTask(
+        availability,
+        request,
+        importState,
+        waitUntil,
+        tasklets.stream().filter(t -> !tasklet.id().equals(t.id())).collect(toImmutableList()));
   }
 
   public ImmutableList<String> failures() {
     return importState.failures();
-  }
-
-  public ImportTask withHiatus(Instant whenToRetry) {
-    return new ImportTask(taskAvailability, request, importState, Optional.of(whenToRetry));
-  }
-
-  public enum Availability {
-    CLAIMED,
-    AVAILABLE,
   }
 
   @Override
@@ -52,5 +76,10 @@ public record ImportTask(
   @Override
   public int hashCode() {
     return Objects.hashCode(request);
+  }
+
+  public enum TaskAvailability {
+    CLAIMED,
+    AVAILABLE,
   }
 }

@@ -26,6 +26,7 @@ public final class AdminNotifier {
     if (env != Env.PROD) {
       return;
     }
+    // for notifications that share a key, their details should be concatenated
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 }
