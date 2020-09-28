@@ -11,7 +11,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonParser;
-import com.kooptick.jooptick.common.json.Json;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -29,6 +28,7 @@ import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.json.Json;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -56,12 +56,12 @@ final class HostfullyBlobNormalizer {
 
   private static StreetAddress getStreetAddress(HostfullyProperty property) {
     var blob = property.blob().orElseThrow();
-    var address1 = Json.getString(blob, "address1").orElse("");
-    var address2 = Json.getString(blob, "address2").orElse("");
-    var city = Json.getString(blob, "city").orElse("");
-    var state = Json.getString(blob, "state").orElse("");
-    var country = Json.getString(blob, "countryCode").orElse("");
-    var zip = Json.getString(blob, "postalCode").orElse("");
+    var address1 = Json.from(blob).getString("address1").orElse("");
+    var address2 = Json.from(blob).getString("address2").orElse("");
+    var city = Json.from(blob).getString("city").orElse("");
+    var state = Json.from(blob).getString("state").orElse("");
+    var country = Json.from(blob).getString("countryCode").orElse("");
+    var zip = Json.from(blob).getString("postalCode").orElse("");
     var cityStateCountryZip =
         ImmutableList.of(city, state, country, zip).stream()
             .filter(Predicate.not(String::isBlank))
@@ -91,11 +91,11 @@ final class HostfullyBlobNormalizer {
   private static Client toNewClient(HostfullyOwner owner) {
     return new Client(
         UUID.randomUUID(),
-        Json.getString(owner.blob(), "firstName").orElse("").trim(),
-        Json.getString(owner.blob(), "lastName").orElse("").trim(),
-        Json.getString(owner.blob(), "email").orElse("").trim(),
+        Json.from(owner.blob()).getString("firstName").orElse("").trim(),
+        Json.from(owner.blob()).getString("lastName").orElse("").trim(),
+        Json.from(owner.blob()).getString("email").orElse("").trim(),
         NO_MAILING_ADDRESS,
-        Json.getString(owner.blob(), "phoneNumber").orElse("").trim());
+        Json.from(owner.blob()).getString("phoneNumber").orElse("").trim());
   }
 
   void migrate(Kooptian kooptian, ImportBlobHostfully blob) {
@@ -185,7 +185,7 @@ final class HostfullyBlobNormalizer {
       HostfullyProperty property, ImmutableMap<HostfullyOwner, Client> clientByOwner) {
     return new Realty(
         UUID.randomUUID(),
-        Json.getString(property.blob().orElseThrow(), "name").orElse(""),
+        Json.from(property.blob().orElseThrow()).getString("name").orElse(""),
         getStreetAddress(property),
         property.owner().flatMap(o -> o.owner().map(clientByOwner::get)),
         property.timeZone().orElseThrow().value());
@@ -204,8 +204,8 @@ final class HostfullyBlobNormalizer {
   }
 
   private Booking toNewBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {
-    var checkInStr = Json.getString(leadAndOrder.lead().blob(), "checkInDate").orElseThrow();
-    var checkOutStr = Json.getString(leadAndOrder.lead().blob(), "checkOutDate").orElseThrow();
+    var checkInStr = Json.from(leadAndOrder.lead().blob()).getString("checkInDate").orElseThrow();
+    var checkOutStr = Json.from(leadAndOrder.lead().blob()).getString("checkOutDate").orElseThrow();
     return new Booking(
         UUID.randomUUID(),
         ZonedDateTime.of(LocalDate.parse(checkInStr).atTime(LocalTime.NOON), zoneId).toInstant(),

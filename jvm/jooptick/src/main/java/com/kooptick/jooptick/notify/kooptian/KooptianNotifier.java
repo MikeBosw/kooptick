@@ -3,8 +3,8 @@ package com.kooptick.jooptick.notify.kooptian;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.worthworth.scaffold.common.Env;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 

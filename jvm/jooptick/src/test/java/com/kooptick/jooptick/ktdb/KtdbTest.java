@@ -16,15 +16,17 @@ import static com.kooptick.jooptick.common.testing.EntityTestSupport.SOMEBODY;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Injector;
-import com.kooptick.jooptick.bootstrap.Modules;
-import com.kooptick.jooptick.common.App;
-import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.common.testing.EntityTestSupport;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
+import com.worthworth.scaffold.bootstrap.Modules;
+import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.Env;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.Jdbi;
@@ -62,34 +64,68 @@ class KtdbTest {
   }
 
   @Test
-  void createBookingsIfAbsent_alteredLead_leadUpdated() {}
+  void createBookingsIfAbsent_alteredLead_leadUpdated() {
+    assertThat(ktdb.of(SOMEBODY).getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.of(SOMEBODY).createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.of(SOMEBODY).createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.of(SOMEBODY)
+        .createOrUpdateBookings(
+            REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.of(SOMEBODY).getBookingHostfully(LEAD.id());
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+    HostfullyLead modified =
+        new HostfullyLead(LEAD.id(), LEAD.blob().withProperty("extraInfo", "something added"));
+
+    ktdb.of(SOMEBODY)
+        .createOrUpdateBookings(
+            REALTY,
+            ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
+  }
 
   @Test
-  void createBookingsIfAbsent_unchangedLeadNoOrder_nothingDone() {}
+  void createBookingsIfAbsent_unchangedLeadNoOrder_nothingDone() {
+    assert false;
+  }
 
   @Test
-  void createBookingsIfAbsent_unchangedLeadAlteredOrder_orderUpdated() {}
+  void createBookingsIfAbsent_unchangedLeadAlteredOrder_orderUpdated() {
+    assert false;
+  }
 
   @Test
-  void createBookingsIfAbsent_unchangedLeadNewOrder_orderInserted() {}
+  void createBookingsIfAbsent_unchangedLeadNewOrder_orderInserted() {
+    assert false;
+  }
 
   @Test
-  void createBookingsIfAbsent_unchangedLeadUnchangedOrder_nothingDone() {}
+  void createBookingsIfAbsent_unchangedLeadUnchangedOrder_nothingDone() {
+    assert false;
+  }
 
   @Test
-  void createRealtiesIfAbsent_newRealty_realtyInserted() {}
+  void createRealtiesIfAbsent_newRealty_realtyInserted() {
+    assert false;
+  }
 
   @Test
-  void createRealtiesIfAbsent_unchanged_nothingDone() {}
+  void createRealtiesIfAbsent_unchanged_nothingDone() {
+    assert false;
+  }
 
   @Test
-  void createRealtiesIfAbsent_changedRealtyName_realtyUpdated() {}
+  void createRealtiesIfAbsent_changedRealtyName_realtyUpdated() {
+    assert false;
+  }
 
   @Test
-  void createRealtiesIfAbsent_changedPropertyBlob_blobUpdated() {}
+  void createRealtiesIfAbsent_changedPropertyBlob_blobUpdated() {
+    assert false;
+  }
 
   @Test
-  void createRealtiesIfAbsent_superficiallyChangedPropertyBlob_nothingDone() {}
+  void createRealtiesIfAbsent_superficiallyChangedPropertyBlob_nothingDone() {
+    assert false;
+  }
 
   @Test
   void updateImport_success() {

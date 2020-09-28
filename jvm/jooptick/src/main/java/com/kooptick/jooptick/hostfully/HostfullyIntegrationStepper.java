@@ -7,10 +7,6 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.common.error.HumanReadableException;
-import com.kooptick.jooptick.common.error.MichaelException;
-import com.kooptick.jooptick.common.error.RateLimitException;
-import com.kooptick.jooptick.common.json.Json;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
@@ -28,6 +24,10 @@ import com.kooptick.jooptick.integration.entity.ImportTasklet;
 import com.kooptick.jooptick.integration.entity.ImportTasklet.ImportStateTransformer;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.error.HumanReadableException;
+import com.worthworth.scaffold.common.error.MichaelException;
+import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.json.Json;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.TimeZone;
@@ -289,8 +289,8 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   }
 
   private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {
-    var latStr = Json.getString(property.blob().orElseThrow(), "latitude");
-    var lngStr = Json.getString(property.blob().orElseThrow(), "longitude");
+    var latStr = Json.from(property.blob().orElseThrow()).getString("latitude");
+    var lngStr = Json.from(property.blob().orElseThrow()).getString("longitude");
     if (latStr.isEmpty() || lngStr.isEmpty()) {
       logger.atSevere().log(
           "%s is missing a latitude and/or longitude: (%s, %s)", property, latStr, lngStr);

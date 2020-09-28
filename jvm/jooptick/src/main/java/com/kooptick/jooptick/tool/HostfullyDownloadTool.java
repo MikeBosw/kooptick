@@ -1,13 +1,13 @@
 package com.kooptick.jooptick.tool;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.bootstrap.Modules;
-import com.kooptick.jooptick.common.App;
-import com.kooptick.jooptick.common.EnvFlagz;
-import com.kooptick.jooptick.common.error.RateLimitException;
-import com.kooptick.jooptick.common.flags.Flags;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.hostfully.HostfullyHttp;
+import com.worthworth.scaffold.bootstrap.Modules;
+import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.flags.Flags;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

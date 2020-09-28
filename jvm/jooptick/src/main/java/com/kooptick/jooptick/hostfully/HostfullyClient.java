@@ -4,8 +4,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
-import com.kooptick.jooptick.common.error.HumanReadableException;
-import com.kooptick.jooptick.common.error.RateLimitException;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -15,6 +13,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.integration.entity.ImportTask;
+import com.worthworth.scaffold.common.error.HumanReadableException;
+import com.worthworth.scaffold.common.error.RateLimitException;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;

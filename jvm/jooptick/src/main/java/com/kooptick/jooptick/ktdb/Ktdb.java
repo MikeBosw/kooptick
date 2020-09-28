@@ -3,7 +3,6 @@ package com.kooptick.jooptick.ktdb;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
-import static com.kooptick.jooptick.common.json.Json.toStringDeterministic;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
@@ -12,7 +11,6 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.kooptick.jooptick.common.App;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -35,6 +33,7 @@ import com.kooptick.jooptick.integration.entity.ImportRequestState;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
+import com.worthworth.scaffold.common.App;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -315,8 +314,8 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                             Optional<RealtyHostfully> existing =
                                 getRealtyHostfully(ht, property.id());
                             if (existing.isPresent()
-                                && toStringDeterministic(existing.get().blob())
-                                    .equals(toStringDeterministic(property.blob().orElseThrow()))) {
+                                && (existing.get().blob())
+                                    .equals((property.blob().orElseThrow()))) {
                               return;
                             }
                             if (existing.isEmpty()) {
@@ -391,9 +390,9 @@ VALUES (:id, :start_ts, :end_ts, :realty_id)
                                   .bind("realty_id", realty.id())
                                   .execute();
                             }
-                            if (existing.isPresent()
-                                && !toStringDeterministic(existing.get().lead().blob())
-                                    .equals(toStringDeterministic(current.lead().blob()))) {
+                            if (existing
+                                .map(e -> !(e.lead().blob()).equals((current.lead().blob())))
+                                .orElse(true)) {
                               ht.createUpdate(
                                       """
 INSERT INTO hostfully_booking_lead (kooptick_id, hostfully_id, blob)
@@ -409,10 +408,13 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
                               return;
                             }
                             var order = leadAndOrder.order().get();
-                            if (existing.isPresent()
-                                && existing.get().order().isPresent()
-                                && !toStringDeterministic(existing.get().order().get().blob())
-                                    .equals(toStringDeterministic(order.blob()))) {
+                            if (existing
+                                .map(
+                                    e ->
+                                        e.order()
+                                            .map(eo -> !(eo.blob()).equals((order.blob())))
+                                            .orElse(true))
+                                .orElse(true)) {
                               ht.createUpdate(
                                       """
   INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
@@ -513,7 +515,13 @@ FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
       return h
           .createQuery(
               """
-SELECT b.id AS id, start_ts, end_ts, o.blob::text AS order_blob, l.blob::text AS lead_blob
+SELECT b.id AS id,
+  start_ts,
+  end_ts,
+  o.hostfully_id as order_id,
+  o.blob::text AS order_blob,
+  l.hostfully_id as lead_id,
+  l.blob::text AS lead_blob
 FROM hostfully_booking_lead l
 INNER JOIN booking b ON b.id = l.kooptick_id
 LEFT OUTER JOIN hostfully_booking_order o ON b.id = o.kooptick_id
@@ -525,13 +533,15 @@ WHERE l.hostfully_id = :lead_id
           .map(
               (row, ctx) -> {
                 UUID id = row.getObject("id", UUID.class);
-                Instant start = row.getObject("start_ts", Instant.class);
-                Instant end = row.getObject("end_ts", Instant.class);
+                Instant start = row.getTimestamp("start_ts").toInstant();
+                Instant end = row.getTimestamp("end_ts").toInstant();
                 Optional<HostfullyOrder> order =
                     Optional.ofNullable(row.getObject("order_blob", String.class))
-                        .map(o -> gson.fromJson(o, HostfullyOrder.class));
+                        .map(o -> new HostfullyOrder(JsonParser.parseString(o).getAsJsonObject()));
                 HostfullyLead lead =
-                    gson.fromJson(row.getObject("lead_blob", String.class), HostfullyLead.class);
+                    new HostfullyLead(
+                        JsonParser.parseString(row.getObject("lead_blob", String.class))
+                            .getAsJsonObject());
                 return new FromDb.BookingHostfully(new Booking(id, start, end), lead, order);
               })
           .stream()
@@ -562,14 +572,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
 
   private static boolean isChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
-    if (!toStringDeterministic(existing.lead().blob())
-        .equals(toStringDeterministic(current.lead().blob()))) {
+    if (!(existing.lead().blob()).equals((current.lead().blob()))) {
       return true;
     }
     return !existing
         .order()
-        .map(o -> toStringDeterministic(o.blob()))
-        .equals(current.order().map(o -> toStringDeterministic(o.blob())));
+        .map(HostfullyOrder::blob)
+        .equals(current.order().map(HostfullyOrder::blob));
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}

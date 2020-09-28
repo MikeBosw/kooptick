@@ -2,12 +2,12 @@ package com.kooptick.jooptick.tool;
 
 import static com.google.common.base.Preconditions.checkState;
 
-import com.kooptick.jooptick.bootstrap.Modules;
-import com.kooptick.jooptick.common.App;
-import com.kooptick.jooptick.common.EnvFlagz;
-import com.kooptick.jooptick.common.flags.Flags;
-import com.kooptick.jooptick.common.logging.Logging;
 import com.kooptick.jooptick.geo.TimeZoneService;
+import com.worthworth.scaffold.bootstrap.Modules;
+import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.flags.Flags;
+import com.worthworth.scaffold.common.logging.Logging;
 import java.util.logging.Level;
 
 final class TimeZoneTool {

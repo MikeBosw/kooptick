@@ -2,7 +2,7 @@ package com.kooptick.jooptick.service.echo;
 
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Singleton;
-import com.kooptick.jooptick.entity.Echo;
+import com.worthworth.scaffold.entity.Echo;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Singleton

@@ -1,8 +1,8 @@
 package com.kooptick.jooptick;
 
-import com.kooptick.jooptick.bootstrap.Modules;
-import com.kooptick.jooptick.common.App;
-import com.kooptick.jooptick.common.Env;
+import com.worthworth.scaffold.bootstrap.Modules;
+import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.Env;
 import org.junit.jupiter.api.Test;
 
 class JooptickTest {

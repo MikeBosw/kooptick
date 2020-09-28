@@ -3,8 +3,8 @@ package com.kooptick.jooptick.notify.admin;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.common.Env;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.Env;
 import java.util.Arrays;
 import javax.inject.Inject;
 import javax.inject.Singleton;
