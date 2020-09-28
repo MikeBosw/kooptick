@@ -24,7 +24,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
+import com.kooptick.jooptick.entity.hostfully.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;

@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.integration.entity;
+package com.kooptick.jooptick.entity.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 

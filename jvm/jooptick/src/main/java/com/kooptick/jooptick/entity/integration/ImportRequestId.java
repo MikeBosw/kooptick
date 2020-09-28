@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.integration.entity;
+package com.kooptick.jooptick.entity.integration;
 
 import java.util.UUID;
 

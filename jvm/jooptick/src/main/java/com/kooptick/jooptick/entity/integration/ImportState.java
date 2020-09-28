@@ -1,10 +1,10 @@
-package com.kooptick.jooptick.integration.entity;
+package com.kooptick.jooptick.entity.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
+import com.kooptick.jooptick.entity.hostfully.ImportBlobHostfully;
 import java.util.Optional;
 
 public record ImportState(

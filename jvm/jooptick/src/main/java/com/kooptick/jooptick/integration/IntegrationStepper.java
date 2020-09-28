@@ -2,8 +2,8 @@ package com.kooptick.jooptick.integration;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.integration.entity.ImportTask;
-import com.kooptick.jooptick.integration.entity.ImportTasklet;
+import com.kooptick.jooptick.entity.integration.ImportTask;
+import com.kooptick.jooptick.entity.integration.ImportTasklet;
 
 public interface IntegrationStepper {
   Vendor vendor();

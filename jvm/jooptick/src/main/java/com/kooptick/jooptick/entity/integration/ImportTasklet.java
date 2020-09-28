@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.integration.entity;
+package com.kooptick.jooptick.entity.integration;
 
 import com.google.common.base.Objects;
 import com.worthworth.scaffold.common.error.RateLimitException;

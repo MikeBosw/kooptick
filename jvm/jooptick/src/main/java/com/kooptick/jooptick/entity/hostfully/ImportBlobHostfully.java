@@ -1,8 +1,6 @@
-package com.kooptick.jooptick.hostfully.entity;
+package com.kooptick.jooptick.entity.hostfully;
 
 import com.google.common.collect.ImmutableList;
-import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
-import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import java.util.Optional;
 
 public record ImportBlobHostfully(
