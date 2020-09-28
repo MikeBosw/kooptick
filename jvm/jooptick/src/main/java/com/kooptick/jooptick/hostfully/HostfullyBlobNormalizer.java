@@ -1,11 +1,14 @@
 package com.kooptick.jooptick.hostfully;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static java.util.stream.Collectors.joining;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.common.json.Json;
@@ -24,6 +27,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.notify.admin.AdminNotifier;
+import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -31,6 +36,7 @@ import java.time.ZonedDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -40,10 +46,12 @@ final class HostfullyBlobNormalizer {
   private static final String NO_MAILING_ADDRESS = "";
 
   private final Ktdb db;
+  private final AdminNotifier adminNotifier;
 
   @Inject
-  HostfullyBlobNormalizer(Ktdb ktdb) {
+  HostfullyBlobNormalizer(Ktdb ktdb, AdminNotifier adminNotifier) {
     this.db = ktdb;
+    this.adminNotifier = adminNotifier;
   }
 
   private static StreetAddress getStreetAddress(HostfullyProperty property) {
@@ -95,13 +103,39 @@ final class HostfullyBlobNormalizer {
     ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
         toRealties(kooptian, blob, clientByOwner);
     db.of(kooptian).createClientsIfAbsent(clientByOwner);
-    db.of(kooptian).createRealtiesIfAbsent(realtyByProperty);
+    db.of(kooptian).createOrUpdateRealties(realtyByProperty);
     realtyByProperty.forEach(
         (property, realty) -> {
           ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
               toBookings(realty, property);
-          db.of(kooptian).createBookingsIfAbsent(realty, bookingByLeadAndOrder);
+          notifyAdminIfConflictsExist(kooptian, realty, property, bookingByLeadAndOrder);
+          db.of(kooptian).createOrUpdateBookings(realty, bookingByLeadAndOrder);
         });
+  }
+
+  private void notifyAdminIfConflictsExist(
+      Kooptian kooptian,
+      Realty realty,
+      HostfullyProperty property,
+      ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
+    ImmutableList<Booking> bookingsInOrder =
+        bookingByLeadAndOrder.values().stream().sorted().collect(toImmutableList());
+    ImmutableList<ImmutableSet<Booking>> overlaps =
+        IntStream.range(0, bookingsInOrder.size() - 1)
+            .boxed()
+            .filter(
+                i -> {
+                  Booking a = bookingsInOrder.get(i);
+                  Booking b = bookingsInOrder.get(i + 1);
+                  return Ordering.natural().max(a.end(), b.start()).equals(a.end());
+                })
+            .map(i -> ImmutableSet.of(bookingsInOrder.get(i), bookingsInOrder.get(i + 1)))
+            .collect(toImmutableList());
+    if (!overlaps.isEmpty()) {
+      adminNotifier.tell(
+          NotificationKey.of("%s has one or more overlapping booking(s)", kooptian),
+          "%s (%s): %s".formatted(property.id(), realty.name(), overlaps));
+    }
   }
 
   private ImmutableMap<HostfullyLeadAndOrder, Booking> toBookings(

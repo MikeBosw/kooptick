@@ -199,7 +199,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       owner = hostfully.withCredentials(init).getOwner(propertyWithoutOwner);
     } catch (WrongNumberOfOwnersException e) {
       throw new MichaelException(
-          new NotificationKey(
+          NotificationKey.of(
               "could not determine owner of one or more property for %s"
                   .formatted(e.getKooptian())),
           "task:\n%s\nproperty:\n%s\nowners found:\n%s"
@@ -214,7 +214,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     var timeZoneId = getTimeZoneId(property);
     if (timeZoneId.isEmpty()) {
       adminNotifier.tell(
-          new NotificationKey(
+          NotificationKey.of(
               "could not determine time zone for %s's property"
                   .formatted(task.request().kooptian())),
           "" + property,

@@ -2,24 +2,65 @@ package com.kooptick.jooptick.common.testing;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonParser;
+import com.kooptick.jooptick.entity.Booking;
+import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.Realty;
+import com.kooptick.jooptick.entity.StreetAddress;
+import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOrderId;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
+import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.hostfully.entity.ImportBlobHostfully;
 import com.kooptick.jooptick.integration.entity.ImportRequest;
 import com.kooptick.jooptick.integration.entity.ImportRequestId;
 import com.kooptick.jooptick.integration.entity.ImportState;
 import com.kooptick.jooptick.integration.entity.ImportStatus;
 import com.kooptick.jooptick.integration.entity.ImportSuccess;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 
 public final class EntityTestSupport {
-  private static final ImmutableList<String> LIST_OF_FAILURES =
-      ImmutableList.of("because I failed this one time");
-  public static final Kooptian TEST_HUMAN = new Kooptian(new UUID(0, 0), "nobody");
+
+  public static final UUID UUID = new UUID(0, 0);
+
+  public static final Kooptian SOMEBODY = new Kooptian(UUID, "somebody");
+
+  public static final Client CLIENT =
+      new Client(UUID, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
+
+  public static final ZoneId TIME_ZONE = ZoneId.of("America/Chicago");
+
+  public static final Realty REALTY =
+      new Realty(
+          UUID,
+          "somewhere",
+          new StreetAddress(
+              "some street address, some city",
+              "some street address",
+              JsonParser.parseString("{}").getAsJsonObject()),
+          Optional.of(CLIENT),
+          Optional.of(TIME_ZONE));
+
+  public static final Booking BOOKING =
+      new Booking(
+          UUID,
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)));
 
   public static ImportState createImportState(UUID requestId) {
     return new ImportState(
@@ -27,7 +68,7 @@ public final class EntityTestSupport {
         0,
         Vendor.HOSTFULLY,
         ImportStatus.IN_PROGRESS,
-        LIST_OF_FAILURES,
+        ImmutableList.of("because I failed this one time"),
         ImportSuccess.NON_SUCCESS,
         Optional.of(
             new ImportBlobHostfully(
@@ -35,8 +76,9 @@ public final class EntityTestSupport {
                     new HostfullyAgency(
                         JsonParser.parseString(
                                 """
-                                {"uid": "anAgencyUid"}
-                                """)
+                                {"uid": "%s"}
+                                """
+                                    .formatted(UUID))
                             .getAsJsonObject())),
                 Optional.empty())));
   }
@@ -45,8 +87,63 @@ public final class EntityTestSupport {
     return new ImportRequest(
         new ImportRequestId(id),
         Instant.now(),
-        TEST_HUMAN,
+        SOMEBODY,
         Vendor.HOSTFULLY,
         Optional.of(new HostfullyCredentials("")));
+  }
+
+  public static final class Hostfully {
+    public static final HostfullyOwner OWNER =
+        new HostfullyOwner(
+            new HostfullyOwnerId(UUID.toString()),
+            JsonParser.parseString(
+                    """
+  {"uid": "%s"}
+                              """.formatted(UUID))
+                .getAsJsonObject());
+
+    public static final HostfullyOwnerOrNobody OWNER_MAYBE =
+        new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER));
+
+    public static final HostfullyLead LEAD =
+        new HostfullyLead(
+            new HostfullyLeadId(UUID.toString()),
+            JsonParser.parseString("""
+{"uid": "%s"}
+          """.formatted(UUID))
+                .getAsJsonObject());
+
+    public static final HostfullyOrder ORDER =
+        new HostfullyOrder(
+            Optional.of(new HostfullyOrderId(UUID.toString())),
+            LEAD.id(),
+            JsonParser.parseString(
+                    """
+{
+"uid": "%s",
+"leadUid": "%s"
+}
+        """.formatted(UUID, UUID))
+                .getAsJsonObject());
+
+    public static final HostfullyLeadAndOrder LEAD_AND_ORDER =
+        new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER));
+
+    public static final HostfullyProperty PROPERTY =
+        new HostfullyProperty(new HostfullyPropertyId(UUID.toString()))
+            .withBlob(
+                JsonParser.parseString(
+                        """
+{
+  "uid": "%s",
+  "name": "some property"
+}
+                """
+                            .formatted(UUID))
+                    .getAsJsonObject())
+            .withLeads(ImmutableList.of(LEAD))
+            .withOrders(ImmutableList.of(ORDER))
+            .withOwner(OWNER_MAYBE)
+            .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
   }
 }

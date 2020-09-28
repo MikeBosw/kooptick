@@ -288,6 +288,12 @@
       <scope>test</scope>
     </dependency>
     <dependency>
+      <artifactId>truth-java8-extension</artifactId>
+      <groupId>com.google.truth.extensions</groupId>
+      <version>1.0.1</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <artifactId>junit-jupiter-api</artifactId>
       <groupId>org.junit.jupiter</groupId>
       <scope>test</scope>

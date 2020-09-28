@@ -264,7 +264,7 @@ public final class IntegrationScheduler {
                     e.getMessage(),
                     Throwables.getStackTraceAsString(e));
         adminNotifier.tell(
-            new NotificationKey(
+            NotificationKey.of(
                 "import tasklet for %s failed to transform task state"
                     .formatted(request.kooptian().username())),
             errorDetail);
@@ -280,7 +280,7 @@ public final class IntegrationScheduler {
 
   @VisibleForTesting
   static NotificationKey createFailureNotificationKey(ImportRequest request) {
-    return new NotificationKey(
+    return NotificationKey.of(
         "import %s failed for %s".formatted(request.id().value(), request.kooptian().username()));
   }
 

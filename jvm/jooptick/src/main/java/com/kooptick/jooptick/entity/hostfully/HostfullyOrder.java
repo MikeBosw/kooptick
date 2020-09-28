@@ -1,10 +1,20 @@
 package com.kooptick.jooptick.entity.hostfully;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.gson.JsonObject;
 import java.util.Optional;
 
 public record HostfullyOrder(
     Optional<HostfullyOrderId> id, HostfullyLeadId leadId, JsonObject blob) {
+
+  public HostfullyOrder {
+    checkArgument(
+        id.map(v -> v.value().equals(blob.get("uid").getAsString()))
+            .orElse(blob.get("uid").isJsonNull()));
+    checkArgument(leadId.value().equals(blob.get("leadUid").getAsString()));
+  }
+
   public HostfullyOrder(JsonObject blob) {
     this(
         // before November 2019, they didn't have UIDs for orders
