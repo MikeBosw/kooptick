@@ -7,6 +7,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.eventbus.EventBus;
@@ -158,7 +159,7 @@ public final class IntegrationScheduler {
                       continue;
                     }
                     var tasklet = taskletMaybe.get();
-                    iterate(task, tasklet);
+                    runImport(task, tasklet);
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -172,11 +173,11 @@ public final class IntegrationScheduler {
     }
   }
 
-  private void iterate(ImportTask task, ImportTasklet tasklet) {
+  private void runImport(ImportTask task, ImportTasklet tasklet) {
     /*
      Claim the tasklet, but make its parent available again.
      This part is delicate and suspect and susceptible to race conditions.
-     A replace is safe because nobody else will operate on this task while OWNED.
+     A replace is safe, I argue, because nobody else will operate on this task while it's OWNED.
     */
     taskByRequest.replace(
         task.request(),
@@ -399,23 +400,38 @@ public final class IntegrationScheduler {
   }
 
   private void pollRequests() {
-    final List<ImportRequestState> allImports = db.getLiveImports();
-    for (ImportRequestState integration : allImports) {
-      if (integration.state().status() == ImportStatus.TERMINATED) {
-        continue;
-      }
+    final List<ImportRequestState> incomplete = db.getLiveImports();
+    final List<ImportRequestState> stale =
+        db.getImportsTerminatedBefore(clock.ago(Duration.ofMinutes(20)));
+    assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
+    assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
+    Iterable<ImportRequestState> allRunnableImports = Iterables.concat(incomplete, stale);
+    for (ImportRequestState integration : allRunnableImports) {
       if (integration.request().vendor() != Vendor.HOSTFULLY) {
         logger.atSevere().log(
             "found a non-Hostfully import request, which will be ignored: %s", integration);
         continue;
       }
-      enqueue(integration.request(), integration.state());
+      boolean isRerun = integration.state().status() == ImportStatus.TERMINATED;
+      ImportState state =
+          isRerun
+              ? ImportState.blank(integration.request().id(), Vendor.HOSTFULLY)
+              : integration.state();
+      enqueue(integration.request(), state, isRerun);
     }
   }
 
-  private void enqueue(ImportRequest request, ImportState state) {
+  private void enqueue(ImportRequest request, ImportState state, boolean isRerun) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
-    this.taskByRequest.putIfAbsent(request, new ImportTask(request, state));
+    ImportTask result = this.taskByRequest.putIfAbsent(request, new ImportTask(request, state));
+    if (result == null) {
+      // we just enqueued this task for the first time since the scheduler started
+      if (isRerun) {
+        logger.atInfo().log("enqueued an import rerun for %s", request.kooptian());
+      } else {
+        logger.atInfo().log("enqueued an import for %s", request.kooptian());
+      }
+    }
   }
 
   private interface ImportTaskTransformer {

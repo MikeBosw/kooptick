@@ -3,12 +3,8 @@
 ## TODO
 
 * Introduce data refreshes
-    * Property details can update
-    * Orders may arrive for leads without orders (?)
-    * New properties can arrive
-    * New leads and orders can arrive
-    * Leads can change (cancellation) and assume orders too
-    * Regression testing for at least some of this
+    * Add a Postgres trigger to save import state Hostfully blob history, but on success only
+    * Manually test out a re-run
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
 * Implement kooptian notification

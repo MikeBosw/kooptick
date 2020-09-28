@@ -34,6 +34,7 @@ import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import javax.inject.Singleton;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;
+import org.jdbi.v3.core.result.RowView;
 import org.jdbi.v3.core.statement.Query;
 import org.jdbi.v3.json.Json;
 
@@ -53,22 +55,58 @@ public final class Ktdb {
   private final Jdbi jdbi;
   private final Gson gson;
   private final App app;
+  private final WallClock clock;
 
   @Inject
-  Ktdb(Jdbi jdbi, Gson gson, App app) {
+  Ktdb(Jdbi jdbi, Gson gson, App app, WallClock clock) {
     this.jdbi = jdbi;
     this.gson = gson;
     this.app = app;
+    this.clock = clock;
+  }
+
+  public ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time) {
+    return jdbi
+        .withHandle(
+            h ->
+                h
+                    .createQuery(
+                        """
+                    SELECT
+                      kooptian_id,
+                      kooptian.username,
+                      import_request.id as request_id,
+                      import_request.created_ts as created,
+                      import_request.blob as details,
+                      import_state.blob as state
+                    FROM import_request
+                    INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+                    LEFT JOIN import_state ON import_request.id = import_state.import_request_id
+                    WHERE import_request.vendor = 'hostfully'
+                      AND import_state.terminated = TRUE
+                      AND import_state.most_recent_attempt_ts < :time
+                    ORDER BY import_request.created_ts DESC
+                    """)
+                    .bind("time", time)
+                    .map(this::toImportStateRow)
+                    .stream()
+                    .collect(toImmutableList()))
+        .stream()
+        .map(
+            row ->
+                new ImportRequestState(
+                    new ImportRequest(
+                        new ImportRequestId(row.requestId),
+                        row.created,
+                        new Kooptian(row.kooptianId, row.username),
+                        Vendor.HOSTFULLY,
+                        Optional.of(new HostfullyCredentials(row.details.apiKey))),
+                    row.state.orElse(
+                        ImportState.blank(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
+        .collect(toImmutableList());
   }
 
   public ImmutableList<ImportRequestState> getLiveImports() {
-    record Row(
-        UUID kooptianId,
-        String username,
-        UUID requestId,
-        Instant created,
-        HostfullyRequestDetails details,
-        Optional<ImportState> state) {}
     return jdbi
         .withHandle(
             h ->
@@ -90,18 +128,7 @@ public final class Ktdb {
                     )
                     ORDER BY import_request.created_ts DESC
                     """)
-                    .map(
-                        row ->
-                            new Row(
-                                row.getColumn("kooptian_id", UUID.class),
-                                row.getColumn("username", String.class),
-                                row.getColumn("request_id", UUID.class),
-                                row.getColumn("created", Instant.class),
-                                gson.fromJson(
-                                    row.getColumn("details", String.class),
-                                    HostfullyRequestDetails.class),
-                                Optional.ofNullable(row.getColumn("state", String.class))
-                                    .map(s -> gson.fromJson(s, ImportState.class))))
+                    .map(this::toImportStateRow)
                     .stream()
                     .collect(toImmutableList()))
         .stream()
@@ -119,6 +146,17 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
+  private ImportStateRow toImportStateRow(RowView row) {
+    return new ImportStateRow(
+        row.getColumn("kooptian_id", UUID.class),
+        row.getColumn("username", String.class),
+        row.getColumn("request_id", UUID.class),
+        row.getColumn("created", Instant.class),
+        gson.fromJson(row.getColumn("details", String.class), HostfullyRequestDetails.class),
+        Optional.ofNullable(row.getColumn("state", String.class))
+            .map(s -> gson.fromJson(s, ImportState.class)));
+  }
+
   public void updateImport(ImportState state) {
     logger.atInfo().log("import state update: %s", state);
     jdbi.useHandle(
@@ -127,18 +165,19 @@ public final class Ktdb {
                 ht -> {
                   ht.createUpdate(
                           """
-  INSERT INTO import_state (import_request_id, blob, terminated)
+  INSERT INTO import_state (import_request_id, blob, terminated, most_recent_attempt_ts)
   VALUES (
-  :request_id::uuid, :blob, :terminated
+  :request_id::uuid, :blob, :terminated, :now
   )
   ON CONFLICT (import_request_id)
   DO UPDATE SET
-  blob = :blob, terminated = :terminated
+  blob = :blob, terminated = :terminated, most_recent_attempt_ts = :now
   """)
                       .bind("request_id", state.requestId().value())
                       .bindByType(
                           "blob", state, QualifiedType.of(ImportState.class).with(Json.class))
                       .bind("terminated", state.status() == ImportStatus.TERMINATED)
+                      .bind("now", clock.rightNow())
                       .execute();
                   if (state.successness() != ImportSuccess.SUCCESS) {
                     return;
@@ -585,4 +624,12 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
+
+  private record ImportStateRow(
+      UUID kooptianId,
+      String username,
+      UUID requestId,
+      Instant created,
+      HostfullyRequestDetails details,
+      Optional<ImportState> state) {}
 }
