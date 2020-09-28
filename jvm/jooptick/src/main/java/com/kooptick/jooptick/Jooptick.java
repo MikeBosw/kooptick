@@ -1,3 +1,8 @@
+/*
+ * Copyright notice: this file is an altered copy of Worthworth LLC's "Scaffold" software.
+ *
+ * For license details, see: jvm/jooptick/src/main/java/com/worthworth/scaffold/LICENSE.md
+ */
 package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;

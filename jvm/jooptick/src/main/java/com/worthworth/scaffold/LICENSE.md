@@ -6,7 +6,7 @@ The Intellectual Property's copyright license is as follows.
 Copyright © 2020 Worthworth LLC.
 
 Kooptick LLC is permitted to copy the Intellectual Property, alter that copy, and use that copy for
-commercial purposes, provided that Kooptick LLC also meets both of the following condition:
+commercial purposes, provided that Kooptick LLC also meets the following condition:
 
 Any alteration to the copied Intellectual Property is freely available for use by Worthworth LLC for
 any purpose, without restriction, charges, or fees.

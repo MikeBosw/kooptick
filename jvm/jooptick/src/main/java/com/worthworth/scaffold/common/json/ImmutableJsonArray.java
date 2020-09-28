@@ -5,7 +5,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import java.util.Iterator;
 
-public final class ImmutableJsonArray extends JsonElement implements Iterable<JsonElement> {
+public final class ImmutableJsonArray extends ImmutableJsonElement
+    implements Iterable<JsonElement> {
   private final JsonArray array;
   private final ImmutableList<JsonElement> elements;
 
@@ -50,5 +51,15 @@ public final class ImmutableJsonArray extends JsonElement implements Iterable<Js
   @Override
   public int hashCode() {
     return elements.hashCode();
+  }
+
+  @Override
+  public boolean isJsonArray() {
+    return true;
+  }
+
+  @Override
+  public JsonArray getAsJsonArray() {
+    return array.deepCopy();
   }
 }

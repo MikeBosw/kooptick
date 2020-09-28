@@ -27,6 +27,7 @@ import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.worthworth.scaffold.common.json.Json;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -117,14 +118,13 @@ public final class EntityTestSupport {
         new HostfullyOrder(
             Optional.of(new HostfullyOrderId(UUID.toString())),
             LEAD.id(),
-            JsonParser.parseString(
-                    """
+            Json.parseImmutable("""
 {
 "uid": "%s",
 "leadUid": "%s"
 }
-        """.formatted(UUID, UUID))
-                .getAsJsonObject());
+    """.formatted(UUID, UUID))
+                .getAsImmutableJsonObject());
 
     public static final HostfullyLeadAndOrder LEAD_AND_ORDER =
         new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER));

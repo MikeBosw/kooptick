@@ -3,10 +3,12 @@ package com.kooptick.jooptick.entity.hostfully;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.gson.JsonObject;
+import com.worthworth.scaffold.common.json.ImmutableJsonObject;
+import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
 
 public record HostfullyOrder(
-    Optional<HostfullyOrderId> id, HostfullyLeadId leadId, JsonObject blob) {
+    Optional<HostfullyOrderId> id, HostfullyLeadId leadId, ImmutableJsonObject blob) {
 
   public HostfullyOrder {
     checkArgument(
@@ -23,6 +25,6 @@ public record HostfullyOrder(
                 ? null
                 : new HostfullyOrderId(blob.get("uid").getAsString())),
         new HostfullyLeadId(blob.get("leadUid").getAsString()),
-        blob);
+        Json.toImmutable(blob));
   }
 }

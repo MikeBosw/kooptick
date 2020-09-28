@@ -13,10 +13,10 @@ public record HostfullyLead(HostfullyLeadId id, ImmutableJsonObject blob) {
   }
 
   public HostfullyLead(JsonObject blob) {
-    this(new HostfullyLeadId(blob.get("uid").getAsString()), Json.toImmutableObject(blob));
+    this(new HostfullyLeadId(blob.get("uid").getAsString()), Json.toImmutable(blob));
   }
 
   public HostfullyLead(HostfullyLeadId id, JsonObject blob) {
-    this(id, Json.toImmutableObject(blob));
+    this(id, Json.toImmutable(blob));
   }
 }

@@ -20,6 +20,7 @@ import com.kooptick.jooptick.common.testing.EntityTestSupport;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
@@ -86,8 +87,12 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
 
     ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
 
     assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(1);
   }
 
   @Test
@@ -105,28 +110,96 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
     ktdb.createOrUpdateBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
 
     assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, modified, Optional.empty()));
+    assertThat(resultLeadRevisions).isEqualTo(2);
+    assertThat(resultOrderRevisions).isEqualTo(0);
   }
 
   @Test
   void createBookingsIfAbsent_unchangedLeadNoOrder_nothingDone() {
-    assert false;
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
+    assertThat(ktdb.getBookingHostfully(LEAD.id()))
+        .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(0);
   }
 
   @Test
   void createBookingsIfAbsent_unchangedLeadAlteredOrder_orderUpdated() {
-    assert false;
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER)), BOOKING));
+    assertThat(ktdb.getBookingHostfully(LEAD.id()))
+        .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+    HostfullyOrder modified =
+        new HostfullyOrder(
+            ORDER.id(), LEAD.id(), ORDER.blob().withProperty("extraInfo", "something added"));
+
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(modified)), BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(modified)));
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(2);
   }
 
   @Test
-  void createBookingsIfAbsent_unchangedLeadNewOrder_orderInserted() {
-    assert false;
+  void createBookingsIfAbsent_unchangedLeadCreatedOrder_orderInserted() {
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
+    Optional<FromDb.BookingHostfully> before = ktdb.getBookingHostfully(LEAD.id());
+    assertThat(before).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+
+    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(1);
   }
 
   @Test
   void createBookingsIfAbsent_unchangedLeadUnchangedOrder_nothingDone() {
-    assert false;
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    Optional<FromDb.BookingHostfully> before = ktdb.getBookingHostfully(LEAD.id());
+    assertThat(before).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+
+    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    Optional<FromDb.BookingHostfully> result1 = ktdb.getBookingHostfully(LEAD.id());
+    int result2 = countHostfullyLeadRevisions();
+    int result3 = countHostfullyOrderRevisions();
+
+    assertThat(result1).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+    assertThat(result2).isEqualTo(1);
+    assertThat(result3).isEqualTo(1);
   }
 
   @Test
@@ -216,5 +289,28 @@ SELECT succeeded_ever FROM import_state WHERE import_request_id = :request_id
                         table ->
                             h.createUpdate("DELETE FROM %s WHERE true".formatted(table))
                                 .execute())));
+  }
+
+  private int countHostfullyLeadRevisions() {
+    return countRevisions("hostfully_booking_lead_revision");
+  }
+
+  private int countHostfullyOrderRevisions() {
+    return countRevisions("hostfully_booking_order_revision");
+  }
+
+  private int countRevisions(String hostfully_booking_order_revision) {
+    return jdbi.withHandle(
+        h ->
+            h
+                .createQuery(
+                    """
+                        SELECT COUNT(*) FROM %s
+                        """
+                        .formatted(hostfully_booking_order_revision))
+                .mapTo(Integer.class)
+                .stream()
+                .findFirst()
+                .orElseThrow());
   }
 }

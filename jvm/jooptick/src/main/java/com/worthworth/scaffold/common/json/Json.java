@@ -3,6 +3,7 @@ package com.worthworth.scaffold.common.json;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.util.Optional;
 
 public final class Json {
@@ -20,14 +21,29 @@ public final class Json {
         : new ImmutableJsonArray(object.getAsJsonArray());
   }
 
-  static JsonElement toImmutable(JsonElement element) {
-    JsonElement copy;
+  @SuppressWarnings({"unused", "RedundantSuppression"})
+  public static ImmutableJsonElement parseImmutable(String json) {
+    return toImmutable(JsonParser.parseString(json));
+  }
+
+  @SuppressWarnings({"unused", "RedundantSuppression"})
+  public static ImmutableJsonArray toImmutable(JsonArray array) {
+    return new ImmutableJsonArray(array);
+  }
+
+  @SuppressWarnings({"unused", "RedundantSuppression"})
+  public static ImmutableJsonObject toImmutable(JsonObject object) {
+    return new ImmutableJsonObject(object);
+  }
+
+  public static ImmutableJsonElement toImmutable(JsonElement element) {
+    ImmutableJsonElement copy;
     if (element instanceof JsonArray ja) {
       copy = new ImmutableJsonArray(ja);
     } else if (element instanceof JsonObject jo) {
       copy = new ImmutableJsonObject(jo);
     } else {
-      copy = element;
+      copy = new ImmutableJsonPrimitive(element);
     }
     return copy;
   }

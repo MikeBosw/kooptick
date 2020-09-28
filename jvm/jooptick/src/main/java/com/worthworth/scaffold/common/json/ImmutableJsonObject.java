@@ -10,7 +10,7 @@ import java.util.Collection;
 import java.util.Set;
 import javax.validation.constraints.NotNull;
 
-public final class ImmutableJsonObject extends JsonElement
+public final class ImmutableJsonObject extends ImmutableJsonElement
     implements DefaultMap<String, JsonElement> {
 
   private final ImmutableMap<String, JsonElement> elements;
@@ -132,5 +132,15 @@ public final class ImmutableJsonObject extends JsonElement
   @Override
   public String toString() {
     return object.toString();
+  }
+
+  @Override
+  public boolean isJsonObject() {
+    return true;
+  }
+
+  @Override
+  public JsonObject getAsJsonObject() {
+    return object.deepCopy();
   }
 }
