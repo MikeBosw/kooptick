@@ -103,7 +103,7 @@ public final class EntityTestSupport {
                               """.formatted(UUID))
                 .getAsJsonObject());
 
-    public static final HostfullyOwnerOrNobody OWNER_MAYBE =
+    public static final HostfullyOwnerOrNobody OWNER_KNOWN =
         new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER));
 
     public static final HostfullyLead LEAD =
@@ -143,7 +143,7 @@ public final class EntityTestSupport {
                     .getAsJsonObject())
             .withLeads(ImmutableList.of(LEAD))
             .withOrders(ImmutableList.of(ORDER))
-            .withOwner(OWNER_MAYBE)
+            .withOwner(OWNER_KNOWN)
             .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
   }
 }

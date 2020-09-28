@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
@@ -33,6 +32,7 @@ import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -314,8 +314,7 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                             Optional<RealtyHostfully> existing =
                                 getRealtyHostfully(ht, property.id());
                             if (existing.isPresent()
-                                && (existing.get().blob())
-                                    .equals((property.blob().orElseThrow()))) {
+                                && existing.get().blob().equals(property.blob().orElseThrow())) {
                               return;
                             }
                             if (existing.isEmpty()) {
@@ -456,7 +455,7 @@ FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
 
     public ImmutableMap<HostfullyPropertyId, Realty> getRealtiesHostfully() {
       return jdbi.withHandle(h -> h.inTransaction(this::getRealtiesHostfully)).stream()
-          .collect(toImmutableMap(r -> r.hostfullyId, RealtyHostfully::realty));
+          .collect(toImmutableMap(RealtyHostfully::hostfullyId, RealtyHostfully::realty));
     }
 
     private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht) {
@@ -568,6 +567,10 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       r.getString("phone_number")))
           .findOne();
     }
+
+    public Optional<RealtyHostfully> getRealtyHostfully(HostfullyPropertyId id) {
+      return jdbi.withHandle(h -> getRealtyHostfully(h, id));
+    }
   }
 
   private static boolean isChanged(
@@ -582,6 +585,4 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
-
-  private record RealtyHostfully(Realty realty, HostfullyPropertyId hostfullyId, JsonObject blob) {}
 }

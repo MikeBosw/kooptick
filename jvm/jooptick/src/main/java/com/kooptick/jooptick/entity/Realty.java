@@ -14,4 +14,8 @@ public record Realty(
   public String toString() {
     return "%s[%s]".formatted(getClass().getSimpleName(), id);
   }
+
+  public Realty withName(String name) {
+    return new Realty(id, name, address, client, timeZoneId);
+  }
 }

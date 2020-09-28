@@ -5,18 +5,20 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.TimeZoneResult;
+import com.worthworth.scaffold.common.json.ImmutableJsonObject;
+import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
 
 public record HostfullyProperty(
     HostfullyPropertyId id,
-    Optional<JsonObject> blob,
+    Optional<ImmutableJsonObject> blob,
     Optional<HostfullyOwnerOrNobody> owner,
     Optional<ImmutableList<HostfullyLead>> leads,
     Optional<ImmutableList<HostfullyOrder>> orders,
     Optional<TimeZoneResult> timeZone) {
 
   public HostfullyProperty {
-    checkArgument(blob.isEmpty() || blob.get().has("name"));
+    checkArgument(blob.isEmpty() || blob.get().containsKey("name"));
   }
 
   public HostfullyProperty(HostfullyPropertyId id) {
@@ -29,9 +31,13 @@ public record HostfullyProperty(
         Optional.empty());
   }
 
-  public HostfullyProperty withBlob(JsonObject blob) {
+  public HostfullyProperty withBlob(ImmutableJsonObject blob) {
     checkArgument(blob.get("uid").getAsString().equals(id.value()));
     return new HostfullyProperty(id, Optional.of(blob), owner, leads, orders, timeZone);
+  }
+
+  public HostfullyProperty withBlob(JsonObject blob) {
+    return withBlob(Json.toImmutable(blob));
   }
 
   public HostfullyProperty withLeads(ImmutableList<HostfullyLead> leads) {
