@@ -158,37 +158,7 @@ public final class IntegrationScheduler {
                       continue;
                     }
                     var tasklet = taskletMaybe.get();
-                    /*
-                     Claim the tasklet, but make its parent available again.
-                     This part is delicate and suspect and susceptible to race conditions.
-                     A replace is safe because nobody else will operate on this task while OWNED.
-                    */
-                    taskByRequest.replace(
-                        task.request(),
-                        task.withAvailability(TaskAvailability.AVAILABLE)
-                            .withTaskletUpdated(
-                                tasklet.withAvailability(TaskletAvailability.CLAIMED)));
-                    // This thread will now be occupied by running the tasklet.
-                    logger.atFine().log(
-                        "import worker %s is running tasklet %s", workerId, tasklet.name());
-                    var transformation = runTasklet(task.request(), tasklet);
-                    // Assuming the task hasn't already been terminated, let's now update it.
-                    var ourTaskUpdate =
-                        taskByRequest.computeIfPresent(
-                            task.request(), (r, t) -> transformation.transform(t));
-                    // Let the import persistence thread know there's something new to persist.
-                    if (ourTaskUpdate != null) {
-                      var ourStateUpdate = ourTaskUpdate.importState();
-                      stateToPersistByRequest.computeIfPresent(
-                          task.request(),
-                          (r, theirState) ->
-                              ourStateUpdate.version() > theirState.version()
-                                  ? ourStateUpdate
-                                  : theirState);
-                      if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
-                        bus.post(new ImportTerminated(ourTaskUpdate));
-                      }
-                    }
+                    iterate(task, tasklet);
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -199,6 +169,36 @@ public final class IntegrationScheduler {
                 }
               });
       loops.add(loop);
+    }
+  }
+
+  private void iterate(ImportTask task, ImportTasklet tasklet) {
+    /*
+     Claim the tasklet, but make its parent available again.
+     This part is delicate and suspect and susceptible to race conditions.
+     A replace is safe because nobody else will operate on this task while OWNED.
+    */
+    taskByRequest.replace(
+        task.request(),
+        task.withAvailability(TaskAvailability.AVAILABLE)
+            .withTaskletUpdated(tasklet.withAvailability(TaskletAvailability.CLAIMED)));
+    // This thread will now be occupied by running the tasklet.
+    logger.atFine().log(
+        "%s is running tasklet %s", Thread.currentThread().getName(), tasklet.name());
+    var transformation = runTasklet(task.request(), tasklet);
+    // Assuming the task hasn't already been terminated, let's now update it.
+    var ourTaskUpdate =
+        taskByRequest.computeIfPresent(task.request(), (r, t) -> transformation.transform(t));
+    // Let the import persistence thread know there's something new to persist.
+    if (ourTaskUpdate != null) {
+      var ourStateUpdate = ourTaskUpdate.importState();
+      stateToPersistByRequest.computeIfPresent(
+          task.request(),
+          (r, theirState) ->
+              ourStateUpdate.version() > theirState.version() ? ourStateUpdate : theirState);
+      if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
+        bus.post(new ImportTerminated(ourTaskUpdate));
+      }
     }
   }
 
