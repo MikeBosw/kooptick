@@ -33,53 +33,80 @@ import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.qualifier.QualifiedType;
 import org.jdbi.v3.json.Json;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class KtdbTest {
 
   private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("apiKey");
-  private static Ktdb ktdb;
-  private static Jdbi jdbi;
+  private Ktdb ktdbAll;
+  private Jdbi jdbi;
   private UUID requestId;
+  private Ktdb.WithKooptian ktdb;
 
-  @BeforeAll
-  static void beforeAll() {
+  @BeforeEach
+  void setUp() {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
-    ktdb = injector.getInstance(Ktdb.class);
     jdbi = injector.getInstance(Jdbi.class);
+    ktdbAll = injector.getInstance(Ktdb.class);
+    ktdb = ktdbAll.of(SOMEBODY);
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                handle -> {
+                  handle
+                      .createUpdate("INSERT INTO kooptian (id, username) VALUES (:id, :username)")
+                      .bind("id", SOMEBODY.id())
+                      .bind("username", SOMEBODY.username())
+                      .execute();
+                  this.requestId =
+                      handle
+                          .createUpdate(
+                              """
+INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid)
+""")
+                          .bindByType(
+                              "blob",
+                              REQUEST_DETAILS,
+                              QualifiedType.of(HostfullyCredentials.class).with(Json.class))
+                          .bind("kooptian_id", SOMEBODY.id())
+                          .executeAndReturnGeneratedKeys("id")
+                          .mapTo(UUID.class)
+                          .stream()
+                          .findFirst()
+                          .orElseThrow();
+                }));
   }
 
   @Test
   void createBookingsIfAbsent_absentBooking_bookingInserted() {
-    assertThat(ktdb.of(SOMEBODY).getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.of(SOMEBODY).createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.of(SOMEBODY).createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
 
-    ktdb.of(SOMEBODY).createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
-    Optional<FromDb.BookingHostfully> result = ktdb.of(SOMEBODY).getBookingHostfully(LEAD.id());
+    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
 
     assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
   }
 
   @Test
   void createBookingsIfAbsent_alteredLead_leadUpdated() {
-    assertThat(ktdb.of(SOMEBODY).getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.of(SOMEBODY).createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.of(SOMEBODY).createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
-    ktdb.of(SOMEBODY)
-        .createOrUpdateBookings(
-            REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
-    Optional<FromDb.BookingHostfully> result = ktdb.of(SOMEBODY).getBookingHostfully(LEAD.id());
-    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
+    assertThat(ktdb.getBookingHostfully(LEAD.id()))
+        .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
     HostfullyLead modified =
         new HostfullyLead(LEAD.id(), LEAD.blob().withProperty("extraInfo", "something added"));
 
-    ktdb.of(SOMEBODY)
-        .createOrUpdateBookings(
-            REALTY,
-            ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
+    ktdb.createOrUpdateBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, modified, Optional.empty()));
   }
 
   @Test
@@ -130,24 +157,24 @@ class KtdbTest {
   @Test
   void updateImport_success() {
     assertThat(
-            ktdb.getLiveImports().stream()
+            ktdbAll.getLiveImports().stream()
                 .map(ImportRequestState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
     final ImportState expected = EntityTestSupport.createImportState(requestId);
 
-    ktdb.updateImport(expected);
+    ktdbAll.updateImport(expected);
 
     final ImmutableSet<ImportState> result =
-        ktdb.getLiveImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
+        ktdbAll.getLiveImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }
 
   @Test
   void updateImport_successThenFailure_succeededEverFieldIsStillTrue() {
     assertThat(
-            ktdb.getLiveImports().stream()
+            ktdbAll.getLiveImports().stream()
                 .map(ImportRequestState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
@@ -159,8 +186,8 @@ class KtdbTest {
         EntityTestSupport.createImportState(requestId)
             .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED);
 
-    ktdb.updateImport(success);
-    ktdb.updateImport(failure);
+    ktdbAll.updateImport(success);
+    ktdbAll.updateImport(failure);
 
     var result =
         jdbi.withHandle(
@@ -177,36 +204,6 @@ SELECT succeeded_ever FROM import_state WHERE import_request_id = :request_id
                     .orElseThrow());
 
     assertThat(result).isTrue();
-  }
-
-  @BeforeEach
-  void setUp() {
-    jdbi.useHandle(
-        h ->
-            h.useTransaction(
-                handle -> {
-                  handle
-                      .createUpdate("INSERT INTO kooptian (id, username) VALUES (:id, :username)")
-                      .bind("id", SOMEBODY.id())
-                      .bind("username", SOMEBODY.username())
-                      .execute();
-                  this.requestId =
-                      handle
-                          .createUpdate(
-                              """
-INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid)
-""")
-                          .bindByType(
-                              "blob",
-                              REQUEST_DETAILS,
-                              QualifiedType.of(HostfullyCredentials.class).with(Json.class))
-                          .bind("kooptian_id", SOMEBODY.id())
-                          .executeAndReturnGeneratedKeys("id")
-                          .mapTo(UUID.class)
-                          .stream()
-                          .findFirst()
-                          .orElseThrow();
-                }));
   }
 
   @AfterEach
