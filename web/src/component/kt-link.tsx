@@ -1,29 +1,39 @@
 import React, { MouseEventHandler } from "react"
-import { Link as MuiLink, Theme } from "@material-ui/core"
+import { Link as MuiLink } from "@material-ui/core"
 import Link from "next/link"
 import { makeStyles } from "@material-ui/core/styles"
 
-const styles = (_: Theme) => ({
+const styles = () => ({
   ktLink: {
     cursor: "pointer",
+    fontWeight: 500,
+  },
+  ktLinkLoading: {
+    cursor: "wait",
     fontWeight: 500,
   },
 })
 
 const useStyles = makeStyles(styles)
 
-const KtLink: React.FunctionComponent<{ href: string; onClick?: MouseEventHandler }> = ({
-  href,
-  onClick,
-  children,
-}) => {
+const KtLink: React.FunctionComponent<{
+  href: string
+  onClick?: MouseEventHandler
+  loading: boolean
+}> = ({ href, onClick, children, loading = false }) => {
   const classes = useStyles()
   return (
-    <Link href={href}>
-      <MuiLink onClick={onClick} className={classes.ktLink}>
-        {children}
-      </MuiLink>
-    </Link>
+    <span className={loading ? classes.ktLinkLoading : classes.ktLink}>
+      <Link href={href}>
+        <MuiLink
+          underline={loading ? "none" : "hover"}
+          onClick={loading ? undefined : onClick}
+          className={loading ? classes.ktLinkLoading : classes.ktLink}
+        >
+          {children}
+        </MuiLink>
+      </Link>
+    </span>
   )
 }
 

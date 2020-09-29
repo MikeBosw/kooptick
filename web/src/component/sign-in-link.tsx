@@ -1,0 +1,19 @@
+import React from "react"
+import { signIn } from "../lib/auth"
+import KtLink from "./kt-link"
+import { useAsyncFn } from "../lib/react-async"
+import { useAlerts } from "../context/alert-state-context"
+
+const SignInLink: React.FunctionComponent = () => {
+  const { alerter } = useAlerts()
+  const { execute, status } = useAsyncFn(signIn, false, (e) => {
+    alerter.tellKooptian(`Sorry! That sign-in did not work. ${e.toString()}`)
+  })
+  return (
+    <KtLink href={"#"} onClick={execute} loading={status === "pending"}>
+      Sign Up
+    </KtLink>
+  )
+}
+
+export default SignInLink

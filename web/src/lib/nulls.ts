@@ -1,4 +1,4 @@
-export const require = <T>(value?: T): T => {
+export const mustBe = <T>(value?: T): T => {
   if (value === null || value === undefined) {
     throw new Error("not present")
   }

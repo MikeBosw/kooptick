@@ -1,9 +1,28 @@
 import React from "react"
 import type { AppProps } from "next/app"
 import "../styles/globals.css"
+import { AlertStateProvider } from "../context/alert-state-context"
+import { Alerter, AlertState } from "../lib/alerts"
 
-function Kooptick({ Component, pageProps }: AppProps): JSX.Element {
-  return <Component {...pageProps} />
+class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
+  private readonly services: { alerter: Alerter }
+
+  constructor(props: Readonly<AppProps>) {
+    super(props)
+    const setState = this.setState.bind(this)
+    const alerter: Alerter = new Alerter((alerts) => setState({ alertState: { alerts, alerter } }))
+    this.state = { alertState: { alerts: [], alerter: alerter } }
+    this.services = { alerter }
+  }
+
+  render(): JSX.Element {
+    const { Component, pageProps } = this.props
+    return (
+      <AlertStateProvider value={this.state.alertState}>
+        <Component {...pageProps} />
+      </AlertStateProvider>
+    )
+  }
 }
 
 // Only uncomment this method if you have blocking data requirements for

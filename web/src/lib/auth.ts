@@ -1,29 +1,35 @@
 import { Auth0Client } from "@auth0/auth0-spa-js"
-import { require } from "./nulls"
+import { mustBe } from "./nulls"
 
 const getCallbackUrl = (): string => {
   return process.browser ? window.location.toString() : "https://www.kooptick.com/"
 }
 
 const auth0 = new Auth0Client({
-  domain: require(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
-  client_id: require(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
-  redirect_uri: getCallbackUrl(),
+  domain: mustBe(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
+  client_id: mustBe(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
   useRefreshTokens: true,
 })
 
-export const signIn = async (): Promise<void> => {
-  let token: unknown
+const getExistingToken = async () => {
   try {
-    token = await auth0.getTokenSilently()
+    return await auth0.getTokenSilently({ redirect_uri: getCallbackUrl(), timeoutInSeconds: 3 })
   } catch (e) {
-    console.error("error attempting to get auth0 token", e)
-    token = undefined
+    return undefined
   }
-  console.log("token from auth0:", token)
-  if (!token) {
-    await auth0.loginWithPopup()
+}
+
+export const signIn = async (): Promise<void> => {
+  if ((await getExistingToken()) || (await auth0.isAuthenticated())) {
+    console.info("not signing up because Kooptian is already authenticated", getCallbackUrl())
+    return
   }
+  console.info("logging in with redirect URI", getCallbackUrl())
+  await auth0.loginWithRedirect({
+    redirect_uri: getCallbackUrl(),
+    display: "popup",
+    prompt: "none",
+  })
 }
 
 export const signOut = (): void => {
