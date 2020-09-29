@@ -12,14 +12,10 @@ const styles = (_: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const KtLink: React.FunctionComponent<{ href: string; prefetch?: boolean }> = ({
-  href,
-  prefetch,
-  children,
-}) => {
+const KtLink: React.FunctionComponent<{ href: string }> = ({ href, children }) => {
   const classes = useStyles()
   return (
-    <Link prefetch={prefetch === undefined || prefetch === null ? true : prefetch} href={href}>
+    <Link href={href}>
       <MuiLink className={classes.ktLink}>{children}</MuiLink>
     </Link>
   )
