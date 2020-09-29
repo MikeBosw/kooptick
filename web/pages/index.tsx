@@ -1,8 +1,10 @@
 import React from "react"
 import Head from "next/head"
 import styles from "../styles/Home.module.css"
+import Button from "@material-ui/core/Button"
+import { ThemeProvider } from "@material-ui/styles"
 
-function Home(): JSX.Element {
+function HomeElement(): JSX.Element {
   return (
     <div className={styles.container}>
       <Head>
@@ -33,7 +35,10 @@ function Home(): JSX.Element {
         <p className={styles.description}>Save hours of time each week.</p>
 
         <p className={styles.description}>
-          <a href={"/sign-up"}>Sign Up</a> to get started.
+          <Button variant="contained" color="primary">
+            Sign Up
+          </Button>{" "}
+          to get started.
         </p>
       </main>
 
@@ -42,6 +47,10 @@ function Home(): JSX.Element {
       </footer>
     </div>
   )
+}
+
+function Home(): JSX.Element {
+  return <HomeElement />
 }
 
 export default Home
