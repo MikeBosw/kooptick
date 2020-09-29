@@ -2,9 +2,7 @@
 
 ## TODO
 
-* Introduce data refreshes
-    * Add a Postgres trigger to save import state Hostfully blob history, but on success only
-    * Manually test out a re-run
+* Manually test out a data refresh
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
 * Implement kooptian notification

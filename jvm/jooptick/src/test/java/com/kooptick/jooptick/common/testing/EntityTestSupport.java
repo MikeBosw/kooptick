@@ -11,6 +11,7 @@ import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
@@ -21,7 +22,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.hostfully.ImportBlobHostfully;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -72,7 +72,7 @@ public final class EntityTestSupport {
         ImmutableList.of("because I failed this one time"),
         ImportSuccess.NON_SUCCESS,
         Optional.of(
-            new ImportBlobHostfully(
+            new HostfullyImportBlob(
                 Optional.of(
                     new HostfullyAgency(
                         JsonParser.parseString(

@@ -16,6 +16,7 @@ import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
@@ -24,7 +25,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.hostfully.ImportBlobHostfully;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
@@ -98,7 +98,7 @@ final class HostfullyBlobNormalizer {
         Json.from(owner.blob()).getString("phoneNumber").orElse("").trim());
   }
 
-  void migrate(Kooptian kooptian, ImportBlobHostfully blob) {
+  void migrate(Kooptian kooptian, HostfullyImportBlob blob) {
     ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(kooptian, blob);
     ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
         toRealties(kooptian, blob, clientByOwner);
@@ -172,7 +172,7 @@ final class HostfullyBlobNormalizer {
 
   private ImmutableMap<HostfullyProperty, Realty> toRealties(
       Kooptian kooptian,
-      ImportBlobHostfully blob,
+      HostfullyImportBlob blob,
       ImmutableMap<HostfullyOwner, Client> clientByOwner) {
     ImmutableMap<HostfullyPropertyId, Realty> existing = db.of(kooptian).getRealtiesHostfully();
     return blob.properties().orElseThrow().stream()
@@ -192,7 +192,7 @@ final class HostfullyBlobNormalizer {
   }
 
   private ImmutableMap<HostfullyOwner, Client> toClients(
-      Kooptian kooptian, ImportBlobHostfully blob) {
+      Kooptian kooptian, HostfullyImportBlob blob) {
     ImmutableMap<HostfullyOwner, Client> existing = db.of(kooptian).getClientsHostfully();
     return blob.properties().orElseThrow().stream()
         .map(p -> p.owner().orElseThrow())

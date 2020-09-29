@@ -9,11 +9,11 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.hostfully.ImportBlobHostfully;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -86,7 +86,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
 
   private static ImportState stateWithPropertyUpdated(
       ImportTask task, HostfullyProperty propertyUpdated) {
-    ImportBlobHostfully hostfullyBlobUpdated =
+    HostfullyImportBlob hostfullyBlobUpdated =
         task.importState()
             .blobFromHostfully()
             .orElseThrow()
@@ -136,7 +136,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       return unfinished;
     }
     var hostfullyBlobMaybe = task.importState().blobFromHostfully();
-    if (hostfullyBlobMaybe.flatMap(ImportBlobHostfully::agency).isEmpty()) {
+    if (hostfullyBlobMaybe.flatMap(HostfullyImportBlob::agency).isEmpty()) {
       return ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task));
     }
     var hostfullyBlob = hostfullyBlobMaybe.get();
@@ -262,7 +262,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
             .getProperties(
                 init.importState()
                     .blobFromHostfully()
-                    .flatMap(ImportBlobHostfully::agency)
+                    .flatMap(HostfullyImportBlob::agency)
                     .orElseThrow());
     if (properties.isEmpty()) {
       throw new HumanReadableException(
@@ -285,7 +285,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
                 t.importState()
                     .blobFromHostfully()
                     .map(b -> b.withAgency(agency))
-                    .orElse(new ImportBlobHostfully(Optional.of(agency), Optional.empty())));
+                    .orElse(new HostfullyImportBlob(Optional.of(agency), Optional.empty())));
   }
 
   private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {

@@ -4,7 +4,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.hostfully.ImportBlobHostfully;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import java.util.Optional;
 
 public record ImportState(
@@ -14,7 +14,7 @@ public record ImportState(
     ImportStatus status,
     ImmutableList<String> failures,
     ImportSuccess successness,
-    Optional<ImportBlobHostfully> blobFromHostfully) {
+    Optional<HostfullyImportBlob> blobFromHostfully) {
 
   private static final ImmutableList<String> NO_FAILURES = ImmutableList.of();
 
@@ -34,7 +34,7 @@ public record ImportState(
         noHostfullyBlob());
   }
 
-  private static Optional<ImportBlobHostfully> noHostfullyBlob() {
+  private static Optional<HostfullyImportBlob> noHostfullyBlob() {
     return Optional.empty();
   }
 
@@ -54,7 +54,7 @@ public record ImportState(
         requestId, version + 1, vendor, status, failures, successness, blobFromHostfully);
   }
 
-  public ImportState withBlobFromHostfully(ImportBlobHostfully blobFromHostfully) {
+  public ImportState withBlobFromHostfully(HostfullyImportBlob blobFromHostfully) {
     return new ImportState(
         requestId,
         version + 1,
