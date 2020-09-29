@@ -14,6 +14,20 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  font-family: "Roboto", serif;
+}
+
+.fun {
+  font-family: "Modak", serif;
+  font-weight: 300;
+}
+
+.ktblue {
+  color: #4352a9
+}
+
+.ktpink {
+  color: #dd5d82
 }
 
 .footer {
