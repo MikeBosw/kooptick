@@ -26,12 +26,20 @@ function Home(): JSX.Element {
           </span>
         </h1>
 
+        <p className={styles.spacer} />
+
+        <p className={styles.description}>Accounting and invoicing for Hostfully.</p>
+
+        <p className={styles.description}>Save hours of time - every week.</p>
+
         <p className={styles.description}>
-          To get started, <a href={"/sign-up"}>Sign Up</a>.
+          <a href={"/sign-up"}>Sign Up</a> to get started.
         </p>
       </main>
 
-      <footer className={styles.footer}>Save hours or days every week.</footer>
+      <footer className={styles.footer}>
+        An intuitive app for simplifying property management.
+      </footer>
     </div>
   )
 }
