@@ -1,8 +1,9 @@
 import React from "react"
 import Head from "next/head"
 import styles from "../styles/Home.module.css"
-import Button from "@material-ui/core/Button"
 import { ThemeProvider } from "@material-ui/styles"
+import theme from "../lib/theme"
+import KtLink from "../component/kt-link"
 
 function HomeElement(): JSX.Element {
   return (
@@ -35,10 +36,7 @@ function HomeElement(): JSX.Element {
         <p className={styles.description}>Save hours of time each week.</p>
 
         <p className={styles.description}>
-          <Button variant="contained" color="primary">
-            Sign Up
-          </Button>{" "}
-          to get started.
+          <KtLink href={"/sign-up"}>Sign Up</KtLink> to get started.
         </p>
       </main>
 
@@ -50,7 +48,11 @@ function HomeElement(): JSX.Element {
 }
 
 function Home(): JSX.Element {
-  return <HomeElement />
+  return (
+    <ThemeProvider theme={theme}>
+      <HomeElement />
+    </ThemeProvider>
+  )
 }
 
 export default Home
