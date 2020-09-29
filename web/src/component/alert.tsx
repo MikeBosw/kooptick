@@ -2,8 +2,8 @@ import React from "react"
 import Snackbar from "@material-ui/core/Snackbar"
 import MuiAlert, { AlertProps } from "@material-ui/lab/Alert"
 import { makeStyles } from "@material-ui/core/styles"
-import { Alert } from "../lib/alerts"
-import { useAlerts } from "../context/alert-state-context"
+import { Alert } from "../lib/alerts/alerts"
+import { useAlerts } from "../lib/alerts/alerts-context"
 
 const useStyles = makeStyles(() => ({
   alertBox: {},

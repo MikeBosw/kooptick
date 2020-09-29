@@ -1,8 +1,8 @@
 import React from "react"
 import type { AppProps } from "next/app"
 import "../styles/globals.css"
-import { AlertStateProvider } from "../context/alert-state-context"
-import { Alerter, AlertState } from "../lib/alerts"
+import { Alerter, AlertState } from "../lib/alerts/alerts"
+import { AlertsProvider } from "../lib/alerts/alerts-context"
 
 class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
   private readonly services: { alerter: Alerter }
@@ -18,9 +18,9 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
   render(): JSX.Element {
     const { Component, pageProps } = this.props
     return (
-      <AlertStateProvider value={this.state.alertState}>
+      <AlertsProvider value={this.state.alertState}>
         <Component {...pageProps} />
-      </AlertStateProvider>
+      </AlertsProvider>
     )
   }
 }

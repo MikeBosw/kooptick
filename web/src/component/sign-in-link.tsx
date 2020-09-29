@@ -2,7 +2,7 @@ import React from "react"
 import { signIn } from "../lib/auth"
 import KtLink from "./kt-link"
 import { useAsyncFn } from "../lib/react-async"
-import { useAlerts } from "../context/alert-state-context"
+import { useAlerts } from "../lib/alerts/alerts-context"
 
 const SignInLink: React.FunctionComponent = () => {
   const { alerter } = useAlerts()

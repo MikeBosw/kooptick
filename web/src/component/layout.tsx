@@ -1,7 +1,7 @@
 import React from "react"
 import { makeStyles } from "@material-ui/core/styles"
-import { useAlerts } from "../context/alert-state-context"
 import AlertPopUp from "./alert"
+import { useAlerts } from "../lib/alerts/alerts-context"
 
 const styles = () => ({
   layout: {},
