@@ -5,7 +5,7 @@
 #   At: 9/29/2020, 9:09:53 AM
 #   From: /Users/bosworth/code/poly/gitlab.com/kooptick/web/node_modules/husky (https://github.com/typicode/husky#readme)
 
-. "$(dirname "$0")/husky.sh"
+HUSKY_DEBUG=1 . "$(dirname "$0")/husky.sh"
 
 ### yapf (added by kooptick)
 
