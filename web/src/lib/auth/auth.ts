@@ -1,5 +1,5 @@
 import createAuth0Client, { Auth0Client } from "@auth0/auth0-spa-js"
-import { mustBe } from "./nulls"
+import { mustBe } from "../nulls"
 
 const getCallbackUrl = (): string => {
   return process.browser ? window.location.toString() : "https://www.kooptick.com/"

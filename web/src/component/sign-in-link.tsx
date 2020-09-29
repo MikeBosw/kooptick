@@ -1,5 +1,5 @@
 import React from "react"
-import { signIn } from "../lib/auth"
+import { signIn } from "../lib/auth/auth"
 import KtLink from "./kt-link"
 import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
