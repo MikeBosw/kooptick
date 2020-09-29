@@ -4,6 +4,7 @@ import styles from "../styles/Home.module.css"
 import { ThemeProvider } from "@material-ui/styles"
 import theme from "../lib/theme"
 import KtLink from "../component/kt-link"
+import { signIn } from "../lib/auth"
 
 function HomeElement(): JSX.Element {
   return (
@@ -36,7 +37,10 @@ function HomeElement(): JSX.Element {
         <p className={styles.description}>Save hours of time each week.</p>
 
         <p className={styles.description}>
-          <KtLink href={"/sign-up"}>Sign Up</KtLink> to get started.
+          <KtLink href={"#"} onClick={(e) => signIn()}>
+            Sign Up
+          </KtLink>{" "}
+          to get started.
         </p>
       </main>
 
