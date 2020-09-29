@@ -1,8 +1,8 @@
-import type {AppProps} from 'next/app'
+import type { AppProps } from "next/app"
 import React from "react"
 
-function Kooptick({Component, pageProps}: AppProps) {
-  return <Component {...pageProps} />
+function Kooptick({ Component, pageProps }: AppProps): JSX.Element {
+    return <Component {...pageProps} />
 }
 
 // Only uncomment this method if you have blocking data requirements for

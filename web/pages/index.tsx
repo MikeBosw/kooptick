@@ -1,8 +1,8 @@
+import React from "react"
 import Head from "next/head"
 import styles from "../styles/Home.module.css"
-import React from "react"
 
-function Home() {
+function Home(): JSX.Element {
     return (
         <div className={styles.container}>
             <Head>
