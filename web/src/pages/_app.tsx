@@ -5,16 +5,20 @@ import { Alerter, AlertState } from "../lib/alerts/alerts"
 import { AlertsProvider } from "../lib/alerts/alerts-context"
 import { ThemeProvider } from "@material-ui/styles"
 import theme from "../lib/theme"
+import { Auth, AuthState } from "../lib/auth/auth"
+import { AuthProvider } from "../lib/auth/auth-context"
 
-class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
-  private readonly services: { alerter: Alerter }
+class Kooptick extends React.Component<AppProps, { alertState: AlertState; authState: AuthState }> {
+  private readonly services: { alerter: Alerter; auth: Auth }
 
   constructor(props: Readonly<AppProps>) {
     super(props)
     const setState = this.setState.bind(this)
     const alerter: Alerter = new Alerter((alerts) => setState({ alertState: { alerts, alerter } }))
-    this.state = { alertState: { alerts: [], alerter: alerter } }
-    this.services = { alerter }
+    const auth: Auth = new Auth((authState) => setState({ authState }))
+    this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
+    this.services = { alerter, auth }
+    auth.init().then()
   }
 
   render(): JSX.Element {
@@ -22,7 +26,9 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
     return (
       <ThemeProvider theme={theme}>
         <AlertsProvider value={this.state.alertState}>
-          <Component {...pageProps} />
+          <AuthProvider value={this.state.authState}>
+            <Component {...pageProps} />
+          </AuthProvider>
         </AlertsProvider>
       </ThemeProvider>
     )

@@ -1,12 +1,16 @@
 import React from "react"
-import { signIn } from "../lib/auth/auth"
 import KtLink from "./kt-link"
 import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
+import { useAuth } from "../lib/auth/auth-context"
 
 const SignInLink: React.FunctionComponent = () => {
   const { alerter } = useAlerts()
-  const { execute, status } = useAsyncFn(signIn, false, (e) => {
+  const { auth, kooptian } = useAuth()
+  if (kooptian) {
+    return <span />
+  }
+  const { execute, status } = useAsyncFn(auth.signIn.bind(auth), false, (e) => {
     alerter.tellKooptian(`Sorry! That sign-in did not work. ${e.toString()}`)
   })
   return (

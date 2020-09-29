@@ -1,9 +1,9 @@
 import React, { MouseEventHandler } from "react"
-import { Link as MuiLink } from "@material-ui/core"
+import { Link as MuiLink, Theme } from "@material-ui/core"
 import Link from "next/link"
 import { makeStyles } from "@material-ui/core/styles"
 
-const styles = () => ({
+const styles = (theme: Theme) => ({
   ktLink: {
     cursor: "pointer",
     fontWeight: 500,
@@ -11,6 +11,7 @@ const styles = () => ({
   ktLinkLoading: {
     cursor: "wait",
     fontWeight: 500,
+    color: theme.palette.grey.A400,
   },
 })
 
