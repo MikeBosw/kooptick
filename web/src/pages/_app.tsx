@@ -3,6 +3,8 @@ import type { AppProps } from "next/app"
 import "../styles/globals.css"
 import { Alerter, AlertState } from "../lib/alerts/alerts"
 import { AlertsProvider } from "../lib/alerts/alerts-context"
+import { ThemeProvider } from "@material-ui/styles"
+import theme from "../lib/theme"
 
 class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
   private readonly services: { alerter: Alerter }
@@ -18,9 +20,11 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState }> {
   render(): JSX.Element {
     const { Component, pageProps } = this.props
     return (
-      <AlertsProvider value={this.state.alertState}>
-        <Component {...pageProps} />
-      </AlertsProvider>
+      <ThemeProvider theme={theme}>
+        <AlertsProvider value={this.state.alertState}>
+          <Component {...pageProps} />
+        </AlertsProvider>
+      </ThemeProvider>
     )
   }
 }

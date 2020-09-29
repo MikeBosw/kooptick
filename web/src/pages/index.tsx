@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from "react"
+import React from "react"
 import Head from "next/head"
 import styles from "../styles/Home.module.css"
-import { ThemeProvider } from "@material-ui/styles"
-import theme from "../lib/theme"
 import SignInLink from "../component/sign-in-link"
 import Layout from "../component/layout"
 
@@ -43,11 +41,9 @@ const HomeElement = (): JSX.Element => (
 
 function Home(): JSX.Element {
   return (
-    <ThemeProvider theme={theme}>
-      <Layout>
-        <HomeElement />
-      </Layout>
-    </ThemeProvider>
+    <Layout>
+      <HomeElement />
+    </Layout>
   )
 }
 
