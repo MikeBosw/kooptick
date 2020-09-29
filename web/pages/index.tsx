@@ -30,7 +30,7 @@ function Home(): JSX.Element {
 
         <p className={styles.description}>Accounting and invoicing for Hostfully.</p>
 
-        <p className={styles.description}>Save hours of time - every week.</p>
+        <p className={styles.description}>Save hours of time each week.</p>
 
         <p className={styles.description}>
           <a href={"/sign-up"}>Sign Up</a> to get started.
