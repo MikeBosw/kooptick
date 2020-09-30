@@ -1,13 +1,14 @@
 import createAuth0Client, { Auth0Client } from "@auth0/auth0-spa-js"
 import { mustBe } from "../nulls"
 import Router from "next/router"
+import Kooptian from "../../entity/kooptian"
 
 let _client: Auth0Client | undefined
 
 export type AuthState = {
   readonly auth: Auth
   readonly pending: boolean
-  readonly kooptian?: unknown
+  readonly kooptian?: Kooptian
 }
 
 export interface Auth {
@@ -73,6 +74,7 @@ class AuthImpl implements Auth {
         client_id: mustBe(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
         useRefreshTokens: true,
         cacheLocation: "localstorage",
+        audience: "ktg",
       })
       await this.updateKooptianInfo()
     } finally {
@@ -100,15 +102,15 @@ class AuthImpl implements Auth {
       }
     }
     try {
-      let kooptian: unknown
+      let kooptian: Kooptian | undefined
       const isAuthenticated = await auth0.isAuthenticated()
       if (isAuthenticated) {
         this._onChange({ ...this._state, pending: true })
-      }
-      if (isAuthenticated && (await getExistingToken(auth0))) {
-        kooptian = await auth0.getUser()
-      } else {
-        kooptian = undefined
+        const token = await getExistingToken(auth0)
+        console.log("auth token:", token)
+        if (token) {
+          kooptian = await auth0.getUser()
+        }
       }
       if (JSON.stringify(kooptian) !== JSON.stringify(this._state.kooptian)) {
         if (kooptian) {
