@@ -22,7 +22,8 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
   }
 
   componentDidMount(): void {
-    // Remove the server-side injected CSS.
+    // Remove the server-side injected CSS. Something to do with our _document override for MUI.
+    // See github.com/mui-org/material-ui/blob/next/examples/nextjs-with-typescript/pages/_app.tsx
     const jssStyles = document.querySelector("#jss-server-side")
     if (jssStyles && jssStyles.parentElement) {
       jssStyles.parentElement.removeChild(jssStyles)
