@@ -3,8 +3,6 @@ import { mustBe } from "../nulls"
 import Router from "next/router"
 import Kooptian from "../../entity/kooptian"
 
-let _client: Auth0Client | undefined
-
 export type AuthState = {
   readonly auth: Auth
   readonly pending: boolean
@@ -20,6 +18,7 @@ export interface Auth {
 class AuthImpl implements Auth {
   private readonly _onChange: (state: AuthState) => void
   private _state: AuthState
+  private _client?: Auth0Client
   onChange: (state: AuthState) => void
 
   constructor(onChange: (state: AuthState) => void) {
@@ -65,11 +64,11 @@ class AuthImpl implements Auth {
     if (!process.browser) {
       return undefined
     }
-    if (_client) {
-      return _client
+    if (this._client) {
+      return this._client
     }
     try {
-      _client = await createAuth0Client({
+      this._client = await createAuth0Client({
         domain: mustBe(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
         client_id: mustBe(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
         useRefreshTokens: true,
@@ -82,7 +81,7 @@ class AuthImpl implements Auth {
         this._onChange({ ...this._state, pending: false })
       }
     }
-    return _client
+    return this._client
   }
 
   private async updateKooptianInfo() {
@@ -153,12 +152,12 @@ const getExistingToken = async (client: Auth0Client) => {
   }
 }
 
-const _auth = new AuthImpl((state) =>
+const _globalAuth = new AuthImpl((state) =>
   console.log("auth status:", { kooptian: state.kooptian, pending: state.pending })
 )
-_auth.init().then()
+_globalAuth.init().then()
 
 export const createAuth = (onChange: (state: AuthState) => void): Auth => {
-  _auth.onChange = onChange
-  return _auth
+  _globalAuth.onChange = onChange
+  return _globalAuth
 }
