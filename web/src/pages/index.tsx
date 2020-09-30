@@ -3,37 +3,21 @@ import styles from "../styles/Home.module.css"
 import { SignInLink, SignOutLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
-import { AuthLoadingScreen } from "../component/auth-loading-screen"
 import Kooptian from "../entity/kooptian"
+import Logo from "../component/logo"
+import stylez from "../styles/Home.module.css"
 
 function Home(): JSX.Element {
   return (
-    <Layout>
+    <Layout restricted={false}>
       <HomeElement />
     </Layout>
   )
 }
 
 const HomeElement = (): JSX.Element => {
-  const { kooptian, pending } = useAuth()
-  return (
-    <div className={styles.container}>
-      <main className={styles.main}>
-        <h1 className={styles.title}>
-          <span className={styles.fun}>
-            <span className={styles.ktblue}>Koop</span>
-            <span className={styles.ktpink}>tick</span>
-          </span>
-        </h1>
-        <p className={styles.spacer} />
-        {kooptian ? <SignedInElement kooptian={kooptian} /> : <SignedOutElement />}
-      </main>
-      <AuthLoadingScreen title={""} loading={pending} />
-      <footer className={styles.footer}>
-        An intuitive app for simplifying property management.
-      </footer>
-    </div>
-  )
+  const { kooptian } = useAuth()
+  return kooptian ? <SignedInElement kooptian={kooptian} /> : <SignedOutElement />
 }
 
 const SignedInElement: React.FunctionComponent<{ kooptian: Kooptian }> = ({ kooptian }) => {
@@ -50,6 +34,10 @@ const SignedInElement: React.FunctionComponent<{ kooptian: Kooptian }> = ({ koop
 const SignedOutElement: React.FunctionComponent = () => {
   return (
     <span>
+      <Logo />
+
+      <p className={stylez.spacer} />
+
       <p className={styles.description}>Accounting and invoicing for Hostfully.</p>
 
       <p className={styles.description}>Save hours of time, every week.</p>

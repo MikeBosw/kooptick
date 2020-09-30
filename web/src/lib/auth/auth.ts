@@ -28,6 +28,7 @@ export interface Auth {
   state: AuthState
   signIn: () => Promise<void>
   signOut: () => Promise<void>
+  init: () => Promise<Auth0Client | undefined>
 }
 
 class AuthImpl implements Auth {
@@ -40,10 +41,11 @@ class AuthImpl implements Auth {
   constructor(onAuthChange: (state: AuthState, ktg?: KtgClient) => void) {
     this.onAuthChange = onAuthChange
     this._onChange = (s) => {
+      console.info("auth status:", { kooptian: s.kooptian, pending: s.pending })
       this._state = s
       this.onAuthChange(s, this._ktg)
     }
-    this._state = { auth: this, pending: false }
+    this._state = { auth: this, pending: true }
   }
 
   get state(): AuthState {
@@ -120,15 +122,18 @@ class AuthImpl implements Auth {
     const isAuthenticated = await auth0.isAuthenticated()
     if (isAuthenticated) {
       this._onChange({ ...this._state, pending: true })
+      console.info("getting existing token")
       const token = await getExistingToken(auth0)
       if (!token) {
         return
       }
+      console.info("getting ktg client")
       this._ktg = getOrCreateKtgClient(token)
       const kooptianUnauthenticated = await auth0.getUser()
       if (!kooptianUnauthenticated) {
         return
       }
+      console.info("getting kooptian id")
       const username = kooptianUnauthenticated.email
       const { data, errors } = await this._ktg.mutate({
         mutation: CREATE_OR_GET_KOOPTIAN,
@@ -138,7 +143,7 @@ class AuthImpl implements Auth {
         console.error("error querying id of Kooptian", kooptianUnauthenticated, "-", errors)
         return
       }
-      console.debug(`for ${username}, data:`, data)
+      console.info(`for ${username}, data:`, data)
       let id: string
       if (data.insert_kooptian?.returning?.length) {
         id = data.insert_kooptian.returning[0].id
@@ -185,9 +190,8 @@ const getExistingToken = async (client: Auth0Client) => {
   }
 }
 
-const _globalAuth = new AuthImpl((state) =>
-  console.debug("auth status:", { kooptian: state.kooptian, pending: state.pending })
-)
+const _globalAuth = new AuthImpl(() => undefined)
+
 _globalAuth
   .init()
   .then()

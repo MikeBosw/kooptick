@@ -29,9 +29,9 @@ export const AuthLoadingScreen: React.FunctionComponent<{ title: string; loading
   loading,
 }) => {
   const classes = useStyles()
-  const authState = useAuth()
+  const { pending } = useAuth()
   let open: boolean, text: string
-  if (authState.pending || loading) {
+  if (pending || loading) {
     open = true
     text = title
   } else {
