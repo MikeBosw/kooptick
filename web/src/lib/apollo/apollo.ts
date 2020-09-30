@@ -3,7 +3,9 @@ import { ApolloClient, InMemoryCache, NormalizedCacheObject } from "@apollo/clie
 import { WebSocketLink } from "@apollo/client/link/ws"
 import { mustBe } from "../nulls"
 
-export type KtgState = { kooptian?: { id: string } }
+// This prevents the client from reinitializing between page transitions.
+let globalApolloClient: ApolloClient<NormalizedCacheObject> | undefined
+let globalAccessToken: string | undefined
 
 const createWSLink = (accessToken: string) => {
   return new WebSocketLink(
@@ -27,18 +29,23 @@ const createWSLink = (accessToken: string) => {
   )
 }
 
-export const createApolloClient = (
-  initialState: NormalizedCacheObject,
+export const getOrCreateApolloClient = (
   accessToken: string
 ): ApolloClient<NormalizedCacheObject> => {
+  if (accessToken === globalAccessToken && !!globalApolloClient) {
+    return globalApolloClient
+  }
   const ssrMode = !process.browser
   if (ssrMode) {
     throw new Error("cannot execute this on the server")
   }
   const link = createWSLink(accessToken)
-  return new ApolloClient({
+  const apolloClient = new ApolloClient({
     ssrMode,
     link,
-    cache: new InMemoryCache().restore(initialState),
+    cache: new InMemoryCache().restore({}),
   })
+  globalApolloClient = apolloClient
+  globalAccessToken = accessToken
+  return apolloClient
 }
