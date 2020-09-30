@@ -2,8 +2,7 @@ import createAuth0Client, { Auth0Client } from "@auth0/auth0-spa-js"
 import { mustBe } from "../nulls"
 import Router from "next/router"
 import Kooptian from "../../entity/kooptian"
-import { ApolloClient, NormalizedCacheObject } from "@apollo/client"
-import { getOrCreateApolloClient } from "../apollo/apollo"
+import { getOrCreateKtgClient, KtgClient } from "../ktg/ktg"
 import gql from "graphql-tag"
 
 const CREATE_OR_GET_KOOPTIAN = gql`
@@ -35,7 +34,7 @@ class AuthImpl implements Auth {
   private readonly _onChange: (state: AuthState) => void
   private _state: AuthState
   private _auth0?: Auth0Client
-  private _ktg?: ApolloClient<NormalizedCacheObject>
+  private _ktg?: KtgClient
   onChange: (state: AuthState) => void
 
   constructor(onChange: (state: AuthState) => void) {
@@ -125,7 +124,7 @@ class AuthImpl implements Auth {
       if (!token) {
         return
       }
-      this._ktg = getOrCreateApolloClient(token)
+      this._ktg = getOrCreateKtgClient(token)
       const kooptianUnauthenticated = await auth0.getUser()
       if (!kooptianUnauthenticated) {
         return
@@ -139,7 +138,7 @@ class AuthImpl implements Auth {
         console.error("error querying id of Kooptian", kooptianUnauthenticated, "-", errors)
         return
       }
-      console.log(`for ${username}, data:`, data)
+      console.debug(`for ${username}, data:`, data)
       let id: string
       if (data.insert_kooptian?.returning?.length) {
         id = data.insert_kooptian.returning[0].id
@@ -150,7 +149,7 @@ class AuthImpl implements Auth {
     }
     if (JSON.stringify(kooptian) !== JSON.stringify(this._state.kooptian)) {
       if (kooptian) {
-        console.info("Kooptian is authenticated as", kooptian)
+        console.info("Kooptian is authenticated as", kooptian.username)
       } else {
         console.info("Kooptian is either logged out or a first-time visitor")
       }
@@ -187,7 +186,7 @@ const getExistingToken = async (client: Auth0Client) => {
 }
 
 const _globalAuth = new AuthImpl((state) =>
-  console.log("auth status:", { kooptian: state.kooptian, pending: state.pending })
+  console.debug("auth status:", { kooptian: state.kooptian, pending: state.pending })
 )
 _globalAuth
   .init()
