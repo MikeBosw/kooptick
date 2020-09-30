@@ -15,7 +15,7 @@ const Layout: React.FunctionComponent = ({ children }) => {
   return (
     <span className={classes.layout}>
       <span>{children}</span>
-      {alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
+      {!!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
     </span>
   )
 }

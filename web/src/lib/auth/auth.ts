@@ -1,5 +1,6 @@
 import createAuth0Client, { Auth0Client } from "@auth0/auth0-spa-js"
 import { mustBe } from "../nulls"
+import Router from "next/router"
 
 let _client: Auth0Client | undefined
 
@@ -85,8 +86,7 @@ export class Auth {
         console.log("error handling auth0 redirect callback", e)
       }
       if (process.browser) {
-        const urlWithoutAuth = getUrlWithoutAuth()
-        window.location.replace(urlWithoutAuth)
+        await Router.push("/")
       }
     }
     try {

@@ -25,9 +25,9 @@ const HomeElement = (): JSX.Element => {
           </span>
         </h1>
         <p className={styles.spacer} />
-        {!pending && (kooptian ? <SignedInElement /> : <SignedOutElement />)}
+        {kooptian ? <SignedInElement /> : <SignedOutElement />}
       </main>
-      <AuthLoadingScreen title={"Loading Kooptick"} loading={pending} />
+      <AuthLoadingScreen title={""} loading={pending} />
       <footer className={styles.footer}>
         An intuitive app for simplifying property management.
       </footer>
@@ -39,7 +39,6 @@ const SignedInElement: React.FunctionComponent = () => {
   return (
     <span>
       <p className={styles.description}>Welcome, Kooptian.</p>
-
       <p className={styles.description}>
         <SignOutLink />
       </p>
