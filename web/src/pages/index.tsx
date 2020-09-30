@@ -4,7 +4,6 @@ import { SignInLink, SignOutLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import { AuthLoadingScreen } from "../component/auth-loading-screen"
-import { Head } from "next/document"
 
 function Home(): JSX.Element {
   return (
@@ -34,10 +33,6 @@ const HomeElement = (): JSX.Element => {
       </footer>
     </div>
   )
-}
-
-const SigningInOverlay: React.FunctionComponent = () => {
-  return <span />
 }
 
 const SignedInElement: React.FunctionComponent = () => {

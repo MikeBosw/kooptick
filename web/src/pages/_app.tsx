@@ -7,6 +7,7 @@ import { ThemeProvider } from "@material-ui/styles"
 import theme from "../lib/theme"
 import { Auth, AuthState } from "../lib/auth/auth"
 import { AuthProvider } from "../lib/auth/auth-context"
+import Head from "next/head"
 
 class Kooptick extends React.Component<AppProps, { alertState: AlertState; authState: AuthState }> {
   private readonly services: { alerter: Alerter; auth: Auth }
@@ -21,19 +22,29 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
   }
 
   componentDidMount(): void {
+    // Remove the server-side injected CSS.
+    const jssStyles = document.querySelector("#jss-server-side")
+    if (jssStyles && jssStyles.parentElement) {
+      jssStyles.parentElement.removeChild(jssStyles)
+    }
     this.services.auth.init().then()
   }
 
   render(): JSX.Element {
     const { Component, pageProps } = this.props
     return (
-      <ThemeProvider theme={theme}>
-        <AlertsProvider value={this.state.alertState}>
-          <AuthProvider value={this.state.authState}>
-            <Component {...pageProps} />
-          </AuthProvider>
-        </AlertsProvider>
-      </ThemeProvider>
+      <React.Fragment>
+        <Head>
+          <title>Kooptick</title>
+        </Head>
+        <ThemeProvider theme={theme}>
+          <AlertsProvider value={this.state.alertState}>
+            <AuthProvider value={this.state.authState}>
+              <Component {...pageProps} />
+            </AuthProvider>
+          </AlertsProvider>
+        </ThemeProvider>
+      </React.Fragment>
     )
   }
 }

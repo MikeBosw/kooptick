@@ -7,12 +7,12 @@ import theme from "../lib/theme"
 
 export default class SuperDuperWrapper extends Document {
   render(): JSX.Element {
+    // noinspection HtmlRequiredTitleElement
     return (
       <Html lang="en">
         <Head>
           {/* PWA primary color */}
           <meta name="theme-color" content={theme.palette.primary.main} />
-          <title>Kooptick</title>
           <link rel="icon" href="/favicon.ico" />
           <link
             href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700"
