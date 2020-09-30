@@ -40,7 +40,7 @@ const Layout: React.FunctionComponent<{ restricted: boolean; header?: boolean }>
   return (
     <Main header={header === undefined ? !pending && !!kooptian : header}>
       <span className={classes.layout}>
-        {!authIsMissing && children}
+        {!pending && children}
         {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
         {authIsMissing && <AuthLoadingScreen title={authNotification} loading={authIsMissing} />}
       </span>
