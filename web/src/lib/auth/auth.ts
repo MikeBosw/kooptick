@@ -3,13 +3,18 @@ import { mustBe } from "../nulls"
 import Router from "next/router"
 import Kooptian from "../../entity/kooptian"
 import { ApolloClient, NormalizedCacheObject } from "@apollo/client"
-import { createApolloClient, KtgState } from "../apollo/apollo"
+import { createApolloClient } from "../apollo/apollo"
 import gql from "graphql-tag"
 
-const GET_KOOPTIAN_ID = gql`
-  query KooptianId($username: String!) {
-    kooptian(where: { username: { _eq: "mb@kooptick.com" } }) {
-      id
+const CREATE_OR_GET_KOOPTIAN = gql`
+  mutation InsertKooptian($username: String!) {
+    insert_kooptian(
+      objects: { username: $username }
+      on_conflict: { constraint: kooptian_username_key, update_columns: username }
+    ) {
+      returning {
+        id
+      }
     }
   }
 `
@@ -127,19 +132,20 @@ class AuthImpl implements Auth {
         return
       }
       const username = kooptianUnauthenticated.email
-      const { data, error } = await this._ktg.query({
-        query: GET_KOOPTIAN_ID,
+      const { data, errors } = await this._ktg.mutate({
+        mutation: CREATE_OR_GET_KOOPTIAN,
         variables: { username },
       })
-      if (error) {
-        console.error("error querying id of Kooptian", kooptianUnauthenticated, "-", error)
+      if (errors?.length) {
+        console.error("error querying id of Kooptian", kooptianUnauthenticated, "-", errors)
         return
       }
+      console.log("data:", data)
       let id: string
-      if (data.kooptian.length) {
-        id = data.kooptian[0].id
+      if (data.insert_kooptian?.returning?.length) {
+        id = data.insert_kooptian.returning[0].id
       } else {
-        throw new Error("Kooptian creation has not been implemented yet")
+        throw new Error("Kooptian could not be authenticated")
       }
       kooptian = { ...kooptianUnauthenticated, id, username }
     }
