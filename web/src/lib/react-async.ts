@@ -3,14 +3,14 @@ import { useCallback, useEffect, useState } from "react"
 
 export const useAsyncFn = <T>(
   asyncFunction: () => Promise<T>,
-  immediate = true,
-  onError?: (e: Error) => void
+  options: { immediate?: boolean; onError?: (e: Error) => void } = {}
 ): {
   execute: () => Promise<void>
   status: "idle" | "pending" | "success" | "error"
   value: T | null
   error: Error | null
 } => {
+  const { immediate, onError } = options
   const [status, setStatus] = useState<"idle" | "pending" | "success" | "error">("idle")
   const [value, setValue] = useState<T | null>(null)
   const [error, setError] = useState<Error | null>(null)

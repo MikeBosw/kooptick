@@ -18,7 +18,10 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
     const auth: Auth = new Auth((authState) => setState({ authState }))
     this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
     this.services = { alerter, auth }
-    auth.init().then()
+  }
+
+  componentDidMount(): void {
+    this.services.auth.init().then()
   }
 
   render(): JSX.Element {
