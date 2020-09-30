@@ -5,7 +5,7 @@ import { Alerter, AlertState } from "../lib/alerts/alerts"
 import { AlertsProvider } from "../lib/alerts/alerts-context"
 import { ThemeProvider } from "@material-ui/styles"
 import theme from "../lib/theme"
-import { Auth, AuthState } from "../lib/auth/auth"
+import { Auth, AuthState, createAuth } from "../lib/auth/auth"
 import { AuthProvider } from "../lib/auth/auth-context"
 import Head from "next/head"
 
@@ -16,7 +16,10 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
     super(props)
     const setState = this.setState.bind(this)
     const alerter: Alerter = new Alerter((alerts) => setState({ alertState: { alerts, alerter } }))
-    const auth: Auth = new Auth((authState) => setState({ authState }))
+    const auth: Auth = createAuth((authState) => {
+      console.log("app auth status:", { kooptian: authState.kooptian, pending: authState.pending })
+      this.setState({ authState })
+    })
     this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
     this.services = { alerter, auth }
   }
@@ -28,7 +31,8 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
     if (jssStyles && jssStyles.parentElement) {
       jssStyles.parentElement.removeChild(jssStyles)
     }
-    this.services.auth.init().then()
+    const authState = this.services.auth.state
+    this.setState({ authState })
   }
 
   render(): JSX.Element {

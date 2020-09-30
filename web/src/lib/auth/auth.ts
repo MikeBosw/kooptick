@@ -10,14 +10,22 @@ export type AuthState = {
   readonly kooptian?: unknown
 }
 
-export class Auth {
-  private readonly onChange: (state: AuthState) => void
+export interface Auth {
+  state: AuthState
+  signIn: () => Promise<void>
+  signOut: () => Promise<void>
+}
+
+class AuthImpl implements Auth {
+  private readonly _onChange: (state: AuthState) => void
   private _state: AuthState
+  onChange: (state: AuthState) => void
 
   constructor(onChange: (state: AuthState) => void) {
-    this.onChange = (s) => {
+    this.onChange = onChange
+    this._onChange = (s) => {
       this._state = s
-      onChange(s)
+      this.onChange(s)
     }
     this._state = { auth: this, pending: false }
   }
@@ -59,7 +67,6 @@ export class Auth {
     if (_client) {
       return _client
     }
-    this.onChange({ ...this._state, pending: true })
     try {
       _client = await createAuth0Client({
         domain: mustBe(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
@@ -69,7 +76,9 @@ export class Auth {
       })
       await this.updateKooptianInfo()
     } finally {
-      this.onChange({ ...this._state, pending: false })
+      if (this._state.pending) {
+        this._onChange({ ...this._state, pending: false })
+      }
     }
     return _client
   }
@@ -80,6 +89,7 @@ export class Auth {
       return
     }
     if (process.browser && window.location.hash === "#auth") {
+      this._onChange({ ...this._state, pending: true })
       try {
         await auth0.handleRedirectCallback()
       } catch (e) {
@@ -91,7 +101,11 @@ export class Auth {
     }
     try {
       let kooptian: unknown
-      if ((await auth0.isAuthenticated()) && (await getExistingToken(auth0))) {
+      const isAuthenticated = await auth0.isAuthenticated()
+      if (isAuthenticated) {
+        this._onChange({ ...this._state, pending: true })
+      }
+      if (isAuthenticated && (await getExistingToken(auth0))) {
         kooptian = await auth0.getUser()
       } else {
         kooptian = undefined
@@ -102,20 +116,12 @@ export class Auth {
         } else {
           console.info("Kooptian is either logged out or a first-time visitor")
         }
-        this.onChange({ auth: this, kooptian, pending: false })
+        this._onChange({ auth: this, kooptian, pending: false })
       }
     } catch (e) {
       console.error("error authenticating Kooptian", e)
     }
   }
-}
-
-const getUrlWithoutAuth = (): string => {
-  return process.browser
-    ? `${window.location.protocol}//${window.location.hostname}${
-      window.location.port ? ":" + window.location.port : ""
-    }${window.location.pathname}`
-    : "https://www.kooptick.com/"
 }
 
 const getLoginHandlerUrl = (): string => {
@@ -143,4 +149,14 @@ const getExistingToken = async (client: Auth0Client) => {
   } catch (e) {
     return undefined
   }
+}
+
+const _auth = new AuthImpl((state) =>
+  console.log("auth status:", { kooptian: state.kooptian, pending: state.pending })
+)
+_auth.init().then()
+
+export const createAuth = (onChange: (state: AuthState) => void): Auth => {
+  _auth.onChange = onChange
+  return _auth
 }
