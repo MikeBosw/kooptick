@@ -35,13 +35,13 @@ class AuthImpl implements Auth {
   private _state: AuthState
   private _auth0?: Auth0Client
   private _ktg?: KtgClient
-  onChange: (state: AuthState) => void
+  onAuthChange: (state: AuthState, ktg?: KtgClient) => void
 
-  constructor(onChange: (state: AuthState) => void) {
-    this.onChange = onChange
+  constructor(onAuthChange: (state: AuthState, ktg?: KtgClient) => void) {
+    this.onAuthChange = onAuthChange
     this._onChange = (s) => {
       this._state = s
-      this.onChange(s)
+      this.onAuthChange(s, this._ktg)
     }
     this._state = { auth: this, pending: false }
   }
@@ -193,7 +193,7 @@ _globalAuth
   .then()
   .catch((e) => console.error("authentication failure:", e))
 
-export const createAuth = (onChange: (state: AuthState) => void): Auth => {
-  _globalAuth.onChange = onChange
+export const createAuth = (onChange: (state: AuthState, ktg?: KtgClient) => void): Auth => {
+  _globalAuth.onAuthChange = onChange
   return _globalAuth
 }

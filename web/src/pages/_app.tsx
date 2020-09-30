@@ -8,18 +8,23 @@ import theme from "../lib/theme"
 import { Auth, AuthState, createAuth } from "../lib/auth/auth"
 import { AuthProvider } from "../lib/auth/auth-context"
 import Head from "next/head"
+import { KtgProvider } from "../lib/ktg/ktg-context"
+import { getCurrentKtgClient, KtgClient } from "../lib/ktg/ktg"
 
-class Kooptick extends React.Component<AppProps, { alertState: AlertState; authState: AuthState }> {
+class Kooptick extends React.Component<
+  AppProps,
+  { alertState: AlertState; authState: AuthState; ktg?: KtgClient }
+> {
   private readonly services: { alerter: Alerter; auth: Auth }
 
   constructor(props: Readonly<AppProps>) {
     super(props)
     const setState = this.setState.bind(this)
     const alerter: Alerter = new Alerter((alerts) => setState({ alertState: { alerts, alerter } }))
-    const auth: Auth = createAuth((authState) => {
+    const auth: Auth = createAuth((authState, ktg) => {
       const { kooptian, pending } = authState
       console.debug("app auth status:", { kooptian, pending })
-      this.setState({ authState })
+      this.setState({ authState, ktg })
     })
     this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
     this.services = { alerter, auth }
@@ -33,7 +38,7 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
       jssStyles.parentElement.removeChild(jssStyles)
     }
     const authState = this.services.auth.state
-    this.setState({ authState })
+    this.setState({ authState, ktg: getCurrentKtgClient() })
   }
 
   render(): JSX.Element {
@@ -46,7 +51,9 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
         <ThemeProvider theme={theme}>
           <AlertsProvider value={this.state.alertState}>
             <AuthProvider value={this.state.authState}>
-              <Component {...pageProps} />
+              <KtgProvider value={this.state.ktg}>
+                <Component {...pageProps} />
+              </KtgProvider>
             </AuthProvider>
           </AlertsProvider>
         </ThemeProvider>

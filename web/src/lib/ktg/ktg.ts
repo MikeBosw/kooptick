@@ -31,6 +31,8 @@ const createWSLink = (accessToken: string) => {
   )
 }
 
+export const getCurrentKtgClient: () => KtgClient | undefined = () => globalApolloClient
+
 export const getOrCreateKtgClient = (accessToken: string): KtgClient => {
   if (accessToken === globalAccessToken && !!globalApolloClient) {
     return globalApolloClient
