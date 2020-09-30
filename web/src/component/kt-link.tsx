@@ -1,5 +1,5 @@
 import React, { MouseEventHandler } from "react"
-import { Link as MuiLink, Theme } from "@material-ui/core"
+import { Button, ButtonProps, Link as MuiLink, Theme } from "@material-ui/core"
 import Link from "next/link"
 import { makeStyles } from "@material-ui/core/styles"
 
@@ -17,11 +17,45 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const KtLink: React.FunctionComponent<{
+type KtLinkProps = {
   href: string
   onClick?: MouseEventHandler
-  loading: boolean
-}> = ({ href, onClick, children, loading = false }) => {
+  loading?: boolean
+  color?: "primary" | "secondary"
+}
+
+export const KtLinkButton: React.FunctionComponent<KtLinkProps & ButtonProps> = ({
+  href,
+  onClick,
+  children,
+  color,
+  loading,
+  ...other
+}) => {
+  const classes = useStyles()
+  return (
+    <span className={loading ? classes.ktLinkLoading : classes.ktLink}>
+      <Link href={href}>
+        <Button
+          onClick={loading ? undefined : onClick}
+          color={color || "primary"}
+          className={loading ? classes.ktLinkLoading : classes.ktLink}
+          {...other}
+        >
+          {children}
+        </Button>
+      </Link>
+    </span>
+  )
+}
+
+export const KtLink: React.FunctionComponent<KtLinkProps> = ({
+  href,
+  onClick,
+  children,
+  color,
+  loading,
+}) => {
   const classes = useStyles()
   return (
     <span className={loading ? classes.ktLinkLoading : classes.ktLink}>
@@ -29,6 +63,7 @@ const KtLink: React.FunctionComponent<{
         <MuiLink
           underline={loading ? "none" : "hover"}
           onClick={loading ? undefined : onClick}
+          color={color || "primary"}
           className={loading ? classes.ktLinkLoading : classes.ktLink}
         >
           {children}
@@ -37,5 +72,3 @@ const KtLink: React.FunctionComponent<{
     </span>
   )
 }
-
-export default KtLink

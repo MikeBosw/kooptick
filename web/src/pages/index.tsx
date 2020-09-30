@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth/auth-context"
 import Kooptian from "../entity/kooptian"
 import Logo from "../component/logo"
 import stylez from "../styles/Home.module.css"
+import { KtLinkButton } from "../component/kt-link"
 
 function Home(): JSX.Element {
   return (
@@ -25,7 +26,9 @@ const SignedInElement: React.FunctionComponent<{ kooptian: Kooptian }> = ({ koop
     <span>
       <p className={styles.description}>Welcome, {kooptian.given_name || kooptian.email}.</p>
       <p className={styles.description}>
-        <SignOutLink />
+        <KtLinkButton href={"/invoice"} variant={"contained"} color={"secondary"}>
+          Invoices
+        </KtLinkButton>
       </p>
     </span>
   )

@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth/auth-context"
 import { AuthLoadingScreen } from "./auth-loading-screen"
 import stylez from "../styles/Home.module.css"
 import Logo from "./logo"
+import { SignOutLink } from "./sign-in-link"
 
 const styles = () => ({
   layout: {},
@@ -13,11 +14,7 @@ const styles = () => ({
 
 const useStyles = makeStyles(styles)
 
-const Layout: React.FunctionComponent<{ restricted: boolean; header?: boolean }> = ({
-  restricted,
-  header,
-  children,
-}) => {
+const Layout: React.FunctionComponent<{ restricted: boolean }> = ({ restricted, children }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { auth, kooptian, pending } = useAuth()
@@ -37,8 +34,9 @@ const Layout: React.FunctionComponent<{ restricted: boolean; header?: boolean }>
   } else {
     authNotification = ""
   }
+  const showLoggedInFrame = !pending && !!kooptian
   return (
-    <Main header={header === undefined ? !pending && !!kooptian : header}>
+    <Main header={showLoggedInFrame} signOutButton={showLoggedInFrame}>
       <span className={classes.layout}>
         {!pending && children}
         {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
@@ -48,7 +46,11 @@ const Layout: React.FunctionComponent<{ restricted: boolean; header?: boolean }>
   )
 }
 
-const Main: React.FunctionComponent<{ header: boolean }> = ({ header, children }) => {
+const Main: React.FunctionComponent<{ header: boolean; signOutButton: boolean }> = ({
+  header,
+  signOutButton,
+  children,
+}) => {
   return (
     <div className={stylez.container}>
       {header && (
@@ -58,7 +60,7 @@ const Main: React.FunctionComponent<{ header: boolean }> = ({ header, children }
       )}
       <main className={stylez.main}>{children}</main>
       <footer className={stylez.footer}>
-        An intuitive app for simplifying property management.
+        {signOutButton ? <SignOutLink /> : "An intuitive app for simplifying property management."}
       </footer>
     </div>
   )
