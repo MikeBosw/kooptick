@@ -50,17 +50,17 @@
     schema: public
     name: import_request
   object_relationships:
+  - name: import_state
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: import_state
+        column_mapping:
+          id: import_request_id
   - name: kooptian
     using:
       foreign_key_constraint_on: kooptian_id
-  array_relationships:
-  - name: import_states
-    using:
-      foreign_key_constraint_on:
-        column: import_request_id
-        table:
-          schema: public
-          name: import_state
   insert_permissions:
   - role: kooptian
     permission:
@@ -69,20 +69,16 @@
           _and:
           - username:
               _eq: X-Hasura-User-Id
-          - _not:
-              import_requests:
-                import_states:
-                  terminated:
+          - import_requests:
+              import_state:
+                _and:
+                - succeeded_ever:
                     _eq: false
-          - _not:
-              import_requests:
-                import_states:
-                  succeeded_ever:
+                - terminated:
                     _eq: true
       columns:
       - blob
       - kooptian_id
-      - vendor
       backend_only: false
   select_permissions:
   - role: kooptian
@@ -91,6 +87,7 @@
       - blob
       - created_ts
       - id
+      - kooptian_id
       - vendor
       filter:
         kooptian:
