@@ -19,7 +19,9 @@ ALTER TABLE ONLY ${SRC_TABLE}_revision
 
 CREATE OR REPLACE FUNCTION insert_${SRC_TABLE}_revision() RETURNS TRIGGER AS \$${SRC_TABLE}_upsert$
     BEGIN
-        INSERT INTO ${SRC_TABLE}_revision SELECT nextval(pg_get_serial_sequence('${SRC_TABLE}_revision', 'revision')), now(), NEW.*;
+        IF (OLD IS NULL) OR (NEW IS DISTINCT FROM OLD) THEN
+            INSERT INTO ${SRC_TABLE}_revision SELECT nextval(pg_get_serial_sequence('${SRC_TABLE}_revision', 'revision')), now(), NEW.*;
+        END IF;
         RETURN NEW;
     END;
 \$${SRC_TABLE}_upsert$ LANGUAGE plpgsql;
