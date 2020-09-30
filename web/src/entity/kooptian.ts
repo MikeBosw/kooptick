@@ -1,4 +1,6 @@
 type Kooptian = {
+  id: string
+  username: string
   email: string
   email_verified: boolean
   given_name?: string

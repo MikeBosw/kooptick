@@ -2,6 +2,17 @@ import createAuth0Client, { Auth0Client } from "@auth0/auth0-spa-js"
 import { mustBe } from "../nulls"
 import Router from "next/router"
 import Kooptian from "../../entity/kooptian"
+import { ApolloClient, NormalizedCacheObject } from "@apollo/client"
+import { createApolloClient, KtgState } from "../apollo/apollo"
+import gql from "graphql-tag"
+
+const GET_KOOPTIAN_ID = gql`
+  query KooptianId($username: String!) {
+    kooptian(where: { username: { _eq: "mb@kooptick.com" } }) {
+      id
+    }
+  }
+`
 
 export type AuthState = {
   readonly auth: Auth
@@ -18,7 +29,8 @@ export interface Auth {
 class AuthImpl implements Auth {
   private readonly _onChange: (state: AuthState) => void
   private _state: AuthState
-  private _client?: Auth0Client
+  private _auth0?: Auth0Client
+  private _ktg?: ApolloClient<NormalizedCacheObject>
   onChange: (state: AuthState) => void
 
   constructor(onChange: (state: AuthState) => void) {
@@ -53,22 +65,22 @@ class AuthImpl implements Auth {
   }
 
   async signOut(): Promise<void> {
-    const auth0 = await this.init()
-    if (!auth0) {
+    if (!this._auth0) {
       return
     }
-    auth0.logout({ returnTo: getLogoutHandlerUrl() })
+    this._ktg = undefined
+    this._auth0.logout({ returnTo: getLogoutHandlerUrl() })
   }
 
   async init(): Promise<Auth0Client | undefined> {
     if (!process.browser) {
       return undefined
     }
-    if (this._client) {
-      return this._client
+    if (this._auth0) {
+      return this._auth0
     }
     try {
-      this._client = await createAuth0Client({
+      this._auth0 = await createAuth0Client({
         domain: mustBe(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
         client_id: mustBe(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
         useRefreshTokens: true,
@@ -81,7 +93,7 @@ class AuthImpl implements Auth {
         this._onChange({ ...this._state, pending: false })
       }
     }
-    return this._client
+    return this._auth0
   }
 
   private async updateKooptianInfo() {
@@ -100,27 +112,44 @@ class AuthImpl implements Auth {
         await Router.push("/")
       }
     }
-    try {
-      let kooptian: Kooptian | undefined
-      const isAuthenticated = await auth0.isAuthenticated()
-      if (isAuthenticated) {
-        this._onChange({ ...this._state, pending: true })
-        const token = await getExistingToken(auth0)
-        console.log("auth token:", token)
-        if (token) {
-          kooptian = await auth0.getUser()
-        }
+    let kooptian: Kooptian | undefined
+    const isAuthenticated = await auth0.isAuthenticated()
+    if (isAuthenticated) {
+      this._onChange({ ...this._state, pending: true })
+      const token = await getExistingToken(auth0)
+      console.log("auth token:", token)
+      if (!token) {
+        return
       }
-      if (JSON.stringify(kooptian) !== JSON.stringify(this._state.kooptian)) {
-        if (kooptian) {
-          console.info("Kooptian is authenticated as", kooptian)
-        } else {
-          console.info("Kooptian is either logged out or a first-time visitor")
-        }
-        this._onChange({ auth: this, kooptian, pending: false })
+      this._ktg = createApolloClient({}, token)
+      const kooptianUnauthenticated = await auth0.getUser()
+      if (!kooptianUnauthenticated) {
+        return
       }
-    } catch (e) {
-      console.error("error authenticating Kooptian", e)
+      const username = kooptianUnauthenticated.email
+      const { data, error } = await this._ktg.query({
+        query: GET_KOOPTIAN_ID,
+        variables: { username },
+      })
+      if (error) {
+        console.error("error querying id of Kooptian", kooptianUnauthenticated, "-", error)
+        return
+      }
+      let id: string
+      if (data.kooptian.length) {
+        id = data.kooptian[0].id
+      } else {
+        throw new Error("Kooptian creation has not been implemented yet")
+      }
+      kooptian = { ...kooptianUnauthenticated, id, username }
+    }
+    if (JSON.stringify(kooptian) !== JSON.stringify(this._state.kooptian)) {
+      if (kooptian) {
+        console.info("Kooptian is authenticated as", kooptian)
+      } else {
+        console.info("Kooptian is either logged out or a first-time visitor")
+      }
+      this._onChange({ auth: this, kooptian, pending: false })
     }
   }
 }
@@ -155,7 +184,10 @@ const getExistingToken = async (client: Auth0Client) => {
 const _globalAuth = new AuthImpl((state) =>
   console.log("auth status:", { kooptian: state.kooptian, pending: state.pending })
 )
-_globalAuth.init().then()
+_globalAuth
+  .init()
+  .then()
+  .catch((e) => console.error("authentication failure:", e))
 
 export const createAuth = (onChange: (state: AuthState) => void): Auth => {
   _globalAuth.onChange = onChange
