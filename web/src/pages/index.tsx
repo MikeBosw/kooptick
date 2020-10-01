@@ -6,8 +6,9 @@ import Layout from "../component/layout"
 import { useAuth, useKooptian } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import { KtLinkButton } from "../component/kt-link"
-import { useIntegrationStream } from "../lib/integration/integration-stream"
+import { useIntegrationStream } from "../lib/integration/integration-ops"
 import IntegrationView from "../component/integration/integration-view"
+import ErrorText from "../component/error-text"
 
 function Home(): JSX.Element {
   return (
@@ -40,7 +41,14 @@ const SignedInElement: React.FunctionComponent = () => {
   const { data, error, loading } = useIntegrationStream()
   const isAdult = !!data?.state?.succeeded_ever
   return (
-    <span>{!loading && !error && (isAdult ? <ViewKooptianAdult /> : <ViewKooptianGreen />)}</span>
+    <span>
+      {!loading && !error && (isAdult ? <ViewKooptianAdult /> : <ViewKooptianGreen />)}
+      {error && (
+        <ErrorText error={error} errorKey={"landing-page-failed"}>
+          {JSON.stringify(error)}
+        </ErrorText>
+      )}
+    </span>
   )
 }
 

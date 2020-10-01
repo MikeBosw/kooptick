@@ -12,7 +12,12 @@ const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; child
   useEffect(() => {
     alerter.tellAdmin(errorKey, children, kooptian, error)
   }, [errorKey])
-  return <div>{children}</div>
+  return (
+    <div style={{ textAlign: "center" }}>
+      <p>{children}</p>
+      <p>Sorry! Please contact mb@kooptick.com for help.</p>
+    </div>
+  )
 }
 
 export default ErrorText

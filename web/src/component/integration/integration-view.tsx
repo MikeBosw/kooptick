@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useIntegrationStream } from "../../lib/integration/integration-stream"
+import { useIntegrationStream } from "../../lib/integration/integration-ops"
 import ErrorText from "../error-text"
 import {
   Button,
@@ -95,8 +95,8 @@ const IntegrationView: React.FunctionComponent = () => {
   if (error) {
     return (
       <p>
-        <ErrorText errorKey={""} error={error}>
-          There was an error loading your account. Sorry! Please contact mb@kooptick.com for help.
+        <ErrorText errorKey={"integration-setup-failure"} error={error}>
+          There was an error loading your account.
         </ErrorText>
       </p>
     )
