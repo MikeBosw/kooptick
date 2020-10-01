@@ -32,3 +32,7 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# typescript generated code for gql
+graphql.schema.json
+src/generated/
