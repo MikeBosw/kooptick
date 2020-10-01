@@ -128,13 +128,13 @@ class AuthImpl implements Auth {
         return
       }
       console.info("getting ktg client")
-      this._ktg = getOrCreateKtgClient(token)
       const kooptianUnauthenticated = await auth0.getUser()
       if (!kooptianUnauthenticated) {
         return
       }
       console.info("getting kooptian id")
       const username = kooptianUnauthenticated.email
+      this._ktg = getOrCreateKtgClient(token, username)
       const { data, errors } = await this._ktg.mutate({
         mutation: CREATE_OR_GET_KOOPTIAN,
         variables: { username },
