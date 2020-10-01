@@ -4,27 +4,23 @@ import {
   ApolloClient,
   ApolloError,
   ApolloLink,
-  DocumentNode,
   HttpLink,
   InMemoryCache,
   NormalizedCacheObject,
-  OperationVariables,
   split,
-  SubscriptionHookOptions,
-  TypedDocumentNode,
-  useSubscription,
 } from "@apollo/client"
 import { WebSocketLink } from "@apollo/client/link/ws"
 import { mustBe } from "../nulls"
 import { getMainDefinition } from "@apollo/client/utilities"
 import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
 
+export type KtgState = { ktg: KtgClient; username: string }
+
 export type KtgClient = ApolloClient<NormalizedCacheObject>
 
 // This prevents the client from reinitializing between page transitions.
 let globalApolloClient: KtgClient | undefined
 let globalAccessToken: string | undefined
-let globalUsername: string | undefined
 
 const createHttpLink = (accessToken: string) => {
   return new HttpLink({
@@ -81,41 +77,23 @@ const createSplitLink: (accessToken: string) => ApolloLink = (accessToken: strin
 
 export const getCurrentKtgClient: () => KtgClient | undefined = () => globalApolloClient
 
-export const getOrCreateKtgClient = (accessToken: string, username: string): KtgClient => {
+export const getOrCreateKtgClient = (accessToken: string, username: string): KtgState => {
   if (accessToken === globalAccessToken && !!globalApolloClient) {
-    return globalApolloClient
+    return { ktg: globalApolloClient, username }
   }
   const ssrMode = !process.browser
   if (ssrMode) {
     throw new Error("cannot execute this on the server")
   }
   const link = createSplitLink(accessToken)
-  const apolloClient = new ApolloClient({
+  const ktg = new ApolloClient({
     ssrMode,
     link,
     cache: new InMemoryCache().restore({}),
   })
-  globalApolloClient = apolloClient
+  globalApolloClient = ktg
   globalAccessToken = accessToken
-  globalUsername = username
-  return apolloClient
+  return { ktg, username }
 }
 
-type UseSubscriptionResult<TData, TVariables = OperationVariables> = {
-  variables: TVariables | undefined
-  loading: boolean
-  data?: TData
-  error?: ApolloError
-}
-
-export const useSubscriptionKt = <TData, TVariables = OperationVariables>(
-  subscription: DocumentNode | TypedDocumentNode<TData, TVariables>,
-  options?: SubscriptionHookOptions<TData, TVariables>
-): UseSubscriptionResult<TData, TVariables> => {
-  if (!globalUsername) {
-    throw new Error("Kooptian is not logged in")
-  }
-  const variablesWithoutUsername = (options?.variables || {}) as TVariables
-  const variables = { ...variablesWithoutUsername, username: globalUsername }
-  return useSubscription(subscription, { ...options, variables })
-}
+export type KtgStream<T> = { data?: T; error?: ApolloError; loading: boolean }

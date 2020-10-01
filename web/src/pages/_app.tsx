@@ -8,8 +8,8 @@ import theme from "../lib/theme"
 import { Auth, AuthState, createAuth } from "../lib/auth/auth"
 import { AuthProvider } from "../lib/auth/auth-context"
 import Head from "next/head"
-import { KtgProvider } from "../lib/ktg/ktg-context"
 import { getCurrentKtgClient, KtgClient } from "../lib/ktg/ktg"
+import { ApolloProvider } from "@apollo/client"
 
 class Kooptick extends React.Component<
   AppProps,
@@ -51,9 +51,13 @@ class Kooptick extends React.Component<
         <ThemeProvider theme={theme}>
           <AlertsProvider value={this.state.alertState}>
             <AuthProvider value={this.state.authState}>
-              <KtgProvider value={this.state.ktg}>
+              {this.state.ktg ? (
+                <ApolloProvider client={this.state.ktg}>
+                  <Component {...pageProps} />
+                </ApolloProvider>
+              ) : (
                 <Component {...pageProps} />
-              </KtgProvider>
+              )}
             </AuthProvider>
           </AlertsProvider>
         </ThemeProvider>
