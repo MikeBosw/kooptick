@@ -2,11 +2,17 @@ import fetch from "isomorphic-unfetch"
 import { SubscriptionClient } from "subscriptions-transport-ws"
 import {
   ApolloClient,
+  ApolloError,
   ApolloLink,
+  DocumentNode,
   HttpLink,
   InMemoryCache,
   NormalizedCacheObject,
+  OperationVariables,
   split,
+  SubscriptionHookOptions,
+  TypedDocumentNode,
+  useSubscription,
 } from "@apollo/client"
 import { WebSocketLink } from "@apollo/client/link/ws"
 import { mustBe } from "../nulls"
@@ -93,4 +99,23 @@ export const getOrCreateKtgClient = (accessToken: string, username: string): Ktg
   globalAccessToken = accessToken
   globalUsername = username
   return apolloClient
+}
+
+type UseSubscriptionResult<TData, TVariables = OperationVariables> = {
+  variables: TVariables | undefined
+  loading: boolean
+  data?: TData
+  error?: ApolloError
+}
+
+export const useSubscriptionKt = <TData, TVariables = OperationVariables>(
+  subscription: DocumentNode | TypedDocumentNode<TData, TVariables>,
+  options?: SubscriptionHookOptions<TData, TVariables>
+): UseSubscriptionResult<TData, TVariables> => {
+  if (!globalUsername) {
+    throw new Error("Kooptian is not logged in")
+  }
+  const variablesWithoutUsername = (options?.variables || {}) as TVariables
+  const variables = { ...variablesWithoutUsername, username: globalUsername }
+  return useSubscription(subscription, { ...options, variables })
 }

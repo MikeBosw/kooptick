@@ -40,8 +40,6 @@ const ViewKooptianAdult: React.FunctionComponent = () => (
 )
 
 const SignedInElement: React.FunctionComponent<{ kooptian: Kooptian }> = ({ kooptian }) => {
-  const ktg = useKtg()
-
   return (
     <span>
       <p className={styles.description}>Welcome, {kooptian.given_name || kooptian.email}.</p>
