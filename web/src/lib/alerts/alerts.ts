@@ -1,3 +1,5 @@
+import Kooptian from "../../entity/kooptian"
+
 export type Alert = {
   readonly message: string
   readonly timestamp: number
@@ -30,6 +32,10 @@ export class Alerter {
     }
     alerts = [...alerts, { message, severity, timestamp: new Date().getTime() }]
     this.onChange(alerts)
+  }
+
+  tellAdmin(key: string, message: string, kooptian?: Kooptian, error?: Error): void {
+    console.error(`notifying admin: kooptian=${kooptian}, key=${key}, msg=${message}`, error)
   }
 
   clearAlert(alert: Alert): void {
