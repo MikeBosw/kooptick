@@ -14,7 +14,7 @@ import { mustBe } from "../nulls"
 import { getMainDefinition } from "@apollo/client/utilities"
 import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
 
-export type KtgState = { ktg: KtgClient; username: string }
+export type KtgState = { ktg: KtgClient }
 
 export type KtgClient = ApolloClient<NormalizedCacheObject>
 
@@ -74,12 +74,9 @@ const createSplitLink: (accessToken: string) => ApolloLink = (accessToken: strin
     createHttpLink(accessToken)
   )
 }
-
-export const getCurrentKtgClient: () => KtgClient | undefined = () => globalApolloClient
-
-export const getOrCreateKtgClient = (accessToken: string, username: string): KtgState => {
+export const getOrCreateKtgClient = (accessToken: string): KtgState => {
   if (accessToken === globalAccessToken && !!globalApolloClient) {
-    return { ktg: globalApolloClient, username }
+    return { ktg: globalApolloClient }
   }
   const ssrMode = !process.browser
   if (ssrMode) {
@@ -93,7 +90,7 @@ export const getOrCreateKtgClient = (accessToken: string, username: string): Ktg
   })
   globalApolloClient = ktg
   globalAccessToken = accessToken
-  return { ktg, username }
+  return { ktg }
 }
 
-export type KtgStream<T> = { data?: T; error?: ApolloError; loading: boolean }
+export type KtgStream<T> = { data?: T; error?: ApolloError | Error; loading: boolean }

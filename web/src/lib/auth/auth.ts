@@ -23,6 +23,7 @@ export type AuthState = {
   readonly auth: Auth
   readonly pending: boolean
   readonly kooptian?: Kooptian
+  readonly ktg?: KtgClient
 }
 
 export interface Auth {
@@ -33,12 +34,11 @@ export interface Auth {
 }
 
 class AuthImpl implements Auth {
-  onAuthChange: (state: AuthState, ktg?: KtgClient) => void
+  onAuthChange: (state: AuthState) => void
   private readonly setState: (state: AuthState) => void
   private auth0?: Auth0Client
-  private ktg?: KtgClient
 
-  constructor(onAuthChange: (state: AuthState, ktg?: KtgClient) => void) {
+  constructor(onAuthChange: (state: AuthState) => void) {
     this.onAuthChange = onAuthChange
     this.setState = (s) => {
       if (
@@ -49,7 +49,7 @@ class AuthImpl implements Auth {
       }
       console.info("auth status:", { kooptian: s.kooptian, pending: s.pending })
       this._state = s
-      this.onAuthChange(s, this.ktg)
+      this.onAuthChange(s)
     }
     this._state = { auth: this, pending: true }
   }
@@ -83,7 +83,6 @@ class AuthImpl implements Auth {
     if (!this.auth0) {
       return
     }
-    this.ktg = undefined
     this.auth0.logout({ localOnly: true })
     this.setState({ pending: false, auth: this })
   }
@@ -150,9 +149,8 @@ class AuthImpl implements Auth {
     }
     console.info("getting kooptian id")
     const username = kooptianFromAuth0.email
-    const { ktg } = getOrCreateKtgClient(token, username)
-    this.ktg = ktg
-    const { data, errors } = await this.ktg.mutate<InsertOrGetKooptianMutation>({
+    const { ktg } = getOrCreateKtgClient(token)
+    const { data, errors } = await ktg.mutate<InsertOrGetKooptianMutation>({
       mutation: CREATE_OR_GET_KOOPTIAN,
       variables: { username },
     })
@@ -173,7 +171,7 @@ class AuthImpl implements Auth {
     } else {
       console.info("Kooptian is either logged out or a first-time visitor")
     }
-    this.setState({ auth: this, kooptian, pending: false })
+    this.setState({ auth: this, kooptian, pending: false, ktg })
   }
 }
 
@@ -203,7 +201,7 @@ _globalAuth
   .then()
   .catch((e) => console.error("authentication failure:", e))
 
-export const createAuth = (onChange: (state: AuthState, ktg?: KtgClient) => void): Auth => {
+export const createAuth = (onChange: (state: AuthState) => void): Auth => {
   _globalAuth.onAuthChange = onChange
   return _globalAuth
 }

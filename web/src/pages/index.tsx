@@ -3,12 +3,11 @@ import styles from "../styles/Home.module.css"
 import stylez from "../styles/Home.module.css"
 import { SignInLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
-import { useAuth } from "../lib/auth/auth-context"
-import Kooptian from "../entity/kooptian"
+import { useAuth, useKooptian } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import { KtLinkButton } from "../component/kt-link"
-import { useAsyncFn } from "../lib/react-async"
-import { useKtg } from "../lib/ktg/ktg-context"
+import { useIntegrationStream } from "../lib/integration/integration-stream"
+import IntegrationView from "../component/integration/integration-view"
 
 function Home(): JSX.Element {
   return (
@@ -20,31 +19,28 @@ function Home(): JSX.Element {
 
 const HomeElement = (): JSX.Element => {
   const { kooptian } = useAuth()
-  return kooptian ? <SignedInElement kooptian={kooptian} /> : <SignedOutElement />
+  return kooptian ? <SignedInElement /> : <SignedOutElement />
 }
 
-const ViewKooptianGreen: React.FunctionComponent = () => (
-  <p className={styles.description}>
-    <KtLinkButton href={"/invoice"} variant={"contained"} color={"secondary"}>
-      Invoices
-    </KtLinkButton>
-  </p>
-)
+const ViewKooptianGreen: React.FunctionComponent = () => <IntegrationView />
 
-const ViewKooptianAdult: React.FunctionComponent = () => (
-  <p className={styles.description}>
-    <KtLinkButton href={"/invoice"} variant={"contained"} color={"secondary"}>
-      Invoices
-    </KtLinkButton>
-  </p>
-)
-
-const SignedInElement: React.FunctionComponent<{ kooptian: Kooptian }> = ({ kooptian }) => {
+const ViewKooptianAdult: React.FunctionComponent = () => {
+  const kooptian = useKooptian()
   return (
-    <span>
+    <p className={styles.description}>
       <p className={styles.description}>Welcome, {kooptian.given_name || kooptian.email}.</p>
-      <ViewKooptianAdult />
-    </span>
+      <KtLinkButton href={"/invoice"} variant={"contained"} color={"secondary"}>
+        Invoices
+      </KtLinkButton>
+    </p>
+  )
+}
+
+const SignedInElement: React.FunctionComponent = () => {
+  const { data, error, loading } = useIntegrationStream()
+  const isAdult = !!data?.state?.succeeded_ever
+  return (
+    <span>{!loading && !error && (isAdult ? <ViewKooptianAdult /> : <ViewKooptianGreen />)}</span>
   )
 }
 

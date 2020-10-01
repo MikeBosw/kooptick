@@ -10,5 +10,4 @@ const noAuth = (): AuthState | undefined => {
 export const AuthContext: React.Context<AuthState | undefined> = React.createContext(noAuth())
 export const AuthProvider = AuthContext.Provider
 export const useAuth: () => AuthState = () => mustBe(useContext(AuthContext))
-export const useKooptian: () => Kooptian | undefined = () =>
-  mustBe(useContext(AuthContext)).kooptian
+export const useKooptian: () => Kooptian = () => mustBe(useContext(AuthContext)?.kooptian)

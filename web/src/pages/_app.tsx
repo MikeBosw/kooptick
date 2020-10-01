@@ -8,23 +8,19 @@ import theme from "../lib/theme"
 import { Auth, AuthState, createAuth } from "../lib/auth/auth"
 import { AuthProvider } from "../lib/auth/auth-context"
 import Head from "next/head"
-import { getCurrentKtgClient, KtgClient } from "../lib/ktg/ktg"
 import { ApolloProvider } from "@apollo/client"
 
-class Kooptick extends React.Component<
-  AppProps,
-  { alertState: AlertState; authState: AuthState; ktg?: KtgClient }
-> {
+class Kooptick extends React.Component<AppProps, { alertState: AlertState; authState: AuthState }> {
   private readonly services: { alerter: Alerter; auth: Auth }
 
   constructor(props: Readonly<AppProps>) {
     super(props)
     const setState = this.setState.bind(this)
     const alerter: Alerter = new Alerter((alerts) => setState({ alertState: { alerts, alerter } }))
-    const auth: Auth = createAuth((authState, ktg) => {
+    const auth: Auth = createAuth((authState) => {
       const { kooptian, pending } = authState
       console.info("app auth status:", { kooptian, pending })
-      this.setState({ authState, ktg })
+      this.setState({ authState })
     })
     this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
     this.services = { alerter, auth }
@@ -38,7 +34,7 @@ class Kooptick extends React.Component<
       jssStyles.parentElement.removeChild(jssStyles)
     }
     const authState = this.services.auth.state
-    this.setState({ authState, ktg: getCurrentKtgClient() })
+    this.setState({ authState })
   }
 
   render(): JSX.Element {
@@ -51,8 +47,8 @@ class Kooptick extends React.Component<
         <ThemeProvider theme={theme}>
           <AlertsProvider value={this.state.alertState}>
             <AuthProvider value={this.state.authState}>
-              {this.state.ktg ? (
-                <ApolloProvider client={this.state.ktg}>
+              {this.state.authState.ktg ? (
+                <ApolloProvider client={this.state.authState.ktg}>
                   <Component {...pageProps} />
                 </ApolloProvider>
               ) : (
