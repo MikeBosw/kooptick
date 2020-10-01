@@ -18,12 +18,6 @@ const CREATE_OR_GET_KOOPTIAN = gql`
   }
 `
 
-type KtgAuthResponse = {
-  insert_kooptian: {
-    returning: { id: string }[]
-  }
-}
-
 export type AuthState = {
   readonly auth: Auth
   readonly pending: boolean
@@ -141,7 +135,7 @@ class AuthImpl implements Auth {
       console.info("getting kooptian id")
       const username = kooptianUnauthenticated.email
       this._ktg = getOrCreateKtgClient(token, username)
-      const { data, errors } = await this._ktg.mutateKt<KtgAuthResponse>({
+      const { data, errors } = await this._ktg.mutate({
         mutation: CREATE_OR_GET_KOOPTIAN,
         variables: { username },
       })
@@ -151,7 +145,7 @@ class AuthImpl implements Auth {
       }
       console.info(`for ${username}, data:`, data)
       let id: string
-      if (data?.insert_kooptian?.returning?.length) {
+      if (data.insert_kooptian?.returning?.length) {
         id = data.insert_kooptian.returning[0].id
       } else {
         throw new Error("Kooptian could not be authenticated")

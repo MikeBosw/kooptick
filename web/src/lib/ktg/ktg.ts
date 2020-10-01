@@ -3,81 +3,22 @@ import { SubscriptionClient } from "subscriptions-transport-ws"
 import {
   ApolloClient,
   ApolloLink,
-  ApolloQueryResult,
-  FetchResult,
   HttpLink,
   InMemoryCache,
   NormalizedCacheObject,
-  OperationVariables,
-  QueryOptions,
   split,
 } from "@apollo/client"
-import { getMainDefinition, Observable } from "@apollo/client/utilities"
 import { WebSocketLink } from "@apollo/client/link/ws"
 import { mustBe } from "../nulls"
+import { getMainDefinition } from "@apollo/client/utilities"
 import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
-import { DataProxy } from "@apollo/client/cache"
-import { MutationOptions, SubscriptionOptions } from "@apollo/client/core/watchQueryOptions"
 
-type KtOperationVariables = OperationVariables & { username: string }
-
-export class KtgClient {
-  private readonly client: ApolloClient<NormalizedCacheObject>
-  readonly accessToken: string
-  readonly username: string
-
-  constructor(client: ApolloClient<NormalizedCacheObject>, accessToken: string, username: string) {
-    this.client = client
-    this.accessToken = accessToken
-    this.username = username
-  }
-
-  // noinspection JSUnusedGlobalSymbols
-  async queryKt<T, TVariables extends OperationVariables = OperationVariables>(
-    options: QueryOptions<TVariables, T>
-  ): Promise<ApolloQueryResult<T>> {
-    return await this.client.query({ ...options, variables: this.withUsername(options.variables) })
-  }
-
-  subscribeKt<T, TVariables extends OperationVariables = OperationVariables>(
-    options: SubscriptionOptions<TVariables, T>
-  ): Observable<FetchResult<T>> {
-    return this.client.subscribe({ ...options, variables: this.withUsername(options.variables) })
-  }
-
-  async mutateKt<T, TVariables = KtOperationVariables>(
-    options: MutationOptions<T, TVariables>
-  ): Promise<FetchResult<T>> {
-    return await this.client.mutate({ ...options, variables: this.withUsername(options.variables) })
-  }
-
-  stop(): void {
-    this.client
-      .resetStore()
-      .then()
-      .catch((e) => console.warn("could not reset local state:", e))
-    this.client.stop()
-  }
-
-  // noinspection JSUnusedLocalSymbols
-  private read<T, TVariables = OperationVariables>(
-    options: DataProxy.Query<TVariables, T>
-  ): T | null {
-    // keeping this here for later as a reminder in case we want to introduce cached querying
-    // sorry not sorry @YAGNI
-    return this.client.readQuery(options)
-  }
-
-  private withUsername<TVariables extends OperationVariables = OperationVariables>(
-    variables?: TVariables
-  ): TVariables {
-    const oldVariables = (variables || {}) as TVariables
-    return { ...oldVariables, username: this.username }
-  }
-}
+export type KtgClient = ApolloClient<NormalizedCacheObject>
 
 // This prevents the client from reinitializing between page transitions.
-let globalKtgClient: KtgClient | undefined
+let globalApolloClient: KtgClient | undefined
+let globalAccessToken: string | undefined
+let globalUsername: string | undefined
 
 const createHttpLink = (accessToken: string) => {
   return new HttpLink({
@@ -132,25 +73,24 @@ const createSplitLink: (accessToken: string) => ApolloLink = (accessToken: strin
   )
 }
 
-export const getCurrentKtgClient: () => KtgClient | undefined = () => globalKtgClient
+export const getCurrentKtgClient: () => KtgClient | undefined = () => globalApolloClient
 
 export const getOrCreateKtgClient = (accessToken: string, username: string): KtgClient => {
+  if (accessToken === globalAccessToken && !!globalApolloClient) {
+    return globalApolloClient
+  }
   const ssrMode = !process.browser
   if (ssrMode) {
     throw new Error("cannot execute this on the server")
   }
-  if (accessToken === globalKtgClient?.accessToken) {
-    return globalKtgClient
-  }
-  globalKtgClient?.stop()
-  globalKtgClient = new KtgClient(
-    new ApolloClient({
-      ssrMode,
-      link: createSplitLink(accessToken),
-      cache: new InMemoryCache().restore({}),
-    }),
-    accessToken,
-    username
-  )
-  return globalKtgClient
+  const link = createSplitLink(accessToken)
+  const apolloClient = new ApolloClient({
+    ssrMode,
+    link,
+    cache: new InMemoryCache().restore({}),
+  })
+  globalApolloClient = apolloClient
+  globalAccessToken = accessToken
+  globalUsername = username
+  return apolloClient
 }
