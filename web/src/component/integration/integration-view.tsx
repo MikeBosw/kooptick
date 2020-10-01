@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { useIntegrationStream } from "../../lib/integration/integration-stream"
 import ErrorText from "../error-text"
 import {
@@ -23,6 +23,17 @@ function makeFakeKey(length: number): string {
 }
 
 const StartIntegrationView: React.FunctionComponent = () => {
+  const [apiKey, setApiKey] = useState("")
+  // helper text to display to the user
+  const [apiKeyError, setApiKeyError] = useState("")
+  // clear any error messages 7 seconds after they've been displayed
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setApiKeyError("")
+    }, 7000)
+    return () => clearTimeout(timeout)
+  }, [apiKeyError])
+
   return (
     <Card>
       <CardHeader title={"Start an Import"} subheader={"Step 1 out of 3"} />
@@ -35,14 +46,40 @@ const StartIntegrationView: React.FunctionComponent = () => {
         </div>
         <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
           <Grid item>
-            <TextField autoFocus placeholder={makeFakeKey(16)} fullWidth />
+            <TextField
+              value={apiKey}
+              onChange={(e) => {
+                const value = e.target.value
+                setApiKeyError("")
+                setApiKey(value.replace(" ", ""))
+              }}
+              autoFocus
+              placeholder={makeFakeKey(16)}
+              fullWidth
+              error={!!apiKeyError}
+              helperText={apiKeyError || " "}
+            />
           </Grid>
         </Grid>
       </CardContent>
       <CardActions>
         <Grid direction={"column"} container alignContent={"flex-start"} alignItems={"flex-start"}>
           <Grid item>
-            <Button color={"primary"}>Import →</Button>
+            <Button
+              color={"primary"}
+              onClick={() => {
+                if (!apiKey) {
+                  setApiKeyError("Please enter your Hostfully API key here to continue.")
+                  return
+                }
+                if (apiKey.length < 5) {
+                  setApiKeyError("This value is too short to be a Hostfully API key.")
+                  return
+                }
+              }}
+            >
+              Import →
+            </Button>
           </Grid>
         </Grid>
       </CardActions>
