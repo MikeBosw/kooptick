@@ -36,7 +36,11 @@ const Layout: React.FunctionComponent<{ restricted: boolean }> = ({ restricted, 
   }
   const showLoggedInFrame = !pending && !!kooptian
   return (
-    <Main header={showLoggedInFrame} signOutButton={showLoggedInFrame}>
+    <Main
+      header={showLoggedInFrame}
+      signOutButton={showLoggedInFrame}
+      footerText={pending ? " " : undefined}
+    >
       <span className={classes.layout}>
         {!pending && children}
         {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
@@ -46,11 +50,11 @@ const Layout: React.FunctionComponent<{ restricted: boolean }> = ({ restricted, 
   )
 }
 
-const Main: React.FunctionComponent<{ header: boolean; signOutButton: boolean }> = ({
-  header,
-  signOutButton,
-  children,
-}) => {
+const Main: React.FunctionComponent<{
+  header: boolean
+  signOutButton: boolean
+  footerText?: string
+}> = ({ header, signOutButton, footerText, children }) => {
   return (
     <div className={stylez.container}>
       {header && (
@@ -60,7 +64,11 @@ const Main: React.FunctionComponent<{ header: boolean; signOutButton: boolean }>
       )}
       <main className={stylez.main}>{children}</main>
       <footer className={stylez.footer}>
-        {signOutButton ? <SignOutLink /> : "An intuitive app for simplifying property management."}
+        {signOutButton ? (
+          <SignOutLink />
+        ) : (
+          footerText || "An intuitive app for simplifying property management."
+        )}
       </footer>
     </div>
   )
