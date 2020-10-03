@@ -41,7 +41,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
         <div>
           <Typography>{"Let's"} import your bookings and clients from Hostfully.</Typography>
           <p />
-          <Typography>Enter your Hostfully API key to begin:</Typography>
+          <Typography>To get started, enter your Hostfully API key.</Typography>
           <p />
         </div>
         <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
@@ -54,7 +54,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
                 setApiKey(value.replace(" ", ""))
               }}
               autoFocus
-              placeholder={makeFakeKey(16)}
+              placeholder={`For example, ${makeFakeKey(16)}`}
               fullWidth
               error={!!apiKeyError}
               helperText={apiKeyError || " "}

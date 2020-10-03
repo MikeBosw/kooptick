@@ -64,7 +64,7 @@ const SignedOutElement: React.FunctionComponent = () => {
       <p className={styles.description}>Save hours of time, every week.</p>
 
       <p className={styles.description}>
-        <SignInLink /> to get started.
+        <SignInLink /> to try it out.
       </p>
     </span>
   )
