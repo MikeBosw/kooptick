@@ -7,12 +7,15 @@ import {
   HttpLink,
   InMemoryCache,
   NormalizedCacheObject,
+  ServerParseError,
   split,
 } from "@apollo/client"
 import { WebSocketLink } from "@apollo/client/link/ws"
 import { mustBe } from "../nulls"
 import { getMainDefinition } from "@apollo/client/utilities"
 import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
+import { onError } from "@apollo/client/link/error"
+import { ServerError } from "@apollo/client/link/utils"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -21,6 +24,25 @@ export type KtgClient = ApolloClient<NormalizedCacheObject>
 // This prevents the client from reinitializing between page transitions.
 let globalApolloClient: KtgClient | undefined
 let globalAccessToken: string | undefined
+
+const isServerError: (
+  e: Error | ServerError | ServerParseError | undefined
+) => ServerError | undefined = (e) => {
+  if (e?.name === "ServerError") {
+    return e as ServerError
+  }
+  return undefined
+}
+
+const createErrorLink = (onAuthError: (e: ServerError) => void) => {
+  return onError(({ networkError }) => {
+    const serverError = isServerError(networkError)
+    if (serverError?.statusCode === 401) {
+      // log out
+      onAuthError(serverError)
+    }
+  })
+}
 
 const createHttpLink = (accessToken: string) => {
   return new HttpLink({
@@ -63,7 +85,10 @@ const isOperationDefinition: (
   return node.kind === "OperationDefinition" ? (node as OperationDefinitionNode) : undefined
 }
 
-const createSplitLink: (accessToken: string) => ApolloLink = (accessToken: string) => {
+const createSplitLink: (
+  accessToken: string,
+  onAuthError: (e: ServerError) => void
+) => ApolloLink = (accessToken, onAuthError) => {
   return split(
     // split based on operation type
     ({ query }) => {
@@ -72,9 +97,12 @@ const createSplitLink: (accessToken: string) => ApolloLink = (accessToken: strin
     },
     createWsLink(accessToken),
     createHttpLink(accessToken)
-  )
+  ).concat(createErrorLink(onAuthError))
 }
-export const getOrCreateKtgClient = (accessToken: string): KtgState => {
+export const getOrCreateKtgClient = (
+  accessToken: string,
+  onAuthError: (e: ServerError) => void
+): KtgState => {
   if (accessToken === globalAccessToken && !!globalApolloClient) {
     return { ktg: globalApolloClient }
   }
@@ -82,7 +110,7 @@ export const getOrCreateKtgClient = (accessToken: string): KtgState => {
   if (ssrMode) {
     throw new Error("cannot execute this on the server")
   }
-  const link = createSplitLink(accessToken)
+  const link = createSplitLink(accessToken, onAuthError)
   const ktg = new ApolloClient({
     ssrMode,
     link,

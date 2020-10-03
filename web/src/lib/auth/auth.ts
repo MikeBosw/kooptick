@@ -149,7 +149,10 @@ class AuthImpl implements Auth {
     }
     console.info("getting kooptian id")
     const username = kooptianFromAuth0.email
-    const { ktg } = getOrCreateKtgClient(token)
+    const { ktg } = getOrCreateKtgClient(token, (e) => {
+      console.error("auth error; logging out", e)
+      this.signOut()
+    })
     const { data, errors } = await ktg.mutate<InsertOrGetKooptianMutation>({
       mutation: CREATE_OR_GET_KOOPTIAN,
       variables: { username },

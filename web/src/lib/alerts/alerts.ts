@@ -35,7 +35,10 @@ export class Alerter {
   }
 
   tellAdmin(key: string, message: string, kooptian?: Kooptian, error?: Error): void {
-    console.error(`notifying admin: kooptian=${kooptian}, key=${key}, msg=${message}`, error)
+    console.error(
+      `notifying admin: kooptian=${kooptian?.username}, key=${key}, msg=${message}`,
+      error
+    )
   }
 
   clearAlert(alert: Alert): void {
