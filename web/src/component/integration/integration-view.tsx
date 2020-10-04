@@ -7,7 +7,10 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  CircularProgress,
+  Divider,
   Grid,
+  LinearProgress,
   TextField,
   Typography,
 } from "@material-ui/core"
@@ -34,12 +37,26 @@ const AwaitIntegrationView: React.FunctionComponent = () => {
         <div>
           <Typography>Your Hostfully import has been started.</Typography>
           <p />
-          <Typography>This process usually takes about 1-2 minutes.</Typography>
+          <Typography>This should take about 1 to 2 minutes.</Typography>
           <p />
         </div>
-        <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
+        <LinearProgress color={"secondary"} variant={"indeterminate"} />
+        <Grid direction={"column"} container spacing={2}>
           <Grid item>
-            <Typography>Confirming API key.</Typography>
+            <Divider />
+          </Grid>
+          <Grid item>
+            <Grid
+              direction={"column"}
+              container
+              alignContent={"center"}
+              alignItems={"center"}
+              spacing={2}
+            >
+              <Grid item>
+                <Typography variant={"body2"}>Verifying API key.</Typography>
+              </Grid>
+            </Grid>
           </Grid>
         </Grid>
       </CardContent>
