@@ -66,18 +66,11 @@
     permission:
       check:
         kooptian:
-          _and:
-          - username:
-              _eq: X-Hasura-User-Id
-          - import_requests:
-              import_state:
-                _and:
-                - succeeded_ever:
-                    _eq: false
-                - terminated:
-                    _eq: true
+          username:
+            _eq: X-Hasura-User-Id
       columns:
       - blob
+      - id
       - kooptian_id
       backend_only: false
   select_permissions:
