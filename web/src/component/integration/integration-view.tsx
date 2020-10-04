@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useIntegrationStream } from "../../lib/integration/integration-ops"
+import { useCreateImportRequest, useImportStream } from "../../lib/integration/integration-ops"
 import ErrorText from "../error-text"
 import {
   Button,
@@ -11,6 +11,10 @@ import {
   TextField,
   Typography,
 } from "@material-ui/core"
+import { HELP } from "../../lib/alerts/alerts"
+import { useAlerts } from "../../lib/alerts/alerts-context"
+import JsonSafe from "../../lib/json-safe"
+import { useKooptian } from "../../lib/auth/auth-context"
 
 function makeFakeKey(length: number): string {
   let result = ""
@@ -22,7 +26,32 @@ function makeFakeKey(length: number): string {
   return result
 }
 
+const AwaitIntegrationView: React.FunctionComponent = () => {
+  return (
+    <Card>
+      <CardHeader title={"Wait"} subheader={"Step 2 out of 3"} />
+      <CardContent>
+        <div>
+          <Typography>Your Hostfully import has been started.</Typography>
+          <p />
+          <Typography>This process usually takes about 1-2 minutes.</Typography>
+          <p />
+        </div>
+        <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
+          <Grid item>
+            <Typography>Confirming API key.</Typography>
+          </Grid>
+        </Grid>
+      </CardContent>
+    </Card>
+  )
+}
+
 const StartIntegrationView: React.FunctionComponent = () => {
+  const { alerter } = useAlerts()
+  const kooptian = useKooptian()
+  const [requestInFlight, setRequestInFlight] = useState(false)
+  const createImportRequest = useCreateImportRequest()
   const [apiKey, setApiKey] = useState("")
   // helper text to display to the user
   const [apiKeyError, setApiKeyError] = useState("")
@@ -67,6 +96,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
           <Grid item>
             <Button
               color={"primary"}
+              disabled={requestInFlight}
               onClick={() => {
                 if (!apiKey) {
                   setApiKeyError("Please enter your Hostfully API key here to continue.")
@@ -76,6 +106,22 @@ const StartIntegrationView: React.FunctionComponent = () => {
                   setApiKeyError("This value is too short to be a Hostfully API key.")
                   return
                 }
+                setRequestInFlight(true)
+                createImportRequest({ apiKey })
+                  .catch((e) => {
+                    alerter.tellKooptian(
+                      `There was an error starting the import. Please try again or contact ${HELP}.`
+                    )
+                    alerter.tellAdmin(
+                      "failure to request new import",
+                      JsonSafe.stringify(e),
+                      kooptian || null,
+                      e
+                    )
+                  })
+                  .finally(() => {
+                    setRequestInFlight(false)
+                  })
               }}
             >
               Import →
@@ -88,7 +134,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
 }
 
 const IntegrationView: React.FunctionComponent = () => {
-  const { data, error, loading } = useIntegrationStream()
+  const { data, error, loading } = useImportStream()
   if (loading) {
     return <p>Your account is now loading.</p>
   }
@@ -101,10 +147,13 @@ const IntegrationView: React.FunctionComponent = () => {
       </p>
     )
   }
-  if (!data?.request_id) {
+  if (!data?.id) {
     return <StartIntegrationView />
   }
-  return <p>Integration View</p>
+  if (!data.import_state?.succeeded_ever) {
+    return <AwaitIntegrationView />
+  }
+  return <p>Integration complete!</p>
 }
 
 export default IntegrationView

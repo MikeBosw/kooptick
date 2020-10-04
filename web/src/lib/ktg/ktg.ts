@@ -85,19 +85,21 @@ const isOperationDefinition: (
   return node.kind === "OperationDefinition" ? (node as OperationDefinitionNode) : undefined
 }
 
-const createSplitLink: (
-  accessToken: string,
-  onAuthError: (e: ServerError) => void
-) => ApolloLink = (accessToken, onAuthError) => {
-  return split(
-    // split based on operation type
-    ({ query }) => {
-      const definition = isOperationDefinition(getMainDefinition(query))
-      return definition?.operation === "subscription"
-    },
-    createWsLink(accessToken),
-    createHttpLink(accessToken)
-  ).concat(createErrorLink(onAuthError))
+const createLink: (accessToken: string, onAuthError: (e: ServerError) => void) => ApolloLink = (
+  accessToken,
+  onAuthError
+) => {
+  return createErrorLink(onAuthError).concat(
+    split(
+      // split based on operation type
+      ({ query }) => {
+        const definition = isOperationDefinition(getMainDefinition(query))
+        return definition?.operation === "subscription"
+      },
+      createWsLink(accessToken),
+      createHttpLink(accessToken)
+    )
+  )
 }
 export const getOrCreateKtgClient = (
   accessToken: string,
@@ -108,12 +110,11 @@ export const getOrCreateKtgClient = (
   }
   const ssrMode = !process.browser
   if (ssrMode) {
-    throw new Error("cannot execute this on the server")
+    throw new Error("should not be trying to execute this on the server")
   }
-  const link = createSplitLink(accessToken, onAuthError)
   const ktg = new ApolloClient({
     ssrMode,
-    link,
+    link: createLink(accessToken, onAuthError),
     cache: new InMemoryCache().restore({}),
   })
   globalApolloClient = ktg

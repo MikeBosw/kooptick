@@ -10,7 +10,7 @@ const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; child
   const { alerter } = useAlerts()
   const { kooptian } = useAuth()
   useEffect(() => {
-    alerter.tellAdmin(errorKey, children, kooptian, error)
+    alerter.tellAdmin(errorKey, children, kooptian || null, error)
   }, [errorKey])
   return (
     <div style={{ textAlign: "center" }}>

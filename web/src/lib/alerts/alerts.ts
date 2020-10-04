@@ -34,7 +34,7 @@ export class Alerter {
     this.onChange(alerts)
   }
 
-  tellAdmin(key: string, message: string, kooptian?: Kooptian, error?: Error): void {
+  tellAdmin(key: string, message: string, kooptian: Kooptian | null, error?: Error): void {
     console.error(
       `notifying admin: kooptian=${kooptian?.username}, key=${key}, msg=${message}`,
       error
@@ -46,3 +46,5 @@ export class Alerter {
     this.onChange(alerts)
   }
 }
+
+export const HELP = "mb@kooptick.com"
