@@ -2,6 +2,7 @@
 
 ## TODO
 
+* Revise all the revision triggers to include `IF (OLD IS NULL) OR (NEW IS DISTINCT FROM OLD) THEN`
 * Manually test out a data refresh
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
