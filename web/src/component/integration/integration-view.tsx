@@ -70,7 +70,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
         <div>
           <Typography>{"Let's"} import your bookings and clients from Hostfully.</Typography>
           <p />
-          <Typography>To get started, enter your Hostfully API key.</Typography>
+          <Typography>To get started, just enter your Hostfully API key.</Typography>
           <p />
         </div>
         <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
