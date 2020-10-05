@@ -284,7 +284,7 @@ VALUES (:id, :vendor, :blob::jsonb, :kooptian_id)
     }
 
     public void createClientsIfAbsent(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
-      logger.atInfo().log("ensuring existence of %s's %s clients", clientByOwner.size(), kooptian);
+      logger.atInfo().log("ensuring existence of %s's %s clients", kooptian, clientByOwner.size());
       jdbi.useHandle(
           z ->
               clientByOwner.forEach(

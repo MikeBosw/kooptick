@@ -8,7 +8,6 @@ import com.worthworth.scaffold.common.EnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.logging.Logging;
 import java.io.IOException;
-import java.util.Objects;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.glassfish.grizzly.http.server.HttpServer;
@@ -29,7 +28,7 @@ public abstract class ServerMain {
   public static <T extends ServerMain> void run(String[] args, Class<T> caller, App app)
       throws Exception {
     synchronized (lock) {
-      checkState(main != null, "already started using %s", Objects.requireNonNull(main).getClass());
+      checkState(main == null, "already started using %s", main);
       Logging.setFormat();
       Flags.initFlagz(args);
       main = Modules.injector(EnvFlagz.env(), app).getInstance(caller);

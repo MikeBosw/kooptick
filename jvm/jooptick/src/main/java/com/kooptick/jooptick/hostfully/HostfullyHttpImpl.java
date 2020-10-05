@@ -1,14 +1,11 @@
 package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.error.RateLimitException;
@@ -19,19 +16,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.Base64;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -47,24 +34,24 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final RateLimit.Factory rateLimitFactory;
   private final ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials;
   private final Semaphore connections = new Semaphore(6);
-  private final ExecutorService recordingExecutor;
   private final WallClock clock;
+  private final HostfullyHttpRecorder recorder;
 
   @Inject
-  HostfullyHttpImpl(Env env, HttpClient http, RateLimit.Factory rateLimitFactory, WallClock clock) {
+  HostfullyHttpImpl(Env env, HttpClient http, RateLimit.Factory rateLimitFactory, WallClock clock,
+      HostfullyHttpRecorder recorder) {
     this.env = env;
     this.http = http;
     this.rateLimitFactory = rateLimitFactory;
     this.rateLimitByCredentials = Maps.newConcurrentMap();
     this.clock = clock;
-    // recorder threads (up to 32) are created as needed, but killed after 10 seconds of disuse
-    this.recordingExecutor =
-        new ThreadPoolExecutor(0, 32, 10L, TimeUnit.SECONDS, new SynchronousQueue<>());
+    this.recorder = recorder;
   }
 
   @Override
   public JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException {
     checkArgument(uri.startsWith("/"));
+    JsonElement json;
     try {
       connections.acquire();
       var rateLimit =
@@ -121,47 +108,19 @@ final class HostfullyHttpImpl implements HostfullyHttp {
       } catch (Exception e) {
         logger.atSevere().withCause(e).log("could not determine remaining Hostfully quota");
       }
-      var json = JsonParser.parseString(response.body());
-      record(uri, json);
-      return json;
+      json = JsonParser.parseString(response.body());
     } catch (InterruptedException | IOException e) {
       throw new RuntimeException(e);
     } finally {
       connections.release();
     }
-  }
-
-  private void record(String url, JsonElement content) {
-    var recordingDirAsString = HostfullyFlagz.HOSTFULLY_RECORDING_DIR.get();
-    if (recordingDirAsString.isEmpty()) {
-      return;
+    if (env != Env.PROD) {
+      try {
+        recorder.record(credentials, uri, json);
+      } catch (Exception e) {
+        logger.atSevere().withCause(e).log("could not record result of request %s", uri);
+      }
     }
-    if (env != Env.DEV && env != Env.TEST) {
-      return;
-    }
-    recordingExecutor.submit(
-        () -> {
-          try {
-            var dir = Paths.get(recordingDirAsString);
-            //noinspection ResultOfMethodCallIgnored
-            dir.toFile().mkdirs();
-            var name =
-                new String(
-                    Base64.getUrlEncoder()
-                        .encode(MessageDigest.getInstance("SHA-256").digest(url.getBytes(UTF_8))),
-                    UTF_8);
-            logger.atFine().log("recording Hostfully response for %s to %s.json", url, name);
-            Path file = dir.resolve("%s.json".formatted(name));
-            if (!Files.exists(file)) {
-              Files.createFile(file);
-            }
-            var jsonWithUrl = new JsonObject();
-            jsonWithUrl.add("uri", new JsonPrimitive(url));
-            jsonWithUrl.add("response", content);
-            Files.writeString(file, jsonWithUrl.toString());
-          } catch (IOException | NoSuchAlgorithmException e) {
-            logger.atSevere().withCause(e).log();
-          }
-        });
+    return json;
   }
 }
