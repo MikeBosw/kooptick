@@ -1,6 +1,7 @@
 import React, { useEffect } from "react"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
+import { HELP } from "../lib/alerts/help"
 
 const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; children: string }> = ({
   errorKey,
@@ -15,7 +16,7 @@ const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; child
   return (
     <div style={{ textAlign: "center" }}>
       <p>{children}</p>
-      <p>Sorry! Please contact mb@kooptick.com for help.</p>
+      <p>Sorry! Please contact {HELP} for help.</p>
     </div>
   )
 }

@@ -139,29 +139,47 @@ const StartIntegrationView: React.FunctionComponent = () => {
 
 const AwaitIntegrationView: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data, loading } = useImportStream()
   const router = useRouter()
-  const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
-  const apiKeyDenied =
-    terminated && JSON.stringify(data?.import_state?.blob.blobFromHostfully) === "{}"
-  const failed = apiKeyDenied
+  const { data, loading } = useImportStream()
   const unstarted = !loading && !data?.id
+  const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
+  const blobFromHostfully = data?.import_state?.blob.blobFromHostfully
+  const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"
+  const failed = apiKeyDenied
+  const success = terminated && data?.import_state?.blob.successness === "SUCCESS"
+  useEffect(() => {
+    if (!success) {
+      return
+    }
+    const timeout = setTimeout(() => router.push("/onboard/success").then(), 750)
+    return () => clearTimeout(timeout)
+  }, [success])
   let status: string
-  if (apiKeyDenied) {
+  if (loading) {
+    status = "Checking import status..."
+  } else if (unstarted) {
+    status = ""
+  } else if (apiKeyDenied) {
     status = "This API key does not appear to work."
-  } else {
+  } else if (success) {
+    status = "Import complete!"
+  } else if (!blobFromHostfully) {
     status = "Verifying API key..."
+  } else {
+    status = "Importing bookings, properties, and clients..."
   }
   return (
     <Card>
       <CardHeader
-        title={`Import ${failed ? "Unsuccessful" : "Underway"}`}
+        title={`Import ${failed ? "Unsuccessful" : "Progress"}`}
         subheader={"Step 2 out of 3"}
       />
       <CardContent>
         {unstarted ? (
           <div>
-            <Typography>First, import bookings from Hostfully.</Typography>
+            <Typography>
+              First, <KtLink href={"/onboard/start"}>import bookings</KtLink> from Hostfully.
+            </Typography>
           </div>
         ) : (
           <div>
@@ -179,9 +197,10 @@ const AwaitIntegrationView: React.FunctionComponent = () => {
           </div>
         )}
         <LinearProgress
-          className={failed ? classes.hidden : ""}
+          className={failed || unstarted ? classes.hidden : ""}
           color={"secondary"}
-          variant={"indeterminate"}
+          variant={success ? "determinate" : "indeterminate"}
+          value={success ? 100 : undefined}
         />
         <Grid direction={"column"} container spacing={2}>
           <Grid item>
@@ -209,16 +228,26 @@ const AwaitIntegrationView: React.FunctionComponent = () => {
 }
 
 const SuccessIntegrationView: React.FunctionComponent = () => {
+  const { data, loading } = useImportStream()
+  const unstarted = !loading && !data?.id
   return (
     <Card>
       <CardHeader title={"Create Invoices"} subheader={"Step 3 out of 3"} />
       <CardContent>
-        <div>
-          <Typography>Your Hostfully import has succeeded.</Typography>
-          <p />
-          <Typography>You can now create invoices.</Typography>
-          <p />
-        </div>
+        {unstarted ? (
+          <div>
+            <Typography>
+              First, <KtLink href={"/onboard/start"}>import bookings</KtLink> from Hostfully.
+            </Typography>
+          </div>
+        ) : (
+          <div>
+            <Typography>Your Hostfully import has succeeded.</Typography>
+            <p />
+            <Typography>You can now create invoices.</Typography>
+            <p />
+          </div>
+        )}
       </CardContent>
     </Card>
   )
