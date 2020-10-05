@@ -211,18 +211,18 @@ public final class IntegrationScheduler {
     try {
       transformer = tasklet.step().prepareTransformation();
     } catch (Exception e) {
-      logger.atSevere().withCause(e).log(
-          "failed to iterate on import request %s, tasklet %s", request, tasklet);
       if (e instanceof MichaelException me) {
         adminNotifier.tell(me.getKey(), me.getDetail());
-      }
-      // human-readable exceptions are intended to stop the import and require some action.
-      if (e instanceof HumanReadableException he) {
+      } else if (e instanceof HumanReadableException he) {
+        // human-readable exceptions are intended to stop the import and require some action.
         kooptianNotifier.tell(request.kooptian(), he.getMessage());
+      } else {
+        logger.atSevere().withCause(e).log(
+            "failed to iterate on import request %s, tasklet %s", request, tasklet);
       }
       Instant whenToRetry;
       if (e instanceof RateLimitException re) {
-        logger.atWarning().withCause(e).log("tasklet %s got rate-limited", tasklet);
+        logger.atWarning().log("tasklet %s got rate-limited", tasklet);
         whenToRetry = re.getWhenToRetry();
       } else {
         whenToRetry = clock.rightNow().plus(Duration.ofSeconds(15));
@@ -230,8 +230,10 @@ public final class IntegrationScheduler {
       return (t) -> {
         var hiatus = Ordering.natural().max(t.waitUntil().orElse(whenToRetry), whenToRetry);
         String errorDetail =
-            "%s: %s: %s"
-                .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
+            e instanceof HumanReadableException he
+                ? he.getMessage()
+                : "%s: %s: %s"
+                    .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
         var importState = t.importState().withFailure(errorDetail);
         if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof HumanReadableException) {
           adminNotifier.tell(
