@@ -4,12 +4,12 @@ import {
   Import_State,
   InsertImportRequestMutation,
 } from "../../generated/graphql"
-import { useUsernameVariable } from "../auth/auth-ktg"
 import { KtgStream } from "../ktg/ktg"
 import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import uuid4 from "../uuid4"
-import { useKooptian } from "../auth/auth-context"
+import { useAuth, useKooptian } from "../auth/auth-context"
+import Kooptian from "../../entity/kooptian"
 
 Arrays.extend()
 
@@ -47,9 +47,16 @@ export type Import = { id?: string; import_state?: Omit<Import_State, "import_re
 export type HostfullyRequest = { apiKey: string }
 
 export const useImportStream = (): KtgStream<Import> => {
+  if (!process.browser) {
+    return { loading: true, signedOut: true }
+  }
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return { loading: false, signedOut: true }
+  }
   const { data: info, error, loading } = useSubscription<GetImportStateSubscription>(
     GET_IMPORT_STATE,
-    useUsernameVariable()
+    { variables: { username: kooptian.username } }
   )
   if (error || loading) {
     return { error, loading }

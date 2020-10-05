@@ -1,14 +1,13 @@
-import React from "react"
+import React, { useEffect } from "react"
 import styles from "../styles/Home.module.css"
 import stylez from "../styles/Home.module.css"
 import { SignInLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
-import { useAuth, useKooptian } from "../lib/auth/auth-context"
+import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
-import { KtLinkButton } from "../component/kt-link"
 import { useImportStream } from "../lib/integration/integration-ops"
-import IntegrationView from "../component/integration/integration-view"
-import ErrorText from "../component/error-text"
+import { useRouter } from "next/router"
+import WhenReady from "../component/when-ready"
 
 function Home(): JSX.Element {
   return (
@@ -23,32 +22,32 @@ const HomeElement = (): JSX.Element => {
   return kooptian ? <SignedInElement /> : <SignedOutElement />
 }
 
-const ViewKooptianGreen: React.FunctionComponent = () => <IntegrationView />
-
-const ViewKooptianAdult: React.FunctionComponent = () => {
-  const kooptian = useKooptian()
-  return (
-    <p className={styles.description}>
-      <p className={styles.description}>Welcome, {kooptian.given_name || kooptian.email}.</p>
-      <KtLinkButton href={"/invoice"} variant={"contained"} color={"secondary"}>
-        Invoices
-      </KtLinkButton>
-    </p>
-  )
-}
-
 const SignedInElement: React.FunctionComponent = () => {
   const { data, error, loading } = useImportStream()
-  const isAdult = !!data?.state?.succeeded_ever
+  const router = useRouter()
+  useEffect(() => {
+    if (error || loading) {
+      return
+    }
+    if (data?.import_state?.succeeded_ever) {
+      router.push("/dashboard").then()
+    } else {
+      if (data?.id && !data.import_state?.succeeded_ever && !data.import_state?.terminated) {
+        router.push("/onboard/await").then()
+        return
+      }
+      if (data?.id && !!data.import_state?.succeeded_ever) {
+        router.push("/onboard/success").then()
+        return
+      }
+      router.push("/onboard/start").then()
+      return
+    }
+  }, [data, error, loading])
   return (
-    <span>
-      {!loading && !error && (isAdult ? <ViewKooptianAdult /> : <ViewKooptianGreen />)}
-      {error && (
-        <ErrorText error={error} errorKey={"landing-page-failed"}>
-          {JSON.stringify(error)}
-        </ErrorText>
-      )}
-    </span>
+    <WhenReady error={error} loading={loading}>
+      <span />
+    </WhenReady>
   )
 }
 

@@ -46,5 +46,3 @@ export class Alerter {
     this.onChange(alerts)
   }
 }
-
-export const HELP = "mb@kooptick.com"

@@ -27,9 +27,9 @@ const Layout: React.FunctionComponent<{ restricted: boolean }> = ({ restricted, 
   let authNotification: string
   if (authIsMissing) {
     if (!pending) {
-      authNotification = "Sign-in required. Redirecting..."
+      authNotification = ""
     } else {
-      authNotification = "Signing you back in..."
+      authNotification = ""
     }
   } else {
     authNotification = ""

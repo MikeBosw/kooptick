@@ -1,25 +1,37 @@
 import React, { useEffect, useState } from "react"
 import { useCreateImportRequest, useImportStream } from "../../lib/integration/integration-ops"
-import ErrorText from "../error-text"
 import {
-  Button,
   Card,
   CardActions,
   CardContent,
   CardHeader,
-  CircularProgress,
-  Divider,
   Grid,
+  IconButton,
   LinearProgress,
   TextField,
+  Theme,
   Typography,
 } from "@material-ui/core"
-import { HELP } from "../../lib/alerts/alerts"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import JsonSafe from "../../lib/json-safe"
 import { useKooptian } from "../../lib/auth/auth-context"
+import { makeStyles } from "@material-ui/core/styles"
+import { ArrowBackIos, ArrowForwardIos } from "@material-ui/icons"
+import { useRouter } from "next/router"
+import WhenReady from "../when-ready"
+import { HELP } from "../../lib/alerts/help"
+import { KtLink } from "../kt-link"
 
-function makeFakeKey(length: number): string {
+const useStyles = makeStyles((theme: Theme) => ({
+  errorMessage: {
+    color: theme.palette.error.main,
+  },
+  hidden: {
+    visibility: "hidden",
+  },
+}))
+
+const makeFakeKey = (length: number): string => {
   let result = ""
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
   const charactersLength = characters.length
@@ -29,44 +41,15 @@ function makeFakeKey(length: number): string {
   return result
 }
 
-const AwaitIntegrationView: React.FunctionComponent = () => {
-  return (
-    <Card>
-      <CardHeader title={"Wait"} subheader={"Step 2 out of 3"} />
-      <CardContent>
-        <div>
-          <Typography>Your Hostfully import has been started.</Typography>
-          <p />
-          <Typography>This should take about 1 to 2 minutes.</Typography>
-          <p />
-        </div>
-        <LinearProgress color={"secondary"} variant={"indeterminate"} />
-        <Grid direction={"column"} container spacing={2}>
-          <Grid item>
-            <Divider />
-          </Grid>
-          <Grid item>
-            <Grid
-              direction={"column"}
-              container
-              alignContent={"center"}
-              alignItems={"center"}
-              spacing={2}
-            >
-              <Grid item>
-                <Typography variant={"body2"}>Verifying API key.</Typography>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
-      </CardContent>
-    </Card>
-  )
-}
+const fakeKey = makeFakeKey(16)
 
 const StartIntegrationView: React.FunctionComponent = () => {
+  if (!process.browser) {
+    return <span />
+  }
   const { alerter } = useAlerts()
   const kooptian = useKooptian()
+  const router = useRouter()
   const [requestInFlight, setRequestInFlight] = useState(false)
   const createImportRequest = useCreateImportRequest()
   const [apiKey, setApiKey] = useState("")
@@ -100,7 +83,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
                 setApiKey(value.replace(" ", ""))
               }}
               autoFocus
-              placeholder={`For example, ${makeFakeKey(16)}`}
+              placeholder={`For example, ${fakeKey}`}
               fullWidth
               error={!!apiKeyError}
               helperText={apiKeyError || " "}
@@ -109,9 +92,10 @@ const StartIntegrationView: React.FunctionComponent = () => {
         </Grid>
       </CardContent>
       <CardActions>
-        <Grid direction={"column"} container alignContent={"flex-start"} alignItems={"flex-start"}>
+        <Grid direction={"column"} container alignContent={"flex-end"} alignItems={"flex-end"}>
           <Grid item>
-            <Button
+            <IconButton
+              size={"small"}
               color={"primary"}
               disabled={requestInFlight}
               onClick={() => {
@@ -125,6 +109,9 @@ const StartIntegrationView: React.FunctionComponent = () => {
                 }
                 setRequestInFlight(true)
                 createImportRequest({ apiKey })
+                  .then(() => {
+                    router.push("/onboard/await").then()
+                  })
                   .catch((e) => {
                     alerter.tellKooptian(
                       `There was an error starting the import. Please try again or contact ${HELP}.`
@@ -141,8 +128,8 @@ const StartIntegrationView: React.FunctionComponent = () => {
                   })
               }}
             >
-              Import →
-            </Button>
+              Import <ArrowForwardIos />
+            </IconButton>
           </Grid>
         </Grid>
       </CardActions>
@@ -150,27 +137,106 @@ const StartIntegrationView: React.FunctionComponent = () => {
   )
 }
 
+const AwaitIntegrationView: React.FunctionComponent = () => {
+  const classes = useStyles()
+  const { data, loading } = useImportStream()
+  const router = useRouter()
+  const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
+  const apiKeyDenied =
+    terminated && JSON.stringify(data?.import_state?.blob.blobFromHostfully) === "{}"
+  const failed = apiKeyDenied
+  const unstarted = !loading && !data?.id
+  let status: string
+  if (apiKeyDenied) {
+    status = "This API key does not appear to work."
+  } else {
+    status = "Verifying API key..."
+  }
+  return (
+    <Card>
+      <CardHeader
+        title={`Import ${failed ? "Unsuccessful" : "Underway"}`}
+        subheader={"Step 2 out of 3"}
+      />
+      <CardContent>
+        {unstarted ? (
+          <div>
+            <Typography>First, import bookings from Hostfully.</Typography>
+          </div>
+        ) : (
+          <div>
+            <Typography>You requested a Hostfully import.</Typography>
+            <p />
+            <Typography className={failed ? classes.errorMessage : ""}>
+              {failed ? status : "This should take about 1 to 2 minutes."}
+            </Typography>
+            <p />
+            <span className={failed ? "" : classes.hidden}>
+              <Typography>
+                Do you want to <KtLink href={"/onboard/start"}>try again</KtLink>?
+              </Typography>
+            </span>
+          </div>
+        )}
+        <LinearProgress
+          className={failed ? classes.hidden : ""}
+          color={"secondary"}
+          variant={"indeterminate"}
+        />
+        <Grid direction={"column"} container spacing={2}>
+          <Grid item>
+            <span />
+          </Grid>
+          <Grid item>
+            <Grid
+              direction={"column"}
+              container
+              alignContent={"flex-start"}
+              alignItems={"flex-start"}
+              spacing={2}
+            >
+              <Grid item>
+                <Typography variant={"body2"}>
+                  {failed ? <span>For help, contact {HELP}.</span> : status}
+                </Typography>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Grid>
+      </CardContent>
+    </Card>
+  )
+}
+
+const SuccessIntegrationView: React.FunctionComponent = () => {
+  return (
+    <Card>
+      <CardHeader title={"Create Invoices"} subheader={"Step 3 out of 3"} />
+      <CardContent>
+        <div>
+          <Typography>Your Hostfully import has succeeded.</Typography>
+          <p />
+          <Typography>You can now create invoices.</Typography>
+          <p />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 const IntegrationView: React.FunctionComponent = () => {
-  const { data, error, loading } = useImportStream()
-  if (loading) {
-    return <p>Your account is now loading.</p>
-  }
-  if (error) {
-    return (
-      <p>
-        <ErrorText errorKey={"integration-setup-failure"} error={error}>
-          There was an error loading your account.
-        </ErrorText>
-      </p>
-    )
-  }
-  if (!data?.id) {
-    return <StartIntegrationView />
-  }
-  if (!data.import_state?.succeeded_ever) {
-    return <AwaitIntegrationView />
-  }
-  return <p>Integration complete!</p>
+  const { loading, error } = useImportStream()
+  const router = useRouter()
+  const { pid } = router.query
+  return (
+    <WhenReady loading={loading || !pid} error={error}>
+      <span>
+        {pid === "start" && <StartIntegrationView />}
+        {pid === "await" && <AwaitIntegrationView />}
+        {pid === "success" && <SuccessIntegrationView />}
+      </span>
+    </WhenReady>
+  )
 }
 
 export default IntegrationView

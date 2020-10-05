@@ -83,8 +83,10 @@ class AuthImpl implements Auth {
     if (!this.auth0) {
       return
     }
-    this.auth0.logout({ localOnly: true })
-    this.setState({ pending: false, auth: this })
+    Router.push("/").finally(() => {
+      this.auth0?.logout({ localOnly: true })
+      this.setState({ pending: false, auth: this })
+    })
   }
 
   async init(): Promise<Auth0Client | undefined> {
