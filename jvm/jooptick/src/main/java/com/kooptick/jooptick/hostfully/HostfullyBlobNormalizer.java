@@ -31,6 +31,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.json.Json;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -46,6 +47,14 @@ import javax.inject.Singleton;
 final class HostfullyBlobNormalizer {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final String NO_MAILING_ADDRESS = "";
+  private static final ImmutableSet<String> SOFT_BOOKING_STATUSES =
+      ImmutableSet.of(
+          "CLOSED_HOLD",
+          "CANCELLED_BY_TRAVELER",
+          "CANCELLED",
+          "DECLINED",
+          "CANCELLED_BY_OWNER",
+          "BLOCKED");
 
   private final Ktdb db;
   private final AdminNotifier adminNotifier;
@@ -119,24 +128,31 @@ final class HostfullyBlobNormalizer {
       Kooptian kooptian,
       Realty realty,
       HostfullyProperty property,
-      ImmutableBiMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
-    var leadAndOrderByBooking = bookingByLeadAndOrder.inverse();
-    ImmutableList<Booking> bookingsInOrder =
-        bookingByLeadAndOrder.values().stream().sorted().collect(toImmutableList());
-    ImmutableList<ImmutableSet<HostfullyLead>> overlaps =
-        IntStream.range(0, bookingsInOrder.size() - 1)
+      ImmutableBiMap<HostfullyLeadAndOrder, Booking> bookingByLeadOrder) {
+    ImmutableBiMap<Booking, HostfullyLeadAndOrder> leadOrderByBooking =
+        bookingByLeadOrder.inverse();
+    ImmutableList<Booking> bookings =
+        bookingByLeadOrder.values().stream()
+            .filter(
+                booking ->
+                    !SOFT_BOOKING_STATUSES.contains(
+                        leadOrderByBooking.get(booking).lead().status().orElse("")))
+            .sorted()
+            .collect(toImmutableList());
+    ImmutableList<ImmutableSet<HostfullyLeadId>> overlaps =
+        IntStream.range(0, bookings.size() - 1)
             .boxed()
             .filter(
                 i -> {
-                  Booking a = bookingsInOrder.get(i);
-                  Booking b = bookingsInOrder.get(i + 1);
+                  Booking a = bookings.get(i);
+                  Booking b = bookings.get(i + 1);
                   return Ordering.natural().max(a.end(), b.start()).equals(a.end());
                 })
             .map(
                 i ->
                     ImmutableSet.of(
-                        leadAndOrderByBooking.get(bookingsInOrder.get(i)).lead(),
-                        leadAndOrderByBooking.get(bookingsInOrder.get(i + 1)).lead()))
+                        leadOrderByBooking.get(bookings.get(i)).lead().id(),
+                        leadOrderByBooking.get(bookings.get(i + 1)).lead().id()))
             .collect(toImmutableList());
     if (!overlaps.isEmpty()) {
       adminNotifier.tell(
@@ -216,6 +232,9 @@ final class HostfullyBlobNormalizer {
     return new Booking(
         UUID.randomUUID(),
         ZonedDateTime.of(LocalDate.parse(checkInStr).atTime(LocalTime.NOON), zoneId).toInstant(),
-        ZonedDateTime.of(LocalDate.parse(checkOutStr).atTime(LocalTime.NOON), zoneId).toInstant());
+        ZonedDateTime.of(
+                LocalDate.parse(checkOutStr).atTime(LocalTime.NOON).minus(Duration.ofSeconds(1)),
+                zoneId)
+            .toInstant());
   }
 }

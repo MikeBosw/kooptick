@@ -1,8 +1,10 @@
 package com.worthworth.scaffold.common.logging;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
 import com.google.common.flogger.FluentLogger;
 import java.util.Arrays;
 import java.util.logging.Formatter;
@@ -17,8 +19,8 @@ public final class Logging {
       "%1$tY-%1$tm-%1$td %1$tH:%1$tM:%1$tS.%1$tL %4$s %2$s: %5$s%6$s%n";
   private static final String LOG_FMT_PROPERTY = "java.util.logging.SimpleFormatter.format";
 
-  public static void setLevel(Level level) {
-    ImmutableList.of(new Exception().getStackTrace()[1].getClassName(), Logging.class.getName())
+  public static void setLevel(Level level, Class<?>... classes) {
+    getClassNames(Thread.currentThread().getStackTrace(), classes)
         .forEach(
             clazz -> {
               var kLog = Logger.getLogger(getTopPackages(clazz).joined(2));
@@ -28,27 +30,37 @@ public final class Logging {
     Logging.logger.at(level).log("set logging level to %s", level);
   }
 
-  public static void setFormat() {
-    ImmutableList.of(new Exception().getStackTrace()[1].getClassName(), Logging.class.getName())
-        .forEach(
-            clazz ->
-                Arrays.stream(
-                        Logger.getLogger(getTopPackages(clazz).joined(2)).getParent().getHandlers())
-                    .forEach(handler -> setFormat(clazz, handler)));
+  public static void setFormat(Class<?>... classes) {
+    ImmutableSet<String> clazzes = getClassNames(Thread.currentThread().getStackTrace(), classes);
+    clazzes.forEach(
+        clazz ->
+            Arrays.stream(
+                    Logger.getLogger(getTopPackages(clazz).joined(2)).getParent().getHandlers())
+                .forEach(handler -> setFormat(clazzes, handler)));
   }
 
-  private static void setFormat(String clazz, java.util.logging.Handler handler) {
+  private static ImmutableSet<String> getClassNames(
+      StackTraceElement[] stackTrace, Class<?>[] classes) {
+    return ImmutableSet.copyOf(
+        Sets.union(
+            ImmutableSet.copyOf(classes).stream().map(Class::getName).collect(toImmutableSet()),
+            Sets.newHashSet(stackTrace[2].getClassName(), Logging.class.getName())));
+  }
+
+  private static void setFormat(ImmutableSet<String> classes, java.util.logging.Handler handler) {
     System.setProperty(LOG_FMT_PROPERTY, System.getProperty(LOG_FMT_PROPERTY, NICE_LINES));
     var formatter = new SimpleFormatter();
-    var packages = getTopPackages(clazz);
+    ImmutableSet<PackagePrefix> prefixes =
+        classes.stream().map(Logging::getTopPackages).collect(toImmutableSet());
     handler.setFormatter(
         new Formatter() {
           @Override
           public String format(LogRecord record) {
-            return formatter
-                .format(record)
-                .replace(" %s.".formatted(packages.joined(3)), " %s.".formatted(packages.terse(3)))
-                .replace(" %s.".formatted(packages.joined(2)), " %s.".formatted(packages.terse(2)));
+            String unabbreviated = formatter.format(record);
+            for (PackagePrefix pp : prefixes) {
+              unabbreviated = pp.shorten(unabbreviated);
+            }
+            return unabbreviated;
           }
         });
   }
@@ -79,6 +91,11 @@ public final class Logging {
       } else {
         return "%s.%s.%s".formatted(level1.charAt(0), level2.charAt(0), level3.charAt(0));
       }
+    }
+
+    String shorten(String line) {
+      return line.replace(" %s.".formatted(this.joined(3)), " %s.".formatted(this.terse(3)))
+          .replace(" %s.".formatted(this.joined(2)), " %s.".formatted(this.terse(2)));
     }
   }
 }

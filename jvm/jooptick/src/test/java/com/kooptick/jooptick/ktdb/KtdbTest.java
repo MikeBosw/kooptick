@@ -105,7 +105,8 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
     assertThat(ktdb.getBookingHostfully(LEAD.id()))
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
     HostfullyLead modified =
-        new HostfullyLead(LEAD.id(), LEAD.blob().withProperty("extraInfo", "something added"));
+        new HostfullyLead(
+            LEAD.blob().withProperty("extraInfo", "something added").getAsJsonObject());
 
     ktdb.createOrUpdateBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));

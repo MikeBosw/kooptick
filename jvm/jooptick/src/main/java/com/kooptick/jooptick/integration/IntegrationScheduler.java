@@ -109,7 +109,7 @@ public final class IntegrationScheduler {
   }
 
   public void start() {
-    logger.atInfo().log("starting integration scheduler");
+    logger.atInfo().log("initializing");
     runImportsForever();
     pollRequestsForever();
     persistForever();

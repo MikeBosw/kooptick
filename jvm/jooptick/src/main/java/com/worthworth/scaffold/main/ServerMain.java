@@ -29,7 +29,7 @@ public abstract class ServerMain {
       throws Exception {
     synchronized (lock) {
       checkState(main == null, "already started using %s", main);
-      Logging.setFormat();
+      Logging.setFormat(caller);
       Flags.initFlagz(args);
       main = Modules.injector(EnvFlagz.env(), app).getInstance(caller);
     }
