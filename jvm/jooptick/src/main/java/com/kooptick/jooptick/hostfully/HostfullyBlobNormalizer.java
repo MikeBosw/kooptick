@@ -1,10 +1,12 @@
 package com.kooptick.jooptick.hostfully;
 
+import static com.google.common.collect.ImmutableBiMap.toImmutableBiMap;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static java.util.stream.Collectors.joining;
 
+import com.google.common.collect.ImmutableBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -106,7 +108,7 @@ final class HostfullyBlobNormalizer {
     db.of(kooptian).createOrUpdateRealties(realtyByProperty);
     realtyByProperty.forEach(
         (property, realty) -> {
-          ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
+          ImmutableBiMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
               toBookings(realty, property);
           notifyAdminIfConflictsExist(kooptian, realty, property, bookingByLeadAndOrder);
           db.of(kooptian).createOrUpdateBookings(realty, bookingByLeadAndOrder);
@@ -117,10 +119,11 @@ final class HostfullyBlobNormalizer {
       Kooptian kooptian,
       Realty realty,
       HostfullyProperty property,
-      ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
+      ImmutableBiMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
+    var leadAndOrderByBooking = bookingByLeadAndOrder.inverse();
     ImmutableList<Booking> bookingsInOrder =
         bookingByLeadAndOrder.values().stream().sorted().collect(toImmutableList());
-    ImmutableList<ImmutableSet<Booking>> overlaps =
+    ImmutableList<ImmutableSet<HostfullyLead>> overlaps =
         IntStream.range(0, bookingsInOrder.size() - 1)
             .boxed()
             .filter(
@@ -129,7 +132,11 @@ final class HostfullyBlobNormalizer {
                   Booking b = bookingsInOrder.get(i + 1);
                   return Ordering.natural().max(a.end(), b.start()).equals(a.end());
                 })
-            .map(i -> ImmutableSet.of(bookingsInOrder.get(i), bookingsInOrder.get(i + 1)))
+            .map(
+                i ->
+                    ImmutableSet.of(
+                        leadAndOrderByBooking.get(bookingsInOrder.get(i)).lead(),
+                        leadAndOrderByBooking.get(bookingsInOrder.get(i + 1)).lead()))
             .collect(toImmutableList());
     if (!overlaps.isEmpty()) {
       adminNotifier.tell(
@@ -138,7 +145,7 @@ final class HostfullyBlobNormalizer {
     }
   }
 
-  private ImmutableMap<HostfullyLeadAndOrder, Booking> toBookings(
+  private ImmutableBiMap<HostfullyLeadAndOrder, Booking> toBookings(
       Realty realty, HostfullyProperty property) {
     var orderByLeadId =
         property.orders().orElseThrow().stream()
@@ -166,7 +173,7 @@ final class HostfullyBlobNormalizer {
             lead ->
                 new HostfullyLeadAndOrder(lead, Optional.ofNullable(orderByLeadId.get(lead.id()))))
         .collect(
-            toImmutableMap(
+            toImmutableBiMap(
                 lao -> lao, lao -> toNewBooking(realty.timeZoneId().orElseThrow(), lao)));
   }
 

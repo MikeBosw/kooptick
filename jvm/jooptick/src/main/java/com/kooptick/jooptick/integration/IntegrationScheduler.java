@@ -193,10 +193,12 @@ public final class IntegrationScheduler {
     // Let the import persistence thread know there's something new to persist.
     if (ourTaskUpdate != null) {
       var ourStateUpdate = ourTaskUpdate.importState();
-      stateToPersistByRequest.computeIfPresent(
+      stateToPersistByRequest.compute(
           task.request(),
           (r, theirState) ->
-              ourStateUpdate.version() > theirState.version() ? ourStateUpdate : theirState);
+              (theirState == null || ourStateUpdate.version() > theirState.version())
+                  ? ourStateUpdate
+                  : theirState);
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
         bus.post(new ImportTerminated(ourTaskUpdate));
       }
