@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.error.HumanReadableException;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.thread.RateLimit;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -21,6 +22,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Semaphore;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.http.HttpStatus;
 
 @Singleton
 final class HostfullyHttpImpl implements HostfullyHttp {
@@ -38,7 +40,11 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final HostfullyHttpRecorder recorder;
 
   @Inject
-  HostfullyHttpImpl(Env env, HttpClient http, RateLimit.Factory rateLimitFactory, WallClock clock,
+  HostfullyHttpImpl(
+      Env env,
+      HttpClient http,
+      RateLimit.Factory rateLimitFactory,
+      WallClock clock,
       HostfullyHttpRecorder recorder) {
     this.env = env;
     this.http = http;
@@ -77,8 +83,10 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                   .GET()
                   .build(),
               HttpResponse.BodyHandlers.ofString());
-      if (response.statusCode() == 403) {
-        throw new HostfullyApiKeyException(response.body());
+      if (response.statusCode() == HttpStatus.SC_FORBIDDEN
+          || response.statusCode() == HttpStatus.SC_UNAUTHORIZED) {
+        throw new HumanReadableException(
+            "This API key does not appear to be valid.", response.body());
       }
       if (response.statusCode() >= 400) {
         logger.atSevere().log("failed GET of %s; body: %s", url, response.body());
