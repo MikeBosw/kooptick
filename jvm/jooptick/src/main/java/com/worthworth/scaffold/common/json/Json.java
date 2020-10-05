@@ -37,15 +37,17 @@ public final class Json {
   }
 
   public static ImmutableJsonElement toImmutable(JsonElement element) {
-    ImmutableJsonElement copy;
-    if (element instanceof JsonArray ja) {
-      copy = new ImmutableJsonArray(ja);
+    ImmutableJsonElement immutable;
+    if (element instanceof ImmutableJsonElement je) {
+      immutable = je;
+    } else if (element instanceof JsonArray ja) {
+      immutable = new ImmutableJsonArray(ja);
     } else if (element instanceof JsonObject jo) {
-      copy = new ImmutableJsonObject(jo);
+      immutable = new ImmutableJsonObject(jo);
     } else {
-      copy = new ImmutableJsonPrimitive(element);
+      immutable = new ImmutableJsonPrimitive(element);
     }
-    return copy;
+    return immutable;
   }
 
   @SuppressWarnings({"unused", "RedundantSuppression"})
