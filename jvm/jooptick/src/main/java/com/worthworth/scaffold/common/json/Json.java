@@ -9,16 +9,12 @@ import java.util.Optional;
 public final class Json {
   @SuppressWarnings({"unused", "RedundantSuppression"})
   public static ImmutableJsonObject toImmutableObject(JsonElement object) {
-    return (object instanceof ImmutableJsonObject ijo)
-        ? ijo
-        : new ImmutableJsonObject(object.getAsJsonObject());
+    return new ImmutableJsonObject(object.getAsJsonObject());
   }
 
   @SuppressWarnings({"unused", "RedundantSuppression"})
   public static ImmutableJsonArray toImmutableArray(JsonElement object) {
-    return (object instanceof ImmutableJsonArray ija)
-        ? ija
-        : new ImmutableJsonArray(object.getAsJsonArray());
+    return new ImmutableJsonArray(object.getAsJsonArray());
   }
 
   @SuppressWarnings({"unused", "RedundantSuppression"})
@@ -38,9 +34,7 @@ public final class Json {
 
   public static ImmutableJsonElement toImmutable(JsonElement element) {
     ImmutableJsonElement immutable;
-    if (element instanceof ImmutableJsonElement je) {
-      immutable = je;
-    } else if (element instanceof JsonArray ja) {
+    if (element instanceof JsonArray ja) {
       immutable = new ImmutableJsonArray(ja);
     } else if (element instanceof JsonObject jo) {
       immutable = new ImmutableJsonObject(jo);
@@ -62,12 +56,13 @@ public final class Json {
 
   @SuppressWarnings({"unused", "RedundantSuppression"})
   public static SafeGetter from(ImmutableJsonObject object) {
-    return property ->
-        !object.containsKey(property)
-            ? Optional.empty()
-            : object.get(property).isJsonNull()
-                ? Optional.empty()
-                : Optional.of(object.get(property));
+    return property -> {
+      if (!object.containsKey(property)) {
+        return Optional.empty();
+      }
+      JsonElement element = object.get(property).deepCopy();
+      return element.isJsonNull() ? Optional.empty() : Optional.of(element);
+    };
   }
 
   public interface SafeGetter {

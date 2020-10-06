@@ -358,10 +358,12 @@ public final class IntegrationScheduler {
       final var taskClaimResult =
           taskByRequest.computeIfPresent(
               taskAvailable.request(),
-              (r, t) ->
-                  (t == taskAvailable && t.availability() == TaskAvailability.AVAILABLE)
-                      ? taskClaimAttempted
-                      : t);
+              (r, t) -> {
+                if (t == taskAvailable && t.availability() == TaskAvailability.AVAILABLE) {
+                  return taskClaimAttempted;
+                }
+                return t;
+              });
       if (taskClaimResult == taskClaimAttempted) {
         // we got it
         result =

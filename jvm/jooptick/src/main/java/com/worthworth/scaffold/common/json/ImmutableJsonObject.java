@@ -10,28 +10,28 @@ import java.util.Collection;
 import java.util.Set;
 import javax.validation.constraints.NotNull;
 
-public final class ImmutableJsonObject extends ImmutableJsonElement
-    implements DefaultMap<String, JsonElement> {
+public final class ImmutableJsonObject
+    implements ImmutableJsonElement, DefaultMap<String, ImmutableJsonElement> {
 
-  private final ImmutableMap<String, JsonElement> elements;
+  private final ImmutableMap<String, ImmutableJsonElement> elements;
   private final JsonObject object;
 
   ImmutableJsonObject(JsonObject object) {
-    this.object = deepImmutableCopy(object);
-    this.elements = ImmutableMap.copyOf(this.object.entrySet());
+    this.object = object.deepCopy();
+    this.elements = deepImmutableCopy(this.object);
   }
 
-  private JsonObject deepImmutableCopy(JsonObject object) {
-    JsonObject result = new JsonObject();
+  private ImmutableMap<String, ImmutableJsonElement> deepImmutableCopy(JsonObject object) {
+    ImmutableMap.Builder<String, ImmutableJsonElement> result = ImmutableMap.builder();
     for (Entry<String, JsonElement> entry : object.entrySet()) {
-      result.add(entry.getKey(), Json.toImmutable(entry.getValue()));
+      result.put(entry.getKey(), Json.toImmutable(entry.getValue()));
     }
-    return result;
+    return result.build();
   }
 
   @Override
   public JsonElement deepCopy() {
-    return this;
+    return this.object.deepCopy();
   }
 
   @Override
@@ -40,13 +40,13 @@ public final class ImmutableJsonObject extends ImmutableJsonElement
   }
 
   @Override
-  public Collection<JsonElement> values() {
+  public Collection<ImmutableJsonElement> values() {
     return elements.values();
   }
 
   @NotNull
   @Override
-  public Set<Entry<String, JsonElement>> entrySet() {
+  public Set<Entry<String, ImmutableJsonElement>> entrySet() {
     return elements.entrySet();
   }
 
@@ -119,9 +119,7 @@ public final class ImmutableJsonObject extends ImmutableJsonElement
 
   @Override
   public boolean equals(Object o) {
-    return (o == this)
-        || (o instanceof ImmutableJsonObject ijo && ijo.elements.equals(elements))
-        || (o instanceof JsonObject jo && jo.equals(this.object));
+    return (o == this) || (o instanceof ImmutableJsonObject ijo && ijo.elements.equals(elements));
   }
 
   @Override
@@ -132,11 +130,6 @@ public final class ImmutableJsonObject extends ImmutableJsonElement
   @Override
   public String toString() {
     return object.toString();
-  }
-
-  @Override
-  public boolean isJsonObject() {
-    return true;
   }
 
   @Override

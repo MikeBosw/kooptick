@@ -1,15 +1,39 @@
 package com.worthworth.scaffold.common.json;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
-public abstract class ImmutableJsonElement extends JsonElement {
+public interface ImmutableJsonElement {
   @SuppressWarnings({"unused", "RedundantSuppression"})
-  public ImmutableJsonObject getAsImmutableJsonObject() {
+  default ImmutableJsonObject getAsImmutableJsonObject() {
     return Json.toImmutable(this.getAsJsonObject());
   }
 
   @SuppressWarnings({"unused", "RedundantSuppression"})
-  public ImmutableJsonArray getAsImmutableJsonArray() {
+  default ImmutableJsonArray getAsImmutableJsonArray() {
     return Json.toImmutable(this.getAsJsonArray());
+  }
+
+  default JsonObject getAsJsonObject() {
+    return deepCopy().getAsJsonObject();
+  }
+
+  default JsonArray getAsJsonArray() {
+    return deepCopy().getAsJsonArray();
+  }
+
+  JsonElement deepCopy();
+
+  default ImmutableJsonPrimitive getAsPrimitive() {
+    throw new UnsupportedOperationException("Not a JSON primitive.");
+  }
+
+  default String getAsString() {
+    return getAsPrimitive().getAsString();
+  }
+
+  default boolean isJsonNull() {
+    return getAsPrimitive().isJsonNull();
   }
 }

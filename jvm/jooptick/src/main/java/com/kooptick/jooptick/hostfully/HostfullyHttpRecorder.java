@@ -16,7 +16,6 @@ import com.kooptick.jooptick.entity.Pair;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.flags.Flags;
-import com.worthworth.scaffold.common.json.Json;
 import com.worthworth.scaffold.common.logging.Logging;
 import java.io.File;
 import java.io.IOException;
@@ -56,7 +55,7 @@ final class HostfullyHttpRecorder {
     Flags.initFlagz(args);
     HostfullyHttpRecorder recorder = new HostfullyHttpRecorder(Env.DEV);
     String apiKey = System.getenv("HOSTFULLY_API_KEY");
-    recorder.record(new HostfullyCredentials(apiKey), "/example", Json.parseImmutable("{}"));
+    recorder.record(new HostfullyCredentials(apiKey), "/example", JsonParser.parseString("{}"));
     recorder.executor.shutdown();
     recorder.executor.awaitTermination(1, TimeUnit.SECONDS);
     recorder.load();
@@ -145,7 +144,7 @@ final class HostfullyHttpRecorder {
         }
         recordingByUri.put(
             new Pair<>(recording.credentials, recording.url),
-            Json.toImmutable(recording.content.getAsJsonObject().get("response")));
+            recording.content.getAsJsonObject().get("response"));
       }
     }
     return recordingByUri.build();

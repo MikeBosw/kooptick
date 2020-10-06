@@ -5,34 +5,31 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import java.util.Iterator;
 
-public final class ImmutableJsonArray extends ImmutableJsonElement
-    implements Iterable<JsonElement> {
+public final class ImmutableJsonArray
+    implements ImmutableJsonElement, Iterable<ImmutableJsonElement> {
   private final JsonArray array;
-  private final ImmutableList<JsonElement> elements;
+  private final ImmutableList<ImmutableJsonElement> elements;
 
   public ImmutableJsonArray(JsonArray array) {
-    this.array = deepImmutableCopy(array);
-    elements = ImmutableList.copyOf(this.array);
+    this.array = array.deepCopy();
+    elements = deepImmutableCopy(this.array);
   }
 
-  private JsonArray deepImmutableCopy(JsonArray array) {
-    if (array.size() != 0) {
-      JsonArray result = new JsonArray(array.size());
-      for (JsonElement element : array) {
-        result.add(Json.toImmutable(element));
-      }
-      return result;
+  private ImmutableList<ImmutableJsonElement> deepImmutableCopy(JsonArray array) {
+    ImmutableList.Builder<ImmutableJsonElement> elements = ImmutableList.builder();
+    for (JsonElement element : array) {
+      elements.add(Json.toImmutable(element));
     }
-    return array;
+    return elements.build();
   }
 
   @Override
-  public ImmutableJsonArray deepCopy() {
-    return this;
+  public JsonArray deepCopy() {
+    return this.array.deepCopy();
   }
 
   @Override
-  public Iterator<JsonElement> iterator() {
+  public Iterator<ImmutableJsonElement> iterator() {
     return elements.iterator();
   }
 
@@ -43,19 +40,12 @@ public final class ImmutableJsonArray extends ImmutableJsonElement
 
   @Override
   public boolean equals(Object o) {
-    return (o == this)
-        || (o instanceof ImmutableJsonArray ija && ija.elements.equals(elements))
-        || (o instanceof JsonArray ja && ja.equals(this.array));
+    return (o == this) || (o instanceof ImmutableJsonArray ija && ija.elements.equals(elements));
   }
 
   @Override
   public int hashCode() {
     return elements.hashCode();
-  }
-
-  @Override
-  public boolean isJsonArray() {
-    return true;
   }
 
   @Override
