@@ -185,6 +185,5 @@ const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<string, 
     }
   })
   feeByName.set(SYNTHETIC_MYSTERY_FEE, stringToCents(b.blob.total) - stringToCents(b.blob.subTotal))
-  console.log("feeByName for " + b.blob.leadUid + ": " + JSON.stringify(feeByName), feeByName)
   return feeByName
 }
