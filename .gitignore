@@ -6,3 +6,4 @@ var/
 .terraform
 *.tfstate
 *.tfstate.*
+jvm/out
