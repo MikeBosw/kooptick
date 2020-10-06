@@ -6,8 +6,12 @@ import { Grid, IconButton } from "@material-ui/core"
 import { Assignment, Home, PeopleAlt } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../lib/screen"
+import { MIDPOINT_COLOR } from "../lib/theme"
 
 const styles = () => ({
+  midColorIconButton: {
+    color: MIDPOINT_COLOR,
+  },
   blackIconButton: {
     color: "black",
   },
@@ -30,7 +34,7 @@ const DashboardPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <WhenReady loading={loading} error={error}>
-        <Grid container direction={cramped ? "column" : "row"}>
+        <Grid container direction="column">
           <Grid item>
             <IconButton className={classes.blackIconButton}>
               <Home />
