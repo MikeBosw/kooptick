@@ -7,6 +7,26 @@
 - table:
     schema: public
     name: booking
+  object_relationships:
+  - name: hostfully_booking_lead
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: hostfully_booking_lead
+        column_mapping:
+          id: kooptick_id
+  - name: hostfully_booking_order
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: hostfully_booking_order
+        column_mapping:
+          id: kooptick_id
+  - name: realty
+    using:
+      foreign_key_constraint_on: realty_id
 - table:
     schema: public
     name: booking_revision
@@ -25,12 +45,20 @@
 - table:
     schema: public
     name: hostfully_booking_lead
+  object_relationships:
+  - name: booking
+    using:
+      foreign_key_constraint_on: kooptick_id
 - table:
     schema: public
     name: hostfully_booking_lead_revision
 - table:
     schema: public
     name: hostfully_booking_order
+  object_relationships:
+  - name: booking
+    using:
+      foreign_key_constraint_on: kooptick_id
 - table:
     schema: public
     name: hostfully_booking_order_revision
