@@ -114,7 +114,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
                   })
                   .catch((e) => {
                     alerter.tellKooptian(
-                      `There was an error starting the import. Please try again or contact ${HELP}.`
+                      "Oh no! An error just occurred. Please wait a minute and try again."
                     )
                     alerter.tellAdmin(
                       "failure to request new import",

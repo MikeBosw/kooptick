@@ -2,9 +2,23 @@ import Layout from "../component/layout"
 import React, { useEffect } from "react"
 import WhenReady from "../component/when-ready"
 import { KooptianClients, useClientStream } from "../lib/data/data-ops"
+import { Grid, IconButton } from "@material-ui/core"
+import { Assignment, Home, PeopleAlt } from "@material-ui/icons"
+import { makeStyles } from "@material-ui/core/styles"
+import { useCramped } from "../lib/screen"
+
+const styles = () => ({
+  blackIconButton: {
+    color: "black",
+  },
+})
+
+const useStyles = makeStyles(styles)
 
 const DashboardPage: React.FunctionComponent = () => {
   const { data, error, loading } = useClientStream()
+  const classes = useStyles()
+  const cramped = useCramped()
   useEffect(() => {
     if (error || loading) {
       return
@@ -16,7 +30,26 @@ const DashboardPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <WhenReady loading={loading} error={error}>
-        hi there, adult Kooptian
+        <Grid container direction={cramped ? "column" : "row"}>
+          <Grid item>
+            <IconButton className={classes.blackIconButton}>
+              <Home />
+              &nbsp;Properties
+            </IconButton>
+          </Grid>
+          <Grid>
+            <IconButton className={classes.blackIconButton}>
+              <PeopleAlt />
+              &nbsp;Clients
+            </IconButton>
+          </Grid>
+          <Grid>
+            <IconButton className={classes.blackIconButton}>
+              <Assignment />
+              &nbsp;Invoices
+            </IconButton>
+          </Grid>
+        </Grid>
       </WhenReady>
     </Layout>
   )
