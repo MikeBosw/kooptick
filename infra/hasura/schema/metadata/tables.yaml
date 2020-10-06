@@ -39,6 +39,18 @@
 - table:
     schema: public
     name: client
+  object_relationships:
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
+  array_relationships:
+  - name: realties
+    using:
+      foreign_key_constraint_on:
+        column: client_id
+        table:
+          schema: public
+          name: realty
 - table:
     schema: public
     name: client_revision
@@ -160,6 +172,13 @@
     schema: public
     name: kooptian
   array_relationships:
+  - name: clients
+    using:
+      foreign_key_constraint_on:
+        column: kooptian_id
+        table:
+          schema: public
+          name: client
   - name: import_requests
     using:
       foreign_key_constraint_on:
@@ -167,6 +186,13 @@
         table:
           schema: public
           name: import_request
+  - name: realties
+    using:
+      foreign_key_constraint_on:
+        column: kooptian_id
+        table:
+          schema: public
+          name: realty
   insert_permissions:
   - role: kooptian
     permission:
@@ -200,6 +226,18 @@
 - table:
     schema: public
     name: realty
+  object_relationships:
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
+  array_relationships:
+  - name: bookings
+    using:
+      foreign_key_constraint_on:
+        column: realty_id
+        table:
+          schema: public
+          name: booking
 - table:
     schema: public
     name: realty_revision

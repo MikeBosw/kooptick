@@ -1,0 +1,15 @@
+{
+  "name": "KTG schema",
+  "schemaPath": "./web/graphql.schema.json",
+  "extensions": {
+    "endpoints": {
+      "KTG local endpoint": {
+        "url": "http://localhost:8083/v1/graphql",
+        "headers": {
+          "X-Hasura-Admin-Secret": "T5eGsmGtVwBosWa9txyTQjD6zdgcm3pSWDahiSCmf9Bmca2ONkwCWOlvgKCBnuvX"
+        },
+        "introspect": true
+      }
+    }
+  }
+}
