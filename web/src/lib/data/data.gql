@@ -1,37 +1,37 @@
 query StreamAll($username: String!) {
-  client(where: { kooptian: { username: { _eq: $username } } }) {
+  realty(where: { kooptian: { username: { _eq: $username } } }) {
     id
-    email
-    first_name
-    last_name
-    phone_number
-    realties {
+    address
+    name
+    time_zone_id
+    client {
       id
-      address
-      name
-      time_zone_id
-      bookings(
-        where: {
-          hostfully_booking_lead: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+      email
+      first_name
+      last_name
+      phone_number
+    }
+    bookings(
+      where: {
+        hostfully_booking_lead: {
+          _not: {
+            _or: [
+              { blob: { _contains: { status: "BLOCKED" } } }
+              { blob: { _contains: { status: "DECLINED" } } }
+              { blob: { _contains: { status: "CLOSED_HOLD" } } }
+            ]
           }
         }
-      ) {
-        id
-        start_ts
-        end_ts
-        hostfully_booking_lead {
-          blob
-        }
-        hostfully_booking_order {
-          blob
-        }
+      }
+    ) {
+      id
+      start_ts
+      end_ts
+      hostfully_booking_lead {
+        blob
+      }
+      hostfully_booking_order {
+        blob
       }
     }
   }

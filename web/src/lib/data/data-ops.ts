@@ -11,39 +11,39 @@ import { stringToCents } from "../money/money"
 
 const STREAM_ALL = gql`
   subscription StreamAll($username: String!) {
-    client(where: { kooptian: { username: { _eq: $username } } }) {
+    realty(where: { kooptian: { username: { _eq: $username } } }) {
       id
-      email
-      first_name
-      last_name
-      phone_number
-      realties {
+      address
+      name
+      time_zone_id
+      client {
         id
-        address
-        name
-        time_zone_id
-        bookings(
-          where: {
-            hostfully_booking_lead: {
-              _not: {
-                _or: [
-                  { blob: { _contains: { status: "BLOCKED" } } }
-                  { blob: { _contains: { status: "DECLINED" } } }
-                  { blob: { _contains: { status: "CLOSED_HOLD" } } }
-                ]
-              }
+        email
+        first_name
+        last_name
+        phone_number
+      }
+      bookings(
+        where: {
+          hostfully_booking_lead: {
+            _not: {
+              _or: [
+                { blob: { _contains: { status: "BLOCKED" } } }
+                { blob: { _contains: { status: "DECLINED" } } }
+                { blob: { _contains: { status: "CLOSED_HOLD" } } }
+              ]
             }
           }
-        ) {
-          id
-          start_ts
-          end_ts
-          hostfully_booking_lead {
-            blob
-          }
-          hostfully_booking_order {
-            blob
-          }
+        }
+      ) {
+        id
+        start_ts
+        end_ts
+        hostfully_booking_lead {
+          blob
+        }
+        hostfully_booking_order {
+          blob
         }
       }
     }
@@ -56,13 +56,84 @@ export type RealtyBookings = {
 }
 
 export type ClientRealties = {
-  readonly client: Client
+  readonly client?: Client
   readonly realties: ReadonlyArray<RealtyBookings>
+}
+
+type ClientRealtiesMutable = {
+  readonly client?: Client
+  readonly realties: Array<RealtyBookings>
 }
 
 export type KooptianClients = {
   readonly kooptian: Kooptian
   readonly clients: ReadonlyArray<ClientRealties>
+}
+
+export const useClientStream = (): KtgStream<KooptianClients> => {
+  if (!process.browser) {
+    return { loading: true, signedOut: true }
+  }
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return { loading: false, signedOut: true }
+  }
+  const { data: info, error, loading } = useSubscription<StreamAllSubscription>(STREAM_ALL, {
+    variables: { username: kooptian.username },
+  })
+  if (error || loading) {
+    return { error, loading }
+  }
+
+  const realties = (info?.realty || []).map((r) => {
+    const bookings: Booking[] = r.bookings
+      // all their bookings have date/time/status info, but not all have financial info
+      .filter((b) => !!b.hostfully_booking_order)
+      .map(
+        (b): Booking => {
+          const order = mustBe(b.hostfully_booking_order)
+          const lead = mustBe(b.hostfully_booking_lead)
+          return {
+            id: b.id,
+            startTs: b.start_ts,
+            endTs: b.end_ts,
+            revenueCents: stringToCents(order.blob.subTotal),
+            feeCentsByName: getFees(order),
+            status: lead.blob.status || "UNKNOWN",
+          }
+        }
+      )
+    const realty: RealtyBookings = { realty: r, bookings }
+    const c = r.client
+    return {
+      client: c
+        ? {
+          id: c.id,
+          email: c.email,
+          firstName: c.first_name,
+          lastName: c.last_name,
+          phoneNumber: c.phone_number,
+        }
+        : undefined,
+      realty,
+    }
+  })
+
+  const clients = new Array<ClientRealtiesMutable>()
+  realties.forEach((realty) => {
+    const client = clients.find((c) => c.client === realty.client)
+    if (!client) {
+      clients.push({ client: realty.client, realties: [realty.realty] })
+    } else {
+      client.realties.push(realty.realty)
+    }
+  })
+
+  const data = {
+    clients,
+    kooptian,
+  }
+  return { data, loading: false }
 }
 
 const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<string, number> => {
@@ -116,66 +187,4 @@ const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<string, 
   feeByName.set(SYNTHETIC_MYSTERY_FEE, stringToCents(b.blob.total) - stringToCents(b.blob.subTotal))
   console.log("feeByName for " + b.blob.leadUid + ": " + JSON.stringify(feeByName), feeByName)
   return feeByName
-}
-
-export const useClientStream = (): KtgStream<KooptianClients> => {
-  if (!process.browser) {
-    return { loading: true, signedOut: true }
-  }
-  const { kooptian } = useAuth()
-  if (!kooptian) {
-    return { loading: false, signedOut: true }
-  }
-  const { data: info, error, loading } = useSubscription<StreamAllSubscription>(STREAM_ALL, {
-    variables: { username: kooptian.username },
-  })
-  if (error || loading) {
-    return { error, loading }
-  }
-  const clients = (info?.client || []).map(
-    (c): ClientRealties => {
-      const realties: RealtyBookings[] = c.realties.map(
-        (r): RealtyBookings => {
-          const bookings: Booking[] = r.bookings
-            // all their bookings have date/time/status info, but not all have financial info
-            .filter((b) => !!b.hostfully_booking_order)
-            .map(
-              (b): Booking => {
-                const order = mustBe(b.hostfully_booking_order)
-                const lead = mustBe(b.hostfully_booking_lead)
-                return {
-                  id: b.id,
-                  startTs: b.start_ts,
-                  endTs: b.end_ts,
-                  revenueCents: stringToCents(order.blob.subTotal),
-                  feeCentsByName: getFees(order),
-                  status: lead.blob.status || "UNKNOWN",
-                }
-              }
-            )
-          return {
-            realty: {
-              ...r,
-            },
-            bookings: bookings,
-          }
-        }
-      )
-      return {
-        client: {
-          id: c.id,
-          email: c.email,
-          firstName: c.first_name,
-          lastName: c.last_name,
-          phoneNumber: c.phone_number,
-        },
-        realties: realties,
-      }
-    }
-  )
-  const data = {
-    clients,
-    kooptian,
-  }
-  return { data, loading: false }
 }
