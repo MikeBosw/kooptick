@@ -27,6 +27,19 @@
   - name: realty
     using:
       foreign_key_constraint_on: realty_id
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - start_ts
+      - end_ts
+      - realty_id
+      filter:
+        realty:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: booking_revision
@@ -40,6 +53,14 @@
     schema: public
     name: client
   object_relationships:
+  - name: hostfully_client
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: hostfully_client
+        column_mapping:
+          id: kooptick_id
   - name: kooptian
     using:
       foreign_key_constraint_on: kooptian_id
@@ -51,6 +72,21 @@
         table:
           schema: public
           name: realty
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - kooptian_id
+      - email
+      - first_name
+      - last_name
+      - mailing_address
+      - phone_number
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: client_revision
@@ -61,6 +97,20 @@
   - name: booking
     using:
       foreign_key_constraint_on: kooptick_id
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - kooptick_id
+      - hostfully_id
+      - blob
+      - import_ts
+      filter:
+        booking:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: hostfully_booking_lead_revision
@@ -71,18 +121,67 @@
   - name: booking
     using:
       foreign_key_constraint_on: kooptick_id
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - kooptick_id
+      - hostfully_id
+      - blob
+      - import_ts
+      - hostfully_lead_id
+      filter:
+        booking:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: hostfully_booking_order_revision
 - table:
     schema: public
     name: hostfully_client
+  object_relationships:
+  - name: client
+    using:
+      foreign_key_constraint_on: kooptick_id
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - blob
+      - hostfully_id
+      - import_ts
+      - kooptick_id
+      filter:
+        client:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: hostfully_client_revision
 - table:
     schema: public
     name: hostfully_realty
+  object_relationships:
+  - name: realty
+    using:
+      foreign_key_constraint_on: kooptick_id
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - kooptick_id
+      - hostfully_id
+      - blob
+      - import_ts
+      filter:
+        realty:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: hostfully_realty_revision
@@ -227,6 +326,17 @@
     schema: public
     name: realty
   object_relationships:
+  - name: client
+    using:
+      foreign_key_constraint_on: client_id
+  - name: hostfully_realty
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: hostfully_realty
+        column_mapping:
+          id: kooptick_id
   - name: kooptian
     using:
       foreign_key_constraint_on: kooptian_id
@@ -238,6 +348,20 @@
         table:
           schema: public
           name: booking
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - kooptian_id
+      - name
+      - client_id
+      - address
+      - time_zone_id
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: realty_revision
