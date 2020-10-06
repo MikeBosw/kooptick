@@ -1,0 +1,15 @@
+export const stringToCents: (s: string) => number = (s) => {
+  const sDigitsOnly = s.replace(/[^0-9.-]/, "")
+  if (sDigitsOnly.indexOf(".") < 0) {
+    return Number(sDigitsOnly) * 100
+  }
+  const beforeDecimal = sDigitsOnly.substring(0, sDigitsOnly.indexOf("."))
+  const afterDecimal = sDigitsOnly.substring(sDigitsOnly.indexOf(".") + 1)
+  if (!beforeDecimal.match(/^-?[0-9]+$/)) {
+    throw new Error("not a valid currency amount: " + s)
+  }
+  if (!afterDecimal.match(/^[0-9]?[0-9]?$/)) {
+    throw new Error("not a valid currency amount: " + s)
+  }
+  return Number.parseInt(beforeDecimal) * 100 + Number.parseInt(afterDecimal.padEnd(2, "0"))
+}

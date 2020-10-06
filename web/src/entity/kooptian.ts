@@ -1,10 +1,10 @@
 type Kooptian = {
-  id: string
-  username: string
-  email: string
-  email_verified: boolean
-  given_name?: string
-  family_name?: string
+  readonly id: string
+  readonly username: string
+  readonly email: string
+  readonly email_verified: boolean
+  readonly given_name?: string
+  readonly family_name?: string
 }
 
 export default Kooptian
