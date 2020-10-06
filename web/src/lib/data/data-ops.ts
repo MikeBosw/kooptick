@@ -50,17 +50,17 @@ const STREAM_ALL = gql`
   }
 `
 
-type RealtyBookings = {
+export type RealtyBookings = {
   readonly realty: Realty
   readonly bookings: ReadonlyArray<Booking>
 }
 
-type ClientRealties = {
+export type ClientRealties = {
   readonly client: Client
   readonly realties: ReadonlyArray<RealtyBookings>
 }
 
-type KooptianClients = {
+export type KooptianClients = {
   readonly kooptian: Kooptian
   readonly clients: ReadonlyArray<ClientRealties>
 }
@@ -113,7 +113,8 @@ const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<string, 
       feeByName.set(name, fees[0])
     }
   })
-  feeByName.set(SYNTHETIC_MYSTERY_FEE, b.blob.total - b.blob.subTotal)
+  feeByName.set(SYNTHETIC_MYSTERY_FEE, stringToCents(b.blob.total) - stringToCents(b.blob.subTotal))
+  console.log("feeByName for " + b.blob.leadUid + ": " + JSON.stringify(feeByName), feeByName)
   return feeByName
 }
 
