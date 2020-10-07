@@ -64,4 +64,16 @@ public record ImportState(
         successness,
         Optional.of(blobFromHostfully));
   }
+
+  /** Returns the same thing as {@link #blank}, but with version incremented instead of 0. */
+  public ImportState withRerunReadiness() {
+    return new ImportState(
+        requestId,
+        version + 1,
+        vendor,
+        ImportStatus.NOT_YET_STARTED,
+        NO_FAILURES,
+        ImportSuccess.NON_SUCCESS,
+        noHostfullyBlob());
+  }
 }

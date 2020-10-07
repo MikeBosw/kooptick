@@ -200,6 +200,7 @@ public final class IntegrationScheduler {
                   ? ourStateUpdate
                   : theirState);
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
+        logger.atInfo().log("import terminated: %s", ourTaskUpdate.importState());
         bus.post(new ImportTerminated(ourTaskUpdate));
       }
     }
@@ -418,11 +419,23 @@ public final class IntegrationScheduler {
             "found a non-Hostfully import request, which will be ignored: %s", integration);
         continue;
       }
-      boolean isRerun = integration.state().status() == ImportStatus.TERMINATED;
-      ImportState state =
-          isRerun
-              ? ImportState.blank(integration.request().id(), Vendor.HOSTFULLY)
-              : integration.state();
+      ImportState state = integration.state();
+      boolean isRerun = state.version() > 0;
+      if (isRerun) {
+        ImportTask task = taskByRequest.get(integration.request());
+        if (task != null) {
+          if ((task.availability() != TaskAvailability.AVAILABLE
+              || task.waitUntil().orElse(Instant.MIN).isAfter(clock.rightNow())
+              || task.importState().status() != ImportStatus.TERMINATED
+              || task.importState().version() > state.version())) {
+            return;
+          }
+          if (!taskByRequest.remove(integration.request(), task)) {
+            return;
+          }
+        }
+        db.updateImport(state);
+      }
       enqueue(integration.request(), state, isRerun);
     }
   }

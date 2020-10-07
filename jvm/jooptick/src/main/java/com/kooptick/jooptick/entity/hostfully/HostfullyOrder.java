@@ -11,20 +11,25 @@ public record HostfullyOrder(
     Optional<HostfullyOrderId> id, HostfullyLeadId leadId, ImmutableJsonObject blob) {
 
   public HostfullyOrder {
-    checkArgument(
-        id.map(v -> v.value().equals(blob.get("uid").getAsString()))
-            .orElse(blob.get("uid").isJsonNull()));
+    checkArgument(id.equals(getUid(blob.getAsJsonObject())));
     checkArgument(leadId.value().equals(blob.get("leadUid").getAsString()));
   }
 
   public HostfullyOrder(JsonObject blob) {
-    this(
-        // before November 2019, they didn't have UIDs for orders
-        Optional.ofNullable(
-            blob.get("uid").isJsonNull()
-                ? null
-                : new HostfullyOrderId(blob.get("uid").getAsString())),
-        new HostfullyLeadId(blob.get("leadUid").getAsString()),
-        Json.toImmutable(blob));
+    this(getUid(blob), getLeadUid(blob), Json.toImmutable(blob));
+  }
+
+  private static HostfullyLeadId getLeadUid(JsonObject blob) {
+    return new HostfullyLeadId(blob.get("leadUid").getAsString());
+  }
+
+  private static Optional<HostfullyOrderId> getUid(JsonObject blob) {
+    // before November 2019, they didn't have UIDs for orders
+    return Optional.ofNullable(blob.get("uid"))
+        .flatMap(
+            uid ->
+                uid.isJsonNull()
+                    ? Optional.empty()
+                    : Optional.of(new HostfullyOrderId(uid.getAsString())));
   }
 }

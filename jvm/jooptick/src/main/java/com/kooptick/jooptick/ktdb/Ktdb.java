@@ -101,8 +101,11 @@ public final class Ktdb {
                         new Kooptian(row.kooptianId, row.username),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.details.apiKey))),
-                    row.state.orElse(
-                        ImportState.blank(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
+                    row.state
+                        .map(ImportState::withRerunReadiness)
+                        .orElse(
+                            ImportState.blank(
+                                new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
         .collect(toImmutableList());
   }
 
@@ -457,7 +460,7 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
                                       """
   INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
   VALUES (:kooptick_id, :hostfully_id, :blob::jsonb, :hostfully_lead_id)
-  ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
+  ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb
   """)
                                   .bind("kooptick_id", booking.id())
                                   .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
