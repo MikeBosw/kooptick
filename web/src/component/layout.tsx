@@ -18,7 +18,7 @@ const useStyles = makeStyles({
   },
   middleGrid: {
     height: "calc(100vh - 200px)",
-    flexDirection: "column",
+    width: "100vw",
   },
   layout: {},
 })
@@ -38,7 +38,6 @@ const Layout: React.FunctionComponent<{ restricted: boolean; stretch?: boolean }
     }
   }, [kooptian])
   const showLoggedInFrame = !pending && !!kooptian
-  console.log("stretch:", stretch)
   return (
     <Main
       header={showLoggedInFrame}
@@ -75,13 +74,24 @@ const Main: React.FunctionComponent<{
           <Grid
             container
             direction={"row"}
+            alignContent={"stretch"}
+            alignItems={"stretch"}
             className={classes.mainGrid}
             justify={"space-around"}
             spacing={0}
           >
             <Grid item>
-              <Grid container direction={"column"} className={classes.middleGrid} spacing={0}>
-                {children}
+              <Grid
+                container
+                direction={"column"}
+                className={classes.middleGrid}
+                spacing={0}
+                alignContent={"stretch"}
+                alignItems={"stretch"}
+              >
+                <Grid item style={{ height: "100%" }}>
+                  {children}
+                </Grid>
               </Grid>
             </Grid>
           </Grid>

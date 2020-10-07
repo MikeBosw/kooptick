@@ -4,7 +4,7 @@ import IntegrationView from "../../component/integration/integration-view"
 
 const OnboardSubPage: React.FunctionComponent = () => {
   return (
-    <Layout restricted={true}>
+    <Layout restricted={true} stretch={false}>
       <IntegrationView />
     </Layout>
   )
