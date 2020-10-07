@@ -1,9 +1,28 @@
 - table:
     schema: public
     name: activity
+  object_relationships:
+  - name: client
+    using:
+      foreign_key_constraint_on: client_id
+  - name: realty
+    using:
+      foreign_key_constraint_on: realty_id
+  array_relationships:
+  - name: activity_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: activity_revision
 - table:
     schema: public
     name: activity_revision
+  object_relationships:
+  - name: activity
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: booking
@@ -27,6 +46,14 @@
   - name: realty
     using:
       foreign_key_constraint_on: realty_id
+  array_relationships:
+  - name: booking_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: booking_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -43,12 +70,28 @@
 - table:
     schema: public
     name: booking_revision
+  object_relationships:
+  - name: booking
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: booking_valuation
+  array_relationships:
+  - name: booking_valuation_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: booking_valuation_revision
 - table:
     schema: public
     name: booking_valuation_revision
+  object_relationships:
+  - name: booking_valuation
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: client
@@ -65,6 +108,27 @@
     using:
       foreign_key_constraint_on: kooptian_id
   array_relationships:
+  - name: activities
+    using:
+      foreign_key_constraint_on:
+        column: client_id
+        table:
+          schema: public
+          name: activity
+  - name: client_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: client_revision
+  - name: invoices
+    using:
+      foreign_key_constraint_on:
+        column: client_id
+        table:
+          schema: public
+          name: invoice
   - name: realties
     using:
       foreign_key_constraint_on:
@@ -90,6 +154,10 @@
 - table:
     schema: public
     name: client_revision
+  object_relationships:
+  - name: client
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: hostfully_booking_lead
@@ -97,6 +165,14 @@
   - name: booking
     using:
       foreign_key_constraint_on: kooptick_id
+  array_relationships:
+  - name: hostfully_booking_lead_revisions
+    using:
+      foreign_key_constraint_on:
+        column: kooptick_id
+        table:
+          schema: public
+          name: hostfully_booking_lead_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -114,6 +190,10 @@
 - table:
     schema: public
     name: hostfully_booking_lead_revision
+  object_relationships:
+  - name: hostfully_booking_lead
+    using:
+      foreign_key_constraint_on: kooptick_id
 - table:
     schema: public
     name: hostfully_booking_order
@@ -121,6 +201,14 @@
   - name: booking
     using:
       foreign_key_constraint_on: kooptick_id
+  array_relationships:
+  - name: hostfully_booking_order_revisions
+    using:
+      foreign_key_constraint_on:
+        column: kooptick_id
+        table:
+          schema: public
+          name: hostfully_booking_order_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -139,6 +227,10 @@
 - table:
     schema: public
     name: hostfully_booking_order_revision
+  object_relationships:
+  - name: hostfully_booking_order
+    using:
+      foreign_key_constraint_on: kooptick_id
 - table:
     schema: public
     name: hostfully_client
@@ -146,6 +238,14 @@
   - name: client
     using:
       foreign_key_constraint_on: kooptick_id
+  array_relationships:
+  - name: hostfully_client_revisions
+    using:
+      foreign_key_constraint_on:
+        column: kooptick_id
+        table:
+          schema: public
+          name: hostfully_client_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -162,6 +262,10 @@
 - table:
     schema: public
     name: hostfully_client_revision
+  object_relationships:
+  - name: hostfully_client
+    using:
+      foreign_key_constraint_on: kooptick_id
 - table:
     schema: public
     name: hostfully_realty
@@ -169,6 +273,14 @@
   - name: realty
     using:
       foreign_key_constraint_on: kooptick_id
+  array_relationships:
+  - name: hostfully_realty_revisions
+    using:
+      foreign_key_constraint_on:
+        column: kooptick_id
+        table:
+          schema: public
+          name: hostfully_realty_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -185,6 +297,10 @@
 - table:
     schema: public
     name: hostfully_realty_revision
+  object_relationships:
+  - name: hostfully_realty
+    using:
+      foreign_key_constraint_on: kooptick_id
 - table:
     schema: public
     name: import_request
@@ -232,6 +348,14 @@
   - name: import_request
     using:
       foreign_key_constraint_on: import_request_id
+  array_relationships:
+  - name: import_state_blob_revisions
+    using:
+      foreign_key_constraint_on:
+        column: import_request_id
+        table:
+          schema: public
+          name: import_state_blob_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -249,24 +373,115 @@
 - table:
     schema: public
     name: import_state_blob_revision
+  object_relationships:
+  - name: import_state
+    using:
+      foreign_key_constraint_on: import_request_id
 - table:
     schema: public
     name: invoice
+  object_relationships:
+  - name: client
+    using:
+      foreign_key_constraint_on: client_id
+  array_relationships:
+  - name: invoice_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: invoice_revision
 - table:
     schema: public
     name: invoice_activity
+  object_relationships:
+  - name: activityRevisionByActivityIdActivityRevision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: activity_revision
+        column_mapping:
+          activity_id: id
+          activity_revision: revision
+  - name: invoice_revision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_revision
+        column_mapping:
+          starting_at_invoice_revision: revision
+          invoice_id: id
+  array_relationships:
+  - name: invoice_activity_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: invoice_activity_revision
 - table:
     schema: public
     name: invoice_activity_revision
+  object_relationships:
+  - name: invoice_activity
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: invoice_booking
+  object_relationships:
+  - name: bookingRevisionByBookingRevisionBookingId
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking_revision
+        column_mapping:
+          booking_revision: revision
+          booking_id: id
+  - name: bookingValuationRevisionByBookingValuationIdBookingValuationRevision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking_valuation_revision
+        column_mapping:
+          booking_valuation_id: id
+          booking_valuation_revision: revision
+  - name: invoice_revision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_revision
+        column_mapping:
+          starting_at_invoice_revision: revision
+          invoice_id: id
+  array_relationships:
+  - name: invoice_booking_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: invoice_booking_revision
 - table:
     schema: public
     name: invoice_booking_revision
+  object_relationships:
+  - name: invoice_booking
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: invoice_revision
+  object_relationships:
+  - name: invoice
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: kooptian
@@ -285,6 +500,13 @@
         table:
           schema: public
           name: import_request
+  - name: kooptian_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: kooptian_revision
   - name: realties
     using:
       foreign_key_constraint_on:
@@ -322,6 +544,10 @@
 - table:
     schema: public
     name: kooptian_revision
+  object_relationships:
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: realty
@@ -341,6 +567,13 @@
     using:
       foreign_key_constraint_on: kooptian_id
   array_relationships:
+  - name: activities
+    using:
+      foreign_key_constraint_on:
+        column: realty_id
+        table:
+          schema: public
+          name: activity
   - name: bookings
     using:
       foreign_key_constraint_on:
@@ -348,6 +581,13 @@
         table:
           schema: public
           name: booking
+  - name: realty_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: realty_revision
   select_permissions:
   - role: kooptian
     permission:
@@ -365,6 +605,10 @@
 - table:
     schema: public
     name: realty_revision
+  object_relationships:
+  - name: realty
+    using:
+      foreign_key_constraint_on: id
 - table:
     schema: public
     name: time_zone
