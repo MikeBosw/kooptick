@@ -4,7 +4,7 @@ import { useRouter } from "next/router"
 import { RealtyBookings, useClientStream } from "../../../lib/data/data-ops"
 import WhenReady from "../../../component/when-ready"
 import { Card, CardContent, Grid, Typography } from "@material-ui/core"
-import { BasicColumn, BasicTable } from "../../../component/basic-table"
+import { BasicColumn, BasicTable } from "../../../component/basic-table/basic-table"
 import { makeStyles } from "@material-ui/core/styles"
 import Booking from "../../../entity/booking"
 
