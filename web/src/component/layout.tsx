@@ -89,7 +89,7 @@ const Main: React.FunctionComponent<{
                 alignContent={"stretch"}
                 alignItems={"stretch"}
               >
-                <Grid item style={{ height: "100%" }}>
+                <Grid item style={{ height: "100%", width: "100%" }}>
                   {children}
                 </Grid>
               </Grid>

@@ -4,8 +4,9 @@ import ErrorText from "./error-text"
 const WhenReady: React.FunctionComponent<{
   error?: Error
   loading: boolean
-  children: ReactElement | string
-}> = ({ error, loading, children }) => {
+  text?: string
+  children: ReactElement | string | string[]
+}> = ({ error, loading, text, children }) => {
   if (error) {
     return (
       <ErrorText errorKey={"integration-setup-failure"} error={error}>
@@ -14,7 +15,7 @@ const WhenReady: React.FunctionComponent<{
     )
   }
   if (loading) {
-    return <p>Your account is now loading.</p>
+    return <span>{text || "Your account is now loading."}</span>
   }
   return <span>{children}</span>
 }

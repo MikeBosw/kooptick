@@ -9,6 +9,7 @@
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
 * Implement kooptian notification
+* Search feature for all tables
 
 ## Deployment
 

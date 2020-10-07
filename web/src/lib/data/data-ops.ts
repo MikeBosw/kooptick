@@ -65,12 +65,13 @@ type ClientRealtiesMutable = {
   readonly realties: Array<RealtyBookings>
 }
 
-export type KooptianClients = {
+export type KooptianData = {
   readonly kooptian: Kooptian
   readonly clients: ReadonlyArray<ClientRealties>
+  readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
-export const useClientStream = (): KtgStream<KooptianClients> => {
+export const useClientStream = (): KtgStream<KooptianData> => {
   if (!process.browser) {
     return { loading: true, signedOut: true }
   }
@@ -132,6 +133,7 @@ export const useClientStream = (): KtgStream<KooptianClients> => {
   const data = {
     clients,
     kooptian,
+    realties: clients.flatMap((c) => c.realties.map((r) => ({ ...r, client: c.client }))),
   }
   return { data, loading: false }
 }

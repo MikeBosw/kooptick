@@ -1,13 +1,15 @@
 import Layout from "../../component/layout"
 import React from "react"
-import { Grid } from "@material-ui/core"
+import WhenReady from "../../component/when-ready"
+import { useClientStream } from "../../lib/data/data-ops"
 
 const InvoicesPage: React.FunctionComponent = () => {
+  const { error, loading } = useClientStream()
   return (
     <Layout restricted={true}>
-      <Grid container direction={"row"} alignItems={"stretch"} alignContent={"stretch"}>
-        <div style={{ backgroundColor: "pink" }}>hello</div>
-      </Grid>
+      <WhenReady loading={loading} error={error} text={"Loading properties..."}>
+        <div>hi there</div>
+      </WhenReady>
     </Layout>
   )
 }
