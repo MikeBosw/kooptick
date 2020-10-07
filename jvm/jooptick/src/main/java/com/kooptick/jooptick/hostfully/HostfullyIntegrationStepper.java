@@ -140,6 +140,9 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       return ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task));
     }
     var hostfullyBlob = hostfullyBlobMaybe.get();
+    if (hostfullyBlob.owners().isEmpty()) {
+      return ImmutableList.of(createStep(this::initHostfullyOwners, "get owners", task));
+    }
     if (hostfullyBlob.properties().isEmpty()) {
       return ImmutableList.of(
           createStep(this::initHostfullyPropertyUids, "get property ids", task));
@@ -285,7 +288,21 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
                 t.importState()
                     .blobFromHostfully()
                     .map(b -> b.withAgency(agency))
-                    .orElse(new HostfullyImportBlob(Optional.of(agency), Optional.empty())));
+                    .orElse(
+                        new HostfullyImportBlob(
+                            Optional.of(agency), Optional.empty(), Optional.empty())));
+  }
+
+  ImportStateTransformer initHostfullyOwners(ImportTask task) throws RateLimitException {
+    checkArgument(
+        task.importState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
+    logger.atFine().log("initializing Hostfully owners for %s", task.request());
+    var agency = task.importState().blobFromHostfully().orElseThrow().agency().orElseThrow();
+    var owners = hostfully.withCredentials(task).getOwners(agency);
+    return t ->
+        t.importState()
+            .withBlobFromHostfully(
+                t.importState().blobFromHostfully().orElseThrow().withOwners(owners));
   }
 
   private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {

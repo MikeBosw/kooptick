@@ -2,8 +2,11 @@ package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Streams;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -119,6 +122,16 @@ final class HostfullyClient {
           http.get("/properties/%s".formatted(property.id().value()), credentials)
               .getAsJsonObject();
       return property.withBlob(blob);
+    }
+
+    public ImmutableSet<HostfullyOwner> getOwners(HostfullyAgency agency)
+        throws RateLimitException {
+      var blob =
+          http.get("/owners?agencyUid=%s".formatted(agency.id().value()), credentials)
+              .getAsJsonArray();
+      return Streams.stream(blob)
+          .map(b -> new HostfullyOwner(b.getAsJsonObject()))
+          .collect(toImmutableSet());
     }
   }
 }

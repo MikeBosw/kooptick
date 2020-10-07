@@ -11,6 +11,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Ordering;
+import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.Booking;
@@ -40,6 +41,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -217,11 +219,14 @@ final class HostfullyBlobNormalizer {
   private ImmutableMap<HostfullyOwner, Client> toClients(
       Kooptian kooptian, HostfullyImportBlob blob) {
     ImmutableMap<HostfullyOwner, Client> existing = db.of(kooptian).getClientsHostfully();
-    return blob.properties().orElseThrow().stream()
-        .map(p -> p.owner().orElseThrow())
-        .map(HostfullyOwnerOrNobody::owner)
-        .filter(Optional::isPresent)
-        .map(Optional::orElseThrow)
+    Stream<HostfullyOwner> ownersFromProperties =
+        blob.properties().orElseThrow().stream()
+            .map(p -> p.owner().orElseThrow())
+            .map(HostfullyOwnerOrNobody::owner)
+            .filter(Optional::isPresent)
+            .map(Optional::orElseThrow);
+    Stream<HostfullyOwner> ownersWithOrWithoutProperties = blob.owners().orElseThrow().stream();
+    return Streams.concat(ownersFromProperties, ownersWithOrWithoutProperties)
         .distinct()
         .collect(toImmutableMap(o -> o, o -> existing.getOrDefault(o, toNewClient(o))));
   }

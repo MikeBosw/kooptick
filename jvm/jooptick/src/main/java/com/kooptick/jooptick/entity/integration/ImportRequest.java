@@ -2,6 +2,7 @@ package com.kooptick.jooptick.entity.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.google.common.base.Objects;
 import com.google.common.collect.ComparisonChain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
@@ -27,7 +28,27 @@ public record ImportRequest(
   }
 
   @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    ImportRequest that = (ImportRequest) o;
+    return Objects.equal(id, that.id);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hashCode(id);
+  }
+
+  @Override
   public int compareTo(ImportRequest o) {
+    if (id.equals(o.id())) {
+      return 0;
+    }
     return ComparisonChain.start()
         .compare(created, o.created)
         .compare(id.value(), o.id.value())

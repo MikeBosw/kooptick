@@ -14,7 +14,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrderId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
@@ -81,6 +80,7 @@ public final class EntityTestSupport {
                                 """
                                     .formatted(UUID))
                             .getAsJsonObject())),
+                Optional.empty(),
                 Optional.empty())));
   }
 
@@ -108,7 +108,6 @@ public final class EntityTestSupport {
 
     public static final HostfullyLead LEAD =
         new HostfullyLead(
-            new HostfullyLeadId(UUID.toString()),
             JsonParser.parseString("""
 {"uid": "%s"}
           """.formatted(UUID))

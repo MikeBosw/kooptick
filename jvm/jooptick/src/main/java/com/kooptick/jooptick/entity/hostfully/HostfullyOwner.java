@@ -3,9 +3,11 @@ package com.kooptick.jooptick.entity.hostfully;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.base.Objects;
+import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonObject;
 
 public record HostfullyOwner(HostfullyOwnerId id, JsonObject blob) {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   public HostfullyOwner {
     checkArgument(id.value().equals(blob.get("uid").getAsString()));
@@ -24,7 +26,11 @@ public record HostfullyOwner(HostfullyOwnerId id, JsonObject blob) {
       return false;
     }
     HostfullyOwner that = (HostfullyOwner) o;
-    return Objects.equal(id, that.id);
+    boolean equal = Objects.equal(id, that.id);
+    if (equal && !blob.equals(that.blob)) {
+      logger.atWarning().log("owners with same uid had different json: %s and %s", blob, that.blob);
+    }
+    return equal;
   }
 
   @Override

@@ -79,7 +79,7 @@ class IntegrationSchedulerTest {
   @Test
   void start_stop__success() throws InterruptedException {
     when(ktdb.getLiveImports())
-        .thenReturn(ImmutableList.of(new ImportRequestState(REQUEST, BLANK_IMPORT_STATE)))
+        .thenReturn(ImmutableList.of(new ImportRequestState(REQUEST, BLANK_IMPORT_STATE, false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), DO_NOT_FAIL);
     scheduler = createScheduler(stepper);
@@ -101,7 +101,8 @@ class IntegrationSchedulerTest {
             ImmutableList.of(
                 new ImportRequestState(
                     EntityTestSupport.createRequest(new UUID(0, 0)),
-                    EntityTestSupport.createImportState(new UUID(0, 0)))))
+                    EntityTestSupport.createImportState(new UUID(0, 0)),
+                    false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), FAIL_AT_FIRST);
     scheduler = createScheduler(stepper);
@@ -124,7 +125,8 @@ class IntegrationSchedulerTest {
             ImmutableList.of(
                 new ImportRequestState(
                     EntityTestSupport.createRequest(new UUID(0, 0)),
-                    EntityTestSupport.createImportState(new UUID(0, 0)))))
+                    EntityTestSupport.createImportState(new UUID(0, 0)),
+                    false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(4), FAIL_AT_FIRST);
     scheduler = createScheduler(stepper);

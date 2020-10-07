@@ -78,7 +78,8 @@ public final class Ktdb {
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.blob as details,
-                      import_state.blob as state
+                      import_state.blob as state,
+                      import_state.succeeded_ever
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN import_state ON import_request.id = import_state.import_request_id
@@ -105,7 +106,8 @@ public final class Ktdb {
                         .map(ImportState::withRerunReadiness)
                         .orElse(
                             ImportState.blank(
-                                new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
+                                new ImportRequestId(row.requestId), Vendor.HOSTFULLY)),
+                    row.succeededEver))
         .collect(toImmutableList());
   }
 
@@ -122,7 +124,8 @@ public final class Ktdb {
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.blob as details,
-                      import_state.blob as state
+                      import_state.blob as state,
+                      import_state.succeeded_ever
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN import_state ON import_request.id = import_state.import_request_id
@@ -145,7 +148,8 @@ public final class Ktdb {
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.details.apiKey))),
                     row.state.orElse(
-                        ImportState.blank(new ImportRequestId(row.requestId), Vendor.HOSTFULLY))))
+                        ImportState.blank(new ImportRequestId(row.requestId), Vendor.HOSTFULLY)),
+                    row.succeededEver))
         .collect(toImmutableList());
   }
 
@@ -157,7 +161,8 @@ public final class Ktdb {
         row.getColumn("created", Instant.class),
         gson.fromJson(row.getColumn("details", String.class), HostfullyRequestDetails.class),
         Optional.ofNullable(row.getColumn("state", String.class))
-            .map(s -> gson.fromJson(s, ImportState.class)));
+            .map(s -> gson.fromJson(s, ImportState.class)),
+        Optional.ofNullable(row.getColumn("succeeded_ever", Boolean.class)).orElse(false));
   }
 
   public void updateImport(ImportState state) {
@@ -634,5 +639,6 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       UUID requestId,
       Instant created,
       HostfullyRequestDetails details,
-      Optional<ImportState> state) {}
+      Optional<ImportState> state,
+      boolean succeededEver) {}
 }

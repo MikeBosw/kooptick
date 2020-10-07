@@ -19,9 +19,4 @@ public record HostfullyLead(HostfullyLeadId id, Optional<String> status, Immutab
         Json.from(blob).getString("status"),
         Json.toImmutable(blob));
   }
-
-  @Deprecated
-  public HostfullyLead(HostfullyLeadId id, JsonObject blob) {
-    this(id, Json.from(blob).getString("status"), Json.toImmutable(blob));
-  }
 }

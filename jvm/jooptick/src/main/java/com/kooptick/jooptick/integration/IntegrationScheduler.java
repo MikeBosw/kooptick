@@ -5,6 +5,7 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
@@ -136,8 +137,15 @@ public final class IntegrationScheduler {
                     var task = taskMaybe.get();
                     if (task.tasklets().isEmpty()) {
                       // This import is waiting for us to give it its next batch of tasklets.
-                      var nextSteps =
-                          getIntegrationStepper(task.request().vendor()).getNextSteps(task);
+                      ImmutableList<ImportTasklet> nextSteps;
+                      try {
+                        nextSteps =
+                            getIntegrationStepper(task.request().vendor()).getNextSteps(task);
+                      } catch (RuntimeException e) {
+                        logger.atSevere().withCause(e).log(
+                            "could not determine next steps for task %s", task);
+                        nextSteps = ImmutableList.of();
+                      }
                       // replace is safe because nobody else will operate on an OWNED task
                       taskByRequest.replace(
                           task.request(),
@@ -420,7 +428,7 @@ public final class IntegrationScheduler {
         continue;
       }
       ImportState state = integration.state();
-      boolean isRerun = state.version() > 0;
+      boolean isRerun = integration.succeededEver();
       if (isRerun) {
         ImportTask task = taskByRequest.get(integration.request());
         if (task != null) {
@@ -446,7 +454,7 @@ public final class IntegrationScheduler {
     if (result == null) {
       // we just enqueued this task for the first time since the scheduler started
       if (isRerun) {
-        logger.atInfo().log("enqueued an import rerun for %s", request.kooptian());
+        logger.atInfo().log("enqueued an import rerun for %s: %s", request.kooptian(), state);
       } else {
         logger.atInfo().log("enqueued an import for %s", request.kooptian());
       }
