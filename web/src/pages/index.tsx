@@ -11,7 +11,7 @@ import WhenReady from "../component/when-ready"
 
 function Home(): JSX.Element {
   return (
-    <Layout restricted={false}>
+    <Layout restricted={false} stretch={false}>
       <HomeElement />
     </Layout>
   )

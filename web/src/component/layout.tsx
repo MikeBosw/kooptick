@@ -3,18 +3,31 @@ import { makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
-import { AuthLoadingScreen } from "./auth-loading-screen"
 import stylez from "../styles/Home.module.css"
 import Logo from "./logo"
 import { SignOutLink } from "./sign-in-link"
+import WhenReady from "./when-ready"
+import { Grid } from "@material-ui/core"
 
-const styles = () => ({
+const useStyles = makeStyles({
+  mainGrid: {
+    width: "100vw",
+    height: "calc(100vh - 200px)",
+    display: "flex",
+    flex: "auto",
+  },
+  middleGrid: {
+    height: "calc(100vh - 200px)",
+    flexDirection: "column",
+  },
   layout: {},
 })
 
-const useStyles = makeStyles(styles)
-
-const Layout: React.FunctionComponent<{ restricted: boolean }> = ({ restricted, children }) => {
+const Layout: React.FunctionComponent<{ restricted: boolean; stretch?: boolean }> = ({
+  restricted,
+  stretch,
+  children,
+}) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { auth, kooptian, pending } = useAuth()
@@ -24,28 +37,21 @@ const Layout: React.FunctionComponent<{ restricted: boolean }> = ({ restricted, 
       auth.signIn().then()
     }
   }, [kooptian])
-  let authNotification: string
-  if (authIsMissing) {
-    if (!pending) {
-      authNotification = ""
-    } else {
-      authNotification = ""
-    }
-  } else {
-    authNotification = ""
-  }
   const showLoggedInFrame = !pending && !!kooptian
+  console.log("stretch:", stretch)
   return (
     <Main
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
       footerText={pending ? " " : undefined}
+      stretch={stretch === undefined ? true : stretch}
     >
-      <span className={classes.layout}>
-        {!pending && children}
-        {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
-        {authIsMissing && <AuthLoadingScreen title={authNotification} loading={authIsMissing} />}
-      </span>
+      <WhenReady loading={pending}>
+        <span className={classes.layout}>
+          {!authIsMissing && children}
+          {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
+        </span>
+      </WhenReady>
     </Main>
   )
 }
@@ -54,7 +60,9 @@ const Main: React.FunctionComponent<{
   header: boolean
   signOutButton: boolean
   footerText?: string
-}> = ({ header, signOutButton, footerText, children }) => {
+  stretch: boolean
+}> = ({ header, signOutButton, footerText, stretch, children }) => {
+  const classes = useStyles()
   return (
     <div className={stylez.container}>
       {header && (
@@ -62,7 +70,25 @@ const Main: React.FunctionComponent<{
           <Logo />
         </header>
       )}
-      <main className={stylez.main}>{children}</main>
+      <main className={stretch ? undefined : stylez.mainUnstretched}>
+        {stretch ? (
+          <Grid
+            container
+            direction={"row"}
+            className={classes.mainGrid}
+            justify={"space-around"}
+            spacing={0}
+          >
+            <Grid item>
+              <Grid container direction={"column"} className={classes.middleGrid} spacing={0}>
+                {children}
+              </Grid>
+            </Grid>
+          </Grid>
+        ) : (
+          <span>{children}</span>
+        )}
+      </main>
       <footer className={stylez.footer}>
         {signOutButton ? (
           <SignOutLink />
