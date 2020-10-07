@@ -1,12 +1,12 @@
 import Layout from "../component/layout"
-import React, { useEffect } from "react"
+import React from "react"
 import WhenReady from "../component/when-ready"
-import { KooptianClients, useClientStream } from "../lib/data/data-ops"
 import { Grid, IconButton } from "@material-ui/core"
 import { Assignment, Home, PeopleAlt } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
-import { useCramped } from "../lib/screen"
 import { MIDPOINT_COLOR } from "../lib/theme"
+import { useGoTo } from "../lib/route/route"
+import { useAuth } from "../lib/auth/auth-context"
 
 const styles = () => ({
   midColorIconButton: {
@@ -20,35 +20,29 @@ const styles = () => ({
 const useStyles = makeStyles(styles)
 
 const DashboardPage: React.FunctionComponent = () => {
-  const { data, error, loading } = useClientStream()
+  const { pending } = useAuth()
   const classes = useStyles()
-  const cramped = useCramped()
-  useEffect(() => {
-    if (error || loading) {
-      return
-    }
-    if (process.browser) {
-      (window as { data?: KooptianClients }).data = data
-    }
-  }, [data, error, loading])
+  const goToInvoices = useGoTo("/invoices")
+  const goToRealties = useGoTo("/realties")
+  const goToClients = useGoTo("/clients")
   return (
     <Layout restricted={true}>
-      <WhenReady loading={loading} error={error}>
+      <WhenReady loading={pending}>
         <Grid container direction="column">
           <Grid item>
-            <IconButton className={classes.blackIconButton}>
+            <IconButton onClick={goToRealties} className={classes.blackIconButton}>
               <Home />
               &nbsp;Properties
             </IconButton>
           </Grid>
           <Grid>
-            <IconButton className={classes.blackIconButton}>
+            <IconButton onClick={goToClients} className={classes.blackIconButton}>
               <PeopleAlt />
               &nbsp;Clients
             </IconButton>
           </Grid>
           <Grid>
-            <IconButton className={classes.blackIconButton}>
+            <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
               <Assignment />
               &nbsp;Invoices
             </IconButton>

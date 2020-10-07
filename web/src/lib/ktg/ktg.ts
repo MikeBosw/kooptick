@@ -16,6 +16,7 @@ import { getMainDefinition } from "@apollo/client/utilities"
 import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
 import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
+import JsonSafe from "../json-safe"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -36,8 +37,11 @@ const isServerError: (
 
 const createErrorLink = (onAuthError: (e: ServerError) => void) => {
   return onError(({ networkError }) => {
+    if (networkError) {
+      console.error("network error: ", JsonSafe.stringify(networkError))
+    }
     const serverError = isServerError(networkError)
-    if (serverError?.statusCode === 401) {
+    if (serverError?.statusCode === 401 || serverError?.statusCode === 403) {
       // log out
       onAuthError(serverError)
     }

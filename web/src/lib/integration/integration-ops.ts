@@ -9,7 +9,6 @@ import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import uuid4 from "../uuid4"
 import { useAuth, useKooptian } from "../auth/auth-context"
-import Kooptian from "../../entity/kooptian"
 
 Arrays.extend()
 
