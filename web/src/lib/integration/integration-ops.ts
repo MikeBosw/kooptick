@@ -9,8 +9,11 @@ import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import uuid4 from "../uuid4"
 import { useAuth, useKooptian } from "../auth/auth-context"
+import { NOT_SIGNED_IN } from "../error/error"
 
 Arrays.extend()
+
+let cached: Import | undefined
 
 const GET_IMPORT_STATE = gql`
   subscription GetImportState($username: String!) {
@@ -41,29 +44,42 @@ const INSERT_IMPORT_REQUEST = gql`
   }
 `
 
-export type Import = { id?: string; import_state?: Omit<Import_State, "import_request"> | null }
+export type Import = {
+  id?: string
+  import_state?: Omit<
+    Omit<Omit<Import_State, "import_request">, "import_state_blob_revisions">,
+    "import_state_blob_revisions_aggregate"
+  > | null
+}
 
 export type HostfullyRequest = { apiKey: string }
 
 export const useImportStream = (): KtgStream<Import> => {
   if (!process.browser) {
-    return { loading: true, signedOut: true }
+    return { loading: true }
   }
   const { kooptian } = useAuth()
   if (!kooptian) {
-    return { loading: false, signedOut: true }
+    return { loading: false, error: NOT_SIGNED_IN }
   }
   const { data: info, error, loading } = useSubscription<GetImportStateSubscription>(
     GET_IMPORT_STATE,
     { variables: { username: kooptian.username } }
   )
-  if (error || loading) {
+  if (cached && loading) {
+    return { data: cached, loading: false }
+  }
+  if (error) {
+    return { error, loading: false }
+  }
+  if (loading) {
     return { error, loading }
   }
   if (info?.kooptian.length !== 1) {
     return { error: new Error("failed to load request state - probably an auth issue"), loading }
   }
   const data: Import = info.kooptian[0].import_requests.first() || {}
+  cached = data
   return { data, error, loading }
 }
 

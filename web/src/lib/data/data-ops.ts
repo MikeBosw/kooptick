@@ -10,6 +10,8 @@ import { mustBe } from "../nulls"
 import { stringToCents } from "../money/money"
 import { NOT_SIGNED_IN } from "../error/error"
 
+let cached: KooptianData | undefined
+
 const STREAM_ALL = gql`
   subscription StreamAll($username: String!) {
     realty(where: { kooptian: { username: { _eq: $username } } }) {
@@ -83,6 +85,9 @@ export const useClientStream = (): KtgStream<KooptianData> => {
   const { data: info, error, loading } = useSubscription<StreamAllSubscription>(STREAM_ALL, {
     variables: { username: kooptian.username },
   })
+  if (cached && loading) {
+    return { data: cached, loading: false }
+  }
   if (error) {
     return { error, loading: false }
   }
@@ -146,6 +151,9 @@ export const useClientStream = (): KtgStream<KooptianData> => {
     kooptian,
     realties: clients.flatMap((c) => c.realties.map((r) => ({ ...r, client: c.client }))),
   }
+
+  cached = data
+
   return { data, loading: false }
 }
 
