@@ -1,15 +1,15 @@
-import { KooptianRealties } from "../data/data-ops"
+import { KooptianData } from "../data/data-ops"
 import { MissingEntity } from "../../entity/entity-type"
 import Arrays from "../arrays"
 import Client from "../../entity/client"
 
 Arrays.extend()
 
-export const getClient = (data: KooptianRealties, id: string): Client | MissingEntity => {
+export const getClient = (data: KooptianData, id: string): Client | MissingEntity => {
   return data.clients.map((c) => c.client).find((c) => c?.id === id) || "client"
 }
 
-export const getClients = (data: KooptianRealties): ReadonlyArray<Client> => {
+export const getClients = (data: KooptianData): ReadonlyArray<Client> => {
   const clients: Client[] = []
   const clientIds = new Set<string>()
   data.clients
