@@ -1,5 +1,5 @@
 import React, { ReactElement } from "react"
-import { KooptianData, useClientStream } from "../../lib/data/data-ops"
+import { KooptianStays, useClientStream } from "../../lib/data/data-ops"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
 import { Card, CardContent, Grid, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
@@ -79,8 +79,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 
 export type FieldTransform<T extends Entity<T>> = (entity: T) => ReactElement | string
 
-type MapToEntity<T extends Entity<T>> = (data: KooptianData) => Entity<T> | MissingEntity
-type MapToEntities<T extends Entity<T>> = (data: KooptianData) => ReadonlyArray<T> | undefined
+type MapToEntity<T extends Entity<T>> = (data: KooptianStays) => Entity<T> | MissingEntity
+type MapToEntities<T extends Entity<T>> = (data: KooptianStays) => ReadonlyArray<T> | undefined
 
 export default function EntityView<T extends Entity<T>, P extends Entity<P> = T>({
   getEntities,

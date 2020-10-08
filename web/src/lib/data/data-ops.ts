@@ -10,7 +10,7 @@ import { mustBe } from "../nulls"
 import { stringToCents } from "../money/money"
 import { NOT_SIGNED_IN } from "../error/error"
 
-let cached: KooptianData | undefined
+let cached: KooptianStays | undefined
 
 const STREAM_ALL = gql`
   subscription StreamAll($username: String!) {
@@ -68,13 +68,13 @@ type ClientRealtiesMutable = {
   readonly realties: Array<RealtyBookings>
 }
 
-export type KooptianData = {
+export type KooptianStays = {
   readonly kooptian: Kooptian
   readonly clients: ReadonlyArray<ClientRealties>
   readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
-export const useClientStream = (): KtgStream<KooptianData> => {
+export const useClientStream = (): KtgStream<KooptianStays> => {
   if (!process.browser) {
     return { loading: true }
   }
