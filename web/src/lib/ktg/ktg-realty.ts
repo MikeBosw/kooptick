@@ -1,17 +1,17 @@
 import Realty from "../../entity/realty"
-import { KooptianStays } from "../data/data-ops"
+import { KooptianRealties } from "../data/data-ops"
 import { MissingEntity } from "../../entity/entity-type"
 import Booking from "../../entity/booking"
 import Arrays from "../arrays"
 
 Arrays.extend()
 
-export const getRealty = (data: KooptianStays, id: string): Realty | MissingEntity => {
+export const getRealty = (data: KooptianRealties, id: string): Realty | MissingEntity => {
   return data.realties.map((r) => r.realty).find((r) => r.id === id) || "realty"
 }
 
 export const getBookings = (
-  data: KooptianStays,
+  data: KooptianRealties,
   realtyId: string
 ): ReadonlyArray<Booking> | undefined => {
   return data.realties
@@ -20,6 +20,6 @@ export const getBookings = (
     .first()
 }
 
-export const getRealties = (data: KooptianStays): ReadonlyArray<Realty> | undefined => {
+export const getRealties = (data: KooptianRealties): ReadonlyArray<Realty> | undefined => {
   return data.realties.map((r) => r.realty)
 }
