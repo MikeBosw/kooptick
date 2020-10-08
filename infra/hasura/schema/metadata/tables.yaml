@@ -482,6 +482,25 @@
   - name: invoice
     using:
       foreign_key_constraint_on: id
+  array_relationships:
+  - name: invoice_activities
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_activity
+        column_mapping:
+          id: invoice_id
+          revision: starting_at_invoice_revision
+  - name: invoice_bookings
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_booking
+        column_mapping:
+          id: invoice_id
+          revision: starting_at_invoice_revision
 - table:
     schema: public
     name: kooptian
