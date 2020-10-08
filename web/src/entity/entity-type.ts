@@ -30,6 +30,7 @@ export const EntityWords: {
   invoice: { singular: "invoice", plural: "invoices", path: "invoices" },
   realty: { singular: "property", plural: "properties", path: "realties" },
   booking: { singular: "booking", plural: "bookings", path: "bookings" },
+  client: { singular: "client", plural: "clients", path: "clients" },
 }
 
 export const isEntityType = (entity: unknown): EntityType | undefined => {
