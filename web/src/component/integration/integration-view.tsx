@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useCreateImportRequest, useImportStream } from "../../lib/integration/integration-ops"
+import { useCreateImportRequest, useImportStream } from "../../lib/data/integration-ops"
 import {
   Card,
   CardActions,

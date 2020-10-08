@@ -5,7 +5,7 @@ import { SignInLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
-import { useImportStream } from "../lib/integration/integration-ops"
+import { useImportStream } from "../lib/data/integration-ops"
 import { useRouter } from "next/router"
 import WhenReady from "../component/when-ready"
 
