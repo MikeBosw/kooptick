@@ -19,7 +19,7 @@ import FilterListIcon from "@material-ui/icons/FilterList"
 import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Grid } from "@material-ui/core"
-import { mustBe } from "../../lib/nulls"
+import { be } from "../../lib/nulls"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity-type"
 
 const useStyles = makeStyles((theme: Theme) =>
@@ -348,7 +348,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   }
 
   const handleClick = (event: React.MouseEvent<unknown>, name: string) => {
-    const { row, index } = mustBe(rowById.get(name))
+    const { row, index } = be(rowById.get(name))
     if (onRowClick) {
       onRowClick(row, index)
     }

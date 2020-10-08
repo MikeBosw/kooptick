@@ -1,5 +1,4 @@
 import React, { ReactElement } from "react"
-import { KooptianRealties, useClientStream } from "../../lib/data/realty-ops"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
 import { Card, CardContent, Grid, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
@@ -13,6 +12,7 @@ import {
   MissingEntity,
 } from "../../entity/entity-type"
 import WhenReady from "../when-ready"
+import { KtgStream } from "../../lib/ktg/ktg"
 
 const useStyles = makeStyles(() => ({
   entityView: {
@@ -77,23 +77,23 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   )
 }
 
-export type FieldTransform<T extends Entity<T>> = (entity: T) => ReactElement | string
+type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity
+type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined
 
-type MapToEntity<T extends Entity<T>> = (data: KooptianRealties) => Entity<T> | MissingEntity
-type MapToEntities<T extends Entity<T>> = (data: KooptianRealties) => ReadonlyArray<T> | undefined
-
-export default function EntityView<T extends Entity<T>, P extends Entity<P> = T>({
+export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({
+  useStream,
   getEntities,
   getParent,
   fields,
   meta,
 }: {
-  getParent?: MapToEntity<P>
-  getEntities: MapToEntities<T>
+  useStream: () => KtgStream<Data>
+  getParent?: MapToEntity<P, Data>
+  getEntities: MapToEntities<T, Data>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
 }): ReactElement {
-  const { data, loading } = useClientStream()
+  const { data, loading } = useStream()
 
   const parent = data && getParent && getParent(data)
   const entities = data && getEntities(data)

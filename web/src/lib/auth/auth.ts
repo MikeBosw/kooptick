@@ -1,5 +1,5 @@
 import createAuth0Client, { Auth0Client } from "@auth0/auth0-spa-js"
-import { mustBe } from "../nulls"
+import { be } from "../nulls"
 import Router from "next/router"
 import Kooptian from "../../entity/kooptian"
 import { getOrCreateKtgClient, KtgClient } from "../ktg/ktg"
@@ -98,8 +98,8 @@ class AuthImpl implements Auth {
     }
     try {
       this.auth0 = await createAuth0Client({
-        domain: mustBe(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
-        client_id: mustBe(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
+        domain: be(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
+        client_id: be(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
         useRefreshTokens: true,
         cacheLocation: "localstorage",
         audience: "ktg",

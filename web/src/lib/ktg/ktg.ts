@@ -11,7 +11,7 @@ import {
   split,
 } from "@apollo/client"
 import { WebSocketLink } from "@apollo/client/link/ws"
-import { mustBe } from "../nulls"
+import { be } from "../nulls"
 import { getMainDefinition } from "@apollo/client/utilities"
 import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
 import { onError } from "@apollo/client/link/error"
@@ -50,7 +50,7 @@ const createErrorLink = (onAuthError: (e: ServerError) => void) => {
 
 const createHttpLink = (accessToken: string) => {
   return new HttpLink({
-    uri: `http${mustBe(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${mustBe(
+    uri: `http${be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${be(
       process.env.NEXT_PUBLIC_HASURA_URL
     )}/v1/graphql`,
     credentials: "include",
@@ -64,7 +64,7 @@ const createHttpLink = (accessToken: string) => {
 const createWsLink = (accessToken: string) => {
   return new WebSocketLink(
     new SubscriptionClient(
-      `ws${mustBe(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${mustBe(
+      `ws${be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${be(
         process.env.NEXT_PUBLIC_HASURA_URL
       )}/v1/graphql`,
       {

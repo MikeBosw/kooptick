@@ -1,6 +1,6 @@
 import React, { useContext } from "react"
 import { AuthState } from "./auth"
-import { mustBe } from "../nulls"
+import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 
 const noAuth = (): AuthState | undefined => {
@@ -9,5 +9,5 @@ const noAuth = (): AuthState | undefined => {
 
 export const AuthContext: React.Context<AuthState | undefined> = React.createContext(noAuth())
 export const AuthProvider = AuthContext.Provider
-export const useAuth: () => AuthState = () => mustBe(useContext(AuthContext))
-export const useKooptian: () => Kooptian = () => mustBe(useContext(AuthContext)?.kooptian)
+export const useAuth: () => AuthState = () => be(useContext(AuthContext))
+export const useKooptian: () => Kooptian = () => be(useContext(AuthContext)?.kooptian)

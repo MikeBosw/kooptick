@@ -4,6 +4,7 @@ import { Grid } from "@material-ui/core"
 import EntityView from "../../component/entity-view/entity-view"
 import { getClients } from "../../lib/ktg/ktg-client"
 import Client, { ClientMeta } from "../../entity/client"
+import { KooptianClients, useClientStream } from "../../lib/data/client-ops"
 
 const ClientsPage: React.FunctionComponent = () => {
   return (
@@ -17,7 +18,8 @@ const ClientsPage: React.FunctionComponent = () => {
         spacing={1}
       >
         <Grid item>
-          <EntityView<Client>
+          <EntityView<Client, KooptianClients>
+            useStream={useClientStream}
             getEntities={getClients}
             fields={["firstName", "lastName"]}
             meta={ClientMeta}

@@ -1,19 +1,19 @@
 import { gql, useSubscription } from "@apollo/client"
 import { KtgStream } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
-import { Hostfully_Booking_Order, StreamAllSubscription } from "../../generated/graphql"
+import { Hostfully_Booking_Order, StreamRealtiesSubscription } from "../../generated/graphql"
 import Client, { ClientMeta } from "../../entity/client"
 import Realty, { RealtyMeta } from "../../entity/realty"
 import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
-import { mustBe } from "../nulls"
+import { be } from "../nulls"
 import { stringToCents } from "../money/money"
 import { NOT_SIGNED_IN } from "../error/error"
 
 let cached: KooptianRealties | undefined
 
 const STREAM_ALL = gql`
-  subscription StreamAll($username: String!) {
+  subscription StreamRealties($username: String!) {
     realty(where: { kooptian: { username: { _eq: $username } } }) {
       id
       address
@@ -74,7 +74,7 @@ export type KooptianRealties = {
   readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
-export const useClientStream = (): KtgStream<KooptianRealties> => {
+export const useRealtyStream = (): KtgStream<KooptianRealties> => {
   if (!process.browser) {
     return { loading: true }
   }
@@ -82,7 +82,7 @@ export const useClientStream = (): KtgStream<KooptianRealties> => {
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
-  const { data: info, error, loading } = useSubscription<StreamAllSubscription>(STREAM_ALL, {
+  const { data: info, error, loading } = useSubscription<StreamRealtiesSubscription>(STREAM_ALL, {
     variables: { username: kooptian.username },
   })
   if (cached && loading) {
@@ -101,8 +101,8 @@ export const useClientStream = (): KtgStream<KooptianRealties> => {
       .filter((b) => !!b.hostfully_booking_order)
       .map(
         (b): Booking => {
-          const order = mustBe(b.hostfully_booking_order)
-          const lead = mustBe(b.hostfully_booking_lead)
+          const order = be(b.hostfully_booking_order)
+          const lead = be(b.hostfully_booking_lead)
           return {
             id: b.id,
             kind: "booking",

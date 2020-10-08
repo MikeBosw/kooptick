@@ -5,6 +5,7 @@ import { Grid } from "@material-ui/core"
 import Booking, { BookingMeta } from "../../../entity/booking"
 import EntityView from "../../../component/entity-view/entity-view"
 import { getBookings } from "../../../lib/ktg/ktg-realty"
+import { KooptianRealties, useRealtyStream } from "../../../lib/data/realty-ops"
 
 const RealtyPage: React.FunctionComponent = () => {
   const router = useRouter()
@@ -20,7 +21,8 @@ const RealtyPage: React.FunctionComponent = () => {
         spacing={1}
       >
         <Grid item>
-          <EntityView<Booking>
+          <EntityView<Booking, KooptianRealties>
+            useStream={useRealtyStream}
             getEntities={(data) => getBookings(data, `${id}`)}
             fields={["startTs", "endTs"]}
             meta={BookingMeta}

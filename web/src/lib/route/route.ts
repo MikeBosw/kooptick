@@ -1,7 +1,7 @@
 import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
 import { Entity, EntityType, EntityWords } from "../../entity/entity-type"
-import { mustBe } from "../nulls"
+import { be } from "../nulls"
 
 export const useGoTo = (path: string): (() => void) => {
   const router = useRouter()
@@ -38,9 +38,7 @@ const useJumpRecipe = <T extends Entity<T>>(recipe: (entity?: T) => string) => {
 }
 
 export const useViewEntity = (): (<T extends Entity<T>>(entity: T) => void) => {
-  return useJumpRecipe(
-    (entity?) => `/${EntityWords[mustBe(entity).kind].path}/${mustBe(entity).id}`
-  )
+  return useJumpRecipe((entity?) => `/${EntityWords[be(entity).kind].path}/${be(entity).id}`)
 }
 
 export const useViewEntities = (entityType: EntityType): (() => void) => {
@@ -48,9 +46,7 @@ export const useViewEntities = (entityType: EntityType): (() => void) => {
 }
 
 export const useEditEntity = <T extends Entity<T>>(): ((entity: T) => void) => {
-  return useJumpRecipe(
-    (entity?) => `/${EntityWords[mustBe(entity).kind].path}/${mustBe(entity).id}/edit`
-  )
+  return useJumpRecipe((entity?) => `/${EntityWords[be(entity).kind].path}/${be(entity).id}/edit`)
 }
 
 export const useCreateEntity = (entityType: EntityType): (() => void) => {

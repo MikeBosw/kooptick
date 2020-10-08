@@ -1,4 +1,4 @@
-import { mustBe } from "../nulls"
+import { be } from "../nulls"
 import { useAuth, useKooptian } from "./auth-context"
 
 type HasVariables<TVariables> = {
@@ -24,7 +24,7 @@ export const useKooptianIdVariable: <TVariables>(
   options?: HasVariables<TVariables>
 ) => {
   const { kooptian } = useAuth()
-  const { id: kooptianId } = mustBe(kooptian)
+  const { id: kooptianId } = be(kooptian)
   const variables = { ...(options?.variables || {}), kooptianId }
   if (!options) {
     return { variables } as HasVariables<TVariables & { kooptianId: string }>
