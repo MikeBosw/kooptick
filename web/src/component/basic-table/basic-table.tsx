@@ -175,14 +175,14 @@ function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTable
               sortDirection={orderBy === headCell.field ? order : false}
             >
               {headCell.disableSorting || !headCell.field ? (
-                headCell.label || (headCell.field && entityMeta[headCell.field])
+                headCell.label || (headCell.field && entityMeta[headCell.field]?.name)
               ) : (
                 <TableSortLabel
                   active={orderBy === headCell.field}
                   direction={orderBy === headCell.field ? order : "asc"}
                   onClick={createSortHandler(headCell.field)}
                 >
-                  {headCell.label || (headCell.field && entityMeta[headCell.field])}
+                  {headCell.label || (headCell.field && entityMeta[headCell.field]?.name)}
                   {orderBy === headCell.field ? (
                     <span className={classes.visuallyHidden}>
                       {order === "desc" ? "sorted descending" : "sorted ascending"}

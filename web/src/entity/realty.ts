@@ -9,6 +9,6 @@ export default interface Realty extends Entity<Realty> {
 }
 
 export const RealtyMeta: EntityMeta<Realty> = {
-  address: "Address",
-  name: "Name",
+  address: { name: "Address" },
+  name: { name: "Name" },
 }

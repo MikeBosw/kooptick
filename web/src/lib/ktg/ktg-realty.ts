@@ -2,6 +2,9 @@ import Realty from "../../entity/realty"
 import { KooptianData } from "../data/data-ops"
 import { MissingEntity } from "../../entity/entity-type"
 import Booking from "../../entity/booking"
+import Arrays from "../arrays"
+
+Arrays.extend()
 
 export const getRealty = (data: KooptianData, id: string): Realty | MissingEntity => {
   return data.realties.map((r) => r.realty).find((r) => r.id === id) || "realty"

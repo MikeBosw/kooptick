@@ -1,3 +1,5 @@
+import { ReactElement } from "react"
+
 interface EntityBase {
   readonly id: string | number
   readonly kind: EntityType
@@ -9,11 +11,16 @@ export interface Entity<T extends EntityBase> extends EntityBase {
 
 export type EntityField<T extends EntityBase> = keyof Omit<Omit<Omit<T, "kind">, "meta">, "id">
 
-export type EntityMeta<T extends EntityBase, S = string | undefined> = {
-  readonly [key in EntityField<T>]: S
+export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
+  name: string
+  render?: (value: T[K]) => ReactElement | string
 }
 
-export type EntityType = "invoice" | "realty" | "booking"
+export type EntityMeta<T extends EntityBase> = {
+  readonly [key in EntityField<T>]: FieldMeta<T, key> | undefined
+}
+
+export type EntityType = "invoice" | "realty" | "booking" | "client"
 
 export type MissingEntity = EntityType
 

@@ -17,11 +17,7 @@ const RealtiesPage: React.FunctionComponent = () => {
         spacing={1}
       >
         <Grid item>
-          <EntityView<Realty>
-            getEntities={getRealties}
-            fields={[{ field: "name" }]}
-            meta={RealtyMeta}
-          />
+          <EntityView<Realty> getEntities={getRealties} fields={["name"]} meta={RealtyMeta} />
         </Grid>
       </Grid>
     </Layout>

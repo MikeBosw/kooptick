@@ -2,7 +2,7 @@ import { gql, useSubscription } from "@apollo/client"
 import { KtgStream } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { Hostfully_Booking_Order, StreamAllSubscription } from "../../generated/graphql"
-import Client from "../../entity/client"
+import Client, { ClientMeta } from "../../entity/client"
 import Realty, { RealtyMeta } from "../../entity/realty"
 import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
@@ -113,15 +113,17 @@ export const useClientStream = (): KtgStream<KooptianData> => {
     const realty: RealtyBookings = { realty: { ...r, kind: "realty", meta: RealtyMeta }, bookings }
     const c = r.client
     return {
-      client: c
-        ? {
-          id: c.id,
+      client:
+        (c && {
+          id: `${c.id}`,
           email: c.email,
           firstName: c.first_name,
           lastName: c.last_name,
           phoneNumber: c.phone_number,
-        }
-        : undefined,
+          kind: "client",
+          meta: ClientMeta,
+        }) ||
+        undefined,
       realty,
     }
   })
@@ -130,7 +132,10 @@ export const useClientStream = (): KtgStream<KooptianData> => {
   realties.forEach((realty) => {
     const client = clients.find((c) => c.client === realty.client)
     if (!client) {
-      clients.push({ client: realty.client, realties: [realty.realty] })
+      clients.push({
+        client: realty.client && { ...realty.client, kind: "client", meta: ClientMeta },
+        realties: [realty.realty],
+      })
     } else {
       client.realties.push(realty.realty)
     }

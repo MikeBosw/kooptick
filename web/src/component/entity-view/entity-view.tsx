@@ -29,18 +29,19 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   parent,
 }: {
   entities?: ReadonlyArray<T>
-  fields: ReadonlyArray<FieldSpec<T>>
+  fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   parent: Entity<P> | MissingEntity | false
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
 
-  const columns: BasicColumn<T>[] = fields.map(({ field, render }) => {
+  const columns: BasicColumn<T>[] = fields.map((field) => {
+    const render = meta[field]?.render
     return {
       field: field,
       hidden: false,
-      render: render ? (row) => render(row[field], row) : undefined,
+      render: render ? (row) => render(row[field]) : undefined,
     }
   })
 
@@ -76,15 +77,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   )
 }
 
-type FieldTransform = <T extends Entity<T>, K extends keyof T>(
-  value: T[K],
-  entity?: T
-) => ReactElement
-
-type FieldSpec<T extends Entity<T>> = {
-  readonly field: EntityField<T>
-  readonly render?: FieldTransform
-}
+export type FieldTransform<T extends Entity<T>> = (entity: T) => ReactElement | string
 
 type MapToEntity<T extends Entity<T>> = (data: KooptianData) => Entity<T> | MissingEntity
 type MapToEntities<T extends Entity<T>> = (data: KooptianData) => ReadonlyArray<T> | undefined
@@ -97,7 +90,7 @@ export default function EntityView<T extends Entity<T>, P extends Entity<P> = T>
 }: {
   getParent?: MapToEntity<P>
   getEntities: MapToEntities<T>
-  fields: ReadonlyArray<FieldSpec<T>>
+  fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
 }): ReactElement {
   const { data, loading } = useClientStream()

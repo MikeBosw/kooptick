@@ -19,9 +19,9 @@ export default interface Booking extends Entity<Booking> {
 }
 
 export const BookingMeta: EntityMeta<Booking> = {
-  startTs: "Start",
-  endTs: "End",
-  status: "Status",
-  revenueCents: "Revenue",
+  startTs: { name: "Start", render: (t: number): string => new Date(t).toLocaleDateString() },
+  endTs: { name: "End", render: (t: number): string => new Date(t).toLocaleDateString() },
+  status: { name: "Status" },
+  revenueCents: { name: "Revenue" },
   feeCentsByName: undefined,
 }

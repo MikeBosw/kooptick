@@ -1,7 +1,17 @@
-export default interface Client {
+import { Entity, EntityMeta } from "./entity-type"
+
+export default interface Client extends Entity<Client> {
+  readonly kind: "client"
   readonly id: string
   readonly firstName: string
   readonly lastName: string
   readonly phoneNumber: string
   readonly email: string
+}
+
+export const ClientMeta: EntityMeta<Client> = {
+  phoneNumber: { name: "Phone" },
+  firstName: { name: "First" },
+  lastName: { name: "Last" },
+  email: { name: "Email" },
 }
