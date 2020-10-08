@@ -23,6 +23,14 @@
   - name: activity
     using:
       foreign_key_constraint_on: id
+  - name: realty
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: realty
+        column_mapping:
+          realty_id: id
 - table:
     schema: public
     name: booking
@@ -74,6 +82,15 @@
   - name: booking
     using:
       foreign_key_constraint_on: id
+  - name: invoice_booking
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_booking
+        column_mapping:
+          id: booking_id
+          revision: booking_revision
 - table:
     schema: public
     name: booking_valuation
@@ -429,6 +446,28 @@
   - name: invoice_activity
     using:
       foreign_key_constraint_on: id
+  - name: invoice_activity_revision_latest
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_activity_revision_latest
+        column_mapping:
+          id: id
+          revision: revision
+- table:
+    schema: public
+    name: invoice_activity_revision_latest
+  object_relationships:
+  - name: invoice_activity_revision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: activity_revision
+        column_mapping:
+          id: id
+          revision: revision
 - table:
     schema: public
     name: invoice_booking
@@ -475,6 +514,28 @@
   - name: invoice_booking
     using:
       foreign_key_constraint_on: id
+  - name: invoice_booking_revision_latest
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_booking_revision_latest
+        column_mapping:
+          id: id
+          revision: revision
+- table:
+    schema: public
+    name: invoice_booking_revision_latest
+  object_relationships:
+  - name: invoice_booking_revision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_booking_revision
+        column_mapping:
+          id: id
+          revision: revision
 - table:
     schema: public
     name: invoice_revision
@@ -501,6 +562,19 @@
         column_mapping:
           id: invoice_id
           revision: starting_at_invoice_revision
+- table:
+    schema: public
+    name: invoice_revision_latest
+  object_relationships:
+  - name: invoice_revision
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_revision
+        column_mapping:
+          id: id
+          revision: revision
 - table:
     schema: public
     name: kooptian
