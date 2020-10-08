@@ -126,9 +126,19 @@ export const getOrCreateKtgClient = (
   return { ktg }
 }
 
-export type KtgStream<T> = {
-  data?: T
-  error?: ApolloError | Error
-  loading: boolean
-  signedOut?: boolean
-}
+export type KtgStream<T> =
+  | {
+      data: T
+      error?: undefined
+      loading: false
+    }
+  | {
+      data?: undefined
+      error?: ApolloError | Error
+      loading: true
+    }
+  | {
+      data?: undefined
+      error: ApolloError | Error
+      loading: boolean
+    }

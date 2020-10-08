@@ -1,3 +1,5 @@
+import { Entity, EntityMeta } from "./entity-type"
+
 /**
  * Hostfully gives us a total and a subTotal for each booking. There is no way to get from total to
  * subTotal using the fees they give us. And we only care about the subTotal, apparently. In order
@@ -6,11 +8,20 @@
  */
 export const SYNTHETIC_MYSTERY_FEE = "SYNTHETIC_MYSTERY_FEE"
 
-export default interface Booking {
+export default interface Booking extends Entity<Booking> {
+  readonly kind: "booking"
   readonly id: string
   readonly startTs: number
   readonly endTs: number
   readonly status: string
   readonly revenueCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
+}
+
+export const BookingMeta: EntityMeta<Booking> = {
+  startTs: "Start",
+  endTs: "End",
+  status: "Status",
+  revenueCents: "Revenue",
+  feeCentsByName: undefined,
 }

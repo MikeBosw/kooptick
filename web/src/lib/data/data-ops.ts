@@ -3,11 +3,12 @@ import { KtgStream } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { Hostfully_Booking_Order, StreamAllSubscription } from "../../generated/graphql"
 import Client from "../../entity/client"
-import Realty from "../../entity/realty"
-import Booking, { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
+import Realty, { RealtyMeta } from "../../entity/realty"
+import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
 import { mustBe } from "../nulls"
 import { stringToCents } from "../money/money"
+import { NOT_SIGNED_IN } from "../error/error"
 
 const STREAM_ALL = gql`
   subscription StreamAll($username: String!) {
@@ -73,17 +74,20 @@ export type KooptianData = {
 
 export const useClientStream = (): KtgStream<KooptianData> => {
   if (!process.browser) {
-    return { loading: true, signedOut: true }
+    return { loading: true }
   }
   const { kooptian } = useAuth()
   if (!kooptian) {
-    return { loading: false, signedOut: true }
+    return { loading: false, error: NOT_SIGNED_IN }
   }
   const { data: info, error, loading } = useSubscription<StreamAllSubscription>(STREAM_ALL, {
     variables: { username: kooptian.username },
   })
-  if (error || loading) {
-    return { error, loading }
+  if (error) {
+    return { error, loading: false }
+  }
+  if (loading) {
+    return { loading: true }
   }
 
   const realties = (info?.realty || []).map((r) => {
@@ -96,6 +100,8 @@ export const useClientStream = (): KtgStream<KooptianData> => {
           const lead = mustBe(b.hostfully_booking_lead)
           return {
             id: b.id,
+            kind: "booking",
+            meta: BookingMeta,
             startTs: b.start_ts,
             endTs: b.end_ts,
             revenueCents: stringToCents(order.blob.subTotal),
@@ -104,7 +110,7 @@ export const useClientStream = (): KtgStream<KooptianData> => {
           }
         }
       )
-    const realty: RealtyBookings = { realty: r, bookings }
+    const realty: RealtyBookings = { realty: { ...r, kind: "realty", meta: RealtyMeta }, bookings }
     const c = r.client
     return {
       client: c

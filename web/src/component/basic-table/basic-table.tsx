@@ -20,6 +20,7 @@ import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Grid } from "@material-ui/core"
 import { mustBe } from "../../lib/nulls"
+import { Entity, EntityField, EntityMeta } from "../../entity/entity-type"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -106,22 +107,22 @@ function stableSort<T>(array: ReadonlyArray<T>, comparator: (a: T, b: T) => numb
   return stabilizedThis.map((el) => el[0])
 }
 
-export interface BasicColumn<RowData> {
+export interface BasicColumn<RowData extends Entity<RowData>> {
   key?: string
-  field?: keyof RowData
+  field?: EntityField<RowData>
   disablePadding?: boolean
-  label: string
+  label?: string
   kind?: "numeric" | "dollars" | "text"
   render?: (row: RowData) => JSX.Element | string
   disableSorting?: boolean
   hidden?: boolean
 }
 
-function isColumnNumeric<T>(column: BasicColumn<T>) {
+function isColumnNumeric<T extends Entity<T>>(column: BasicColumn<T>) {
   return column.kind === "numeric" || column.kind === "dollars"
 }
 
-interface EnhancedTableProps<RowData> {
+interface EnhancedTableProps<RowData extends Entity<RowData>> {
   classes: ReturnType<typeof useStyles>
   numSelected: number
   onRequestSort: (event: React.MouseEvent<unknown>, property: keyof RowData) => void
@@ -131,9 +132,10 @@ interface EnhancedTableProps<RowData> {
   rowCount: number
   headCells: BasicColumn<RowData>[]
   selectableRows?: boolean
+  entityMeta: EntityMeta<RowData>
 }
 
-function EnhancedTableHead<RowData>(props: EnhancedTableProps<RowData>) {
+function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTableProps<RowData>) {
   const {
     classes,
     onSelectAllClick,
@@ -144,6 +146,7 @@ function EnhancedTableHead<RowData>(props: EnhancedTableProps<RowData>) {
     onRequestSort,
     headCells,
     selectableRows,
+    entityMeta,
   } = props
   const createSortHandler = (property: keyof RowData) => (event: React.MouseEvent<unknown>) => {
     onRequestSort(event, property)
@@ -172,14 +175,14 @@ function EnhancedTableHead<RowData>(props: EnhancedTableProps<RowData>) {
               sortDirection={orderBy === headCell.field ? order : false}
             >
               {headCell.disableSorting || !headCell.field ? (
-                headCell.label
+                headCell.label || (headCell.field && entityMeta[headCell.field])
               ) : (
                 <TableSortLabel
                   active={orderBy === headCell.field}
                   direction={orderBy === headCell.field ? order : "asc"}
                   onClick={createSortHandler(headCell.field)}
                 >
-                  {headCell.label}
+                  {headCell.label || (headCell.field && entityMeta[headCell.field])}
                   {orderBy === headCell.field ? (
                     <span className={classes.visuallyHidden}>
                       {order === "desc" ? "sorted descending" : "sorted ascending"}
@@ -272,7 +275,7 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   )
 }
 
-type BasicTableProps<T> = {
+type BasicTableProps<T extends Entity<T>> = {
   dense?: boolean
   selectableRows?: boolean
   columns: BasicColumn<T>[]
@@ -281,17 +284,18 @@ type BasicTableProps<T> = {
   rows: ReadonlyArray<T>
   columnToSortBy?: keyof T
   sortDirection?: "asc" | "desc"
-  selectionState?: [string[], React.Dispatch<React.SetStateAction<string[]>>]
+  selectionState?: [(string | number)[], React.Dispatch<React.SetStateAction<(string | number)[]>>]
   rowClass?: (row: T, index: number) => string | undefined
   maxTableContainerHeight?: string
   onRowClick?: (row: T, index: number) => void
+  entityMeta: EntityMeta<T>
 }
 
 interface HasId {
-  id: string
+  id: string | number
 }
 
-export const BasicTable = <RowData extends HasId>({
+export const BasicTable = <RowData extends Entity<RowData>>({
   dense,
   columns,
   title,
@@ -304,17 +308,18 @@ export const BasicTable = <RowData extends HasId>({
   maxTableContainerHeight,
   rowClass,
   onRowClick,
+  entityMeta,
 }: BasicTableProps<RowData>): ReactElement => {
   const classes = useStyles()
   const cramped = useCramped()
   const [order, setOrder] = React.useState<Ordering>(sortDirection || "asc")
   const [orderBy, setOrderBy] = React.useState<keyof RowData | undefined>(columnToSortBy)
-  const [selectedInternal, setSelectedInternal] = React.useState<string[]>([])
+  const [selectedInternal, setSelectedInternal] = React.useState<(string | number)[]>([])
   const [page, setPage] = React.useState(0)
   const [rowsPerPage, setRowsPerPage] = React.useState(defaultRowsPerPage)
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
 
-  const rowById = new Map<string, { row: RowData; index: number }>()
+  const rowById = new Map<string | number, { row: RowData; index: number }>()
   rows.forEach((row, index) => rowById.set(row.id, { row, index }))
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
@@ -351,7 +356,7 @@ export const BasicTable = <RowData extends HasId>({
       return
     }
     const selectedIndex = selected.indexOf(name)
-    let newSelected: string[] = []
+    let newSelected: (string | number)[] = []
     if (selectedIndex === -1) {
       newSelected = newSelected.concat(selected, name)
     } else if (selectedIndex === 0) {
@@ -413,6 +418,7 @@ export const BasicTable = <RowData extends HasId>({
               rowCount={rows.length}
               headCells={columns}
               selectableRows={selectableRows}
+              entityMeta={entityMeta}
             />
           )}
           <TableBody style={{ overflowY: "auto" }}>

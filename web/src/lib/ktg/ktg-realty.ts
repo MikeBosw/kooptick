@@ -1,0 +1,22 @@
+import Realty from "../../entity/realty"
+import { KooptianData } from "../data/data-ops"
+import { MissingEntity } from "../../entity/entity-type"
+import Booking from "../../entity/booking"
+
+export const getRealty = (data: KooptianData, id: string): Realty | MissingEntity => {
+  return data.realties.map((r) => r.realty).find((r) => r.id === id) || "realty"
+}
+
+export const getBookings = (
+  data: KooptianData,
+  realtyId: string
+): ReadonlyArray<Booking> | undefined => {
+  return data.realties
+    .filter((r) => r.realty.id === realtyId)
+    .map((r) => r.bookings)
+    .first()
+}
+
+export const getRealties = (data: KooptianData): ReadonlyArray<Realty> | undefined => {
+  return data.realties.map((r) => r.realty)
+}
