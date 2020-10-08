@@ -27,9 +27,8 @@ export const SignOutLink: React.FunctionComponent = () => {
   if (!kooptian) {
     return <span />
   }
-  const { execute, status } = useAsyncFn(auth.signOut.bind(auth))
   return (
-    <KtLink href={"#"} onClick={execute} loading={status === "pending"}>
+    <KtLink href={"#"} onClick={auth.signOut.bind(auth)} loading={status === "pending"}>
       Sign Out
     </KtLink>
   )

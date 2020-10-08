@@ -8,6 +8,7 @@ import Logo from "./logo"
 import { SignOutLink } from "./sign-in-link"
 import WhenReady from "./when-ready"
 import { Grid } from "@material-ui/core"
+import { useRouter } from "next/router"
 
 const useStyles = makeStyles({
   mainGrid: {
@@ -30,14 +31,15 @@ const Layout: React.FunctionComponent<{ restricted: boolean; stretch?: boolean }
 }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
-  const { auth, kooptian, pending } = useAuth()
+  const { kooptian, pending } = useAuth()
+  const router = useRouter()
   const authIsMissing = restricted && !kooptian
   useEffect(() => {
     if (authIsMissing && !pending) {
-      auth.signIn().then()
+      router.push("/").then()
     }
-  }, [kooptian])
-  const showLoggedInFrame = !pending && !!kooptian
+  }, [kooptian, pending])
+  const showLoggedInFrame = restricted
   return (
     <Main
       header={showLoggedInFrame}

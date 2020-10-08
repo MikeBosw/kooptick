@@ -80,9 +80,11 @@ class AuthImpl implements Auth {
   }
 
   signOut(): void {
-    if (!this.auth0) {
+    if (!this._state.kooptian) {
+      console.log("already signed out")
       return
     }
+    console.log("signing out", this._state.kooptian.username)
     Router.push("/").finally(() => {
       this.auth0?.logout({ localOnly: true })
       this.setState({ pending: false, auth: this })
