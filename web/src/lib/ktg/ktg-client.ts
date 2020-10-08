@@ -1,4 +1,4 @@
-import { KooptianRealties } from "../data/data-ops"
+import { KooptianRealties } from "../data/realty-ops"
 import { MissingEntity } from "../../entity/entity-type"
 import Arrays from "../arrays"
 import Client from "../../entity/client"

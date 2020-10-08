@@ -1,5 +1,5 @@
 import React, { ReactElement } from "react"
-import { KooptianRealties, useClientStream } from "../../lib/data/data-ops"
+import { KooptianRealties, useClientStream } from "../../lib/data/realty-ops"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
 import { Card, CardContent, Grid, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
