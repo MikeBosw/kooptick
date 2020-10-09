@@ -20,7 +20,7 @@ import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
-import { Entity, EntityField, EntityMeta } from "../../entity/entity"
+import { Entity, EntityField, EntityMeta, EntityType, EntityWords } from "../../entity/entity"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -55,7 +55,10 @@ const useStyles = makeStyles((theme: Theme) =>
   })
 )
 
-const TableSummary: React.FunctionComponent<{ count: number }> = ({ count }) => {
+const TableSummary: React.FunctionComponent<{ entity: EntityType; count: number }> = ({
+  entity,
+  count,
+}) => {
   return (
     <Grid
       direction={"column"}
@@ -70,7 +73,7 @@ const TableSummary: React.FunctionComponent<{ count: number }> = ({ count }) => 
       </Grid>
       <Grid item>
         <Typography variant={"caption"}>
-          {count > 5 ? `Scroll up and down to see all ${count}.` : ""}
+          {count > 5 ? `Scroll up and down to see all ${count} ${EntityWords[entity].plural}.` : ""}
         </Typography>
       </Grid>
     </Grid>
@@ -175,14 +178,14 @@ function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTable
               sortDirection={orderBy === headCell.field ? order : false}
             >
               {headCell.disableSorting || !headCell.field ? (
-                headCell.label || (headCell.field && entityMeta[headCell.field]?.name)
+                headCell.label || (headCell.field && entityMeta.fields[headCell.field]?.name)
               ) : (
                 <TableSortLabel
                   active={orderBy === headCell.field}
                   direction={orderBy === headCell.field ? order : "asc"}
                   onClick={createSortHandler(headCell.field)}
                 >
-                  {headCell.label || (headCell.field && entityMeta[headCell.field]?.name)}
+                  {headCell.label || (headCell.field && entityMeta.fields[headCell.field]?.name)}
                   {orderBy === headCell.field ? (
                     <span className={classes.visuallyHidden}>
                       {order === "desc" ? "sorted descending" : "sorted ascending"}
@@ -232,7 +235,7 @@ interface EnhancedTableToolbarProps {
 
 const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   const classes = useToolbarStyles()
-  const { numSelected, title, subtitle, search } = props
+  const { numSelected, title, subtitle } = props
 
   if (!title) {
     return <span />
@@ -289,10 +292,6 @@ type BasicTableProps<T extends Entity<T>> = {
   maxTableContainerHeight?: string
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
-}
-
-interface HasId {
-  id: string | number
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
@@ -496,7 +495,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
           onChangeRowsPerPage={handleChangeRowsPerPage}
         />
       ) : (
-        <TableSummary count={rows.length} />
+        <TableSummary entity={entityMeta.kind} count={rows.length} />
       )}
     </div>
   )

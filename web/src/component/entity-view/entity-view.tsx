@@ -37,7 +37,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   const viewEntity = useViewEntity()
 
   const columns: BasicColumn<T>[] = fields.map((field) => {
-    const render = meta[field]?.render
+    const render = meta.fields[field]?.render
     return {
       field: field,
       hidden: false,

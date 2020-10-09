@@ -16,8 +16,13 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly render?: (value: T[K]) => ReactElement | string
 }
 
-export type EntityMeta<T extends EntityBase> = {
+export type EntityFields<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
+}
+
+export type EntityMeta<T extends EntityBase> = {
+  readonly fields: EntityFields<T>
+  readonly kind: EntityType
 }
 
 export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
@@ -56,7 +61,7 @@ export class EntityMetaBuilder<T extends Entity<T>> {
     key: K,
     render: (value: T[K]) => ReactElement | string
   ): EntityMetaBuilder<T> {
-    const fieldMetaOld: FieldMeta<T, K> = this.meta[key]
+    const fieldMetaOld: FieldMeta<T, K> = this.meta.fields[key]
     const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, render }
     this.meta = EntityMetaBuilder.withFieldMeta(this.meta, key, fieldMetaNew)
     return this
@@ -71,11 +76,15 @@ export class EntityMetaBuilder<T extends Entity<T>> {
     key: K,
     fieldMetaNew: FieldMeta<T, K>
   ) {
-    type EntityMetaMutable<T extends EntityBase> = {
+    type EntityFieldsMutable<T extends EntityBase> = {
       [key in EntityField<T>]: FieldMeta<T, key>
     }
+    type EntityMetaMutable<T extends EntityBase> = {
+      readonly fields: EntityFieldsMutable<T>
+      readonly kind: EntityType
+    }
     const newMeta: EntityMetaMutable<T> = { ...meta }
-    newMeta[key] = fieldMetaNew
+    newMeta.fields[key] = fieldMetaNew
     return newMeta
   }
 }

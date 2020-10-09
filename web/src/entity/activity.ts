@@ -10,8 +10,11 @@ export default interface Activity extends Entity<Activity> {
 }
 
 export const ActivityMeta: EntityMeta<Activity> = {
-  name: { name: "Name" },
-  happenedTs: { name: "Date" },
-  costCents: { name: "Cost" },
-  details: { name: "Details" },
+  kind: "activity",
+  fields: {
+    name: { name: "Name" },
+    happenedTs: { name: "Date" },
+    costCents: { name: "Cost" },
+    details: { name: "Details" },
+  },
 }

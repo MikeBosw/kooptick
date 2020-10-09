@@ -19,9 +19,12 @@ export default interface Booking extends Entity<Booking> {
 }
 
 export const BookingMeta: EntityMeta<Booking> = {
-  startTs: { name: "Start" },
-  endTs: { name: "End" },
-  status: { name: "Status" },
-  revenueCents: { name: "Revenue" },
-  feeCentsByName: { name: "Fees" },
+  kind: "booking",
+  fields: {
+    startTs: { name: "Start" },
+    endTs: { name: "End" },
+    status: { name: "Status" },
+    revenueCents: { name: "Revenue" },
+    feeCentsByName: { name: "Fees" },
+  },
 }
