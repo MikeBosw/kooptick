@@ -1,14 +1,15 @@
 import { gql, useSubscription } from "@apollo/client"
 import { KtgStream } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
-import { Hostfully_Booking_Order, StreamRealtiesSubscription } from "../../generated/graphql"
-import Client, { ClientMeta } from "../../entity/client"
-import Realty, { RealtyMeta } from "../../entity/realty"
-import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
+import { StreamRealtiesSubscription } from "../../generated/graphql"
+import Client from "../../entity/client"
+import Realty from "../../entity/realty"
+import Booking from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
-import { be } from "../nulls"
-import { stringToCents } from "../money/money"
 import { NOT_SIGNED_IN } from "../error/error"
+import { clientFromKtg } from "./transform/client-transform"
+import { bookingFromKtg } from "./transform/booking-transform"
+import { realtyFromKtg } from "./transform/realty-transform"
 
 let cached: KooptianRealties | undefined
 
@@ -99,36 +100,11 @@ export const useRealtyStream = (): KtgStream<KooptianRealties> => {
     const bookings: Booking[] = r.bookings
       // all their bookings have date/time/status info, but not all have financial info
       .filter((b) => !!b.hostfully_booking_order)
-      .map(
-        (b): Booking => {
-          const order = be(b.hostfully_booking_order)
-          const lead = be(b.hostfully_booking_lead)
-          return {
-            id: b.id,
-            kind: "booking",
-            meta: BookingMeta,
-            startTs: b.start_ts,
-            endTs: b.end_ts,
-            revenueCents: stringToCents(order.blob.subTotal),
-            feeCentsByName: getFees(order),
-            status: lead.blob.status || "UNKNOWN",
-          }
-        }
-      )
-    const realty: RealtyBookings = { realty: { ...r, kind: "realty", meta: RealtyMeta }, bookings }
+      .map(bookingFromKtg)
+    const realty: RealtyBookings = { realty: realtyFromKtg(r), bookings }
     const c = r.client
     return {
-      client:
-        (c && {
-          id: `${c.id}`,
-          email: c.email,
-          firstName: c.first_name,
-          lastName: c.last_name,
-          phoneNumber: c.phone_number,
-          kind: "client",
-          meta: ClientMeta,
-        }) ||
-        undefined,
+      client: (c && clientFromKtg(c)) || undefined,
       realty,
     }
   })
@@ -138,7 +114,7 @@ export const useRealtyStream = (): KtgStream<KooptianRealties> => {
     const client = clients.find((c) => c.client === realty.client)
     if (!client) {
       clients.push({
-        client: realty.client && { ...realty.client, kind: "client", meta: ClientMeta },
+        client: realty.client,
         realties: [realty.realty],
       })
     } else {
@@ -155,56 +131,4 @@ export const useRealtyStream = (): KtgStream<KooptianRealties> => {
   cached = data
 
   return { data, loading: false }
-}
-
-const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<string, number> => {
-  const topLevelFeesOptional = [
-    "taxAmount",
-    "channelCommission",
-    "cleaningFeeAmount",
-    "extraGuestFeeAmount",
-    "cleaningFeeTaxAmount",
-    "securityDepositAmount",
-  ]
-  const nestedFeesRequired = ["Airbnb Host Service Fee"]
-  // Hostfully repeats fee names. We handle that by putting a counter after duplicated names.
-  const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
-  topLevelFeesOptional.forEach((name) => {
-    if (!b.blob[name]) {
-      return
-    }
-    const fee = stringToCents(b.blob[name])
-    if (fee === 0) {
-      return
-    }
-    feesByName.set(name, [fee])
-  })
-  nestedFeesRequired.forEach((name) => {
-    if (!b.blob.orderFees[name]) {
-      feesByName.set(name, [0])
-      return
-    }
-    const fee = stringToCents(b.blob.orderFees[name])
-    if (fee === 0) {
-      feesByName.set(name, [0])
-      return
-    }
-    if (!feesByName.has(name)) {
-      feesByName.set(name, [fee])
-    } else {
-      feesByName.get(name)?.push(fee)
-    }
-  })
-  const feeByName = new Map<string, number>()
-  feesByName.forEach((fees, name) => {
-    if (fees.length > 1) {
-      fees.forEach((fee, index) => {
-        feeByName.set(name + " " + (index + 1), fee)
-      })
-    } else {
-      feeByName.set(name, fees[0])
-    }
-  })
-  feeByName.set(SYNTHETIC_MYSTERY_FEE, stringToCents(b.blob.total) - stringToCents(b.blob.subTotal))
-  return feeByName
 }
