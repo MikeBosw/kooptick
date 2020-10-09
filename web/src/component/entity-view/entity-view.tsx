@@ -8,11 +8,13 @@ import {
   EntityField,
   EntityMeta,
   EntityWords,
-  isEntityType,
+  isEntity,
+  isMissing,
   MissingEntity,
 } from "../../entity/entity"
 import WhenReady from "../when-ready"
 import { KtgStream } from "../../lib/ktg/ktg"
+import { toSentenceCase } from "../../lib/text/text"
 
 const useStyles = makeStyles(() => ({
   entityView: {
@@ -31,7 +33,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   entities?: ReadonlyArray<T>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
-  parent: Entity<P> | MissingEntity | false
+  parent: Entity<P> | MissingEntity<P> | false
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
@@ -47,8 +49,11 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 
   const rows: ReadonlyArray<T> = entities || []
 
-  const typeOfMissingParent = isEntityType(parent)
-
+  const typeOfMissingParent = (parent && isMissing(parent)?.kind) || undefined
+  const title = parent
+    ? `${toSentenceCase(meta.words.plural)} for this ${parent.meta?.words.singular}`
+    : `Showing all ${meta.words.plural}.`
+  const subtitle = (parent && isEntity(parent)?.name) || undefined
   return (
     <div className={classes.entityView}>
       <Card>
@@ -56,6 +61,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
           <Grid container direction={"column"}>
             <Grid item>
               <BasicTable
+                title={title}
+                subtitle={subtitle}
                 rows={rows}
                 columns={columns}
                 maxTableContainerHeight={"50vh"}
@@ -77,7 +84,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   )
 }
 
-type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity
+type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
 type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined
 
 export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({

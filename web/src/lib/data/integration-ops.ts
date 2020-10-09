@@ -1,7 +1,7 @@
 import { gql, useMutation, useSubscription } from "@apollo/client"
 import {
   GetImportStateSubscription,
-  Import_State,
+  ImportState,
   InsertImportRequestMutation,
 } from "../../generated/graphql"
 import { KtgStream } from "../ktg/ktg"
@@ -47,7 +47,7 @@ const INSERT_IMPORT_REQUEST = gql`
 export type Import = {
   id?: string
   import_state?: Omit<
-    Omit<Omit<Import_State, "import_request">, "import_state_blob_revisions">,
+    Omit<Omit<ImportState, "import_request">, "import_state_blob_revisions">,
     "import_state_blob_revisions_aggregate"
   > | null
 }

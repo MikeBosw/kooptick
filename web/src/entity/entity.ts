@@ -3,6 +3,7 @@ import { ReactElement } from "react"
 interface EntityBase {
   readonly id: string | number
   readonly kind: EntityType
+  readonly name: string
 }
 
 export interface Entity<T extends EntityBase> extends EntityBase {
@@ -20,7 +21,7 @@ export type EntityFields<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
-export type EntityMetaAny = EntityMeta<Entity<EntityBase>>
+export type EntityMetaAny<T extends Entity<T> = Entity<EntityBase>> = EntityMeta<T>
 
 export type EntityMeta<T extends EntityBase> = {
   readonly fields: EntityFields<T>
@@ -30,11 +31,13 @@ export type EntityMeta<T extends EntityBase> = {
     readonly plural: string
   }
   readonly path?: string
+  // this field is just for runtime type checking.
+  readonly meta?: undefined
 }
 
 export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
 
-export type MissingEntity = EntityType
+export type MissingEntity<T extends Entity<T> = Entity<EntityBase>> = EntityMetaAny<T>
 
 export const EntityWords: {
   readonly [k in EntityType]: { readonly singular: string; readonly plural: string; path: string }
@@ -46,11 +49,22 @@ export const EntityWords: {
   activity: { singular: "activity", plural: "activities", path: "activities" },
 }
 
-export const isEntityType = (entity: unknown): EntityType | undefined => {
-  if (entity === "invoice" || entity === "realty" || entity == "booking") {
-    return entity as EntityType
+export const isEntity = <T extends Entity<T>>(
+  entity: Entity<T> | MissingEntity<T>
+): T | undefined => {
+  if (isMissing(entity)) {
+    return undefined
   }
-  return undefined
+  return entity as T
+}
+
+export const isMissing = <T extends Entity<T>>(
+  entity: Entity<T> | MissingEntity<T>
+): MissingEntity<T> | undefined => {
+  if (entity.meta) {
+    return undefined
+  }
+  return entity as MissingEntity<T>
 }
 
 export class EntityMetaBuilder<T extends Entity<T>> {

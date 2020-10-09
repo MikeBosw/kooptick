@@ -15,6 +15,7 @@ export const ClientMeta: EntityMeta<Client> = {
     plural: "clients",
   },
   fields: {
+    name: { name: "Name" },
     phoneNumber: { name: "Phone" },
     firstName: { name: "First" },
     lastName: { name: "Last" },

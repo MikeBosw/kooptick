@@ -1,12 +1,12 @@
 import { MissingEntity } from "../../entity/entity"
 import Arrays from "../arrays"
-import Client from "../../entity/client"
+import Client, { ClientMeta } from "../../entity/client"
 import { KooptianClients } from "../data/client-ops"
 
 Arrays.extend()
 
-export const getClient = (data: KooptianClients, id: string): Client | MissingEntity => {
-  return data.clients.find((c) => c?.id === id) || "client"
+export const getClient = (data: KooptianClients, id: string): Client | MissingEntity<Client> => {
+  return data.clients.find((c) => c?.id === id) || ClientMeta
 }
 
 export const getClients = (data: KooptianClients): ReadonlyArray<Client> => {

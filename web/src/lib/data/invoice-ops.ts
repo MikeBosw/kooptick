@@ -12,7 +12,8 @@ import { bookingFromKtg } from "./transform/booking-transform"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import { activityFromKtg } from "./transform/activity-transform"
-import { InvoiceComposite } from "../../entity/invoice-composite"
+import InvoiceComposite, { InvoiceCompositeMeta } from "../../entity/invoice-composite"
+import InvoiceCompositeRenderMeta from "../../component/entity-render/invoice-composite-render"
 
 const STREAM_ALL = gql`
   subscription StreamInvoices($username: String!) {
@@ -124,7 +125,14 @@ export const useInvoiceStream = (): KtgStream<KooptianInvoices> => {
       .filter((a) => !a.deleted_from_invoice)
       .map((a) => a.activity)
       .map(activityFromKtg)
-    return { invoice, client, bookings, activities }
+    return {
+      ...invoice,
+      client,
+      bookings,
+      activities,
+      kind: "invoiceComposite",
+      meta: InvoiceCompositeRenderMeta,
+    }
   })
 
   const data = {

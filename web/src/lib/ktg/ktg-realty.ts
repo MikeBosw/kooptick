@@ -1,4 +1,4 @@
-import Realty from "../../entity/realty"
+import Realty, { RealtyMeta } from "../../entity/realty"
 import { KooptianRealties } from "../data/realty-ops"
 import { MissingEntity } from "../../entity/entity"
 import Booking from "../../entity/booking"
@@ -6,8 +6,8 @@ import Arrays from "../arrays"
 
 Arrays.extend()
 
-export const getRealty = (data: KooptianRealties, id: string): Realty | MissingEntity => {
-  return data.realties.map((r) => r.realty).find((r) => r.id === id) || "realty"
+export const getRealty = (data: KooptianRealties, id: string): Realty | MissingEntity<Realty> => {
+  return data.realties.map((r) => r.realty).find((r) => r.id === id) || RealtyMeta
 }
 
 export const getBookings = (

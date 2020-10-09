@@ -1,6 +1,6 @@
 import { MissingEntity } from "../../entity/entity"
 import Arrays from "../arrays"
-import InvoiceComposite from "../../entity/invoice-composite"
+import InvoiceComposite, { InvoiceCompositeMeta } from "../../entity/invoice-composite"
 import { KooptianInvoices } from "../data/invoice-ops"
 
 Arrays.extend()
@@ -8,8 +8,8 @@ Arrays.extend()
 export const getInvoice = (
   data: KooptianInvoices,
   id: string
-): InvoiceComposite | MissingEntity => {
-  return data.invoices.find((i) => i?.id === id) || "client"
+): InvoiceComposite | MissingEntity<InvoiceComposite> => {
+  return data.invoices.find((i) => i?.id === id) || InvoiceCompositeMeta
 }
 
 export const getInvoices = (data: KooptianInvoices): ReadonlyArray<InvoiceComposite> => {

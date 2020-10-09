@@ -11,4 +11,5 @@ export const clientFromKtg = (
   phoneNumber: c.phone_number,
   kind: "client",
   meta: ClientMeta,
+  name: `${c.first_name} ${c.last_name}`,
 })

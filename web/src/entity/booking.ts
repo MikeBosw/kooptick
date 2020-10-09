@@ -24,6 +24,7 @@ export const BookingMeta: EntityMeta<Booking> = {
     plural: "bookings",
   },
   fields: {
+    name: { name: "Name" },
     startTs: { name: "Start" },
     endTs: { name: "End" },
     status: { name: "Status" },

@@ -7,6 +7,7 @@ import {
 import { stringToCents } from "../../money/money"
 import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
 import { be } from "../../nulls"
+import { tsToDateStr } from "../../time/time"
 
 export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<string, number> => {
   const topLevelFeesOptional = [
@@ -77,5 +78,6 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     revenueCents: stringToCents(order.blob.subTotal),
     feeCentsByName: getFees(order),
     status: lead.blob.status || "UNKNOWN",
+    name: `Booking from ${tsToDateStr(b.start_ts)} to ${tsToDateStr(b.end_ts)}`,
   }
 }
