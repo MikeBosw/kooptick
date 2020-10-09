@@ -20,6 +20,8 @@ export type EntityFields<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
+export type EntityMetaAny = EntityMeta<Entity<EntityBase>>
+
 export type EntityMeta<T extends EntityBase> = {
   readonly fields: EntityFields<T>
   readonly kind: EntityType

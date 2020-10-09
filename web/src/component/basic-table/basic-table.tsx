@@ -20,7 +20,7 @@ import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
-import { Entity, EntityField, EntityMeta, EntityType, EntityWords } from "../../entity/entity"
+import { Entity, EntityField, EntityMeta, EntityMetaAny } from "../../entity/entity"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -55,8 +55,8 @@ const useStyles = makeStyles((theme: Theme) =>
   })
 )
 
-const TableSummary: React.FunctionComponent<{ entity: EntityType; count: number }> = ({
-  entity,
+const TableSummary: React.FunctionComponent<{ meta: EntityMetaAny; count: number }> = ({
+  meta,
   count,
 }) => {
   return (
@@ -73,7 +73,7 @@ const TableSummary: React.FunctionComponent<{ entity: EntityType; count: number 
       </Grid>
       <Grid item>
         <Typography variant={"caption"}>
-          {count > 5 ? `Scroll up and down to see all ${count} ${EntityWords[entity].plural}.` : ""}
+          {count > 5 ? `Scroll up and down to see all ${count} ${meta.words.plural}.` : ""}
         </Typography>
       </Grid>
     </Grid>
@@ -495,7 +495,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
           onChangeRowsPerPage={handleChangeRowsPerPage}
         />
       ) : (
-        <TableSummary entity={entityMeta.kind} count={rows.length} />
+        <TableSummary meta={entityMeta} count={rows.length} />
       )}
     </div>
   )
