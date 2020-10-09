@@ -23,6 +23,22 @@
         table:
           schema: public
           name: invoice_activity
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - client_id
+      - cost_cents
+      - details
+      - happened_ts
+      - id
+      - name
+      - realty_id
+      filter:
+        client:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: activity_revision
@@ -444,6 +460,19 @@
         table:
           schema: public
           name: invoice_revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - archived
+      - client_id
+      - id
+      - name
+      filter:
+        client:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: invoice_activity
