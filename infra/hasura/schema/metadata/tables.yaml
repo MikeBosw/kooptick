@@ -16,6 +16,13 @@
         table:
           schema: public
           name: activity_revision
+  - name: invoice_activities
+    using:
+      foreign_key_constraint_on:
+        column: activity_id
+        table:
+          schema: public
+          name: invoice_activity
 - table:
     schema: public
     name: activity_revision
@@ -62,6 +69,13 @@
         table:
           schema: public
           name: booking_revision
+  - name: invoice_bookings
+    using:
+      foreign_key_constraint_on:
+        column: booking_id
+        table:
+          schema: public
+          name: invoice_booking
   select_permissions:
   - role: kooptian
     permission:
@@ -102,6 +116,13 @@
         table:
           schema: public
           name: booking_valuation_revision
+  - name: invoice_bookings
+    using:
+      foreign_key_constraint_on:
+        column: booking_valuation_id
+        table:
+          schema: public
+          name: invoice_booking
 - table:
     schema: public
     name: booking_valuation_revision
@@ -402,6 +423,20 @@
     using:
       foreign_key_constraint_on: client_id
   array_relationships:
+  - name: invoice_activities
+    using:
+      foreign_key_constraint_on:
+        column: invoice_id
+        table:
+          schema: public
+          name: invoice_activity
+  - name: invoice_bookings
+    using:
+      foreign_key_constraint_on:
+        column: invoice_id
+        table:
+          schema: public
+          name: invoice_booking
   - name: invoice_revisions
     using:
       foreign_key_constraint_on:
@@ -413,6 +448,9 @@
     schema: public
     name: invoice_activity
   object_relationships:
+  - name: activity
+    using:
+      foreign_key_constraint_on: activity_id
   - name: activityRevisionByActivityIdActivityRevision
     using:
       manual_configuration:
@@ -422,6 +460,9 @@
         column_mapping:
           activity_id: id
           activity_revision: revision
+  - name: invoice
+    using:
+      foreign_key_constraint_on: invoice_id
   - name: invoice_revision
     using:
       manual_configuration:
@@ -472,6 +513,9 @@
     schema: public
     name: invoice_booking
   object_relationships:
+  - name: booking
+    using:
+      foreign_key_constraint_on: booking_id
   - name: bookingRevisionByBookingRevisionBookingId
     using:
       manual_configuration:
@@ -481,6 +525,9 @@
         column_mapping:
           booking_revision: revision
           booking_id: id
+  - name: booking_valuation
+    using:
+      foreign_key_constraint_on: booking_valuation_id
   - name: bookingValuationRevisionByBookingValuationIdBookingValuationRevision
     using:
       manual_configuration:
@@ -490,6 +537,9 @@
         column_mapping:
           booking_valuation_id: id
           booking_valuation_revision: revision
+  - name: invoice
+    using:
+      foreign_key_constraint_on: invoice_id
   - name: invoice_revision
     using:
       manual_configuration:
