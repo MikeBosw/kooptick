@@ -171,6 +171,15 @@ public final class Ktdb {
         z ->
             z.useTransaction(
                 ht -> {
+                  getRequestState(ht, state.requestId())
+                      .ifPresent(
+                          existing -> {
+                            if (existing.version() > state.version()) {
+                              throw new RuntimeException(
+                                  "attempted to decrement import state version; existing: %s, attempted: %s"
+                                      .formatted(existing, state));
+                            }
+                          });
                   ht.createUpdate(
                           """
   INSERT INTO import_state (import_request_id, blob, terminated, most_recent_attempt_ts)
@@ -618,6 +627,28 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     public Optional<RealtyHostfully> getRealtyHostfully(HostfullyPropertyId id) {
       return jdbi.withHandle(h -> getRealtyHostfully(h, id));
     }
+  }
+
+  private Optional<ImportState> getRequestState(Handle h, ImportRequestId requestId) {
+    return h.createQuery(
+            """
+            SELECT
+              import_request.id as request_id,
+              import_state.blob as state
+            FROM import_request
+            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+            LEFT JOIN import_state ON import_request.id = import_state.import_request_id
+            WHERE import_request.vendor = 'hostfully' AND (
+              import_state.terminated IS NULL or import_state.terminated <> true
+            ) AND import_request_id = :import_request_id
+            """)
+        .bind("import_request_id", requestId.value())
+        .map(
+            row ->
+                Optional.ofNullable(row.getColumn("state", String.class))
+                    .map(s -> gson.fromJson(s, ImportState.class)))
+        .findOne()
+        .orElse(Optional.empty());
   }
 
   private static boolean isChanged(

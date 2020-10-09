@@ -427,7 +427,18 @@ public final class IntegrationScheduler {
             "found a non-Hostfully import request, which will be ignored: %s", integration);
         continue;
       }
-      ImportState state = integration.state();
+      ImportState state =
+          stateToPersistByRequest.compute(
+              integration.request(),
+              (importRequest, importState) -> {
+                if (importState != null && importState.version() > integration.state().version()) {
+                  logger.atWarning().log(
+                      "in-memory integration state was ahead of db state; we have %s, db has %s",
+                      importState, integration.state());
+                  return importState.withRerunReadiness();
+                }
+                return integration.state();
+              });
       boolean isRerun = integration.succeededEver();
       if (isRerun) {
         ImportTask task = taskByRequest.get(integration.request());
