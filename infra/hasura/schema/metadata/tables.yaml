@@ -527,6 +527,22 @@
         table:
           schema: public
           name: invoice_activity_revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - invoice_id
+      - activity_id
+      - activity_revision
+      - deleted_from_invoice
+      - starting_at_invoice_revision
+      filter:
+        invoice:
+          client:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: invoice_activity_revision
@@ -582,6 +598,24 @@
         table:
           schema: public
           name: invoice_booking_revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - invoice_id
+      - booking_id
+      - booking_revision
+      - deleted_from_invoice
+      - starting_at_invoice_revision
+      - booking_valuation_id
+      - booking_valuation_revision
+      filter:
+        invoice:
+          client:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: invoice_booking_revision
