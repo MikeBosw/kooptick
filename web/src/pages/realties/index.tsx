@@ -1,10 +1,11 @@
 import Layout from "../../component/layout"
 import React from "react"
 import { Grid } from "@material-ui/core"
-import Realty, { RealtyMeta } from "../../entity/realty"
+import Realty from "../../entity/realty"
 import EntityView from "../../component/entity-view/entity-view"
 import { getRealties } from "../../lib/ktg/ktg-realty"
 import { KooptianRealties, useRealtyStream } from "../../lib/data/realty-ops"
+import RealtyRenderMeta from "../../component/entity-render/realty-render"
 
 const RealtiesPage: React.FunctionComponent = () => {
   return (
@@ -22,7 +23,7 @@ const RealtiesPage: React.FunctionComponent = () => {
             useStream={useRealtyStream}
             getEntities={getRealties}
             fields={["name"]}
-            meta={RealtyMeta}
+            meta={RealtyRenderMeta}
           />
         </Grid>
       </Grid>

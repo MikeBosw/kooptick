@@ -2,10 +2,11 @@ import Layout from "../../../component/layout"
 import React from "react"
 import { useRouter } from "next/router"
 import { Grid } from "@material-ui/core"
-import Booking, { BookingMeta } from "../../../entity/booking"
+import Booking from "../../../entity/booking"
 import EntityView from "../../../component/entity-view/entity-view"
 import { getBookings } from "../../../lib/ktg/ktg-realty"
 import { KooptianRealties, useRealtyStream } from "../../../lib/data/realty-ops"
+import BookingRenderMeta from "../../../component/entity-render/booking-render"
 
 const RealtyPage: React.FunctionComponent = () => {
   const router = useRouter()
@@ -25,7 +26,7 @@ const RealtyPage: React.FunctionComponent = () => {
             useStream={useRealtyStream}
             getEntities={(data) => getBookings(data, `${id}`)}
             fields={["startTs", "endTs"]}
-            meta={BookingMeta}
+            meta={BookingRenderMeta}
           />
         </Grid>
       </Grid>
