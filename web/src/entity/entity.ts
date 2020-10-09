@@ -12,8 +12,8 @@ export interface Entity<T extends EntityBase> extends EntityBase {
 export type EntityField<T extends EntityBase> = keyof Omit<Omit<Omit<T, "kind">, "meta">, "id">
 
 export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
-  name: string
-  render?: (value: T[K]) => ReactElement | string
+  readonly name: string
+  readonly render?: (value: T[K]) => ReactElement | string
 }
 
 export type EntityMeta<T extends EntityBase> = {
@@ -57,12 +57,25 @@ export class EntityMetaBuilder<T extends Entity<T>> {
   ): EntityMetaBuilder<T> {
     const fieldMetaOld: FieldMeta<T, K> = this.meta[key]
     const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, render }
-    this.meta = { ...this.meta, key: fieldMetaNew }
+    this.meta = EntityMetaBuilder.withFieldMeta(this.meta, key, fieldMetaNew)
     return this
   }
 
   build(): EntityMeta<T> {
     return this.meta
+  }
+
+  private static withFieldMeta<T extends Entity<T>, K extends EntityField<T>>(
+    meta: EntityMeta<T>,
+    key: K,
+    fieldMetaNew: FieldMeta<T, K>
+  ) {
+    type EntityMetaMutable<T extends EntityBase> = {
+      [key in EntityField<T>]: FieldMeta<T, key>
+    }
+    const newMeta: EntityMetaMutable<T> = { ...meta }
+    newMeta[key] = fieldMetaNew
+    return newMeta
   }
 }
 
