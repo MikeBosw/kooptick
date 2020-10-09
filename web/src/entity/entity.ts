@@ -17,7 +17,7 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
 }
 
 export type EntityMeta<T extends EntityBase> = {
-  readonly [key in EntityField<T>]: FieldMeta<T, key> | undefined
+  readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
 export type EntityType = "invoice" | "realty" | "booking" | "client"
@@ -38,4 +38,34 @@ export const isEntityType = (entity: unknown): EntityType | undefined => {
     return entity as EntityType
   }
   return undefined
+}
+
+export class EntityMetaBuilder<T extends Entity<T>> {
+  private meta: EntityMeta<T>
+
+  private constructor(meta: EntityMeta<T>) {
+    this.meta = meta
+  }
+
+  static of<T extends Entity<T>>(meta: EntityMeta<T>): EntityMetaBuilder<T> {
+    return new EntityMetaBuilder(meta)
+  }
+
+  withRender<K extends EntityField<T>>(
+    key: K,
+    render: (value: T[K]) => ReactElement | string
+  ): EntityMetaBuilder<T> {
+    const fieldMetaOld: FieldMeta<T, K> = this.meta[key]
+    const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, render }
+    this.meta = { ...this.meta, key: fieldMetaNew }
+    return this
+  }
+
+  build(): EntityMeta<T> {
+    return this.meta
+  }
+}
+
+export const meta = <T extends Entity<T>>(meta: EntityMeta<T>): EntityMetaBuilder<T> => {
+  return EntityMetaBuilder.of(meta)
 }
