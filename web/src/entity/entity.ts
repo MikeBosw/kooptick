@@ -20,7 +20,7 @@ export type EntityMeta<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
-export type EntityType = "invoice" | "realty" | "booking" | "client"
+export type EntityType = "invoice" | "realty" | "booking" | "activity" | "client"
 
 export type MissingEntity = EntityType
 
@@ -31,6 +31,7 @@ export const EntityWords: {
   realty: { singular: "property", plural: "properties", path: "realties" },
   booking: { singular: "booking", plural: "bookings", path: "bookings" },
   client: { singular: "client", plural: "clients", path: "clients" },
+  activity: { singular: "activity", plural: "activities", path: "activities" },
 }
 
 export const isEntityType = (entity: unknown): EntityType | undefined => {

@@ -18,6 +18,11 @@ module.exports = {
         withHooks: true,
         withHOC: false,
         withComponent: false,
+        immutableTypes: true,
+        namingConvention: {
+          typeNames: "pascal-case#pascalCase",
+          transformUnderscore: true,
+        },
       },
     },
     "./graphql.schema.json": {

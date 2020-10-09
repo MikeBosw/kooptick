@@ -1,14 +1,14 @@
 import {
   Booking as BookingKtg,
-  Hostfully_Booking_Lead,
-  Hostfully_Booking_Order,
+  HostfullyBookingLead,
+  HostfullyBookingOrder,
   Maybe,
 } from "../../../generated/graphql"
 import { stringToCents } from "../../money/money"
 import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
 import { be } from "../../nulls"
 
-export const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<string, number> => {
+export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<string, number> => {
   const topLevelFeesOptional = [
     "taxAmount",
     "channelCommission",
@@ -60,17 +60,10 @@ export const getFees = (b: Pick<Hostfully_Booking_Order, "blob">): ReadonlyMap<s
   return feeByName
 }
 
-type BookingFromKtg = { __typename?: "booking" } & Pick<
-  BookingKtg,
-  "id" | "start_ts" | "end_ts"
-> & {
-    hostfully_booking_lead?: Maybe<
-      { __typename?: "hostfully_booking_lead" } & Pick<Hostfully_Booking_Lead, "blob">
-    >
-    hostfully_booking_order?: Maybe<
-      { __typename?: "hostfully_booking_order" } & Pick<Hostfully_Booking_Order, "blob">
-    >
-  }
+type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
+  hostfully_booking_lead?: Maybe<Pick<HostfullyBookingLead, "blob">>
+  hostfully_booking_order?: Maybe<Pick<HostfullyBookingOrder, "blob">>
+}
 
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const order = be(b.hostfully_booking_order)
