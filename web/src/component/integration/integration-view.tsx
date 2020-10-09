@@ -43,6 +43,9 @@ const makeFakeKey = (length: number): string => {
 
 const fakeKey = makeFakeKey(16)
 
+// optimistic ktg updates are not working for some reason so we cache this at page level for now
+let startedImport = false
+
 const StartIntegrationView: React.FunctionComponent = () => {
   if (!process.browser) {
     return <span />
@@ -110,6 +113,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
                 setRequestInFlight(true)
                 createImportRequest({ apiKey })
                   .then(() => {
+                    startedImport = true
                     router.push("/onboard/await").then()
                   })
                   .catch((e) => {
@@ -141,7 +145,10 @@ const AwaitIntegrationView: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
   const { data, loading } = useImportStream()
-  const unstarted = !loading && !data?.id
+  if (data?.import_state?.blob) {
+    console.log("blob:", data?.import_state?.blob)
+  }
+  const unstarted = !loading && !data?.id && !startedImport
   const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
   const blobFromHostfully = data?.import_state?.blob.blobFromHostfully
   const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"

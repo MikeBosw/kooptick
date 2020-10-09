@@ -84,10 +84,38 @@ export const useImportStream = (): KtgStream<Import> => {
 }
 
 export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promise<void>) => {
-  const [update] = useMutation<InsertImportRequestMutation>(INSERT_IMPORT_REQUEST)
+  const id = uuid4()
+  const [update] = useMutation<InsertImportRequestMutation>(INSERT_IMPORT_REQUEST, {
+    update: (cache, { errors }) => {
+      if (errors) {
+        return
+      }
+      // This doesn't seem to have any effect. We never see FAKE_BLOB.
+      cache.writeQuery<GetImportStateSubscription>({
+        query: GET_IMPORT_STATE,
+        data: {
+          kooptian: [
+            {
+              import_requests: [
+                { id, created_ts: new Date().getTime(), blob: { FAKE_BLOB: "fake" } },
+              ],
+            },
+          ],
+        },
+      })
+    },
+  })
   const kooptianId = useKooptian().id
-  return async (request) => {
-    const { errors } = await update({ variables: { kooptianId, id: uuid4(), blob: request } })
+  return async (blob: HostfullyRequest) => {
+    const { errors } = await update({
+      variables: { kooptianId, id, blob },
+      optimisticResponse: {
+        __typename: "mutation_root",
+        insert_import_request: {
+          returning: [{ id }],
+        },
+      },
+    })
     if (errors) {
       throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
     }
