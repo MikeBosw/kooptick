@@ -143,6 +143,20 @@
         table:
           schema: public
           name: invoice_booking
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - field_names
+      - net_income_formula
+      - named_fee_formulas
+      - vendor
+      - kooptian_id
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: booking_valuation_revision
