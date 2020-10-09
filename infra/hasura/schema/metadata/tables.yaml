@@ -124,6 +124,10 @@
 - table:
     schema: public
     name: booking_valuation
+  object_relationships:
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
   array_relationships:
   - name: booking_valuation_revisions
     using:
@@ -601,6 +605,13 @@
     schema: public
     name: kooptian
   array_relationships:
+  - name: booking_valuations
+    using:
+      foreign_key_constraint_on:
+        column: kooptian_id
+        table:
+          schema: public
+          name: booking_valuation
   - name: clients
     using:
       foreign_key_constraint_on:
