@@ -11,6 +11,9 @@ export default interface Client extends Entity<Client> {
 
 export const ClientMeta: EntityMeta<Client> = {
   kind: "client",
+  words: {
+    plural: "clients",
+  },
   fields: {
     phoneNumber: { name: "Phone" },
     firstName: { name: "First" },

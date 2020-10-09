@@ -14,6 +14,9 @@ export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<In
 
 export const InvoiceCompositeMeta: EntityMeta<InvoiceComposite> = {
   kind: "invoiceComposite",
+  words: {
+    plural: "invoices",
+  },
   fields: {
     name: { name: "Name" },
     archived: { name: "Archived" },

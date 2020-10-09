@@ -23,6 +23,11 @@ export type EntityFields<T extends EntityBase> = {
 export type EntityMeta<T extends EntityBase> = {
   readonly fields: EntityFields<T>
   readonly kind: EntityType
+  readonly words: {
+    readonly singular?: string
+    readonly plural: string
+  }
+  readonly path?: string
 }
 
 export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
@@ -79,9 +84,8 @@ export class EntityMetaBuilder<T extends Entity<T>> {
     type EntityFieldsMutable<T extends EntityBase> = {
       [key in EntityField<T>]: FieldMeta<T, key>
     }
-    type EntityMetaMutable<T extends EntityBase> = {
+    type EntityMetaMutable<T extends EntityBase> = Omit<EntityMeta<T>, "fields"> & {
       readonly fields: EntityFieldsMutable<T>
-      readonly kind: EntityType
     }
     const newMeta: EntityMetaMutable<T> = { ...meta }
     newMeta.fields[key] = fieldMetaNew

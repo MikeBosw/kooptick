@@ -11,6 +11,9 @@ export default interface Activity extends Entity<Activity> {
 
 export const ActivityMeta: EntityMeta<Activity> = {
   kind: "activity",
+  words: {
+    plural: "activities",
+  },
   fields: {
     name: { name: "Name" },
     happenedTs: { name: "Date" },

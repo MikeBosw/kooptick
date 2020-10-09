@@ -10,6 +10,11 @@ export default interface Realty extends Entity<Realty> {
 
 export const RealtyMeta: EntityMeta<Realty> = {
   kind: "realty",
+  path: "realties",
+  words: {
+    singular: "property",
+    plural: "properties",
+  },
   fields: {
     address: { name: "Address" },
     name: { name: "Name" },
