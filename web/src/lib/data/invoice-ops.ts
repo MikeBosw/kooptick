@@ -3,18 +3,16 @@ import { KtgStream } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { StreamInvoicesSubscription } from "../../generated/graphql"
-import Client from "../../entity/client"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg } from "./transform/invoice-transform"
 import Booking from "../../entity/booking"
-import Activity from "../../entity/activity"
-import Invoice from "../../entity/invoice"
 import { clientFromKtg } from "./transform/client-transform"
 import { bookingFromKtg } from "./transform/booking-transform"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import { activityFromKtg } from "./transform/activity-transform"
+import { InvoiceComposite } from "../../entity/invoice-composite"
 
 const STREAM_ALL = gql`
   subscription StreamInvoices($username: String!) {
@@ -87,16 +85,9 @@ export type BookingBookingValuation = {
   readonly valuation: BookingValuation
 }
 
-export type InvoiceClientBookingsActivities = {
-  readonly invoice: Invoice
-  readonly client: Client
-  readonly bookings: ReadonlyArray<BookingBookingValuation>
-  readonly activities: ReadonlyArray<Activity>
-}
-
 export type KooptianInvoices = {
   readonly kooptian: Kooptian
-  readonly invoices: ReadonlyArray<InvoiceClientBookingsActivities>
+  readonly invoices: ReadonlyArray<InvoiceComposite>
 }
 
 export const useInvoiceStream = (): KtgStream<KooptianInvoices> => {
@@ -120,7 +111,7 @@ export const useInvoiceStream = (): KtgStream<KooptianInvoices> => {
     return { loading: true }
   }
 
-  const invoices: ReadonlyArray<InvoiceClientBookingsActivities> = be(info).invoice.map((i) => {
+  const invoices: ReadonlyArray<InvoiceComposite> = be(info).invoice.map((i) => {
     const invoice = invoiceFromKtg(i)
     const client = clientFromKtg(i.client)
     const bookings: BookingBookingValuation[] = i.invoice_bookings.map((b) => {

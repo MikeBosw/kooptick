@@ -20,14 +20,14 @@ export type EntityMeta<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
-export type EntityType = "invoice" | "realty" | "booking" | "activity" | "client"
+export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
 
 export type MissingEntity = EntityType
 
 export const EntityWords: {
   readonly [k in EntityType]: { readonly singular: string; readonly plural: string; path: string }
 } = {
-  invoice: { singular: "invoice", plural: "invoices", path: "invoices" },
+  invoiceComposite: { singular: "invoice", plural: "invoices", path: "invoices" },
   realty: { singular: "property", plural: "properties", path: "realties" },
   booking: { singular: "booking", plural: "bookings", path: "bookings" },
   client: { singular: "client", plural: "clients", path: "clients" },

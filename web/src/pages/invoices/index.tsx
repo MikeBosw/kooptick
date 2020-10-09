@@ -1,19 +1,31 @@
 import Layout from "../../component/layout"
 import React from "react"
-import WhenReady from "../../component/when-ready"
-import { useRealtyStream } from "../../lib/data/realty-ops"
-import { EntityTable } from "../../component/entity-view/entity-view"
+import EntityView from "../../component/entity-view/entity-view"
+import { useInvoiceStream } from "../../lib/data/invoice-ops"
+import InvoiceCompositeRenderMeta from "../../component/entity-render/invoice-composite-render"
+import { getInvoices } from "../../lib/ktg/ktg-invoice"
+import { Grid } from "@material-ui/core"
 
 const InvoicesPage: React.FunctionComponent = () => {
-  const { error, loading } = useRealtyStream()
   return (
     <Layout restricted={true}>
-      <WhenReady loading={loading} error={error} text={"Loading properties..."}>
-        <div>
-          hi there
-          <EntityTable />
-        </div>
-      </WhenReady>
+      <Grid
+        container
+        direction={"column"}
+        justify={"center"}
+        alignContent={"center"}
+        alignItems={"center"}
+        spacing={1}
+      >
+        <Grid item>
+          <EntityView
+            useStream={useInvoiceStream}
+            getEntities={getInvoices}
+            fields={["name"]}
+            meta={InvoiceCompositeRenderMeta}
+          />
+        </Grid>
+      </Grid>
     </Layout>
   )
 }

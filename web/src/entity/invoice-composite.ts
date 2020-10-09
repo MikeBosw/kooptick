@@ -1,0 +1,21 @@
+import Invoice from "./invoice"
+import Client from "./client"
+import Activity from "./activity"
+import { BookingBookingValuation } from "../lib/data/invoice-ops"
+import { Entity, EntityMeta } from "./entity"
+
+export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<InvoiceComposite> {
+  readonly id: string
+  readonly kind: "invoiceComposite"
+  readonly client: Client
+  readonly bookings: ReadonlyArray<BookingBookingValuation>
+  readonly activities: ReadonlyArray<Activity>
+}
+
+export const InvoiceCompositeMeta: EntityMeta<InvoiceComposite> = {
+  name: { name: "Name" },
+  archived: { name: "Archived" },
+  activities: { name: "Activities" },
+  bookings: { name: "Bookings" },
+  client: { name: "Client" },
+}
