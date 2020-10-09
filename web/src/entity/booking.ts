@@ -1,4 +1,4 @@
-import { Entity, EntityMeta } from "./entity-type"
+import { Entity, EntityMeta } from "./entity"
 
 /**
  * Hostfully gives us a total and a subTotal for each booking. There is no way to get from total to

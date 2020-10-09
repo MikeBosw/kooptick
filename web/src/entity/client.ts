@@ -1,4 +1,4 @@
-import { Entity, EntityMeta } from "./entity-type"
+import { Entity, EntityMeta } from "./entity"
 
 export default interface Client extends Entity<Client> {
   readonly kind: "client"

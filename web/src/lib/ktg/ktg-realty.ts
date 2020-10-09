@@ -1,6 +1,6 @@
 import Realty from "../../entity/realty"
 import { KooptianRealties } from "../data/realty-ops"
-import { MissingEntity } from "../../entity/entity-type"
+import { MissingEntity } from "../../entity/entity"
 import Booking from "../../entity/booking"
 import Arrays from "../arrays"
 

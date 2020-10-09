@@ -20,7 +20,7 @@ import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
-import { Entity, EntityField, EntityMeta } from "../../entity/entity-type"
+import { Entity, EntityField, EntityMeta } from "../../entity/entity"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({

@@ -1,4 +1,4 @@
-import { MissingEntity } from "../../entity/entity-type"
+import { MissingEntity } from "../../entity/entity"
 import Arrays from "../arrays"
 import Client from "../../entity/client"
 import { KooptianClients } from "../data/client-ops"

@@ -1,5 +1,5 @@
 import Address from "./address"
-import { Entity, EntityMeta } from "./entity-type"
+import { Entity, EntityMeta } from "./entity"
 
 export default interface Realty extends Entity<Realty> {
   readonly kind: "realty"

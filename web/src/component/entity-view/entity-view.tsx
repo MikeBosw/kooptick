@@ -10,7 +10,7 @@ import {
   EntityWords,
   isEntityType,
   MissingEntity,
-} from "../../entity/entity-type"
+} from "../../entity/entity"
 import WhenReady from "../when-ready"
 import { KtgStream } from "../../lib/ktg/ktg"
 

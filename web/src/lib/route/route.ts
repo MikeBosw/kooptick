@@ -1,6 +1,6 @@
 import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
-import { Entity, EntityType, EntityWords } from "../../entity/entity-type"
+import { Entity, EntityType, EntityWords } from "../../entity/entity"
 import { be } from "../nulls"
 
 export const useGoTo = (path: string): (() => void) => {
