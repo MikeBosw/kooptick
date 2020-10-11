@@ -17,6 +17,7 @@ const RealtiesPage: React.FunctionComponent = () => {
         alignContent={"center"}
         alignItems={"center"}
         spacing={1}
+        className={"hello_me_a_class"}
       >
         <Grid item>
           <EntityView<Realty, KooptianRealties>

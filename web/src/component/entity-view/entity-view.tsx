@@ -1,4 +1,4 @@
-import React, { ReactElement } from "react"
+import React, { ReactElement, useState } from "react"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
 import { Button, Card, CardContent, Grid, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
@@ -16,11 +16,15 @@ import WhenReady from "../when-ready"
 import { KtgStream } from "../../lib/ktg/ktg"
 import { toSentenceCase } from "../../lib/text/text"
 import { KtLink } from "../kt-link"
+import Wrap from "../wrap"
 
 const useStyles = makeStyles(() => ({
   entityView: {
     width: "80vw",
-    height: "75vh",
+    height: "100%",
+    textAlign: "left",
+  },
+  entityViewEmbedded: {
     textAlign: "left",
   },
 }))
@@ -31,15 +35,33 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   meta,
   parent,
   create,
+  embed,
+  untitled,
+  onSelect,
 }: {
   entities?: ReadonlyArray<T>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   parent: Entity<P> | MissingEntity<P> | false
-  create?: boolean
+  create: boolean
+  embed: boolean
+  untitled: boolean
+  onSelect?: (selection: T) => Promise<void>
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
+  const [selecting, setSelecting] = useState(false)
+  const onRowClick = (row: T) => {
+    if (selecting) {
+      return
+    }
+    setSelecting(true)
+    if (!onSelect) {
+      viewEntity(row)
+      return
+    }
+    onSelect(row).finally(() => setSelecting(false))
+  }
 
   const columns: BasicColumn<T>[] = fields.map((field) => {
     const render = meta.fields[field]?.render
@@ -65,41 +87,46 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   }
   const subtitle = (parent && isEntity(parent)?.name) || undefined
   return (
-    <div className={classes.entityView}>
-      <Card>
-        <CardContent>
-          <Grid container direction={"column"}>
-            {create && !!entities?.length && (
-              <Grid item>
-                <Button>Create {toSentenceCase(meta.words.singular || meta.kind)}</Button>
-              </Grid>
-            )}
+    <div className={embed ? classes.entityViewEmbedded : classes.entityView}>
+      <Wrap
+        when={!embed}
+        wrapper={({ children }) => (
+          <Card>
+            <CardContent>{children}</CardContent>
+          </Card>
+        )}
+      >
+        <Grid container direction={"column"}>
+          {create && !!entities?.length && (
             <Grid item>
-              <BasicTable
-                title={title}
-                subtitle={subtitle}
-                rows={rows}
-                columns={columns}
-                maxTableContainerHeight={"50vh"}
-                onRowClick={(row) => viewEntity(row)}
-                entityMeta={meta}
-              />
+              <Button>Create {toSentenceCase(meta.words.singular || meta.kind)}</Button>
             </Grid>
-            <Grid item>
-              {typeOfMissingParent && (
-                <Typography style={{ textAlign: "center" }}>
-                  It looks like this ${EntityWords[typeOfMissingParent]} does not exist.
-                </Typography>
-              )}
-            </Grid>
-            {create && !entities?.length && (
-              <Grid item>
-                Would you like to <KtLink href={getCreateRoute(meta)}>create</KtLink> one?
-              </Grid>
+          )}
+          <Grid item>
+            <BasicTable
+              title={untitled ? undefined : title}
+              subtitle={untitled ? undefined : subtitle}
+              rows={rows}
+              columns={columns}
+              maxTableContainerHeight={"100%"}
+              onRowClick={onRowClick}
+              entityMeta={meta}
+            />
+          </Grid>
+          <Grid item>
+            {typeOfMissingParent && (
+              <Typography style={{ textAlign: "center" }}>
+                It looks like this ${EntityWords[typeOfMissingParent]} does not exist.
+              </Typography>
             )}
           </Grid>
-        </CardContent>
-      </Card>
+          {create && !entities?.length && (
+            <Grid item>
+              Would you like to <KtLink href={getCreateRoute(meta)}>create</KtLink> one?
+            </Grid>
+          )}
+        </Grid>
+      </Wrap>
     </div>
   )
 }
@@ -114,6 +141,9 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   fields,
   meta,
   create,
+  embed,
+  untitled,
+  onSelect,
 }: {
   useStream: () => KtgStream<Data>
   getParent?: MapToEntity<P, Data>
@@ -121,6 +151,9 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   create?: boolean
+  embed?: boolean
+  untitled?: boolean
+  onSelect?: (selection: T) => Promise<void>
 }): ReactElement {
   const { data, loading } = useStream()
 
@@ -139,11 +172,14 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
       <Grid item>
         <WhenReady loading={loading}>
           <EntityTable
-            create={create}
+            create={create === true}
             parent={parent || false}
             entities={entities}
             fields={fields}
             meta={meta}
+            embed={embed === true}
+            untitled={untitled === undefined ? !!embed : untitled}
+            onSelect={onSelect}
           />
         </WhenReady>
       </Grid>

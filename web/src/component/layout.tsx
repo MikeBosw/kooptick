@@ -11,25 +11,37 @@ import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
 
 const useStyles = makeStyles((theme) => ({
+  main: {
+    padding: 0,
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    overflow: "hidden",
+  },
   mainGrid: {
     width: "100vw",
-    height: "calc(100vh - 200px)",
+    height: "calc(100vh - 150px)",
     display: "flex",
     flex: "auto",
   },
   middleGrid: {
-    height: "calc(100vh - 200px)",
+    height: "calc(100vh - 150px)",
     width: "100vw",
     // background: "rgba(144, 88, 150, .1)"
   },
   layout: {
     margin: theme.spacing() * 4,
   },
+  contentInsideLayout: {
+    height: "100%",
+  },
 }))
 
-const Layout: React.FunctionComponent<{ restricted: boolean; stretch?: boolean }> = ({
+const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }> = ({
   restricted,
-  stretch,
+  center,
   children,
 }) => {
   const classes = useStyles()
@@ -48,7 +60,7 @@ const Layout: React.FunctionComponent<{ restricted: boolean; stretch?: boolean }
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
       footerText={pending ? " " : undefined}
-      stretch={stretch === undefined ? true : stretch}
+      center={center === undefined ? true : center}
     >
       <WhenReady loading={pending}>
         <span className={classes.layout}>
@@ -64,8 +76,8 @@ const Main: React.FunctionComponent<{
   header: boolean
   signOutButton: boolean
   footerText?: string
-  stretch: boolean
-}> = ({ header, signOutButton, footerText, stretch, children }) => {
+  center: boolean
+}> = ({ header, signOutButton, footerText, center, children }) => {
   const classes = useStyles()
   return (
     <div className={stylez.container}>
@@ -74,35 +86,31 @@ const Main: React.FunctionComponent<{
           <Logo />
         </header>
       )}
-      <main className={stretch ? undefined : stylez.mainUnstretched}>
-        {stretch ? (
-          <Grid
-            container
-            direction={"row"}
-            alignContent={"stretch"}
-            alignItems={"stretch"}
-            className={classes.mainGrid}
-            justify={"space-around"}
-            spacing={0}
-          >
-            <Grid item>
-              <Grid
-                container
-                direction={"column"}
-                className={classes.middleGrid}
-                spacing={0}
-                alignContent={"stretch"}
-                alignItems={"stretch"}
-              >
-                <Grid item style={{ height: "100%", width: "100%" }}>
-                  {children}
-                </Grid>
+      <main className={center ? undefined : classes.main}>
+        <Grid
+          container
+          direction={"row"}
+          alignContent={"center"}
+          alignItems={"center"}
+          className={classes.mainGrid}
+          justify={"space-around"}
+          spacing={0}
+        >
+          <Grid item>
+            <Grid
+              container
+              direction={"column"}
+              className={classes.middleGrid}
+              spacing={0}
+              alignContent={"center"}
+              alignItems={"center"}
+            >
+              <Grid item className={classes.contentInsideLayout}>
+                <span className={classes.contentInsideLayout}>{children}</span>
               </Grid>
             </Grid>
           </Grid>
-        ) : (
-          <span>{children}</span>
-        )}
+        </Grid>
       </main>
       <footer className={stylez.footer}>
         {signOutButton ? (

@@ -26,6 +26,7 @@ const useStyles = makeStyles((theme: Theme) =>
   createStyles({
     root: {
       width: "100%",
+      height: "100%",
     },
     paper: {
       width: "100%",
@@ -48,7 +49,9 @@ const useStyles = makeStyles((theme: Theme) =>
       padding: "6px 10px 6px 10px",
     },
     cell: {},
-    tableContainer: {},
+    tableContainer: {
+      height: "75%",
+    },
     subtitle: {
       color: theme.palette.grey["50"],
     },
@@ -76,7 +79,7 @@ function TableSummary<T extends Entity<T>>({
       </Grid>
       <Grid item>
         <Typography variant={"body2"}>
-          {count > 5 ? `Scroll up and down to see all ${count} ${meta.words.plural}.` : ""}
+          {count > 5 ? `Showing all ${count} ${meta.words.plural}.` : ""}
         </Typography>
       </Grid>
     </Grid>
@@ -398,10 +401,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         title={title || ""}
         subtitle={subtitle || ""}
       />
-      <TableContainer
-        className={classes.tableContainer}
-        style={{ maxHeight: maxTableContainerHeight }}
-      >
+      <TableContainer className={classes.tableContainer}>
         <Table
           className={classes.table}
           aria-labelledby="tableTitle"

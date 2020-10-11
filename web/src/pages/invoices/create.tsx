@@ -16,6 +16,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   createInvoiceCard: {
     width: "80vw",
   },
+  selectClientView: {
+    width: "100%",
+  },
 }))
 
 const SelectBookings: React.FunctionComponent = () => {
@@ -63,21 +66,29 @@ const SelectActivities: React.FunctionComponent = () => {
 const SelectClient: React.FunctionComponent = () => {
   const classes = useStyles()
   return (
-    <Grid
-      container
-      direction={"column"}
-      justify={"center"}
-      alignContent={"center"}
-      alignItems={"center"}
-      spacing={1}
-    >
-      <EntityView<Client, KooptianClients>
-        useStream={useClientStream}
-        getEntities={getClients}
-        fields={["firstName", "lastName"]}
-        meta={ClientRenderMeta}
-      />
-    </Grid>
+    <Card className={classes.createInvoiceCard}>
+      <CardHeader title={"Which client's invoice is this?"} />
+      <CardContent className={classes.selectClientView}>
+        <Grid
+          container
+          direction={"column"}
+          justify={"flex-start"}
+          alignContent={"flex-start"}
+          alignItems={"flex-start"}
+          spacing={1}
+        >
+          <Grid item>
+            <EntityView<Client, KooptianClients>
+              useStream={useClientStream}
+              getEntities={getClients}
+              fields={["firstName", "lastName"]}
+              meta={ClientRenderMeta}
+              embed={true}
+            />
+          </Grid>
+        </Grid>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -95,7 +106,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
           justify={"center"}
           alignContent={"center"}
           alignItems={"center"}
-          spacing={1}
+          spacing={2}
         >
           <Grid item>
             <Card className={classes.createInvoiceCard}>
