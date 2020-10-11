@@ -1,6 +1,6 @@
 import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
-import { Entity, EntityType } from "../../entity/entity"
+import { Entity, EntityMeta, EntityType } from "../../entity/entity"
 import { be } from "../nulls"
 
 export const useGoTo = (path: string): (() => void) => {
@@ -37,12 +37,12 @@ const useJumpRecipe = <T extends Entity<T>>(recipe: (entity?: T) => string) => {
   return (entity?: T) => jump(recipe(entity))
 }
 
-function path<T extends Entity<T>>(entity: T) {
-  return be(entity).meta.path || be(entity).meta.words.plural
+function base<T extends Entity<T>>(meta: EntityMeta<T>) {
+  return meta.path || meta.words.plural
 }
 
 export const useViewEntity = (): (<T extends Entity<T>>(entity: T) => void) => {
-  return useJumpRecipe((entity) => `/${path(be(entity))}/${be(entity).id}`)
+  return useJumpRecipe((entity) => `/${base(be(entity).meta)}/${be(entity).id}`)
 }
 
 export const useViewEntities = (entityType: EntityType): (() => void) => {
@@ -50,9 +50,13 @@ export const useViewEntities = (entityType: EntityType): (() => void) => {
 }
 
 export const useEditEntity = <T extends Entity<T>>(): ((entity: T) => void) => {
-  return useJumpRecipe((entity?) => `/${path(be(entity))}/${be(entity).id}/edit`)
+  return useJumpRecipe((entity?) => `/${base(be(entity).meta)}/${be(entity).id}/edit`)
 }
 
-export const useCreateEntity = (entityType: EntityType): (() => void) => {
-  return useJumpRecipe(() => `/${entityType}/create`)
+export const useCreateEntity = <T extends Entity<T>>(meta: EntityMeta<T>): (() => void) => {
+  return useJumpRecipe(() => `/${base(meta)}/create`)
+}
+
+export const getCreateRoute = <T extends Entity<T>>(meta: EntityMeta<T>): string => {
+  return `/${base(meta)}/create`
 }

@@ -10,7 +10,7 @@ import WhenReady from "./when-ready"
 import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
 
-const useStyles = makeStyles({
+const useStyles = makeStyles((theme) => ({
   mainGrid: {
     width: "100vw",
     height: "calc(100vh - 200px)",
@@ -20,9 +20,12 @@ const useStyles = makeStyles({
   middleGrid: {
     height: "calc(100vh - 200px)",
     width: "100vw",
+    // background: "rgba(144, 88, 150, .1)"
   },
-  layout: {},
-})
+  layout: {
+    margin: theme.spacing() * 4,
+  },
+}))
 
 const Layout: React.FunctionComponent<{ restricted: boolean; stretch?: boolean }> = ({
   restricted,

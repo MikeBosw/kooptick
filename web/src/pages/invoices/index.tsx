@@ -23,6 +23,7 @@ const InvoicesPage: React.FunctionComponent = () => {
             getEntities={getInvoices}
             fields={["name"]}
             meta={InvoiceCompositeRenderMeta}
+            create
           />
         </Grid>
       </Grid>
