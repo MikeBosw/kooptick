@@ -33,6 +33,9 @@ export interface Auth {
   init: () => Promise<Auth0Client | undefined>
 }
 
+const SIGN_OUT_HASH = "sign-out"
+const AUTH_HASH = "auth"
+
 class AuthImpl implements Auth {
   onAuthChange: (state: AuthState) => void
   private readonly setState: (state: AuthState) => void
@@ -51,7 +54,8 @@ class AuthImpl implements Auth {
       this._state = s
       this.onAuthChange(s)
     }
-    this._state = { auth: this, pending: true }
+    const pending = !process.browser || window.location.hash === `#${AUTH_HASH}`
+    this._state = { auth: this, pending }
   }
 
   private _state: AuthState
@@ -88,6 +92,8 @@ class AuthImpl implements Auth {
     Router.push("/").finally(() => {
       this.auth0?.logout({ localOnly: true })
       this.setState({ pending: false, auth: this })
+      // this last step causes a redirect
+      this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
     })
   }
 
@@ -120,7 +126,7 @@ class AuthImpl implements Auth {
     if (!auth0) {
       return
     }
-    if (process.browser && window.location.hash === "#auth") {
+    if (process.browser && window.location.hash === `#${AUTH_HASH}`) {
       this.setState({ ...this._state, pending: true })
       try {
         await auth0.handleRedirectCallback()
@@ -182,12 +188,12 @@ class AuthImpl implements Auth {
   }
 }
 
-const getLoginHandlerUrl = (): string => {
+const getLoginHandlerUrl = (hash = AUTH_HASH): string => {
   return process.browser
     ? `${window.location.protocol}//${window.location.hostname}${
       window.location.port ? ":" + window.location.port : ""
-    }/#auth`
-    : "https://www.kooptick.com/#auth"
+    }/#${hash}`
+    : `https://www.kooptick.com/#${hash}`
 }
 
 const getExistingToken = async (client: Auth0Client) => {
