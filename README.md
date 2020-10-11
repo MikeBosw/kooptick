@@ -2,14 +2,17 @@
 
 ## TODO
 
+* Invoice creation screen
+    - Booking valuation editor
+* Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Handle case where user creates a client manually and then also creates it in Hostfully and
   there's thus a conflict
 * Revise all the revision triggers to include `IF (OLD IS NULL) OR (NEW IS DISTINCT FROM OLD) THEN`
 * Manually test out a data refresh
-* Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Implement admin notification
 * Implement kooptian notification
-* Search feature for all tables
+* Search and filtering features for all tables
+* Invoice PDF generation
 
 ## Deployment
 

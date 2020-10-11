@@ -4,7 +4,7 @@ import EntityView from "../../component/entity-view/entity-view"
 import { useInvoiceStream } from "../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../component/entity-render/invoice-composite-render"
 import { getInvoices } from "../../lib/ktg/ktg-invoice"
-import { Grid } from "@material-ui/core"
+import { Button, Grid } from "@material-ui/core"
 
 const InvoicesPage: React.FunctionComponent = () => {
   return (
@@ -23,6 +23,7 @@ const InvoicesPage: React.FunctionComponent = () => {
             getEntities={getInvoices}
             fields={["name"]}
             meta={InvoiceCompositeRenderMeta}
+            create
           />
         </Grid>
       </Grid>
