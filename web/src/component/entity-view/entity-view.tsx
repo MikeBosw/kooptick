@@ -1,6 +1,6 @@
 import React, { ReactElement } from "react"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
-import { Button, Card, CardContent, Grid, Typography } from "@material-ui/core"
+import { Card, CardContent, Grid, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { useViewEntity } from "../../lib/route/route"
 import {
@@ -15,7 +15,6 @@ import {
 import WhenReady from "../when-ready"
 import { KtgStream } from "../../lib/ktg/ktg"
 import { toSentenceCase } from "../../lib/text/text"
-import { KtLink } from "../kt-link"
 
 const useStyles = makeStyles(() => ({
   entityView: {
@@ -30,13 +29,11 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   fields,
   meta,
   parent,
-  create,
 }: {
   entities?: ReadonlyArray<T>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   parent: Entity<P> | MissingEntity<P> | false
-  create?: boolean
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
@@ -53,27 +50,15 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   const rows: ReadonlyArray<T> = entities || []
 
   const typeOfMissingParent = (parent && isMissing(parent)?.kind) || undefined
-  let title: string
-  if (entities && entities.length) {
-    if (parent) {
-      title = `${toSentenceCase(meta.words.plural)} for this ${parent.meta?.words.singular}`
-    } else {
-      title = `Showing all ${meta.words.plural}.`
-    }
-  } else {
-    title = `You have no ${meta.words.plural} yet.`
-  }
+  const title = parent
+    ? `${toSentenceCase(meta.words.plural)} for this ${parent.meta?.words.singular}`
+    : `Showing all ${meta.words.plural}.`
   const subtitle = (parent && isEntity(parent)?.name) || undefined
   return (
     <div className={classes.entityView}>
       <Card>
         <CardContent>
           <Grid container direction={"column"}>
-            {create && !!entities?.length && (
-              <Grid item>
-                <Button>Create {toSentenceCase(meta.words.singular || meta.kind)}</Button>
-              </Grid>
-            )}
             <Grid item>
               <BasicTable
                 title={title}
@@ -92,11 +77,6 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
                 </Typography>
               )}
             </Grid>
-            {create && !entities?.length && (
-              <Grid item>
-                Would you like to <KtLink href={"something"}>create</KtLink> one?
-              </Grid>
-            )}
           </Grid>
         </CardContent>
       </Card>
@@ -113,14 +93,12 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   getParent,
   fields,
   meta,
-  create,
 }: {
   useStream: () => KtgStream<Data>
   getParent?: MapToEntity<P, Data>
   getEntities: MapToEntities<T, Data>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
-  create?: boolean
 }): ReactElement {
   const { data, loading } = useStream()
 
@@ -138,13 +116,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
     >
       <Grid item>
         <WhenReady loading={loading}>
-          <EntityTable
-            create={create}
-            parent={parent || false}
-            entities={entities}
-            fields={fields}
-            meta={meta}
-          />
+          <EntityTable parent={parent || false} entities={entities} fields={fields} meta={meta} />
         </WhenReady>
       </Grid>
     </Grid>
