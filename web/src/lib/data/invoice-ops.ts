@@ -169,6 +169,7 @@ export const useCreateInvoice = (): ((
         "Kooptian, having not been fully signed in, was prematurely invited to create invoice"
       )
     }
+    console.log(`creating invoice ${name} for client ${client.name}`)
     const { data, errors } = await ktg.mutate<CreateInvoiceMutation>({
       mutation: CREATE_ONE,
       variables: { name, clientId: client.id },

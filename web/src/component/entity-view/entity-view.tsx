@@ -115,6 +115,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               entityMeta={meta}
               columnToSortBy={(meta.sort.length && meta.sort[0]) || undefined}
               sortDirection={(meta.sort.length && meta.fields[meta.sort[0]].order) || "asc"}
+              disabled={selecting}
             />
           </Grid>
           <Grid item>

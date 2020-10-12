@@ -11,9 +11,12 @@ import { KooptianClients, useClientStream } from "../../lib/data/client-ops"
 import { getClients } from "../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../component/entity-render/client-render"
 import { useCreateInvoice, useInvoiceStream } from "../../lib/data/invoice-ops"
-import { useAsyncFn } from "../../lib/react-async"
 import { useRouter } from "next/router"
 import { getEditRoute } from "../../lib/route/route"
+import InvoiceComposite from "../../entity/invoice-composite"
+import { useAlerts } from "../../lib/alerts/alerts-context"
+import { useAuth } from "../../lib/auth/auth-context"
+import JsonSafe from "../../lib/json-safe"
 
 const useStyles = makeStyles((theme: Theme) => ({
   createInvoiceCard: {
@@ -83,21 +86,42 @@ const SelectActivities: React.FunctionComponent<{
 
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
+  const { kooptian } = useAuth()
   const invoices = useInvoiceStream()
   const createInvoice = useCreateInvoice()
   const [client, setClient] = useState<Client>()
   const router = useRouter()
-  const name = `Invoice ${(invoices.data?.invoices.length || 0) + 1}`
-  const { execute, status, error } = useAsyncFn(async () => {
-    if (!client) {
+  const { alerter } = useAlerts()
+  const [error, setError] = useState<Error>()
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState<InvoiceComposite>()
+  useEffect(() => {
+    if (result || !client || invoices.error || invoices.loading || !invoices.data) {
       return
     }
-    const invoice = await createInvoice(name, client)
-    await router.push(getEditRoute(invoice))
-  })
+    const name = `Invoice ${(invoices.data.invoices.length || 0) + 1}`
+    createInvoice(name, client)
+      .then((v) => {
+        setResult(v)
+        router.push(getEditRoute(v)).then()
+      })
+      .catch((e) => setError(e))
+      .finally(() => setLoading(false))
+  }, [result, client, invoices.loading, invoices.error])
+  useEffect(() => {
+    if (!error) {
+      return
+    }
+    alerter.tellAdmin("failure to create invoice", JsonSafe.stringify(error), kooptian || null)
+    alerter.tellKooptian("Sorry! That didn't work. Please wait a minute and try again.")
+    setError(undefined)
+    setResult(undefined)
+    setClient(undefined)
+  }, [error])
+
   return (
     <Layout restricted={true}>
-      <WhenReady loading={invoices.loading} error={error || undefined}>
+      <WhenReady loading={invoices.loading} error={invoices.error}>
         <Grid
           container
           direction={"column"}
@@ -108,7 +132,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
         >
           <Grid item>
             <Card className={classes.createInvoiceCard}>
-              <CardHeader title={"Who is the client?"} />
+              <CardHeader title={"Whose invoice will this be?"} />
               <CardContent className={classes.selectClientView}>
                 <Grid
                   container
@@ -125,11 +149,8 @@ const CreateInvoicePage: React.FunctionComponent = () => {
                       meta={ClientRenderMeta}
                       embed={true}
                       tableBodyClass={classes.selectClientTable}
-                      onSelect={async (client) => {
-                        setClient(client)
-                        await execute()
-                      }}
-                      isSelectUnderway={status === "pending"}
+                      onSelect={setClient}
+                      isSelectUnderway={loading}
                     />
                   </Grid>
                 </Grid>

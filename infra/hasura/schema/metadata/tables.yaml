@@ -478,6 +478,20 @@
         table:
           schema: public
           name: invoice_revision
+  insert_permissions:
+  - role: kooptian
+    permission:
+      check:
+        client:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+      columns:
+      - id
+      - client_id
+      - name
+      - archived
+      backend_only: false
   select_permissions:
   - role: kooptian
     permission:

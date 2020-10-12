@@ -62,5 +62,5 @@ export const getCreateRoute = <T extends Entity<T>>(meta: EntityMeta<T>): string
 }
 
 export const getEditRoute = <T extends Entity<T>>(entity: T): string => {
-  return `/${base(entity.meta)}/edit/${entity.id}`
+  return `/${base(entity.meta)}/${entity.id}/edit`
 }

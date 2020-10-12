@@ -52,6 +52,12 @@ const useStyles = makeStyles((theme: Theme) =>
     tableContainer: {
       maxHeight: "100%",
     },
+    disabled: {
+      cursor: "wait",
+    },
+    clickableRow: {
+      cursor: "pointer",
+    },
     tableScrollableCard: {
       height: "50vh",
     },
@@ -302,6 +308,7 @@ type BasicTableProps<T extends Entity<T>> = {
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
   tableBodyClass?: string
+  disabled?: boolean
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
@@ -318,6 +325,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   onRowClick,
   entityMeta,
   tableBodyClass,
+  disabled,
 }: BasicTableProps<RowData>): ReactElement => {
   const classes = useStyles()
   const cramped = useCramped()
@@ -409,7 +417,11 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         subtitle={subtitle || ""}
       />
       <Card elevation={3} className={bodyClass}>
-        <TableContainer className={classes.tableContainer}>
+        <TableContainer
+          className={
+            disabled ? `${classes.tableContainer} ${classes.disabled}` : classes.tableContainer
+          }
+        >
           <Table
             className={classes.table}
             aria-labelledby="tableTitle"
@@ -437,10 +449,13 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                 .map((row, index) => {
                   const isItemSelected = isSelected(String(row.id))
                   const labelId = `enhanced-table-checkbox-${index}`
-
+                  const rowClassCustom = (rowClass && rowClass(row, index)) || undefined
+                  const rowClassCursor =
+                    [onRowClick && !disabled && classes.clickableRow] || undefined
+                  const rowClasses = [rowClassCustom, rowClassCursor].filter((r) => !!r).join(" ")
                   return (
                     <TableRow
-                      className={(rowClass && rowClass(row, index)) || ""}
+                      className={rowClasses}
                       hover
                       onClick={(event) => handleClick(event, String(row.id))}
                       role="checkbox"
