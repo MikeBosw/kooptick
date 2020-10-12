@@ -17,7 +17,12 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: "80vw",
   },
   selectClientView: {
+    height: "45vh",
     width: "100%",
+  },
+  selectClientTable: {
+    height: "35vh",
+    width: "40vw",
   },
 }))
 
@@ -72,9 +77,8 @@ const SelectClient: React.FunctionComponent = () => {
         <Grid
           container
           direction={"column"}
-          justify={"flex-start"}
-          alignContent={"flex-start"}
-          alignItems={"flex-start"}
+          alignContent={"stretch"}
+          alignItems={"stretch"}
           spacing={1}
         >
           <Grid item>
@@ -84,6 +88,7 @@ const SelectClient: React.FunctionComponent = () => {
               fields={["firstName", "lastName"]}
               meta={ClientRenderMeta}
               embed={true}
+              tableBodyClass={classes.selectClientTable}
             />
           </Grid>
         </Grid>

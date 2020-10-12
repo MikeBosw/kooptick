@@ -80,11 +80,6 @@ function TableSummary<T extends Entity<T>>({
       <Grid item>
         <span />
       </Grid>
-      <Grid item>
-        <Typography variant={"body2"}>
-          {count > 5 ? `Showing all ${count} ${meta.words.plural}.` : ""}
-        </Typography>
-      </Grid>
     </Grid>
   )
 }
