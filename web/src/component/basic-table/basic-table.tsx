@@ -50,7 +50,7 @@ const useStyles = makeStyles((theme: Theme) =>
     },
     cell: {},
     tableContainer: {
-      height: "75%",
+      maxHeight: "50vh",
     },
     subtitle: {
       color: theme.palette.grey["50"],
