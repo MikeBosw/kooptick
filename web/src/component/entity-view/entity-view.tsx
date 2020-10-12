@@ -17,6 +17,7 @@ import { KtgStream } from "../../lib/ktg/ktg"
 import { toSentenceCase } from "../../lib/text/text"
 import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
+import { useRouter } from "next/router"
 
 const useStyles = makeStyles(() => ({
   entityView: {
@@ -54,6 +55,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
+  const router = useRouter()
   const onRowClick = (row: T) => {
     if (selecting) {
       return
@@ -101,7 +103,16 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
         <Grid container direction={"column"}>
           {create && !!entities?.length && (
             <Grid item>
-              <Button>Create {toSentenceCase(meta.words.singular || meta.kind)}</Button>
+              <Grid container direction={"column"} alignItems={"center"} alignContent={"center"}>
+                <Grid item>
+                  <Button
+                    onClick={() => router.push(getCreateRoute(meta)).then()}
+                    color={"primary"}
+                  >
+                    Create {toSentenceCase(meta.words.singular || meta.kind)}
+                  </Button>
+                </Grid>
+              </Grid>
             </Grid>
           )}
           <Grid item>

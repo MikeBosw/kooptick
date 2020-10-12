@@ -21,7 +21,7 @@ const InvoicesPage: React.FunctionComponent = () => {
           <EntityView
             useStream={useInvoiceStream}
             getEntities={getInvoices}
-            fields={["name"]}
+            fields={["name", "client"]}
             meta={InvoiceCompositeRenderMeta}
             create
           />
