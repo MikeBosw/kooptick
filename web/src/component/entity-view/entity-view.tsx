@@ -1,4 +1,4 @@
-import React, { ReactElement, useState } from "react"
+import React, { ReactElement } from "react"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
 import { Button, Card, CardContent, Grid, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
@@ -38,6 +38,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   embed,
   untitled,
   onSelect,
+  selecting,
   tableBodyClass,
 }: {
   entities?: ReadonlyArray<T>
@@ -47,22 +48,21 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   create: boolean
   embed: boolean
   untitled: boolean
-  onSelect?: (selection: T) => Promise<void>
+  onSelect?: (selection: T) => void
+  selecting?: boolean
   tableBodyClass?: string
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
-  const [selecting, setSelecting] = useState(false)
   const onRowClick = (row: T) => {
     if (selecting) {
       return
     }
-    setSelecting(true)
     if (!onSelect) {
       viewEntity(row)
       return
     }
-    onSelect(row).finally(() => setSelecting(false))
+    onSelect(row)
   }
 
   const columns: BasicColumn<T>[] = fields.map((field) => {
@@ -148,6 +148,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   embed,
   untitled,
   onSelect,
+  isSelectUnderway,
   tableBodyClass,
 }: {
   useStream: () => KtgStream<Data>
@@ -158,7 +159,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   create?: boolean
   embed?: boolean
   untitled?: boolean
-  onSelect?: (selection: T) => Promise<void>
+  onSelect?: (selection: T) => void
+  isSelectUnderway?: boolean
   tableBodyClass?: string
 }): ReactElement {
   const { data, loading } = useStream()
@@ -186,6 +188,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
             embed={embed === true}
             untitled={untitled === undefined ? !!embed : untitled}
             onSelect={onSelect}
+            selecting={isSelectUnderway}
             tableBodyClass={tableBodyClass}
           />
         </WhenReady>

@@ -2,6 +2,9 @@ declare global {
   interface Array<T> {
     first: () => T | undefined
   }
+  interface ReadonlyArray<T> {
+    first: () => T | undefined
+  }
 }
 
 const Arrays = {

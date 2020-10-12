@@ -142,3 +142,7 @@ export type KtgStream<T> =
       error: ApolloError | Error
       loading: boolean
     }
+
+export type KtgResult<T> = KtgStream<T>
+
+export type Mutator<T> = [mutate: () => void, result: KtgResult<T>]

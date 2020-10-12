@@ -60,3 +60,7 @@ export const useCreateEntity = <T extends Entity<T>>(meta: EntityMeta<T>): (() =
 export const getCreateRoute = <T extends Entity<T>>(meta: EntityMeta<T>): string => {
   return `/${base(meta)}/create`
 }
+
+export const getEditRoute = <T extends Entity<T>>(entity: T): string => {
+  return `/${base(entity.meta)}/edit/${entity.id}`
+}

@@ -1,19 +1,19 @@
-import { gql, useSubscription } from "@apollo/client"
+import { gql, useApolloClient, useSubscription } from "@apollo/client"
 import { KtgStream } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
-import { StreamInvoicesSubscription } from "../../generated/graphql"
+import { CreateInvoiceMutation, StreamInvoicesSubscription } from "../../generated/graphql"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
-import { invoiceFromKtg } from "./transform/invoice-transform"
+import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
 import Booking from "../../entity/booking"
-import { clientFromKtg } from "./transform/client-transform"
-import { bookingFromKtg } from "./transform/booking-transform"
 import BookingValuation from "../../entity/booking-valuation"
-import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
-import { activityFromKtg } from "./transform/activity-transform"
-import InvoiceComposite, { InvoiceCompositeMeta } from "../../entity/invoice-composite"
-import InvoiceCompositeRenderMeta from "../../component/entity-render/invoice-composite-render"
+import InvoiceComposite from "../../entity/invoice-composite"
+import Client from "../../entity/client"
+import Arrays from "../arrays"
+import JsonSafe from "../json-safe"
+
+Arrays.extend()
 
 const STREAM_ALL = gql`
   subscription StreamInvoices($username: String!) {
@@ -79,6 +79,73 @@ const STREAM_ALL = gql`
   }
 `
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const CREATE_ONE = gql`
+  mutation CreateInvoice($clientId: uuid!, $name: String!) {
+    insert_invoice(objects: { client_id: $clientId, name: $name }) {
+      returning {
+        archived
+        name
+        id
+        client {
+          email
+          first_name
+          last_name
+          mailing_address
+          phone_number
+          hostfully_client {
+            blob
+          }
+          id
+        }
+        invoice_activities {
+          activity {
+            name
+            cost_cents
+            details
+            happened_ts
+            id
+            realty {
+              address
+              id
+              name
+              time_zone_id
+            }
+          }
+          deleted_from_invoice
+        }
+        invoice_bookings {
+          deleted_from_invoice
+          booking {
+            id
+            end_ts
+            start_ts
+            realty {
+              address
+              name
+              time_zone_id
+              id
+            }
+            hostfully_booking_lead {
+              blob
+            }
+            hostfully_booking_order {
+              blob
+            }
+          }
+          id
+          booking_valuation {
+            field_names
+            id
+            named_fee_formulas
+            net_income_formula
+          }
+        }
+      }
+    }
+  }
+`
+
 let cached: KooptianInvoices | undefined
 
 export type BookingBookingValuation = {
@@ -89,6 +156,35 @@ export type BookingBookingValuation = {
 export type KooptianInvoices = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceComposite>
+}
+
+export const useCreateInvoice = (): ((
+  name: string,
+  client: Client
+) => Promise<InvoiceComposite>) => {
+  const { ktg } = useAuth()
+  return async (name, client) => {
+    if (!ktg) {
+      throw new Error(
+        "Kooptian, having not been fully signed in, was prematurely invited to create invoice"
+      )
+    }
+    const { data, errors } = await ktg.mutate<CreateInvoiceMutation>({
+      mutation: CREATE_ONE,
+      variables: { name, clientId: client.id },
+    })
+    if (errors && errors.length) {
+      errors.forEach((error) => {
+        console.error("error creating invoice:", error)
+      })
+      throw new Error("could not create invoice: " + JsonSafe.stringify(errors))
+    }
+    const result = data?.insert_invoice?.returning.first()
+    if (!result) {
+      throw new Error("tried to create invoice but no result was returned")
+    }
+    return invoiceFromKtg(result)
+  }
 }
 
 export const useInvoiceStream = (): KtgStream<KooptianInvoices> => {
@@ -111,30 +207,7 @@ export const useInvoiceStream = (): KtgStream<KooptianInvoices> => {
   if (loading) {
     return { loading: true }
   }
-
-  const invoices: ReadonlyArray<InvoiceComposite> = be(info).invoice.map((i) => {
-    const invoice = invoiceFromKtg(i)
-    const client = clientFromKtg(i.client)
-    const bookings: BookingBookingValuation[] = i.invoice_bookings.map((b) => {
-      return {
-        booking: bookingFromKtg(b.booking),
-        valuation: bookingValuationFromKtg(b.booking_valuation),
-      }
-    })
-    const activities = i.invoice_activities
-      .filter((a) => !a.deleted_from_invoice)
-      .map((a) => a.activity)
-      .map(activityFromKtg)
-    return {
-      ...invoice,
-      client,
-      bookings,
-      activities,
-      kind: "invoiceComposite",
-      meta: InvoiceCompositeRenderMeta,
-    }
-  })
-
+  const invoices = invoicesFromKtg(be(info).invoice)
   const data = {
     invoices,
     kooptian,
