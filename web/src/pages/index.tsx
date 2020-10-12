@@ -11,7 +11,7 @@ import WhenReady from "../component/when-ready"
 
 function Home(): JSX.Element {
   return (
-    <Layout restricted={false} stretch={false}>
+    <Layout restricted={false} center={true}>
       <HomeElement />
     </Layout>
   )
@@ -45,7 +45,7 @@ const SignedInElement: React.FunctionComponent = () => {
     }
   }, [data, error, loading])
   return (
-    <WhenReady error={error} loading={loading}>
+    <WhenReady error={error} loading={true}>
       <span />
     </WhenReady>
   )

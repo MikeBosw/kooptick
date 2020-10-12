@@ -11,18 +11,15 @@ import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
 
 const useStyles = makeStyles((theme) => ({
-  main: {
-    padding: 0,
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    overflow: "hidden",
-  },
   mainGrid: {
     width: "100vw",
     height: "calc(100vh - 150px)",
+    display: "flex",
+    flex: "auto",
+  },
+  mainGridWithoutHeader: {
+    width: "100vw",
+    height: "calc(100vh - 50px)",
     display: "flex",
     flex: "auto",
   },
@@ -86,14 +83,14 @@ const Main: React.FunctionComponent<{
           <Logo />
         </header>
       )}
-      <main className={center ? undefined : classes.main}>
+      <main>
         <Grid
           container
           direction={"row"}
           alignContent={"center"}
           alignItems={"center"}
-          className={classes.mainGrid}
-          justify={"space-around"}
+          className={header ? classes.mainGrid : classes.mainGridWithoutHeader}
+          justify={"center"}
           spacing={0}
         >
           <Grid item>
@@ -102,12 +99,11 @@ const Main: React.FunctionComponent<{
               direction={"column"}
               className={classes.middleGrid}
               spacing={0}
+              justify={"center"}
               alignContent={"center"}
               alignItems={"center"}
             >
-              <Grid item className={classes.contentInsideLayout}>
-                <span className={classes.contentInsideLayout}>{children}</span>
-              </Grid>
+              {children}
             </Grid>
           </Grid>
         </Grid>

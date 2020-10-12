@@ -98,7 +98,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const { bookings, setBookings } = useState<ReadonlyArray<Booking>>()
   const { activities, setActivities } = useState<ReadonlyArray<Activity>>()
   return (
-    <Layout restricted={true} stretch={false}>
+    <Layout restricted={true} center={false}>
       <WhenReady loading={false}>
         <Grid
           container
