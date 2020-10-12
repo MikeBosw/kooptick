@@ -33,7 +33,9 @@ import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
+import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -175,9 +177,9 @@ public final class Ktdb {
                       .ifPresent(
                           existing -> {
                             if (existing.version() > state.version()) {
-                              throw new RuntimeException(
-                                  "attempted to decrement import state version; existing: %s, attempted: %s"
-                                      .formatted(existing, state));
+                              throw new MichaelException(
+                                  new NotificationKey("tried to decrement import state version"),
+                                  "existing: %s, attempted: %s".formatted(existing, state));
                             }
                           });
                   ht.createUpdate(
@@ -371,9 +373,14 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                                 getRealtyHostfully(ht, property.id());
                             if (existing.isPresent()
                                 && existing.get().blob().equals(property.blob().orElseThrow())) {
+                              logger.atInfo().log(
+                                  "not creating realty %s because it already exists as %s",
+                                  realty.id(), existing.get().realty().id());
                               return;
                             }
                             if (existing.isEmpty()) {
+                              logger.atInfo().log(
+                                  "creating realty %s for property %s", realty.id(), property);
                               ht.createUpdate(
                                       """
 INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id)
@@ -470,17 +477,24 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
                                             .map(eo -> !(eo.blob()).equals((order.blob())))
                                             .orElse(true))
                                 .orElse(true)) {
-                              ht.createUpdate(
-                                      """
-  INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
-  VALUES (:kooptick_id, :hostfully_id, :blob::jsonb, :hostfully_lead_id)
-  ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb
-  """)
-                                  .bind("kooptick_id", booking.id())
-                                  .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
-                                  .bind("blob", order.blob().toString())
-                                  .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
-                                  .execute();
+                              try {
+                                ht.createUpdate(
+                                        """
+    INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
+    VALUES (:kooptick_id, :hostfully_id, :blob::jsonb, :hostfully_lead_id)
+    ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb
+    """)
+                                    .bind("kooptick_id", booking.id())
+                                    .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
+                                    .bind("blob", order.blob().toString())
+                                    .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
+                                    .execute();
+                              } catch (Exception e) {
+                                logger.atSevere().withCause(e).log(
+                                    "failed to upsert into hostfully_booking_order, blob: %s",
+                                    order.blob());
+                                throw new RuntimeException(e);
+                              }
                             }
                           })));
     }

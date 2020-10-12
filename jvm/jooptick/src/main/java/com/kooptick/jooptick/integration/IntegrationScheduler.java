@@ -57,7 +57,7 @@ public final class IntegrationScheduler {
   private static final int IMPORT_RUNNER_COUNT = 8;
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
-  private final ConcurrentMap<ImportRequest, ImportState> stateToPersistByRequest;
+  private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
   private final ConcurrentSkipListMap<ImportRequest, ImportTask> taskByRequest;
   private final ExecutorService importExecutor;
   private final ExecutorService importSaver;
@@ -105,7 +105,14 @@ public final class IntegrationScheduler {
               return t;
             });
     stateToPersistByRequest = Maps.newConcurrentMap();
-    importSaver = Executors.newSingleThreadExecutor();
+    importSaver =
+        Executors.newSingleThreadExecutor(
+            r -> {
+              var t = new Thread(r);
+              t.setName("import-persistence-runner");
+              t.setDaemon(false);
+              return t;
+            });
     loops = new ConcurrentLinkedQueue<>();
   }
 
@@ -203,10 +210,12 @@ public final class IntegrationScheduler {
       var ourStateUpdate = ourTaskUpdate.importState();
       stateToPersistByRequest.compute(
           task.request(),
-          (r, theirState) ->
-              (theirState == null || ourStateUpdate.version() > theirState.version())
-                  ? ourStateUpdate
-                  : theirState);
+          (r, pos) -> {
+            ImportState otherState = pos != null ? pos.state() : null;
+            return (otherState == null || ourStateUpdate.version() > otherState.version())
+                ? new PersistableImportState(ourStateUpdate, false)
+                : pos;
+          });
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
         logger.atInfo().log("import terminated: %s", ourTaskUpdate.importState());
         bus.post(new ImportTerminated(ourTaskUpdate));
@@ -312,18 +321,27 @@ public final class IntegrationScheduler {
     loops.add(
         this.importSaver.submit(
             () -> {
-              Map<ImportRequest, ImportState> statePersistedByRequest = Maps.newHashMap();
               while (true) {
                 try {
-                  for (Map.Entry<ImportRequest, ImportState> entry :
+                  for (Map.Entry<ImportRequest, PersistableImportState> entry :
                       stateToPersistByRequest.entrySet()) {
                     ImportRequest importRequest = entry.getKey();
-                    ImportState importState = entry.getValue();
-                    if (!statePersistedByRequest.containsKey(importRequest)
-                        || statePersistedByRequest.get(importRequest).version()
-                            < importState.version()) {
-                      persistPersistently(importState);
-                      statePersistedByRequest.put(importRequest, importState);
+                    PersistableImportState pis = entry.getValue();
+                    ImportState stateToPersist = pis.state();
+                    if (!pis.persisted()) {
+                      persistPersistently(stateToPersist);
+                      // mark this state as persisted (if it's still the latest state... else no-op)
+                      stateToPersistByRequest.compute(
+                          importRequest,
+                          (ignored, someState) -> {
+                            if (someState == null) {
+                              return pis.withPersisted();
+                            }
+                            if (stateToPersist.version() >= someState.state().version()) {
+                              return pis.withPersisted();
+                            }
+                            return someState;
+                          });
                     }
                   }
                   Thread.sleep(100);
@@ -421,41 +439,51 @@ public final class IntegrationScheduler {
     assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
     assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
     Iterable<ImportRequestState> allRunnableImports = Iterables.concat(incomplete, stale);
-    for (ImportRequestState integration : allRunnableImports) {
-      if (integration.request().vendor() != Vendor.HOSTFULLY) {
+    for (ImportRequestState importFromDb : allRunnableImports) {
+      if (importFromDb.request().vendor() != Vendor.HOSTFULLY) {
         logger.atSevere().log(
-            "found a non-Hostfully import request, which will be ignored: %s", integration);
+            "found a non-Hostfully import request, which will be ignored: %s", importFromDb);
         continue;
       }
-      ImportState state =
+      boolean isRerun = importFromDb.succeededEver();
+      PersistableImportState persistableState =
           stateToPersistByRequest.compute(
-              integration.request(),
-              (importRequest, importState) -> {
-                if (importState != null && importState.version() > integration.state().version()) {
-                  logger.atWarning().log(
-                      "in-memory integration state was ahead of db state; we have %s, db has %s",
-                      importState, integration.state());
-                  return importState.withRerunReadiness();
+              importFromDb.request(),
+              (ignored, stateInMem) -> {
+                if (stateInMem == null
+                    || stateInMem.state().version() <= importFromDb.state().version()) {
+                  return new PersistableImportState(importFromDb.state(), true);
                 }
-                return integration.state();
+                if (!isRerun) {
+                  // the db knows about an in-progress import that we also know about. this is going
+                  // to be a no-op.
+                  return stateInMem;
+                }
+                logger.atWarning().log(
+                    "in-mem state of rerunnable import was ahead of db; in-mem was: %s, db was: %s",
+                    stateInMem, importFromDb.state());
+                return new PersistableImportState(stateInMem.state().withRerunReadiness());
               });
-      boolean isRerun = integration.succeededEver();
       if (isRerun) {
-        ImportTask task = taskByRequest.get(integration.request());
+        if (!persistableState.persisted()) {
+          // we need the persistence loop to have persisted the rerun attempt before we enqueue it,
+          // for reasons I no longer remember
+          return;
+        }
+        ImportTask task = taskByRequest.get(importFromDb.request());
         if (task != null) {
           if ((task.availability() != TaskAvailability.AVAILABLE
               || task.waitUntil().orElse(Instant.MIN).isAfter(clock.rightNow())
               || task.importState().status() != ImportStatus.TERMINATED
-              || task.importState().version() > state.version())) {
+              || task.importState().version() > persistableState.state().version())) {
             return;
           }
-          if (!taskByRequest.remove(integration.request(), task)) {
+          if (!taskByRequest.remove(importFromDb.request(), task)) {
             return;
           }
         }
-        db.updateImport(state);
       }
-      enqueue(integration.request(), state, isRerun);
+      enqueue(importFromDb.request(), persistableState.state(), isRerun);
     }
   }
 
@@ -482,5 +510,15 @@ public final class IntegrationScheduler {
     requestPoller.shutdown();
     importExecutor.shutdown();
     importSaver.shutdown();
+  }
+
+  private record PersistableImportState(ImportState state, boolean persisted) {
+    public PersistableImportState(ImportState state) {
+      this(state, false);
+    }
+
+    public PersistableImportState withPersisted() {
+      return new PersistableImportState(state, true);
+    }
   }
 }
