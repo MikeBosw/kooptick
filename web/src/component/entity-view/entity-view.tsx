@@ -38,6 +38,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   embed,
   untitled,
   onSelect,
+  tableBodyClass,
 }: {
   entities?: ReadonlyArray<T>
   fields: ReadonlyArray<EntityField<T>>
@@ -47,6 +48,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   embed: boolean
   untitled: boolean
   onSelect?: (selection: T) => Promise<void>
+  tableBodyClass?: string
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
@@ -108,7 +110,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               subtitle={untitled ? undefined : subtitle}
               rows={rows}
               columns={columns}
-              maxTableContainerHeight={"100%"}
+              tableBodyClass={tableBodyClass}
               onRowClick={onRowClick}
               entityMeta={meta}
             />
@@ -144,6 +146,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   embed,
   untitled,
   onSelect,
+  tableBodyClass,
 }: {
   useStream: () => KtgStream<Data>
   getParent?: MapToEntity<P, Data>
@@ -154,6 +157,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   embed?: boolean
   untitled?: boolean
   onSelect?: (selection: T) => Promise<void>
+  tableBodyClass?: string
 }): ReactElement {
   const { data, loading } = useStream()
 
@@ -180,6 +184,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
             embed={embed === true}
             untitled={untitled === undefined ? !!embed : untitled}
             onSelect={onSelect}
+            tableBodyClass={tableBodyClass}
           />
         </WhenReady>
       </Grid>

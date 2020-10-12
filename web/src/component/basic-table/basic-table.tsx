@@ -18,7 +18,7 @@ import DeleteIcon from "@material-ui/icons/Delete"
 import FilterListIcon from "@material-ui/icons/FilterList"
 import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
-import { Grid } from "@material-ui/core"
+import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
 
@@ -50,7 +50,10 @@ const useStyles = makeStyles((theme: Theme) =>
     },
     cell: {},
     tableContainer: {
-      maxHeight: "50vh",
+      maxHeight: "100%",
+    },
+    tableScrollableCard: {
+      height: "50vh",
     },
     subtitle: {
       color: theme.palette.grey["50"],
@@ -295,9 +298,9 @@ type BasicTableProps<T extends Entity<T>> = {
   sortDirection?: "asc" | "desc"
   selectionState?: [(string | number)[], React.Dispatch<React.SetStateAction<(string | number)[]>>]
   rowClass?: (row: T, index: number) => string | undefined
-  maxTableContainerHeight?: string
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
+  tableBodyClass?: string
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
@@ -310,10 +313,10 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   sortDirection,
   selectableRows,
   selectionState,
-  maxTableContainerHeight,
   rowClass,
   onRowClick,
   entityMeta,
+  tableBodyClass,
 }: BasicTableProps<RowData>): ReactElement => {
   const classes = useStyles()
   const cramped = useCramped()
@@ -401,92 +404,94 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         title={title || ""}
         subtitle={subtitle || ""}
       />
-      <TableContainer className={classes.tableContainer}>
-        <Table
-          className={classes.table}
-          aria-labelledby="tableTitle"
-          size={dense ? "small" : "medium"}
-          aria-label="enhanced table"
-          stickyHeader
-        >
-          {!!rows.length && (
-            <EnhancedTableHead
-              classes={classes}
-              numSelected={selected.length}
-              order={order}
-              orderBy={String(orderBy)}
-              onSelectAllClick={handleSelectAllClick}
-              onRequestSort={handleRequestSort}
-              rowCount={rows.length}
-              headCells={columns}
-              selectableRows={selectableRows}
-              entityMeta={entityMeta}
-            />
-          )}
-          <TableBody style={{ overflowY: "auto" }}>
-            {((orderBy && stableSort(rows, getComparator(order, orderBy))) || rows)
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((row, index) => {
-                const isItemSelected = isSelected(String(row.id))
-                const labelId = `enhanced-table-checkbox-${index}`
-
-                return (
-                  <TableRow
-                    className={(rowClass && rowClass(row, index)) || ""}
-                    hover
-                    onClick={(event) => handleClick(event, String(row.id))}
-                    role="checkbox"
-                    aria-checked={isItemSelected}
-                    tabIndex={-1}
-                    key={row.id}
-                    selected={isItemSelected}
-                  >
-                    {selectableRows && (
-                      <TableCell padding="checkbox">
-                        <Checkbox
-                          checked={isItemSelected}
-                          inputProps={{ "aria-labelledby": labelId }}
-                        />
-                      </TableCell>
-                    )}
-                    {columns
-                      .filter((column) => !column.hidden)
-                      .map((column, index) => {
-                        const cellId = `${row.id}-${column.key || column.field}`
-                        const cellClass = cramped ? classes.cellForSmallScreen : classes.cell
-                        const value = column.render
-                          ? column.render(row)
-                          : !column.field
-                            ? ""
-                            : column.kind === "dollars"
-                              ? `$${toDollarFormat(Number(row[column.field] || 0))}`
-                              : row[column.field]
-                        return index === 0 ? (
-                          <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
-                            {value}
-                          </TableCell>
-                        ) : (
-                          <TableCell
-                            className={cellClass}
-                            key={cellId}
-                            id={cellId}
-                            align={isColumnNumeric(column) ? "right" : "left"}
-                          >
-                            {value}
-                          </TableCell>
-                        )
-                      })}
-                  </TableRow>
-                )
-              })}
-            {emptyRows > 0 && (
-              <TableRow style={{ height: (dense ? 33 : 53) * emptyRows }}>
-                <TableCell colSpan={6} />
-              </TableRow>
+      <Card elevation={3} className={tableBodyClass || classes.tableScrollableCard}>
+        <TableContainer className={classes.tableContainer}>
+          <Table
+            className={classes.table}
+            aria-labelledby="tableTitle"
+            size={dense ? "small" : "medium"}
+            aria-label="enhanced table"
+            stickyHeader
+          >
+            {!!rows.length && (
+              <EnhancedTableHead
+                classes={classes}
+                numSelected={selected.length}
+                order={order}
+                orderBy={String(orderBy)}
+                onSelectAllClick={handleSelectAllClick}
+                onRequestSort={handleRequestSort}
+                rowCount={rows.length}
+                headCells={columns}
+                selectableRows={selectableRows}
+                entityMeta={entityMeta}
+              />
             )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+            <TableBody style={{ overflowY: "auto" }}>
+              {((orderBy && stableSort(rows, getComparator(order, orderBy))) || rows)
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((row, index) => {
+                  const isItemSelected = isSelected(String(row.id))
+                  const labelId = `enhanced-table-checkbox-${index}`
+
+                  return (
+                    <TableRow
+                      className={(rowClass && rowClass(row, index)) || ""}
+                      hover
+                      onClick={(event) => handleClick(event, String(row.id))}
+                      role="checkbox"
+                      aria-checked={isItemSelected}
+                      tabIndex={-1}
+                      key={row.id}
+                      selected={isItemSelected}
+                    >
+                      {selectableRows && (
+                        <TableCell padding="checkbox">
+                          <Checkbox
+                            checked={isItemSelected}
+                            inputProps={{ "aria-labelledby": labelId }}
+                          />
+                        </TableCell>
+                      )}
+                      {columns
+                        .filter((column) => !column.hidden)
+                        .map((column, index) => {
+                          const cellId = `${row.id}-${column.key || column.field}`
+                          const cellClass = cramped ? classes.cellForSmallScreen : classes.cell
+                          const value = column.render
+                            ? column.render(row)
+                            : !column.field
+                              ? ""
+                              : column.kind === "dollars"
+                                ? `$${toDollarFormat(Number(row[column.field] || 0))}`
+                                : row[column.field]
+                          return index === 0 ? (
+                            <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
+                              {value}
+                            </TableCell>
+                          ) : (
+                            <TableCell
+                              className={cellClass}
+                              key={cellId}
+                              id={cellId}
+                              align={isColumnNumeric(column) ? "right" : "left"}
+                            >
+                              {value}
+                            </TableCell>
+                          )
+                        })}
+                    </TableRow>
+                  )
+                })}
+              {emptyRows > 0 && (
+                <TableRow style={{ height: (dense ? 33 : 53) * emptyRows }}>
+                  <TableCell colSpan={6} />
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Card>
       {rows.length > defaultRowsPerPage ? (
         <TablePagination
           rowsPerPageOptions={[defaultRowsPerPage, 250, 500]}
