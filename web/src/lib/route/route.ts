@@ -50,7 +50,7 @@ export const useViewEntities = (entityType: EntityType): (() => void) => {
 }
 
 export const useEditEntity = <T extends Entity<T>>(): ((entity: T) => void) => {
-  return useJumpRecipe((entity?) => `/${base(be(entity).meta)}/${be(entity).id}/edit`)
+  return useJumpRecipe((entity?) => `/${base(be(entity).meta)}/${be(entity).id}`)
 }
 
 export const useCreateEntity = <T extends Entity<T>>(meta: EntityMeta<T>): (() => void) => {
@@ -62,5 +62,5 @@ export const getCreateRoute = <T extends Entity<T>>(meta: EntityMeta<T>): string
 }
 
 export const getEditRoute = <T extends Entity<T>>(entity: T): string => {
-  return `/${base(entity.meta)}/${entity.id}/edit`
+  return `/${base(entity.meta)}/${entity.id}`
 }
