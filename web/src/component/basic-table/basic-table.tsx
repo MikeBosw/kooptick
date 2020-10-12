@@ -55,6 +55,9 @@ const useStyles = makeStyles((theme: Theme) =>
     tableScrollableCard: {
       height: "50vh",
     },
+    tableScrollableCardEmpty: {
+      height: "0vh",
+    },
     subtitle: {
       color: theme.palette.grey["50"],
     },
@@ -392,6 +395,9 @@ export const BasicTable = <RowData extends Entity<RowData>>({
       ? 0
       : rowsPerPage - Math.min(rowsPerPage, rows.length - page * rowsPerPage)
 
+  const bodyClass = rows.length
+    ? tableBodyClass || classes.tableScrollableCard
+    : classes.tableScrollableCardEmpty
   return (
     <div className={classes.root}>
       <EnhancedTableToolbar
@@ -399,7 +405,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         title={title || ""}
         subtitle={subtitle || ""}
       />
-      <Card elevation={3} className={tableBodyClass || classes.tableScrollableCard}>
+      <Card elevation={3} className={bodyClass}>
         <TableContainer className={classes.tableContainer}>
           <Table
             className={classes.table}

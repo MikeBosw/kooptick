@@ -23,7 +23,7 @@ const DashboardPage: React.FunctionComponent = () => {
   const goToRealties = useGoTo("/realties")
   const goToClients = useGoTo("/clients")
   return (
-    <Layout restricted={true}>
+    <Layout restricted={true} center>
       <Grid container direction="column">
         <Grid item>
           <IconButton onClick={goToRealties} className={classes.blackIconButton}>

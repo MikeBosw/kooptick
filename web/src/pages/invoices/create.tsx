@@ -4,13 +4,13 @@ import WhenReady from "../../component/when-ready"
 import { Card, CardContent, CardHeader, Grid, Theme } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import EntityView from "../../component/entity-view/entity-view"
-import BookingRenderMeta from "../../component/entity-render/booking-render"
 import Client from "../../entity/client"
 import Booking from "../../entity/booking"
 import Activity from "../../entity/activity"
 import { KooptianClients, useClientStream } from "../../lib/data/client-ops"
 import { getClients } from "../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../component/entity-render/client-render"
+import { toAsync } from "../../lib/async/async"
 
 const useStyles = makeStyles((theme: Theme) => ({
   createInvoiceCard: {
@@ -26,7 +26,15 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const SelectBookings: React.FunctionComponent = () => {
+type InvoiceCompositeDraft = {
+  client?: Client
+  bookings?: Booking[]
+  activities?: Activity[]
+}
+
+const SelectBookings: React.FunctionComponent<{
+  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
+}> = ({ updateInvoice }) => {
   const classes = useStyles()
   return (
     <Card className={classes.createInvoiceCard}>
@@ -47,7 +55,9 @@ const SelectBookings: React.FunctionComponent = () => {
   )
 }
 
-const SelectActivities: React.FunctionComponent = () => {
+const SelectActivities: React.FunctionComponent<{
+  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
+}> = ({ updateInvoice }) => {
   const classes = useStyles()
   return (
     <Card className={classes.createInvoiceCard}>
@@ -68,7 +78,9 @@ const SelectActivities: React.FunctionComponent = () => {
   )
 }
 
-const SelectClient: React.FunctionComponent = () => {
+const SelectClient: React.FunctionComponent<{
+  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
+}> = ({ updateInvoice }) => {
   const classes = useStyles()
   return (
     <Card className={classes.createInvoiceCard}>
@@ -89,6 +101,7 @@ const SelectClient: React.FunctionComponent = () => {
               meta={ClientRenderMeta}
               embed={true}
               tableBodyClass={classes.selectClientTable}
+              onSelect={toAsync((client) => updateInvoice((invoice) => ({ ...invoice, client })))}
             />
           </Grid>
         </Grid>
@@ -99,18 +112,17 @@ const SelectClient: React.FunctionComponent = () => {
 
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { client, setClient } = useState<Client>()
-  const { bookings, setBookings } = useState<ReadonlyArray<Booking>>()
-  const { activities, setActivities } = useState<ReadonlyArray<Activity>>()
+  const [invoice, setInvoice] = useState<InvoiceCompositeDraft>({})
+  const { client, bookings, activities } = invoice
   return (
-    <Layout restricted={true} center={false}>
+    <Layout restricted={true}>
       <WhenReady loading={false}>
         <Grid
           container
           direction={"column"}
           justify={"center"}
-          alignContent={"center"}
-          alignItems={"center"}
+          alignContent={"flex-start"}
+          alignItems={"flex-start"}
           spacing={2}
         >
           <Grid item>
@@ -120,17 +132,17 @@ const CreateInvoicePage: React.FunctionComponent = () => {
           </Grid>
           {!client && (
             <Grid item>
-              <SelectClient />
+              <SelectClient updateInvoice={(transform) => setInvoice(transform(invoice))} />
             </Grid>
           )}
           {client && !bookings && (
             <Grid item>
-              <SelectBookings />
+              <SelectBookings updateInvoice={(transform) => setInvoice(transform(invoice))} />
             </Grid>
           )}
           {client && !activities && (
             <Grid item>
-              <SelectActivities />
+              <SelectActivities updateInvoice={(transform) => setInvoice(transform(invoice))} />
             </Grid>
           )}
         </Grid>

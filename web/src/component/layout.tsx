@@ -57,7 +57,7 @@ const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }>
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
       footerText={pending ? " " : undefined}
-      center={center === undefined ? true : center}
+      center={!!center}
     >
       <WhenReady loading={pending}>
         <span className={classes.layout}>
@@ -86,7 +86,7 @@ const Main: React.FunctionComponent<{
       <main>
         <Grid
           container
-          direction={"row"}
+          direction={"column"}
           alignContent={"center"}
           alignItems={"center"}
           className={header ? classes.mainGrid : classes.mainGridWithoutHeader}
@@ -96,14 +96,14 @@ const Main: React.FunctionComponent<{
           <Grid item>
             <Grid
               container
-              direction={"column"}
+              direction={"row"}
               className={classes.middleGrid}
               spacing={0}
               justify={"center"}
-              alignContent={"center"}
-              alignItems={"center"}
+              alignContent={center ? "center" : "stretch"}
+              alignItems={center ? "center" : "stretch"}
             >
-              {children}
+              <Grid item>{children}</Grid>
             </Grid>
           </Grid>
         </Grid>
