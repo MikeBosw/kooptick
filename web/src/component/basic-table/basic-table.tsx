@@ -21,6 +21,7 @@ import { useCramped } from "../../lib/screen"
 import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
+import { compareAlphanumeric } from "../../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -96,8 +97,8 @@ function TableSummary<T extends Entity<T>>({
 const defaultRowsPerPage = 100
 
 function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
-  if (typeof a === "string" && typeof b === "string") {
-    return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+  if (typeof a[orderBy] === "string" && typeof b[orderBy] === "string") {
+    return `${b[orderBy]}`.localeCompare(`${a[orderBy]}`, undefined, { numeric: true })
   }
   if (b[orderBy] < a[orderBy]) {
     return -1
