@@ -14,6 +14,7 @@ export type EntityField<T extends EntityBase> = keyof Omit<Omit<Omit<T, "kind">,
 
 export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly name: string
+  readonly order?: "asc" | "desc"
   readonly render?: (value: T[K]) => ReactElement | string
 }
 
@@ -25,6 +26,7 @@ export type EntityMetaAny<T extends Entity<T> = Entity<EntityBase>> = EntityMeta
 
 export type EntityMeta<T extends EntityBase> = {
   readonly fields: EntityFields<T>
+  readonly sort: EntityField<T>[]
   readonly kind: EntityType
   readonly words: {
     readonly singular?: string

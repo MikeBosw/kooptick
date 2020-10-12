@@ -84,7 +84,7 @@ const SelectClient: React.FunctionComponent<{
   const classes = useStyles()
   return (
     <Card className={classes.createInvoiceCard}>
-      <CardHeader title={"Which client's invoice is this?"} />
+      <CardHeader title={"Who is the client?"} />
       <CardContent className={classes.selectClientView}>
         <Grid
           container
@@ -111,9 +111,7 @@ const SelectClient: React.FunctionComponent<{
 }
 
 const CreateInvoicePage: React.FunctionComponent = () => {
-  const classes = useStyles()
   const [invoice, setInvoice] = useState<InvoiceCompositeDraft>({})
-  const { client, bookings, activities } = invoice
   return (
     <Layout restricted={true}>
       <WhenReady loading={false}>
@@ -126,25 +124,8 @@ const CreateInvoicePage: React.FunctionComponent = () => {
           spacing={2}
         >
           <Grid item>
-            <Card className={classes.createInvoiceCard}>
-              <CardHeader title={"New Invoice"} />
-            </Card>
+            <SelectClient updateInvoice={(transform) => setInvoice(transform(invoice))} />
           </Grid>
-          {!client && (
-            <Grid item>
-              <SelectClient updateInvoice={(transform) => setInvoice(transform(invoice))} />
-            </Grid>
-          )}
-          {client && !bookings && (
-            <Grid item>
-              <SelectBookings updateInvoice={(transform) => setInvoice(transform(invoice))} />
-            </Grid>
-          )}
-          {client && !activities && (
-            <Grid item>
-              <SelectActivities updateInvoice={(transform) => setInvoice(transform(invoice))} />
-            </Grid>
-          )}
         </Grid>
       </WhenReady>
     </Layout>

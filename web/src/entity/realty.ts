@@ -9,6 +9,7 @@ export default interface Realty extends Entity<Realty> {
 }
 
 export const RealtyMeta: EntityMeta<Realty> = {
+  sort: ["name"],
   kind: "realty",
   path: "realties",
   words: {

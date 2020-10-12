@@ -13,13 +13,14 @@ export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<In
 }
 
 export const InvoiceCompositeMeta: EntityMeta<InvoiceComposite> = {
+  sort: ["name"],
   kind: "invoiceComposite",
   words: {
     singular: "invoice",
     plural: "invoices",
   },
   fields: {
-    name: { name: "Name" },
+    name: { name: "Name", order: "desc" },
     archived: { name: "Archived" },
     activities: { name: "Activities" },
     bookings: { name: "Bookings" },

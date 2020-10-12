@@ -90,6 +90,9 @@ function TableSummary<T extends Entity<T>>({
 const defaultRowsPerPage = 100
 
 function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
+  if (typeof a === "string" && typeof b === "string") {
+    return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+  }
   if (b[orderBy] < a[orderBy]) {
     return -1
   }
