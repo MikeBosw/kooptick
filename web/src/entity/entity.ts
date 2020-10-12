@@ -16,6 +16,7 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly name: string
   readonly order?: "asc" | "desc"
   readonly render?: (value: T[K]) => ReactElement | string
+  readonly modifiable?: boolean
 }
 
 export type EntityFields<T extends EntityBase> = {

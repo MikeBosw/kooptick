@@ -6,6 +6,10 @@ import { Card, CardContent, CardHeader, Grid, Theme } from "@material-ui/core"
 import Client from "../../../entity/client"
 import Booking from "../../../entity/booking"
 import Activity from "../../../entity/activity"
+import EntityViewSingle from "../../../component/entity-view/entity-view-single"
+import InvoiceComposite, { InvoiceCompositeMeta } from "../../../entity/invoice-composite"
+import { KooptianInvoices, useInvoiceStream } from "../../../lib/data/invoice-ops"
+import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 
 const useStyles = makeStyles((theme: Theme) => ({}))
 
@@ -66,7 +70,16 @@ const InvoicePage: React.FunctionComponent = () => {
   const { id } = router.query
   return (
     <Layout restricted={true}>
-      <div>...editing of invoice {id} goes here...</div>
+      <div>
+        <EntityViewSingle<InvoiceComposite, KooptianInvoices>
+          useStream={useInvoiceStream}
+          getEntity={(data) =>
+            data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta
+          }
+          fields={["name"]}
+          meta={InvoiceCompositeRenderMeta}
+        />
+      </div>
     </Layout>
   )
 }
