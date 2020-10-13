@@ -27,7 +27,7 @@ const RealtyPage: React.FunctionComponent = () => {
             useStream={useRealtyStream}
             getParent={(data) => getRealty(data, `${id}`)}
             getEntities={(data) => getBookings(data, `${id}`)}
-            fields={["startTs", "endTs"]}
+            fields={["startTs", "endTs", "guest"]}
             meta={BookingRenderMeta}
           />
         </Grid>

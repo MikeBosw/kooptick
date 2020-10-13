@@ -79,5 +79,6 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     feeCentsByName: getFees(order),
     status: lead.blob.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(b.start_ts)} to ${tsToDateStr(b.end_ts)}`,
+    guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
   }
 }

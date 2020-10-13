@@ -16,6 +16,7 @@ export default interface Booking extends Entity<Booking> {
   readonly status: string
   readonly revenueCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
+  readonly guest: string
 }
 
 export const BookingMeta: EntityMeta<Booking> = {
@@ -26,6 +27,7 @@ export const BookingMeta: EntityMeta<Booking> = {
   },
   fields: {
     name: { name: "Name" },
+    guest: { name: "Guest" },
     startTs: { name: "Start", order: "desc" },
     endTs: { name: "End", order: "desc" },
     status: { name: "Status" },

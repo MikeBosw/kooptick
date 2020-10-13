@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react"
 import { useCreateImportRequest, useImportStream } from "../../lib/data/integration-ops"
 import {
+  Button,
   Card,
   CardActions,
   CardContent,
   CardHeader,
+  Divider,
   Grid,
   IconButton,
   LinearProgress,
@@ -66,6 +68,34 @@ const StartIntegrationView: React.FunctionComponent = () => {
     return () => clearTimeout(timeout)
   }, [apiKeyError])
 
+  const onClick = () => {
+    if (!apiKey) {
+      setApiKeyError("Please enter your Hostfully API key here to continue.")
+      return
+    }
+    if (apiKey.length < 5) {
+      setApiKeyError("This value is too short to be a Hostfully API key.")
+      return
+    }
+    setRequestInFlight(true)
+    createImportRequest({ apiKey })
+      .then(() => {
+        startedImport = true
+        router.push("/onboard/await").then()
+      })
+      .catch((e) => {
+        alerter.tellKooptian("Oh no! An error just occurred. Please wait a minute and try again.")
+        alerter.tellAdmin(
+          "failure to request new import",
+          JsonSafe.stringify(e),
+          kooptian || null,
+          e
+        )
+      })
+      .finally(() => {
+        setRequestInFlight(false)
+      })
+  }
   return (
     <Card>
       <CardHeader title={"Start an Import"} subheader={"Step 1 out of 3"} />
@@ -95,45 +125,16 @@ const StartIntegrationView: React.FunctionComponent = () => {
         </Grid>
       </CardContent>
       <CardActions>
-        <Grid direction={"column"} container alignContent={"flex-end"} alignItems={"flex-end"}>
+        <Grid direction={"column"} container alignContent={"center"} alignItems={"center"}>
           <Grid item>
-            <IconButton
-              size={"small"}
+            <Button
               color={"primary"}
+              variant={"contained"}
               disabled={requestInFlight}
-              onClick={() => {
-                if (!apiKey) {
-                  setApiKeyError("Please enter your Hostfully API key here to continue.")
-                  return
-                }
-                if (apiKey.length < 5) {
-                  setApiKeyError("This value is too short to be a Hostfully API key.")
-                  return
-                }
-                setRequestInFlight(true)
-                createImportRequest({ apiKey })
-                  .then(() => {
-                    startedImport = true
-                    router.push("/onboard/await").then()
-                  })
-                  .catch((e) => {
-                    alerter.tellKooptian(
-                      "Oh no! An error just occurred. Please wait a minute and try again."
-                    )
-                    alerter.tellAdmin(
-                      "failure to request new import",
-                      JsonSafe.stringify(e),
-                      kooptian || null,
-                      e
-                    )
-                  })
-                  .finally(() => {
-                    setRequestInFlight(false)
-                  })
-              }}
+              onClick={onClick}
             >
-              Import <ArrowForwardIos />
-            </IconButton>
+              Import
+            </Button>
           </Grid>
         </Grid>
       </CardActions>
@@ -236,6 +237,7 @@ const AwaitIntegrationView: React.FunctionComponent = () => {
 
 const SuccessIntegrationView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
+  const router = useRouter()
   const unstarted = !loading && !data?.id
   return (
     <Card>
@@ -252,10 +254,24 @@ const SuccessIntegrationView: React.FunctionComponent = () => {
             <Typography>Your Hostfully import has succeeded.</Typography>
             <p />
             <Typography>You can now create invoices.</Typography>
-            <p />
           </div>
         )}
       </CardContent>
+      {!unstarted && (
+        <CardActions>
+          <Grid container justify={"center"}>
+            <Grid item>
+              <Button
+                onClick={() => router.push("/dashboard")}
+                color={"secondary"}
+                variant={"contained"}
+              >
+                Complete
+              </Button>
+            </Grid>
+          </Grid>
+        </CardActions>
+      )}
     </Card>
   )
 }
