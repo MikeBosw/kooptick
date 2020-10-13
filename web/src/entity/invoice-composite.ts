@@ -20,7 +20,7 @@ export const InvoiceCompositeMeta: EntityMeta<InvoiceComposite> = {
     plural: "invoices",
   },
   fields: {
-    name: { name: "Name", order: "desc", modifiable: true },
+    name: { name: "Title", order: "desc", modifiable: true },
     archived: { name: "Archived" },
     activities: { name: "Activities" },
     bookings: { name: "Bookings" },
