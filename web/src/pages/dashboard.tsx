@@ -25,10 +25,10 @@ const DashboardPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true} center>
       <Grid container direction="column">
-        <Grid item>
-          <IconButton onClick={goToRealties} className={classes.blackIconButton}>
-            <Home />
-            &nbsp;Properties
+        <Grid>
+          <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
+            <Assignment />
+            &nbsp;Invoices
           </IconButton>
         </Grid>
         <Grid>
@@ -37,10 +37,10 @@ const DashboardPage: React.FunctionComponent = () => {
             &nbsp;Clients
           </IconButton>
         </Grid>
-        <Grid>
-          <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
-            <Assignment />
-            &nbsp;Invoices
+        <Grid item>
+          <IconButton onClick={goToRealties} className={classes.blackIconButton}>
+            <Home />
+            &nbsp;Properties
           </IconButton>
         </Grid>
       </Grid>
