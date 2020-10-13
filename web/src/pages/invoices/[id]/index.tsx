@@ -7,7 +7,7 @@ import Client from "../../../entity/client"
 import Booking from "../../../entity/booking"
 import Activity from "../../../entity/activity"
 import EntityViewSingle from "../../../component/entity-view/entity-view-single"
-import InvoiceComposite, { InvoiceCompositeMeta } from "../../../entity/invoice-composite"
+import InvoiceComposite from "../../../entity/invoice-composite"
 import { KooptianInvoices, useInvoiceStream } from "../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 
@@ -76,8 +76,12 @@ const InvoicePage: React.FunctionComponent = () => {
           getEntity={(data) =>
             data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta
           }
-          fields={["name"]}
+          fields={["name", "client"]}
           meta={InvoiceCompositeRenderMeta}
+          upsert={(i) => {
+            console.log("pretending to upsert invoice:", i)
+            return { data: i, loading: false }
+          }}
         />
       </div>
     </Layout>

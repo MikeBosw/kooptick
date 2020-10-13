@@ -14,3 +14,15 @@ a {
 * {
   box-sizing: border-box;
 }
+
+.no-border-at-all * {
+  border: none;
+}
+
+.no-border-at-all *:before {
+    border: none !important;
+}
+
+.no-border-at-all *:after {
+    border: none !important;
+}

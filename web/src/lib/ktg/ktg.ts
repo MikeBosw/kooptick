@@ -126,7 +126,7 @@ export const getOrCreateKtgClient = (
   return { ktg }
 }
 
-export type KtgStream<T> =
+export type KtgResult<T> =
   | {
       data: T
       error?: undefined
@@ -142,7 +142,5 @@ export type KtgStream<T> =
       error: ApolloError | Error
       loading: boolean
     }
-
-export type KtgResult<T> = KtgStream<T>
 
 export type Mutator<T> = [mutate: () => void, result: KtgResult<T>]

@@ -21,7 +21,6 @@ import { useCramped } from "../../lib/screen"
 import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
-import { compareAlphanumeric } from "../../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({

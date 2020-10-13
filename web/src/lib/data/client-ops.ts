@@ -1,7 +1,7 @@
 import { gql, useSubscription } from "@apollo/client"
 import Kooptian from "../../entity/kooptian"
 import Client from "../../entity/client"
-import { KtgStream } from "../ktg/ktg"
+import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { StreamClientsSubscription } from "../../generated/graphql"
@@ -27,7 +27,7 @@ const STREAM_ALL = gql`
   }
 `
 
-export const useClientStream = (): KtgStream<KooptianClients> => {
+export const useClientStream = (): KtgResult<KooptianClients> => {
   if (!process.browser) {
     return { loading: true }
   }

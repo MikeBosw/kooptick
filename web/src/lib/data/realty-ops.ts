@@ -1,5 +1,5 @@
 import { gql, useSubscription } from "@apollo/client"
-import { KtgStream } from "../ktg/ktg"
+import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { StreamRealtiesSubscription } from "../../generated/graphql"
 import Client from "../../entity/client"
@@ -75,7 +75,7 @@ export type KooptianRealties = {
   readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
-export const useRealtyStream = (): KtgStream<KooptianRealties> => {
+export const useRealtyStream = (): KtgResult<KooptianRealties> => {
   if (!process.browser) {
     return { loading: true }
   }

@@ -13,7 +13,7 @@ import {
   MissingEntity,
 } from "../../entity/entity"
 import WhenReady from "../when-ready"
-import { KtgStream } from "../../lib/ktg/ktg"
+import { KtgResult } from "../../lib/ktg/ktg"
 import { toSentenceCase } from "../../lib/text/text"
 import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
@@ -163,7 +163,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   isSelectUnderway,
   tableBodyClass,
 }: {
-  useStream: () => KtgStream<Data>
+  useStream: () => KtgResult<Data>
   getParent?: MapToEntity<P, Data>
   getEntities: MapToEntities<T, Data>
   fields: ReadonlyArray<EntityField<T>>

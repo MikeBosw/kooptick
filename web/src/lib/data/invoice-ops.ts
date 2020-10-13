@@ -1,5 +1,5 @@
 import { gql, useApolloClient, useSubscription } from "@apollo/client"
-import { KtgStream } from "../ktg/ktg"
+import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { CreateInvoiceMutation, StreamInvoicesSubscription } from "../../generated/graphql"
@@ -188,7 +188,7 @@ export const useCreateInvoice = (): ((
   }
 }
 
-export const useInvoiceStream = (): KtgStream<KooptianInvoices> => {
+export const useInvoiceStream = (): KtgResult<KooptianInvoices> => {
   if (!process.browser) {
     return { loading: true }
   }

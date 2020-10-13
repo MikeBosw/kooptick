@@ -4,7 +4,7 @@ import {
   ImportState,
   InsertImportRequestMutation,
 } from "../../generated/graphql"
-import { KtgStream } from "../ktg/ktg"
+import { KtgResult } from "../ktg/ktg"
 import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import uuid4 from "../uuid4"
@@ -54,7 +54,7 @@ export type Import = {
 
 export type HostfullyRequest = { apiKey: string }
 
-export const useImportStream = (): KtgStream<Import> => {
+export const useImportStream = (): KtgResult<Import> => {
   if (!process.browser) {
     return { loading: true }
   }

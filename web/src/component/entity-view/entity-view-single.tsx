@@ -1,35 +1,11 @@
 import React, { ReactElement } from "react"
-import { BasicColumn, BasicTable } from "../basic-table/basic-table"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Grid,
-  IconButton,
-  TextField,
-  Typography,
-} from "@material-ui/core"
+import { Card, CardContent, Divider, Grid } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { getCreateRoute, useViewEntity } from "../../lib/route/route"
-import {
-  Entity,
-  EntityField,
-  EntityMeta,
-  EntityWords,
-  isEntity,
-  isMissing,
-  MissingEntity,
-} from "../../entity/entity"
+import { Entity, EntityField, EntityMeta, isEntity, MissingEntity } from "../../entity/entity"
 import WhenReady from "../when-ready"
-import { KtgStream } from "../../lib/ktg/ktg"
-import { toSentenceCase } from "../../lib/text/text"
-import { KtLink } from "../kt-link"
+import { KtgResult } from "../../lib/ktg/ktg"
 import Wrap from "../wrap"
-import { useRouter } from "next/router"
-import { Edit } from "@material-ui/icons"
 import EntityFieldView from "./entity-field-view"
-import { be } from "../../lib/nulls"
 
 const useStyles = makeStyles(() => ({
   entityViewSingle: {
@@ -49,17 +25,16 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   getEntity,
   getParent,
   fields,
-  meta,
   embed,
-  untitled,
+  upsert,
 }: {
-  useStream: () => KtgStream<Data>
+  useStream: () => KtgResult<Data>
+  upsert: (entity: T) => KtgResult<T>
   getParent?: MapToEntity<P, Data>
   getEntity: MapToEntity<T, Data>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   embed?: boolean
-  untitled?: boolean
 }): ReactElement {
   const { data, loading } = useStream()
 
@@ -91,23 +66,21 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
               justify={"center"}
               alignContent={"center"}
               alignItems={"center"}
+              spacing={2}
             >
               <Grid item>
-                <Grid container direction={"row"} alignContent={"center"} alignItems={"center"}>
-                  <Grid item>
-                    {entity && (
-                      <EntityFieldView<T, "name">
-                        entity={entity}
-                        field={"name"}
-                        onUpdate={console.log}
-                      />
-                    )}
+                <div style={{ minWidth: "50vw" }} />
+              </Grid>
+              {fields.map((field: EntityField<T>) => {
+                if (!entity) {
+                  return undefined
+                }
+                return (
+                  <Grid item key={`${field}`}>
+                    <EntityFieldView entity={entity} field={field} onUpdate={upsert} />
                   </Grid>
-                </Grid>
-              </Grid>
-              <Grid item>
-                <div style={{ width: "50vw" }}>hi</div>
-              </Grid>
+                )
+              })}
             </Grid>
           </Wrap>
         </WhenReady>
