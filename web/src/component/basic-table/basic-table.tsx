@@ -59,7 +59,7 @@ const useStyles = makeStyles((theme: Theme) =>
       cursor: "pointer",
     },
     tableScrollableCard: {
-      height: "50vh",
+      height: "60vh",
     },
     tableScrollableCardEmpty: {
       height: "0vh",
