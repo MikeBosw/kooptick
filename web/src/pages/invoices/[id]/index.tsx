@@ -2,7 +2,16 @@ import React, { ReactElement } from "react"
 import { useRouter } from "next/router"
 import Layout from "../../../component/layout"
 import { makeStyles } from "@material-ui/core/styles"
-import { Card, CardContent, CardHeader, Divider, Grid, Theme, Typography } from "@material-ui/core"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Divider,
+  Grid,
+  IconButton,
+  Theme,
+  Typography,
+} from "@material-ui/core"
 import Client from "../../../entity/client"
 import Booking from "../../../entity/booking"
 import Activity from "../../../entity/activity"
@@ -14,6 +23,7 @@ import WhenReady from "../../../component/when-ready"
 import { Entity, MapToEntity } from "../../../entity/entity"
 import { KtgResult } from "../../../lib/ktg/ktg"
 import WithEntity from "../../../component/entity-view/with-entity"
+import { Edit } from "@material-ui/icons"
 
 const useStyles = makeStyles((theme: Theme) => ({}))
 
@@ -84,13 +94,13 @@ const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> =
     <Grid container spacing={1} direction={"column"}>
       <Grid item>
         <Typography>
-          {entity.activities.length === 0 ? "No activities yet." : "...activities go here"}
+          {entity.activities.length === 0 ? "No activities selected yet." : "...activities go here"}
         </Typography>
       </Grid>
       {entity.activities.length === 0 && (
         <Grid item>
           <Typography variant={"caption"}>
-            This is where you can add repairs, gardening, etc.
+            Note: this is where you can add repairs, gardening, etc.
           </Typography>
         </Grid>
       )}
@@ -141,7 +151,22 @@ const InvoicePage: React.FunctionComponent = () => {
               />
             </Grid>
             <Grid item>
-              <Typography variant={"h6"}>Bookings</Typography>
+              <Grid
+                direction={"row"}
+                container
+                alignItems={"center"}
+                alignContent={"center"}
+                justify={"flex-start"}
+              >
+                <Grid item>
+                  <Typography variant={"h6"}>Bookings</Typography>
+                </Grid>
+                <Grid item>
+                  <IconButton color={"secondary"}>
+                    <Edit />
+                  </IconButton>
+                </Grid>
+              </Grid>
             </Grid>
             <Grid item>
               <WithEntity<InvoiceComposite, KooptianInvoices>
@@ -154,7 +179,22 @@ const InvoicePage: React.FunctionComponent = () => {
               <div />
             </Grid>
             <Grid item>
-              <Typography variant={"h6"}>Activities</Typography>
+              <Grid
+                direction={"row"}
+                container
+                alignItems={"center"}
+                alignContent={"center"}
+                justify={"flex-start"}
+              >
+                <Grid item>
+                  <Typography variant={"h6"}>Activities</Typography>
+                </Grid>
+                <Grid item>
+                  <IconButton color={"secondary"}>
+                    <Edit />
+                  </IconButton>
+                </Grid>
+              </Grid>
             </Grid>
             <Grid item>
               <WithEntity<InvoiceComposite, KooptianInvoices>
