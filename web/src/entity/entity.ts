@@ -10,13 +10,25 @@ export interface Entity<T extends EntityBase> extends EntityBase {
   readonly meta: EntityMeta<T>
 }
 
-export type EntityField<T extends EntityBase> = keyof Omit<Omit<Omit<T, "kind">, "meta">, "id">
+export type EntityField<T extends EntityBase> = keyof Omit<T, "kind" | "meta" | "id">
+
+export function asStringField<T extends Entity<T>, K extends keyof T>(e: T, k: K): EntityField<T> {
+  if (k === "id" || k === "kind" || k === "meta") {
+    throw new Error(`${k} is not a regular entity field (can't be id, kind, or meta)`)
+  }
+  const v = e[k]
+  if (typeof v !== "string") {
+    throw new Error(`field ${e.kind}${k} must be of type string, not ${typeof v}; its value = ${v}`)
+  }
+  return (k as unknown) as EntityField<T>
+}
 
 export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly name: string
   readonly order?: "asc" | "desc"
   readonly render?: (value: T[K]) => ReactElement | string
   readonly modifiable?: boolean
+  // readonly field: K
 }
 
 export type EntityFields<T extends EntityBase> = {

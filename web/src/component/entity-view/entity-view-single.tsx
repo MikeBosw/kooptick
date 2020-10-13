@@ -28,6 +28,8 @@ import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
 import { useRouter } from "next/router"
 import { Edit } from "@material-ui/icons"
+import EntityFieldView from "./entity-field-view"
+import { be } from "../../lib/nulls"
 
 const useStyles = makeStyles(() => ({
   entityViewSingle: {
@@ -93,11 +95,13 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
               <Grid item>
                 <Grid container direction={"row"} alignContent={"center"} alignItems={"center"}>
                   <Grid item>
-                    <TextField
-                      label={toSentenceCase(meta.fields["name"].name)}
-                      variant={"standard"}
-                      value={entity?.name}
-                    />
+                    {entity && (
+                      <EntityFieldView<T, "name">
+                        entity={entity}
+                        field={"name"}
+                        onUpdate={console.log}
+                      />
+                    )}
                   </Grid>
                 </Grid>
               </Grid>
