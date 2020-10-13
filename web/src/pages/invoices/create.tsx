@@ -23,11 +23,11 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: "80vw",
   },
   selectClientView: {
-    height: "45vh",
+    height: "65vh",
     width: "100%",
   },
   selectClientTable: {
-    height: "35vh",
+    height: "57vh",
     width: "40vw",
   },
 }))
@@ -132,7 +132,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
         >
           <Grid item>
             <Card className={classes.createInvoiceCard}>
-              <CardHeader title={"Whose invoice will this be?"} />
+              <CardHeader title={"Who will the client be for this invoice?"} />
               <CardContent className={classes.selectClientView}>
                 <Grid
                   container

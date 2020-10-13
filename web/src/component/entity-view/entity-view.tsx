@@ -1,6 +1,6 @@
 import React, { ReactElement } from "react"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
-import { Button, Card, CardContent, Grid, Typography } from "@material-ui/core"
+import { Button, Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { getCreateRoute, useViewEntity } from "../../lib/route/route"
 import {
@@ -19,7 +19,7 @@ import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
 import { useRouter } from "next/router"
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((theme: Theme) => ({
   entityView: {
     width: "80vw",
     height: "100%",
@@ -27,6 +27,9 @@ const useStyles = makeStyles(() => ({
   },
   entityViewEmbedded: {
     textAlign: "left",
+  },
+  createEntityContainer: {
+    marginLeft: theme.spacing() * 2,
   },
 }))
 
@@ -138,7 +141,9 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
           </Grid>
           {create && !entities?.length && (
             <Grid item>
-              Would you like to <KtLink href={getCreateRoute(meta)}>create</KtLink> one?
+              <span className={classes.createEntityContainer}>
+                Would you like to <KtLink href={getCreateRoute(meta)}>create</KtLink> one?
+              </span>
             </Grid>
           )}
         </Grid>
