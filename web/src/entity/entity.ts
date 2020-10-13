@@ -122,3 +122,5 @@ export class EntityMetaBuilder<T extends Entity<T>> {
 export const meta = <T extends Entity<T>>(meta: EntityMeta<T>): EntityMetaBuilder<T> => {
   return EntityMetaBuilder.of(meta)
 }
+
+export type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>

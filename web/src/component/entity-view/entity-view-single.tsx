@@ -1,7 +1,7 @@
 import React, { ReactElement } from "react"
-import { Card, CardContent, Divider, Grid } from "@material-ui/core"
+import { Card, CardContent, Grid } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { Entity, EntityField, EntityMeta, isEntity, MissingEntity } from "../../entity/entity"
+import { Entity, EntityField, EntityMeta, isEntity, MapToEntity } from "../../entity/entity"
 import WhenReady from "../when-ready"
 import { KtgResult } from "../../lib/ktg/ktg"
 import Wrap from "../wrap"
@@ -18,8 +18,6 @@ const useStyles = makeStyles(() => ({
   },
 }))
 
-type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
-
 export default function EntityViewSingle<T extends Entity<T>, Data, P extends Entity<P> = T>({
   useStream,
   getEntity,
@@ -29,9 +27,9 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   upsert,
 }: {
   useStream: () => KtgResult<Data>
-  upsert: (entity: T) => KtgResult<T>
-  getParent?: MapToEntity<P, Data>
   getEntity: MapToEntity<T, Data>
+  getParent?: MapToEntity<P, Data>
+  upsert: (entity: T) => KtgResult<T>
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   embed?: boolean

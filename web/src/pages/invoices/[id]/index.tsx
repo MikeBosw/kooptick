@@ -1,8 +1,8 @@
-import React from "react"
+import React, { ReactElement } from "react"
 import { useRouter } from "next/router"
 import Layout from "../../../component/layout"
 import { makeStyles } from "@material-ui/core/styles"
-import { Card, CardContent, CardHeader, Grid, Theme } from "@material-ui/core"
+import { Card, CardContent, CardHeader, Divider, Grid, Theme, Typography } from "@material-ui/core"
 import Client from "../../../entity/client"
 import Booking from "../../../entity/booking"
 import Activity from "../../../entity/activity"
@@ -10,6 +10,10 @@ import EntityViewSingle from "../../../component/entity-view/entity-view-single"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import { KooptianInvoices, useInvoiceStream } from "../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
+import WhenReady from "../../../component/when-ready"
+import { Entity, MapToEntity } from "../../../entity/entity"
+import { KtgResult } from "../../../lib/ktg/ktg"
+import WithEntity from "../../../component/entity-view/with-entity"
 
 const useStyles = makeStyles((theme: Theme) => ({}))
 
@@ -65,25 +69,94 @@ const SelectActivities: React.FunctionComponent<{
   )
 }
 
+const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
+  return (
+    <Grid container>
+      <Grid item>
+        {entity.bookings.length === 0 ? "No bookings selected yet." : "...bookings go here"}
+      </Grid>
+    </Grid>
+  )
+}
+
+const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
+  return (
+    <Grid container>
+      <Grid item>
+        {entity.activities.length === 0 ? "No activities selected yet." : "...activities go here"}
+      </Grid>
+    </Grid>
+  )
+}
+
 const InvoicePage: React.FunctionComponent = () => {
   const router = useRouter()
   const { id } = router.query
+  const getInvoice = (data: KooptianInvoices) =>
+    data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta
   return (
     <Layout restricted={true}>
-      <div>
-        <EntityViewSingle<InvoiceComposite, KooptianInvoices>
-          useStream={useInvoiceStream}
-          getEntity={(data) =>
-            data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta
-          }
-          fields={["name", "client"]}
-          meta={InvoiceCompositeRenderMeta}
-          upsert={(i) => {
-            console.log("pretending to upsert invoice:", i)
-            return { data: i, loading: false }
-          }}
-        />
-      </div>
+      <Card>
+        <CardContent>
+          <Grid
+            container
+            direction={"column"}
+            justify={"center"}
+            alignItems={"stretch"}
+            alignContent={"center"}
+            spacing={1}
+          >
+            <Grid item>
+              <Grid
+                container
+                alignContent={"flex-start"}
+                justify={"flex-start"}
+                alignItems={"flex-start"}
+              >
+                <Grid item>
+                  <Typography variant={"h5"}>Invoice Details</Typography>
+                </Grid>
+              </Grid>
+            </Grid>
+            <Grid item>
+              <EntityViewSingle<InvoiceComposite, KooptianInvoices>
+                useStream={useInvoiceStream}
+                getEntity={getInvoice}
+                fields={["name", "client"]}
+                meta={InvoiceCompositeRenderMeta}
+                upsert={(i) => {
+                  console.log("pretending to upsert invoice:", i)
+                  return { data: i, loading: false }
+                }}
+                embed
+              />
+            </Grid>
+            <Grid item>
+              <Typography variant={"h6"}>Bookings</Typography>
+            </Grid>
+            <Grid item>
+              <WithEntity<InvoiceComposite, KooptianInvoices>
+                useStream={useInvoiceStream}
+                getEntity={getInvoice}
+                component={InvoiceBookings}
+              />
+            </Grid>
+            <Grid item>
+              <div />
+            </Grid>
+            <Grid item>
+              <Typography variant={"h6"}>Activities</Typography>
+            </Grid>
+            <Grid item>
+              <WithEntity<InvoiceComposite, KooptianInvoices>
+                useStream={useInvoiceStream}
+                getEntity={getInvoice}
+                component={InvoiceActivities}
+              />
+            </Grid>
+          </Grid>
+        </CardContent>
+      </Card>
     </Layout>
   )
 }
