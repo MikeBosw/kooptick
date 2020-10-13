@@ -111,6 +111,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
                   <Button
                     onClick={() => router.push(getCreateRoute(meta)).then()}
                     color={"primary"}
+                    variant={"contained"}
                   >
                     Create {toSentenceCase(meta.words.singular || meta.kind)}
                   </Button>

@@ -100,7 +100,7 @@ const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> =
       {entity.activities.length === 0 && (
         <Grid item>
           <Typography variant={"caption"}>
-            (This is where you can add repairs, gardening, etc.)
+            This is where you can add one-offs like repairs or laundry.
           </Typography>
         </Grid>
       )}
