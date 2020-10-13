@@ -81,10 +81,19 @@ const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = (
 
 const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
   return (
-    <Grid container>
+    <Grid container spacing={1} direction={"column"}>
       <Grid item>
-        {entity.activities.length === 0 ? "No activities selected yet." : "...activities go here"}
+        <Typography>
+          {entity.activities.length === 0 ? "No activities yet." : "...activities go here"}
+        </Typography>
       </Grid>
+      {entity.activities.length === 0 && (
+        <Grid item>
+          <Typography variant={"caption"}>
+            This is where you can add repairs, gardening, etc.
+          </Typography>
+        </Grid>
+      )}
     </Grid>
   )
 }
