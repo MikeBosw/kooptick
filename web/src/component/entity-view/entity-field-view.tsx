@@ -42,6 +42,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
   entity: T
   field: K
   onUpdate?: (entity: T) => void
+  focus?: boolean
 }): ReactElement {
   const classes = useStyles()
   const field = asField(entity, fieldAny)
@@ -72,6 +73,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
       label={toSentenceCase(meta.name)}
       variant={"outlined"}
       value={value}
+      autoFocus={!!focus}
       onChange={(e) => {
         setValue(e.target.value)
         const entityMutable = { ...entity }

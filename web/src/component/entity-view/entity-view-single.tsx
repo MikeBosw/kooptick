@@ -25,12 +25,14 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   fields,
   embed,
   upsert,
+  focus,
 }: {
   useStream: () => KtgResult<Data>
   getEntity: MapToEntity<T, Data>
   getParent?: MapToEntity<P, Data>
   upsert: (entity: T) => KtgResult<T>
   fields: ReadonlyArray<EntityField<T>>
+  focus?: EntityField<T>
   meta: EntityMeta<T>
   embed?: boolean
 }): ReactElement {
@@ -75,7 +77,12 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                 }
                 return (
                   <Grid item key={`${field}`}>
-                    <EntityFieldView entity={entity} field={field} onUpdate={upsert} />
+                    <EntityFieldView
+                      entity={entity}
+                      field={field}
+                      onUpdate={upsert}
+                      focus={field === focus}
+                    />
                   </Grid>
                 )
               })}
