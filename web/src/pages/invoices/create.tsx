@@ -132,7 +132,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
         >
           <Grid item>
             <Card className={classes.createInvoiceCard}>
-              <CardHeader title={"Who will the client be for this invoice?"} />
+              <CardHeader title={"Who is the client?"} subheader={"Creating an invoice."} />
               <CardContent className={classes.selectClientView}>
                 <Grid
                   container
