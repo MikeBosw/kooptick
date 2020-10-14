@@ -119,6 +119,7 @@ final class HostfullyHttpRecorder {
   ImmutableMap<Pair<HostfullyCredentials, String>, JsonElement> load() throws IOException {
     checkState(recordingBaseDir().isPresent());
     logger.atInfo().log("loading recorded Hostfully responses from disk");
+    recordingBaseDir().get().toFile().mkdirs();
     ImmutableSet<Path> recordingDirs =
         Arrays.stream(
                 Optional.ofNullable(recordingBaseDir().get().toFile().listFiles())

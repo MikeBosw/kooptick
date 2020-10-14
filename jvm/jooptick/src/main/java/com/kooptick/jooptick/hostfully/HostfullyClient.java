@@ -69,7 +69,8 @@ final class HostfullyClient {
     public ImmutableList<HostfullyProperty> getProperties(HostfullyAgency agency)
         throws RateLimitException {
       var propertyUids =
-          http.get("/properties?agencyUid=%s".formatted(agency.id().value()), credentials)
+          http.get(
+                  "/properties?agencyUid=%s&limit=1000".formatted(agency.id().value()), credentials)
               .getAsJsonObject()
               .get("propertiesUids")
               .getAsJsonArray();
@@ -82,7 +83,7 @@ final class HostfullyClient {
         throws RateLimitException {
       checkArgument(property.leads().isEmpty());
       var leads =
-          http.get("/leads?propertyUid=%s".formatted(property.id().value()), credentials)
+          http.get("/leads?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
               .getAsJsonArray();
       return ImmutableList.copyOf(leads).stream()
           .map(o -> new HostfullyLead(o.getAsJsonObject()))
@@ -93,7 +94,8 @@ final class HostfullyClient {
         throws RateLimitException {
       checkArgument(property.orders().isEmpty());
       var orders =
-          http.get("/orders?propertyUid=%s".formatted(property.id().value()), credentials)
+          http.get(
+                  "/orders?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
               .getAsJsonArray();
       return ImmutableList.copyOf(orders).stream()
           .map(o -> new HostfullyOrder(o.getAsJsonObject()))
