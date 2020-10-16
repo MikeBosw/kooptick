@@ -26,6 +26,7 @@ const useStyles = makeStyles((theme) => ({
   middleGrid: {
     height: "calc(100vh - 150px)",
     width: "100vw",
+    overflowY: "scroll",
     // background: "rgba(144, 88, 150, .1)"
   },
   layout: {

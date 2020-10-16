@@ -1,0 +1,31 @@
+import React from "react"
+import { Grid } from "@material-ui/core"
+import { LeftOrRight } from "./left-or-right"
+
+const Gh: React.FunctionComponent<LeftOrRight & { squish?: boolean }> = ({
+  left,
+  right,
+  squish,
+  children,
+}) => {
+  return (
+    <Grid
+      container
+      direction={"row"}
+      justify={left ? "flex-start" : right ? "flex-end" : "center"}
+      alignItems={"center"}
+      alignContent={"center"}
+      spacing={squish ? 0 : 1}
+    >
+      {!Array.isArray(children)
+        ? children
+        : children.map((c, i) => (
+          <Grid item key={i}>
+            {c}
+          </Grid>
+        ))}
+    </Grid>
+  )
+}
+
+export default Gh
