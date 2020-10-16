@@ -69,16 +69,19 @@ type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const order = be(b.hostfully_booking_order)
   const lead = be(b.hostfully_booking_lead)
+  const startTs = b.start_ts
+  const endTs = b.end_ts
   return {
     id: b.id,
     kind: "booking",
     meta: BookingMeta,
-    startTs: b.start_ts,
-    endTs: b.end_ts,
+    startTs,
+    endTs,
+    range: { startTs, endTs },
     revenueCents: stringToCents(order.blob.subTotal),
     feeCentsByName: getFees(order),
     status: lead.blob.status || "UNKNOWN",
-    name: `Booking from ${tsToDateStr(b.start_ts)} to ${tsToDateStr(b.end_ts)}`,
+    name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
   }
 }

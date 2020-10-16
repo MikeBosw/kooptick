@@ -14,7 +14,7 @@ const Gv: React.FunctionComponent<LeftOrRight & { squish?: boolean }> = ({
       direction={"column"}
       justify={left ? "flex-start" : right ? "flex-end" : "center"}
       alignItems={"stretch"}
-      alignContent={left ? "flex-start" : right ? "flex-end" : "stretch"}
+      alignContent={left ? "flex-start" : right ? "flex-end" : "center"}
       spacing={squish ? 0 : 1}
     >
       {!Array.isArray(children) ? (

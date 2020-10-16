@@ -4,12 +4,14 @@ import { Button, Card, CardContent, Grid, Theme, Typography } from "@material-ui
 import { makeStyles } from "@material-ui/core/styles"
 import { getCreateRoute, useViewEntity } from "../../lib/route/route"
 import {
+  asEntity,
+  asMissing,
+  comparators,
   Entity,
+  EntityComparators,
   EntityField,
   EntityMeta,
   EntityWords,
-  asEntity,
-  asMissing,
   MissingEntity,
 } from "../../entity/entity"
 import WhenReady from "../when-ready"
@@ -44,6 +46,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   onSelect,
   selecting,
   tableBodyClass,
+  noLabels,
 }: {
   entities?: ReadonlyArray<T>
   fields: ReadonlyArray<EntityField<T>>
@@ -55,6 +58,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   onSelect?: (selection: T) => void
   selecting?: boolean
   tableBodyClass?: string
+  noLabels?: boolean
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
@@ -80,6 +84,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   })
 
   const rows: ReadonlyArray<T> = entities || []
+  const columnSorters: EntityComparators<T> = comparators(meta)
 
   const typeOfMissingParent = (parent && asMissing(parent)?.kind) || undefined
   const metaOfPresentParent = (parent && asEntity(parent)?.meta) || undefined
@@ -131,7 +136,9 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               entityMeta={meta}
               columnToSortBy={(meta.sort.length && meta.sort[0]) || undefined}
               sortDirection={(meta.sort.length && meta.fields[meta.sort[0]].order) || "asc"}
+              columnSorters={columnSorters}
               disabled={selecting}
+              headless={noLabels}
             />
           </Grid>
           <Grid item>
@@ -169,6 +176,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   onSelect,
   isSelectUnderway,
   tableBodyClass,
+  noLabels,
 }: {
   useStream: () => KtgResult<Data>
   getParent?: MapToEntity<P, Data>
@@ -181,6 +189,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   onSelect?: (selection: T) => void
   isSelectUnderway?: boolean
   tableBodyClass?: string
+  noLabels?: boolean
 }): ReactElement {
   const { data, loading } = useStream()
 
@@ -209,6 +218,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
             onSelect={onSelect}
             selecting={isSelectUnderway}
             tableBodyClass={tableBodyClass}
+            noLabels={noLabels}
           />
         </WhenReady>
       </Grid>

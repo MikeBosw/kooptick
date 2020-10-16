@@ -1,4 +1,4 @@
-import React, { ReactElement } from "react"
+import React, { ReactElement, useEffect, useRef, useState } from "react"
 import clsx from "clsx"
 import { createStyles, lighten, makeStyles, Theme } from "@material-ui/core/styles"
 import Table from "@material-ui/core/Table"
@@ -20,7 +20,7 @@ import { toDollarFormat } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
-import { Entity, EntityField, EntityMeta } from "../../entity/entity"
+import { Entity, EntityComparators, EntityField, EntityMeta } from "../../entity/entity"
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -95,7 +95,16 @@ function TableSummary<T extends Entity<T>>({
 
 const defaultRowsPerPage = 100
 
-function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
+function descendingComparator<T extends Entity<T>>(
+  a: T,
+  b: T,
+  orderBy: keyof T,
+  columnSorters?: EntityComparators<T>
+) {
+  const sorter = columnSorters && columnSorters[orderBy]
+  if (sorter) {
+    return -1 * sorter(a[orderBy], b[orderBy])
+  }
   if (typeof a[orderBy] === "string" && typeof b[orderBy] === "string") {
     return `${b[orderBy]}`.localeCompare(`${a[orderBy]}`, undefined, { numeric: true })
   }
@@ -110,10 +119,14 @@ function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
 
 type Ordering = "asc" | "desc"
 
-function getComparator<T>(order: Ordering, orderBy: keyof T): (a: T, b: T) => number {
+function getComparator<T extends Entity<T>>(
+  order: Ordering,
+  orderBy: keyof T,
+  columnSorters?: EntityComparators<T>
+): (a: T, b: T) => number {
   return order === "desc"
-    ? (a, b) => descendingComparator(a, b, orderBy)
-    : (a, b) => -descendingComparator(a, b, orderBy)
+    ? (a, b) => descendingComparator(a, b, orderBy, columnSorters)
+    : (a, b) => -descendingComparator(a, b, orderBy, columnSorters)
 }
 
 function stableSort<T>(array: ReadonlyArray<T>, comparator: (a: T, b: T) => number) {
@@ -303,12 +316,14 @@ type BasicTableProps<T extends Entity<T>> = {
   rows: ReadonlyArray<T>
   columnToSortBy?: keyof T
   sortDirection?: "asc" | "desc"
+  columnSorters?: EntityComparators<T>
   selectionState?: [(string | number)[], React.Dispatch<React.SetStateAction<(string | number)[]>>]
   rowClass?: (row: T, index: number) => string | undefined
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
   tableBodyClass?: string
   disabled?: boolean
+  headless?: boolean
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
@@ -317,8 +332,10 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   title,
   subtitle,
   rows,
+  headless,
   columnToSortBy,
   sortDirection,
+  columnSorters,
   selectableRows,
   selectionState,
   rowClass,
@@ -335,6 +352,24 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   const [page, setPage] = React.useState(0)
   const [rowsPerPage, setRowsPerPage] = React.useState(defaultRowsPerPage)
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
+  const [scrollBarState, setScrollBarState] = useState({ show: false, showed: false })
+  const scrollableElement = useRef(null)
+
+  useEffect(() => {
+    if (!scrollBarState.show) {
+      return
+    }
+    const target = (scrollableElement.current as unknown) as Element
+    if (!target) {
+      return
+    }
+    // wiggle the scrollable element so that OS X users can see the scroll bar
+    if (target.scrollTo) {
+      target.scrollTo(0, target.scrollTop + 1)
+      target.scrollTo(0, target.scrollTop - 1)
+    }
+    setScrollBarState({ show: false, showed: true })
+  }, [scrollBarState])
 
   const rowById = new Map<string | number, { row: RowData; index: number }>()
   rows.forEach((row, index) => rowById.set(row.id, { row, index }))
@@ -348,6 +383,14 @@ export const BasicTable = <RowData extends Entity<RowData>>({
       throw new Error("must specify either a render function or a field for column:" + column)
     }
   })
+
+  const showScrollBarOnce = () => {
+    if (scrollBarState.showed) {
+      return
+    }
+    console.log("will show scrollbar")
+    setScrollBarState({ show: true, showed: false })
+  }
 
   const handleRequestSort = (event: React.MouseEvent<unknown>, property: keyof RowData) => {
     const isAsc = orderBy === property && order === "asc"
@@ -416,11 +459,12 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         title={title || ""}
         subtitle={subtitle || ""}
       />
-      <Card elevation={3} className={bodyClass}>
+      <Card elevation={3} className={bodyClass} onMouseEnter={showScrollBarOnce}>
         <TableContainer
           className={
             disabled ? `${classes.tableContainer} ${classes.disabled}` : classes.tableContainer
           }
+          ref={scrollableElement}
         >
           <Table
             className={classes.table}
@@ -429,7 +473,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
             aria-label="enhanced table"
             stickyHeader
           >
-            {!!rows.length && (
+            {!!rows.length && !headless && (
               <EnhancedTableHead
                 classes={classes}
                 numSelected={selected.length}
@@ -444,7 +488,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
               />
             )}
             <TableBody style={{ overflowY: "auto" }}>
-              {((orderBy && stableSort(rows, getComparator(order, orderBy))) || rows)
+              {((orderBy && stableSort(rows, getComparator(order, orderBy, columnSorters))) || rows)
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((row, index) => {
                   const isItemSelected = isSelected(String(row.id))

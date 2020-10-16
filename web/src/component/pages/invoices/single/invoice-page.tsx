@@ -40,6 +40,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   roomForDateSelection: {
     minHeight: theme.spacing() * 10,
   },
+  selectBookingsTable: {
+    height: "30vh",
+  },
 }))
 type InvoiceCompositeDraft = {
   client: Client
@@ -74,26 +77,29 @@ const SelectBookings: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
-        <Gv left>
-          <Typography>Which bookings would you like to include?</Typography>
-          <DateRangePicker
-            startDate={startDate}
-            endDate={endDate}
-            // start date and end date "ids" are labels for the purpose of accessibility
-            startDateId="start_date_of_bookings_to_add"
-            endDateId="end_date_of_bookings_to_add"
-            onDatesChange={({ startDate, endDate }) => {
-              setStartDate(startDate)
-              setEndDate(endDate)
-            }}
-            focusedInput={focusedInput}
-            onFocusChange={(focusedInput) => {
-              setFocusedInput(focusedInput)
-            }}
-            startDatePlaceholderText={"From"}
-            endDatePlaceholderText={"To"}
-            numberOfMonths={1}
-          />
+        <Gv>
+          <Gh>
+            <Typography>Which booking(s) would you like to include?</Typography>
+          </Gh>
+          <Gh>
+            <DateRangePicker
+              startDate={startDate}
+              endDate={endDate}
+              // start date and end date "ids" are actually labels that help with accessibility
+              startDateId="start_date_of_bookings_to_include"
+              endDateId="end_date_of_bookings_to_include"
+              onDatesChange={({ startDate, endDate }) => {
+                setStartDate(startDate)
+                setEndDate(endDate)
+              }}
+              focusedInput={focusedInput}
+              onFocusChange={(focusedInput) => {
+                setFocusedInput(focusedInput)
+              }}
+              numberOfMonths={1}
+              small
+            />
+          </Gh>
           {realtyStream.data.realties
             .filter((r) => r.client?.id === invoice.client.id)
             .map((r) => {
@@ -104,6 +110,8 @@ const SelectBookings: React.FunctionComponent<{
                   getEntities={() => r.bookings}
                   fields={["startTs", "endTs", "guest"]}
                   meta={BookingRenderMeta}
+                  tableBodyClass={classes.selectBookingsTable}
+                  noLabels
                   embed
                   key={r.realty.id}
                 />

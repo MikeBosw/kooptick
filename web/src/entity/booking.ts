@@ -1,4 +1,5 @@
 import { Entity, EntityMeta } from "./entity"
+import { compareTimeRange, TimeRange } from "../lib/time/time"
 
 /**
  * Hostfully gives us a total and a subTotal for each booking. There is no way to get from total to
@@ -13,6 +14,7 @@ export default interface Booking extends Entity<Booking> {
   readonly id: string
   readonly startTs: number
   readonly endTs: number
+  readonly range: TimeRange
   readonly status: string
   readonly revenueCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
@@ -20,7 +22,7 @@ export default interface Booking extends Entity<Booking> {
 }
 
 export const BookingMeta: EntityMeta<Booking> = {
-  sort: ["startTs"],
+  sort: ["range"],
   kind: "booking",
   words: {
     plural: "bookings",
@@ -30,6 +32,7 @@ export const BookingMeta: EntityMeta<Booking> = {
     guest: { name: "Guest" },
     startTs: { name: "Start", order: "desc" },
     endTs: { name: "End", order: "desc" },
+    range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
     revenueCents: { name: "Revenue" },
     feeCentsByName: { name: "Fees" },

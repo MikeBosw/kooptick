@@ -1,4 +1,7 @@
-.DateInput_input {
-    font-size: 14px;
-    font-weight: bold;
+.DateRangePicker_picker, .DateRangePicker_picker * {
+    z-index: 10000;
+}
+
+.DayPickerNavigation, .DayPickerNavigation * {
+    z-index: 20000;
 }

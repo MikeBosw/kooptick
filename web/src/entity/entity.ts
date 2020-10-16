@@ -11,7 +11,8 @@ export interface Entity<T extends EntityBase> extends EntityBase {
   readonly meta: EntityMeta<T>
 }
 
-export type EntityField<T extends EntityBase> = keyof Omit<T, "kind" | "meta" | "id" | "missing">
+export type EntityField<T extends EntityBase> = keyof Omit<T, "kind" | "meta" | "id" | "missing"> &
+  string
 
 export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): EntityField<T> {
   if (k === "id" || k === "kind" || k === "meta") {
@@ -24,6 +25,7 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly order?: "asc" | "desc"
   readonly render?: (value: T[K]) => ReactElement | string
   readonly modifiable?: boolean
+  readonly comparator?: (value1: T[K], value2: T[K]) => number
   // readonly field: K
 }
 
@@ -125,3 +127,22 @@ export const meta = <T extends Entity<T>>(meta: EntityMeta<T>): EntityMetaBuilde
 }
 
 export type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
+
+export type EntityComparators<T extends Entity<T>, K extends keyof T = keyof T> = {
+  readonly [k in K]?: (value1: T[K], value2: T[K]) => number
+}
+
+export const comparators = <T extends Entity<T>, K extends keyof T = keyof T>(
+  meta: EntityMeta<T>
+): EntityComparators<T, K> => {
+  const sortable: K[] = (meta.sort as unknown) as K[]
+  const result: { [k in K]?: (value1: T[K], value2: T[K]) => number } = {}
+  sortable.forEach((k) => {
+    const field = (k as unknown) as EntityField<T>
+    if (!meta.fields[field].comparator) {
+      return
+    }
+    result[k] = (meta.fields[field].comparator as unknown) as (value1: T[K], value2: T[K]) => number
+  })
+  return result
+}
