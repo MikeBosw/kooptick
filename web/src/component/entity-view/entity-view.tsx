@@ -9,7 +9,7 @@ import {
   EntityMeta,
   EntityWords,
   isEntity,
-  isMissing,
+  asMissing,
   MissingEntity,
 } from "../../entity/entity"
 import WhenReady from "../when-ready"
@@ -81,7 +81,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 
   const rows: ReadonlyArray<T> = entities || []
 
-  const typeOfMissingParent = (parent && isMissing(parent)?.kind) || undefined
+  const typeOfMissingParent = (parent && asMissing(parent)?.kind) || undefined
   let title: string
   if (entities && entities.length) {
     if (parent) {

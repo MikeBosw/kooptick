@@ -30,8 +30,6 @@ export type EntityFields<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
-export type EntityMetaAny<T extends Entity<T> = Entity<EntityBase>> = EntityMeta<T>
-
 export type EntityMeta<T extends EntityBase> = {
   readonly fields: EntityFields<T>
   readonly sort: EntityField<T>[]
@@ -47,7 +45,7 @@ export type EntityMeta<T extends EntityBase> = {
 
 export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
 
-export type MissingEntity<T extends Entity<T> = Entity<EntityBase>> = EntityMetaAny<T>
+export type MissingEntity<T extends Entity<T>> = EntityMeta<T>
 
 export const EntityWords: {
   readonly [k in EntityType]: { readonly singular: string; readonly plural: string; path: string }
@@ -62,13 +60,13 @@ export const EntityWords: {
 export const isEntity = <T extends Entity<T>>(
   entity: Entity<T> | MissingEntity<T>
 ): T | undefined => {
-  if (isMissing(entity)) {
+  if (asMissing(entity)) {
     return undefined
   }
   return entity as T
 }
 
-export const isMissing = <T extends Entity<T>>(
+export const asMissing = <T extends Entity<T>>(
   entity: Entity<T> | MissingEntity<T>
 ): MissingEntity<T> | undefined => {
   if (entity.meta) {
