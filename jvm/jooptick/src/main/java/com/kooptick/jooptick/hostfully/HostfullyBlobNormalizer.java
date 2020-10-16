@@ -139,6 +139,7 @@ final class HostfullyBlobNormalizer {
                 booking ->
                     !SOFT_BOOKING_STATUSES.contains(
                         leadOrderByBooking.get(booking).lead().status().orElse("")))
+            .filter(booking -> leadOrderByBooking.get(booking).order().isPresent())
             .sorted()
             .collect(toImmutableList());
     ImmutableList<ImmutableSet<HostfullyLeadId>> overlaps =

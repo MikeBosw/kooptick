@@ -199,8 +199,6 @@ public final class IntegrationScheduler {
         task.withAvailability(TaskAvailability.AVAILABLE)
             .withTaskletUpdated(tasklet.withAvailability(TaskletAvailability.CLAIMED)));
     // This thread will now be occupied by running the tasklet.
-    logger.atFine().log(
-        "%s is running tasklet %s", Thread.currentThread().getName(), tasklet.name());
     var transformation = runTasklet(task.request(), tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
     var ourTaskUpdate =
@@ -225,6 +223,8 @@ public final class IntegrationScheduler {
 
   /** Performs the next step this task needs. Does not update the task's status in the database. */
   private ImportTaskTransformer runTasklet(ImportRequest request, ImportTasklet tasklet) {
+    logger.atInfo().log(
+        "%s is running tasklet %s", Thread.currentThread().getName(), tasklet.name());
     ImportTasklet.ImportStateTransformer transformer;
     try {
       transformer = tasklet.step().prepareTransformation();
