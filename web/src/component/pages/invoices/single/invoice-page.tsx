@@ -18,9 +18,11 @@ import { missing } from "../../../../entity/entity"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { Edit } from "@material-ui/icons"
+import { Add } from "@material-ui/icons"
 import WithEntity from "../../../entity-view/with-entity"
 import { makeStyles } from "@material-ui/core/styles"
+import Gv from "../../../grid/gv"
+import Gh from "../../../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({}))
 type InvoiceCompositeDraft = {
@@ -108,93 +110,45 @@ const InvoicePage: React.FunctionComponent = () => {
     <Layout restricted={true}>
       <Card>
         <CardContent>
-          <Grid
-            container
-            direction={"column"}
-            justify={"center"}
-            alignItems={"stretch"}
-            alignContent={"center"}
-            spacing={1}
-          >
-            <Grid item>
-              <Grid
-                container
-                alignContent={"flex-start"}
-                justify={"flex-start"}
-                alignItems={"flex-start"}
-              >
-                <Grid item>
-                  <Typography variant={"h5"}>Invoice Details</Typography>
-                </Grid>
-              </Grid>
-            </Grid>
-            <Grid item>
-              <EntityViewSingle<InvoiceComposite, KooptianInvoices>
-                useStream={useInvoiceStream}
-                getEntity={getInvoice}
-                fields={["name", "client"]}
-                meta={InvoiceCompositeRenderMeta}
-                upsert={(i) => {
-                  console.log("pretending to upsert invoice:", i)
-                  return { data: i, loading: false }
-                }}
-                embed
-              />
-            </Grid>
-            <Grid item>
-              <Grid
-                direction={"row"}
-                container
-                alignItems={"center"}
-                alignContent={"center"}
-                justify={"flex-start"}
-              >
-                <Grid item>
-                  <Typography variant={"h6"}>Bookings</Typography>
-                </Grid>
-                <Grid item>
-                  <IconButton color={"secondary"}>
-                    <Edit />
-                  </IconButton>
-                </Grid>
-              </Grid>
-            </Grid>
-            <Grid item>
-              <WithEntity<InvoiceComposite, KooptianInvoices>
-                useStream={useInvoiceStream}
-                getEntity={getInvoice}
-                component={InvoiceBookings}
-              />
-            </Grid>
-            <Grid item>
-              <div />
-            </Grid>
-            <Grid item>
-              <Grid
-                direction={"row"}
-                container
-                alignItems={"center"}
-                alignContent={"center"}
-                justify={"flex-start"}
-              >
-                <Grid item>
-                  <Typography variant={"h6"}>Activities</Typography>
-                </Grid>
-                <Grid item>
-                  <IconButton color={"secondary"}>
-                    <Edit />
-                  </IconButton>
-                </Grid>
-              </Grid>
-            </Grid>
-            <Grid item>
-              <WithEntity<InvoiceComposite, KooptianInvoices>
-                useStream={useInvoiceStream}
-                getEntity={getInvoice}
-                component={InvoiceActivities}
-              />
-            </Grid>
-          </Grid>
+          <Gv>
+            <Gh left>
+              <Typography variant={"h5"}>Invoice Details</Typography>
+            </Gh>
+            <EntityViewSingle<InvoiceComposite, KooptianInvoices>
+              useStream={useInvoiceStream}
+              getEntity={getInvoice}
+              fields={["name", "client"]}
+              meta={InvoiceCompositeRenderMeta}
+              upsert={(i) => {
+                console.log("pretending to upsert invoice:", i)
+                return { data: i, loading: false }
+              }}
+              embed
+            />
+            <Gh left>
+              <Typography variant={"h6"}>Bookings</Typography>
+              <IconButton color={"secondary"}>
+                <Add />
+              </IconButton>
+            </Gh>
+            <WithEntity<InvoiceComposite, KooptianInvoices>
+              useStream={useInvoiceStream}
+              getEntity={getInvoice}
+              component={InvoiceBookings}
+            />
+            <div />
+            <Gh left>
+              <Typography variant={"h6"}>Activities</Typography>
+              <IconButton color={"secondary"}>
+                <Add />
+              </IconButton>
+            </Gh>
+            <WithEntity<InvoiceComposite, KooptianInvoices>
+              useStream={useInvoiceStream}
+              getEntity={getInvoice}
+              component={InvoiceActivities}
+            />
+          </Gv>
         </CardContent>
       </Card>
     </Layout>
