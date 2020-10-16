@@ -75,6 +75,7 @@ const SelectBookings: React.FunctionComponent<{
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
         <Gv left>
+          <Typography>Which bookings would you like to include?</Typography>
           <DateRangePicker
             startDate={startDate}
             endDate={endDate}
