@@ -17,13 +17,15 @@ const Gh: React.FunctionComponent<LeftOrRight & { squish?: boolean }> = ({
       alignContent={"center"}
       spacing={squish ? 0 : 1}
     >
-      {!Array.isArray(children)
-        ? children
-        : children.map((c, i) => (
+      {!Array.isArray(children) ? (
+        <Grid item>{children}</Grid>
+      ) : (
+        children.map((c, i) => (
           <Grid item key={i}>
             {c}
           </Grid>
-        ))}
+        ))
+      )}
     </Grid>
   )
 }

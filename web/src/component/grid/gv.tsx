@@ -14,16 +14,18 @@ const Gv: React.FunctionComponent<LeftOrRight & { squish?: boolean }> = ({
       direction={"column"}
       justify={left ? "flex-start" : right ? "flex-end" : "center"}
       alignItems={"stretch"}
-      alignContent={"center"}
+      alignContent={left ? "flex-start" : right ? "flex-end" : "center"}
       spacing={squish ? 0 : 1}
     >
-      {!Array.isArray(children)
-        ? children
-        : children.map((c, i) => (
+      {!Array.isArray(children) ? (
+        <Grid item>{children}</Grid>
+      ) : (
+        children.map((c, i) => (
           <Grid item key={i}>
             {c}
           </Grid>
-        ))}
+        ))
+      )}
     </Grid>
   )
 }
