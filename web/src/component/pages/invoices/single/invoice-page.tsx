@@ -4,7 +4,6 @@ import {
   AccordionSummary,
   Card,
   CardContent,
-  CardHeader,
   Grid,
   IconButton,
   Theme,
@@ -16,20 +15,31 @@ import Activity from "../../../../entity/activity"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useRouter } from "next/router"
 import { KooptianInvoices, useInvoiceStream } from "../../../../lib/data/invoice-ops"
-import { asEntity, missing } from "../../../../entity/entity"
+import { missing } from "../../../../entity/entity"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { Add, ArrowUpward, KeyboardArrowUp } from "@material-ui/icons"
+import { Add, KeyboardArrowUp } from "@material-ui/icons"
 import WithEntity from "../../../entity-view/with-entity"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
 import Accordion from "@material-ui/core/Accordion"
-import Gi from "../../../grid/gi"
+import { DateRangePicker } from "react-dates"
+import { Moment } from "moment"
+import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
+import Realty from "../../../../entity/realty"
+import { getBookings, getRealty } from "../../../../lib/ktg/ktg-realty"
+import BookingRenderMeta from "../../../entity-render/booking-render"
+import EntityView from "../../../entity-view/entity-view"
+import { be } from "../../../../lib/nulls"
 
 const useStyles = makeStyles((theme: Theme) => ({
   zero: { width: 0, height: 0, display: "none" },
+  allowOverflow: { overflow: "visible" },
+  roomForDateSelection: {
+    minHeight: theme.spacing() * 10,
+  },
 }))
 type InvoiceCompositeDraft = {
   client: Client
@@ -39,20 +49,65 @@ type InvoiceCompositeDraft = {
 
 const SelectBookings: React.FunctionComponent<{
   show: boolean
-  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
-}> = ({ show, updateInvoice }) => {
+  invoiceId: string
+}> = ({ show, invoiceId }) => {
   const classes = useStyles()
+  const [startDate, setStartDate] = useState<Moment | null>(null)
+  const [endDate, setEndDate] = useState<Moment | null>(null)
+  const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
+  const realtyStream = useRealtyStream()
+  const invoiceStream = useInvoiceStream()
+  const updateInvoice: (invoice: InvoiceCompositeDraft) => void = (invoice) =>
+    console.log("pretending to update invoice", invoice)
+  if (
+    realtyStream.loading ||
+    realtyStream.error ||
+    !realtyStream.data ||
+    invoiceStream.loading ||
+    invoiceStream.error ||
+    !invoiceStream.data
+  ) {
+    return <span />
+  }
+  const invoice = be(invoiceStream.data.invoices.find((i) => i.id === invoiceId))
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
-        <Gv>
-          <Card square elevation={2}>
-            <CardHeader titleTypographyProps={{ variant: "subtitle2" }} title={"Add Bookings"} />
-            <CardContent>
-              <Gv></Gv>
-            </CardContent>
-          </Card>
+        <Gv left>
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            // start date and end date "ids" are labels for the purpose of accessibility
+            startDateId="start_date_of_bookings_to_add"
+            endDateId="end_date_of_bookings_to_add"
+            onDatesChange={({ startDate, endDate }) => {
+              setStartDate(startDate)
+              setEndDate(endDate)
+            }}
+            focusedInput={focusedInput}
+            onFocusChange={(focusedInput) => {
+              setFocusedInput(focusedInput)
+            }}
+            startDatePlaceholderText={"From"}
+            endDatePlaceholderText={"To"}
+            numberOfMonths={1}
+          />
+          {realtyStream.data.realties
+            .filter((r) => r.client?.id === invoice.client.id)
+            .map((r) => {
+              return (
+                <EntityView<Booking, KooptianRealties, Realty>
+                  useStream={() => realtyStream}
+                  getParent={() => r.realty}
+                  getEntities={() => r.bookings}
+                  fields={["startTs", "endTs", "guest"]}
+                  meta={BookingRenderMeta}
+                  embed
+                  key={r.realty.id}
+                />
+              )
+            })}
         </Gv>
       </AccordionDetails>
     </Accordion>
@@ -61,14 +116,14 @@ const SelectBookings: React.FunctionComponent<{
 
 const SelectActivities: React.FunctionComponent<{
   show: boolean
-  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
-}> = ({ show, updateInvoice }) => {
+  invoiceId: string
+}> = ({ show, invoiceId }) => {
   const classes = useStyles()
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
-        <Gv>...activities go here...</Gv>
+        <Gv>...activities for invoice {invoiceId} go here...</Gv>
       </AccordionDetails>
     </Accordion>
   )
@@ -98,9 +153,9 @@ const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> =
 }
 
 const InvoicePage: React.FunctionComponent = () => {
+  const classes = useStyles()
   const router = useRouter()
   const { id } = router.query
-  const { data } = useInvoiceStream()
   const getInvoice = (data: KooptianInvoices) =>
     data?.invoices.find((i) => i.id === id) || missing(InvoiceCompositeRenderMeta)
   const [showSelectBookings, setShowSelectBookings] = useState(false)
@@ -133,10 +188,7 @@ const InvoicePage: React.FunctionComponent = () => {
                 {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
               </IconButton>
             </Gh>
-            <SelectBookings
-              updateInvoice={(transform) => console.log(transform)}
-              show={showSelectBookings}
-            />
+            <SelectBookings invoiceId={`${id}`} show={showSelectBookings} />
             <WithEntity<InvoiceComposite, KooptianInvoices>
               useStream={useInvoiceStream}
               getEntity={getInvoice}
@@ -152,10 +204,7 @@ const InvoicePage: React.FunctionComponent = () => {
                 {showSelectActivities ? <KeyboardArrowUp /> : <Add />}
               </IconButton>
             </Gh>
-            <SelectActivities
-              updateInvoice={(transform) => console.log(transform)}
-              show={showSelectActivities}
-            />
+            <SelectActivities invoiceId={`${id}`} show={showSelectActivities} />
             <WithEntity<InvoiceComposite, KooptianInvoices>
               useStream={useInvoiceStream}
               getEntity={getInvoice}
@@ -164,6 +213,11 @@ const InvoicePage: React.FunctionComponent = () => {
           </Gv>
         </CardContent>
       </Card>
+      <div
+        className={
+          showSelectActivities || showSelectBookings ? classes.roomForDateSelection : classes.zero
+        }
+      />
     </Layout>
   )
 }

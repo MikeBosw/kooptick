@@ -48,7 +48,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
       justify={"center"}
       alignContent={"center"}
       alignItems={"center"}
-      spacing={1}
+      spacing={0}
     >
       <Grid item>
         <WhenReady loading={loading}>

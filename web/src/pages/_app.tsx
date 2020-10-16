@@ -9,6 +9,9 @@ import { Auth, AuthState, createAuth } from "../lib/auth/auth"
 import { AuthProvider } from "../lib/auth/auth-context"
 import Head from "next/head"
 import { ApolloProvider } from "@apollo/client"
+import "react-dates/initialize"
+import "react-dates/lib/css/_datepicker.css"
+import "../styles/react-dates-overrides.css"
 
 class Kooptick extends React.Component<AppProps, { alertState: AlertState; authState: AuthState }> {
   private readonly services: { alerter: Alerter; auth: Auth }
