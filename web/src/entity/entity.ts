@@ -4,13 +4,14 @@ interface EntityBase {
   readonly id: string | number
   readonly kind: EntityType
   readonly name: string
+  readonly missing?: false | undefined
 }
 
 export interface Entity<T extends EntityBase> extends EntityBase {
   readonly meta: EntityMeta<T>
 }
 
-export type EntityField<T extends EntityBase> = keyof Omit<T, "kind" | "meta" | "id">
+export type EntityField<T extends EntityBase> = keyof Omit<T, "kind" | "meta" | "id" | "missing">
 
 export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): EntityField<T> {
   if (k === "id" || k === "kind" || k === "meta") {
@@ -39,13 +40,11 @@ export type EntityMeta<T extends EntityBase> = {
     readonly plural: string
   }
   readonly path?: string
-  // this field is just for runtime type checking.
-  readonly meta?: undefined
 }
 
 export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
 
-export type MissingEntity<T extends Entity<T>> = EntityMeta<T>
+export type MissingEntity<T extends Entity<T>> = EntityMeta<T> & { missing: true }
 
 export const EntityWords: {
   readonly [k in EntityType]: { readonly singular: string; readonly plural: string; path: string }
@@ -57,7 +56,7 @@ export const EntityWords: {
   activity: { singular: "activity", plural: "activities", path: "activities" },
 }
 
-export const isEntity = <T extends Entity<T>>(
+export const asEntity = <T extends Entity<T>>(
   entity: Entity<T> | MissingEntity<T>
 ): T | undefined => {
   if (asMissing(entity)) {
@@ -69,10 +68,14 @@ export const isEntity = <T extends Entity<T>>(
 export const asMissing = <T extends Entity<T>>(
   entity: Entity<T> | MissingEntity<T>
 ): MissingEntity<T> | undefined => {
-  if (entity.meta) {
+  if (!entity.missing) {
     return undefined
   }
   return entity as MissingEntity<T>
+}
+
+export const missing = <T extends Entity<T>>(meta: EntityMeta<T>): MissingEntity<T> => {
+  return { ...meta, missing: true }
 }
 
 export class EntityMetaBuilder<T extends Entity<T>> {

@@ -1,5 +1,5 @@
 import React, { ReactElement } from "react"
-import { Entity, isEntity, MapToEntity } from "../../entity/entity"
+import { Entity, asEntity, MapToEntity } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
 
 export default function WithEntity<T extends Entity<T>, Data>({
@@ -12,7 +12,7 @@ export default function WithEntity<T extends Entity<T>, Data>({
   component: React.FunctionComponent<{ entity: T }>
 }): ReactElement {
   const { data, loading } = useStream()
-  const entity = data && isEntity(getEntity(data))
+  const entity = data && asEntity(getEntity(data))
   if (!entity) {
     return <span />
   }

@@ -1,7 +1,7 @@
 import React, { ReactElement } from "react"
 import { Card, CardContent, Grid } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { Entity, EntityField, EntityMeta, isEntity, MapToEntity } from "../../entity/entity"
+import { Entity, EntityField, EntityMeta, asEntity, MapToEntity } from "../../entity/entity"
 import WhenReady from "../when-ready"
 import { KtgResult } from "../../lib/ktg/ktg"
 import Wrap from "../wrap"
@@ -39,7 +39,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   const { data, loading } = useStream()
 
   const parent = data && getParent && getParent(data)
-  const entity = data && isEntity(getEntity(data))
+  const entity = data && asEntity(getEntity(data))
 
   return (
     <Grid

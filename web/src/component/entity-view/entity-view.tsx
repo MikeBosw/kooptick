@@ -8,7 +8,7 @@ import {
   EntityField,
   EntityMeta,
   EntityWords,
-  isEntity,
+  asEntity,
   asMissing,
   MissingEntity,
 } from "../../entity/entity"
@@ -82,17 +82,18 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   const rows: ReadonlyArray<T> = entities || []
 
   const typeOfMissingParent = (parent && asMissing(parent)?.kind) || undefined
+  const metaOfPresentParent = (parent && asEntity(parent)?.meta) || undefined
   let title: string
   if (entities && entities.length) {
-    if (parent) {
-      title = `${toSentenceCase(meta.words.plural)} for this ${parent.meta?.words.singular}`
+    if (metaOfPresentParent) {
+      title = `${toSentenceCase(meta.words.plural)} for this ${metaOfPresentParent.words.singular}`
     } else {
       title = `Showing all ${meta.words.plural}.`
     }
   } else {
     title = `You have no ${meta.words.plural} yet.`
   }
-  const subtitle = (parent && isEntity(parent)?.name) || undefined
+  const subtitle = (parent && asEntity(parent)?.name) || undefined
   return (
     <div className={embed ? classes.entityViewEmbedded : classes.entityView}>
       <Wrap

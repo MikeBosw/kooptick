@@ -20,7 +20,7 @@ import InvoiceComposite from "../../../entity/invoice-composite"
 import { KooptianInvoices, useInvoiceStream } from "../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import WhenReady from "../../../component/when-ready"
-import { Entity, MapToEntity } from "../../../entity/entity"
+import { Entity, MapToEntity, missing } from "../../../entity/entity"
 import { KtgResult } from "../../../lib/ktg/ktg"
 import WithEntity from "../../../component/entity-view/with-entity"
 import { Edit } from "@material-ui/icons"
@@ -112,7 +112,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const router = useRouter()
   const { id } = router.query
   const getInvoice = (data: KooptianInvoices) =>
-    data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta
+    data?.invoices.find((i) => i.id === id) || missing(InvoiceCompositeRenderMeta)
   return (
     <Layout restricted={true}>
       <Card>
