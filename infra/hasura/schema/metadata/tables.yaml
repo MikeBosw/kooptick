@@ -237,6 +237,14 @@
   - name: booking
     using:
       foreign_key_constraint_on: kooptick_id
+  - name: hostfully_booking_order
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: hostfully_booking_order
+        column_mapping:
+          hostfully_id: hostfully_lead_id
   array_relationships:
   - name: hostfully_booking_lead_revisions
     using:
@@ -273,6 +281,9 @@
   - name: booking
     using:
       foreign_key_constraint_on: kooptick_id
+  - name: hostfully_booking_lead
+    using:
+      foreign_key_constraint_on: hostfully_lead_id
   array_relationships:
   - name: hostfully_booking_order_revisions
     using:
