@@ -1,10 +1,11 @@
 import React from "react"
 import { Grid } from "@material-ui/core"
-import { LeftOrRight } from "./left-or-right"
+import { LeftOrRightOrSpread } from "./left-or-right"
 
-const Gh: React.FunctionComponent<LeftOrRight & { squish?: boolean }> = ({
+const Gh: React.FunctionComponent<LeftOrRightOrSpread & { squish?: boolean }> = ({
   left,
   right,
+  spread,
   squish,
   children,
 }) => {
@@ -12,7 +13,7 @@ const Gh: React.FunctionComponent<LeftOrRight & { squish?: boolean }> = ({
     <Grid
       container
       direction={"row"}
-      justify={left ? "flex-start" : right ? "flex-end" : "center"}
+      justify={left ? "flex-start" : right ? "flex-end" : spread ? "space-between" : "center"}
       alignItems={"center"}
       alignContent={"center"}
       spacing={squish ? 0 : 1}

@@ -26,3 +26,7 @@ a {
 .no-border-at-all *:after {
   border: none !important;
 }
+
+.translucent, .translucent * {
+  opacity: .9
+}

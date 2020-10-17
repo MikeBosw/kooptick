@@ -4,6 +4,7 @@
 
 * Invoice creation screen
     - Booking valuation editor
+    - When client has no realties, offer redirect to client<>realty linking page
 * Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
 * Handle case where user creates a client manually and then also creates it in Hostfully and
   there's thus a conflict

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import {
   AccordionDetails,
   AccordionSummary,
+  Button,
   Card,
   CardContent,
   Grid,
@@ -52,6 +53,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   invisible: {
     visibility: "hidden",
   },
+  translucent: {
+    opacity: 0.25,
+  },
   selectBookingsTable: {
     height: "30vh",
   },
@@ -73,28 +77,32 @@ const SelectBookings: React.FunctionComponent<{
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
-  const [persistedSelection, setPersistedSelection] = useState<readonly Booking[]>(
-    invoiceMaybe?.bookings.map((b) => b.booking) || []
-  )
-  const [selection, setSelection] = useState<readonly Booking[]>(
-    invoiceMaybe?.bookings.map((b) => b.booking) || []
-  )
+  const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
+  const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
+  const [shouldSave, setShouldSave] = useState(false)
   useEffect(() => {
-    const persistedBookingIds = new Set<string>(persistedSelection.map((b) => b.id))
-    const newBookingIds = new Set<string>(selection.map((b) => b.id))
-    if (
-      selection.map((b) => b.id).every((id) => persistedBookingIds.has(id)) &&
-      persistedSelection.map((b) => b.id).every((id) => newBookingIds.has(id))
-    ) {
+    if (!shouldSave) {
       return
     }
-    console.log("pretending to set invoice's bookings to", selection)
-    setPersistedSelection(selection)
-  }, [selection])
+    try {
+      const persistedBookingIds = new Set<string>(persistedSelection.map((b) => b.id))
+      const newBookingIds = new Set<string>(selection.map((b) => b.id))
+      if (
+        selection.map((b) => b.id).every((id) => persistedBookingIds.has(id)) &&
+        persistedSelection.map((b) => b.id).every((id) => newBookingIds.has(id))
+      ) {
+        return
+      }
+      console.log("pretending to set invoice's bookings to", selection)
+    } finally {
+      setShouldSave(false)
+    }
+  }, [shouldSave])
 
   if (!isReady(realtyStream) || !isReady(invoiceStream)) {
     return <span />
   }
+  const onSaveClick = () => setShouldSave(true)
   const invoice = be(invoiceMaybe)
   const realties = realtyStream.data.realties.filter((r) => r.client?.id === invoice.client.id)
   const bookings = realties.map((r) => r.bookings).reduce((a, b) => a.concat(b))
@@ -122,32 +130,49 @@ const SelectBookings: React.FunctionComponent<{
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
         <Gv>
-          <Typography>Which booking(s) would you like to include?</Typography>
-          <DateRangePicker
-            startDate={startDate}
-            endDate={endDate}
-            // start date and end date "ids" are actually labels that help with accessibility
-            startDateId="start_date_of_bookings_to_include"
-            endDateId="end_date_of_bookings_to_include"
-            onDatesChange={({ startDate, endDate }) => {
-              if (
-                (startDate && isOutsideRange(startDate)) ||
-                (endDate && isOutsideRange(endDate))
-              ) {
-                return
-              }
-              setSelection([])
-              setStartDate(startDate)
-              setEndDate(endDate)
-            }}
-            focusedInput={focusedInput}
-            onFocusChange={(focusedInput) => {
-              setFocusedInput(focusedInput)
-            }}
-            numberOfMonths={1}
-            isOutsideRange={isOutsideRange}
-            small
-          />
+          <Gh>
+            <Typography variant={"h6"}>Which booking(s) would you like to add?</Typography>
+          </Gh>
+          <Gh spread>
+            <Gh>
+              <Typography>Filter by</Typography>
+              <DateRangePicker
+                startDate={startDate}
+                endDate={endDate}
+                // start date and end date "ids" are actually labels that help with accessibility
+                startDateId="start_date_of_bookings_to_include"
+                endDateId="end_date_of_bookings_to_include"
+                onDatesChange={({ startDate, endDate }) => {
+                  if (
+                    (startDate && isOutsideRange(startDate)) ||
+                    (endDate && isOutsideRange(endDate))
+                  ) {
+                    return
+                  }
+                  setStartDate(startDate)
+                  setEndDate(endDate)
+                }}
+                focusedInput={focusedInput}
+                onFocusChange={(focusedInput) => {
+                  if (!focusedInput) {
+                    setSelection([])
+                  }
+                  setFocusedInput(focusedInput)
+                }}
+                numberOfMonths={1}
+                isOutsideRange={isOutsideRange}
+                small
+              />
+            </Gh>
+            <Button
+              onClick={onSaveClick}
+              variant={"contained"}
+              color={"primary"}
+              disabled={selection.length === 0 || shouldSave}
+            >
+              Save
+            </Button>
+          </Gh>
           {realties.map((r) => {
             return (
               <EntityView<Booking, KooptianRealties, Realty>
@@ -158,7 +183,11 @@ const SelectBookings: React.FunctionComponent<{
                     if (startDate && b.startTs < startDate.unix() * 1000) {
                       return false
                     }
-                    if (endDate && b.endTs > endDate.unix() * 1000) {
+                    if (endDate && b.endTs > endDate.clone().add(20, "hours").unix() * 1000) {
+                      return false
+                    }
+                    if (persistedSelection.map((b) => b.id).indexOf(b.id) >= 0) {
+                      // this entity view is for adding new bookings, not toggling existing ones
                       return false
                     }
                     return true
@@ -169,7 +198,7 @@ const SelectBookings: React.FunctionComponent<{
                 tableBodyClass={classes.selectBookingsTable}
                 noLabels
                 embed
-                className={focusedInput ? classes.invisible : undefined}
+                className={focusedInput ? "translucent" : undefined}
                 key={r.realty.id}
                 selectionState={[selection, setSelection]}
               />
