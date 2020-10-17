@@ -99,7 +99,7 @@ const SelectBookings: React.FunctionComponent<{
     }
   }, [shouldSave])
 
-  if (!isReady(realtyStream) || !isReady(invoiceStream)) {
+  if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe) {
     return <span />
   }
   const onSaveClick = () => setShouldSave(true)

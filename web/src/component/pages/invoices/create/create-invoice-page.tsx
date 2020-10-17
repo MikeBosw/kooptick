@@ -1,6 +1,6 @@
 import Client from "../../../../entity/client"
 import React, { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, Grid } from "@material-ui/core"
+import { Card, CardContent, CardHeader } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { useAuth } from "../../../../lib/auth/auth-context"
 import { useCreateInvoice, useInvoiceStream } from "../../../../lib/data/invoice-ops"
@@ -15,6 +15,7 @@ import EntityView from "../../../entity-view/entity-view"
 import { KooptianClients, useClientStream } from "../../../../lib/data/client-ops"
 import { getClients } from "../../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../../entity-render/client-render"
+import Gh from "../../../grid/gh"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -68,42 +69,23 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <WhenReady loading={invoices.loading} error={invoices.error}>
-        <Grid
-          container
-          direction={"column"}
-          justify={"center"}
-          alignContent={"flex-start"}
-          alignItems={"flex-start"}
-          spacing={2}
-        >
-          <Grid item>
-            <Card className={classes.createInvoiceCard}>
-              <CardHeader title={"Who is the client?"} subheader={"Creating an invoice."} />
-              <CardContent className={classes.selectClientView}>
-                <Grid
-                  container
-                  direction={"column"}
-                  alignContent={"stretch"}
-                  alignItems={"stretch"}
-                  spacing={1}
-                >
-                  <Grid item>
-                    <EntityView<Client, KooptianClients>
-                      useStream={useClientStream}
-                      getEntities={getClients}
-                      fields={["firstName", "lastName"]}
-                      meta={ClientRenderMeta}
-                      embed={true}
-                      tableBodyClass={classes.selectClientTable}
-                      onRowClick={setClient}
-                      isRowClickUnderway={loading}
-                    />
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+        <Card className={classes.createInvoiceCard}>
+          <CardHeader title={"Who is the client?"} subheader={"Creating an invoice."} />
+          <CardContent className={classes.selectClientView}>
+            <Gh>
+              <EntityView<Client, KooptianClients>
+                useStream={useClientStream}
+                getEntities={getClients}
+                fields={["firstName", "lastName"]}
+                meta={ClientRenderMeta}
+                embed={true}
+                tableBodyClass={classes.selectClientTable}
+                onRowClick={setClient}
+                isRowClickUnderway={loading}
+              />
+            </Gh>
+          </CardContent>
+        </Card>
       </WhenReady>
     </Layout>
   )
