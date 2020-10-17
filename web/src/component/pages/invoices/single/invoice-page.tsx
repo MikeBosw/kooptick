@@ -125,6 +125,17 @@ const SelectBookings: React.FunctionComponent<{
     }
     return false
   }
+
+  function isWithinFilter(b: Booking) {
+    if (startDate && b.startTs < startDate.unix() * 1000) {
+      return false
+    }
+    if (endDate && b.endTs > endDate.clone().add(20, "hours").unix() * 1000) {
+      return false
+    }
+    return true
+  }
+
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
@@ -155,7 +166,9 @@ const SelectBookings: React.FunctionComponent<{
                 focusedInput={focusedInput}
                 onFocusChange={(focusedInput) => {
                   if (!focusedInput) {
-                    setSelection([])
+                    if (selection.filter((b) => !isWithinFilter(b))) {
+                      setSelection(selection.filter((b) => isWithinFilter(b)))
+                    }
                   }
                   setFocusedInput(focusedInput)
                 }}
@@ -180,10 +193,7 @@ const SelectBookings: React.FunctionComponent<{
                 getParent={() => r.realty}
                 getEntities={() =>
                   r.bookings.filter((b) => {
-                    if (startDate && b.startTs < startDate.unix() * 1000) {
-                      return false
-                    }
-                    if (endDate && b.endTs > endDate.clone().add(20, "hours").unix() * 1000) {
+                    if (!isWithinFilter(b)) {
                       return false
                     }
                     if (persistedSelection.map((b) => b.id).indexOf(b.id) >= 0) {
