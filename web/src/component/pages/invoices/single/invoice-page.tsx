@@ -26,13 +26,16 @@ import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
 import Accordion from "@material-ui/core/Accordion"
 import { DateRangePicker } from "react-dates"
-import { Moment } from "moment"
+import { Moment, unix } from "moment"
 import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import EntityView from "../../../entity-view/entity-view"
 import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
+import Arrays from "../../../../lib/arrays"
+
+Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
   zero: {
@@ -88,6 +91,27 @@ const SelectBookings: React.FunctionComponent<{
     return <span />
   }
   const invoice = be(invoiceMaybe)
+  const realties = realtyStream.data.realties.filter((r) => r.client?.id === invoice.client.id)
+  const bookings = realties.map((r) => r.bookings).reduce((a, b) => a.concat(b))
+  const minDate = bookings
+    .map((b) => b.startTs)
+    .sortStable((a, b) => a - b)
+    .map((t) => unix(t / 1000))
+    .first()
+  const maxDate = bookings
+    .map((b) => b.endTs)
+    .sortStable((a, b) => b - a)
+    .map((t) => unix(t / 1000))
+    .first()
+  const isOutsideRange = (d: Moment) => {
+    if (minDate && d.isBefore(minDate)) {
+      return true
+    }
+    if (maxDate && d.isAfter(maxDate)) {
+      return true
+    }
+    return false
+  }
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
@@ -101,6 +125,12 @@ const SelectBookings: React.FunctionComponent<{
             startDateId="start_date_of_bookings_to_include"
             endDateId="end_date_of_bookings_to_include"
             onDatesChange={({ startDate, endDate }) => {
+              if (
+                (startDate && isOutsideRange(startDate)) ||
+                (endDate && isOutsideRange(endDate))
+              ) {
+                return
+              }
               setStartDate(startDate)
               setEndDate(endDate)
             }}
@@ -109,27 +139,36 @@ const SelectBookings: React.FunctionComponent<{
               setFocusedInput(focusedInput)
             }}
             numberOfMonths={1}
+            isOutsideRange={isOutsideRange}
             small
           />
-          {realtyStream.data.realties
-            .filter((r) => r.client?.id === invoice.client.id)
-            .map((r) => {
-              return (
-                <EntityView<Booking, KooptianRealties, Realty>
-                  useStream={() => realtyStream}
-                  getParent={() => r.realty}
-                  getEntities={() => r.bookings}
-                  fields={["range", "guest"]}
-                  meta={BookingRenderMeta}
-                  tableBodyClass={classes.selectBookingsTable}
-                  noLabels
-                  embed
-                  className={focusedInput ? classes.invisible : undefined}
-                  key={r.realty.id}
-                  selectionState={[selection, setSelection]}
-                />
-              )
-            })}
+          {realties.map((r) => {
+            return (
+              <EntityView<Booking, KooptianRealties, Realty>
+                useStream={() => realtyStream}
+                getParent={() => r.realty}
+                getEntities={() =>
+                  r.bookings.filter((b) => {
+                    if (startDate && b.startTs < startDate.unix() * 1000) {
+                      return false
+                    }
+                    if (endDate && b.endTs > endDate.unix() * 1000) {
+                      return false
+                    }
+                    return true
+                  })
+                }
+                fields={["range", "guest"]}
+                meta={BookingRenderMeta}
+                tableBodyClass={classes.selectBookingsTable}
+                noLabels
+                embed
+                className={focusedInput ? classes.invisible : undefined}
+                key={r.realty.id}
+                selectionState={[selection, setSelection]}
+              />
+            )
+          })}
         </Gv>
       </AccordionDetails>
     </Accordion>

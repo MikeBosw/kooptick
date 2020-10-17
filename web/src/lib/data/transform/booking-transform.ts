@@ -69,8 +69,8 @@ type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const order = be(b.hostfully_booking_order)
   const lead = be(b.hostfully_booking_lead)
-  const startTs = b.start_ts
-  const endTs = b.end_ts
+  const startTs = new Date(b.start_ts).getTime()
+  const endTs = new Date(b.end_ts).getTime()
   return {
     id: b.id,
     kind: "booking",

@@ -21,6 +21,11 @@ import { useCramped } from "../../lib/screen"
 import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
 import { Entity, EntityComparators, EntityField, EntityMeta } from "../../entity/entity"
+import Arrays from "../../lib/arrays"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
+
+Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -66,6 +71,9 @@ const useStyles = makeStyles((theme: Theme) =>
     },
     subtitle: {
       color: theme.palette.grey["50"],
+    },
+    fullHeight: {
+      height: "100%",
     },
   })
 )
@@ -127,16 +135,6 @@ function getComparator<T extends Entity<T>>(
   return order === "desc"
     ? (a, b) => descendingComparator(a, b, orderBy, columnSorters)
     : (a, b) => -descendingComparator(a, b, orderBy, columnSorters)
-}
-
-function stableSort<T>(array: ReadonlyArray<T>, comparator: (a: T, b: T) => number) {
-  const stabilizedThis = array.map((el, index) => [el, index] as [T, number])
-  stabilizedThis.sort((a, b) => {
-    const order = comparator(a[0], b[0])
-    if (order !== 0) return order
-    return a[1] - b[1]
-  })
-  return stabilizedThis.map((el) => el[0])
 }
 
 export interface BasicColumn<RowData extends Entity<RowData>> {
@@ -387,7 +385,6 @@ export const BasicTable = <RowData extends Entity<RowData>>({
     if (scrollBarState.showed) {
       return
     }
-    console.log("will show scrollbar")
     setScrollBarState({ show: true, showed: false })
   }
 
@@ -452,7 +449,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
 
   const bodyClass = rows.length
     ? tableBodyClass || classes.tableScrollableCard
-    : classes.tableScrollableCardEmpty
+    : tableBodyClass || classes.tableScrollableCardEmpty
   return (
     <div className={classes.root}>
       <EnhancedTableToolbar
@@ -489,7 +486,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
               />
             )}
             <TableBody style={{ overflowY: "auto" }}>
-              {((orderBy && stableSort(rows, getComparator(order, orderBy, columnSorters))) || rows)
+              {((orderBy && rows.sortStable(getComparator(order, orderBy, columnSorters))) || rows)
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((row, index) => {
                   const isItemSelected = isSelected(String(row.id))
@@ -555,6 +552,15 @@ export const BasicTable = <RowData extends Entity<RowData>>({
             </TableBody>
           </Table>
         </TableContainer>
+        {rows.length === 0 && (
+          <div style={{ height: "100%" }}>
+            <Gv className={classes.fullHeight}>
+              <Gh>
+                <Typography>Nothing to show.</Typography>
+              </Gh>
+            </Gv>
+          </div>
+        )}
       </Card>
       {rows.length > defaultRowsPerPage ? (
         <TablePagination
