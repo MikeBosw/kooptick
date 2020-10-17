@@ -1,8 +1,6 @@
 import Client from "../../../../entity/client"
-import Booking from "../../../../entity/booking"
-import Activity from "../../../../entity/activity"
 import React, { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, Grid, Theme } from "@material-ui/core"
+import { Card, CardContent, CardHeader, Grid } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { useAuth } from "../../../../lib/auth/auth-context"
 import { useCreateInvoice, useInvoiceStream } from "../../../../lib/data/invoice-ops"
@@ -18,7 +16,7 @@ import { KooptianClients, useClientStream } from "../../../../lib/data/client-op
 import { getClients } from "../../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../../entity-render/client-render"
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles(() => ({
   createInvoiceCard: {
     width: "80vw",
   },
@@ -31,55 +29,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: "40vw",
   },
 }))
-type InvoiceCompositeDraft = {
-  client?: Client
-  bookings?: Booking[]
-  activities?: Activity[]
-}
-const SelectBookings: React.FunctionComponent<{
-  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
-}> = ({ updateInvoice }) => {
-  const classes = useStyles()
-  return (
-    <Card className={classes.createInvoiceCard}>
-      <CardHeader title={"Select Bookings"} />
-      <CardContent>
-        <Grid
-          container
-          direction={"column"}
-          justify={"center"}
-          alignContent={"center"}
-          alignItems={"center"}
-          spacing={1}
-        >
-          ...bookings go here...
-        </Grid>
-      </CardContent>
-    </Card>
-  )
-}
-const SelectActivities: React.FunctionComponent<{
-  updateInvoice: (transform: (invoice: InvoiceCompositeDraft) => InvoiceCompositeDraft) => void
-}> = ({ updateInvoice }) => {
-  const classes = useStyles()
-  return (
-    <Card className={classes.createInvoiceCard}>
-      <CardHeader title={"Select Activities"} />
-      <CardContent>
-        <Grid
-          container
-          direction={"column"}
-          justify={"center"}
-          alignContent={"center"}
-          alignItems={"center"}
-          spacing={1}
-        >
-          ...activities go here...
-        </Grid>
-      </CardContent>
-    </Card>
-  )
-}
+
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { kooptian } = useAuth()
@@ -145,8 +95,8 @@ const CreateInvoicePage: React.FunctionComponent = () => {
                       meta={ClientRenderMeta}
                       embed={true}
                       tableBodyClass={classes.selectClientTable}
-                      onSelect={setClient}
-                      isSelectUnderway={loading}
+                      onRowClick={setClient}
+                      isRowClickUnderway={loading}
                     />
                   </Grid>
                 </Grid>

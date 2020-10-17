@@ -317,7 +317,7 @@ type BasicTableProps<T extends Entity<T>> = {
   columnToSortBy?: keyof T
   sortDirection?: "asc" | "desc"
   columnSorters?: EntityComparators<T>
-  selectionState?: [(string | number)[], React.Dispatch<React.SetStateAction<(string | number)[]>>]
+  selectionState?: [ReadonlyArray<T>, React.Dispatch<React.SetStateAction<ReadonlyArray<T>>>]
   rowClass?: (row: T, index: number) => string | undefined
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
@@ -348,7 +348,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   const cramped = useCramped()
   const [order, setOrder] = React.useState<Ordering>(sortDirection || "asc")
   const [orderBy, setOrderBy] = React.useState<keyof RowData | undefined>(columnToSortBy)
-  const [selectedInternal, setSelectedInternal] = React.useState<(string | number)[]>([])
+  const [selectedInternal, setSelectedInternal] = React.useState<ReadonlyArray<RowData>>([])
   const [page, setPage] = React.useState(0)
   const [rowsPerPage, setRowsPerPage] = React.useState(defaultRowsPerPage)
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
@@ -401,7 +401,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
       const newSelecteds = rows.map((n) => n.id)
-      setSelected(newSelecteds)
+      setSelected(rows)
       return
     }
     setSelected([])
@@ -415,10 +415,10 @@ export const BasicTable = <RowData extends Entity<RowData>>({
     if (!selectableRows) {
       return
     }
-    const selectedIndex = selected.indexOf(name)
-    let newSelected: (string | number)[] = []
+    const selectedIndex = selected.indexOf(row)
+    let newSelected: RowData[] = []
     if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, name)
+      newSelected = newSelected.concat(selected, row)
     } else if (selectedIndex === 0) {
       newSelected = newSelected.concat(selected.slice(1))
     } else if (selectedIndex === selected.length - 1) {
@@ -442,7 +442,10 @@ export const BasicTable = <RowData extends Entity<RowData>>({
     setPage(0)
   }
 
-  const isSelected = (name: string) => selected.indexOf(name) !== -1
+  const isSelected = (id: string) => {
+    const row = rowById.get(id)?.row
+    return !!row && selected.indexOf(row) !== -1
+  }
 
   const emptyRows =
     rowsPerPage >= rows.length

@@ -43,8 +43,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   create,
   embed,
   untitled,
-  onSelect,
-  selecting,
+  onRowClick,
+  isRowClickUnderway,
   tableBodyClass,
   noLabels,
 }: {
@@ -55,23 +55,23 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   create: boolean
   embed: boolean
   untitled: boolean
-  onSelect?: (selection: T) => void
-  selecting?: boolean
+  onRowClick?: (row: T) => void
+  isRowClickUnderway?: boolean
   tableBodyClass?: string
   noLabels?: boolean
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
   const router = useRouter()
-  const onRowClick = (row: T) => {
-    if (selecting) {
+  const onRowClickImpl = (row: T) => {
+    if (isRowClickUnderway) {
       return
     }
-    if (!onSelect) {
+    if (!onRowClick) {
       viewEntity(row)
       return
     }
-    onSelect(row)
+    onRowClick(row)
   }
 
   const columns: BasicColumn<T>[] = fields.map((field) => {
@@ -132,12 +132,12 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               rows={rows}
               columns={columns}
               tableBodyClass={tableBodyClass}
-              onRowClick={onRowClick}
+              onRowClick={onRowClickImpl}
               entityMeta={meta}
               columnToSortBy={(meta.sort.length && meta.sort[0]) || undefined}
               sortDirection={(meta.sort.length && meta.fields[meta.sort[0]].order) || "asc"}
               columnSorters={columnSorters}
-              disabled={selecting}
+              disabled={isRowClickUnderway}
               headless={noLabels}
             />
           </Grid>
@@ -173,8 +173,8 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
   create?: boolean
   embed?: boolean
   untitled?: boolean
-  onSelect?: (selection: T) => void
-  isSelectUnderway?: boolean
+  onRowClick?: (row: T) => void
+  isRowClickUnderway?: boolean
   tableBodyClass?: string
   noLabels?: boolean
   className?: string
@@ -189,8 +189,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   create,
   embed,
   untitled,
-  onSelect,
-  isSelectUnderway,
+  onRowClick,
+  isRowClickUnderway,
   tableBodyClass,
   noLabels,
   className,
@@ -210,8 +210,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
         meta={meta}
         embed={embed === true}
         untitled={untitled === undefined ? !!embed : untitled}
-        onSelect={onSelect}
-        selecting={isSelectUnderway}
+        onRowClick={onRowClick}
+        isRowClickUnderway={isRowClickUnderway}
         tableBodyClass={tableBodyClass}
         noLabels={noLabels}
       />
