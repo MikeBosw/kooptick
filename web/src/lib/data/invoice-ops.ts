@@ -1,4 +1,4 @@
-import { gql, useApolloClient, useSubscription } from "@apollo/client"
+import { gql, useSubscription } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"

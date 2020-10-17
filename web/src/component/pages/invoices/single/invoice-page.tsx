@@ -203,7 +203,7 @@ const SelectBookings: React.FunctionComponent<{
                     return true
                   })
                 }
-                fields={["range", "guest"]}
+                fields={["range", "guest", "status"]}
                 meta={BookingRenderMeta}
                 tableBodyClass={classes.selectBookingsTable}
                 noLabels
