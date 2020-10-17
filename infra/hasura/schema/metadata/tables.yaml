@@ -162,12 +162,13 @@
   - role: kooptian
     permission:
       columns:
-      - id
       - field_names
-      - net_income_formula
-      - named_fee_formulas
-      - vendor
+      - id
+      - is_default
       - kooptian_id
+      - named_fee_formulas
+      - net_income_formula
+      - vendor
       filter:
         kooptian:
           username:

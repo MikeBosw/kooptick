@@ -1,17 +1,17 @@
-import { gql, useSubscription } from "@apollo/client"
+import { FetchResult, gql, useSubscription } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import {
   CreateInvoiceMutation,
   StreamInvoicesSubscription,
-  UpsertInvoiceBookingMutation,
+  UpdateInvoiceMutation,
 } from "../../generated/graphql"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
 import Booking from "../../entity/booking"
-import BookingValuation from "../../entity/booking-valuation"
+import BookingValuation, { BookingValuationDefault } from "../../entity/booking-valuation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import Client from "../../entity/client"
 import Arrays from "../arrays"
@@ -77,6 +77,7 @@ const STREAM_ALL = gql`
           id
           named_fee_formulas
           net_income_formula
+          is_default
         }
       }
     }
@@ -142,6 +143,7 @@ const CREATE_ONE = gql`
             id
             named_fee_formulas
             net_income_formula
+            is_default
           }
         }
       }
@@ -149,14 +151,14 @@ const CREATE_ONE = gql`
   }
 `
 
-const UPSERT_INVOICE_BOOKINGS = gql`
-  mutation UpsertInvoiceBooking(
-    $objects: [invoice_booking_insert_input!]!
-    $invoiceName: String = ""
-    $invoiceArchived: Boolean = false
+const UPDATE_INVOICE = gql`
+  mutation UpdateInvoice(
+    $bookings: [invoice_booking_insert_input!]!
+    $invoiceName: String
+    $invoiceArchived: Boolean
   ) {
     insert_invoice_booking(
-      objects: $objects
+      objects: $bookings
       on_conflict: {
         constraint: invoice_booking_invoice_id_booking_id_key
         update_columns: deleted_from_invoice
@@ -174,7 +176,7 @@ let cached: KooptianInvoices | undefined
 
 export type BookingBookingValuation = {
   readonly booking: Booking
-  readonly valuation: BookingValuation
+  readonly valuation: BookingValuation | BookingValuationDefault
 }
 
 export type KooptianInvoices = {
@@ -191,6 +193,7 @@ const computeBookingDelta = (
   }
   const prevIds = new Set<string>(prev.bookings.map((b) => b.booking.id))
   const nextIds = new Set<string>(next.bookings.map((b) => b.booking.id))
+  console.log("prev:", prev, "next:", next)
   const nuked = prev.bookings
     .filter((b) => !nextIds.has(b.booking.id))
     .map((b) => ({
@@ -208,7 +211,7 @@ const computeBookingDelta = (
   return nuked.concat(added)
 }
 
-export const useUpsertInvoice = (): ((
+export const useUpdateInvoice = (): ((
   invoiceOld: InvoiceComposite,
   invoiceNew: InvoiceComposite
 ) => Promise<InvoiceComposite>) => {
@@ -223,22 +226,34 @@ export const useUpsertInvoice = (): ((
     if (old.client !== updated.client) {
       throw new Error(`attempted to change invoice ${old.id}'s client`)
     }
-    console.log(`upserting bookings for invoice (${old.id})`)
     const { archived: invoiceArchived, name: invoiceName } = updated
-    const objects = computeBookingDelta(old, updated)
-    const { data, errors } = await ktg.mutate<UpsertInvoiceBookingMutation>({
-      mutation: UPSERT_INVOICE_BOOKINGS,
-      variables: { objects, invoiceArchived, invoiceName },
-    })
+    const bookings = computeBookingDelta(old, updated)
+    if (invoiceArchived === old.archived && invoiceName === old.name && bookings.length === 0) {
+      return updated
+    }
+    let update: FetchResult<UpdateInvoiceMutation>
+    try {
+      console.log(
+        `updating bookings of invoice ${old.id} to ${JsonSafe.stringify({
+          bookings,
+          invoiceArchived,
+          invoiceName,
+        })}`
+      )
+      update = await ktg.mutate<UpdateInvoiceMutation>({
+        mutation: UPDATE_INVOICE,
+        variables: { bookings, invoiceArchived, invoiceName },
+      })
+    } catch (e) {
+      console.log("error attempting to upsert invoices:", e)
+      throw e
+    }
+    const { errors } = update
     if (errors && errors.length) {
       errors.forEach((error) => {
         console.error("error upserting invoice:", error)
       })
       throw new Error("could not upsert invoice: " + JsonSafe.stringify(errors))
-    }
-    const result = data?.insert_invoice_booking?.affected_rows
-    if (result !== objects.length) {
-      throw new Error(`invoice-bookings upsert only affected ${result}/${objects.length} bookings`)
     }
     return updated
   }

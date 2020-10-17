@@ -49,7 +49,7 @@ type InvoiceCompositeResult = Pick<InvoiceKtg, "archived" | "name" | "id"> & {
       }
       readonly booking_valuation: Pick<
         BookingValuationKtg,
-        "field_names" | "id" | "named_fee_formulas" | "net_income_formula"
+        "field_names" | "id" | "named_fee_formulas" | "net_income_formula" | "is_default"
       >
     }
   >

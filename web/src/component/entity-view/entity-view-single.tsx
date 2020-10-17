@@ -1,44 +1,30 @@
-import React, { ReactElement } from "react"
+import React, { ReactElement, useState } from "react"
 import { Card, CardContent, Grid } from "@material-ui/core"
-import { makeStyles } from "@material-ui/core/styles"
-import { Entity, EntityField, EntityMeta, asEntity, MapToEntity } from "../../entity/entity"
+import { asEntity, Entity, EntityField, EntityMeta, MapToEntity } from "../../entity/entity"
 import WhenReady from "../when-ready"
 import { KtgResult } from "../../lib/ktg/ktg"
 import Wrap from "../wrap"
 import EntityFieldView from "./entity-field-view"
 
-const useStyles = makeStyles(() => ({
-  entityViewSingle: {
-    width: "80vw",
-    height: "100%",
-    textAlign: "left",
-  },
-  entityViewSingleEmbedded: {
-    textAlign: "left",
-  },
-}))
-
 export default function EntityViewSingle<T extends Entity<T>, Data, P extends Entity<P> = T>({
   useStream,
   getEntity,
-  getParent,
   fields,
   embed,
-  upsert,
+  update,
   focus,
 }: {
   useStream: () => KtgResult<Data>
   getEntity: MapToEntity<T, Data>
-  getParent?: MapToEntity<P, Data>
-  upsert: (entity: T) => KtgResult<T>
+  update: (prev: T, next: T) => Promise<void>
   fields: ReadonlyArray<EntityField<T>>
   focus?: EntityField<T>
   meta: EntityMeta<T>
   embed?: boolean
 }): ReactElement {
   const { data, loading } = useStream()
+  const [isUpdating, setIsUpdating] = useState(false)
 
-  const parent = data && getParent && getParent(data)
   const entity = data && asEntity(getEntity(data))
 
   return (
@@ -78,9 +64,13 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                 return (
                   <Grid item key={`${field}`}>
                     <EntityFieldView
+                      disabled={isUpdating}
                       entity={entity}
                       field={field}
-                      onUpdate={upsert}
+                      onUpdate={(prev, next) => {
+                        setIsUpdating(true)
+                        update(prev, next).finally(() => setIsUpdating(false))
+                      }}
                       focus={field === focus}
                     />
                   </Grid>

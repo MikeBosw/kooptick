@@ -10,12 +10,14 @@ import {
   Theme,
   Typography,
 } from "@material-ui/core"
-import Client from "../../../../entity/client"
 import Booking from "../../../../entity/booking"
-import Activity from "../../../../entity/activity"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useRouter } from "next/router"
-import { KooptianInvoices, useInvoiceStream } from "../../../../lib/data/invoice-ops"
+import {
+  KooptianInvoices,
+  useInvoiceStream,
+  useUpdateInvoice,
+} from "../../../../lib/data/invoice-ops"
 import { missing } from "../../../../entity/entity"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
@@ -46,12 +48,6 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-type InvoiceCompositeDraft = {
-  client: Client
-  bookings?: Booking[]
-  activities?: Activity[]
-}
-
 const SelectBookings: React.FunctionComponent<{
   show: boolean
   invoiceId: string
@@ -59,6 +55,7 @@ const SelectBookings: React.FunctionComponent<{
   const classes = useStyles()
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
+  const updateInvoice = useUpdateInvoice()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
   const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
@@ -67,19 +64,14 @@ const SelectBookings: React.FunctionComponent<{
     if (!shouldSave) {
       return
     }
-    try {
-      const persistedBookingIds = new Set<string>(persistedSelection.map((b) => b.id))
-      const newBookingIds = new Set<string>(selection.map((b) => b.id))
-      if (
-        selection.map((b) => b.id).every((id) => persistedBookingIds.has(id)) &&
-        persistedSelection.map((b) => b.id).every((id) => newBookingIds.has(id))
-      ) {
-        return
-      }
-      console.log("pretending to set invoice's bookings to", selection)
-    } finally {
-      setShouldSave(false)
-    }
+    const newBookingIds = new Set<string>(selection.map((b) => b.id))
+    console.log("new booking ids:", newBookingIds)
+    updateInvoice(invoice, {
+      ...invoice,
+      bookings: be(realty)
+        .bookings.filter((b) => newBookingIds.has(b.id))
+        .map((b) => ({ booking: b, valuation: { isDefault: true } })),
+    }).finally(() => setShouldSave(false))
   }, [shouldSave])
 
   // TODO: make the realty selectable.
@@ -89,6 +81,7 @@ const SelectBookings: React.FunctionComponent<{
   if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe || !realty) {
     return <span />
   }
+  const invoice = be(invoiceMaybe)
   const onSaveClick = (selection: readonly Booking[]) => {
     setSelection(selection)
     setShouldSave(true)
@@ -160,6 +153,7 @@ const InvoicePage: React.FunctionComponent = () => {
     data?.invoices.find((i) => i.id === id) || missing(InvoiceCompositeRenderMeta)
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectActivities, setShowSelectActivities] = useState(false)
+  const updateInvoice = useUpdateInvoice()
   return (
     <Layout restricted={true}>
       <Card>
@@ -171,9 +165,8 @@ const InvoicePage: React.FunctionComponent = () => {
               getEntity={getInvoice}
               fields={["name", "client"]}
               meta={InvoiceCompositeRenderMeta}
-              upsert={(i) => {
-                console.log("pretending to upsert invoice:", i)
-                return { data: i, loading: false }
+              update={async (prev, next) => {
+                await updateInvoice(prev, next)
               }}
               embed
             />

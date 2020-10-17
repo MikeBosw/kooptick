@@ -38,11 +38,14 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
   entity,
   field: fieldAny,
   onUpdate,
+  focus,
+  disabled,
 }: {
   entity: T
   field: K
-  onUpdate?: (entity: T) => void
+  onUpdate?: (prev: T, next: T) => void
   focus?: boolean
+  disabled?: boolean
 }): ReactElement {
   const classes = useStyles()
   const field = asField(entity, fieldAny)
@@ -75,10 +78,13 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
       value={value}
       autoFocus={!!focus}
       onChange={(e) => {
+        if (disabled) {
+          return
+        }
         setValue(e.target.value)
         const entityMutable = { ...entity }
         entityMutable[fieldAny] = (e.target.value as unknown) as T[K]
-        onUpdate && onUpdate(entityMutable)
+        onUpdate && onUpdate(entity, entityMutable)
       }}
     />
   )
