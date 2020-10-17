@@ -147,8 +147,9 @@
   - role: kooptian
     permission:
       check:
-        kooptian_id:
-          _eq: X-Hasura-User-Id
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
       columns:
       - id
       - field_names
@@ -674,8 +675,9 @@
       check:
         invoice:
           client:
-            kooptian_id:
-              _eq: X-Hasura-User-Id
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
       columns:
       - id
       - invoice_id
@@ -715,8 +717,9 @@
       filter:
         invoice:
           client:
-            kooptian_id:
-              _eq: X-Hasura-User-Id
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
       check: null
 - table:
     schema: public
