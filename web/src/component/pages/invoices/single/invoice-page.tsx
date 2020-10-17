@@ -80,10 +80,15 @@ const SelectBookings: React.FunctionComponent<{
     invoiceMaybe?.bookings.map((b) => b.booking) || []
   )
   useEffect(() => {
-    if (persistedSelection === selection) {
+    const persistedBookingIds = new Set<string>(persistedSelection.map((b) => b.id))
+    const newBookingIds = new Set<string>(selection.map((b) => b.id))
+    if (
+      selection.map((b) => b.id).every((id) => persistedBookingIds.has(id)) &&
+      persistedSelection.map((b) => b.id).every((id) => newBookingIds.has(id))
+    ) {
       return
     }
-    console.log("pretending to update invoice bookings to", selection)
+    console.log("pretending to set invoice's bookings to", selection)
     setPersistedSelection(selection)
   }, [selection])
 
@@ -131,6 +136,7 @@ const SelectBookings: React.FunctionComponent<{
               ) {
                 return
               }
+              setSelection([])
               setStartDate(startDate)
               setEndDate(endDate)
             }}
