@@ -50,8 +50,9 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const SelectBookings: React.FunctionComponent<{
   show: boolean
+  onSave: () => void
   invoiceId: string
-}> = ({ show, invoiceId }) => {
+}> = ({ show, invoiceId, onSave }) => {
   const classes = useStyles()
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
@@ -71,7 +72,10 @@ const SelectBookings: React.FunctionComponent<{
       bookings: be(realty)
         .bookings.filter((b) => newBookingIds.has(b.id))
         .map((b) => ({ booking: b, valuation: { isDefault: true } })),
-    }).finally(() => setShouldSave(false))
+    }).finally(() => {
+      setShouldSave(false)
+      onSave()
+    })
   }, [shouldSave])
 
   // TODO: make the realty selectable.
@@ -179,7 +183,11 @@ const InvoicePage: React.FunctionComponent = () => {
                 {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
               </IconButton>
             </Gh>
-            <SelectBookings invoiceId={`${id}`} show={showSelectBookings} />
+            <SelectBookings
+              invoiceId={`${id}`}
+              show={showSelectBookings}
+              onSave={() => setShowSelectBookings(false)}
+            />
             <WithEntity<InvoiceComposite, KooptianInvoices>
               useStream={useInvoiceStream}
               getEntity={getInvoice}
