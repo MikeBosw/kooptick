@@ -33,12 +33,22 @@ import { getBookings, getRealty } from "../../../../lib/ktg/ktg-realty"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import EntityView from "../../../entity-view/entity-view"
 import { be } from "../../../../lib/nulls"
+import { isReady } from "../../../../lib/ktg/ktg"
 
 const useStyles = makeStyles((theme: Theme) => ({
-  zero: { width: 0, height: 0, display: "none" },
-  allowOverflow: { overflow: "visible" },
+  zero: {
+    width: 0,
+    height: 0,
+    display: "none",
+  },
+  allowOverflow: {
+    overflow: "visible",
+  },
   roomForDateSelection: {
     minHeight: theme.spacing() * 10,
+  },
+  invisible: {
+    visibility: "hidden",
   },
   selectBookingsTable: {
     height: "30vh",
@@ -62,14 +72,7 @@ const SelectBookings: React.FunctionComponent<{
   const invoiceStream = useInvoiceStream()
   const updateInvoice: (invoice: InvoiceCompositeDraft) => void = (invoice) =>
     console.log("pretending to update invoice", invoice)
-  if (
-    realtyStream.loading ||
-    realtyStream.error ||
-    !realtyStream.data ||
-    invoiceStream.loading ||
-    invoiceStream.error ||
-    !invoiceStream.data
-  ) {
+  if (!isReady(realtyStream) || !isReady(invoiceStream)) {
     return <span />
   }
   const invoice = be(invoiceStream.data.invoices.find((i) => i.id === invoiceId))
@@ -78,28 +81,24 @@ const SelectBookings: React.FunctionComponent<{
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
         <Gv>
-          <Gh>
-            <Typography>Which booking(s) would you like to include?</Typography>
-          </Gh>
-          <Gh>
-            <DateRangePicker
-              startDate={startDate}
-              endDate={endDate}
-              // start date and end date "ids" are actually labels that help with accessibility
-              startDateId="start_date_of_bookings_to_include"
-              endDateId="end_date_of_bookings_to_include"
-              onDatesChange={({ startDate, endDate }) => {
-                setStartDate(startDate)
-                setEndDate(endDate)
-              }}
-              focusedInput={focusedInput}
-              onFocusChange={(focusedInput) => {
-                setFocusedInput(focusedInput)
-              }}
-              numberOfMonths={1}
-              small
-            />
-          </Gh>
+          <Typography>Which booking(s) would you like to include?</Typography>
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            // start date and end date "ids" are actually labels that help with accessibility
+            startDateId="start_date_of_bookings_to_include"
+            endDateId="end_date_of_bookings_to_include"
+            onDatesChange={({ startDate, endDate }) => {
+              setStartDate(startDate)
+              setEndDate(endDate)
+            }}
+            focusedInput={focusedInput}
+            onFocusChange={(focusedInput) => {
+              setFocusedInput(focusedInput)
+            }}
+            numberOfMonths={1}
+            small
+          />
           {realtyStream.data.realties
             .filter((r) => r.client?.id === invoice.client.id)
             .map((r) => {
@@ -108,11 +107,12 @@ const SelectBookings: React.FunctionComponent<{
                   useStream={() => realtyStream}
                   getParent={() => r.realty}
                   getEntities={() => r.bookings}
-                  fields={["startTs", "endTs", "guest"]}
+                  fields={["range", "guest"]}
                   meta={BookingRenderMeta}
                   tableBodyClass={classes.selectBookingsTable}
                   noLabels
                   embed
+                  className={focusedInput ? classes.invisible : undefined}
                   key={r.realty.id}
                 />
               )

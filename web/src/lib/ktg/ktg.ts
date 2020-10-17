@@ -126,12 +126,14 @@ export const getOrCreateKtgClient = (
   return { ktg }
 }
 
+export type KtgResultWithData<T> = {
+  data: T
+  error?: undefined
+  loading: false
+}
+
 export type KtgResult<T> =
-  | {
-      data: T
-      error?: undefined
-      loading: false
-    }
+  | KtgResultWithData<T>
   | {
       data?: undefined
       error?: ApolloError | Error
@@ -144,3 +146,7 @@ export type KtgResult<T> =
     }
 
 export type Mutator<T> = [mutate: () => void, result: KtgResult<T>]
+
+export const isReady = <T>(r: KtgResult<T>): r is KtgResultWithData<T> => {
+  return !!r.data && !r.error && !r.loading
+}

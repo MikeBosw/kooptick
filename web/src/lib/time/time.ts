@@ -3,7 +3,23 @@ export type TimeRange = { startTs: number; endTs: number }
 export const tsToDateStr = (t: number): string => new Date(t).toLocaleDateString()
 
 export const timeRangeToDateStr = (r: TimeRange): string => {
-  return `${tsToDateStr(r.startTs)} to ${tsToDateStr(r.endTs)}`
+  const longString = `${tsToDateStr(r.startTs)} - ${tsToDateStr(r.endTs)}`
+  if (r.startTs > r.endTs) {
+    return longString
+  }
+  const year = new Date(r.startTs).getFullYear()
+  if (new Date(r.endTs).getFullYear() - year > 1) {
+    return longString
+  }
+  if (!longString.indexOf(`/${year}`)) {
+    return longString
+  }
+  const withoutYear = longString.replaceAll(`/${year}`, "")
+  const now = new Date()
+  if (year === now.getFullYear()) {
+    return withoutYear
+  }
+  return `[${year}] ${withoutYear}`
 }
 
 export const compareTimeRange = (r1: TimeRange, r2: TimeRange): number => {

@@ -5,3 +5,7 @@
 .DayPickerNavigation, .DayPickerNavigation * {
     z-index: 20000;
 }
+
+.DateInput_fang, .DateInput_fang * {
+    z-index: 30000;
+}

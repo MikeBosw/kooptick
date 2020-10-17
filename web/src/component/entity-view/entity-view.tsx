@@ -164,6 +164,22 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
 type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined
 
+type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
+  useStream: () => KtgResult<Data>
+  getParent?: MapToEntity<P, Data>
+  getEntities: MapToEntities<T, Data>
+  fields: ReadonlyArray<EntityField<T>>
+  meta: EntityMeta<T>
+  create?: boolean
+  embed?: boolean
+  untitled?: boolean
+  onSelect?: (selection: T) => void
+  isSelectUnderway?: boolean
+  tableBodyClass?: string
+  noLabels?: boolean
+  className?: string
+}
+
 export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({
   useStream,
   getEntities,
@@ -177,51 +193,28 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   isSelectUnderway,
   tableBodyClass,
   noLabels,
-}: {
-  useStream: () => KtgResult<Data>
-  getParent?: MapToEntity<P, Data>
-  getEntities: MapToEntities<T, Data>
-  fields: ReadonlyArray<EntityField<T>>
-  meta: EntityMeta<T>
-  create?: boolean
-  embed?: boolean
-  untitled?: boolean
-  onSelect?: (selection: T) => void
-  isSelectUnderway?: boolean
-  tableBodyClass?: string
-  noLabels?: boolean
-}): ReactElement {
+  className,
+}: EntityViewProps<T, Data, P>): ReactElement {
   const { data, loading } = useStream()
 
   const parent = data && getParent && getParent(data)
   const entities = data && getEntities(data)
 
   return (
-    <Grid
-      container
-      direction={"column"}
-      justify={"center"}
-      alignContent={"center"}
-      alignItems={"center"}
-      spacing={1}
-    >
-      <Grid item>
-        <WhenReady loading={loading}>
-          <EntityTable
-            create={create === true}
-            parent={parent || false}
-            entities={entities}
-            fields={fields}
-            meta={meta}
-            embed={embed === true}
-            untitled={untitled === undefined ? !!embed : untitled}
-            onSelect={onSelect}
-            selecting={isSelectUnderway}
-            tableBodyClass={tableBodyClass}
-            noLabels={noLabels}
-          />
-        </WhenReady>
-      </Grid>
-    </Grid>
+    <WhenReady loading={loading} className={className}>
+      <EntityTable
+        create={create === true}
+        parent={parent || false}
+        entities={entities}
+        fields={fields}
+        meta={meta}
+        embed={embed === true}
+        untitled={untitled === undefined ? !!embed : untitled}
+        onSelect={onSelect}
+        selecting={isSelectUnderway}
+        tableBodyClass={tableBodyClass}
+        noLabels={noLabels}
+      />
+    </WhenReady>
   )
 }
