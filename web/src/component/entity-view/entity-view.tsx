@@ -1,4 +1,4 @@
-import React, { ReactElement } from "react"
+import React, { ReactElement, useEffect, useState } from "react"
 import { BasicColumn, BasicTable } from "../basic-table/basic-table"
 import { Button, Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
@@ -45,6 +45,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   untitled,
   onRowClick,
   isRowClickUnderway,
+  onSelect,
   tableBodyClass,
   noLabels,
 }: {
@@ -57,12 +58,23 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   untitled: boolean
   onRowClick?: (row: T) => void
   isRowClickUnderway?: boolean
+  onSelect?: (selection: readonly T[]) => void
   tableBodyClass?: string
   noLabels?: boolean
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
   const router = useRouter()
+  const [selection, setSelection] = useState<readonly T[] | undefined>([])
+  useEffect(() => {
+    if (selection === undefined) {
+      return
+    }
+    if (onSelect === undefined) {
+      return
+    }
+    onSelect(selection)
+  }, [selection])
   const onRowClickImpl = (row: T) => {
     if (isRowClickUnderway) {
       return
@@ -139,6 +151,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               columnSorters={columnSorters}
               disabled={isRowClickUnderway}
               headless={noLabels}
+              selectionState={[selection, setSelection]}
             />
           </Grid>
           <Grid item>
@@ -175,6 +188,7 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
   untitled?: boolean
   onRowClick?: (row: T) => void
   isRowClickUnderway?: boolean
+  onSelect?: (selection: readonly T[]) => void
   tableBodyClass?: string
   noLabels?: boolean
   className?: string
@@ -191,6 +205,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   untitled,
   onRowClick,
   isRowClickUnderway,
+  onSelect,
   tableBodyClass,
   noLabels,
   className,
@@ -212,6 +227,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
         untitled={untitled === undefined ? !!embed : untitled}
         onRowClick={onRowClick}
         isRowClickUnderway={isRowClickUnderway}
+        onSelect={onSelect}
         tableBodyClass={tableBodyClass}
         noLabels={noLabels}
       />

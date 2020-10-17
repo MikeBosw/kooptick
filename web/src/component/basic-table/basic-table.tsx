@@ -317,7 +317,10 @@ type BasicTableProps<T extends Entity<T>> = {
   columnToSortBy?: keyof T
   sortDirection?: "asc" | "desc"
   columnSorters?: EntityComparators<T>
-  selectionState?: [ReadonlyArray<T>, React.Dispatch<React.SetStateAction<ReadonlyArray<T>>>]
+  selectionState?: [
+    ReadonlyArray<T> | undefined,
+    React.Dispatch<React.SetStateAction<ReadonlyArray<T> | undefined>>
+  ]
   rowClass?: (row: T, index: number) => string | undefined
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
