@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import {
   AccordionDetails,
   AccordionSummary,
@@ -29,7 +29,6 @@ import { DateRangePicker } from "react-dates"
 import { Moment } from "moment"
 import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
-import { getBookings, getRealty } from "../../../../lib/ktg/ktg-realty"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import EntityView from "../../../entity-view/entity-view"
 import { be } from "../../../../lib/nulls"
@@ -70,12 +69,25 @@ const SelectBookings: React.FunctionComponent<{
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
-  const updateInvoice: (invoice: InvoiceCompositeDraft) => void = (invoice) =>
-    console.log("pretending to update invoice", invoice)
+  const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
+  const [persistedSelection, setPersistedSelection] = useState<readonly Booking[]>(
+    invoiceMaybe?.bookings.map((b) => b.booking) || []
+  )
+  const [selection, setSelection] = useState<readonly Booking[]>(
+    invoiceMaybe?.bookings.map((b) => b.booking) || []
+  )
+  useEffect(() => {
+    if (persistedSelection === selection) {
+      return
+    }
+    console.log("pretending to update invoice bookings to", selection)
+    setPersistedSelection(selection)
+  }, [selection])
+
   if (!isReady(realtyStream) || !isReady(invoiceStream)) {
     return <span />
   }
-  const invoice = be(invoiceStream.data.invoices.find((i) => i.id === invoiceId))
+  const invoice = be(invoiceMaybe)
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
@@ -114,6 +126,7 @@ const SelectBookings: React.FunctionComponent<{
                   embed
                   className={focusedInput ? classes.invisible : undefined}
                   key={r.realty.id}
+                  selectionState={[selection, setSelection]}
                 />
               )
             })}

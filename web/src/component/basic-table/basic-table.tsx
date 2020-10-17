@@ -317,10 +317,7 @@ type BasicTableProps<T extends Entity<T>> = {
   columnToSortBy?: keyof T
   sortDirection?: "asc" | "desc"
   columnSorters?: EntityComparators<T>
-  selectionState?: [
-    ReadonlyArray<T> | undefined,
-    React.Dispatch<React.SetStateAction<ReadonlyArray<T> | undefined>>
-  ]
+  selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   rowClass?: (row: T, index: number) => string | undefined
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
@@ -357,7 +354,6 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   const [selectedExternal, setSelectedExternal] = selectionState || [undefined, undefined]
   const [scrollBarState, setScrollBarState] = useState({ show: false, showed: false })
   const scrollableElement = useRef(null)
-
   useEffect(() => {
     if (!scrollBarState.show) {
       return
@@ -403,22 +399,21 @@ export const BasicTable = <RowData extends Entity<RowData>>({
 
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
-      const newSelecteds = rows.map((n) => n.id)
       setSelected(rows)
       return
     }
     setSelected([])
   }
 
-  const handleClick = (event: React.MouseEvent<unknown>, name: string) => {
-    const { row, index } = be(rowById.get(name))
+  const handleClick = (event: React.MouseEvent<unknown>, id: string) => {
+    const { row, index } = be(rowById.get(id))
     if (onRowClick) {
       onRowClick(row, index)
     }
     if (!selectableRows) {
       return
     }
-    const selectedIndex = selected.indexOf(row)
+    const selectedIndex = selected.map((s) => s.id).indexOf(id)
     let newSelected: RowData[] = []
     if (selectedIndex === -1) {
       newSelected = newSelected.concat(selected, row)
@@ -447,7 +442,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
 
   const isSelected = (id: string) => {
     const row = rowById.get(id)?.row
-    return !!row && selected.indexOf(row) !== -1
+    return !!row && selected.map((r) => r.id).indexOf(row.id) !== -1
   }
 
   const emptyRows =

@@ -45,7 +45,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   untitled,
   onRowClick,
   isRowClickUnderway,
-  onSelect,
+  selectionState,
   tableBodyClass,
   noLabels,
 }: {
@@ -58,29 +58,21 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   untitled: boolean
   onRowClick?: (row: T) => void
   isRowClickUnderway?: boolean
-  onSelect?: (selection: readonly T[]) => void
+  selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   tableBodyClass?: string
   noLabels?: boolean
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
   const router = useRouter()
-  const [selection, setSelection] = useState<readonly T[] | undefined>([])
-  useEffect(() => {
-    if (selection === undefined) {
-      return
-    }
-    if (onSelect === undefined) {
-      return
-    }
-    onSelect(selection)
-  }, [selection])
   const onRowClickImpl = (row: T) => {
     if (isRowClickUnderway) {
       return
     }
     if (!onRowClick) {
-      viewEntity(row)
+      if (!selectionState) {
+        viewEntity(row)
+      }
       return
     }
     onRowClick(row)
@@ -151,7 +143,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               columnSorters={columnSorters}
               disabled={isRowClickUnderway}
               headless={noLabels}
-              selectionState={[selection, setSelection]}
+              selectionState={selectionState}
+              selectableRows={!!selectionState}
             />
           </Grid>
           <Grid item>
@@ -188,7 +181,7 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
   untitled?: boolean
   onRowClick?: (row: T) => void
   isRowClickUnderway?: boolean
-  onSelect?: (selection: readonly T[]) => void
+  selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   tableBodyClass?: string
   noLabels?: boolean
   className?: string
@@ -205,7 +198,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   untitled,
   onRowClick,
   isRowClickUnderway,
-  onSelect,
+  selectionState,
   tableBodyClass,
   noLabels,
   className,
@@ -227,7 +220,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
         untitled={untitled === undefined ? !!embed : untitled}
         onRowClick={onRowClick}
         isRowClickUnderway={isRowClickUnderway}
-        onSelect={onSelect}
+        selectionState={selectionState}
         tableBodyClass={tableBodyClass}
         noLabels={noLabels}
       />
