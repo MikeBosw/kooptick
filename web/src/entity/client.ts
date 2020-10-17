@@ -13,6 +13,7 @@ export const ClientMeta: EntityMeta<Client> = {
   sort: ["lastName", "firstName"],
   kind: "client",
   words: {
+    singular: "client",
     plural: "clients",
   },
   fields: {

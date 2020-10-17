@@ -38,7 +38,7 @@ export type EntityMeta<T extends EntityBase> = {
   readonly sort: EntityField<T>[]
   readonly kind: EntityType
   readonly words: {
-    readonly singular?: string
+    readonly singular: string
     readonly plural: string
   }
   readonly path?: string
@@ -146,3 +146,5 @@ export const comparators = <T extends Entity<T>, K extends keyof T = keyof T>(
   })
   return result
 }
+
+export type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined

@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react"
 import {
   AccordionDetails,
   AccordionSummary,
-  Button,
   Card,
   CardContent,
+  CardHeader,
   Grid,
   IconButton,
   Theme,
@@ -26,15 +26,12 @@ import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
 import Accordion from "@material-ui/core/Accordion"
-import { DateRangePicker } from "react-dates"
-import { Moment, unix } from "moment"
-import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
-import Realty from "../../../../entity/realty"
+import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import BookingRenderMeta from "../../../entity-render/booking-render"
-import EntityView from "../../../entity-view/entity-view"
 import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Arrays from "../../../../lib/arrays"
+import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 
 Arrays.extend()
 
@@ -44,22 +41,11 @@ const useStyles = makeStyles((theme: Theme) => ({
     height: 0,
     display: "none",
   },
-  allowOverflow: {
-    overflow: "visible",
-  },
   roomForDateSelection: {
     minHeight: theme.spacing() * 10,
   },
-  invisible: {
-    visibility: "hidden",
-  },
-  translucent: {
-    opacity: 0.25,
-  },
-  selectBookingsTable: {
-    height: "30vh",
-  },
 }))
+
 type InvoiceCompositeDraft = {
   client: Client
   bookings?: Booking[]
@@ -71,9 +57,6 @@ const SelectBookings: React.FunctionComponent<{
   invoiceId: string
 }> = ({ show, invoiceId }) => {
   const classes = useStyles()
-  const [startDate, setStartDate] = useState<Moment | null>(null)
-  const [endDate, setEndDate] = useState<Moment | null>(null)
-  const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
@@ -99,122 +82,33 @@ const SelectBookings: React.FunctionComponent<{
     }
   }, [shouldSave])
 
-  if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe) {
+  // TODO: make the realty selectable.
+  const realty = realtyStream.data?.realties
+    .filter((r) => r.client?.id === invoiceMaybe?.client.id)
+    .first()
+  if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe || !realty) {
     return <span />
   }
-  const onSaveClick = () => setShouldSave(true)
-  const invoice = be(invoiceMaybe)
-  const realties = realtyStream.data.realties.filter((r) => r.client?.id === invoice.client.id)
-  const bookings = realties.map((r) => r.bookings).reduce((a, b) => a.concat(b))
-  const minDate = bookings
-    .map((b) => b.startTs)
-    .sortStable((a, b) => a - b)
-    .map((t) => unix(t / 1000))
-    .first()
-  const maxDate = bookings
-    .map((b) => b.endTs)
-    .sortStable((a, b) => b - a)
-    .map((t) => unix(t / 1000))
-    .first()
-  const isOutsideRange = (d: Moment) => {
-    if (minDate && d.isBefore(minDate)) {
-      return true
-    }
-    if (maxDate && d.isAfter(maxDate)) {
-      return true
-    }
-    return false
+  const onSaveClick = (selection: readonly Booking[]) => {
+    setSelection(selection)
+    setShouldSave(true)
   }
-
-  function isWithinFilter(b: Booking) {
-    if (startDate && b.startTs < startDate.unix() * 1000) {
-      return false
-    }
-    if (endDate && b.endTs > endDate.clone().add(20, "hours").unix() * 1000) {
-      return false
-    }
-    return true
-  }
-
+  const bookings = realty.bookings.filter((b) => {
+    // this view is for selecting new bookings to add, not toggling existing ones
+    return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
+  })
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
-        <Gv>
-          <Gh>
-            <Typography variant={"h6"}>Which booking(s) would you like to add?</Typography>
-          </Gh>
-          <Gh spread>
-            <Gh>
-              <Typography>Filter by</Typography>
-              <DateRangePicker
-                startDate={startDate}
-                endDate={endDate}
-                // start date and end date "ids" are actually labels that help with accessibility
-                startDateId="start_date_of_bookings_to_include"
-                endDateId="end_date_of_bookings_to_include"
-                onDatesChange={({ startDate, endDate }) => {
-                  if (
-                    (startDate && isOutsideRange(startDate)) ||
-                    (endDate && isOutsideRange(endDate))
-                  ) {
-                    return
-                  }
-                  setStartDate(startDate)
-                  setEndDate(endDate)
-                }}
-                focusedInput={focusedInput}
-                onFocusChange={(focusedInput) => {
-                  if (!focusedInput) {
-                    if (selection.filter((b) => !isWithinFilter(b))) {
-                      setSelection(selection.filter((b) => isWithinFilter(b)))
-                    }
-                  }
-                  setFocusedInput(focusedInput)
-                }}
-                numberOfMonths={1}
-                isOutsideRange={isOutsideRange}
-                small
-              />
-            </Gh>
-            <Button
-              onClick={onSaveClick}
-              variant={"contained"}
-              color={"primary"}
-              disabled={selection.length === 0 || shouldSave}
-            >
-              Save
-            </Button>
-          </Gh>
-          {realties.map((r) => {
-            return (
-              <EntityView<Booking, KooptianRealties, Realty>
-                useStream={() => realtyStream}
-                getParent={() => r.realty}
-                getEntities={() =>
-                  r.bookings.filter((b) => {
-                    if (!isWithinFilter(b)) {
-                      return false
-                    }
-                    if (persistedSelection.map((b) => b.id).indexOf(b.id) >= 0) {
-                      // this entity view is for adding new bookings, not toggling existing ones
-                      return false
-                    }
-                    return true
-                  })
-                }
-                fields={["range", "guest", "status"]}
-                meta={BookingRenderMeta}
-                tableBodyClass={classes.selectBookingsTable}
-                noLabels
-                embed
-                className={focusedInput ? "translucent" : undefined}
-                key={r.realty.id}
-                selectionState={[selection, setSelection]}
-              />
-            )
-          })}
-        </Gv>
+        <EntitySelectByDate
+          meta={BookingRenderMeta}
+          fields={["range", "guest", "status"]}
+          entities={bookings}
+          initialSelection={persistedSelection}
+          onSave={onSaveClick}
+          isSaving={shouldSave}
+        />
       </AccordionDetails>
     </Accordion>
   )
@@ -269,11 +163,9 @@ const InvoicePage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Card>
+        <CardHeader subheader={"Editing Invoice"} />
         <CardContent>
           <Gv>
-            <Gh left>
-              <Typography variant={"h5"}>Edit Invoice</Typography>
-            </Gh>
             <EntityViewSingle<InvoiceComposite, KooptianInvoices>
               useStream={useInvoiceStream}
               getEntity={getInvoice}
@@ -286,7 +178,7 @@ const InvoicePage: React.FunctionComponent = () => {
               embed
             />
             <Gh left>
-              <Typography variant={"h6"}>Bookings</Typography>
+              <Typography variant={"h5"}>Bookings</Typography>
               <IconButton
                 color={"secondary"}
                 onClick={() => setShowSelectBookings(!showSelectBookings)}
@@ -302,7 +194,7 @@ const InvoicePage: React.FunctionComponent = () => {
             />
             <div />
             <Gh left>
-              <Typography variant={"h6"}>Activities</Typography>
+              <Typography variant={"h5"}>Activities</Typography>
               <IconButton
                 color={"secondary"}
                 onClick={() => setShowSelectActivities(!showSelectActivities)}

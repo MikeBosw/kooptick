@@ -1,5 +1,5 @@
-import React, { ReactElement, useEffect, useState } from "react"
-import { BasicColumn, BasicTable } from "../basic-table/basic-table"
+import React, { ReactElement } from "react"
+import { BasicColumn, BasicTable, BasicTableProps } from "../basic-table/basic-table"
 import { Button, Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { getCreateRoute, useViewEntity } from "../../lib/route/route"
@@ -12,6 +12,7 @@ import {
   EntityField,
   EntityMeta,
   EntityWords,
+  MapToEntities,
   MissingEntity,
 } from "../../entity/entity"
 import WhenReady from "../when-ready"
@@ -46,8 +47,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   onRowClick,
   isRowClickUnderway,
   selectionState,
-  tableBodyClass,
   noLabels,
+  tableStyleProps,
 }: {
   entities?: ReadonlyArray<T>
   fields: ReadonlyArray<EntityField<T>>
@@ -59,8 +60,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   onRowClick?: (row: T) => void
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
-  tableBodyClass?: string
   noLabels?: boolean
+  tableStyleProps?: BasicTableProps
 }): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
@@ -123,7 +124,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
                     color={"primary"}
                     variant={"contained"}
                   >
-                    Create {toSentenceCase(meta.words.singular || meta.kind)}
+                    Create {toSentenceCase(meta.words.singular)}
                   </Button>
                 </Grid>
               </Grid>
@@ -135,7 +136,6 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               subtitle={untitled ? undefined : subtitle}
               rows={rows}
               columns={columns}
-              tableBodyClass={tableBodyClass}
               onRowClick={onRowClickImpl}
               entityMeta={meta}
               columnToSortBy={(meta.sort.length && meta.sort[0]) || undefined}
@@ -145,6 +145,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               headless={noLabels}
               selectionState={selectionState}
               selectableRows={!!selectionState}
+              {...tableStyleProps}
             />
           </Grid>
           <Grid item>
@@ -168,13 +169,12 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 }
 
 type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
-type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined
 
 type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
   useStream: () => KtgResult<Data>
-  getParent?: MapToEntity<P, Data>
   getEntities: MapToEntities<T, Data>
   fields: ReadonlyArray<EntityField<T>>
+  getParent?: MapToEntity<P, Data>
   meta: EntityMeta<T>
   create?: boolean
   embed?: boolean
@@ -182,9 +182,9 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
   onRowClick?: (row: T) => void
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
-  tableBodyClass?: string
   noLabels?: boolean
   className?: string
+  tableStyleProps?: BasicTableProps
 }
 
 export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({
@@ -199,8 +199,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   onRowClick,
   isRowClickUnderway,
   selectionState,
-  tableBodyClass,
   noLabels,
+  tableStyleProps,
   className,
 }: EntityViewProps<T, Data, P>): ReactElement {
   const { data, loading } = useStream()
@@ -221,8 +221,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
         onRowClick={onRowClick}
         isRowClickUnderway={isRowClickUnderway}
         selectionState={selectionState}
-        tableBodyClass={tableBodyClass}
         noLabels={noLabels}
+        tableStyleProps={tableStyleProps}
       />
     </WhenReady>
   )

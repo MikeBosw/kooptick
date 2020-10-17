@@ -25,6 +25,7 @@ export const BookingMeta: EntityMeta<Booking> = {
   sort: ["range"],
   kind: "booking",
   words: {
+    singular: "booking",
     plural: "bookings",
   },
   fields: {

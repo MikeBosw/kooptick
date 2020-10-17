@@ -2,7 +2,11 @@ import { gql, useSubscription } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
-import { CreateInvoiceMutation, StreamInvoicesSubscription } from "../../generated/graphql"
+import {
+  CreateInvoiceMutation,
+  StreamInvoicesSubscription,
+  UpsertInvoiceBookingMutation,
+} from "../../generated/graphql"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
@@ -79,7 +83,6 @@ const STREAM_ALL = gql`
   }
 `
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const CREATE_ONE = gql`
   mutation CreateInvoice($clientId: uuid!, $name: String!) {
     insert_invoice(objects: { client_id: $clientId, name: $name }) {
@@ -146,6 +149,27 @@ const CREATE_ONE = gql`
   }
 `
 
+const UPSERT_INVOICE_BOOKINGS = gql`
+  mutation UpsertInvoiceBooking(
+    $objects: [invoice_booking_insert_input!]!
+    $invoiceName: String = ""
+    $invoiceArchived: Boolean = false
+  ) {
+    insert_invoice_booking(
+      objects: $objects
+      on_conflict: {
+        constraint: invoice_booking_invoice_id_booking_id_key
+        update_columns: deleted_from_invoice
+      }
+    ) {
+      affected_rows
+    }
+    update_invoice(where: {}, _set: { name: $invoiceName, archived: $invoiceArchived }) {
+      affected_rows
+    }
+  }
+`
+
 let cached: KooptianInvoices | undefined
 
 export type BookingBookingValuation = {
@@ -156,6 +180,68 @@ export type BookingBookingValuation = {
 export type KooptianInvoices = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceComposite>
+}
+
+const computeBookingDelta = (
+  prev: InvoiceComposite,
+  next: InvoiceComposite
+): readonly { booking_id: string; invoice_id: string; deleted_from_invoice: boolean }[] => {
+  if (prev.id !== next.id) {
+    throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
+  }
+  const prevIds = new Set<string>(prev.bookings.map((b) => b.booking.id))
+  const nextIds = new Set<string>(next.bookings.map((b) => b.booking.id))
+  const nuked = prev.bookings
+    .filter((b) => !nextIds.has(b.booking.id))
+    .map((b) => ({
+      booking_id: b.booking.id,
+      invoice_id: prev.id,
+      deleted_from_invoice: true,
+    }))
+  const added = next.bookings
+    .filter((b) => !prevIds.has(b.booking.id))
+    .map((b) => ({
+      booking_id: b.booking.id,
+      invoice_id: prev.id,
+      deleted_from_invoice: false,
+    }))
+  return nuked.concat(added)
+}
+
+export const useUpsertInvoice = (): ((
+  invoiceOld: InvoiceComposite,
+  invoiceNew: InvoiceComposite
+) => Promise<InvoiceComposite>) => {
+  const { ktg } = useAuth()
+  return async (old, updated) => {
+    if (!ktg) {
+      throw new Error("Kooptian was not logged in but somehow was able to try to upsert bookings")
+    }
+    if (old.id !== updated.id) {
+      throw new Error(`attempted to change the id of invoice ${old.id} to ${updated.id}`)
+    }
+    if (old.client !== updated.client) {
+      throw new Error(`attempted to change invoice ${old.id}'s client`)
+    }
+    console.log(`upserting bookings for invoice (${old.id})`)
+    const { archived: invoiceArchived, name: invoiceName } = updated
+    const objects = computeBookingDelta(old, updated)
+    const { data, errors } = await ktg.mutate<UpsertInvoiceBookingMutation>({
+      mutation: UPSERT_INVOICE_BOOKINGS,
+      variables: { objects, invoiceArchived, invoiceName },
+    })
+    if (errors && errors.length) {
+      errors.forEach((error) => {
+        console.error("error upserting invoice:", error)
+      })
+      throw new Error("could not upsert invoice: " + JsonSafe.stringify(errors))
+    }
+    const result = data?.insert_invoice_booking?.affected_rows
+    if (result !== objects.length) {
+      throw new Error(`invoice-bookings upsert only affected ${result}/${objects.length} bookings`)
+    }
+    return updated
+  }
 }
 
 export const useCreateInvoice = (): ((

@@ -13,6 +13,7 @@ export const ActivityMeta: EntityMeta<Activity> = {
   sort: ["happenedTs"],
   kind: "activity",
   words: {
+    singular: "activity",
     plural: "activities",
   },
   fields: {

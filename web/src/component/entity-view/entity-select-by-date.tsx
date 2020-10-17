@@ -1,0 +1,131 @@
+import React, { ReactElement, useState } from "react"
+import { Moment, unix } from "moment"
+import { Button, Typography } from "@material-ui/core"
+import { makeStyles } from "@material-ui/styles"
+import { Entity, EntityField, EntityMeta } from "../../entity/entity"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
+import { DateRangePicker } from "react-dates"
+import EntityView from "./entity-view"
+
+const useStyles = makeStyles(() => ({
+  zero: {
+    width: 0,
+    height: 0,
+    display: "none",
+  },
+  allowOverflow: {
+    overflow: "visible",
+  },
+  invisible: {
+    visibility: "hidden",
+  },
+  translucent: {
+    opacity: 0.25,
+  },
+  selectEntitiesTable: {
+    height: "30vh",
+  },
+}))
+
+const EntitySelectByDate = <
+  T extends Entity<T> & { range: { startTs: number; endTs: number } }
+>(props: {
+  meta: EntityMeta<T>
+  fields: readonly EntityField<T>[]
+  entities: readonly T[]
+  initialSelection: readonly T[]
+  onSave: (selection: readonly T[]) => void
+  isSaving: boolean
+}): ReactElement => {
+  const { initialSelection, fields, isSaving, meta, onSave, entities } = props
+  const classes = useStyles()
+  const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
+  const [selection, setSelection] = useState<readonly T[]>(initialSelection)
+  const [startDate, setStartDate] = useState<Moment | null>(null)
+  const [endDate, setEndDate] = useState<Moment | null>(null)
+
+  const minDate = entities
+    .map((b) => b.range.startTs)
+    .sortStable((a, b) => a - b)
+    .map((t) => unix(t / 1000))
+    .first()
+  const maxDate = entities
+    .map((b) => b.range.endTs)
+    .sortStable((a, b) => b - a)
+    .map((t) => unix(t / 1000))
+    .first()
+  const isOutsideRange = (d: Moment) => {
+    return (minDate && d.isBefore(minDate)) || (maxDate && d.isAfter(maxDate)) || false
+  }
+  const isWithinFilter = (b: T) => {
+    const isBeforeStartDate = startDate && b.range.startTs < startDate.unix() * 1000
+    const isAfterEndDate = endDate && b.range.endTs > endDate.clone().add(20, "hours").unix() * 1000
+    return !isBeforeStartDate && !isAfterEndDate
+  }
+  return (
+    <Gv>
+      <Gh>
+        <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+          Which {meta.words.plural} would you like to include?
+        </Typography>
+      </Gh>
+      <Gh spread>
+        <Gh>
+          <Typography>Filter by</Typography>
+          <DateRangePicker
+            disabled={isSaving}
+            startDate={startDate}
+            endDate={endDate}
+            // start date and end date "ids" are actually labels that help with accessibility
+            startDateId="start_date_of_bookings_to_include"
+            endDateId="end_date_of_bookings_to_include"
+            onDatesChange={({ startDate, endDate }) => {
+              if (
+                (startDate && isOutsideRange(startDate)) ||
+                (endDate && isOutsideRange(endDate))
+              ) {
+                return
+              }
+              setStartDate(startDate)
+              setEndDate(endDate)
+            }}
+            focusedInput={focusedInput}
+            onFocusChange={(focusedInput) => {
+              if (!focusedInput) {
+                if (selection.filter((b) => !isWithinFilter(b))) {
+                  setSelection(selection.filter((b) => isWithinFilter(b)))
+                }
+              }
+              setFocusedInput(focusedInput)
+            }}
+            numberOfMonths={1}
+            isOutsideRange={isOutsideRange}
+            small
+          />
+        </Gh>
+        <Button
+          onClick={() => onSave(selection)}
+          variant={"contained"}
+          color={"primary"}
+          disabled={selection.length === 0 || isSaving}
+        >
+          Save
+        </Button>
+      </Gh>
+      <EntityView<T, readonly T[]>
+        useStream={() => ({ data: entities, loading: false })}
+        getEntities={() => entities.filter(isWithinFilter)}
+        fields={fields}
+        meta={meta}
+        noLabels
+        embed
+        className={focusedInput ? "translucent" : undefined}
+        selectionState={[selection, setSelection]}
+        tableStyleProps={{ tableBodyClass: classes.selectEntitiesTable }}
+      />
+    </Gv>
+  )
+}
+
+export default EntitySelectByDate

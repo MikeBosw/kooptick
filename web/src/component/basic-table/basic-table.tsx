@@ -305,8 +305,13 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   )
 }
 
-type BasicTableProps<T extends Entity<T>> = {
+export type BasicTableProps = {
   dense?: boolean
+  tableBodyClass?: string
+  disabled?: boolean
+}
+
+type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps & {
   selectableRows?: boolean
   columns: BasicColumn<T>[]
   title?: string
@@ -319,13 +324,11 @@ type BasicTableProps<T extends Entity<T>> = {
   rowClass?: (row: T, index: number) => string | undefined
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
-  tableBodyClass?: string
-  disabled?: boolean
   headless?: boolean
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
-  dense,
+  dense: denseProp,
   columns,
   title,
   subtitle,
@@ -341,9 +344,9 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   entityMeta,
   tableBodyClass,
   disabled,
-}: BasicTableProps<RowData>): ReactElement => {
+}: BasicTableDefaultProps<RowData>): ReactElement => {
   const classes = useStyles()
-  const cramped = useCramped()
+  const dense = useCramped() || !!denseProp
   const [order, setOrder] = React.useState<Ordering>(sortDirection || "asc")
   const [orderBy, setOrderBy] = React.useState<keyof RowData | undefined>(columnToSortBy)
   const [selectedInternal, setSelectedInternal] = React.useState<ReadonlyArray<RowData>>([])
@@ -518,7 +521,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                         .filter((column) => !column.hidden)
                         .map((column, index) => {
                           const cellId = `${row.id}-${column.key || column.field}`
-                          const cellClass = cramped ? classes.cellForSmallScreen : classes.cell
+                          const cellClass = dense ? classes.cellForSmallScreen : classes.cell
                           const value = column.render
                             ? column.render(row)
                             : !column.field

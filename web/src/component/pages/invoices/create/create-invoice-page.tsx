@@ -79,9 +79,9 @@ const CreateInvoicePage: React.FunctionComponent = () => {
                 fields={["firstName", "lastName"]}
                 meta={ClientRenderMeta}
                 embed={true}
-                tableBodyClass={classes.selectClientTable}
                 onRowClick={setClient}
                 isRowClickUnderway={loading}
+                tableStyleProps={{ tableBodyClass: classes.selectClientTable }}
               />
             </Gh>
           </CardContent>
