@@ -373,9 +373,11 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                                 getRealtyHostfully(ht, property.id());
                             if (existing.isPresent()
                                 && existing.get().blob().equals(property.blob().orElseThrow())) {
-                              logger.atInfo().log(
-                                  "not creating realty %s because it already exists as %s",
-                                  realty.id(), existing.get().realty().id());
+                              if (!existing.get().realty().id().equals(realty.id())) {
+                                logger.atFine().log(
+                                    "not upserting realty %s because a dupe already exists as %s",
+                                    realty.id(), existing.get().realty().id());
+                              }
                               return;
                             }
                             if (existing.isEmpty()) {
