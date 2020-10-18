@@ -14,5 +14,6 @@ export const computeFees = (
   const feeArray = Array.from(fees.entries())
     .filter((entry) => entry[0] !== SYNTHETIC_MYSTERY_FEE)
     .map((entry) => entry[1])
+
   return be(fees.get("Airbnb Host Service Fee"))
 }
