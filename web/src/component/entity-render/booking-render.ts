@@ -6,7 +6,7 @@ const BookingRenderMeta = meta(BookingMeta)
   .withRender("startTs", tsToDateStr)
   .withRender("endTs", tsToDateStr)
   .withRender("range", timeRangeToDateStr)
-  .withRender("guest", (g) => g?.split(" ").first() || "[unspecified]")
+  .withRender("guest", (g) => g?.split(" ").first() || "")
   .withRender("status", (s) => s.replaceAll("_", " ").toLowerCase().split(" ")[0])
   .build()
 
