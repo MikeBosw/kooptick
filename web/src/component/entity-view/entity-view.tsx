@@ -48,21 +48,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   isRowClickUnderway,
   selectionState,
   noLabels,
-  tableStyleProps,
-}: {
-  entities?: ReadonlyArray<T>
-  fields: ReadonlyArray<EntityField<T>>
-  meta: EntityMeta<T>
-  parent: Entity<P> | MissingEntity<P> | false
-  create: boolean
-  embed: boolean
-  untitled: boolean
-  onRowClick?: (row: T) => void
-  isRowClickUnderway?: boolean
-  selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
-  noLabels?: boolean
-  tableStyleProps?: BasicTableProps
-}): ReactElement {
+  tableProps,
+}: EntityTableProps<T, P>): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
   const router = useRouter()
@@ -142,10 +129,10 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
               sortDirection={(meta.sort.length && meta.fields[meta.sort[0]].order) || "asc"}
               columnSorters={columnSorters}
               disabled={isRowClickUnderway}
-              headless={noLabels}
+              noHeader={noLabels}
               selectionState={selectionState}
               selectableRows={!!selectionState}
-              {...tableStyleProps}
+              {...tableProps}
             />
           </Grid>
           <Grid item>
@@ -170,21 +157,29 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 
 type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
 
-type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = {
-  useStream: () => KtgResult<Data>
-  getEntities: MapToEntities<T, Data>
+type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T> = {
   fields: ReadonlyArray<EntityField<T>>
-  getParent?: MapToEntity<P, Data>
   meta: EntityMeta<T>
-  create?: boolean
   embed?: boolean
-  untitled?: boolean
-  onRowClick?: (row: T) => void
+  create?: boolean
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   noLabels?: boolean
+  tableProps?: BasicTableProps
+  untitled?: boolean
+  onRowClick?: (row: T) => void
+}
+
+type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T> = EntityCommonProps<T, P> & {
+  entities?: ReadonlyArray<T>
+  parent: Entity<P> | MissingEntity<P> | false
+}
+
+type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = EntityCommonProps<T, P> & {
+  useStream: () => KtgResult<Data>
+  getEntities: MapToEntities<T, Data>
+  getParent?: MapToEntity<P, Data>
   className?: string
-  tableStyleProps?: BasicTableProps
 }
 
 export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({
@@ -200,7 +195,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   isRowClickUnderway,
   selectionState,
   noLabels,
-  tableStyleProps,
+  tableProps,
   className,
 }: EntityViewProps<T, Data, P>): ReactElement {
   const { data, loading } = useStream()
@@ -222,7 +217,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
         isRowClickUnderway={isRowClickUnderway}
         selectionState={selectionState}
         noLabels={noLabels}
-        tableStyleProps={tableStyleProps}
+        tableProps={tableProps}
       />
     </WhenReady>
   )

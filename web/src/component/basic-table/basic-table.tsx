@@ -78,13 +78,7 @@ const useStyles = makeStyles((theme: Theme) =>
   })
 )
 
-function TableSummary<T extends Entity<T>>({
-  meta,
-  count,
-}: {
-  meta: EntityMeta<T>
-  count: number
-}): ReactElement {
+function TableSummary<T extends Entity<T>>(): ReactElement {
   return (
     <Grid
       direction={"column"}
@@ -159,6 +153,7 @@ interface EnhancedTableProps<RowData extends Entity<RowData>> {
   onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>, checked: boolean) => void
   order: Ordering
   orderBy: string
+  orderLocked?: boolean
   rowCount: number
   headCells: BasicColumn<RowData>[]
   selectableRows?: boolean
@@ -171,6 +166,7 @@ function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTable
     onSelectAllClick,
     order,
     orderBy,
+    orderLocked,
     numSelected,
     rowCount,
     onRequestSort,
@@ -211,6 +207,7 @@ function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTable
                   active={orderBy === headCell.field}
                   direction={orderBy === headCell.field ? order : "asc"}
                   onClick={createSortHandler(headCell.field)}
+                  disabled={orderLocked}
                 >
                   {headCell.label || (headCell.field && entityMeta.fields[headCell.field]?.name)}
                   {orderBy === headCell.field ? (
@@ -309,6 +306,8 @@ export type BasicTableProps = {
   dense?: boolean
   tableBodyClass?: string
   disabled?: boolean
+  noHeader?: boolean
+  lockSort?: boolean
 }
 
 type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps & {
@@ -324,7 +323,6 @@ type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps & {
   rowClass?: (row: T, index: number) => string | undefined
   onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
-  headless?: boolean
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
@@ -333,7 +331,8 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   title,
   subtitle,
   rows,
-  headless,
+  noHeader,
+  lockSort,
   columnToSortBy,
   sortDirection,
   columnSorters,
@@ -474,12 +473,13 @@ export const BasicTable = <RowData extends Entity<RowData>>({
             aria-label="enhanced table"
             stickyHeader
           >
-            {!!rows.length && !headless && (
+            {!!rows.length && !noHeader && (
               <EnhancedTableHead
                 classes={classes}
                 numSelected={selected.length}
                 order={order}
                 orderBy={String(orderBy)}
+                orderLocked={lockSort}
                 onSelectAllClick={handleSelectAllClick}
                 onRequestSort={handleRequestSort}
                 rowCount={rows.length}
@@ -576,7 +576,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
           onChangeRowsPerPage={handleChangeRowsPerPage}
         />
       ) : (
-        <TableSummary<RowData> meta={entityMeta} count={rows.length} />
+        <TableSummary<RowData> />
       )}
     </div>
   )

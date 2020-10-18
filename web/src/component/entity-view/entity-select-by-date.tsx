@@ -34,16 +34,25 @@ const EntitySelectByDate = <
   meta: EntityMeta<T>
   fields: readonly EntityField<T>[]
   entities: readonly T[]
-  initialSelection: readonly T[]
   onSave: (selection: readonly T[]) => void
   isSaving: boolean
+  verb?: string
 }): ReactElement => {
-  const { initialSelection, fields, isSaving, meta, onSave, entities } = props
+  const { fields, isSaving, meta, onSave, entities, verb } = props
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
-  const [selection, setSelection] = useState<readonly T[]>(initialSelection)
+  const [selection, setSelection] = useState<readonly T[]>([])
   const [startDate, setStartDate] = useState<Moment | null>(null)
   const [endDate, setEndDate] = useState<Moment | null>(null)
+
+  const openingMonth = entities
+    .map((b) => b.range.startTs)
+    .sortStable((a, b) => b - a)
+    .map((t) => unix(t / 1000))
+    .map((m) => m.set({ date: 1 }))
+    .first()
+
+  const initialVisibleMonth = openingMonth && (() => openingMonth)
 
   const minDate = entities
     .map((b) => b.range.startTs)
@@ -67,7 +76,7 @@ const EntitySelectByDate = <
     <Gv>
       <Gh>
         <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-          Which {meta.words.plural} would you like to include?
+          Which {meta.words.plural} would you like to {verb || "include"}?
         </Typography>
       </Gh>
       <Gh spread>
@@ -75,6 +84,7 @@ const EntitySelectByDate = <
           <Typography>Filter by</Typography>
           <DateRangePicker
             disabled={isSaving}
+            initialVisibleMonth={initialVisibleMonth}
             startDate={startDate}
             endDate={endDate}
             // start date and end date "ids" are actually labels that help with accessibility
@@ -110,7 +120,7 @@ const EntitySelectByDate = <
           color={"primary"}
           disabled={selection.length === 0 || isSaving}
         >
-          Save
+          {verb || "Save"}
         </Button>
       </Gh>
       <EntityView<T, readonly T[]>
@@ -118,11 +128,10 @@ const EntitySelectByDate = <
         getEntities={() => entities.filter(isWithinFilter)}
         fields={fields}
         meta={meta}
-        noLabels
         embed
         className={focusedInput ? "translucent" : undefined}
         selectionState={[selection, setSelection]}
-        tableStyleProps={{ tableBodyClass: classes.selectEntitiesTable }}
+        tableProps={{ tableBodyClass: classes.selectEntitiesTable, lockSort: true }}
       />
     </Gv>
   )

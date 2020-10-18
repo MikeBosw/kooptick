@@ -1,7 +1,7 @@
 import { ReactElement } from "react"
 
 interface EntityBase {
-  readonly id: string | number
+  readonly id: string
   readonly kind: EntityType
   readonly name: string
   readonly missing?: false | undefined
@@ -44,7 +44,13 @@ export type EntityMeta<T extends EntityBase> = {
   readonly path?: string
 }
 
-export type EntityType = "invoiceComposite" | "realty" | "booking" | "activity" | "client"
+export type EntityType =
+  | "invoiceComposite"
+  | "realty"
+  | "booking"
+  | "activity"
+  | "client"
+  | "bookingComposite"
 
 export type MissingEntity<T extends Entity<T>> = EntityMeta<T> & { missing: true }
 
@@ -56,6 +62,7 @@ export const EntityWords: {
   booking: { singular: "booking", plural: "bookings", path: "bookings" },
   client: { singular: "client", plural: "clients", path: "clients" },
   activity: { singular: "activity", plural: "activities", path: "activities" },
+  bookingComposite: { singular: "booking", plural: "bookings", path: "bookings" },
 }
 
 export const asEntity = <T extends Entity<T>>(

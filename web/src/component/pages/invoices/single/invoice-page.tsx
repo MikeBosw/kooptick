@@ -5,7 +5,6 @@ import {
   Card,
   CardContent,
   CardHeader,
-  Grid,
   IconButton,
   Theme,
   Typography,
@@ -34,6 +33,7 @@ import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Arrays from "../../../../lib/arrays"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
+import EntityView from "../../../entity-view/entity-view"
 
 Arrays.extend()
 
@@ -46,6 +46,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   roomForDateSelection: {
     minHeight: theme.spacing() * 10,
   },
+  noHeight: {},
 }))
 
 const SelectBookings: React.FunctionComponent<{
@@ -102,9 +103,9 @@ const SelectBookings: React.FunctionComponent<{
           meta={BookingRenderMeta}
           fields={["range", "guest", "status"]}
           entities={bookings}
-          initialSelection={persistedSelection}
           onSave={onSaveClick}
           isSaving={shouldSave}
+          verb={persistedSelection.length ? "add" : "include"}
         />
       </AccordionDetails>
     </Accordion>
@@ -126,12 +127,18 @@ const SelectActivities: React.FunctionComponent<{
   )
 }
 const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
+  const classes = useStyles()
   return (
-    <Grid container>
-      <Grid item>
-        {entity.bookings.length === 0 ? "No bookings selected yet." : "...bookings go here"}
-      </Grid>
-    </Grid>
+    <EntityView<Booking, InvoiceComposite>
+      useStream={() => {
+        return { data: entity, loading: false }
+      }}
+      fields={["range", "revenueCents"]}
+      meta={BookingRenderMeta}
+      getEntities={() => entity.bookings.map((b) => b.booking)}
+      embed
+      tableProps={{ tableBodyClass: classes.noHeight, dense: true }}
+    />
   )
 }
 const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
