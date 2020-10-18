@@ -1,20 +1,19 @@
 import React, { ReactElement } from "react"
-import { Entity, asEntity, MapToEntity } from "../../entity/entity"
+import { asEntity, Entity, EntityMeta, MapToEntity } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
 
-export default function WithEntity<T extends Entity<T>, Data>({
-  useStream,
-  getEntity,
-  component: Child,
-}: {
+export default function WithEntity<T extends Entity<T>, Data, Props extends { entity: T }>(props: {
+  meta: EntityMeta<T>
   useStream: () => KtgResult<Data>
   getEntity: MapToEntity<T, Data>
-  component: React.FunctionComponent<{ entity: T }>
+  component: React.FunctionComponent<Props>
+  componentProps?: Omit<Props, "entity">
 }): ReactElement {
+  const { useStream, getEntity, component: Child, componentProps } = props
   const { data, loading } = useStream()
-  const entity = data && asEntity(getEntity(data))
+  const entity = !loading && data && asEntity(getEntity(data))
   if (!entity) {
     return <span />
   }
-  return <Child entity={entity} />
+  return <Child {...({ ...componentProps, entity } as Props)} />
 }

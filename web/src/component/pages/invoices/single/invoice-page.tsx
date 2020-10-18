@@ -22,7 +22,6 @@ import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import { Add, KeyboardArrowUp } from "@material-ui/icons"
-import WithEntity from "../../../entity-view/with-entity"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -36,8 +35,8 @@ import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import EntityView from "../../../entity-view/entity-view"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { computeFees, computeRevenue } from "../../../../lib/invoice/invoice-computation"
-import booking from "../../../../entity/booking"
 import BookingValuation, { BookingValuationDefault } from "../../../../entity/booking-valuation"
+import WithEntity from "../../../entity-view/with-entity"
 
 Arrays.extend()
 
@@ -138,9 +137,11 @@ const SelectActivities: React.FunctionComponent<{
     </Accordion>
   )
 }
-const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
-  entity: invoice,
-}) => {
+const InvoiceBookings: React.FunctionComponent<{
+  entity: InvoiceComposite
+  onEditClick: (booking: Booking) => void
+  onDeleteClick: (booking: Booking) => void
+}> = ({ entity: invoice, onEditClick, onDeleteClick }) => {
   const classes = useStyles()
   const valuationByBookingId = new Map<string, BookingValuation | BookingValuationDefault>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
@@ -160,6 +161,8 @@ const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = (
       getEntities={() => invoice.bookings.map((b) => b.booking)}
       embed
       tableProps={{ tableBodyClass: classes.noHeight, dense: true }}
+      onEditClick={onEditClick}
+      onDeleteClick={onDeleteClick}
     />
   )
 }
@@ -218,10 +221,15 @@ const InvoicePage: React.FunctionComponent = () => {
               onSave={() => setShowSelectBookings(false)}
               onCancel={() => setShowSelectBookings(false)}
             />
-            <WithEntity<InvoiceComposite, KooptianInvoices>
+            <WithEntity
+              meta={InvoiceCompositeRenderMeta}
               useStream={useInvoiceStream}
               getEntity={getInvoice}
               component={InvoiceBookings}
+              componentProps={{
+                onEditClick: (b: Booking) => console.log("fake edit", b),
+                onDeleteClick: (b: Booking) => console.log("fake delete", b),
+              }}
             />
             <div />
             <Gh left>
@@ -234,10 +242,12 @@ const InvoicePage: React.FunctionComponent = () => {
               </IconButton>
             </Gh>
             <SelectActivities invoiceId={`${id}`} show={showSelectActivities} />
-            <WithEntity<InvoiceComposite, KooptianInvoices>
+            <WithEntity
+              meta={InvoiceCompositeRenderMeta}
               useStream={useInvoiceStream}
               getEntity={getInvoice}
               component={InvoiceActivities}
+              componentProps={{}}
             />
           </Gv>
         </CardContent>

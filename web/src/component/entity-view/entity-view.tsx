@@ -170,6 +170,8 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T> = {
   tableProps?: BasicTableProps
   untitled?: boolean
   onRowClick?: (row: T) => void
+  onEditClick?: (row: T) => void
+  onDeleteClick?: (row: T) => void
 }
 
 type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T> = EntityCommonProps<T, P> & {
