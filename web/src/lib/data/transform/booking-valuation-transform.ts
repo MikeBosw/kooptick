@@ -17,11 +17,5 @@ export const bookingValuationFromKtg = (
   if (b.is_default) {
     return DEFAULT_BOOKING_VALUATION
   }
-  return createBookingValuation(
-    b.id,
-    b.field_names,
-    b.net_income_formula,
-    b.named_fee_formulas,
-    validation
-  )
+  return createBookingValuation(b.id, b.net_income_formula, b.named_fee_formulas, validation)
 }
