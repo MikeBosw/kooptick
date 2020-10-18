@@ -5,7 +5,7 @@ import {
   Maybe,
 } from "../../../generated/graphql"
 import { stringToCents } from "../../money/money"
-import Booking, { BookingMeta, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
+import Booking, { BookingMeta, REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
 import { be } from "../../nulls"
 import { tsToDateStr } from "../../time/time"
 
@@ -18,7 +18,6 @@ export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<str
     "cleaningFeeTaxAmount",
     "securityDepositAmount",
   ]
-  const nestedFeesRequired = ["Airbnb Host Service Fee"]
   // Hostfully repeats fee names. We handle that by putting a counter after duplicated names.
   const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
   topLevelFeesOptional.forEach((name) => {
@@ -31,32 +30,23 @@ export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<str
     }
     feesByName.set(name, [fee])
   })
-  nestedFeesRequired.forEach((name) => {
-    if (!b.blob.orderFees[name]) {
-      feesByName.set(name, [0])
-      return
-    }
-    const fee = stringToCents(b.blob.orderFees[name])
-    if (fee === 0) {
-      feesByName.set(name, [0])
-      return
-    }
+  b.blob.orderFees.forEach(({ name, amount }: { name: string; amount: string }) => {
+    feesByName.set(name, [...(feesByName.get(name) || []), stringToCents(amount)])
+  })
+  REQUIRED_FEES.forEach((name) => {
     if (!feesByName.has(name)) {
-      feesByName.set(name, [fee])
-    } else {
-      feesByName.get(name)?.push(fee)
+      feesByName.set(name, [0])
     }
   })
-  const feeByName = new Map<string, number>()
-  feesByName.forEach((fees, name) => {
-    if (fees.length > 1) {
-      fees.forEach((fee, index) => {
-        feeByName.set(name + " " + (index + 1), fee)
+  const feeByName = new Map<string, number>(
+    Array.from(feesByName.entries())
+      .map(([name, fees]): readonly [string, number][] => {
+        return fees.length === 1
+          ? [[name, fees[0]]]
+          : fees.map((fee, index) => [`${name} ${index + 1}`, fee])
       })
-    } else {
-      feeByName.set(name, fees[0])
-    }
-  })
+      .reduce((a, b) => a.concat(b))
+  )
   feeByName.set(SYNTHETIC_MYSTERY_FEE, stringToCents(b.blob.total) - stringToCents(b.blob.subTotal))
   return feeByName
 }
@@ -78,10 +68,11 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     startTs,
     endTs,
     range: { startTs, endTs },
-    revenueCents: stringToCents(order.blob.subTotal),
+    revenueCents: stringToCents(order.blob.total),
     feeCentsByName: getFees(order),
     status: lead.blob.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
+    blob: { order: b.hostfully_booking_order?.blob, lead: b.hostfully_booking_lead?.blob },
   }
 }

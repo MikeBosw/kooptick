@@ -17,7 +17,7 @@ import {
   useInvoiceStream,
   useUpdateInvoice,
 } from "../../../../lib/data/invoice-ops"
-import { missing } from "../../../../entity/entity"
+import { meta, missing } from "../../../../entity/entity"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
@@ -34,6 +34,10 @@ import { isReady } from "../../../../lib/ktg/ktg"
 import Arrays from "../../../../lib/arrays"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import EntityView from "../../../entity-view/entity-view"
+import { centsToDollarString } from "../../../../lib/money/money"
+import { computeFees, computeRevenue } from "../../../../lib/invoice/invoice-computation"
+import booking from "../../../../entity/booking"
+import BookingValuation, { BookingValuationDefault } from "../../../../entity/booking-valuation"
 
 Arrays.extend()
 
@@ -131,16 +135,29 @@ const SelectActivities: React.FunctionComponent<{
     </Accordion>
   )
 }
-const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
+const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
+  entity: invoice,
+}) => {
   const classes = useStyles()
+  const valuationByBookingId = new Map<string, BookingValuation | BookingValuationDefault>(
+    invoice.bookings.map((b) => [b.booking.id, b.valuation])
+  )
+  if (window) {
+    window.invoice = invoice
+  }
   return (
     <EntityView<Booking, InvoiceComposite>
       useStream={() => {
-        return { data: entity, loading: false }
+        return { data: invoice, loading: false }
       }}
-      fields={["range", "revenueCents"]}
-      meta={BookingRenderMeta}
-      getEntities={() => entity.bookings.map((b) => b.booking)}
+      fields={["range", "revenueCents", "feeCentsByName"]}
+      meta={meta(BookingRenderMeta)
+        .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenue(r, b)))
+        .withRender("feeCentsByName", (f, b) =>
+          centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
+        )
+        .build()}
+      getEntities={() => invoice.bookings.map((b) => b.booking)}
       embed
       tableProps={{ tableBodyClass: classes.noHeight, dense: true }}
     />

@@ -527,7 +527,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                             : !column.field
                               ? ""
                               : column.kind === "dollars"
-                                ? `$${toDollarFormat(Number(row[column.field] || 0))}`
+                                ? `${toDollarFormat(Number(row[column.field] || 0))}`
                                 : row[column.field]
                           return index === 0 ? (
                             <TableCell className={cellClass} key={cellId} id={cellId} scope="row">

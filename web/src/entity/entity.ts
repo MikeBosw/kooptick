@@ -5,13 +5,17 @@ interface EntityBase {
   readonly kind: EntityType
   readonly name: string
   readonly missing?: false | undefined
+  readonly blob?: unknown
 }
 
 export interface Entity<T extends EntityBase> extends EntityBase {
   readonly meta: EntityMeta<T>
 }
 
-export type EntityField<T extends EntityBase> = keyof Omit<T, "kind" | "meta" | "id" | "missing"> &
+export type EntityField<T extends EntityBase> = keyof Omit<
+  T,
+  "kind" | "meta" | "id" | "missing" | "blob"
+> &
   string
 
 export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): EntityField<T> {

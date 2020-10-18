@@ -8,6 +8,7 @@ import { compareTimeRange, TimeRange } from "../lib/time/time"
  * total to subtotal.
  */
 export const SYNTHETIC_MYSTERY_FEE = "SYNTHETIC_MYSTERY_FEE"
+export const REQUIRED_FEES: readonly string[] = ["Airbnb Host Service Fee"]
 
 export default interface Booking extends Entity<Booking> {
   readonly kind: "booking"

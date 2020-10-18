@@ -115,26 +115,28 @@ const EntitySelectByDate = <
             small
           />
         </Gh>
-        <Button
-          onClick={() => onSave(selection)}
-          variant={"contained"}
-          color={"secondary"}
-          disabled={selection.length === 0 || isSaving}
-        >
-          {verb || "Save"}
-        </Button>
-        {onCancel && (
+        <Gh>
           <Button
-            onClick={() => {
-              setSelection([])
-              onCancel()
-            }}
+            onClick={() => onSave(selection)}
             variant={"contained"}
-            color={"primary"}
+            color={"secondary"}
+            disabled={selection.length === 0 || isSaving}
           >
-            Cancel
+            {verb || "Save"}
           </Button>
-        )}
+          {onCancel && (
+            <Button
+              onClick={() => {
+                setSelection([])
+                onCancel()
+              }}
+              variant={"contained"}
+              color={"primary"}
+            >
+              Cancel
+            </Button>
+          )}
+        </Gh>
       </Gh>
       <EntityView<T, readonly T[]>
         useStream={() => ({ data: entities, loading: false })}
