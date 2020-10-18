@@ -37,8 +37,9 @@ const EntitySelectByDate = <
   onSave: (selection: readonly T[]) => void
   isSaving: boolean
   verb?: string
+  onCancel?: () => void
 }): ReactElement => {
-  const { fields, isSaving, meta, onSave, entities, verb } = props
+  const { fields, isSaving, meta, onSave, entities, verb, onCancel } = props
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [selection, setSelection] = useState<readonly T[]>([])
@@ -117,11 +118,16 @@ const EntitySelectByDate = <
         <Button
           onClick={() => onSave(selection)}
           variant={"contained"}
-          color={"primary"}
+          color={"secondary"}
           disabled={selection.length === 0 || isSaving}
         >
           {verb || "Save"}
         </Button>
+        {onCancel && (
+          <Button onClick={() => onCancel()} variant={"contained"} color={"primary"}>
+            Cancel
+          </Button>
+        )}
       </Gh>
       <EntityView<T, readonly T[]>
         useStream={() => ({ data: entities, loading: false })}

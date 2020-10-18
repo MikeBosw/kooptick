@@ -52,8 +52,9 @@ const useStyles = makeStyles((theme: Theme) => ({
 const SelectBookings: React.FunctionComponent<{
   show: boolean
   onSave: () => void
+  onCancel: () => void
   invoiceId: string
-}> = ({ show, invoiceId, onSave }) => {
+}> = ({ show, invoiceId, onSave, onCancel }) => {
   const classes = useStyles()
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
@@ -104,6 +105,7 @@ const SelectBookings: React.FunctionComponent<{
           fields={["range", "guest", "status"]}
           entities={bookings}
           onSave={onSaveClick}
+          onCancel={onCancel}
           isSaving={shouldSave}
           verb={persistedSelection.length ? "add" : "include"}
         />
@@ -194,6 +196,7 @@ const InvoicePage: React.FunctionComponent = () => {
               invoiceId={`${id}`}
               show={showSelectBookings}
               onSave={() => setShowSelectBookings(false)}
+              onCancel={() => setShowSelectBookings(false)}
             />
             <WithEntity<InvoiceComposite, KooptianInvoices>
               useStream={useInvoiceStream}
@@ -204,7 +207,7 @@ const InvoicePage: React.FunctionComponent = () => {
             <Gh left>
               <Typography variant={"h5"}>Activities</Typography>
               <IconButton
-                color={"secondary"}
+                color={showSelectActivities ? "primary" : "secondary"}
                 onClick={() => setShowSelectActivities(!showSelectActivities)}
               >
                 {showSelectActivities ? <KeyboardArrowUp /> : <Add />}

@@ -473,7 +473,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
             aria-label="enhanced table"
             stickyHeader
           >
-            {!!rows.length && !noHeader && (
+            {!noHeader && (
               <EnhancedTableHead
                 classes={classes}
                 numSelected={selected.length}
@@ -556,10 +556,10 @@ export const BasicTable = <RowData extends Entity<RowData>>({
           </Table>
         </TableContainer>
         {rows.length === 0 && (
-          <div style={{ height: "100%" }}>
+          <div style={{ height: "80%" }}>
             <Gv className={classes.fullHeight}>
               <Gh>
-                <Typography>Nothing to show.</Typography>
+                <Typography>No such {entityMeta.words.singular}.</Typography>
               </Gh>
             </Gv>
           </div>
