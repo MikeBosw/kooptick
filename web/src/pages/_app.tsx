@@ -19,12 +19,15 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
   constructor(props: Readonly<AppProps>) {
     super(props)
     const setState = this.setState.bind(this)
-    const alerter: Alerter = new Alerter((alerts) => setState({ alertState: { alerts, alerter } }))
     const auth: Auth = createAuth((authState) => {
       const { kooptian, pending } = authState
       console.info("app auth status:", { kooptian, pending })
       this.setState({ authState })
     })
+    const alerter: Alerter = new Alerter(
+      (alerts) => setState({ alertState: { alerts, alerter } }),
+      () => auth.state.kooptian
+    )
     this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
     this.services = { alerter, auth }
   }

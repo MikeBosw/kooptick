@@ -59,7 +59,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
     if (!error) {
       return
     }
-    alerter.tellAdmin("failure to create invoice", JsonSafe.stringify(error), kooptian || null)
+    alerter.tellAdmin("failure to create invoice", JsonSafe.stringify(error))
     alerter.tellKooptian("Sorry! That didn't work. Please wait a minute and try again.")
     setError(undefined)
     setResult(undefined)

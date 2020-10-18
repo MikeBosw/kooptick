@@ -55,13 +55,16 @@ type InvoiceCompositeResult = Pick<InvoiceKtg, "archived" | "name" | "id"> & {
   >
 }
 
-export const invoiceFromKtg = (i: InvoiceCompositeResult): InvoiceComposite => {
+export const invoiceFromKtg = (
+  i: InvoiceCompositeResult,
+  validation: "validate" | "skipValidation"
+): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
   const client = clientFromKtg(i.client)
   const bookings: BookingBookingValuation[] = i.invoice_bookings.map((b) => {
     return {
       booking: bookingFromKtg(b.booking),
-      valuation: bookingValuationFromKtg(b.booking_valuation),
+      valuation: bookingValuationFromKtg(b.booking_valuation, validation),
     }
   })
   const activities = i.invoice_activities
@@ -79,5 +82,6 @@ export const invoiceFromKtg = (i: InvoiceCompositeResult): InvoiceComposite => {
 }
 
 export const invoicesFromKtg = (
-  invoices: ReadonlyArray<InvoiceCompositeResult>
-): ReadonlyArray<InvoiceComposite> => invoices.map(invoiceFromKtg)
+  invoices: ReadonlyArray<InvoiceCompositeResult>,
+  validation: "validate" | "skipValidation"
+): ReadonlyArray<InvoiceComposite> => invoices.map((i) => invoiceFromKtg(i, validation))

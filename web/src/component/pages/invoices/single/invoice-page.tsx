@@ -35,7 +35,9 @@ import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import EntityView from "../../../entity-view/entity-view"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { computeFees, computeRevenue } from "../../../../lib/invoice/invoice-computation"
-import BookingValuation, { BookingValuationDefault } from "../../../../entity/booking-valuation"
+import BookingValuationCustom, {
+  BookingValuationDefault,
+} from "../../../../entity/booking-valuation"
 import WithEntity from "../../../entity-view/with-entity"
 
 Arrays.extend()
@@ -143,7 +145,7 @@ const InvoiceBookings: React.FunctionComponent<{
   onDeleteClick: (booking: Booking) => void
 }> = ({ entity: invoice, onEditClick, onDeleteClick }) => {
   const classes = useStyles()
-  const valuationByBookingId = new Map<string, BookingValuation | BookingValuationDefault>(
+  const valuationByBookingId = new Map<string, BookingValuationCustom | BookingValuationDefault>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
   )
   return (

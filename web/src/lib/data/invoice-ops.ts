@@ -11,11 +11,13 @@ import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
 import Booking from "../../entity/booking"
-import BookingValuation, { BookingValuationDefault } from "../../entity/booking-valuation"
+import BookingValuationCustom, { BookingValuationDefault } from "../../entity/booking-valuation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import Client from "../../entity/client"
 import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
+import { useAlerts } from "../alerts/alerts-context"
+import { AlertError } from "../alerts/alerts"
 
 Arrays.extend()
 
@@ -176,7 +178,7 @@ let cached: KooptianInvoices | undefined
 
 export type BookingBookingValuation = {
   readonly booking: Booking
-  readonly valuation: BookingValuation | BookingValuationDefault
+  readonly valuation: BookingValuationCustom | BookingValuationDefault
 }
 
 export type KooptianInvoices = {
@@ -264,6 +266,7 @@ export const useCreateInvoice = (): ((
   client: Client
 ) => Promise<InvoiceComposite>) => {
   const { ktg } = useAuth()
+  const { alerter } = useAlerts()
   return async (name, client) => {
     if (!ktg) {
       throw new Error(
@@ -285,7 +288,14 @@ export const useCreateInvoice = (): ((
     if (!result) {
       throw new Error("tried to create invoice but no result was returned")
     }
-    return invoiceFromKtg(result)
+    try {
+      return invoiceFromKtg(result, false)
+    } catch (e) {
+      if (e instanceof AlertError) {
+        alerter.tellAdmin(e.key, e.message, e.cause)
+      }
+      return invoiceFromKtg(result, true)
+    }
   }
 }
 
@@ -294,6 +304,7 @@ export const useInvoiceStream = (): KtgResult<KooptianInvoices> => {
     return { loading: true }
   }
   const { kooptian } = useAuth()
+  const { alerter } = useAlerts()
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
@@ -309,7 +320,15 @@ export const useInvoiceStream = (): KtgResult<KooptianInvoices> => {
   if (loading) {
     return { loading: true }
   }
-  const invoices = invoicesFromKtg(be(info).invoice)
+  let invoices: ReadonlyArray<InvoiceComposite>
+  try {
+    invoices = invoicesFromKtg(be(info).invoice, false)
+  } catch (e) {
+    if (e instanceof AlertError) {
+      alerter.tellAdmin(e.key, e.message, e.cause)
+    }
+    invoices = invoicesFromKtg(be(info).invoice, true)
+  }
   const data = {
     invoices,
     kooptian,

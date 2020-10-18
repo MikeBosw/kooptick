@@ -85,12 +85,7 @@ const StartIntegrationView: React.FunctionComponent = () => {
       })
       .catch((e) => {
         alerter.tellKooptian("Oh no! An error just occurred. Please wait a minute and try again.")
-        alerter.tellAdmin(
-          "failure to request new import",
-          JsonSafe.stringify(e),
-          kooptian || null,
-          e
-        )
+        alerter.tellAdmin("failure to request new import", JsonSafe.stringify(e), e)
       })
       .finally(() => {
         setRequestInFlight(false)

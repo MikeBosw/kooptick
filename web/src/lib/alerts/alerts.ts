@@ -1,4 +1,5 @@
 import Kooptian from "../../entity/kooptian"
+import JsonSafe from "../json-safe"
 
 export type Alert = {
   readonly message: string
@@ -17,9 +18,14 @@ let alerts: Alert[] = []
 
 export class Alerter {
   private readonly onChange: (alerts: ReadonlyArray<Alert>) => void
+  private readonly getKooptian: () => Kooptian | undefined
 
-  constructor(onChange: (alerts: ReadonlyArray<Alert>) => void) {
+  constructor(
+    onChange: (alerts: ReadonlyArray<Alert>) => void,
+    getKooptian: () => Kooptian | undefined
+  ) {
     this.onChange = onChange
+    this.getKooptian = getKooptian
   }
 
   tellKooptian(message: string, severity: Severity = "error"): void {
@@ -34,9 +40,11 @@ export class Alerter {
     this.onChange(alerts)
   }
 
-  tellAdmin(key: string, message: string, kooptian: Kooptian | null, error?: Error): void {
+  tellAdmin(key: string, message: string, error?: Error): void {
     console.error(
-      `notifying admin: kooptian=${kooptian?.username}, key=${key}, msg=${message}`,
+      `notifying admin: kooptian=${
+        this.getKooptian()?.username || "[guest]"
+      }, key=${key}, msg=${message}`,
       error
     )
   }
@@ -44,5 +52,18 @@ export class Alerter {
   clearAlert(alert: Alert): void {
     alerts = alerts.filter((a) => a !== alert)
     this.onChange(alerts)
+  }
+}
+
+export class AlertError extends Error {
+  public readonly message: string
+  public readonly key: string
+  public readonly cause?: Error
+
+  constructor(key: string, message: string, cause?: Error) {
+    super(`error: ${key}: ${message}${cause ? `; ${JsonSafe.stringify(cause)}` : ""}`)
+    this.key = key
+    this.message = message
+    this.cause = cause
   }
 }
