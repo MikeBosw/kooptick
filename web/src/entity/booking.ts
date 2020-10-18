@@ -35,7 +35,7 @@ export const BookingMeta: EntityMeta<Booking> = {
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
-    revenueCents: { name: "Revenue" },
-    feeCentsByName: { name: "Fees" },
+    revenueCents: { name: "Revenue", contentType: "dollars" },
+    feeCentsByName: { name: "Fees", contentType: "dollars" },
   },
 }

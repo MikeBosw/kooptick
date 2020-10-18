@@ -23,9 +23,10 @@ export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): Ent
 export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly name: string
   readonly order?: "asc" | "desc"
-  readonly render?: (value: T[K]) => ReactElement | string
+  readonly render?: (value: T[K], entity: T) => ReactElement | string
   readonly modifiable?: boolean
   readonly comparator?: (value1: T[K], value2: T[K]) => number
+  readonly contentType?: "numeric" | "dollars" | "text"
   // readonly field: K
 }
 
@@ -100,7 +101,7 @@ export class EntityMetaBuilder<T extends Entity<T>> {
 
   withRender<K extends EntityField<T>>(
     key: K,
-    render: (value: T[K]) => ReactElement | string
+    render: (value: T[K], entity: T) => ReactElement | string
   ): EntityMetaBuilder<T> {
     const fieldMetaOld: FieldMeta<T, K> = this.meta.fields[key]
     const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, render }
