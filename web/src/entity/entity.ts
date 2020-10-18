@@ -28,6 +28,7 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly name: string
   readonly order?: "asc" | "desc"
   readonly render?: (value: T[K], entity: T) => ReactElement | string
+  readonly header?: () => string | undefined
   readonly modifiable?: boolean
   readonly comparator?: (value1: T[K], value2: T[K]) => number
   readonly contentType?: "numeric" | "dollars" | "text"
@@ -109,6 +110,13 @@ export class EntityMetaBuilder<T extends Entity<T>> {
   ): EntityMetaBuilder<T> {
     const fieldMetaOld: FieldMeta<T, K> = this.meta.fields[key]
     const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, render }
+    this.meta = EntityMetaBuilder.withFieldMeta(this.meta, key, fieldMetaNew)
+    return this
+  }
+
+  withHeader<K extends EntityField<T>>(key: K, header: () => string): EntityMetaBuilder<T> {
+    const fieldMetaOld: FieldMeta<T, K> = this.meta.fields[key]
+    const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, header }
     this.meta = EntityMetaBuilder.withFieldMeta(this.meta, key, fieldMetaNew)
     return this
   }

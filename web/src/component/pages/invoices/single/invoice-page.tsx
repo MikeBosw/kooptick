@@ -108,7 +108,10 @@ const SelectBookings: React.FunctionComponent<{
       <AccordionSummary className={classes.zero} />
       <AccordionDetails>
         <EntitySelectByDate
-          meta={BookingRenderMeta}
+          meta={meta(BookingRenderMeta)
+            .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""))
+            .withHeader("status", () => " ")
+            .build()}
           fields={["range", "guest", "status"]}
           entities={bookings}
           onSave={onSaveClick}
@@ -142,9 +145,6 @@ const InvoiceBookings: React.FunctionComponent<{ entity: InvoiceComposite }> = (
   const valuationByBookingId = new Map<string, BookingValuation | BookingValuationDefault>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
   )
-  if (window) {
-    window.invoice = invoice
-  }
   return (
     <EntityView<Booking, InvoiceComposite>
       useStream={() => {

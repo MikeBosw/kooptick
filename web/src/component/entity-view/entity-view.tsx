@@ -71,6 +71,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
     return {
       field: field,
       hidden: false,
+      label: (meta.fields[field]?.header || (() => undefined))(),
       render: render ? (row) => render(row[field], row) : undefined,
       kind: meta.fields[field]?.contentType || "text",
     }

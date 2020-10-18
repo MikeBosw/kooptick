@@ -204,7 +204,7 @@ function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTable
                 headCell.label || (headCell.field && entityMeta.fields[headCell.field]?.name)
               ) : (
                 <TableSortLabel
-                  active={orderBy === headCell.field}
+                  active={!orderLocked && orderBy === headCell.field}
                   direction={orderBy === headCell.field ? order : "asc"}
                   onClick={createSortHandler(headCell.field)}
                   disabled={orderLocked}
