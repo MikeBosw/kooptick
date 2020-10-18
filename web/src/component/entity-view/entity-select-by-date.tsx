@@ -124,7 +124,14 @@ const EntitySelectByDate = <
           {verb || "Save"}
         </Button>
         {onCancel && (
-          <Button onClick={() => onCancel()} variant={"contained"} color={"primary"}>
+          <Button
+            onClick={() => {
+              setSelection([])
+              onCancel()
+            }}
+            variant={"contained"}
+            color={"primary"}
+          >
             Cancel
           </Button>
         )}

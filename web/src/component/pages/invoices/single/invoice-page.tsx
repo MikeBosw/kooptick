@@ -92,6 +92,9 @@ const SelectBookings: React.FunctionComponent<{
     setSelection(selection)
     setShouldSave(true)
   }
+  const onCancelClick = () => {
+    onCancel()
+  }
   const bookings = realty.bookings.filter((b) => {
     // this view is for selecting new bookings to add, not toggling existing ones
     return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
@@ -105,7 +108,7 @@ const SelectBookings: React.FunctionComponent<{
           fields={["range", "guest", "status"]}
           entities={bookings}
           onSave={onSaveClick}
-          onCancel={onCancel}
+          onCancel={onCancelClick}
           isSaving={shouldSave}
           verb={persistedSelection.length ? "add" : "include"}
         />
