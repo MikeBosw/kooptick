@@ -3,11 +3,11 @@ import BookingValuationCustom, {
   BookingNamedFee,
   BookingValuation,
   BookingValuationDefault,
-  KooptianFee,
 } from "../../entity/booking-valuation"
 import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
+import { be } from "../nulls"
 
 export type BookingValuationFormula = { expression: string }
 
@@ -15,7 +15,18 @@ export type BookingNamedFees = readonly BookingNamedFee[]
 
 type IsDefault<T, A, B> = T extends "default" ? A : B
 
+function evaluateOrZero(expression: string, scope: { [p: string]: number }) {
+  try {
+    return Maths.evaluate(expression, scope)
+  } catch (e) {
+    console.log(`error evaluating ${expression}`, e)
+    return 0
+  }
+}
+
 class BookingValuationImpl<T extends "default" | "custom"> implements BookingValuation {
+  private static readonly validated = new Set<string>()
+
   public readonly id: IsDefault<T, "NO_ID", string>
   private readonly netIncome: BookingValuationFormula
   private readonly namedFees: BookingNamedFees
@@ -29,8 +40,12 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
     skipValidation?: boolean
   ) {
     if (!skipValidation) {
-      BookingValuationImpl.validateNamedFields(id, namedFees)
-      BookingValuationImpl.validateFormulas(id, netIncome, namedFees)
+      const validationKey = JSON.stringify([netIncome, namedFees])
+      if (!BookingValuationImpl.validated.has(validationKey)) {
+        BookingValuationImpl.validateNamedFields(id, namedFees)
+        BookingValuationImpl.validateFormulas(id, netIncome, namedFees)
+        BookingValuationImpl.validated.add(validationKey)
+      }
     }
     this.id = id
     this.netIncome = netIncome
@@ -55,54 +70,64 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
 
   private static validateFormulas(
     id: string,
-    formula: BookingValuationFormula,
+    netIncomeFormula: BookingValuationFormula,
     namedFees: BookingNamedFees
   ) {
-    function validateFormulaRestricted(
-      subFormula: BookingValuationFormula,
-      forbidden: readonly KooptianFee[]
-    ): void {
-      const scope: {
-        [k in string]: 0
-      } = {
-        revenue: 0,
+    const scope: { [k in string]: 0 } = {
+      revenue: 0,
+    }
+    namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).varName] = 0))
+    namedFees.forEach((f) => {
+      if (f.kind !== "fee-kooptian") {
+        return
       }
-      namedFees
-        .filter((field) => field.kind !== "fee-kooptian" || forbidden.indexOf(field) < 0)
-        .forEach((field): void => {
-          if (field.kind === "fee-kooptian") {
-            validateFormulaRestricted(field, forbidden.concat([field]))
-          }
-          scope[`${field.varName}`] = 0
-        })
       try {
-        Maths.evaluate(subFormula.expression, scope)
+        scope[f.varName] = Maths.evaluate(f.expression, scope)
       } catch (error) {
         console.log("mathjs error was:", error)
-        const badFee = forbidden.length && forbidden[forbidden.length - 1]
-        let message: string
-        if (badFee) {
-          message =
-            `kooptian-defined fee "${badFee.varName}") is invalid or references itself: ` +
-            `${badFee.expression}: ${error.message}`
-        } else {
-          message = `formula is invalid: ${subFormula.expression}: ${error.message}`
-        }
         throw new AlertError(
           `invalid booking valuation: ${id === "NO_ID" ? "default-booking-valuation" : id}`,
-          message
+          `formula for fee "${f.varName}" is invalid: ${f.expression}: ${error.message}`
         )
       }
+    })
+    try {
+      Maths.evaluate(netIncomeFormula.expression, scope)
+    } catch (error) {
+      throw new AlertError(
+        `invalid booking valuation: ${id === "NO_ID" ? "default-booking-valuation" : id}`,
+        `net income formula is invalid: ${netIncomeFormula}: ${error.message}`
+      )
     }
-    validateFormulaRestricted(formula, [])
   }
 
   computeIncomeCents(booking: Booking): number {
-    throw new Error("not implemented")
+    const scope = this.computeFieldScope(booking)
+    return evaluateOrZero(this.netIncome.expression, scope)
   }
 
-  computeNamedFees(booking: Booking): ReadonlyMap<string, number> {
-    throw new Error("not implemented")
+  computeFieldScope(booking: Booking): { [k in string]: number } {
+    const resultByVarName = new Map<string, number>()
+    const scope: { [k in string]: number } = {
+      revenue: booking.revenueCents / 100.0,
+    }
+    this.namedFees.forEach((f) => {
+      if (f.kind === "fee-vendor") {
+        resultByVarName.set(f.varName, (booking.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0)
+      }
+    })
+    function compute(formula: BookingValuationFormula): number {
+      return evaluateOrZero(formula.expression, scope)
+    }
+    this.namedFees.forEach((f) => {
+      if (f.kind === "fee-kooptian") {
+        resultByVarName.set(f.varName, compute(f))
+      }
+    })
+    resultByVarName.forEach((result, varName) => {
+      scope[varName] = result
+    })
+    return scope
   }
 }
 
