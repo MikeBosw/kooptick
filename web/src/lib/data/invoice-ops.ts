@@ -289,12 +289,12 @@ export const useCreateInvoice = (): ((
       throw new Error("tried to create invoice but no result was returned")
     }
     try {
-      return invoiceFromKtg(result, false)
+      return invoiceFromKtg(result, "validate")
     } catch (e) {
       if (e instanceof AlertError) {
         alerter.tellAdmin(e.key, e.message, e.cause)
       }
-      return invoiceFromKtg(result, true)
+      return invoiceFromKtg(result, "skipValidation")
     }
   }
 }
@@ -322,12 +322,12 @@ export const useInvoiceStream = (): KtgResult<KooptianInvoices> => {
   }
   let invoices: ReadonlyArray<InvoiceComposite>
   try {
-    invoices = invoicesFromKtg(be(info).invoice, false)
+    invoices = invoicesFromKtg(be(info).invoice, "validate")
   } catch (e) {
     if (e instanceof AlertError) {
       alerter.tellAdmin(e.key, e.message, e.cause)
     }
-    invoices = invoicesFromKtg(be(info).invoice, true)
+    invoices = invoicesFromKtg(be(info).invoice, "skipValidation")
   }
   const data = {
     invoices,

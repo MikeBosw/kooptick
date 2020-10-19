@@ -34,11 +34,12 @@ import Arrays from "../../../../lib/arrays"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import EntityView from "../../../entity-view/entity-view"
 import { centsToDollarString } from "../../../../lib/money/money"
-import { computeFees, computeRevenue } from "../../../../lib/invoice/invoice-computation"
+import { computeFees, computeRevenueCents } from "../../../../lib/invoice/invoice-computation"
 import BookingValuationCustom, {
   BookingValuationDefault,
 } from "../../../../entity/booking-valuation"
 import WithEntity from "../../../entity-view/with-entity"
+import { DEFAULT_BOOKING_VALUATION } from "../../../../lib/invoice/booking-computation"
 
 Arrays.extend()
 
@@ -78,7 +79,7 @@ const SelectBookings: React.FunctionComponent<{
       ...invoice,
       bookings: be(realty)
         .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) => ({ booking: b, valuation: { isDefault: true } })),
+        .map((b) => ({ booking: b, valuation: DEFAULT_BOOKING_VALUATION })),
     }).finally(() => {
       setShouldSave(false)
       onSave()
@@ -155,7 +156,7 @@ const InvoiceBookings: React.FunctionComponent<{
       }}
       fields={["range", "revenueCents", "feeCentsByName"]}
       meta={meta(BookingRenderMeta)
-        .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenue(r, b)))
+        .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenueCents(b)))
         .withRender("feeCentsByName", (f, b) =>
           centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
         )

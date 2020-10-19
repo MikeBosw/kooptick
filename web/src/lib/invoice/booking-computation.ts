@@ -8,6 +8,7 @@ import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be } from "../nulls"
+import { computeRevenueCents } from "./invoice-computation"
 
 export type BookingValuationFormula = { expression: string }
 
@@ -103,13 +104,15 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
 
   computeIncomeCents(booking: Booking): number {
     const scope = this.computeFieldScope(booking)
-    return evaluateOrZero(this.netIncome.expression, scope)
+    const result = evaluateOrZero(this.netIncome.expression, scope)
+    console.log("result", result, "scope", scope)
+    return result * 100
   }
 
   computeFieldScope(booking: Booking): { [k in string]: number } {
     const resultByVarName = new Map<string, number>()
     const scope: { [k in string]: number } = {
-      revenue: booking.revenueCents / 100.0,
+      revenue: computeRevenueCents(booking) / 100,
     }
     this.namedFees.forEach((f) => {
       if (f.kind === "fee-vendor") {
