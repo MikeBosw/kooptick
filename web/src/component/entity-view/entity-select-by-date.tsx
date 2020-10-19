@@ -1,4 +1,4 @@
-import React, { ReactElement, useState } from "react"
+import React, { ReactElement, useEffect, useState } from "react"
 import { Moment, unix } from "moment"
 import { Button, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/styles"
@@ -36,15 +36,28 @@ const EntitySelectByDate = <
   entities: readonly T[]
   onSave: (selection: readonly T[]) => void
   isSaving: boolean
+  obscured: boolean
   verb?: string
   onCancel?: () => void
 }): ReactElement => {
-  const { fields, isSaving, meta, onSave, entities, verb, onCancel } = props
+  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured } = props
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [selection, setSelection] = useState<readonly T[]>([])
   const [startDate, setStartDate] = useState<Moment | null>(null)
   const [endDate, setEndDate] = useState<Moment | null>(null)
+  const [frozenVerb, setFrozenVerb] = useState<{ oldVerb: string | undefined } | undefined>()
+  useEffect(() => {
+    if (obscured) {
+      const t = setTimeout(() => {
+        setStartDate(null)
+        setEndDate(null)
+        setSelection([])
+        setFrozenVerb(undefined)
+      }, 500)
+      return () => clearTimeout(t)
+    }
+  }, [obscured])
 
   const openingMonth = entities
     .map((b) => b.range.startTs)
@@ -77,7 +90,8 @@ const EntitySelectByDate = <
     <Gv>
       <Gh>
         <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-          Which {meta.words.plural} would you like to {verb || "include"}?
+          Which {meta.words.plural} would you like to{" "}
+          {(frozenVerb ? frozenVerb.oldVerb : verb) || "include"}?
         </Typography>
       </Gh>
       <Gh spread>
@@ -117,17 +131,22 @@ const EntitySelectByDate = <
         </Gh>
         <Gh>
           <Button
-            onClick={() => onSave(selection)}
+            onClick={() => {
+              setFrozenVerb({ oldVerb: verb })
+              onSave(selection)
+            }}
             variant={"contained"}
             color={"secondary"}
             disabled={selection.length === 0 || isSaving}
           >
-            {verb || "Save"}
+            {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
           </Button>
           {onCancel && (
             <Button
               onClick={() => {
                 setSelection([])
+                setStartDate(null)
+                setEndDate(null)
                 onCancel()
               }}
               variant={"contained"}

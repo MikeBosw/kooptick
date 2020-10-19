@@ -120,6 +120,7 @@ const SelectBookings: React.FunctionComponent<{
           onCancel={onCancelClick}
           isSaving={shouldSave}
           verb={persistedSelection.length ? "add" : "include"}
+          obscured={!show}
         />
       </AccordionDetails>
     </Accordion>
@@ -149,6 +150,9 @@ const InvoiceBookings: React.FunctionComponent<{
   const valuationByBookingId = new Map<string, BookingValuationCustom | BookingValuationDefault>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
   )
+  if (!invoice.bookings.length) {
+    return <span />
+  }
   return (
     <EntityView<Booking, InvoiceComposite>
       useStream={() => {
