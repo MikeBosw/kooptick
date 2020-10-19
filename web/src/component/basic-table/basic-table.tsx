@@ -57,9 +57,7 @@ const useStyles = makeStyles((theme: Theme) =>
     tableContainer: {
       maxHeight: "100%",
     },
-    disabled: {
-      cursor: "wait",
-    },
+    disabled: {},
     clickableRow: {
       cursor: "pointer",
     },
@@ -342,10 +340,15 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   selectionState,
   rowClass,
   onRowClick,
+  onEditClick,
+  onDeleteClick,
   entityMeta,
   tableBodyClass,
   disabled,
 }: BasicTableDefaultProps<RowData>): ReactElement => {
+  if (selectableRows && (onEditClick || onDeleteClick)) {
+    throw new Error("either rows are selectable, or an edit/delete action is available; not both")
+  }
   const classes = useStyles()
   const dense = useCramped() || !!denseProp
   const [order, setOrder] = React.useState<Ordering>(sortDirection || "asc")
@@ -399,6 +402,9 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   }
 
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) {
+      return
+    }
     if (event.target.checked) {
       setSelected(rows)
       return
@@ -407,6 +413,9 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   }
 
   const handleClick = (event: React.MouseEvent<unknown>, id: string) => {
+    if (disabled) {
+      return
+    }
     const { row, index } = be(rowById.get(id))
     if (onRowClick) {
       onRowClick(row, index)
@@ -481,7 +490,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                 numSelected={selected.length}
                 order={order}
                 orderBy={String(orderBy)}
-                orderLocked={lockSort}
+                orderLocked={disabled || lockSort}
                 onSelectAllClick={handleSelectAllClick}
                 onRequestSort={handleRequestSort}
                 rowCount={rows.length}
@@ -503,7 +512,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                   return (
                     <TableRow
                       className={rowClasses}
-                      hover
+                      hover={!disabled}
                       onClick={(event) => handleClick(event, String(row.id))}
                       role="checkbox"
                       aria-checked={isItemSelected}
@@ -516,6 +525,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                           <Checkbox
                             checked={isItemSelected}
                             inputProps={{ "aria-labelledby": labelId }}
+                            disabled={disabled}
                           />
                         </TableCell>
                       )}

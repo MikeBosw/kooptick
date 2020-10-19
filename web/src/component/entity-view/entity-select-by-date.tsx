@@ -165,7 +165,11 @@ const EntitySelectByDate = <
         embed
         className={focusedInput ? "translucent" : undefined}
         selectionState={[selection, setSelection]}
-        tableProps={{ tableBodyClass: classes.selectEntitiesTable, lockSort: true }}
+        tableProps={{
+          tableBodyClass: classes.selectEntitiesTable,
+          lockSort: true,
+          disabled: !!focusedInput,
+        }}
       />
     </Gv>
   )
