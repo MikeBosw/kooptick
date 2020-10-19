@@ -105,7 +105,6 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
   computeIncomeCents(booking: Booking): number {
     const scope = this.computeFieldScope(booking)
     const result = evaluateOrZero(this.netIncome.expression, scope)
-    console.log("result", result, "scope", scope)
     return result * 100
   }
 
