@@ -134,14 +134,16 @@ export interface BasicColumn<RowData extends Entity<RowData>> {
   field?: EntityField<RowData>
   disablePadding?: boolean
   label?: string
-  kind?: "numeric" | "dollars" | "text"
+  kind?: "numeric" | "dollars" | "text" | "action"
   render?: (row: RowData) => JSX.Element | string
   disableSorting?: boolean
   hidden?: boolean
 }
 
-function isColumnNumeric<T extends Entity<T>>(column: BasicColumn<T>) {
-  return column.kind === "numeric" || column.kind === "dollars"
+function getColumnAlignment<T extends Entity<T>>(column: BasicColumn<T>): "right" | "left" {
+  return column.kind === "numeric" || column.kind === "dollars" || column.kind === "action"
+    ? "right"
+    : "left"
 }
 
 interface EnhancedTableProps<RowData extends Entity<RowData>> {
@@ -153,7 +155,7 @@ interface EnhancedTableProps<RowData extends Entity<RowData>> {
   orderBy: string
   orderLocked?: boolean
   rowCount: number
-  headCells: BasicColumn<RowData>[]
+  headCells: readonly BasicColumn<RowData>[]
   selectableRows?: boolean
   entityMeta: EntityMeta<RowData>
 }
@@ -194,7 +196,7 @@ function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTable
           .map((headCell) => (
             <TableCell
               key={`${headCell.key || headCell.field}`}
-              align={isColumnNumeric(headCell) ? "right" : "left"}
+              align={getColumnAlignment(headCell)}
               padding={headCell.disablePadding ? "none" : "default"}
               sortDirection={orderBy === headCell.field ? order : false}
             >
@@ -325,9 +327,18 @@ type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
   entityMeta: EntityMeta<T>
 }
 
+const ActionButtons: React.FunctionComponent<{
+  row: { readonly id: string }
+  onEditClick?: (row: never) => void
+  onDeleteClick?: (row: never) => void
+  disabled: boolean
+}> = ({ row, disabled }) => {
+  return <span>Edit, Delete, etc</span>
+}
+
 export const BasicTable = <RowData extends Entity<RowData>>({
   dense: denseProp,
-  columns,
+  columns: dataColumns,
   title,
   subtitle,
   rows,
@@ -379,6 +390,24 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   rows.forEach((row, index) => rowById.set(row.id, { row, index }))
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
+  const columns: readonly BasicColumn<RowData>[] = [
+    ...dataColumns,
+    {
+      key: "actions",
+      kind: "action",
+      disableSorting: true,
+      render(row) {
+        return (
+          <ActionButtons
+            row={row}
+            onEditClick={onEditClick}
+            onDeleteClick={onDeleteClick}
+            disabled={!!disabled}
+          />
+        )
+      },
+    },
+  ]
   columns.forEach((column) => {
     if (!column.field && !column.key) {
       throw new Error("must specify either a key or field for column:" + column)
@@ -550,7 +579,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                               className={cellClass}
                               key={cellId}
                               id={cellId}
-                              align={isColumnNumeric(column) ? "right" : "left"}
+                              align={getColumnAlignment(column)}
                             >
                               {value}
                             </TableCell>
