@@ -143,16 +143,27 @@ const SelectActivities: React.FunctionComponent<{
 }
 const InvoiceBookings: React.FunctionComponent<{
   entity: InvoiceComposite
-  onEditClick: (booking: Booking) => void
-  onDeleteClick: (booking: Booking) => void
-}> = ({ entity: invoice, onEditClick, onDeleteClick }) => {
+}> = ({ entity: invoice }) => {
   const classes = useStyles()
+  const [waiting, setWaiting] = useState(false)
+  const updateInvoice = useUpdateInvoice()
+
   const valuationByBookingId = new Map<string, BookingValuationCustom | BookingValuationDefault>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
   )
   if (!invoice.bookings.length) {
-    return <span />
+    return <Typography>No bookings selected yet.</Typography>
   }
+  const onEditClick = (b: Booking) => console.log("fake edit", b)
+  const onDeleteClick = (deleted: Booking) => {
+    const next: InvoiceComposite = {
+      ...invoice,
+      bookings: invoice.bookings.filter((b) => b.booking.id !== deleted.id),
+    }
+    setWaiting(true)
+    updateInvoice(invoice, next).finally(() => setWaiting(false))
+  }
+
   return (
     <EntityView<Booking, InvoiceComposite>
       useStream={() => {
@@ -167,7 +178,13 @@ const InvoiceBookings: React.FunctionComponent<{
         .build()}
       getEntities={() => invoice.bookings.map((b) => b.booking)}
       embed
-      tableProps={{ tableBodyClass: classes.noHeight, dense: true, onEditClick, onDeleteClick }}
+      tableProps={{
+        tableBodyClass: classes.noHeight,
+        dense: true,
+        disabled: waiting,
+        onEditClick,
+        onDeleteClick,
+      }}
     />
   )
 }
@@ -231,10 +248,6 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoiceStream}
               getEntity={getInvoice}
               component={InvoiceBookings}
-              componentProps={{
-                onEditClick: (b: Booking) => console.log("fake edit", b),
-                onDeleteClick: (b: Booking) => console.log("fake delete", b),
-              }}
             />
             <div />
             <Gh left>

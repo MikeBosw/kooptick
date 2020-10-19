@@ -24,15 +24,7 @@ import { Entity, EntityComparators, EntityField, EntityMeta } from "../../entity
 import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
-import {
-  Close,
-  Delete,
-  Edit,
-  EditOutlined,
-  Remove,
-  RemoveCircle,
-  RemoveCircleOutlined,
-} from "@material-ui/icons"
+import { EditOutlined, RemoveCircleOutlined } from "@material-ui/icons"
 
 Arrays.extend()
 
@@ -355,6 +347,7 @@ const ActionButtons: React.FunctionComponent<{
         <IconButton
           title={"Edit"}
           size={"small"}
+          color={"secondary"}
           disabled={disabled}
           onClick={(evt) => {
             evt.stopPropagation()
@@ -368,6 +361,7 @@ const ActionButtons: React.FunctionComponent<{
         <IconButton
           title={"Remove"}
           size={"small"}
+          color={"primary"}
           disabled={disabled}
           onClick={(evt) => {
             evt.stopPropagation()

@@ -61,12 +61,14 @@ export const invoiceFromKtg = (
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
   const client = clientFromKtg(i.client)
-  const bookings: BookingBookingValuation[] = i.invoice_bookings.map((b) => {
-    return {
-      booking: bookingFromKtg(b.booking),
-      valuation: bookingValuationFromKtg(b.booking_valuation, validation),
-    }
-  })
+  const bookings: BookingBookingValuation[] = i.invoice_bookings
+    .filter((b) => !b.deleted_from_invoice)
+    .map((b) => {
+      return {
+        booking: bookingFromKtg(b.booking),
+        valuation: bookingValuationFromKtg(b.booking_valuation, validation),
+      }
+    })
   const activities = i.invoice_activities
     .filter((a) => !a.deleted_from_invoice)
     .map((a) => a.activity)
