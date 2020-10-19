@@ -167,11 +167,9 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T> = {
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   noLabels?: boolean
-  tableProps?: BasicTableProps
+  tableProps?: BasicTableProps<T>
   untitled?: boolean
   onRowClick?: (row: T) => void
-  onEditClick?: (row: T) => void
-  onDeleteClick?: (row: T) => void
 }
 
 type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T> = EntityCommonProps<T, P> & {

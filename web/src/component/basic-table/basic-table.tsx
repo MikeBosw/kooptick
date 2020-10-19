@@ -302,15 +302,17 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   )
 }
 
-export type BasicTableProps = {
+export type BasicTableProps<T extends Entity<T>> = {
   dense?: boolean
   tableBodyClass?: string
   disabled?: boolean
   noHeader?: boolean
   lockSort?: boolean
+  onEditClick?: (row: T) => void
+  onDeleteClick?: (row: T) => void
 }
 
-type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps & {
+type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
   selectableRows?: boolean
   columns: BasicColumn<T>[]
   title?: string

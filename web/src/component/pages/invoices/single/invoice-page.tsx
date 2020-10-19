@@ -167,9 +167,7 @@ const InvoiceBookings: React.FunctionComponent<{
         .build()}
       getEntities={() => invoice.bookings.map((b) => b.booking)}
       embed
-      tableProps={{ tableBodyClass: classes.noHeight, dense: true }}
-      onEditClick={onEditClick}
-      onDeleteClick={onDeleteClick}
+      tableProps={{ tableBodyClass: classes.noHeight, dense: true, onEditClick, onDeleteClick }}
     />
   )
 }
