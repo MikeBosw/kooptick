@@ -24,6 +24,15 @@ import { Entity, EntityComparators, EntityField, EntityMeta } from "../../entity
 import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
+import {
+  Close,
+  Delete,
+  Edit,
+  EditOutlined,
+  Remove,
+  RemoveCircle,
+  RemoveCircleOutlined,
+} from "@material-ui/icons"
 
 Arrays.extend()
 
@@ -72,6 +81,9 @@ const useStyles = makeStyles((theme: Theme) =>
     },
     fullHeight: {
       height: "100%",
+    },
+    darkGray: {
+      color: theme.palette.grey["A700"],
     },
   })
 )
@@ -328,12 +340,45 @@ type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
 }
 
 const ActionButtons: React.FunctionComponent<{
-  row: { readonly id: string }
-  onEditClick?: (row: never) => void
-  onDeleteClick?: (row: never) => void
+  row: unknown
+  onEditClick?: (row: unknown) => void
+  onDeleteClick?: (row: unknown) => void
   disabled: boolean
-}> = ({ row, disabled }) => {
-  return <span>Edit, Delete, etc</span>
+}> = ({ row, disabled, onEditClick, onDeleteClick }) => {
+  const classes = useStyles()
+  if (!onEditClick && !onDeleteClick) {
+    return <span />
+  }
+  return (
+    <Gh right>
+      {onEditClick && (
+        <IconButton
+          title={"Edit"}
+          size={"small"}
+          disabled={disabled}
+          onClick={(evt) => {
+            evt.stopPropagation()
+            onEditClick(row)
+          }}
+        >
+          <EditOutlined />
+        </IconButton>
+      )}
+      {onDeleteClick && (
+        <IconButton
+          title={"Remove"}
+          size={"small"}
+          disabled={disabled}
+          onClick={(evt) => {
+            evt.stopPropagation()
+            onDeleteClick(row)
+          }}
+        >
+          <RemoveCircleOutlined />
+        </IconButton>
+      )}
+    </Gh>
+  )
 }
 
 export const BasicTable = <RowData extends Entity<RowData>>({
@@ -400,8 +445,8 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         return (
           <ActionButtons
             row={row}
-            onEditClick={onEditClick}
-            onDeleteClick={onDeleteClick}
+            onEditClick={onEditClick as (row: unknown) => void}
+            onDeleteClick={onDeleteClick as (row: unknown) => void}
             disabled={!!disabled}
           />
         )
