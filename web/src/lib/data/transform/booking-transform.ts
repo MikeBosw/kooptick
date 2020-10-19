@@ -8,7 +8,6 @@ import { stringToCents } from "../../money/money"
 import Booking, { BookingMeta, REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
 import { be } from "../../nulls"
 import { tsToDateStr } from "../../time/time"
-import Maths from "../../math/maths"
 
 export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<string, number> => {
   const topLevelFeesOptional = [
