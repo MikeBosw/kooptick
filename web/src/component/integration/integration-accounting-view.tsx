@@ -29,19 +29,19 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
         ) : (
           <div>
             <div>
-              <Typography>What invoice formula would you like to use?</Typography>
-              <p />
-              <Typography>You can change this later.</Typography>
-              <p />
-              <Typography>[invoice valuation editor]</Typography>
-            </div>
-            <p />
-            <div>
               <Typography>How would you like to define booking income?</Typography>
               <p />
               <Typography>You can change this later.</Typography>
               <p />
               <Typography>[booking valuation editor]</Typography>
+            </div>
+            <p />
+            <div>
+              <Typography>What invoice formula would you like to use?</Typography>
+              <p />
+              <Typography>You can change this later.</Typography>
+              <p />
+              <Typography>[invoice valuation editor]</Typography>
             </div>
           </div>
         )}

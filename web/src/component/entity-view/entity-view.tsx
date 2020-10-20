@@ -34,6 +34,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   createEntityContainer: {
     marginLeft: theme.spacing() * 2,
   },
+  shortTableBody: {
+    height: "58vh",
+  },
 }))
 
 export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
@@ -48,7 +51,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   isRowClickUnderway,
   selectionState,
   noLabels,
-  tableProps,
+  tableProps: tablePropsProp,
 }: EntityTableProps<T, P>): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
@@ -64,6 +67,10 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
       return
     }
     onRowClick(row)
+  }
+  const tableProps = {
+    ...tablePropsProp,
+    tableBodyClass: tablePropsProp?.tableBodyClass || (create ? classes.shortTableBody : undefined),
   }
 
   const columns: BasicColumn<T>[] = fields.map((field) => {

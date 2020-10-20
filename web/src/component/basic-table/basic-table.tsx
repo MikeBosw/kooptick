@@ -528,9 +528,8 @@ export const BasicTable = <RowData extends Entity<RowData>>({
       ? 0
       : rowsPerPage - Math.min(rowsPerPage, rows.length - page * rowsPerPage)
 
-  const bodyClass = rows.length
-    ? tableBodyClass || classes.tableScrollableCard
-    : tableBodyClass || classes.tableScrollableCardEmpty
+  const bodyClass =
+    tableBodyClass || (rows.length ? classes.tableScrollableCard : classes.tableScrollableCardEmpty)
   return (
     <div className={classes.root}>
       <EnhancedTableToolbar
