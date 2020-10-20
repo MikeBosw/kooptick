@@ -2,9 +2,9 @@ import { gql, useSubscription } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { StreamRealtiesSubscription } from "../../generated/graphql"
-import Client, { ClientMeta } from "../../entity/client"
+import Client from "../../entity/client"
 import Realty from "../../entity/realty"
-import Booking, { BookingMeta } from "../../entity/booking"
+import Booking from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
 import { NOT_SIGNED_IN } from "../error/error"
 import { clientFromKtg } from "./transform/client-transform"
@@ -96,17 +96,15 @@ export const useRealtyStream = (): KtgResult<KooptianRealties> => {
     return { loading: true }
   }
 
-  const bookingMeta = BookingMeta.create()
-  const clientMeta = ClientMeta.create()
   const realties = (info?.realty || []).map((r) => {
     const bookings: Booking[] = r.bookings
       // all their bookings have date/time/status info, but not all have financial info
       .filter((b) => !!b.hostfully_booking_order)
-      .map((b) => bookingFromKtg(b, bookingMeta))
+      .map(bookingFromKtg)
     const realty: RealtyBookings = { realty: realtyFromKtg(r), bookings }
     const c = r.client
     return {
-      client: (c && clientFromKtg(c, clientMeta)) || undefined,
+      client: (c && clientFromKtg(c)) || undefined,
       realty,
     }
   })

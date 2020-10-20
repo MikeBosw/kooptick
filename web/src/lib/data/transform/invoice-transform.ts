@@ -20,9 +20,6 @@ import { bookingValuationFromKtg } from "./booking-valuation-transform"
 import { activityFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import { BookingBookingValuation } from "../invoice-ops"
-import { BookingMeta } from "../../../entity/booking"
-import { ActivityMeta } from "../../../entity/activity"
-import { ClientMeta } from "../../../entity/client"
 
 const invoiceStubFromKtg = (i: Pick<InvoiceKtg, "id" | "archived" | "name">): Invoice => ({
   ...i,
@@ -63,23 +60,19 @@ export const invoiceFromKtg = (
   validation: "validate" | "skipValidation"
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
-  const client = clientFromKtg(i.client, ClientMeta.create())
-  const bookingMeta = BookingMeta.create()
+  const client = clientFromKtg(i.client)
   const bookings: BookingBookingValuation[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       return {
-        booking: bookingFromKtg(b.booking, bookingMeta),
+        booking: bookingFromKtg(b.booking),
         valuation: bookingValuationFromKtg(b.booking_valuation, validation),
       }
     })
-  const activityMeta = ActivityMeta.create()
   const activities = i.invoice_activities
     .filter((a) => !a.deleted_from_invoice)
     .map((a) => a.activity)
-    .map((a) => {
-      return activityFromKtg(a, activityMeta)
-    })
+    .map(activityFromKtg)
   return {
     ...invoice,
     client,

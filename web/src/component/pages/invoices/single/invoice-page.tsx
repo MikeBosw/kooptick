@@ -7,11 +7,10 @@ import {
   useInvoiceStream,
   useUpdateInvoice,
 } from "../../../../lib/data/invoice-ops"
-import { missing } from "../../../../entity/entity"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { AddCircle, AddCircleOutline, KeyboardArrowUp } from "@material-ui/icons"
+import { AddCircleOutline, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -37,7 +36,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const router = useRouter()
   const { id } = router.query
   const getInvoice = (data: KooptianInvoices) =>
-    data?.invoices.find((i) => i.id === id) || missing(InvoiceCompositeRenderMeta)
+    data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectActivities, setShowSelectActivities] = useState(false)
   const updateInvoice = useUpdateInvoice()

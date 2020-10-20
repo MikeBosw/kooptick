@@ -48,8 +48,7 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
     return { loading: true }
   }
 
-  const meta = ClientMeta.create()
-  const clients: ReadonlyArray<Client> = be(info).client.map((c) => clientFromKtg(c, meta))
+  const clients: ReadonlyArray<Client> = be(info).client.map(clientFromKtg)
 
   const data = {
     clients,

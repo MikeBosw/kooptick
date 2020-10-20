@@ -1,13 +1,13 @@
 import { Activity as ActivityKtg } from "../../../generated/graphql"
-import Activity from "../../../entity/activity"
+import Activity, { ActivityMeta } from "../../../entity/activity"
 import { EntityMeta } from "../../../entity/entity"
 
 type ActivityFromKtg = Pick<ActivityKtg, "id" | "name" | "cost_cents" | "happened_ts" | "details">
 
-export const activityFromKtg = (b: ActivityFromKtg, meta: EntityMeta<Activity>): Activity => {
+export const activityFromKtg = (b: ActivityFromKtg): Activity => {
   return {
     kind: "activity",
-    meta,
+    meta: ActivityMeta.create(),
     id: b.id,
     name: b.name,
     happenedTs: b.happened_ts,

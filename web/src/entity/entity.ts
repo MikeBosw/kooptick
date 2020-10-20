@@ -89,12 +89,6 @@ export const asMissing = <T extends Entity<T>>(
   return entity as MissingEntity<T>
 }
 
-export const missing = <T extends Entity<T>>(
-  metaFactory: EntityMetaFactory<T>
-): MissingEntity<T> => {
-  return { ...metaFactory.create(), missing: true }
-}
-
 export class EntityMetaBuilder<T extends Entity<T>> {
   private meta: EntityMeta<T>
 
@@ -178,13 +172,17 @@ export type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T
 export interface EntityMetaFactory<T extends Entity<T>> {
   readonly create: () => EntityMeta<T>
   readonly builder: () => EntityMetaBuilder<T>
+  readonly missing: () => MissingEntity<T>
 }
 
 export const entityMetaFactory = <T extends Entity<T>>(
   create: () => EntityMeta<T>
 ): EntityMetaFactory<T> => {
+  const present = create()
+  const empty: MissingEntity<T> = { ...create(), missing: true }
   return {
-    create,
+    create: () => present,
     builder: () => EntityMetaBuilder.of(create()),
+    missing: () => empty,
   }
 }
