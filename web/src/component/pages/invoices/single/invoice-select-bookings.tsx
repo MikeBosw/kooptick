@@ -66,6 +66,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     // this view is for selecting new bookings to add, not toggling existing ones
     return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
   })
+  console.log("zero style:", stylez.zero)
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />

@@ -11,7 +11,7 @@ import { missing } from "../../../../entity/entity"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { Add, KeyboardArrowUp } from "@material-ui/icons"
+import { AddCircle, AddCircleOutline, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -51,6 +51,7 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoiceStream}
               getEntity={getInvoice}
               fields={["name", "client"]}
+              focus={"name"}
               meta={InvoiceCompositeRenderMeta}
               update={async (prev, next) => {
                 await updateInvoice(prev, next)
@@ -63,7 +64,7 @@ const InvoicePage: React.FunctionComponent = () => {
                 color={"secondary"}
                 onClick={() => setShowSelectBookings(!showSelectBookings)}
               >
-                {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
+                {showSelectBookings ? <KeyboardArrowUp /> : <AddCircleOutline />}
               </IconButton>
             </Gh>
             <InvoiceSelectBookings
@@ -85,7 +86,7 @@ const InvoicePage: React.FunctionComponent = () => {
                 color={showSelectActivities ? "primary" : "secondary"}
                 onClick={() => setShowSelectActivities(!showSelectActivities)}
               >
-                {showSelectActivities ? <KeyboardArrowUp /> : <Add />}
+                {showSelectActivities ? <KeyboardArrowUp /> : <AddCircleOutline />}
               </IconButton>
             </Gh>
             <InvoiceSelectActivities invoiceId={`${id}`} show={showSelectActivities} />

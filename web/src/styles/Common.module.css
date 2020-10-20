@@ -1,4 +1,4 @@
-.zero {
+.zero, .zero:last-child, .zero:first-child, .zero:hover, .zero::before, .zero::after {
   width: 0;
   height: 0;
   display: none;

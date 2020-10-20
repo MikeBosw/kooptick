@@ -1,10 +1,12 @@
 import React, { ReactElement, useState } from "react"
-import { Card, CardContent, Grid } from "@material-ui/core"
+import { Card, CardContent } from "@material-ui/core"
 import { asEntity, Entity, EntityField, EntityMeta, MapToEntity } from "../../entity/entity"
 import WhenReady from "../when-ready"
 import { KtgResult } from "../../lib/ktg/ktg"
 import Wrap from "../wrap"
 import EntityFieldView from "./entity-field-view"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
 
 export default function EntityViewSingle<T extends Entity<T>, Data, P extends Entity<P> = T>({
   useStream,
@@ -28,58 +30,37 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   const entity = data && asEntity(getEntity(data))
 
   return (
-    <Grid
-      container
-      direction={"column"}
-      justify={"center"}
-      alignContent={"center"}
-      alignItems={"center"}
-      spacing={0}
-    >
-      <Grid item>
-        <WhenReady loading={loading}>
-          <Wrap
-            when={!embed}
-            wrapper={({ children }) => (
-              <Card>
-                <CardContent>{children}</CardContent>
-              </Card>
-            )}
-          >
-            <Grid
-              container
-              direction={"column"}
-              justify={"center"}
-              alignContent={"center"}
-              alignItems={"center"}
-              spacing={2}
-            >
-              <Grid item>
-                <div style={{ minWidth: "50vw" }} />
-              </Grid>
-              {fields.map((field: EntityField<T>) => {
-                if (!entity) {
-                  return undefined
-                }
-                return (
-                  <Grid item key={`${field}`}>
-                    <EntityFieldView
-                      disabled={isUpdating}
-                      entity={entity}
-                      field={field}
-                      onUpdate={(prev, next) => {
-                        setIsUpdating(true)
-                        update(prev, next).finally(() => setIsUpdating(false))
-                      }}
-                      focus={field === focus}
-                    />
-                  </Grid>
-                )
-              })}
-            </Grid>
-          </Wrap>
-        </WhenReady>
-      </Grid>
-    </Grid>
+    <WhenReady loading={loading}>
+      <Wrap
+        when={!embed}
+        wrapper={({ children }) => (
+          <Card>
+            <CardContent>{children}</CardContent>
+          </Card>
+        )}
+      >
+        <Gv>
+          {fields.map((field: EntityField<T>) => {
+            if (!entity) {
+              return undefined
+            }
+            return (
+              <Gh key={`${field}`}>
+                <EntityFieldView
+                  disabled={isUpdating}
+                  entity={entity}
+                  field={field}
+                  onUpdate={(prev, next) => {
+                    setIsUpdating(true)
+                    update(prev, next).finally(() => setIsUpdating(false))
+                  }}
+                  focus={field === focus}
+                />
+              </Gh>
+            )
+          })}
+        </Gv>
+      </Wrap>
+    </WhenReady>
   )
 }

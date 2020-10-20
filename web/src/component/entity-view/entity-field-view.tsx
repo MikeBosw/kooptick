@@ -52,7 +52,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
   const [value, setValue] = useState<string>(`${entity[field]}`)
   const meta = entity.meta.fields[field]
   if (!meta.modifiable || typeof entity[field] !== "string") {
-    const rendered = (meta.render || ((v) => `${v}`))(entity[field])
+    const rendered = (meta.render || ((v) => `${v}`))(entity[field], entity)
     return typeof rendered === "string" ? (
       <TextField
         size={"small"}
@@ -70,6 +70,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
       rendered
     )
   }
+  console.log("auto-focus:", !!focus)
   return (
     <TextField
       size={"small"}
