@@ -7,7 +7,8 @@
     - When client has no realties, offer redirect to client<>realty linking page
 * Make sure booking valuation formulas are normalized when in string form
 * Once booking valuation is more fleshed out, merge the BVDefault and BVCustom types?
-* Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)  
+* Add invoice-level formulas to database for invoice customization (e.g., payout vs charge-back)
+* Switch invoice STREAM_ALL from subscription to query for performance and to make caching work  
 * Handle case where user creates a client manually and then also creates it in Hostfully and
   there's thus a conflict
 * Revise all the revision triggers to include `IF (OLD IS NULL) OR (NEW IS DISTINCT FROM OLD) THEN`

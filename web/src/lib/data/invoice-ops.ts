@@ -5,6 +5,7 @@ import { NOT_SIGNED_IN } from "../error/error"
 import {
   CreateInvoiceMutation,
   StreamInvoicesSubscription,
+  StreamInvoicesSubscriptionVariables,
   UpdateInvoiceMutation,
 } from "../../generated/graphql"
 import { be } from "../nulls"
@@ -21,6 +22,9 @@ import { AlertError } from "../alerts/alerts"
 
 Arrays.extend()
 
+// According to apollographql.com/docs/angular/features/subscriptions/#when-to-use-subscriptions, we
+// should not be using a subscription here. "In most cases, intermittent polling or manual
+// refetching are actually the best way to keep your client up to date." Whoops.
 const STREAM_ALL = gql`
   subscription StreamInvoices($username: String!) {
     invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
@@ -72,6 +76,37 @@ const STREAM_ALL = gql`
           hostfully_booking_order {
             blob
           }
+        }
+        id
+        booking_valuation {
+          field_names
+          id
+          named_fee_formulas
+          net_income_formula
+          is_default
+        }
+      }
+    }
+  }
+`
+// Depending on how you interpret apollo docs, a refetch of this query supposedly updates the cache,
+// which supposedly should affect consumers of the STREAM_ALL subscription.
+const QUERY_ONE = gql`
+  query GetInvoice($id: uuid!) {
+    invoice(where: { id: { _eq: $id } }) {
+      archived
+      name
+      id
+      invoice_activities {
+        activity {
+          id
+        }
+        deleted_from_invoice
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking {
+          id
         }
         id
         booking_valuation {
@@ -217,9 +252,9 @@ export const useUpdateInvoice = (): ((
   invoiceOld: InvoiceComposite,
   invoiceNew: InvoiceComposite
 ) => Promise<InvoiceComposite>) => {
-  const { ktg } = useAuth()
+  const { ktg, kooptian } = useAuth()
   return async (old, updated) => {
-    if (!ktg) {
+    if (!ktg || !kooptian) {
       throw new Error("Kooptian was not logged in but somehow was able to try to upsert bookings")
     }
     if (old.id !== updated.id) {
@@ -245,6 +280,8 @@ export const useUpdateInvoice = (): ((
       update = await ktg.mutate<UpdateInvoiceMutation>({
         mutation: UPDATE_INVOICE,
         variables: { bookings, invoiceArchived, invoiceName },
+        refetchQueries: [{ query: QUERY_ONE, variables: { id: updated.id } }],
+        awaitRefetchQueries: true,
       })
     } catch (e) {
       console.log("error attempting to upsert invoices:", e)
@@ -308,7 +345,10 @@ export const useInvoiceStream = (): KtgResult<KooptianInvoices> => {
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
-  const { data: info, error, loading } = useSubscription<StreamInvoicesSubscription>(STREAM_ALL, {
+  const { data: info, error, loading } = useSubscription<
+    StreamInvoicesSubscription,
+    StreamInvoicesSubscriptionVariables
+  >(STREAM_ALL, {
     variables: { username: kooptian.username },
   })
   if (cached && loading) {
