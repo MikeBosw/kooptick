@@ -1,6 +1,6 @@
 import { RealtyMeta } from "../../entity/realty"
-import { meta } from "../../entity/entity"
+import { entityMetaFactory, meta } from "../../entity/entity"
 
-const RealtyRenderMeta = meta(RealtyMeta).build()
+const RealtyRenderMeta = entityMetaFactory(() => RealtyMeta.builder().build())
 
 export default RealtyRenderMeta

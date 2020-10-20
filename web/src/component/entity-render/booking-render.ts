@@ -1,11 +1,5 @@
-import Booking, { BookingMeta } from "../../entity/booking"
-import {
-  EntityMeta,
-  meta,
-  EntityMetaFactory,
-  EntityMetaBuilder,
-  entityMetaFactory,
-} from "../../entity/entity"
+import { BookingMeta } from "../../entity/booking"
+import { entityMetaFactory } from "../../entity/entity"
 import { timeRangeToDateStr, tsToDateStr } from "../../lib/time/time"
 
 const BookingRenderMeta = entityMetaFactory(() =>

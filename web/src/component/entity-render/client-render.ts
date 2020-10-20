@@ -1,6 +1,6 @@
 import { ClientMeta } from "../../entity/client"
-import { meta } from "../../entity/entity"
+import { entityMetaFactory } from "../../entity/entity"
 
-const ClientRenderMeta = meta(ClientMeta).build()
+const ClientRenderMeta = entityMetaFactory(() => ClientMeta.builder().build())
 
 export default ClientRenderMeta

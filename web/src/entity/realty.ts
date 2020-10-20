@@ -1,5 +1,5 @@
 import Address from "./address"
-import { Entity, EntityMeta } from "./entity"
+import { Entity, entityMetaFactory } from "./entity"
 
 export default interface Realty extends Entity<Realty> {
   readonly kind: "realty"
@@ -8,7 +8,7 @@ export default interface Realty extends Entity<Realty> {
   readonly address: Address
 }
 
-export const RealtyMeta: EntityMeta<Realty> = {
+export const RealtyMeta = entityMetaFactory<Realty>(() => ({
   sort: ["name"],
   kind: "realty",
   path: "realties",
@@ -20,4 +20,4 @@ export const RealtyMeta: EntityMeta<Realty> = {
     address: { name: "Address" },
     name: { name: "Name" },
   },
-}
+}))

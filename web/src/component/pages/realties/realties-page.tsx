@@ -24,7 +24,7 @@ const RealtiesPage: React.FunctionComponent = () => {
             useStream={useRealtyStream}
             getEntities={getRealties}
             fields={["name"]}
-            meta={RealtyRenderMeta}
+            meta={RealtyRenderMeta.create()}
           />
         </Grid>
       </Grid>

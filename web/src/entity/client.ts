@@ -1,4 +1,4 @@
-import { Entity, EntityMeta } from "./entity"
+import { Entity, entityMetaFactory } from "./entity"
 
 export default interface Client extends Entity<Client> {
   readonly kind: "client"
@@ -9,7 +9,7 @@ export default interface Client extends Entity<Client> {
   readonly email: string
 }
 
-export const ClientMeta: EntityMeta<Client> = {
+export const ClientMeta = entityMetaFactory<Client>(() => ({
   sort: ["lastName", "firstName"],
   kind: "client",
   words: {
@@ -23,4 +23,4 @@ export const ClientMeta: EntityMeta<Client> = {
     lastName: { name: "Last" },
     email: { name: "Email" },
   },
-}
+}))

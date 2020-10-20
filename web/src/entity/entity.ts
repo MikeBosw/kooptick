@@ -89,8 +89,10 @@ export const asMissing = <T extends Entity<T>>(
   return entity as MissingEntity<T>
 }
 
-export const missing = <T extends Entity<T>>(meta: EntityMeta<T>): MissingEntity<T> => {
-  return { ...meta, missing: true }
+export const missing = <T extends Entity<T>>(
+  metaFactory: EntityMetaFactory<T>
+): MissingEntity<T> => {
+  return { ...metaFactory.create(), missing: true }
 }
 
 export class EntityMetaBuilder<T extends Entity<T>> {

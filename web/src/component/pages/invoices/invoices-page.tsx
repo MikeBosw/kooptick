@@ -22,7 +22,7 @@ const InvoicesPage: React.FunctionComponent = () => {
             useStream={useInvoiceStream}
             getEntities={getInvoices}
             fields={["name", "client"]}
-            meta={InvoiceCompositeRenderMeta}
+            meta={InvoiceCompositeRenderMeta.create()}
             create
           />
         </Grid>
