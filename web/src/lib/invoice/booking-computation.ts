@@ -9,6 +9,8 @@ import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be } from "../nulls"
 import { computeRevenueCents } from "./invoice-computation"
+import { MathNode } from "mathjs"
+import { toSentenceCase } from "../text/text"
 
 export type BookingValuationFormula = { expression: string }
 
@@ -108,14 +110,14 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
     return result * 100
   }
 
-  computeFieldScope(booking: Booking): { [k in string]: number } {
+  computeFieldScope(booking?: Booking): { [k in string]: number } {
     const resultByVarName = new Map<string, number>()
     const scope: { [k in string]: number } = {
-      revenue: computeRevenueCents(booking) / 100,
+      revenue: booking ? computeRevenueCents(booking) / 100 : 0,
     }
     this.namedFees.forEach((f) => {
       if (f.kind === "fee-vendor") {
-        resultByVarName.set(f.varName, (booking.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0)
+        resultByVarName.set(f.varName, (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0)
       }
     })
     function compute(formula: BookingValuationFormula): number {
@@ -130,6 +132,20 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
       scope[varName] = result
     })
     return scope
+  }
+
+  toString(): string {
+    const expression = Maths.parse(this.netIncome.expression, this.computeFieldScope())
+    const symbols = expression.filter((node) => node.isSymbolNode)
+    symbols.forEach((s) => {
+      const fee = this.namedFees.find((f) => f.varName === s.name)
+      if (!fee) {
+        s.name = be(s.name).toLowerCase()
+      } else {
+        s.name = (fee.kind === "fee-vendor" ? fee.vendorFeeName : fee.displayName).toLowerCase()
+      }
+    })
+    return expression.toString()
   }
 }
 

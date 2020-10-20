@@ -167,27 +167,29 @@ const InvoiceBookings: React.FunctionComponent<{
   }
 
   return (
-    <EntityView<Booking, InvoiceComposite>
-      useStream={() => {
-        return { data: invoice, loading: false }
-      }}
-      fields={["range", "revenueCents", "feeCentsByName"]}
-      meta={meta(BookingRenderMeta)
-        .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenueCents(b)))
-        .withRender("feeCentsByName", (f, b) =>
-          centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
-        )
-        .build()}
-      getEntities={() => invoice.bookings.map((b) => b.booking)}
-      embed
-      tableProps={{
-        tableBodyClass: classes.noHeight,
-        dense: true,
-        disabled: waiting,
-        onEditClick,
-        onDeleteClick,
-      }}
-    />
+    <Gv>
+      <EntityView<Booking, InvoiceComposite>
+        useStream={() => {
+          return { data: invoice, loading: false }
+        }}
+        fields={["range", "revenueCents", "feeCentsByName"]}
+        meta={meta(BookingRenderMeta)
+          .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenueCents(b)))
+          .withRender("feeCentsByName", (f, b) =>
+            centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
+          )
+          .build()}
+        getEntities={() => invoice.bookings.map((b) => b.booking)}
+        embed
+        tableProps={{
+          tableBodyClass: classes.noHeight,
+          dense: true,
+          disabled: waiting,
+          onEditClick,
+          onDeleteClick,
+        }}
+      />
+    </Gv>
   )
 }
 const InvoiceActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({ entity }) => {
