@@ -70,7 +70,6 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
       rendered
     )
   }
-  console.log("auto-focus:", !!focus)
   return (
     <TextField
       size={"small"}

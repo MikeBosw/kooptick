@@ -101,7 +101,11 @@ export class EntityMetaBuilder<T extends Entity<T>> {
   }
 
   static of<T extends Entity<T>>(meta: EntityMeta<T>): EntityMetaBuilder<T> {
-    return new EntityMetaBuilder(meta)
+    const copy = { ...meta }
+    if (copy === meta) {
+      throw new Error("something went wrong")
+    }
+    return new EntityMetaBuilder(copy)
   }
 
   withRender<K extends EntityField<T>>(
@@ -122,7 +126,7 @@ export class EntityMetaBuilder<T extends Entity<T>> {
   }
 
   build(): EntityMeta<T> {
-    return this.meta
+    return { ...this.meta }
   }
 
   private static withFieldMeta<T extends Entity<T>, K extends EntityField<T>>(
@@ -168,3 +172,17 @@ export const comparators = <T extends Entity<T>, K extends keyof T = keyof T>(
 }
 
 export type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined
+
+export interface EntityMetaFactory<T extends Entity<T>> {
+  readonly create: () => EntityMeta<T>
+  readonly builder: () => EntityMetaBuilder<T>
+}
+
+export const entityMetaFactory = <T extends Entity<T>>(
+  create: () => EntityMeta<T>
+): EntityMetaFactory<T> => {
+  return {
+    create,
+    builder: () => EntityMetaBuilder.of(create()),
+  }
+}

@@ -48,12 +48,13 @@ const InvoiceViewBookings: React.FunctionComponent<{
         useStream={() => {
           return { data: invoice, loading: false }
         }}
-        fields={["range", "revenueCents", "feeCentsByName"]}
-        meta={meta(BookingRenderMeta)
+        fields={["range", "revenueCents", "feeCentsByName", "status"]}
+        meta={meta(BookingRenderMeta.create())
           .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenueCents(b)))
           .withRender("feeCentsByName", (f, b) =>
             centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
           )
+          .withRender("status", (s) => s.replaceAll("_", " ").toLowerCase().split(" ")[0])
           .build()}
         getEntities={() => invoice.bookings.map((b) => b.booking)}
         embed

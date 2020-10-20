@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { useInvoiceStream, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import Booking from "../../../../entity/booking"
+import Booking, { BookingMeta } from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
 import { DEFAULT_BOOKING_VALUATION } from "../../../../lib/invoice/booking-computation"
 import { isReady } from "../../../../lib/ktg/ktg"
@@ -66,13 +66,12 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     // this view is for selecting new bookings to add, not toggling existing ones
     return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
   })
-  console.log("zero style:", stylez.zero)
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
         <EntitySelectByDate
-          meta={meta(BookingRenderMeta)
+          meta={meta(BookingRenderMeta.create())
             .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""))
             .withHeader("status", () => " ")
             .build()}

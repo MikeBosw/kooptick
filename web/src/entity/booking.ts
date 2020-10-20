@@ -1,4 +1,4 @@
-import { Entity, EntityMeta } from "./entity"
+import { Entity, entityMetaFactory } from "./entity"
 import { compareTimeRange, TimeRange } from "../lib/time/time"
 
 /**
@@ -23,7 +23,7 @@ export default interface Booking extends Entity<Booking> {
   readonly guest: string
 }
 
-export const BookingMeta: EntityMeta<Booking> = {
+export const BookingMeta = entityMetaFactory<Booking>(() => ({
   sort: ["range"],
   kind: "booking",
   words: {
@@ -40,4 +40,4 @@ export const BookingMeta: EntityMeta<Booking> = {
     revenueCents: { name: "Revenue", contentType: "dollars" },
     feeCentsByName: { name: "Fees", contentType: "dollars" },
   },
-}
+}))

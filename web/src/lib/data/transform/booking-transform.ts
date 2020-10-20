@@ -5,9 +5,10 @@ import {
   Maybe,
 } from "../../../generated/graphql"
 import { stringToCents } from "../../money/money"
-import Booking, { BookingMeta, REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
+import Booking, { REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
 import { be } from "../../nulls"
 import { tsToDateStr } from "../../time/time"
+import { EntityMeta } from "../../../entity/entity"
 
 export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<string, number> => {
   const topLevelFeesOptional = [
@@ -56,7 +57,7 @@ type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
   hostfully_booking_order?: Maybe<Pick<HostfullyBookingOrder, "blob">>
 }
 
-export const bookingFromKtg = (b: BookingFromKtg): Booking => {
+export const bookingFromKtg = (b: BookingFromKtg, meta: EntityMeta<Booking>): Booking => {
   const order = be(b.hostfully_booking_order)
   const lead = be(b.hostfully_booking_lead)
   const startTs = new Date(b.start_ts).getTime()
@@ -64,7 +65,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   return {
     id: b.id,
     kind: "booking",
-    meta: BookingMeta,
+    meta,
     startTs,
     endTs,
     range: { startTs, endTs },

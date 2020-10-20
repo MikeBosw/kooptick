@@ -20,6 +20,7 @@ import { bookingValuationFromKtg } from "./booking-valuation-transform"
 import { activityFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import { BookingBookingValuation } from "../invoice-ops"
+import { BookingMeta } from "../../../entity/booking"
 
 const invoiceStubFromKtg = (i: Pick<InvoiceKtg, "id" | "archived" | "name">): Invoice => ({
   ...i,
@@ -65,7 +66,7 @@ export const invoiceFromKtg = (
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       return {
-        booking: bookingFromKtg(b.booking),
+        booking: bookingFromKtg(b.booking, BookingMeta.create()),
         valuation: bookingValuationFromKtg(b.booking_valuation, validation),
       }
     })

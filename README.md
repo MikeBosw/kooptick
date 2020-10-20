@@ -2,6 +2,11 @@
 
 ## TODO
 
+* SETUP screen
+    - Ignore duplicate / unused clients
+    - Ignore unused realties
+    - Link any unlinked realties to clients
+    - Define booking income formula
 * Invoice creation screen
     - Booking valuation editor
     - When client has no realties, offer redirect to client<>realty linking page

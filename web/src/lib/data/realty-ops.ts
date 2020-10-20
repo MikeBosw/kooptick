@@ -4,7 +4,7 @@ import { useAuth } from "../auth/auth-context"
 import { StreamRealtiesSubscription } from "../../generated/graphql"
 import Client from "../../entity/client"
 import Realty from "../../entity/realty"
-import Booking from "../../entity/booking"
+import Booking, { BookingMeta } from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
 import { NOT_SIGNED_IN } from "../error/error"
 import { clientFromKtg } from "./transform/client-transform"
@@ -97,10 +97,11 @@ export const useRealtyStream = (): KtgResult<KooptianRealties> => {
   }
 
   const realties = (info?.realty || []).map((r) => {
+    const meta = BookingMeta.create()
     const bookings: Booking[] = r.bookings
       // all their bookings have date/time/status info, but not all have financial info
       .filter((b) => !!b.hostfully_booking_order)
-      .map(bookingFromKtg)
+      .map((b) => bookingFromKtg(b, meta))
     const realty: RealtyBookings = { realty: realtyFromKtg(r), bookings }
     const c = r.client
     return {
