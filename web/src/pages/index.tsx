@@ -1,6 +1,5 @@
 import React, { useEffect } from "react"
 import styles from "../styles/Home.module.css"
-import stylez from "../styles/Home.module.css"
 import { SignInLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
@@ -56,7 +55,7 @@ const SignedOutElement: React.FunctionComponent = () => {
     <span>
       <Logo />
 
-      <p className={stylez.spacer} />
+      <p className={styles.spacer} />
 
       <p className={styles.description}>Invoicing for Hostfully.</p>
 

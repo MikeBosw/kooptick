@@ -1,0 +1,75 @@
+import React, { useState } from "react"
+import InvoiceComposite from "../../../../entity/invoice-composite"
+import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+import BookingValuationCustom, {
+  BookingValuationDefault,
+} from "../../../../entity/booking-valuation"
+import { Typography } from "@material-ui/core"
+import Booking from "../../../../entity/booking"
+import Gv from "../../../grid/gv"
+import EntityView from "../../../entity-view/entity-view"
+import { meta } from "../../../../entity/entity"
+import BookingRenderMeta from "../../../entity-render/booking-render"
+import { centsToDollarString } from "../../../../lib/money/money"
+import { computeFees, computeRevenueCents } from "../../../../lib/invoice/invoice-computation"
+import { be } from "../../../../lib/nulls"
+import { makeStyles } from "@material-ui/core/styles"
+
+const useStyles = makeStyles(() => ({
+  noHeight: {},
+}))
+
+const InvoiceViewBookings: React.FunctionComponent<{
+  entity: InvoiceComposite
+}> = ({ entity: invoice }) => {
+  const classes = useStyles()
+  const [waiting, setWaiting] = useState(false)
+  const updateInvoice = useUpdateInvoice()
+
+  const valuationByBookingId = new Map<string, BookingValuationCustom | BookingValuationDefault>(
+    invoice.bookings.map((b) => [b.booking.id, b.valuation])
+  )
+  if (!invoice.bookings.length) {
+    return <Typography>No bookings selected yet.</Typography>
+  }
+  const onEditClick = (b: Booking) => console.log("fake edit", b)
+  const onDeleteClick = (deleted: Booking) => {
+    const next: InvoiceComposite = {
+      ...invoice,
+      bookings: invoice.bookings.filter((b) => b.booking.id !== deleted.id),
+    }
+    setWaiting(true)
+    updateInvoice(invoice, next).finally(() => setWaiting(false))
+  }
+
+  return (
+    <Gv>
+      <EntityView<Booking, InvoiceComposite>
+        useStream={() => {
+          return { data: invoice, loading: false }
+        }}
+        fields={["range", "revenueCents", "feeCentsByName"]}
+        meta={meta(BookingRenderMeta)
+          .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenueCents(b)))
+          .withRender("feeCentsByName", (f, b) =>
+            centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
+          )
+          .build()}
+        getEntities={() => invoice.bookings.map((b) => b.booking)}
+        embed
+        onRowClick={() => {
+          // do nothing here
+        }}
+        tableProps={{
+          tableBodyClass: classes.noHeight,
+          dense: true,
+          disabled: waiting,
+          onEditClick,
+          onDeleteClick,
+        }}
+      />
+    </Gv>
+  )
+}
+
+export default InvoiceViewBookings
