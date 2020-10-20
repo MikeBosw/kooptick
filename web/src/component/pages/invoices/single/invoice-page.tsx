@@ -74,12 +74,14 @@ const SelectBookings: React.FunctionComponent<{
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
-    console.log("new booking ids:", newBookingIds)
+    const bookings = invoice.bookings.concat(
+      be(realty)
+        .bookings.filter((b) => newBookingIds.has(b.id))
+        .map((b) => ({ booking: b, valuation: DEFAULT_BOOKING_VALUATION }))
+    )
     updateInvoice(invoice, {
       ...invoice,
-      bookings: be(realty)
-        .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) => ({ booking: b, valuation: DEFAULT_BOOKING_VALUATION })),
+      bookings,
     }).finally(() => {
       setShouldSave(false)
       onSave()
