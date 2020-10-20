@@ -1,4 +1,4 @@
-import { entityMetaFactory, meta } from "../../entity/entity"
+import { entityMetaFactory } from "../../entity/entity"
 import { InvoiceCompositeMeta } from "../../entity/invoice-composite"
 
 const InvoiceCompositeRenderMeta = entityMetaFactory(() =>

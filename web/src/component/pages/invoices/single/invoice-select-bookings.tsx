@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { useInvoiceStream, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import Booking, { BookingMeta } from "../../../../entity/booking"
+import Booking from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
 import { DEFAULT_BOOKING_VALUATION } from "../../../../lib/invoice/booking-computation"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Accordion from "@material-ui/core/Accordion"
 import { AccordionDetails, AccordionSummary } from "@material-ui/core"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
-import { meta } from "../../../../entity/entity"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
@@ -71,7 +70,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
         <EntitySelectByDate
-          meta={meta(BookingRenderMeta.create())
+          meta={BookingRenderMeta.builder()
             .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""))
             .withHeader("status", () => " ")
             .build()}

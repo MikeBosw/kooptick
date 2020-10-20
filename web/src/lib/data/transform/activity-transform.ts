@@ -1,5 +1,5 @@
 import { Activity as ActivityKtg } from "../../../generated/graphql"
-import Activity, { ActivityMeta } from "../../../entity/activity"
+import Activity from "../../../entity/activity"
 import { EntityMeta } from "../../../entity/entity"
 
 type ActivityFromKtg = Pick<ActivityKtg, "id" | "name" | "cost_cents" | "happened_ts" | "details">

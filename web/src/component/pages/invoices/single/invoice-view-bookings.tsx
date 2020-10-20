@@ -8,7 +8,6 @@ import { Typography } from "@material-ui/core"
 import Booking from "../../../../entity/booking"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
-import { meta } from "../../../../entity/entity"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { computeFees, computeRevenueCents } from "../../../../lib/invoice/invoice-computation"
@@ -49,7 +48,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
           return { data: invoice, loading: false }
         }}
         fields={["range", "revenueCents", "feeCentsByName", "status"]}
-        meta={meta(BookingRenderMeta.create())
+        meta={BookingRenderMeta.builder()
           .withRender("revenueCents", (r, b) => centsToDollarString(computeRevenueCents(b)))
           .withRender("feeCentsByName", (f, b) =>
             centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))

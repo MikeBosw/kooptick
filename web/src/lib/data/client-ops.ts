@@ -1,6 +1,6 @@
 import { gql, useSubscription } from "@apollo/client"
 import Kooptian from "../../entity/kooptian"
-import Client from "../../entity/client"
+import Client, { ClientMeta } from "../../entity/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
@@ -48,7 +48,8 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
     return { loading: true }
   }
 
-  const clients: ReadonlyArray<Client> = be(info).client.map(clientFromKtg)
+  const meta = ClientMeta.create()
+  const clients: ReadonlyArray<Client> = be(info).client.map((c) => clientFromKtg(c, meta))
 
   const data = {
     clients,

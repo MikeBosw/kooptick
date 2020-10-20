@@ -9,8 +9,6 @@ import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be } from "../nulls"
 import { computeRevenueCents } from "./invoice-computation"
-import { MathNode } from "mathjs"
-import { toSentenceCase } from "../text/text"
 
 export type BookingValuationFormula = { expression: string }
 
