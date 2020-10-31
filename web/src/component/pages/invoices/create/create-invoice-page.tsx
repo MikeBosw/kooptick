@@ -77,7 +77,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
                 useStream={useClientStream}
                 getEntities={getClients}
                 fields={["firstName", "lastName"]}
-                meta={ClientRenderMeta}
+                meta={ClientRenderMeta.create()}
                 embed={true}
                 onRowClick={setClient}
                 isRowClickUnderway={loading}

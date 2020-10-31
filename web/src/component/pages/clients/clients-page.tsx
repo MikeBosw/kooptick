@@ -23,7 +23,7 @@ const ClientsPage: React.FunctionComponent = () => {
             useStream={useClientStream}
             getEntities={getClients}
             fields={["firstName", "lastName"]}
-            meta={ClientRenderMeta}
+            meta={ClientRenderMeta.create()}
           />
         </Grid>
       </Grid>

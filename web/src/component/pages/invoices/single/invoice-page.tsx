@@ -51,7 +51,7 @@ const InvoicePage: React.FunctionComponent = () => {
               getEntity={getInvoice}
               fields={["name", "client"]}
               focus={"name"}
-              meta={InvoiceCompositeRenderMeta}
+              meta={InvoiceCompositeRenderMeta.create()}
               update={async (prev, next) => {
                 await updateInvoice(prev, next)
               }}
@@ -73,7 +73,7 @@ const InvoicePage: React.FunctionComponent = () => {
               onCancel={() => setShowSelectBookings(false)}
             />
             <WithEntity
-              meta={InvoiceCompositeRenderMeta}
+              meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoiceStream}
               getEntity={getInvoice}
               component={InvoiceViewBookings}
@@ -90,7 +90,7 @@ const InvoicePage: React.FunctionComponent = () => {
             </Gh>
             <InvoiceSelectActivities invoiceId={`${id}`} show={showSelectActivities} />
             <WithEntity
-              meta={InvoiceCompositeRenderMeta}
+              meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoiceStream}
               getEntity={getInvoice}
               component={InvoiceViewActivities}
