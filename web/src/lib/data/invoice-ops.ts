@@ -12,7 +12,7 @@ import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
 import Booking from "../../entity/booking"
-import BookingValuationCustom, { BookingValuationDefault } from "../../entity/booking-valuation"
+import { BookingValuation } from "../../entity/booking-valuation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import Client from "../../entity/client"
 import Arrays from "../arrays"
@@ -213,7 +213,7 @@ let cached: KooptianInvoices | undefined
 
 export type BookingBookingValuation = {
   readonly booking: Booking
-  readonly valuation: BookingValuationCustom | BookingValuationDefault
+  readonly valuation: BookingValuation
 }
 
 export type KooptianInvoices = {

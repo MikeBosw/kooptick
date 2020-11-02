@@ -1,5 +1,5 @@
 import { BookingValuation as BookingValuationKtg } from "../../../generated/graphql"
-import BookingValuationCustom, { BookingValuationDefault } from "../../../entity/booking-valuation"
+import { BookingValuation } from "../../../entity/booking-valuation"
 import {
   createBookingValuation,
   DEFAULT_BOOKING_VALUATION,
@@ -13,7 +13,7 @@ type BookingValuationFromKtg = Pick<
 export const bookingValuationFromKtg = (
   b: BookingValuationFromKtg,
   validation: "validate" | "skipValidation"
-): BookingValuationCustom | BookingValuationDefault => {
+): BookingValuation => {
   if (b.is_default) {
     return DEFAULT_BOOKING_VALUATION
   }

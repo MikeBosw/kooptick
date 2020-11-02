@@ -13,6 +13,7 @@ import {
   TextField,
   Typography,
 } from "@material-ui/core"
+import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
 
 export const IntegrationStartView: React.FunctionComponent<{
   onStart: () => void
@@ -21,6 +22,7 @@ export const IntegrationStartView: React.FunctionComponent<{
   if (!process.browser) {
     return <span />
   }
+  useEnsureDefaultBookingValuation()
   const { alerter } = useAlerts()
   const router = useRouter()
   const [requestInFlight, setRequestInFlight] = useState(false)

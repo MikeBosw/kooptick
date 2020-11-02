@@ -3,14 +3,13 @@ import BookingValuationCustom, {
   BookingNamedFee,
   BookingValuation,
   BookingValuationDefault,
+  BookingValuationFormula,
 } from "../../entity/booking-valuation"
 import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be } from "../nulls"
 import { computeRevenueCents } from "./invoice-computation"
-
-export type BookingValuationFormula = { expression: string }
 
 export type BookingNamedFees = readonly BookingNamedFee[]
 
@@ -29,9 +28,10 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
   private static readonly validated = new Set<string>()
 
   public readonly id: IsDefault<T, "NO_ID", string>
-  private readonly netIncome: BookingValuationFormula
-  private readonly namedFees: BookingNamedFees
+  public readonly netIncome: BookingValuationFormula
+  public readonly namedFees: BookingNamedFees
   public readonly isDefault: IsDefault<T, true, undefined>
+  public readonly default: boolean
 
   constructor(
     isDefault: T,
@@ -52,6 +52,7 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
     this.netIncome = netIncome
     this.namedFees = namedFees
     this.isDefault = (isDefault === "default" ? true : undefined) as IsDefault<T, true, undefined>
+    this.default = !!this.isDefault
   }
 
   private static validateNamedFields(id: string, namedFees: BookingNamedFees) {

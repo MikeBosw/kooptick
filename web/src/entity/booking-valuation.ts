@@ -1,7 +1,10 @@
 import Booking from "./booking"
 
 export type BookingValuation = {
-  computeIncomeCents: (booking: Booking) => number
+  readonly default: boolean
+  readonly computeIncomeCents: (booking: Booking) => number
+  readonly namedFees: readonly BookingNamedFee[]
+  readonly netIncome: BookingValuationFormula
 }
 
 export type KooptianFee = {
@@ -15,6 +18,8 @@ export type VendorFee = {
   varName: string
   vendorFeeName: string
 }
+
+export type BookingValuationFormula = { expression: string }
 
 export type BookingNamedFee = VendorFee | KooptianFee
 
