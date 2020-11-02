@@ -151,13 +151,13 @@
           username:
             _eq: X-Hasura-User-Id
       columns:
-      - id
       - field_names
-      - net_income_formula
-      - named_fee_formulas
-      - vendor
-      - kooptian_id
+      - id
       - is_default
+      - kooptian_id
+      - named_fee_formulas
+      - net_income_formula
+      - vendor
       backend_only: false
   select_permissions:
   - role: kooptian
