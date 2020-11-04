@@ -1,6 +1,6 @@
 import { Entity, EntityMeta } from "./entity"
 import { compareTimeRange, TimeRange } from "../lib/time/time"
-import BookingValuationCustom from "./booking-valuation"
+import { BookingValuation } from "./booking-valuation"
 
 export default interface BookingComposite extends Entity<BookingComposite> {
   readonly kind: "bookingComposite"
@@ -12,7 +12,7 @@ export default interface BookingComposite extends Entity<BookingComposite> {
   readonly revenueCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
-  readonly valuation: BookingValuationCustom
+  readonly valuation: BookingValuation
 }
 
 export const BookingCompositeMeta: EntityMeta<BookingComposite> = {

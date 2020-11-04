@@ -1,9 +1,7 @@
 import React, { useState } from "react"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import BookingValuationCustom, {
-  BookingValuationDefault,
-} from "../../../../entity/booking-valuation"
+import { BookingValuation } from "../../../../entity/booking-valuation"
 import { Typography } from "@material-ui/core"
 import Booking from "../../../../entity/booking"
 import Gv from "../../../grid/gv"
@@ -25,7 +23,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const [waiting, setWaiting] = useState(false)
   const updateInvoice = useUpdateInvoice()
 
-  const valuationByBookingId = new Map<string, BookingValuationCustom | BookingValuationDefault>(
+  const valuationByBookingId = new Map<string, BookingValuation>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
   )
   if (!invoice.bookings.length) {

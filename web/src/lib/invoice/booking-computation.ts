@@ -1,8 +1,6 @@
 import Booking, { AIRBNB_HOST_SERVICE_FEE } from "../../entity/booking"
-import BookingValuationCustom, {
+import BookingValuation, {
   BookingNamedFee,
-  BookingValuation,
-  BookingValuationDefault,
   BookingValuationFormula,
 } from "../../entity/booking-valuation"
 import { AlertError } from "../alerts/alerts"
@@ -13,9 +11,11 @@ import { computeRevenueCents } from "./invoice-computation"
 
 export type BookingNamedFees = readonly BookingNamedFee[]
 
-type IsDefault<T, A, B> = T extends "default" ? A : B
+export interface BookingValuationDefault extends BookingValuation {
+  readonly isDefault: true
+}
 
-function evaluateOrZero(expression: string, scope: { [p: string]: number }) {
+const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
   try {
     return Maths.evaluate(expression, scope)
   } catch (e) {
@@ -24,18 +24,17 @@ function evaluateOrZero(expression: string, scope: { [p: string]: number }) {
   }
 }
 
-class BookingValuationImpl<T extends "default" | "custom"> implements BookingValuation {
+class BookingValuationImpl implements BookingValuation {
   private static readonly validated = new Set<string>()
 
-  public readonly id: IsDefault<T, "NO_ID", string>
+  public readonly id: string
   public readonly netIncome: BookingValuationFormula
   public readonly namedFees: BookingNamedFees
-  public readonly isDefault: IsDefault<T, true, undefined>
-  public readonly default: boolean
+  public readonly isDefault: boolean
 
   constructor(
-    isDefault: T,
-    id: IsDefault<T, "NO_ID", string>,
+    isDefault: boolean,
+    id: string,
     netIncome: BookingValuationFormula,
     namedFees: BookingNamedFees,
     skipValidation?: boolean
@@ -51,8 +50,7 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
     this.id = id
     this.netIncome = netIncome
     this.namedFees = namedFees
-    this.isDefault = (isDefault === "default" ? true : undefined) as IsDefault<T, true, undefined>
-    this.default = !!this.isDefault
+    this.isDefault = isDefault
   }
 
   private static validateNamedFields(id: string, namedFees: BookingNamedFees) {
@@ -149,13 +147,14 @@ class BookingValuationImpl<T extends "default" | "custom"> implements BookingVal
 }
 
 export const createBookingValuation = (
+  isDefault: boolean,
   id: string,
   netIncomeFormula: BookingValuationFormula,
   namedFeeFormulas: BookingNamedFees,
   validation: "validate" | "skipValidation"
-): BookingValuationCustom => {
+): BookingValuation => {
   return new BookingValuationImpl(
-    "custom",
+    isDefault,
     id,
     netIncomeFormula,
     namedFeeFormulas,
@@ -163,21 +162,22 @@ export const createBookingValuation = (
   )
 }
 
-export const DEFAULT_BOOKING_VALUATION: BookingValuationDefault = new BookingValuationImpl(
-  "default",
-  "NO_ID",
-  { expression: "revenue - cleaning_fee - airbnb_service_fee" },
-  [
-    {
-      kind: "fee-kooptian",
-      varName: "cleaning_fee",
-      displayName: "Cleaning Fee",
-      expression: "125",
-    },
-    {
-      kind: "fee-vendor",
-      varName: "airbnb_service_fee",
-      vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
-    },
-  ]
-)
+export const defaultBookingValuation: () => BookingValuation = () =>
+  new BookingValuationImpl(
+    true,
+    "",
+    { expression: "revenue - cleaning_fee - airbnb_service_fee" },
+    [
+      {
+        kind: "fee-kooptian",
+        varName: "cleaning_fee",
+        displayName: "Cleaning Fee",
+        expression: "125",
+      },
+      {
+        kind: "fee-vendor",
+        varName: "airbnb_service_fee",
+        vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
+      },
+    ]
+  )

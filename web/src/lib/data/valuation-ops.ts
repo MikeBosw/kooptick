@@ -8,11 +8,11 @@ import {
   InsertBookingValuationMutation,
   InsertBookingValuationMutationVariables,
 } from "../../generated/graphql"
-import { BookingValuation } from "../../entity/booking-valuation"
+import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import JsonSafe from "../json-safe"
 import { useEffect, useState } from "react"
-import { DEFAULT_BOOKING_VALUATION } from "../invoice/booking-computation"
+import { defaultBookingValuation } from "../invoice/booking-computation"
 
 const STREAM_BOOKING_VALUATIONS = gql`
   subscription GetBookingValuations($username: String!) {
@@ -92,7 +92,9 @@ export const useValuationStream = (): KtgResult<Valuations> => {
   return { data, error, loading }
 }
 
-export const useCreateBookingValuation = (): ((valuation: BookingValuation) => Promise<void>) => {
+export const useCreateBookingValuation = (): ((
+  valuation: BookingValuation
+) => Promise<BookingValuation>) => {
   const { kooptian } = useAuth()
   const [update] = useMutation<
     InsertBookingValuationMutation,
@@ -103,28 +105,32 @@ export const useCreateBookingValuation = (): ((valuation: BookingValuation) => P
   }
   const kooptianId = kooptian.id
   return async (valuation: BookingValuation) => {
-    const { errors } = await update({
+    const { data, errors } = await update({
       variables: {
         kooptianId,
         namedFeeFormulas: valuation.namedFees,
         netIncomeFormula: valuation.netIncome,
-        isDefault: valuation.default,
+        isDefault: valuation.isDefault,
       },
     })
     if (errors) {
-      throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
+      throw new Error(`error creating booking: ${JsonSafe.stringify(errors)}`)
     }
+    if (!data?.insert_booking_valuation_one?.id) {
+      throw new Error(`error creating booking - no id was returned: ${JsonSafe.stringify(data)}`)
+    }
+    return valuation
   }
 }
 
-export const useEnsureDefaultBookingValuation = (): { created: boolean } => {
+export const useEnsureDefaultBookingValuation = (): { defaultValuation?: BookingValuation } => {
   const { data, error, loading } = useValuationStream()
   const createBookingValuation = useCreateBookingValuation()
   const [isCreating, setIsCreating] = useState(false)
-  const [created, setCreated] = useState(!!data?.bookingValuations.find((b) => b.default))
+  const [defaultValuation, setCreated] = useState(data?.bookingValuations.find((b) => b.isDefault))
   useEffect(() => {
     if (
-      created ||
+      defaultValuation ||
       isCreating ||
       loading ||
       error ||
@@ -134,18 +140,18 @@ export const useEnsureDefaultBookingValuation = (): { created: boolean } => {
     ) {
       return
     }
-    if (data.bookingValuations.find((b) => b.default)) {
+    if (data.bookingValuations.find((b) => b.isDefault)) {
       return
     }
     setIsCreating(true)
-    createBookingValuation(DEFAULT_BOOKING_VALUATION)
-      .then(() => {
-        console.log("created default booking valuation")
-        setCreated(true)
+    createBookingValuation(defaultBookingValuation())
+      .then((valuation) => {
+        console.log("created default booking valuation:", valuation)
+        setCreated(valuation)
       })
       .catch((e) => {
         console.error("could not create default booking valuation", e)
       })
   }, [data, error, loading, isCreating])
-  return { created }
+  return { defaultValuation }
 }

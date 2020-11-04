@@ -3,7 +3,6 @@ import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { useInvoiceStream, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
-import { DEFAULT_BOOKING_VALUATION } from "../../../../lib/invoice/booking-computation"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Accordion from "@material-ui/core/Accordion"
 import { AccordionDetails, AccordionSummary } from "@material-ui/core"
@@ -11,6 +10,7 @@ import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
+import { useEnsureDefaultBookingValuation } from "../../../../lib/data/valuation-ops"
 
 Arrays.extend()
 
@@ -23,19 +23,20 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
   const updateInvoice = useUpdateInvoice()
+  const { defaultValuation } = useEnsureDefaultBookingValuation()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
   const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
   useEffect(() => {
-    if (!shouldSave) {
+    if (!shouldSave || !defaultValuation) {
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
     const bookings = invoice.bookings.concat(
       be(realty)
         .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) => ({ booking: b, valuation: DEFAULT_BOOKING_VALUATION }))
+        .map((b) => ({ booking: b, valuation: defaultValuation }))
     )
     updateInvoice(invoice, {
       ...invoice,
@@ -44,7 +45,11 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       setShouldSave(false)
       onSave()
     })
-  }, [shouldSave])
+  }, [shouldSave, defaultValuation])
+
+  if (!defaultValuation) {
+    throw new Error("default booking valuation has not yet been created")
+  }
 
   // TODO: make the realty selectable.
   const realty = realtyStream.data?.realties

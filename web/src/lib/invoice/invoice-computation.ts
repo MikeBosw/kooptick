@@ -1,5 +1,5 @@
 import Booking, { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
-import BookingValuationCustom, { BookingValuationDefault } from "../../entity/booking-valuation"
+import { BookingValuation } from "../../entity/booking-valuation"
 
 export const computeRevenueCents = (booking: Booking): number => {
   return booking.revenueCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
@@ -8,7 +8,7 @@ export const computeRevenueCents = (booking: Booking): number => {
 export const computeFees = (
   fees: ReadonlyMap<string, number>,
   booking: Booking,
-  valuation: BookingValuationCustom | BookingValuationDefault
+  valuation: BookingValuation
 ): number => {
   return computeRevenueCents(booking) - valuation.computeIncomeCents(booking)
 }
