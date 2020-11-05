@@ -7,14 +7,19 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  Divider,
   Grid,
   Typography,
 } from "@material-ui/core"
 import { KtLink } from "../kt-link"
+import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
+import BookingValuationView from "../valuation/booking-valuation-view"
+import Gv from "../grid/gv"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
   const router = useRouter()
+  const { defaultValuation } = useEnsureDefaultBookingValuation()
   const unstarted = !loading && !data?.id
   return (
     <Card>
@@ -27,23 +32,24 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
             </Typography>
           </div>
         ) : (
-          <div>
-            <div>
-              <Typography>How would you like to define booking income?</Typography>
-              <p />
-              <Typography>You can change this later.</Typography>
-              <p />
-              <Typography>[booking valuation editor]</Typography>
-            </div>
+          <Gv left>
+            <Divider />
+            <Typography variant={"h6"}>Bookings: Net Income</Typography>
+            <Typography>Here is your default formula for each booking.</Typography>
+            {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
+            <Typography>Use the edit button if you wish to change it.</Typography>
+            <Typography color={"textSecondary"} variant={"body2"}>
+              You can come back to this later.
+            </Typography>
             <p />
-            <div>
-              <Typography>What invoice formula would you like to use?</Typography>
-              <p />
-              <Typography>You can change this later.</Typography>
-              <p />
-              <Typography>[invoice valuation editor]</Typography>
-            </div>
-          </div>
+            <Divider />
+            <Typography variant={"h6"}>Invoice: Amount Owed</Typography>
+            <Typography>Here is your default formula for each invoice.</Typography>
+            <Typography variant={"overline"}>[TODO]</Typography>
+            <Typography color={"textSecondary"} variant={"body2"}>
+              You can come back to this later too.
+            </Typography>
+          </Gv>
         )}
       </CardContent>
       {!unstarted && (

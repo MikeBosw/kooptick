@@ -2,6 +2,7 @@
 
 ## TODO
 
+* Create a way for deep child components to signal page unreadiness.
 * SETUP screen
     - Ignore duplicate / unused clients
     - Ignore unused realties

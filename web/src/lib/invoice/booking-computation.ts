@@ -8,12 +8,9 @@ import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be } from "../nulls"
 import { computeRevenueCents } from "./invoice-computation"
+import { toSentenceCase } from "../text/text"
 
-export type BookingNamedFees = readonly BookingNamedFee[]
-
-export interface BookingValuationDefault extends BookingValuation {
-  readonly isDefault: true
-}
+type BookingNamedFees = readonly BookingNamedFee[]
 
 const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
   try {
@@ -25,6 +22,7 @@ const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
 }
 
 class BookingValuationImpl implements BookingValuation {
+  // TODO: we will run into bugs here if/when they ever change a fee field's name
   private static readonly validated = new Set<string>()
 
   public readonly id: string
@@ -132,17 +130,21 @@ class BookingValuationImpl implements BookingValuation {
   }
 
   toString(): string {
-    const expression = Maths.parse(this.netIncome.expression, this.computeFieldScope())
+    const scope = this.computeFieldScope()
+    const expression = Maths.parse(this.netIncome.expression, scope)
     const symbols = expression.filter((node) => node.isSymbolNode)
+    let rawString = expression.toString()
     symbols.forEach((s) => {
       const fee = this.namedFees.find((f) => f.varName === s.name)
+      let name: string
       if (!fee) {
-        s.name = be(s.name).toLowerCase()
+        name = `${toSentenceCase(be(s.name))}`
       } else {
-        s.name = (fee.kind === "fee-vendor" ? fee.vendorFeeName : fee.displayName).toLowerCase()
+        name = `${fee.kind === "fee-vendor" ? fee.vendorFeeName : fee.displayName}`
       }
+      rawString = rawString.replaceAll(be(s.name), name)
     })
-    return expression.toString()
+    return `${rawString}`
   }
 }
 
@@ -162,7 +164,7 @@ export const createBookingValuation = (
   )
 }
 
-export const defaultBookingValuation: () => BookingValuation = () =>
+export const createBookingValuationDefault: () => BookingValuation = () =>
   new BookingValuationImpl(
     true,
     "",

@@ -12,7 +12,7 @@ import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import JsonSafe from "../json-safe"
 import { useEffect, useState } from "react"
-import { defaultBookingValuation } from "../invoice/booking-computation"
+import { createBookingValuationDefault } from "../invoice/booking-computation"
 
 const STREAM_BOOKING_VALUATIONS = gql`
   subscription GetBookingValuations($username: String!) {
@@ -92,7 +92,7 @@ export const useValuationStream = (): KtgResult<Valuations> => {
   return { data, error, loading }
 }
 
-export const useCreateBookingValuation = (): ((
+export const useInsertBookingValuation = (): ((
   valuation: BookingValuation
 ) => Promise<BookingValuation>) => {
   const { kooptian } = useAuth()
@@ -123,11 +123,16 @@ export const useCreateBookingValuation = (): ((
   }
 }
 
-export const useEnsureDefaultBookingValuation = (): { defaultValuation?: BookingValuation } => {
+export const useEnsureDefaultBookingValuation = (): {
+  defaultValuation?: BookingValuation
+  loading: boolean
+} => {
   const { data, error, loading } = useValuationStream()
-  const createBookingValuation = useCreateBookingValuation()
+  const insertBookingValuation = useInsertBookingValuation()
   const [isCreating, setIsCreating] = useState(false)
-  const [defaultValuation, setCreated] = useState(data?.bookingValuations.find((b) => b.isDefault))
+  const [defaultValuation, setDefaultValuation] = useState(
+    data?.bookingValuations.find((b) => b.isDefault)
+  )
   useEffect(() => {
     if (
       defaultValuation ||
@@ -140,18 +145,21 @@ export const useEnsureDefaultBookingValuation = (): { defaultValuation?: Booking
     ) {
       return
     }
-    if (data.bookingValuations.find((b) => b.isDefault)) {
+    const currentDefault = data.bookingValuations.find((b) => b.isDefault)
+    if (currentDefault) {
+      console.log("found default booking valuation:", currentDefault)
+      setDefaultValuation(currentDefault)
       return
     }
     setIsCreating(true)
-    createBookingValuation(defaultBookingValuation())
+    insertBookingValuation(createBookingValuationDefault())
       .then((valuation) => {
         console.log("created default booking valuation:", valuation)
-        setCreated(valuation)
+        setDefaultValuation(valuation)
       })
       .catch((e) => {
         console.error("could not create default booking valuation", e)
       })
   }, [data, error, loading, isCreating])
-  return { defaultValuation }
+  return { defaultValuation, loading }
 }
