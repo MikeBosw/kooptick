@@ -33,21 +33,19 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
           </div>
         ) : (
           <Gv left>
-            <Divider />
             <Typography variant={"h6"}>Bookings: Net Income</Typography>
             <Typography>Here is your default formula for each booking.</Typography>
             {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
             <Typography>Use the edit button if you wish to change it.</Typography>
             <Typography color={"textSecondary"} variant={"body2"}>
-              You can come back to this later.
+              (You can come back to this later.)
             </Typography>
             <p />
-            <Divider />
-            <Typography variant={"h6"}>Invoice: Amount Owed</Typography>
+            <Typography variant={"h6"}>Invoices: Amount Owed</Typography>
             <Typography>Here is your default formula for each invoice.</Typography>
             <Typography variant={"overline"}>[TODO]</Typography>
             <Typography color={"textSecondary"} variant={"body2"}>
-              You can come back to this later too.
+              (You can come back to this later.)
             </Typography>
           </Gv>
         )}
