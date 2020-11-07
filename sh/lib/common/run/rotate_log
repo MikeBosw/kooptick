@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+
+rotate_log() {
+  APP=$1
+  ENV=$2
+  LOGS="${REPO}/var/log/${ENV}"
+  mkdir -p "${LOGS}"
+  if [ -e "${LOGS}/${APP}.out" ] ; then
+    mv "${LOGS}/${APP}.out" "${LOGS}/${APP}.out.$(date +%s)"
+  fi
+  if [ -e "${LOGS}/${APP}.err" ] ; then
+    mv "${LOGS}/${APP}.err" "${LOGS}/${APP}.err.$(date +%s)"
+  fi
+}

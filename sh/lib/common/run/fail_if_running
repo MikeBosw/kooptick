@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+
+sh_import common/trim
+
+fail_if_running() {
+  APP=$1
+  ENV=$2
+  LOGS="${REPO}/var/log/${ENV}"
+  LOGS="${REPO}/var/log/${ENV}"
+  PID="${LOGS}/${APP}.pid"
+  if [ ! -e "${PID}" ] ; then
+    return
+  fi
+  TARGET=$(cat "${PID}" | trim)
+  ALIVE=$(ps -p "${TARGET}" -o pid= || echo '')
+  if [ -z "${ALIVE}" ] ; then
+    return
+  fi
+  echo "Process is still running. Process id is ${TARGET}."
+  false
+}

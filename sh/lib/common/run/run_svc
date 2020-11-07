@@ -1,0 +1,20 @@
+#!/usr/bin/env sh
+
+sh_import common/run/fail_if_running
+sh_import common/run/rotate_log
+
+run_svc() {
+  cd "${REPO}" || return 1
+  APP=$1
+  ENV=$2
+  shift
+  shift
+  fail_if_running "${APP}" "${ENV}"
+  rotate_log "${APP}" "${ENV}"
+  LOGS="${REPO}/var/log/${ENV}"
+  OUT="${LOGS}/${APP}.out"
+  ERR="${LOGS}/${APP}.err"
+  PID="${LOGS}/${APP}.pid"
+  nohup "$@" > "${OUT}" 2>"${ERR}" &
+  echo "$!" > "${PID}"
+}
