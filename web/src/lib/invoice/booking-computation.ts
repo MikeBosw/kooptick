@@ -6,7 +6,7 @@ import BookingValuation, {
 import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
-import { be } from "../nulls"
+import { be, beOrElse } from "../nulls"
 import { computeRevenueCents } from "./invoice-computation"
 import { toSentenceCase } from "../text/text"
 
@@ -21,8 +21,32 @@ const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
   }
 }
 
+type BookingValuationParam = keyof Pick<
+  BookingValuation,
+  "id" | "isDefault" | "netIncome" | "namedFees"
+>
+
+type BookingValuationArgs = { [K in BookingValuationParam]?: BookingValuation[K] }
+
+export const bookingValuationCopy = (
+  valuation: BookingValuation,
+  args: BookingValuationArgs,
+  skipValidation?: boolean
+): BookingValuation => {
+  function getArg<K extends BookingValuationParam>(k: K): BookingValuation[K] {
+    return beOrElse(args[k] as BookingValuation[K] | undefined, valuation[k])
+  }
+  return new BookingValuationImpl(
+    getArg("isDefault"),
+    getArg("id"),
+    getArg("netIncome"),
+    getArg("namedFees"),
+    !!skipValidation
+  )
+}
+
 class BookingValuationImpl implements BookingValuation {
-  // TODO: we will run into bugs here if/when they ever change a fee field's name
+  // TODO: we will run into bugs here if/when they ever change a fee field's var name
   private static readonly validated = new Set<string>()
 
   public readonly id: string
@@ -35,42 +59,48 @@ class BookingValuationImpl implements BookingValuation {
     id: string,
     netIncome: BookingValuationFormula,
     namedFees: BookingNamedFees,
-    skipValidation?: boolean
+    skipValidation: boolean
   ) {
     if (!skipValidation) {
       const validationKey = JSON.stringify([netIncome, namedFees])
       if (!BookingValuationImpl.validated.has(validationKey)) {
-        BookingValuationImpl.validateNamedFields(id, namedFees)
-        BookingValuationImpl.validateFormulas(id, netIncome, namedFees)
+        const description = isDefault ? "default-booking-valuation" : id
+        BookingValuationImpl.validateNamedFields(description, namedFees)
+        BookingValuationImpl.validateFormulas(description, netIncome, namedFees)
         BookingValuationImpl.validated.add(validationKey)
       }
     }
     this.id = id
-    this.netIncome = netIncome
-    this.namedFees = namedFees
+    this.netIncome = { expression: netIncome.expression.trim().toLowerCase() }
+    this.namedFees = namedFees.map((f) => ({ ...f, varName: f.varName.trim().toLowerCase() }))
     this.isDefault = isDefault
   }
 
-  private static validateNamedFields(id: string, namedFees: BookingNamedFees) {
+  private static validateNamedFields(description: string, namedFees: BookingNamedFees) {
     if (new Set(namedFees.map((f) => f.varName)).size !== namedFees.length) {
       throw new AlertError(
-        `invalid booking valuation: ${id === "NO_ID" ? "default-booking-valuation" : id}`,
+        `invalid booking valuation: ${description}`,
         `one or more duplicate kooptian fee names: ${JsonSafe.stringify(namedFees)}`
       )
     }
     if (namedFees.find((f) => f.varName === "revenue")) {
       throw new AlertError(
-        `invalid booking valuation: ${id === "NO_ID" ? "default-booking-valuation" : id}`,
+        `invalid booking valuation: ${description}`,
         `field name "revenue" is forbidden: ${JsonSafe.stringify(namedFees)}`
       )
     }
   }
 
   private static validateFormulas(
-    id: string,
+    description: string,
     netIncomeFormula: BookingValuationFormula,
     namedFees: BookingNamedFees
   ) {
+    console.log(
+      "validating formulas:",
+      JsonSafe.stringify(netIncomeFormula),
+      JsonSafe.stringify(namedFees)
+    )
     const scope: { [k in string]: 0 } = {
       revenue: 0,
     }
@@ -82,19 +112,22 @@ class BookingValuationImpl implements BookingValuation {
       try {
         scope[f.varName] = Maths.evaluate(f.expression, scope)
       } catch (error) {
-        console.log("mathjs error was:", error)
+        console.log("mathjs error message was:", error.message)
         throw new AlertError(
-          `invalid booking valuation: ${id === "NO_ID" ? "default-booking-valuation" : id}`,
-          `formula for fee "${f.varName}" is invalid: ${f.expression}: ${error.message}`
+          `invalid booking valuation: ${description}`,
+          `formula for fee "${f.varName}" is invalid: ${f.expression}: ${error.message}`,
+          error
         )
       }
     })
     try {
       Maths.evaluate(netIncomeFormula.expression, scope)
     } catch (error) {
+      console.log("mathjs error message was:", error.message)
       throw new AlertError(
-        `invalid booking valuation: ${id === "NO_ID" ? "default-booking-valuation" : id}`,
-        `net income formula is invalid: ${netIncomeFormula}: ${error.message}`
+        `invalid booking valuation: ${description}`,
+        `net income formula is invalid: ${netIncomeFormula.expression}: ${error.message}`,
+        error
       )
     }
   }
@@ -168,7 +201,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
   new BookingValuationImpl(
     true,
     "",
-    { expression: "revenue - cleaning_fee - airbnb_service_fee" },
+    { expression: "revenue - cleaning_fee - airbnb_fee" },
     [
       {
         kind: "fee-kooptian",
@@ -178,8 +211,9 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       },
       {
         kind: "fee-vendor",
-        varName: "airbnb_service_fee",
+        varName: "airbnb_fee",
         vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
       },
-    ]
+    ],
+    true
   )

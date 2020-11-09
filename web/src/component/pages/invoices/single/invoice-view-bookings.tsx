@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import { BookingValuation } from "../../../../entity/booking-valuation"
+import BookingValuation from "../../../../entity/booking-valuation"
 import { Typography } from "@material-ui/core"
 import Booking from "../../../../entity/booking"
 import Gv from "../../../grid/gv"

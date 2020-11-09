@@ -1,6 +1,6 @@
 import { Entity, EntityMeta } from "./entity"
 import { compareTimeRange, TimeRange } from "../lib/time/time"
-import { BookingValuation } from "./booking-valuation"
+import BookingValuation from "./booking-valuation"
 
 export default interface BookingComposite extends Entity<BookingComposite> {
   readonly kind: "bookingComposite"

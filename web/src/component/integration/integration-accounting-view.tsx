@@ -7,7 +7,6 @@ import {
   CardActions,
   CardContent,
   CardHeader,
-  Divider,
   Grid,
   Typography,
 } from "@material-ui/core"
@@ -16,11 +15,25 @@ import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
 import BookingValuationView from "../valuation/booking-valuation-view"
 import Gv from "../grid/gv"
 
+import { makeStyles } from "@material-ui/core/styles"
+import { Theme } from "@material-ui/core"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  valuationEditorCard: {},
+  valuationEditorCardContent: {
+    paddingBottom: theme.spacing(),
+    "&:last-child": {
+      paddingBottom: theme.spacing(),
+    },
+  },
+}))
+
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
   const router = useRouter()
   const { defaultValuation } = useEnsureDefaultBookingValuation()
   const unstarted = !loading && !data?.id
+  const classes = useStyles()
   return (
     <Card>
       <CardHeader title={"Set Up Invoicing"} subheader={"Step 3 out of 3"} />
@@ -34,18 +47,20 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
         ) : (
           <Gv left>
             <Typography variant={"h6"}>Bookings: Net Income</Typography>
-            <Typography>Here is your default formula for bookings.</Typography>
-            {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
-            <Typography>Use the edit button if you{"'"}d like to change this.</Typography>
+            <Typography>Here is your default setup for bookings.</Typography>
             <Typography color={"textSecondary"} variant={"body2"}>
-              (You can come back to it later.)
+              You can edit this, leave it as-is, or come back to it later.
             </Typography>
-            <p />
+            <Card className={classes.valuationEditorCard} variant={"outlined"}>
+              <CardContent className={classes.valuationEditorCardContent}>
+                {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
+              </CardContent>
+            </Card>
             <Typography variant={"h6"}>Invoices: Amount Owed</Typography>
             <Typography>Here is your default formula for invoices.</Typography>
             <Typography variant={"overline"}>[TODO]</Typography>
             <Typography color={"textSecondary"} variant={"body2"}>
-              (You can come back to this later, too.)
+              You can come back to this later, too.
             </Typography>
           </Gv>
         )}

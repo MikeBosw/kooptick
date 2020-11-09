@@ -8,7 +8,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   textFieldReadOnly: {
     color: theme.palette.text.primary,
   },
-  underline: {
+  noBorderBottom: {
     borderBottom: "none",
     "&&&:before": {
       borderBottom: "none",
@@ -57,7 +57,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
       <TextField
         size={"small"}
         inputProps={{
-          classes: { underline: classes.underline },
+          classes: { underline: classes.noBorderBottom },
           className: classes.textFieldReadOnly,
         }}
         value={rendered}
