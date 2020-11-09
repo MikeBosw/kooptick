@@ -1,6 +1,19 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation from "../../entity/booking-valuation"
-import { Grow, IconButton, InputAdornment, TextField, Theme } from "@material-ui/core"
+import {
+  Collapse,
+  Grow,
+  IconButton,
+  InputAdornment,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Theme,
+  Typography,
+} from "@material-ui/core"
 import Gh from "../grid/gh"
 import Gv from "../grid/gv"
 
@@ -64,6 +77,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
+const INVALID_CHAR = /[^a-zA-Z_.+\-*/ 0-9]/
 const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuation }> = ({
   valuation,
 }) => {
@@ -93,9 +107,9 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
     return "Hint: you can use arithmetic operators *, /, +, and -"
   }
   const saveNetIncome = (expression: string) => {
-    const invalidChar = expression.match(/[^a-zA-Z_.+\-*/ 0-9]/)
+    const invalidChar = expression.match(INVALID_CHAR)
     if (invalidChar) {
-      setFormulaError(`"${invalidChar[0]}" is not a valid character`)
+      setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
       return
     }
     try {
@@ -103,19 +117,19 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
       setEditText(newNetIncome.netIncome.expression)
     } catch (e) {
       const cause = e instanceof AlertError ? e.cause : e
-      const msg = `${cause.message}`.toLowerCase().trim()
+      const err = `${cause.message}`.toLowerCase().trim()
       const toHumanFriendly = () => {
-        if (msg.startsWith("property name") || msg.startsWith("no access")) {
+        if (err.startsWith("property name") || err.startsWith("no access")) {
           return "cannot have a dot (\".\") there"
         }
-        const msgUpToParens = msg.substring(0, msg.indexOf("(") < 0 ? undefined : msg.indexOf("("))
-        if (msg.startsWith("syntax error in part")) {
-          return `${msgUpToParens
+        const errUpToParens = err.substring(0, err.indexOf("(") < 0 ? undefined : err.indexOf("("))
+        if (err.startsWith("syntax error in part")) {
+          return `${errUpToParens
             .substring("syntax error in part".length)
             .trim()} is not a valid character`
         }
-        if (msgUpToParens.length !== msg.length && msg.toLowerCase().startsWith("value expected")) {
-          const msgInsideParens = msg.substring(msgUpToParens.length + 1, msg.length - 1)
+        if (errUpToParens.length !== err.length && err.toLowerCase().startsWith("value expected")) {
+          const msgInsideParens = err.substring(errUpToParens.length + 1, err.length - 1)
           if (msgInsideParens.toLowerCase().startsWith("char")) {
             const charIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
             const wrongValue = expression[charIndex]
@@ -125,7 +139,7 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
             return `cannot have a "${wrongValue}" there`
           }
         }
-        return msgUpToParens
+        return errUpToParens
           .replace("undefined symbol", "not defined:")
           .replace("value expected", "")
           .trim()
@@ -134,6 +148,9 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
     }
   }
   const reviseEditText = (expression: string) => {
+    if (expression.match(INVALID_CHAR)) {
+      return
+    }
     if (expression.trim() !== editText.trim()) {
       setFormulaError("")
     }
@@ -168,50 +185,71 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
             </Gh>
           )
         })}
-      <Grow>
-        <Gh>
-          <TextField
+      <Gh>
+        <TextField
+          size={"small"}
+          inputProps={{
+            className: classes.textInput,
+          }}
+          InputProps={{
+            onBlur: () => setValuationAttention("blur"),
+            onFocus: () => setValuationAttention("focus"),
+          }}
+          label={"Net Income Formula"}
+          value={editText}
+          variant={"outlined"}
+          className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
+          inputRef={valuationTextFieldRef}
+          onChange={(e) => {
+            reviseEditText(e.target.value)
+          }}
+          multiline={true}
+          helperText={valuationHelperTextFn()}
+          FormHelperTextProps={{}}
+          error={!!formulaError}
+        />
+        <div className={classes.valuationButtons}>
+          <IconButton
+            className={classes.saveButton}
             size={"small"}
-            inputProps={{
-              className: classes.textInput,
-            }}
-            InputProps={{
-              onBlur: () => setValuationAttention("blur"),
-              onFocus: () => setValuationAttention("focus"),
-            }}
-            label={"Net Income Formula"}
-            value={editText}
-            variant={"outlined"}
-            className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
-            inputRef={valuationTextFieldRef}
-            onChange={(e) => {
-              reviseEditText(e.target.value)
-            }}
-            multiline={true}
-            helperText={valuationHelperTextFn()}
-            FormHelperTextProps={{}}
-            error={!!formulaError}
-          />
-          <div className={classes.valuationButtons}>
-            <IconButton
-              className={classes.saveButton}
-              size={"small"}
-              disabled={!canSave}
-              onClick={() => saveNetIncome(editText)}
-            >
-              <Done />
-            </IconButton>
-            <IconButton
-              className={classes.undoButton}
-              size={"small"}
-              disabled={!canRevert}
-              onClick={() => reviseEditText(valuation.netIncome.expression)}
-            >
-              <Undo />
-            </IconButton>
-          </div>
-        </Gh>
-      </Grow>
+            disabled={!canSave}
+            onClick={() => saveNetIncome(editText)}
+          >
+            <Done />
+          </IconButton>
+          <IconButton
+            className={classes.undoButton}
+            size={"small"}
+            disabled={!canRevert}
+            onClick={() => reviseEditText(valuation.netIncome.expression)}
+          >
+            <Undo />
+          </IconButton>
+        </div>
+      </Gh>
+      <Collapse in={everFocusedOnValuation}>
+        <Gv>
+          <Typography color={"textSecondary"} variant={"body2"}>
+            Available Variables
+          </Typography>
+          <Table cellSpacing={0}>
+            <TableBody>
+              <TableRow>
+                <TableCell>revenue</TableCell>
+                <TableCell>the payout amount before fees</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>airbnb_fee</TableCell>
+                <TableCell>the Airbnb service fee, if any</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>cleaning_fee</TableCell>
+                <TableCell>your default cleaning fee</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </Gv>
+      </Collapse>
     </Gv>
   )
 }
