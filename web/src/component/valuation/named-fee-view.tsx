@@ -4,20 +4,20 @@ import {
   Card,
   CardContent,
   FormHelperText,
-  InputAdornment,
   Table,
   TableBody,
   TableCell,
+  TableHead,
   TableRow,
-  TextField,
+  Theme,
+  Typography,
 } from "@material-ui/core"
-import Gh from "../grid/gh"
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 import Gv from "../grid/gv"
 import CardDescription from "./card-description"
-
-import CommonCss from "../../styles/Common.module.css"
+import { Add, EditRounded } from "@material-ui/icons"
+import ContainedIconButton from "./contained-icon-button"
+import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -32,8 +32,8 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginTop: theme.spacing(),
     marginBottom: theme.spacing() * 2,
   },
-  textFieldNumeric: {
-    width: theme.spacing() * 15,
+  textFieldShort: {
+    width: theme.spacing() * 12,
   },
   textFieldLong: {
     width: theme.spacing() * 30,
@@ -45,6 +45,13 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.text.primary,
     fontSize: "0.925rem",
   },
+
+  tightTableCell: {
+    paddingTop: theme.spacing(),
+    paddingBottom: theme.spacing(),
+    paddingLeft: 0,
+    paddingRight: 0,
+  },
 }))
 
 const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = ({ valuation }) => {
@@ -52,59 +59,62 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
   return (
     <Card variant={"outlined"}>
       <Gv>
-        <CardDescription>Here are the common fees you have defined so far.</CardDescription>
-        <Gh>
-          <FormHelperText>
-            {valuation.namedFees.filter((f) => f.kind === "fee-kooptian").length === 1
-              ? "This fee"
-              : "These fees"}{" "}
-            can be edited.
-          </FormHelperText>
-        </Gh>
+        <CardDescription>Would you like to change or add any common fees?</CardDescription>
         <CardContent className={classes.valuationEditorCardContent}>
-          <Table size={"small"} cellSpacing={0}>
-            <TableBody>
-              {valuation.namedFees
-                .filter((n) => n.kind === "fee-kooptian")
-                .map((f) => {
-                  if (f.kind !== "fee-kooptian") {
-                    return
-                  }
-                  return (
-                    <TableRow key={f.varName}>
-                      <TableCell className={CommonCss.noBorderBottom}>
-                        <TextField
-                          className={`${classes.textField} ${classes.textFieldNumeric}`}
-                          size={"small"}
-                          label={f.displayName}
-                          variant={"outlined"}
-                          value={f.expression}
-                          type={"number"}
-                          inputProps={{
-                            className: classes.textInput,
-                          }}
-                          InputProps={{
-                            startAdornment: <InputAdornment position="start">$</InputAdornment>,
-                          }}
-                        />
-                      </TableCell>
-                      <TableCell className={CommonCss.noBorderBottom}>
-                        <TextField
-                          className={`${classes.textField} ${classes.textFieldLong}`}
-                          size={"small"}
-                          label={"Description"}
-                          variant={"outlined"}
-                          value={f.description}
-                          inputProps={{
-                            className: classes.textInput,
-                          }}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-            </TableBody>
-          </Table>
+          <Gv>
+            <Table size={"small"} cellSpacing={0}>
+              <TableHead>
+                <TableCell className={classes.tightTableCell} align={"center"}>
+                  Name
+                </TableCell>
+                <TableCell className={classes.tightTableCell} align={"center"}>
+                  Description
+                </TableCell>
+                <TableCell className={classes.tightTableCell} align={"center"}>
+                  Fee
+                </TableCell>
+
+                <TableCell className={classes.tightTableCell} align={"center"}>
+                  <ContainedIconButton color={"secondary"}>
+                    <Add />
+                  </ContainedIconButton>
+                </TableCell>
+              </TableHead>
+              <TableBody>
+                {valuation.namedFees
+                  .filter((n) => n.kind === "fee-kooptian")
+                  .map((f) => {
+                    if (f.kind !== "fee-kooptian") {
+                      return
+                    }
+                    return (
+                      <TableRow key={f.varName}>
+                        <TableCell className={classes.tightTableCell} align={"center"}>
+                          <Typography variant={"body2"}>{f.displayName}</Typography>
+                        </TableCell>
+                        <TableCell className={classes.tightTableCell} align={"center"}>
+                          <Typography variant={"body2"}>{f.description}</Typography>
+                        </TableCell>
+                        <TableCell className={classes.tightTableCell} align={"center"}>
+                          <Typography variant={"body2"}>${f.expression}</Typography>
+                        </TableCell>
+
+                        <TableCell className={classes.tightTableCell} align={"center"}>
+                          <ContainedIconButton color={"secondary"}>
+                            <EditRounded fontSize={"small"} />
+                          </ContainedIconButton>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+              </TableBody>
+            </Table>
+            <Gh>
+              <FormHelperText>
+                These fees are used to calculate a typical booking{"'"}s income.
+              </FormHelperText>
+            </Gh>
+          </Gv>
         </CardContent>
       </Gv>
     </Card>

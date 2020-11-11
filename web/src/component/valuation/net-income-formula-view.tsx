@@ -74,6 +74,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
   const [formulaError, setFormulaError] = useState("")
   const [valuationAttention, setValuationAttention] = useState<"focus" | "blur">("blur")
   const [everFocusedOnValuation, setEverFocusedOnValuation] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const valuationTextFieldRef = useRef(null)
   useEffect(() => {
     if (everFocusedOnValuation) {
@@ -81,6 +82,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
     }
     if (valuationAttention === "focus") {
       setEverFocusedOnValuation(true)
+      setIsEditing(true)
     }
   }, [everFocusedOnValuation, valuationAttention])
   const canSave = !formulaError && editText !== valuation.netIncome.expression.trim()
@@ -145,8 +147,6 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
           .trim()
       }
       setFormulaError(`${toSentenceCase(toHumanFriendly())}.`)
-    } finally {
-      (valuationTextFieldRef.current as Focusable | null)?.focus()
     }
   }
   const reviseEditText = (expression: string) => {
@@ -167,7 +167,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
     <Card variant={"outlined"}>
       <Gv>
         <CardDescription>
-          Here is how each booking{"'"}s net income will be calculated.
+          How is the income calculated for a <b>typical</b> booking?
         </CardDescription>
         <CardContent className={classes.valuationEditorCardContent}>
           <Gv>

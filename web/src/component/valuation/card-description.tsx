@@ -18,14 +18,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const CardDescription: React.FunctionComponent<{ children: string | string[] }> = ({
-  children,
-}) => {
+const CardDescription: React.FunctionComponent = ({ children }) => {
   const classes = useStyles()
   return (
     <div className={classes.cardHeaderContrasting}>
       <Gh>
-        <Typography className={classes.cardHeaderContrastingText}>{children}</Typography>
+        <span className={classes.cardHeaderContrastingText}>{children}</span>
       </Gh>
     </div>
   )

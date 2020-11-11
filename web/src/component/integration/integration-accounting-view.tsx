@@ -11,14 +11,15 @@ import {
   CardContent,
   CardHeader,
   Grid,
+  Grow,
   Typography,
 } from "@material-ui/core"
 import { KtLink } from "../kt-link"
 import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
 import BookingValuationView from "../valuation/booking-valuation-view"
 import Gv from "../grid/gv"
-import { ExpandLess, ExpandMore } from "@material-ui/icons"
-import exp from "constants"
+import { ExpandMore } from "@material-ui/icons"
+import Gh from "../grid/gh"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
@@ -26,7 +27,20 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { defaultValuation } = useEnsureDefaultBookingValuation()
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
+  const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
   const unstarted = !loading && !data?.id
+  const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
+    if (view === "invoice") {
+      setInvoiceExpanded(expanded)
+    } else {
+      setBookingsExpanded(expanded)
+    }
+    if (expanded && !viewsEverExpanded[view]) {
+      const copy = { ...viewsEverExpanded }
+      copy[view] = true
+      setViewsEverExpanded(copy)
+    }
+  }
   return (
     <Card>
       <CardHeader title={"Set Up Invoicing"} subheader={"Step 3 out of 3"} />
@@ -39,7 +53,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
           </div>
         ) : (
           <Gv left squish>
-            <Accordion elevation={0} onChange={(_, expanded) => setBookingsExpanded(expanded)}>
+            <Accordion elevation={0} onChange={(_, expanded) => onExpand("bookings", expanded)}>
               <AccordionSummary
                 expandIcon={
                   <Button
@@ -56,13 +70,10 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               <AccordionDetails>
                 <Gv left>
                   {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
-                  <Typography color={"textSecondary"} variant={"body2"}>
-                    You can come back to this later.
-                  </Typography>
                 </Gv>
               </AccordionDetails>
             </Accordion>
-            <Accordion elevation={0} onChange={(_, expanded) => setInvoiceExpanded(expanded)}>
+            <Accordion elevation={0} onChange={(_, expanded) => onExpand("invoice", expanded)}>
               <AccordionSummary
                 expandIcon={
                   <Button
@@ -80,9 +91,6 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                 <Gv>
                   <Typography>Here is your default formula for invoices.</Typography>
                   <Typography variant={"overline"}>[TODO]</Typography>
-                  <Typography color={"textSecondary"} variant={"body2"}>
-                    You can come back to this later, too.
-                  </Typography>
                 </Gv>
               </AccordionDetails>
             </Accordion>
@@ -91,17 +99,26 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
       </CardContent>
       {!unstarted && (
         <CardActions>
-          <Grid container justify={"center"}>
-            <Grid item>
+          <Gv>
+            <Gh>
               <Button
                 onClick={() => router.push("/dashboard")}
                 color={"secondary"}
                 variant={"contained"}
+                disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}
               >
                 Complete
               </Button>
-            </Grid>
-          </Grid>
+            </Gh>
+
+            <Gh squish>
+              <Grow in={viewsEverExpanded.invoice && viewsEverExpanded.bookings}>
+                <Typography color={"textSecondary"} variant={"body2"}>
+                  You{"'"}ll be able to come back to this later.
+                </Typography>
+              </Grow>
+            </Gh>
+          </Gv>
         </CardActions>
       )}
     </Card>
