@@ -10,6 +10,7 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
   return (
     <Gv spacious>
       <NamedFeeView valuation={valuation} />
+      <div />
       <NetIncomeFormulaView valuation={valuation} />
     </Gv>
   )

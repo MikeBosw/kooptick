@@ -4,6 +4,7 @@ import {
   Card,
   CardContent,
   FormHelperText,
+  Grid,
   Table,
   TableBody,
   TableCell,
@@ -52,6 +53,13 @@ const useStyles = makeStyles((theme: Theme) => ({
     paddingLeft: 0,
     paddingRight: 0,
   },
+  tightTableHeadCell: {
+    paddingTop: theme.spacing(),
+    paddingBottom: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
+    verticalAlign: "bottom",
+  },
 }))
 
 const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = ({ valuation }) => {
@@ -64,16 +72,12 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
           <Gv>
             <Table size={"small"} cellSpacing={0}>
               <TableHead>
-                <TableCell className={classes.tightTableCell} align={"center"}>
-                  Name
+                <TableCell className={classes.tightTableHeadCell} align={"center"}>
+                  <Typography variant={"overline"}>Name</Typography>
                 </TableCell>
-                <TableCell className={classes.tightTableCell} align={"center"}>
-                  Description
+                <TableCell className={classes.tightTableHeadCell} align={"center"}>
+                  <Typography variant={"overline"}>Amount</Typography>
                 </TableCell>
-                <TableCell className={classes.tightTableCell} align={"center"}>
-                  Fee
-                </TableCell>
-
                 <TableCell className={classes.tightTableCell} align={"center"}>
                   <ContainedIconButton color={"secondary"}>
                     <Add />
@@ -93,9 +97,6 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
                           <Typography variant={"body2"}>{f.displayName}</Typography>
                         </TableCell>
                         <TableCell className={classes.tightTableCell} align={"center"}>
-                          <Typography variant={"body2"}>{f.description}</Typography>
-                        </TableCell>
-                        <TableCell className={classes.tightTableCell} align={"center"}>
                           <Typography variant={"body2"}>${f.expression}</Typography>
                         </TableCell>
 
@@ -111,7 +112,7 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
             </Table>
             <Gh>
               <FormHelperText>
-                These fees are used to calculate a typical booking{"'"}s income.
+                These fees are used to calculate a booking{"'"}s income.
               </FormHelperText>
             </Gh>
           </Gv>

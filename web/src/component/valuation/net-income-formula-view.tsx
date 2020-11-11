@@ -19,9 +19,10 @@ import {
 import Gv from "../grid/gv"
 import CardDescription from "./card-description"
 import Gh from "../grid/gh"
-import { Done, Undo } from "@material-ui/icons"
+import { Clear, Done, Edit, Undo } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"
+import ContainedIconButton from "./contained-icon-button"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -58,11 +59,16 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.secondary.dark,
   },
   undoButton: {
-    color: theme.palette.primary.light,
+    background: "rgb(50, 50, 50)",
+    color: "white",
+    "&:hover": {
+      background: "black",
+      color: "white",
+    },
   },
 }))
 
-type Focusable = { focus: () => void }
+type Focusable = { focus: () => void; blur: () => void }
 
 const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9]/
 
@@ -73,19 +79,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
   const [valuationAttention, setValuationAttention] = useState<"focus" | "blur">("blur")
-  const [everFocusedOnValuation, setEverFocusedOnValuation] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const valuationTextFieldRef = useRef(null)
-  useEffect(() => {
-    if (everFocusedOnValuation) {
-      return
-    }
-    if (valuationAttention === "focus") {
-      setEverFocusedOnValuation(true)
-      setIsEditing(true)
-    }
-  }, [everFocusedOnValuation, valuationAttention])
-  const canSave = !formulaError && editText !== valuation.netIncome.expression.trim()
+  const canSave = !formulaError
   const canRevert = editText !== valuation.netIncome.expression
   const valuationHelperTextFn = () => {
     if (formulaError) {
@@ -96,6 +92,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
     }
     return "You can use the terms below, as well as numbers."
   }
+  const editNetIncome = () => {
+    (valuationTextFieldRef.current as Focusable | null)?.focus()
+  }
   const saveNetIncome = (expression: string) => {
     const invalidChar = expression.match(INVALID_FORMULA_CHAR)
     try {
@@ -105,7 +104,10 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
       }
       const newNetIncome = bookingValuationCopy(valuation, { netIncome: { expression } })
       setEditText(newNetIncome.netIncome.expression)
+      setIsEditing(false)
+      ;(valuationTextFieldRef.current as Focusable | null)?.blur()
     } catch (e) {
+      (valuationTextFieldRef.current as Focusable | null)?.focus()
       const cause = e instanceof AlertError ? e.cause : e
       const err = `${cause.message}`.toLowerCase().trim()
       const toHumanFriendly = () => {
@@ -150,16 +152,18 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
     }
   }
   const reviseEditText = (expression: string) => {
-    try {
-      if (expression.match(INVALID_FORMULA_CHAR)) {
-        return
-      }
-      if (expression.trim() !== editText.trim()) {
-        setFormulaError("")
-      }
-      setEditText(expression.toLowerCase())
-    } finally {
-      (valuationTextFieldRef.current as Focusable | null)?.focus()
+    if (expression.match(INVALID_FORMULA_CHAR)) {
+      return
+    }
+    if (expression.trim() !== editText.trim()) {
+      setFormulaError("")
+    }
+    setEditText(expression.toLowerCase())
+  }
+  const onValuationAttention = (attention: "focus" | "blur") => {
+    setValuationAttention(attention)
+    if (attention === "focus") {
+      setIsEditing(true)
     }
   }
 
@@ -178,8 +182,8 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                   className: classes.textInput,
                 }}
                 InputProps={{
-                  onBlur: () => setValuationAttention("blur"),
-                  onFocus: () => setValuationAttention("focus"),
+                  onBlur: () => onValuationAttention("blur"),
+                  onFocus: () => onValuationAttention("focus"),
                 }}
                 label={"Net Income Formula"}
                 value={editText}
@@ -195,26 +199,29 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                 error={!!formulaError}
               />
               <div className={classes.valuationButtons}>
-                <IconButton
-                  className={classes.saveButton}
-                  size={"small"}
-                  disabled={!canSave}
-                  onClick={() => saveNetIncome(editText)}
+                <ContainedIconButton
+                  color={"secondary"}
+                  disabled={isEditing && !canSave}
+                  onClick={isEditing ? () => saveNetIncome(editText) : editNetIncome}
                 >
-                  <Done />
-                </IconButton>
-                <IconButton
+                  {isEditing ? <Done fontSize={"small"} /> : <Edit fontSize={"small"} />}
+                </ContainedIconButton>
+                &nbsp;
+                <ContainedIconButton
+                  color={"default"}
                   className={classes.undoButton}
-                  size={"small"}
-                  disabled={!canRevert}
-                  onClick={() => reviseEditText(valuation.netIncome.expression)}
+                  disabled={!isEditing}
+                  onClick={() => {
+                    reviseEditText(valuation.netIncome.expression)
+                    setIsEditing(false)
+                  }}
                 >
-                  <Undo />
-                </IconButton>
+                  <Clear fontSize={"small"} />
+                </ContainedIconButton>
               </div>
             </Gh>
             {/* TODO: this should be a popover overlay widget just like the date selection widget */}
-            <Collapse in={everFocusedOnValuation}>
+            <Collapse in={isEditing}>
               <Gv>
                 <Table size={"small"} cellSpacing={0}>
                   <TableHead>

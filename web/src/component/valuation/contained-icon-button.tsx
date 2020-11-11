@@ -1,6 +1,6 @@
 import { EditRounded, SvgIconComponent } from "@material-ui/icons"
 import { Button } from "@material-ui/core"
-import React from "react"
+import React, { MouseEventHandler } from "react"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
@@ -14,17 +14,23 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const ContainedIconButton: React.FunctionComponent<{ color?: "primary" | "secondary" }> = ({
-  color,
-  children,
-}) => {
+const ContainedIconButton: React.FunctionComponent<{
+  onClick?: MouseEventHandler
+  className?: string
+  color?: "primary" | "secondary" | "inherit" | "default"
+  disabled?: boolean
+  disableElevation?: boolean
+}> = ({ onClick, className, color, children, disabled, disableElevation }) => {
   const classes = useStyles()
   return (
     <Button
       size={"small"}
       variant={"contained"}
       color={color || "primary"}
-      className={classes.squareButton}
+      className={`${classes.squareButton}${className ? " " : ""}${className || ""}`}
+      disabled={disabled}
+      disableElevation={disableElevation}
+      onClick={onClick}
     >
       {children}
     </Button>
