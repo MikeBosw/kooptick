@@ -9,6 +9,8 @@ import { SignOutLink } from "./sign-in-link"
 import WhenReady from "./when-ready"
 import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
+import Gv from "./grid/gv"
+import Gh from "./grid/gh"
 
 const useStyles = makeStyles((theme) => ({
   mainGrid: {
@@ -101,10 +103,14 @@ const Main: React.FunctionComponent<{
               className={classes.middleGrid}
               spacing={0}
               justify={"center"}
-              alignContent={center ? "center" : "stretch"}
+              alignContent={"stretch"}
               alignItems={center ? "center" : "stretch"}
             >
-              <Grid item>{children}</Grid>
+              <Grid item>
+                <Grid container direction={"column"} spacing={0} className={"lolol"}>
+                  <Grid item>{children}</Grid>
+                </Grid>
+              </Grid>
             </Grid>
           </Grid>
         </Grid>

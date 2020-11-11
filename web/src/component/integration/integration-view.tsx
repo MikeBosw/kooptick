@@ -28,7 +28,7 @@ const IntegrationView: React.FunctionComponent = () => {
   const { pid } = router.query
   return (
     <WhenReady loading={loading || !pid} error={error}>
-      <span>
+      <div>
         {pid === "start" && (
           <IntegrationStartView
             fakeKey={fakeKey}
@@ -40,7 +40,7 @@ const IntegrationView: React.FunctionComponent = () => {
         {pid === "await" && <IntegrationAwaitView beganImport={startedImport} />}
         {pid === "verify" && <IntegrationVerifyView />}
         {pid === "accounting" && <IntegrationAccountingView />}
-      </span>
+      </div>
     </WhenReady>
   )
 }

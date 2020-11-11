@@ -5,11 +5,13 @@ export type KooptianFee = {
   varName: string
   displayName: string
   expression: string
+  description: string
 }
 export type VendorFee = {
   kind: "fee-vendor"
   varName: string
   vendorFeeName: string
+  description: string
 }
 
 export type BookingValuationFormula = { expression: string }

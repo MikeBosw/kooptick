@@ -4,7 +4,10 @@ set -eux
 
 # SC1090 is "non-constant path to source file"
 # shellcheck disable=SC1090
-. "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
+. "$(
+  cd "$(dirname "$0")"
+  git rev-parse --show-toplevel
+)/sh/init.sh"
 
 sh_import common/run/run_svc
 
@@ -20,12 +23,15 @@ if [ ! -f "${REPO}/jvm/jooptick/target/jooptick.jar" ]; then
   cd "${REPO}/jvm/jooptick"
   mvn install -DskipTests=true
 fi
-run_svc jooptick dev \
-  java --enable-preview -jar "${REPO}/jvm/jooptick/target/jooptick.jar" \
-  --env=DEV \
-  --hostfully_recording_dir="${REPO}"/jvm/jooptick/build/docker/app/cache/hostfully \
-  --fall_back_to_real_http \
-  --use_simulated_hostfully \
-  --fake_time_zone_service_response=America/Chicago
+
+if [ "${1:-}" != "NO_JT" ]; then
+  run_svc jooptick dev \
+    java --enable-preview -jar "${REPO}/jvm/jooptick/target/jooptick.jar" \
+    --env=DEV \
+    --hostfully_recording_dir="${REPO}"/jvm/jooptick/build/docker/app/cache/hostfully \
+    --fall_back_to_real_http \
+    --use_simulated_hostfully \
+    --fake_time_zone_service_response=America/Chicago
+fi
 
 set +eux

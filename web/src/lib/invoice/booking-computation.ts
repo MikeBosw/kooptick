@@ -208,11 +208,13 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         varName: "cleaning_fee",
         displayName: "Cleaning Fee",
         expression: "125",
+        description: "your default cleaning fee",
       },
       {
         kind: "fee-vendor",
         varName: "airbnb_fee",
         vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
+        description: "Airbnb's service fee, if any",
       },
     ],
     true

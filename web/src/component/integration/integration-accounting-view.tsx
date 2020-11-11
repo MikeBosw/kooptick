@@ -51,11 +51,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
             <Typography color={"textSecondary"} variant={"body2"}>
               You can edit this, leave it as-is, or come back to it later.
             </Typography>
-            <Card className={classes.valuationEditorCard} variant={"outlined"}>
-              <CardContent className={classes.valuationEditorCardContent}>
-                {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
-              </CardContent>
-            </Card>
+            {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
             <Typography variant={"h6"}>Invoices: Amount Owed</Typography>
             <Typography>Here is your default formula for invoices.</Typography>
             <Typography variant={"overline"}>[TODO]</Typography>
