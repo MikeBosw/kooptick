@@ -52,9 +52,14 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
   return (
     <Card variant={"outlined"}>
       <Gv>
-        <CardDescription>Here are the routine fees you have defined, so far.</CardDescription>
+        <CardDescription>Here are the common fees you have defined so far.</CardDescription>
         <Gh>
-          <FormHelperText>This can all be edited.</FormHelperText>
+          <FormHelperText>
+            {valuation.namedFees.filter((f) => f.kind === "fee-kooptian").length === 1
+              ? "This fee"
+              : "These fees"}{" "}
+            can be edited.
+          </FormHelperText>
         </Gh>
         <CardContent className={classes.valuationEditorCardContent}>
           <Table size={"small"} cellSpacing={0}>

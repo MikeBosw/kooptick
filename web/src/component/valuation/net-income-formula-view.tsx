@@ -92,7 +92,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
     if (valuationAttention !== "focus") {
       return " "
     }
-    return "Hint: below are all the terms you can use."
+    return "You can use the terms below, as well as numbers."
   }
   const saveNetIncome = (expression: string) => {
     const invalidChar = expression.match(INVALID_FORMULA_CHAR)
@@ -225,12 +225,6 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                   </TableHead>
                   <TableBody>
                     <TableRow>
-                      <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
-                      <TableCell className={stylez.noBorderBottom}>
-                        multiply, divide, add, or subtract
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
                       <TableCell className={stylez.noBorderBottom}>revenue</TableCell>
                       <TableCell className={stylez.noBorderBottom}>
                         the payout amount before fees
@@ -244,6 +238,12 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                         </TableRow>
                       )
                     })}
+                    <TableRow>
+                      <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
+                      <TableCell className={stylez.noBorderBottom}>
+                        multiply, divide, add, or subtract
+                      </TableCell>
+                    </TableRow>
                   </TableBody>
                 </Table>
               </Gv>
