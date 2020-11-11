@@ -136,7 +136,11 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
             .substring("syntax error in part".length)
             .trim()} is not a valid character`
         }
-        if (errUpToParens.length !== err.length && err.toLowerCase().startsWith("value expected")) {
+        if (
+          errUpToParens.length !== err.length &&
+          (err.toLowerCase().startsWith("value expected") ||
+            err.toLowerCase().startsWith("unexpected operator"))
+        ) {
           const msgInsideParens = err.substring(errUpToParens.length + 1, err.length - 1)
           if (msgInsideParens.toLowerCase().startsWith("char")) {
             const charIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
@@ -147,9 +151,17 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
             return `cannot have a "${wrongValue}" there`
           }
         }
+        if (errUpToParens.toLowerCase().startsWith("unexpected part")) {
+          const wrongValue = errUpToParens
+            .substring(0, err.length - 1)
+            .toLowerCase()
+            .replace("unexpected part", "")
+          return `cannot have a ${wrongValue} there`
+        }
         return errUpToParens
           .replace("undefined symbol", "there's no such variable:")
           .replace("value expected", "")
+          .replace("unexpected end of expression", "a formula cannot end that way")
           .trim()
       }
       setFormulaError(`${toSentenceCase(toHumanFriendly())}.`)
