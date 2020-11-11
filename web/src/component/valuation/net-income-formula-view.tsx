@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useRef, useState } from "react"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationCopy } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
@@ -7,7 +7,6 @@ import {
   Card,
   CardContent,
   Collapse,
-  IconButton,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +18,7 @@ import {
 import Gv from "../grid/gv"
 import CardDescription from "./card-description"
 import Gh from "../grid/gh"
-import { Clear, Done, Edit, Undo } from "@material-ui/icons"
+import { Clear, Done, Edit } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"
 import ContainedIconButton from "./contained-icon-button"
@@ -68,7 +67,11 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-type Focusable = { focus: () => void; blur: () => void }
+type Focusable = {
+  focus: () => void
+  blur: () => void
+  setSelectionRange: (s: number, e: number) => void
+}
 
 const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9]/
 
@@ -81,8 +84,6 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
   const [valuationAttention, setValuationAttention] = useState<"focus" | "blur">("blur")
   const [isEditing, setIsEditing] = useState(false)
   const valuationTextFieldRef = useRef(null)
-  const canSave = !formulaError
-  const canRevert = editText !== valuation.netIncome.expression
   const valuationHelperTextFn = () => {
     if (formulaError) {
       return formulaError
@@ -97,6 +98,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
   }
   const saveNetIncome = (expression: string) => {
     const invalidChar = expression.match(INVALID_FORMULA_CHAR)
+    const textFieldRef = valuationTextFieldRef.current as Focusable | null
     try {
       if (invalidChar) {
         setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
@@ -105,34 +107,42 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
       const newNetIncome = bookingValuationCopy(valuation, { netIncome: { expression } })
       setEditText(newNetIncome.netIncome.expression)
       setIsEditing(false)
-      ;(valuationTextFieldRef.current as Focusable | null)?.blur()
+      textFieldRef?.blur()
     } catch (e) {
-      (valuationTextFieldRef.current as Focusable | null)?.focus()
+      textFieldRef?.focus()
       const cause = e instanceof AlertError ? e.cause : e
       const err = `${cause.message}`.toLowerCase().trim()
-      const toHumanFriendly = () => {
+      const parseError = () => {
+        let badCharIndex: number | undefined = undefined
         if (err.startsWith("property name") || err.startsWith("no access")) {
-          return "cannot have a dot (\".\") there"
+          return { badCharIndex, humanFriendly: "cannot have a dot (\".\") there" }
         }
         const errUpToParens = err.substring(0, err.indexOf("(") < 0 ? undefined : err.indexOf("("))
         if (err.startsWith("syntax error in part")) {
-          return `${errUpToParens
-            .substring("syntax error in part".length)
-            .trim()} is not a valid character`
+          return {
+            badCharIndex,
+            humanFriendly: `${errUpToParens
+              .substring("syntax error in part".length)
+              .trim()} is not a valid character`,
+          }
         }
-        if (
-          errUpToParens.length !== err.length &&
-          (err.toLowerCase().startsWith("value expected") ||
-            err.toLowerCase().startsWith("unexpected operator"))
-        ) {
+        if (errUpToParens.length !== err.length) {
           const msgInsideParens = err.substring(errUpToParens.length + 1, err.length - 1)
           if (msgInsideParens.toLowerCase().startsWith("char")) {
-            const charIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
-            const wrongValue = expression[charIndex]
-            if (charIndex === 0) {
-              return `a formula cannot start with "${wrongValue}"`
+            badCharIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
+            const wrongValue = expression[badCharIndex]
+            if (
+              err.toLowerCase().startsWith("value expected") ||
+              err.toLowerCase().startsWith("unexpected operator")
+            ) {
+              if (badCharIndex === 0) {
+                return {
+                  badCharIndex,
+                  humanFriendly: `a formula cannot start with "${wrongValue}"`,
+                }
+              }
+              return { badCharIndex, humanFriendly: `cannot have a "${wrongValue}" there` }
             }
-            return `cannot have a "${wrongValue}" there`
           }
         }
         if (errUpToParens.toLowerCase().startsWith("unexpected part")) {
@@ -140,15 +150,22 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
             .substring(0, err.length - 1)
             .toLowerCase()
             .replace("unexpected part", "")
-          return `cannot have a ${wrongValue} there`
+          return { badCharIndex, humanFriendly: `cannot have a ${wrongValue} there` }
         }
-        return errUpToParens
-          .replace("undefined symbol", "there's no such variable:")
-          .replace("value expected", "")
-          .replace("unexpected end of expression", "a formula cannot end that way")
-          .trim()
+        return {
+          badCharIndex,
+          humanFriendly: errUpToParens
+            .replace("undefined symbol", "there's no such variable:")
+            .replace("value expected", "")
+            .replace("unexpected end of expression", "a formula cannot end that way")
+            .trim(),
+        }
       }
-      setFormulaError(`${toSentenceCase(toHumanFriendly())}.`)
+      const { badCharIndex, humanFriendly } = parseError()
+      if (badCharIndex !== undefined) {
+        textFieldRef?.setSelectionRange(badCharIndex, badCharIndex)
+      }
+      setFormulaError(`${toSentenceCase(humanFriendly)}.`)
     }
   }
   const reviseEditText = (expression: string) => {
@@ -201,7 +218,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
               <div className={classes.valuationButtons}>
                 <ContainedIconButton
                   color={"secondary"}
-                  disabled={isEditing && !canSave}
+                  disabled={isEditing && !!formulaError}
                   onClick={isEditing ? () => saveNetIncome(editText) : editNetIncome}
                 >
                   {isEditing ? <Done fontSize={"small"} /> : <Edit fontSize={"small"} />}
