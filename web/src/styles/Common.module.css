@@ -3,3 +3,7 @@
   height: 0;
   display: none;
 }
+
+.noBorderBottom, .noBorderBottom:before, .noBorderBottom::before {
+  border-bottom: none !important;
+}

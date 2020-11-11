@@ -208,7 +208,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         varName: "cleaning_fee",
         displayName: "Cleaning Fee",
         expression: "125",
-        description: "the regular cleaning fee",
+        description: "your regular cleaning fee",
       },
       {
         kind: "fee-vendor",

@@ -21,6 +21,7 @@ import CardDescription from "./card-description"
 import Gh from "../grid/gh"
 import { Done, Undo } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
+import stylez from "../../styles/Common.module.css"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -48,27 +49,6 @@ const useStyles = makeStyles((theme: Theme) => ({
 
   noMarginBottom: {
     marginBottom: 0,
-  },
-  noBorderBottom: {
-    borderBottom: "none",
-    "&&&:before": {
-      borderBottom: "none",
-    },
-    "&&:before": {
-      borderBottom: "none",
-    },
-    "&:before": {
-      borderBottom: "none",
-    },
-    "&&&::before": {
-      borderBottom: "none",
-    },
-    "&&::before": {
-      borderBottom: "none",
-    },
-    "&::before": {
-      borderBottom: "none",
-    },
   },
 
   valuationButtons: {
@@ -245,22 +225,22 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                   </TableHead>
                   <TableBody>
                     <TableRow>
-                      <TableCell className={classes.noBorderBottom}>*, /, +, or -</TableCell>
-                      <TableCell className={classes.noBorderBottom}>
+                      <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
+                      <TableCell className={stylez.noBorderBottom}>
                         multiply, divide, add, or subtract
                       </TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell className={classes.noBorderBottom}>revenue</TableCell>
-                      <TableCell className={classes.noBorderBottom}>
+                      <TableCell className={stylez.noBorderBottom}>revenue</TableCell>
+                      <TableCell className={stylez.noBorderBottom}>
                         the payout amount before fees
                       </TableCell>
                     </TableRow>
                     {valuation.namedFees.map((f) => {
                       return (
                         <TableRow key={f.varName}>
-                          <TableCell className={classes.noBorderBottom}>{f.varName}</TableCell>
-                          <TableCell className={classes.noBorderBottom}>{f.description}</TableCell>
+                          <TableCell className={stylez.noBorderBottom}>{f.varName}</TableCell>
+                          <TableCell className={stylez.noBorderBottom}>{f.description}</TableCell>
                         </TableRow>
                       )
                     })}

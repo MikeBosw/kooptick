@@ -8,9 +8,9 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
   valuation,
 }) => {
   return (
-    <Gv>
-      <NetIncomeFormulaView valuation={valuation} />
+    <Gv spacious>
       <NamedFeeView valuation={valuation} />
+      <NetIncomeFormulaView valuation={valuation} />
     </Gv>
   )
 }
