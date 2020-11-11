@@ -46,9 +46,9 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
           </div>
         ) : (
           <Gv left>
-            <Typography variant={"h6"}>Bookings: Net Income</Typography>
+            <Typography variant={"h6"}>Bookings: Net Income and Fees</Typography>
             <Typography color={"textSecondary"} variant={"body2"}>
-              You can edit this, leave it as-is, or come back to it later.
+              You can come back to this later.
             </Typography>
             {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
             <Typography variant={"h6"}>Invoices: Amount Owed</Typography>
