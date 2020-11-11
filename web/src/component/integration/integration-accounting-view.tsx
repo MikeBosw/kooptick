@@ -47,7 +47,6 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
         ) : (
           <Gv left>
             <Typography variant={"h6"}>Bookings: Net Income</Typography>
-            <Typography>Here is your default setup for bookings.</Typography>
             <Typography color={"textSecondary"} variant={"body2"}>
               You can edit this, leave it as-is, or come back to it later.
             </Typography>
