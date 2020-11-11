@@ -7,14 +7,25 @@ run_svc() {
   cd "${REPO}" || return 1
   APP=$1
   ENV=$2
+  PORT=$3
   shift
   shift
-  fail_if_running "${APP}" "${ENV}"
+  shift
+  if fail_if_running "${APP}" "${ENV}"; then
+    echo "${APP} is not running"
+  else
+    return
+  fi
   rotate_log "${APP}" "${ENV}"
   LOGS="${REPO}/var/log/${ENV}"
   OUT="${LOGS}/${APP}.out"
   ERR="${LOGS}/${APP}.err"
   PID="${LOGS}/${APP}.pid"
-  nohup "$@" > "${OUT}" 2>"${ERR}" &
-  echo "$!" > "${PID}"
+  echo "${PORT}" > "${LOGS}/${APP}.prt"
+  if [ "${PORT}" != "NO_PORT" ] ; then
+    ON_PORT=" on port ${PORT}"
+  fi
+  nohup "$@" >"${OUT}" 2>"${ERR}" &
+  echo "$!" >"${PID}"
+  echo "launched ${APP} as $(cat "${PID}")${ON_PORT:-}"
 }

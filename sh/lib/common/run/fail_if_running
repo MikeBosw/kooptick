@@ -6,16 +6,26 @@ fail_if_running() {
   APP=$1
   ENV=$2
   LOGS="${REPO}/var/log/${ENV}"
-  LOGS="${REPO}/var/log/${ENV}"
-  PID="${LOGS}/${APP}.pid"
-  if [ ! -e "${PID}" ] ; then
+  ALIVE_PID=""
+  ALIVE_PORT=""
+  ON_PORT=""
+  TARGET_PID=""
+  if [ -e "${LOGS}/${APP}.pid" ]; then
+    TARGET_PID=$(cat "${LOGS}/${APP}.pid" | trim)
+  fi
+  if [ -e "${LOGS}/${APP}.prt" ]; then
+    PORT="$(cat "${LOGS}/${APP}.prt" | trim)"
+  fi
+  if [ -n "${TARGET_PID:-}" ]; then
+    ALIVE_PID=$( (ps -p "${TARGET_PID}" -o pid= >/dev/null 2>&1 && echo "alive") || echo "")
+  fi
+  if [ -n "${PORT:-}" ] && [ "${PORT:-}" != "NO_PORT" ]; then
+    ALIVE_PORT=$( (nc -z 127.0.0.1 "$(cat "${LOGS}/${APP}.prt")" >/dev/null 2>&1 && echo "alive") || echo "")
+    ON_PORT=" on port ${PORT}"
+  fi
+  if [ -z "${ALIVE_PID}" ] && [ -z "${ALIVE_PORT}" ]; then
     return
   fi
-  TARGET=$(cat "${PID}" | trim)
-  ALIVE=$(ps -p "${TARGET}" -o pid= || echo '')
-  if [ -z "${ALIVE}" ] ; then
-    return
-  fi
-  echo "Process is still running. Process id is ${TARGET}."
+  echo "Process ${APP} is still running. Process is running with pid ${TARGET_PID}${ON_PORT:-}."
   false
 }

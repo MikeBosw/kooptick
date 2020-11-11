@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-set -eux
+set -eu
 
 # SC1090 is "non-constant path to source file"
 # shellcheck disable=SC1090
@@ -15,15 +15,20 @@ sh_import common/run/run_svc
 docker-compose -p kt-dev -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/dev.env" \
   up -d hasura
 
-run_svc fe dev npm --prefix web run dev
-run_svc gen_gql_types dev yarn --cwd web generate --watch
+# this is for hasura_console
 export "$(cat "${REPO}/infra/dev.env" | grep ADMIN)"
-run_svc hasura_console dev "${REPO}/hasura" console
-if [ ! -f "${REPO}/jvm/jooptick/target/jooptick.jar" ]; then
-  cd "${REPO}/jvm/jooptick"
-  mvn install -DskipTests=true
+
+# this is for jooptick
+if [ "${1:-}" != "NO_JT" ]; then
+  if [ ! -f "${REPO}/jvm/jooptick/target/jooptick.jar" ]; then
+    cd "${REPO}/jvm/jooptick"
+    mvn install -DskipTests=true
+  fi
 fi
 
+run_svc fe dev 3000 npm --prefix web run dev || true
+run_svc gen_gql_types dev NO_PORT yarn --cwd web generate --watch || true
+run_svc hasura_console dev 9695 "${REPO}/hasura" console || true
 if [ "${1:-}" != "NO_JT" ]; then
   run_svc jooptick dev \
     java --enable-preview -jar "${REPO}/jvm/jooptick/target/jooptick.jar" \
@@ -34,4 +39,4 @@ if [ "${1:-}" != "NO_JT" ]; then
     --fake_time_zone_service_response=America/Chicago
 fi
 
-set +eux
+set +eu
