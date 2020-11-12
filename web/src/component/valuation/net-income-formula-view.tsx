@@ -18,11 +18,10 @@ import {
 import Gv from "../grid/gv"
 import CardDescription from "./card-description"
 import Gh from "../grid/gh"
-import { Clear, Done, Edit } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"
-import ContainedIconButton from "./contained-icon-button"
-import EditClearWidget from "./edit-clear-widget"
+import DatumActionWidget from "./datum-action-widget"
+import Focusable from "./focusable"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -55,12 +54,6 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginBottom: theme.spacing() * 2,
   },
 }))
-
-type Focusable = {
-  focus: () => void
-  blur: () => void
-  setSelectionRange: (s: number, e: number) => void
-}
 
 const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9]/
 
@@ -205,12 +198,12 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                 error={!!formulaError}
               />
               <div className={classes.marginForButtonsToAlignWithTextField}>
-                <EditClearWidget
+                <DatumActionWidget
                   isEditing={isEditing}
                   erroneous={!!formulaError}
                   onBeginToEdit={editNetIncome}
                   onSave={() => saveNetIncome(editText)}
-                  onClear={() => {
+                  onCancel={() => {
                     reviseEditText(valuation.netIncome.expression)
                     setIsEditing(false)
                   }}
