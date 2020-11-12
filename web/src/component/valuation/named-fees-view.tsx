@@ -1,10 +1,9 @@
-import React from "react"
-import BookingValuation from "../../entity/booking-valuation"
+import React, { useState } from "react"
+import BookingValuation, { KooptianFee } from "../../entity/booking-valuation"
 import {
   Card,
   CardContent,
   FormHelperText,
-  Grid,
   Table,
   TableBody,
   TableCell,
@@ -16,9 +15,10 @@ import {
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../grid/gv"
 import CardDescription from "./card-description"
-import { Add, EditRounded } from "@material-ui/icons"
+import { Add } from "@material-ui/icons"
 import ContainedIconButton from "./contained-icon-button"
 import Gh from "../grid/gh"
+import EditClearWidget from "./edit-clear-widget"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -62,12 +62,22 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = ({ valuation }) => {
+const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = ({ valuation }) => {
   const classes = useStyles()
+  const [feeToEdit, setFeeToEdit] = useState<KooptianFee | undefined>()
+  const onAddClick = () => {
+    return
+  }
+  const onSave = () => {
+    return
+  }
+  const onClear = () => {
+    setFeeToEdit(undefined)
+  }
   return (
     <Card variant={"outlined"}>
       <Gv>
-        <CardDescription>Would you like to change or add any common fees?</CardDescription>
+        <CardDescription>Would you like to change or add any standard fees?</CardDescription>
         <CardContent className={classes.valuationEditorCardContent}>
           <Gv>
             <Table size={"small"} cellSpacing={0}>
@@ -78,8 +88,8 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
                 <TableCell className={classes.tightTableHeadCell} align={"center"}>
                   <Typography variant={"overline"}>Amount</Typography>
                 </TableCell>
-                <TableCell className={classes.tightTableCell} align={"center"}>
-                  <ContainedIconButton color={"secondary"}>
+                <TableCell className={classes.tightTableCell} align={"right"}>
+                  <ContainedIconButton onClick={() => onAddClick()} color={"secondary"}>
                     <Add />
                   </ContainedIconButton>
                 </TableCell>
@@ -99,11 +109,15 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <Typography variant={"body2"}>${f.expression}</Typography>
                         </TableCell>
-
-                        <TableCell className={classes.tightTableCell} align={"center"}>
-                          <ContainedIconButton color={"secondary"}>
-                            <EditRounded fontSize={"small"} />
-                          </ContainedIconButton>
+                        <TableCell className={classes.tightTableCell} align={"right"}>
+                          <div style={{ verticalAlign: "center" }}>
+                            <EditClearWidget
+                              isEditing={feeToEdit === f}
+                              onBeginToEdit={() => setFeeToEdit(f)}
+                              onSave={onSave}
+                              onClear={onClear}
+                            />
+                          </div>
                         </TableCell>
                       </TableRow>
                     )
@@ -112,7 +126,7 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
             </Table>
             <Gh>
               <FormHelperText>
-                These fees are used to calculate a booking{"'"}s income.
+                These are the routine fees that apply to most bookings.
               </FormHelperText>
             </Gh>
           </Gv>
@@ -122,4 +136,4 @@ const NamedFeeView: React.FunctionComponent<{ valuation: BookingValuation }> = (
   )
 }
 
-export default NamedFeeView
+export default NamedFeesView

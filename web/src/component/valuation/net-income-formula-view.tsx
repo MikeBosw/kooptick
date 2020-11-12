@@ -22,6 +22,7 @@ import { Clear, Done, Edit } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"
 import ContainedIconButton from "./contained-icon-button"
+import EditClearWidget from "./edit-clear-widget"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -50,20 +51,8 @@ const useStyles = makeStyles((theme: Theme) => ({
   noMarginBottom: {
     marginBottom: 0,
   },
-
-  valuationButtons: {
+  marginForButtonsToAlignWithTextField: {
     marginBottom: theme.spacing() * 2,
-  },
-  saveButton: {
-    color: theme.palette.secondary.dark,
-  },
-  undoButton: {
-    background: "rgb(50, 50, 50)",
-    color: "white",
-    "&:hover": {
-      background: "black",
-      color: "white",
-    },
   },
 }))
 
@@ -215,26 +204,17 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                 FormHelperTextProps={{}}
                 error={!!formulaError}
               />
-              <div className={classes.valuationButtons}>
-                <ContainedIconButton
-                  color={"secondary"}
-                  disabled={isEditing && !!formulaError}
-                  onClick={isEditing ? () => saveNetIncome(editText) : editNetIncome}
-                >
-                  {isEditing ? <Done fontSize={"small"} /> : <Edit fontSize={"small"} />}
-                </ContainedIconButton>
-                &nbsp;
-                <ContainedIconButton
-                  color={"default"}
-                  className={classes.undoButton}
-                  disabled={!isEditing}
-                  onClick={() => {
+              <div className={classes.marginForButtonsToAlignWithTextField}>
+                <EditClearWidget
+                  isEditing={isEditing}
+                  erroneous={!!formulaError}
+                  onBeginToEdit={editNetIncome}
+                  onSave={() => saveNetIncome(editText)}
+                  onClear={() => {
                     reviseEditText(valuation.netIncome.expression)
                     setIsEditing(false)
                   }}
-                >
-                  <Clear fontSize={"small"} />
-                </ContainedIconButton>
+                />
               </div>
             </Gh>
             {/* TODO: this should be a popover overlay widget just like the date selection widget */}

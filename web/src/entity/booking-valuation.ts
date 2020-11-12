@@ -10,6 +10,9 @@ export type KooptianFee = {
 export type VendorFee = {
   kind: "fee-vendor"
   varName: string
+  /** The way this fee is displayed outside of formulas */
+  displayName: string
+  /** The name of this fee as chosen by Hostfully; cannot be user-defined */
   vendorFeeName: string
   description: string
 }

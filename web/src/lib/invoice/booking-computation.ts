@@ -213,6 +213,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         kind: "fee-vendor",
         varName: "airbnb_fee",
+        displayName: "Airbnb Fee",
         vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
         description: "Airbnb's service fee, if any",
       },
