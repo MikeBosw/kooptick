@@ -57,6 +57,59 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9]/
 
+const parseMathError = (
+  err: string,
+  expression: string
+): { badCharIndex: number | undefined; humanFriendlyError: string } => {
+  let badCharIndex: number | undefined = undefined
+  if (err.startsWith("property name") || err.startsWith("no access")) {
+    return { badCharIndex, humanFriendlyError: "cannot have a dot (\".\") there" }
+  }
+  const errUpToParens = err.substring(0, err.indexOf("(") < 0 ? undefined : err.indexOf("("))
+  if (err.startsWith("syntax error in part")) {
+    return {
+      badCharIndex,
+      humanFriendlyError: `${errUpToParens
+        .substring("syntax error in part".length)
+        .trim()} is not a valid character`,
+    }
+  }
+  if (errUpToParens.length !== err.length) {
+    const msgInsideParens = err.substring(errUpToParens.length + 1, err.length - 1)
+    if (msgInsideParens.toLowerCase().startsWith("char")) {
+      badCharIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
+      const wrongValue = expression[badCharIndex]
+      if (
+        err.toLowerCase().startsWith("value expected") ||
+        err.toLowerCase().startsWith("unexpected operator")
+      ) {
+        if (badCharIndex === 0) {
+          return {
+            badCharIndex,
+            humanFriendlyError: `a formula cannot start with "${wrongValue}"`,
+          }
+        }
+        return { badCharIndex, humanFriendlyError: `cannot have a "${wrongValue}" there` }
+      }
+    }
+  }
+  if (errUpToParens.toLowerCase().startsWith("unexpected part")) {
+    const wrongValue = errUpToParens
+      .substring(0, err.length - 1)
+      .toLowerCase()
+      .replace("unexpected part", "")
+    return { badCharIndex, humanFriendlyError: `cannot have a ${wrongValue} there` }
+  }
+  return {
+    badCharIndex,
+    humanFriendlyError: errUpToParens
+      .replace("undefined symbol", "there's no such variable:")
+      .replace("value expected", "")
+      .replace("unexpected end of expression", "a formula cannot end that way")
+      .trim(),
+  }
+}
+
 const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuation }> = ({
   valuation,
 }) => {
@@ -81,74 +134,26 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
   const saveNetIncome = (expression: string) => {
     const invalidChar = expression.match(INVALID_FORMULA_CHAR)
     const textFieldRef = valuationTextFieldRef.current as Focusable | null
+    if (invalidChar) {
+      setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
+      return
+    }
+    let newNetIncome: BookingValuation
     try {
-      if (invalidChar) {
-        setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
-        return
-      }
-      const newNetIncome = bookingValuationCopy(valuation, { netIncome: { expression } })
-      setEditText(newNetIncome.netIncome.expression)
-      setIsEditing(false)
-      textFieldRef?.blur()
+      newNetIncome = bookingValuationCopy(valuation, { netIncome: { expression } })
     } catch (e) {
       textFieldRef?.focus()
-      const cause = e instanceof AlertError ? e.cause : e
-      const err = `${cause.message}`.toLowerCase().trim()
-      const parseError = () => {
-        let badCharIndex: number | undefined = undefined
-        if (err.startsWith("property name") || err.startsWith("no access")) {
-          return { badCharIndex, humanFriendly: "cannot have a dot (\".\") there" }
-        }
-        const errUpToParens = err.substring(0, err.indexOf("(") < 0 ? undefined : err.indexOf("("))
-        if (err.startsWith("syntax error in part")) {
-          return {
-            badCharIndex,
-            humanFriendly: `${errUpToParens
-              .substring("syntax error in part".length)
-              .trim()} is not a valid character`,
-          }
-        }
-        if (errUpToParens.length !== err.length) {
-          const msgInsideParens = err.substring(errUpToParens.length + 1, err.length - 1)
-          if (msgInsideParens.toLowerCase().startsWith("char")) {
-            badCharIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
-            const wrongValue = expression[badCharIndex]
-            if (
-              err.toLowerCase().startsWith("value expected") ||
-              err.toLowerCase().startsWith("unexpected operator")
-            ) {
-              if (badCharIndex === 0) {
-                return {
-                  badCharIndex,
-                  humanFriendly: `a formula cannot start with "${wrongValue}"`,
-                }
-              }
-              return { badCharIndex, humanFriendly: `cannot have a "${wrongValue}" there` }
-            }
-          }
-        }
-        if (errUpToParens.toLowerCase().startsWith("unexpected part")) {
-          const wrongValue = errUpToParens
-            .substring(0, err.length - 1)
-            .toLowerCase()
-            .replace("unexpected part", "")
-          return { badCharIndex, humanFriendly: `cannot have a ${wrongValue} there` }
-        }
-        return {
-          badCharIndex,
-          humanFriendly: errUpToParens
-            .replace("undefined symbol", "there's no such variable:")
-            .replace("value expected", "")
-            .replace("unexpected end of expression", "a formula cannot end that way")
-            .trim(),
-        }
-      }
-      const { badCharIndex, humanFriendly } = parseError()
+      const error = `${(e instanceof AlertError ? e.cause : e).message}`.toLowerCase().trim()
+      const { badCharIndex, humanFriendlyError } = parseMathError(error, expression)
       if (badCharIndex !== undefined) {
         textFieldRef?.setSelectionRange(badCharIndex, badCharIndex)
       }
-      setFormulaError(`${toSentenceCase(humanFriendly)}.`)
+      setFormulaError(`${toSentenceCase(humanFriendlyError)}.`)
+      return
     }
+    setEditText(newNetIncome.netIncome.expression)
+    setIsEditing(false)
+    textFieldRef?.blur()
   }
   const reviseEditText = (expression: string) => {
     if (expression.match(INVALID_FORMULA_CHAR)) {
