@@ -7,6 +7,8 @@ import {
   GetBookingValuationsSubscriptionVariables,
   InsertBookingValuationMutation,
   InsertBookingValuationMutationVariables,
+  UpdateBookingValuationMutation,
+  UpdateBookingValuationMutationVariables,
 } from "../../generated/graphql"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
@@ -43,6 +45,30 @@ const INSERT_BOOKING_VALUATION = gql`
       }
     ) {
       id
+    }
+  }
+`
+
+const UPDATE_BOOKING_VALUATION = gql`
+  mutation UpdateBookingValuation(
+    $netIncomeFormula: jsonb!
+    $namedFeeFormulas: jsonb!
+    $id: uuid = ""
+  ) {
+    update_booking_valuation(
+      _set: {
+        named_fee_formulas: $namedFeeFormulas
+        net_income_formula: $netIncomeFormula
+        field_names: "{''}"
+      }
+      where: { id: { _eq: $id } }
+    ) {
+      returning {
+        named_fee_formulas
+        net_income_formula
+        id
+        is_default
+      }
     }
   }
 `
@@ -118,6 +144,31 @@ export const useInsertBookingValuation = (): ((
     }
     if (!data?.insert_booking_valuation_one?.id) {
       throw new Error(`error creating booking - no id was returned: ${JsonSafe.stringify(data)}`)
+    }
+    return valuation
+  }
+}
+
+export const useUpdateBookingValuation = (): ((
+  valuation: BookingValuation
+) => Promise<BookingValuation>) => {
+  const [update] = useMutation<
+    UpdateBookingValuationMutation,
+    UpdateBookingValuationMutationVariables
+  >(UPDATE_BOOKING_VALUATION)
+  return async (valuation: BookingValuation) => {
+    const { data, errors } = await update({
+      variables: {
+        id: valuation.id,
+        namedFeeFormulas: valuation.namedFees,
+        netIncomeFormula: valuation.netIncome,
+      },
+    })
+    if (errors) {
+      throw new Error(`error updating booking: ${JsonSafe.stringify(errors)}`)
+    }
+    if (!data?.update_booking_valuation?.returning.length) {
+      throw new Error(`error updating booking - no id was returned: ${JsonSafe.stringify(data)}`)
     }
     return valuation
   }
