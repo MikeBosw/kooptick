@@ -24,12 +24,13 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const DatumActionWidget: React.FunctionComponent<{
   isEditing: boolean
+  disabled?: boolean
   erroneous?: boolean
   onBeginToEdit: () => void
   onSave: () => void
   onCancel: () => void
   onDelete?: () => void
-}> = ({ isEditing, erroneous, onBeginToEdit, onSave, onCancel, onDelete }) => {
+}> = ({ isEditing, disabled, erroneous, onBeginToEdit, onSave, onCancel, onDelete }) => {
   const classes = useStyles()
   return (
     <Gh right squish>
@@ -38,7 +39,7 @@ const DatumActionWidget: React.FunctionComponent<{
           <ContainedIconButton
             color={"default"}
             className={classes.undoButton}
-            disabled={!isEditing}
+            disabled={disabled || !isEditing}
             onClick={onCancel}
           >
             <Undo fontSize={"small"} />
@@ -48,14 +49,19 @@ const DatumActionWidget: React.FunctionComponent<{
       &nbsp;
       <ContainedIconButton
         color={"secondary"}
-        disabled={isEditing && erroneous}
+        disabled={disabled || (isEditing && erroneous)}
         onClick={isEditing ? onSave : onBeginToEdit}
       >
         {isEditing ? <Done fontSize={"small"} /> : <Edit fontSize={"small"} />}
       </ContainedIconButton>
       {onDelete && <span>&nbsp;</span>}
       {onDelete && (
-        <ContainedIconButton color={"primary"} className={classes.deleteButton} onClick={onDelete}>
+        <ContainedIconButton
+          disabled={disabled}
+          color={"primary"}
+          className={classes.deleteButton}
+          onClick={onDelete}
+        >
           <Delete fontSize={"small"} />
         </ContainedIconButton>
       )}

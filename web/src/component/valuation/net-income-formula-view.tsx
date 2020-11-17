@@ -234,8 +234,8 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                     </TableRow>
                     {valuation.namedFees.map((f) => {
                       return (
-                        <TableRow key={f.varName}>
-                          <TableCell className={stylez.noBorderBottom}>{f.varName}</TableCell>
+                        <TableRow key={f.getId()}>
+                          <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
                           <TableCell className={stylez.noBorderBottom}>{f.description}</TableCell>
                         </TableRow>
                       )

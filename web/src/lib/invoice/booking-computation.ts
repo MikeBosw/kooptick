@@ -1,7 +1,9 @@
 import Booking, { AIRBNB_HOST_SERVICE_FEE } from "../../entity/booking"
 import BookingValuation, {
+  BookingFeeInit,
   BookingNamedFee,
   BookingValuationFormula,
+  createBookingFee,
 } from "../../entity/booking-valuation"
 import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
@@ -72,18 +74,18 @@ class BookingValuationImpl implements BookingValuation {
     }
     this.id = id
     this.netIncome = { expression: netIncome.expression.trim().toLowerCase() }
-    this.namedFees = namedFees.map((f) => ({ ...f, varName: f.varName.trim().toLowerCase() }))
+    this.namedFees = namedFees.map((f) => ({ ...f, varName: f.getId().trim().toLowerCase() }))
     this.isDefault = isDefault
   }
 
   private static validateNamedFields(description: string, namedFees: BookingNamedFees) {
-    if (new Set(namedFees.map((f) => f.varName)).size !== namedFees.length) {
+    if (new Set(namedFees.map((f) => f.getId())).size !== namedFees.length) {
       throw new AlertError(
         `invalid booking valuation: ${description}`,
         `one or more duplicate kooptian fee names: ${JsonSafe.stringify(namedFees)}`
       )
     }
-    if (namedFees.find((f) => f.varName === "revenue")) {
+    if (namedFees.find((f) => f.getId() === "revenue")) {
       throw new AlertError(
         `invalid booking valuation: ${description}`,
         `field name "revenue" is forbidden: ${JsonSafe.stringify(namedFees)}`
@@ -104,18 +106,19 @@ class BookingValuationImpl implements BookingValuation {
     const scope: { [k in string]: 0 } = {
       revenue: 0,
     }
-    namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).varName] = 0))
+    namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
     namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian") {
         return
       }
       try {
-        scope[f.varName] = Maths.evaluate(f.expression, scope)
+        scope[f.getId()] = Maths.evaluate(f.expression, scope)
       } catch (error) {
-        console.log("mathjs error message was:", error.message)
+        console.log(`mathjs error message for fee ${f.displayName} was:`, error.message)
         throw new AlertError(
           `invalid booking valuation: ${description}`,
-          `formula for fee "${f.varName}" is invalid: ${f.expression}: ${error.message}`,
+          `formula for fee "${f.getId()}" is invalid: ${f.expression}; 
+          scope: ${JsonSafe.stringify(scope)}; error: ${error.message}`,
           error
         )
       }
@@ -123,10 +126,11 @@ class BookingValuationImpl implements BookingValuation {
     try {
       Maths.evaluate(netIncomeFormula.expression, scope)
     } catch (error) {
-      console.log("mathjs error message was:", error.message)
+      console.log("mathjs error message for netIncomeFormula was:", error.message)
       throw new AlertError(
         `invalid booking valuation: ${description}`,
-        `net income formula is invalid: ${netIncomeFormula.expression}: ${error.message}`,
+        `net income formula is invalid: ${netIncomeFormula.expression}; 
+        scope: ${JsonSafe.stringify(scope)}; error: ${error.message}`,
         error
       )
     }
@@ -139,13 +143,13 @@ class BookingValuationImpl implements BookingValuation {
   }
 
   computeFieldScope(booking?: Booking): { [k in string]: number } {
-    const resultByVarName = new Map<string, number>()
+    const resultByFeeId = new Map<string, number>()
     const scope: { [k in string]: number } = {
       revenue: booking ? computeRevenueCents(booking) / 100 : 0,
     }
     this.namedFees.forEach((f) => {
       if (f.kind === "fee-vendor") {
-        resultByVarName.set(f.varName, (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0)
+        resultByFeeId.set(f.getId(), (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0)
       }
     })
     function compute(formula: BookingValuationFormula): number {
@@ -153,11 +157,11 @@ class BookingValuationImpl implements BookingValuation {
     }
     this.namedFees.forEach((f) => {
       if (f.kind === "fee-kooptian") {
-        resultByVarName.set(f.varName, compute(f))
+        resultByFeeId.set(f.getId(), compute(f))
       }
     })
-    resultByVarName.forEach((result, varName) => {
-      scope[varName] = result
+    resultByFeeId.forEach((result, feeId) => {
+      scope[feeId] = result
     })
     return scope
   }
@@ -168,7 +172,7 @@ class BookingValuationImpl implements BookingValuation {
     const symbols = expression.filter((node) => node.isSymbolNode)
     let rawString = expression.toString()
     symbols.forEach((s) => {
-      const fee = this.namedFees.find((f) => f.varName === s.name)
+      const fee = this.namedFees.find((f) => f.getId() === s.name)
       let name: string
       if (!fee) {
         name = `${toSentenceCase(be(s.name))}`
@@ -178,6 +182,18 @@ class BookingValuationImpl implements BookingValuation {
       rawString = rawString.replaceAll(be(s.name), name)
     })
     return `${rawString}`
+  }
+
+  withNewFee(details: BookingFeeInit): BookingValuation {
+    const newFee = createBookingFee(details)
+    const conflict = this.namedFees.find((f) => f.getId() === newFee.getId())
+    if (conflict) {
+      throw new AlertError(
+        "duplicate fee name",
+        `a fee called "${conflict.displayName}" already exists.`
+      )
+    }
+    return bookingValuationCopy(this, { namedFees: [...this.namedFees, newFee] })
   }
 }
 
@@ -203,19 +219,19 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
     "",
     { expression: "revenue - cleaning_fee - airbnb_fee" },
     [
-      {
+      createBookingFee({
         kind: "fee-kooptian",
-        varName: "cleaning_fee",
         displayName: "Cleaning Fee",
         expression: "75",
         description: "a regular cleaning",
-      },
+      }),
       {
-        kind: "fee-vendor",
-        varName: "airbnb_fee",
-        displayName: "Airbnb Fee",
-        vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
-        description: "Airbnb's service fee, if any",
+        ...createBookingFee({
+          kind: "fee-vendor",
+          displayName: "Airbnb Fee",
+          vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
+          description: "Airbnb's service fee, if any",
+        }),
       },
     ],
     true

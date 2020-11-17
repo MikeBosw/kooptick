@@ -21,6 +21,10 @@ import ContainedIconButton from "./contained-icon-button"
 import Gh from "../grid/gh"
 import DatumActionWidget from "./datum-action-widget"
 import Focusable from "./focusable"
+import { useUpdateBookingValuation } from "../../lib/data/valuation-ops"
+import { AlertError } from "../../lib/alerts/alerts"
+import { useAlerts } from "../../lib/alerts/alerts-context"
+import { toSentenceCase } from "../../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -96,6 +100,9 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
   const nameTextFieldRef = useRef(null)
   const amountTextFieldRef = useRef(null)
   const [needsFocus, setNeedsFocus] = useState<{ target: RefObject<Focusable>; cursor?: number }>()
+  const updateValuation = useUpdateBookingValuation()
+  const { alerter } = useAlerts()
+  const [awaitingUpdate, setAwaitingUpdate] = useState<BookingValuation>()
   useEffect(() => {
     if (!needsFocus) {
       return
@@ -111,8 +118,34 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
     }
     setNeedsFocus(undefined)
   }, [needsFocus, needsFocus?.target.current])
+  useEffect(() => {
+    if (!awaitingUpdate) {
+      return
+    }
+    if (JSON.stringify(awaitingUpdate) === JSON.stringify(valuation)) {
+      // this indicates that our update has been picked up by the booking valuation KTG stream
+      setAwaitingUpdate(undefined)
+    }
+  }, [awaitingUpdate])
   const onAddClick = () => {
-    return
+    const newNamedFees = [...valuation.namedFees]
+    const untitledFeeCount = newNamedFees.filter((f) => f.getId().startsWith("untitled_fee")).length
+    const newFeeName = untitledFeeCount ? `Untitled Fee ${untitledFeeCount + 1}` : "Untitled Fee"
+    const newValuation = valuation.withNewFee({
+      kind: "fee-kooptian",
+      displayName: newFeeName,
+      expression: "0",
+      description: "",
+    })
+    setAwaitingUpdate(newValuation)
+    updateValuation(newValuation).catch((e) => {
+      setAwaitingUpdate(undefined)
+      if (e instanceof AlertError) {
+        alerter.tellKooptian(toSentenceCase(e.message))
+      } else {
+        alerter.tellKooptian("Sorry! Could not add a new fee. Please wait a minute and try again.")
+      }
+    })
   }
   const startEditing = (f: KooptianFee, field?: "name" | "amount") => {
     setFeeToEdit(f)
@@ -160,9 +193,10 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                     }
                     const isEditingThis = feeToEdit === f
                     return (
-                      <TableRow key={f.varName}>
+                      <TableRow key={f.getId()}>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
+                            disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
                             value={f.displayName}
@@ -176,6 +210,7 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                         </TableCell>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
+                            disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
                             value={f.expression}
@@ -191,6 +226,7 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                         <TableCell className={classes.tightTableCell} align={"right"}>
                           <div style={{ verticalAlign: "center" }}>
                             <DatumActionWidget
+                              disabled={!!awaitingUpdate}
                               isEditing={isEditingThis}
                               onBeginToEdit={() => startEditing(f, "amount")}
                               onSave={onSave}

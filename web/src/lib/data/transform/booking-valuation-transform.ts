@@ -1,5 +1,8 @@
 import { BookingValuation as BookingValuationKtg } from "../../../generated/graphql"
-import BookingValuation from "../../../entity/booking-valuation"
+import BookingValuation, {
+  BookingFeeInit,
+  createBookingFee,
+} from "../../../entity/booking-valuation"
 import { createBookingValuation } from "../../invoice/booking-computation"
 
 type BookingValuationFromKtg = Pick<
@@ -15,7 +18,7 @@ export const bookingValuationFromKtg = (
     b.is_default,
     b.id,
     b.net_income_formula,
-    b.named_fee_formulas,
+    b.named_fee_formulas.map((f: BookingFeeInit) => createBookingFee(f)),
     validation
   )
 }

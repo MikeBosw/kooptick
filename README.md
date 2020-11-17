@@ -1,5 +1,13 @@
 # Kooptick
 
+## Takeaways for the next project
+
+Do not reshape / transform objects retrieved from Hasura. Instead, work with the Hasura objects
+directly. The _ naming convention can be fixed via scripting. Hasura offers an expose-as feature for
+renaming fields. Use that next time.
+
+Ids for customers going forward should be their usernames, with display names a separate field.
+
 ## TODO
 
 * Create a way for deep child components to signal page unreadiness.

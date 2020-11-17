@@ -2,14 +2,14 @@ import Booking from "./booking"
 
 export type KooptianFee = {
   kind: "fee-kooptian"
-  varName: string
+  getId: () => string
   displayName: string
   expression: string
   description: string
 }
 export type VendorFee = {
   kind: "fee-vendor"
-  varName: string
+  getId: () => string
   /** The way this fee is displayed outside of formulas */
   displayName: string
   /** The name of this fee as chosen by Hostfully; cannot be user-defined */
@@ -27,4 +27,21 @@ export default interface BookingValuation {
   readonly computeIncomeCents: (booking: Booking) => number
   readonly namedFees: readonly BookingNamedFee[]
   readonly netIncome: BookingValuationFormula
+  readonly withNewFee: (details: BookingFeeInit) => BookingValuation
+}
+
+export type BookingFeeInit =
+  | { [k in keyof Omit<KooptianFee, "getId">]: KooptianFee[k] }
+  | { [k in keyof Omit<VendorFee, "getId">]: VendorFee[k] }
+
+export const createBookingFee = (fields: BookingFeeInit): KooptianFee | VendorFee => {
+  const displayNameRaw =
+    fields.kind === "fee-kooptian" ? fields.displayName : fields.displayName || fields.vendorFeeName
+  const displayName = displayNameRaw.replaceAll(/[\s]+/g, " ").trim()
+  const id = displayName.replaceAll(" ", "_").toLowerCase()
+  return {
+    ...fields,
+    displayName,
+    getId: () => id,
+  }
 }
