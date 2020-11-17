@@ -8,6 +8,9 @@ renaming fields. Use that next time.
 
 Ids for customers going forward should be their usernames, with display names a separate field.
 
+Some R&D to do here but it seems like the only way to get instant inserts is if we aren't streaming
+the thing we want to insert. We need to be polling it. At least until the next Apollo release.
+
 ## TODO
 
 * Create a way for deep child components to signal page unreadiness.

@@ -54,7 +54,7 @@ export const IntegrationStartView: React.FunctionComponent<{
         router.push("/onboard/await").then()
       })
       .catch((e) => {
-        alerter.tellKooptian("Oh no! An error just occurred. Please wait a minute and try again.")
+        alerter.tellKooptian("Oh no! An error just occurred.\nPlease wait a minute and try again.")
         alerter.tellAdmin("failure to request new import", JsonSafe.stringify(e), e)
       })
       .finally(() => {

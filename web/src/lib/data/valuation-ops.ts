@@ -186,7 +186,6 @@ export const useEnsureDefaultBookingValuation = (): {
   )
   useEffect(() => {
     if (
-      defaultValuation ||
       isCreating ||
       loading ||
       error ||
@@ -197,6 +196,9 @@ export const useEnsureDefaultBookingValuation = (): {
       return
     }
     const currentDefault = data.bookingValuations.find((b) => b.isDefault)
+    if (JSON.stringify(defaultValuation) === JSON.stringify(currentDefault)) {
+      return
+    }
     if (currentDefault) {
       console.log("found default booking valuation:", currentDefault)
       setDefaultValuation(currentDefault)

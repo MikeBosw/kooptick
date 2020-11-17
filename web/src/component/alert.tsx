@@ -4,6 +4,8 @@ import MuiAlert, { AlertProps } from "@material-ui/lab/Alert"
 import { makeStyles } from "@material-ui/core/styles"
 import { Alert } from "../lib/alerts/alerts"
 import { useAlerts } from "../lib/alerts/alerts-context"
+import Gv from "./grid/gv"
+import Gh from "./grid/gh"
 
 const useStyles = makeStyles(() => ({
   alertBox: {},
@@ -24,7 +26,11 @@ const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
   return (
     <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>
       <AlertBox className={classes.alertBox} onClose={handleClose} severity={alert.severity}>
-        {alert.message}
+        <Gv>
+          {alert.message.split("\n").map((s, i) => (
+            <Gh key={i}>{s}</Gh>
+          ))}
+        </Gv>
       </AlertBox>
     </Snackbar>
   )

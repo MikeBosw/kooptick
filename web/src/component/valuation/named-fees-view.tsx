@@ -104,6 +104,9 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
   const updateValuation = useUpdateBookingValuation()
   const { alerter } = useAlerts()
   const [awaitingUpdate, setAwaitingUpdate] = useState<BookingValuation>()
+  const [amountText, setAmountText] = useState(feeToEdit?.expression)
+  // TODO: (do not commit) when this text changes, the income formula should change; need callback
+  const [feeNameText, setFeeNameText] = useState(feeToEdit?.displayName)
   useEffect(() => {
     if (!needsFocus) {
       return
@@ -119,15 +122,6 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
     }
     setNeedsFocus(undefined)
   }, [needsFocus, needsFocus?.target.current])
-  useEffect(() => {
-    if (!awaitingUpdate) {
-      return
-    }
-    if (JSON.stringify(awaitingUpdate) === JSON.stringify(valuation)) {
-      // this indicates that our update has been picked up by the booking valuation KTG stream
-      setAwaitingUpdate(undefined)
-    }
-  }, [awaitingUpdate])
   const onAddClick = () => {
     const newNamedFees = [...valuation.namedFees]
     const untitledFeeCount = newNamedFees.filter((f) => f.getId().startsWith("untitled_fee")).length
@@ -138,18 +132,25 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
       expression: "0",
       description: "",
     })
+    console.log("awaiting this valuation:", newValuation)
     setAwaitingUpdate(newValuation)
-    updateValuation(newValuation).catch((e) => {
-      setAwaitingUpdate(undefined)
-      if (e instanceof AlertError) {
-        alerter.tellKooptian(toSentenceCase(e.message))
-      } else {
-        alerter.tellKooptian("Sorry! Could not add a new fee. Please wait a minute and try again.")
-      }
-    })
+    updateValuation(newValuation)
+      .catch((e) => {
+        if (e instanceof AlertError) {
+          alerter.tellKooptian(toSentenceCase(e.message))
+        } else {
+          alerter.tellKooptian(
+            "Sorry! Could not add a new fee.\nPlease wait a minute and try again."
+          )
+        }
+        console.log("failed to update valuation:", e)
+      })
+      .finally(() => setAwaitingUpdate(undefined))
   }
   const startEditing = (f: KooptianFee, field?: "name" | "amount") => {
     setFeeToEdit(f)
+    setAmountText(f.expression)
+    setFeeNameText(f.displayName)
     if (field === undefined) {
       return
     }
@@ -215,7 +216,7 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                             disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
-                            value={f.expression}
+                            value={isEditingThis ? amountText : f.expression}
                             className={`${classes.textFieldShort}${
                               isEditingThis ? "" : " " + CommonCss.hideTextFieldBorder
                             }`}
@@ -224,6 +225,13 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                             inputRef={isEditingThis ? amountTextFieldRef : undefined}
                             onFocus={() => {
                               startEditing(f)
+                            }}
+                            onChange={(e) => {
+                              const value = e.target.value
+                              if (!value.match(/^[0-9 ]*[.]?[0-9 ]*$/)) {
+                                return
+                              }
+                              setAmountText(value)
                             }}
                           />
                         </TableCell>

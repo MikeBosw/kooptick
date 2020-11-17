@@ -41,8 +41,8 @@ export const bookingValuationCopy = (
   return new BookingValuationImpl(
     getArg("isDefault"),
     getArg("id"),
-    getArg("netIncome"),
-    getArg("namedFees"),
+    { ...getArg("netIncome") },
+    getArg("namedFees").map((f) => ({ ...f })),
     !!skipValidation
   )
 }
@@ -74,7 +74,7 @@ class BookingValuationImpl implements BookingValuation {
     }
     this.id = id
     this.netIncome = { expression: netIncome.expression.trim().toLowerCase() }
-    this.namedFees = namedFees.map((f) => ({ ...f, varName: f.getId().trim().toLowerCase() }))
+    this.namedFees = namedFees.map((f) => ({ ...f }))
     this.isDefault = isDefault
   }
 
