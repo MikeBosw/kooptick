@@ -25,6 +25,7 @@ import { useUpdateBookingValuation } from "../../lib/data/valuation-ops"
 import { AlertError } from "../../lib/alerts/alerts"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { toSentenceCase } from "../../lib/text/text"
+import CommonCss from "../../styles/Common.module.css"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -196,6 +197,7 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                       <TableRow key={f.getId()}>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
+                            className={isEditingThis ? "" : CommonCss.hideTextFieldBorder}
                             disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
@@ -214,7 +216,9 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                             size={"small"}
                             variant={"outlined"}
                             value={f.expression}
-                            className={`${classes.textFieldShort}`}
+                            className={`${classes.textFieldShort}${
+                              isEditingThis ? "" : " " + CommonCss.hideTextFieldBorder
+                            }`}
                             inputProps={{ className: classes.textInputLikeTypography }}
                             InputProps={{}}
                             inputRef={isEditingThis ? amountTextFieldRef : undefined}

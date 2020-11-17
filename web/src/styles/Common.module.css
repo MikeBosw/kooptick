@@ -7,3 +7,7 @@
 .noBorderBottom, .noBorderBottom:before, .noBorderBottom::before {
   border-bottom: none !important;
 }
+
+.hideTextFieldBorder fieldset {
+  border-color: white;
+}
