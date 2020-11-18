@@ -96,7 +96,10 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = ({ valuation }) => {
+const NamedFeesView: React.FunctionComponent<{
+  valuation: BookingValuation
+  onNetIncomeConflict: () => void
+}> = ({ valuation, onNetIncomeConflict }) => {
   const classes = useStyles()
   const [feeToEdit, setFeeToEdit] = useState<KooptianFee | undefined>()
   const nameTextFieldRef = useRef(null)
@@ -108,7 +111,15 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
   const [amountText, setAmountText] = useState(feeToEdit?.expression)
   // TODO: (do not commit) when this text changes, the income formula should change; need callback
   const [feeNameText, setFeeNameText] = useState(feeToEdit?.displayName)
-  const [feeNameError, setFeeNameError] = useState("")
+  const [feeNameError, setFeeNameError] = useState(false)
+  const [errorMsg, setErrorMsg] = useState("")
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFeeNameError(false)
+      setErrorMsg("")
+    }, 10000)
+    return () => clearTimeout(timer)
+  }, [errorMsg])
   useEffect(() => {
     if (!needsFocus) {
       return
@@ -130,11 +141,7 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
     try {
       newValuation = getValuation()
     } catch (e) {
-      if (e instanceof AlertError) {
-        alerter.tellKooptian(toSentenceCase(e.message))
-      } else {
-        alerter.tellKooptian(msgIfFailed)
-      }
+      setErrorMsg(e instanceof AlertError ? toSentenceCase(e.message) : msgIfFailed)
       return
     }
     setAwaitingUpdate(newValuation)
@@ -181,7 +188,8 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
     const displayName = be(feeNameText).trim() || ""
     const amount = be(amountText)
     if (!displayName.length) {
-      setFeeNameError("A fee's name cannot be blank.")
+      setFeeNameError(true)
+      setErrorMsg("A fee's name cannot be blank.")
       return
     }
     if (displayName !== be(feeToEdit).displayName) {
@@ -193,7 +201,8 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
       }).getId()
       const conflict = valuation.namedFees.find((f) => f.getId() === newId)
       if (conflict) {
-        setFeeNameError(`There is already a fee with the name "${conflict.displayName}."`)
+        setFeeNameError(true)
+        setErrorMsg(`There is already a fee with the name "${conflict.displayName}."`)
         return
       }
     }
@@ -207,6 +216,11 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
     setFeeToEdit(undefined)
   }
   const onDelete = (f: KooptianFee) => {
+    try {
+      valuation.withoutFee(f)
+    } catch (e) {
+      onNetIncomeConflict()
+    }
     persist(
       () => valuation.withoutFee(f),
       "Sorry! Could not delete fee.\nPlease wait a minute and try again."
@@ -254,7 +268,7 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                             inputProps={{ className: classes.textInputLikeTypography }}
                             InputProps={{}}
                             inputRef={isEditingThis ? nameTextFieldRef : undefined}
-                            error={isEditingThis && !!feeNameError}
+                            error={isEditingThis && feeNameError}
                             onFocus={() => {
                               startEditing(f)
                             }}
@@ -263,7 +277,8 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
                               if (!text.match(/^[a-zA-Z0-9 ]*$/)) {
                                 return
                               }
-                              setFeeNameError("")
+                              setFeeNameError(false)
+                              setErrorMsg("")
                               setFeeNameText(text)
                             }}
                           />
@@ -310,8 +325,8 @@ const NamedFeesView: React.FunctionComponent<{ valuation: BookingValuation }> = 
               </TableBody>
             </Table>
             <Gh>
-              <FormHelperText error={!!feeNameError}>
-                {feeNameError || "These are the routine fees that apply to most bookings."}
+              <FormHelperText error={!!errorMsg}>
+                {errorMsg || "These are the routine fees that apply to most bookings."}
               </FormHelperText>
             </Gh>
           </Gv>

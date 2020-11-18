@@ -203,7 +203,7 @@ class BookingValuationImpl implements BookingValuation {
     } catch (e) {
       throw new AlertError(
         "cannot delete fee used by income formula",
-        `"${fee.displayName}" is used by your net income formula.`
+        "Cannot delete this fee because your Net Income Formula uses it."
       )
     }
   }

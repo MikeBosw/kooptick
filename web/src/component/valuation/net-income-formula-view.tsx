@@ -1,9 +1,10 @@
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationCopy } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
 import {
+  Accordion,
   Card,
   CardContent,
   Collapse,
@@ -22,6 +23,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"
 import DatumActionWidget from "./datum-action-widget"
 import Focusable from "./focusable"
+import { Motion, spring } from "react-motion"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -50,7 +52,8 @@ const useStyles = makeStyles((theme: Theme) => ({
   noMarginBottom: {
     marginBottom: 0,
   },
-  marginForButtonsToAlignWithTextField: {
+  netIncomeActions: {
+    // for buttons to align with text field
     marginBottom: theme.spacing() * 2,
   },
 }))
@@ -121,11 +124,29 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const [valuationAttention, setValuationAttention] = useState<"focus" | "blur">("blur")
   const [isEditing, setIsEditing] = useState(false)
   const valuationTextFieldRef = useRef(null)
-  const valuationHelperTextFn = () => {
+  const [unhighlightReady, setUnhighlightReady] = useState(false)
+  useEffect(() => {
+    if (!highlight || !unhighlightReady) {
+      return
+    }
+    console.log("setting unhighlight timer")
+    const timer = setTimeout(() => {
+      console.log("setting highlight to false")
+      setHighlight(false)
+    }, 10000)
+    return () => clearTimeout(timer)
+  })
+
+  const valuationHelperTextFn = (highlightAnimationAmt: number) => {
     if (formulaError) {
       return formulaError
     }
     if (valuationAttention !== "focus") {
+      if (highlightAnimationAmt) {
+        const secondHalf = Math.max(0, highlightAnimationAmt - 0.6) * 2.5
+        const msg = "You can edit your Net Income Formula here.            "
+        return msg.substring(0, Math.round(msg.length * secondHalf)) || " "
+      }
       return " "
     }
     return "You can use the terms below, as well as numbers."
@@ -170,96 +191,111 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     setValuationAttention(attention)
     if (attention === "focus") {
       setIsEditing(true)
+      setHighlight(false)
     }
   }
 
   return (
-    <Card variant={"outlined"}>
-      <Gv>
-        <CardDescription>
-          How is the income calculated for a <b>typical</b> booking?
-        </CardDescription>
-        <CardContent className={classes.valuationEditorCardContent}>
+    <Motion
+      defaultStyle={{ h: highlight ? 0 : 1 }}
+      style={{ h: spring(highlight ? 1 : 0, { stiffness: highlight ? 5 : 50, damping: 10 }) }}
+      onRest={() => {
+        setUnhighlightReady(true)
+      }}
+    >
+      {(s) => (
+        <Card
+          variant={s.h > 0 ? "elevation" : "outlined"}
+          elevation={Math.max(Math.round(s.h * 10), 0)}
+          style={{
+            border: `1px solid rgba(${Math.max(0, s.h) * 255}, 0, 0, ${Math.max(0.12, s.h)})`,
+          }}
+        >
           <Gv>
-            <Gh>
-              <div>
-                <TextField
-                  size={"small"}
-                  inputProps={{
-                    className: classes.textInput,
-                  }}
-                  InputProps={{
-                    onBlur: () => onValuationAttention("blur"),
-                    onFocus: () => onValuationAttention("focus"),
-                  }}
-                  label={"Net Income Formula"}
-                  value={editText}
-                  variant={"outlined"}
-                  className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
-                  inputRef={valuationTextFieldRef}
-                  onChange={(e) => {
-                    reviseEditText(e.target.value)
-                  }}
-                  multiline={true}
-                  helperText={valuationHelperTextFn()}
-                  FormHelperTextProps={{}}
-                  error={!!formulaError}
-                />
-              </div>
-              <div className={classes.marginForButtonsToAlignWithTextField}>
-                <DatumActionWidget
-                  isEditing={isEditing}
-                  erroneous={!!formulaError}
-                  onBeginToEdit={editNetIncome}
-                  onSave={() => saveNetIncome(editText)}
-                  onCancel={() => {
-                    reviseEditText(valuation.netIncome.expression)
-                    setIsEditing(false)
-                  }}
-                />
-              </div>
-            </Gh>
-            {/* TODO: this should be a popover overlay widget just like the date selection widget */}
-            <Collapse in={isEditing}>
+            <CardDescription>
+              How is the income calculated for a <b>typical</b> booking?
+            </CardDescription>
+            <CardContent className={classes.valuationEditorCardContent}>
               <Gv>
-                <Table size={"small"} cellSpacing={0}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Term</TableCell>
-                      <TableCell>Meaning</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    <TableRow>
-                      <TableCell className={stylez.noBorderBottom}>revenue</TableCell>
-                      <TableCell className={stylez.noBorderBottom}>
-                        the payout amount before fees
-                      </TableCell>
-                    </TableRow>
-                    {valuation.namedFees.map((f) => {
-                      return (
-                        <TableRow key={f.getId()}>
-                          <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
+                <Gh>
+                  <TextField
+                    size={"small"}
+                    inputProps={{
+                      className: classes.textInput,
+                    }}
+                    InputProps={{
+                      onBlur: () => onValuationAttention("blur"),
+                      onFocus: () => onValuationAttention("focus"),
+                    }}
+                    label={"Net Income Formula"}
+                    value={editText}
+                    variant={"outlined"}
+                    className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
+                    inputRef={valuationTextFieldRef}
+                    onChange={(e) => {
+                      reviseEditText(e.target.value)
+                    }}
+                    multiline={true}
+                    helperText={valuationHelperTextFn(s.h)}
+                    FormHelperTextProps={{}}
+                    error={!!formulaError}
+                  />
+                  <div className={classes.netIncomeActions}>
+                    <DatumActionWidget
+                      isEditing={isEditing}
+                      erroneous={!!formulaError}
+                      onBeginToEdit={editNetIncome}
+                      onSave={() => saveNetIncome(editText)}
+                      onCancel={() => {
+                        reviseEditText(valuation.netIncome.expression)
+                        setIsEditing(false)
+                      }}
+                    />
+                  </div>
+                </Gh>
+                {/* TODO: this should be a popover overlay widget just like the date selection widget */}
+                <Collapse in={isEditing}>
+                  <Gv>
+                    <Table size={"small"} cellSpacing={0}>
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Term</TableCell>
+                          <TableCell>Meaning</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className={stylez.noBorderBottom}>revenue</TableCell>
                           <TableCell className={stylez.noBorderBottom}>
-                            {f.description || f.displayName}
+                            the payout amount before fees
                           </TableCell>
                         </TableRow>
-                      )
-                    })}
-                    <TableRow>
-                      <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
-                      <TableCell className={stylez.noBorderBottom}>
-                        multiply, divide, add, or subtract
-                      </TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
+                        {valuation.namedFees.map((f) => {
+                          return (
+                            <TableRow key={f.getId()}>
+                              <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
+                              <TableCell className={stylez.noBorderBottom}>
+                                {f.description || f.displayName}
+                              </TableCell>
+                            </TableRow>
+                          )
+                        })}
+                        <TableRow>
+                          <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
+                          <TableCell className={stylez.noBorderBottom}>
+                            multiply, divide, add, or subtract
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </Gv>
+                </Collapse>
               </Gv>
-            </Collapse>
+            </CardContent>
           </Gv>
-        </CardContent>
-      </Gv>
-    </Card>
+        </Card>
+      )}
+    </Motion>
   )
 }
 
