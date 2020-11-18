@@ -236,7 +236,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
                       return (
                         <TableRow key={f.getId()}>
                           <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
-                          <TableCell className={stylez.noBorderBottom}>{f.description}</TableCell>
+                          <TableCell className={stylez.noBorderBottom}>
+                            {f.description || f.displayName}
+                          </TableCell>
                         </TableRow>
                       )
                     })}

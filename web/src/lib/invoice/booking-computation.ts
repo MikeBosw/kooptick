@@ -4,6 +4,7 @@ import BookingValuation, {
   BookingNamedFee,
   BookingValuationFormula,
   createBookingFee,
+  KooptianFee,
 } from "../../entity/booking-valuation"
 import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
@@ -194,6 +195,40 @@ class BookingValuationImpl implements BookingValuation {
       )
     }
     return bookingValuationCopy(this, { namedFees: [...this.namedFees, newFee] })
+  }
+
+  withoutFee(fee: BookingNamedFee): BookingValuation {
+    try {
+      return bookingValuationCopy(this, { namedFees: this.namedFees.filter((f) => f !== fee) })
+    } catch (e) {
+      throw new AlertError(
+        "cannot delete fee used by income formula",
+        `"${fee.displayName}" is used by your net income formula.`
+      )
+    }
+  }
+
+  withRevisedFee(
+    fee: KooptianFee,
+    update: { amount: string; displayName: string }
+  ): BookingValuation {
+    const newFee = createBookingFee({
+      ...fee,
+      displayName: update.displayName,
+      expression: update.amount,
+    })
+    if (newFee.getId() !== fee.getId()) {
+      if (this.namedFees.find((f) => f.getId() === newFee.getId())) {
+        throw new AlertError(
+          "two fees cannot share the same name",
+          `Invalid name: "${fee.displayName}."\nA fee with this name already exists.`
+        )
+      }
+    }
+    return bookingValuationCopy(this, {
+      netIncome: { expression: this.netIncome.expression.replaceAll(fee.getId(), newFee.getId()) },
+      namedFees: this.namedFees.map((f) => (f.getId() !== fee.getId() ? f : newFee)),
+    })
   }
 }
 

@@ -27,7 +27,13 @@ export default interface BookingValuation {
   readonly computeIncomeCents: (booking: Booking) => number
   readonly namedFees: readonly BookingNamedFee[]
   readonly netIncome: BookingValuationFormula
-  readonly withNewFee: (details: BookingFeeInit) => BookingValuation
+
+  withNewFee(details: BookingFeeInit): BookingValuation
+  withoutFee(f: BookingNamedFee): BookingValuation
+  withRevisedFee(
+    feeToEdit: KooptianFee,
+    update: { amount: string; displayName: string }
+  ): BookingValuation
 }
 
 export type BookingFeeInit =

@@ -58,7 +58,7 @@ const DatumActionWidget: React.FunctionComponent<{
       {onDelete && (
         <ContainedIconButton
           disabled={disabled}
-          color={"primary"}
+          color={"secondary"}
           className={classes.deleteButton}
           onClick={onDelete}
         >

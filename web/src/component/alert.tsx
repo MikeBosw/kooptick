@@ -24,7 +24,7 @@ const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
   }
 
   return (
-    <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>
+    <Snackbar open={open} autoHideDuration={10000} onClose={handleClose}>
       <AlertBox className={classes.alertBox} onClose={handleClose} severity={alert.severity}>
         <Gv>
           {alert.message.split("\n").map((s, i) => (
