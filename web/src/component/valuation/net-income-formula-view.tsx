@@ -110,9 +110,11 @@ const parseMathError = (
   }
 }
 
-const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuation }> = ({
-  valuation,
-}) => {
+const NetIncomeFormulaView: React.FunctionComponent<{
+  valuation: BookingValuation
+  highlight: boolean
+  setHighlight: (highlight: boolean) => void
+}> = ({ valuation, highlight, setHighlight }) => {
   const classes = useStyles()
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
@@ -180,28 +182,30 @@ const NetIncomeFormulaView: React.FunctionComponent<{ valuation: BookingValuatio
         <CardContent className={classes.valuationEditorCardContent}>
           <Gv>
             <Gh>
-              <TextField
-                size={"small"}
-                inputProps={{
-                  className: classes.textInput,
-                }}
-                InputProps={{
-                  onBlur: () => onValuationAttention("blur"),
-                  onFocus: () => onValuationAttention("focus"),
-                }}
-                label={"Net Income Formula"}
-                value={editText}
-                variant={"outlined"}
-                className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
-                inputRef={valuationTextFieldRef}
-                onChange={(e) => {
-                  reviseEditText(e.target.value)
-                }}
-                multiline={true}
-                helperText={valuationHelperTextFn()}
-                FormHelperTextProps={{}}
-                error={!!formulaError}
-              />
+              <div>
+                <TextField
+                  size={"small"}
+                  inputProps={{
+                    className: classes.textInput,
+                  }}
+                  InputProps={{
+                    onBlur: () => onValuationAttention("blur"),
+                    onFocus: () => onValuationAttention("focus"),
+                  }}
+                  label={"Net Income Formula"}
+                  value={editText}
+                  variant={"outlined"}
+                  className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
+                  inputRef={valuationTextFieldRef}
+                  onChange={(e) => {
+                    reviseEditText(e.target.value)
+                  }}
+                  multiline={true}
+                  helperText={valuationHelperTextFn()}
+                  FormHelperTextProps={{}}
+                  error={!!formulaError}
+                />
+              </div>
               <div className={classes.marginForButtonsToAlignWithTextField}>
                 <DatumActionWidget
                   isEditing={isEditing}
