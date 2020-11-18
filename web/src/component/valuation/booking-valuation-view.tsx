@@ -8,11 +8,18 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
   valuation,
 }) => {
   const [highlightNetIncome, setHighlightNetIncome] = useState(false)
+  const [highlightCount, setHighlightCount] = useState(0)
   return (
     <Gv spacious>
       <NamedFeesView
         valuation={valuation}
-        onNetIncomeConflict={() => setHighlightNetIncome(true)}
+        onNetIncomeConflict={() => {
+          if (highlightCount >= 1) {
+            return
+          }
+          setHighlightNetIncome(true)
+          setHighlightCount(highlightCount + 1)
+        }}
       />
       <div />
       <NetIncomeFormulaView
