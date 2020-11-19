@@ -249,23 +249,26 @@ const NamedFeesView: React.FunctionComponent<{
                 </TableRow>
               </TableHead>
               <TableBody>
-                {valuation.namedFees
+                {(awaitingUpdate || valuation).namedFees
                   .filter((n) => n.kind === "fee-kooptian")
                   .map((f) => {
                     if (f.kind !== "fee-kooptian") {
                       return
                     }
                     const isEditingThis = feeToEdit === f
+                    const hideBorder = !isEditingThis || !!awaitingUpdate
                     return (
                       <TableRow key={f.getId()}>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
-                            className={isEditingThis ? "" : CommonCss.hideTextFieldBorder}
+                            className={hideBorder ? CommonCss.hideTextFieldBorder : ""}
                             disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
                             value={isEditingThis ? feeNameText : f.displayName}
-                            inputProps={{ className: classes.textInputLikeTypography }}
+                            inputProps={{
+                              className: classes.textInputLikeTypography,
+                            }}
                             InputProps={{}}
                             inputRef={isEditingThis ? nameTextFieldRef : undefined}
                             error={isEditingThis && feeNameError}
@@ -290,7 +293,7 @@ const NamedFeesView: React.FunctionComponent<{
                             variant={"outlined"}
                             value={isEditingThis ? amountText : f.expression}
                             className={`${classes.textFieldShort}${
-                              isEditingThis ? "" : " " + CommonCss.hideTextFieldBorder
+                              hideBorder ? " " + CommonCss.hideTextFieldBorder : ""
                             }`}
                             inputProps={{ className: classes.textInputLikeTypography }}
                             InputProps={{}}

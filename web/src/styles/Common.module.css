@@ -9,5 +9,9 @@
 }
 
 .hideTextFieldBorder fieldset {
-  border-color: white;
+  border-color: white !important;
+}
+
+.hideTextFieldBorder:hover fieldset {
+  border-color: black !important;
 }
