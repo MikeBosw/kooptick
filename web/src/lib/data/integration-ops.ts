@@ -1,7 +1,7 @@
 import { gql, useMutation, useSubscription } from "@apollo/client"
 import {
   BookingValuation,
-  GetImportStateSubscription,
+  StreamImportStateSubscription,
   ImportState,
   InsertImportRequestMutation,
 } from "../../generated/graphql"
@@ -16,8 +16,8 @@ Arrays.extend()
 
 let cached: Import | undefined
 
-const GET_IMPORT_STATE = gql`
-  subscription GetImportState($username: String!) {
+const STREAM_IMPORT_STATE = gql`
+  subscription StreamImportState($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
@@ -67,8 +67,8 @@ export const useImportStream = (): KtgResult<Import> => {
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
-  const { data: info, error, loading } = useSubscription<GetImportStateSubscription>(
-    GET_IMPORT_STATE,
+  const { data: info, error, loading } = useSubscription<StreamImportStateSubscription>(
+    STREAM_IMPORT_STATE,
     { variables: { username: kooptian.username } }
   )
   if (cached && loading) {
