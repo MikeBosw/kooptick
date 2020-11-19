@@ -58,7 +58,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9]/
+const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9()]/
 
 const parseMathError = (
   err: string,
