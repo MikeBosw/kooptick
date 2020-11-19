@@ -4,14 +4,16 @@ import Gv from "../grid/gv"
 import NetIncomeFormulaView from "./net-income-formula-view"
 import NamedFeesView from "./named-fees-view"
 
-const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuation }> = ({
-  valuation,
-}) => {
+const BookingValuationView: React.FunctionComponent<{
+  valuation: BookingValuation
+  closing: boolean
+}> = ({ valuation, closing }) => {
   const [highlightNetIncome, setHighlightNetIncome] = useState(false)
   const [highlightCount, setHighlightCount] = useState(0)
   return (
     <Gv spacious>
       <NamedFeesView
+        closing={closing}
         valuation={valuation}
         onNetIncomeConflict={() => {
           if (highlightCount >= 1) {
@@ -26,6 +28,7 @@ const BookingValuationView: React.FunctionComponent<{ valuation: BookingValuatio
         valuation={valuation}
         highlight={highlightNetIncome}
         setHighlight={setHighlightNetIncome}
+        closing={closing}
       />
     </Gv>
   )

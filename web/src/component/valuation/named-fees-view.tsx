@@ -99,7 +99,8 @@ const useStyles = makeStyles((theme: Theme) => ({
 const NamedFeesView: React.FunctionComponent<{
   valuation: BookingValuation
   onNetIncomeConflict: () => void
-}> = ({ valuation, onNetIncomeConflict }) => {
+  closing: boolean
+}> = ({ valuation, onNetIncomeConflict, closing }) => {
   const classes = useStyles()
   const [feeToEdit, setFeeToEdit] = useState<KooptianFee | undefined>()
   const nameTextFieldRef = useRef(null)
@@ -135,6 +136,12 @@ const NamedFeesView: React.FunctionComponent<{
     }
     setNeedsFocus(undefined)
   }, [needsFocus, needsFocus?.target.current])
+  useEffect(() => {
+    if (!closing) {
+      return
+    }
+    setFeeToEdit(undefined)
+  }, [closing])
 
   const persist = (getValuation: () => BookingValuation, msgIfFailed: string) => {
     let newValuation: BookingValuation

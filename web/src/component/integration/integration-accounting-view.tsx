@@ -71,7 +71,12 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               </AccordionSummary>
               <AccordionDetails>
                 <Gv left>
-                  {defaultValuation && <BookingValuationView valuation={defaultValuation} />}
+                  {defaultValuation && (
+                    <BookingValuationView
+                      valuation={defaultValuation}
+                      closing={!bookingsExpanded}
+                    />
+                  )}
                 </Gv>
               </AccordionDetails>
             </Accordion>

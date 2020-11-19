@@ -116,9 +116,10 @@ const parseMathError = (
 
 const NetIncomeFormulaView: React.FunctionComponent<{
   valuation: BookingValuation
+  closing: boolean
   highlight: boolean
   setHighlight: (highlight: boolean) => void
-}> = ({ valuation, highlight, setHighlight }) => {
+}> = ({ valuation, closing, highlight, setHighlight }) => {
   const classes = useStyles()
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
@@ -139,6 +140,13 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     }, 10000)
     return () => clearTimeout(timer)
   })
+  useEffect(() => {
+    if (!closing) {
+      return
+    }
+    setIsEditing(false)
+    setEditText(valuation.netIncome.expression)
+  }, [closing])
 
   const valuationHelperTextFn = (highlightAnimationAmt: number) => {
     if (formulaError) {
