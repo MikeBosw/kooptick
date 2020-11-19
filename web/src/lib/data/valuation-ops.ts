@@ -1,8 +1,10 @@
-import { gql, useMutation, useSubscription } from "@apollo/client"
+import { gql, useMutation, useQuery } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import {
+  InitBookingValuationsQuery,
+  InitBookingValuationsQueryVariables,
   InsertBookingValuationMutation,
   InsertBookingValuationMutationVariables,
   StreamBookingValuationsSubscription,
@@ -15,6 +17,21 @@ import { bookingValuationFromKtg } from "./transform/booking-valuation-transform
 import JsonSafe from "../json-safe"
 import { useEffect, useState } from "react"
 import { createBookingValuationDefault } from "../invoice/booking-computation"
+
+// see https://github.com/apollographql/apollo-client/issues/5267 for why we have two ~ identical
+// booking valuation fetches.
+
+const INIT_BOOKING_VALUATIONS = gql`
+  query InitBookingValuations($username: String!) {
+    booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      named_fee_formulas
+      net_income_formula
+      is_default
+      field_names
+    }
+  }
+`
 
 const STREAM_BOOKING_VALUATIONS = gql`
   subscription StreamBookingValuations($username: String!) {
@@ -88,10 +105,28 @@ export const useValuationStream = (): KtgResult<Valuations> => {
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
-  const { data: info, error, loading } = useSubscription<
-    StreamBookingValuationsSubscription,
-    StreamBookingValuationsSubscriptionVariables
-  >(STREAM_BOOKING_VALUATIONS, { variables: { username: kooptian.username } })
+  const [subscribed, setSubscribed] = useState(false)
+  const { data: info, error, loading, subscribeToMore } = useQuery<
+    InitBookingValuationsQuery,
+    InitBookingValuationsQueryVariables
+  >(INIT_BOOKING_VALUATIONS, {
+    variables: { username: kooptian.username },
+    fetchPolicy: "cache-first",
+  })
+  useEffect(() => {
+    if (subscribed) {
+      return
+    }
+    console.log("subscribing to booking valuation stream")
+    subscribeToMore<
+      StreamBookingValuationsSubscription,
+      StreamBookingValuationsSubscriptionVariables
+    >({
+      document: STREAM_BOOKING_VALUATIONS,
+      variables: { username: kooptian.username },
+    })
+    setSubscribed(true)
+  }, [subscribed])
   if (cached && loading) {
     return { data: cached, loading: false }
   }
@@ -153,10 +188,32 @@ export const useInsertBookingValuation = (): ((
 export const useUpdateBookingValuation = (): ((
   valuation: BookingValuation
 ) => Promise<BookingValuation>) => {
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    throw new Error("non-logged-in Kooptian was somehow invited to update a booking valuation")
+  }
   const [update] = useMutation<
     UpdateBookingValuationMutation,
     UpdateBookingValuationMutationVariables
-  >(UPDATE_BOOKING_VALUATION)
+  >(UPDATE_BOOKING_VALUATION, {
+    optimisticResponse: ({ id, isDefault, namedFeeFormulas, netIncomeFormula }) => {
+      return {
+        __typename: "mutation_root",
+        update_booking_valuation: {
+          __typename: "booking_valuation_mutation_response",
+          returning: [
+            {
+              __typename: "booking_valuation",
+              id,
+              is_default: isDefault,
+              named_fee_formulas: namedFeeFormulas,
+              net_income_formula: netIncomeFormula,
+            },
+          ],
+        },
+      }
+    },
+  })
   return async (valuation: BookingValuation) => {
     const { data, errors } = await update({
       variables: {
