@@ -147,11 +147,7 @@ const NamedFeesView: React.FunctionComponent<{
     setAwaitingUpdate(newValuation)
     updateValuation(newValuation)
       .catch((e) => {
-        if (e instanceof AlertError) {
-          alerter.tellKooptian(toSentenceCase(e.message))
-        } else {
-          alerter.tellKooptian(msgIfFailed)
-        }
+        alerter.tellKooptian(e instanceof AlertError ? toSentenceCase(e.message) : msgIfFailed)
         console.log("failed to update valuation:", e)
       })
       .finally(() => setAwaitingUpdate(undefined))
@@ -202,7 +198,12 @@ const NamedFeesView: React.FunctionComponent<{
       const conflict = valuation.namedFees.find((f) => f.getId() === newId)
       if (conflict) {
         setFeeNameError(true)
-        setErrorMsg(`There is already a fee with the name "${conflict.displayName}."`)
+        setErrorMsg(`There is already a fee called "${conflict.displayName}."`)
+        return
+      }
+      if (newId === "revenue") {
+        setFeeNameError(true)
+        setErrorMsg("The name \"revenue\" is already taken.")
         return
       }
     }

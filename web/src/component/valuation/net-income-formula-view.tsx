@@ -4,7 +4,6 @@ import { bookingValuationCopy } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
 import {
-  Accordion,
   Card,
   CardContent,
   Collapse,
@@ -24,6 +23,8 @@ import stylez from "../../styles/Common.module.css"
 import DatumActionWidget from "./datum-action-widget"
 import Focusable from "./focusable"
 import { Motion, spring } from "react-motion"
+import { useUpdateBookingValuation } from "../../lib/data/valuation-ops"
+import { useAlerts } from "../../lib/alerts/alerts-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -125,6 +126,8 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const [isEditing, setIsEditing] = useState(false)
   const valuationTextFieldRef = useRef(null)
   const [unhighlightReady, setUnhighlightReady] = useState(false)
+  const updateValuation = useUpdateBookingValuation()
+  const { alerter } = useAlerts()
   useEffect(() => {
     if (!highlight || !unhighlightReady) {
       return
@@ -161,9 +164,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
       return
     }
-    let newNetIncome: BookingValuation
+    let newValuation: BookingValuation
     try {
-      newNetIncome = bookingValuationCopy(valuation, { netIncome: { expression } })
+      newValuation = bookingValuationCopy(valuation, { netIncome: { expression } })
     } catch (e) {
       textFieldRef?.focus()
       const error = `${(e instanceof AlertError ? e.cause : e).message}`.toLowerCase().trim()
@@ -174,9 +177,19 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       setFormulaError(`${toSentenceCase(humanFriendlyError)}.`)
       return
     }
-    setEditText(newNetIncome.netIncome.expression)
-    setIsEditing(false)
-    textFieldRef?.blur()
+    setEditText(newValuation.netIncome.expression)
+    updateValuation(newValuation)
+      .then(() => {
+        setIsEditing(false)
+        textFieldRef?.blur()
+      })
+      .catch((e) => {
+        alerter.tellKooptian(
+          e instanceof AlertError
+            ? toSentenceCase(e.message)
+            : "Oh no! An error occurred.\nPlease try again in a minute."
+        )
+      })
   }
   const reviseEditText = (expression: string) => {
     if (expression.match(INVALID_FORMULA_CHAR)) {
@@ -228,7 +241,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       onFocus: () => onValuationAttention("focus"),
                     }}
                     label={"Net Income Formula"}
-                    value={editText}
+                    value={isEditing ? editText : valuation.netIncome.expression}
                     variant={"outlined"}
                     className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
                     inputRef={valuationTextFieldRef}
