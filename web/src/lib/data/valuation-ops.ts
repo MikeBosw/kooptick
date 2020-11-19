@@ -3,10 +3,10 @@ import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import {
-  GetBookingValuationsSubscription,
-  GetBookingValuationsSubscriptionVariables,
   InsertBookingValuationMutation,
   InsertBookingValuationMutationVariables,
+  StreamBookingValuationsSubscription,
+  StreamBookingValuationsSubscriptionVariables,
   UpdateBookingValuationMutation,
   UpdateBookingValuationMutationVariables,
 } from "../../generated/graphql"
@@ -17,7 +17,7 @@ import { useEffect, useState } from "react"
 import { createBookingValuationDefault } from "../invoice/booking-computation"
 
 const STREAM_BOOKING_VALUATIONS = gql`
-  subscription GetBookingValuations($username: String!) {
+  subscription StreamBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
       named_fee_formulas
@@ -53,6 +53,7 @@ const UPDATE_BOOKING_VALUATION = gql`
   mutation UpdateBookingValuation(
     $netIncomeFormula: jsonb!
     $namedFeeFormulas: jsonb!
+    $isDefault: Boolean!
     $id: uuid = ""
   ) {
     update_booking_valuation(
@@ -61,7 +62,7 @@ const UPDATE_BOOKING_VALUATION = gql`
         net_income_formula: $netIncomeFormula
         field_names: "{''}"
       }
-      where: { id: { _eq: $id } }
+      where: { id: { _eq: $id }, is_default: { _in: [false, true, $isDefault] } }
     ) {
       returning {
         named_fee_formulas
@@ -88,8 +89,8 @@ export const useValuationStream = (): KtgResult<Valuations> => {
     return { loading: false, error: NOT_SIGNED_IN }
   }
   const { data: info, error, loading } = useSubscription<
-    GetBookingValuationsSubscription,
-    GetBookingValuationsSubscriptionVariables
+    StreamBookingValuationsSubscription,
+    StreamBookingValuationsSubscriptionVariables
   >(STREAM_BOOKING_VALUATIONS, { variables: { username: kooptian.username } })
   if (cached && loading) {
     return { data: cached, loading: false }
@@ -162,6 +163,7 @@ export const useUpdateBookingValuation = (): ((
         id: valuation.id,
         namedFeeFormulas: valuation.namedFees,
         netIncomeFormula: valuation.netIncome,
+        isDefault: valuation.isDefault,
       },
     })
     if (errors) {
