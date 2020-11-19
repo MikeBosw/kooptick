@@ -262,7 +262,6 @@ const NamedFeesView: React.FunctionComponent<{
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
                             className={hideBorder ? CommonCss.hideTextFieldBorder : ""}
-                            disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
                             value={isEditingThis ? feeNameText : f.displayName}
@@ -288,7 +287,6 @@ const NamedFeesView: React.FunctionComponent<{
                         </TableCell>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
-                            disabled={!!awaitingUpdate}
                             size={"small"}
                             variant={"outlined"}
                             value={isEditingThis ? amountText : f.expression}
@@ -313,7 +311,6 @@ const NamedFeesView: React.FunctionComponent<{
                         <TableCell className={classes.tightTableCell} align={"right"}>
                           <div style={{ verticalAlign: "center" }}>
                             <DatumActionWidget
-                              disabled={!!awaitingUpdate}
                               isEditing={isEditingThis}
                               onBeginToEdit={() => startEditing(f, "amount")}
                               onSave={onSave}
