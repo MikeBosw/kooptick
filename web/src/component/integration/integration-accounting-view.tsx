@@ -20,14 +20,25 @@ import { ExpandMore } from "@material-ui/icons"
 import Gh from "../grid/gh"
 import ContainedIconButton from "../valuation/contained-icon-button"
 import InvoiceValuationView from "../valuation/invoice-valuation-view"
+import { useLoadingEffect } from "../../lib/loading/loading-context"
+import { useEnsureDefaultInvoiceValuation } from "../../lib/data/invoice-valuation-ops"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
   const router = useRouter()
-  const { defaultValuation } = useEnsureDefaultBookingValuation()
+  const { defaultValuation: defaultBookingValuation } = useEnsureDefaultBookingValuation()
+  const { defaultValuation: defaultInvoiceValuation } = useEnsureDefaultInvoiceValuation()
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
+  useLoadingEffect(
+    "integration-accounting-view",
+    loading || !defaultBookingValuation || !defaultInvoiceValuation,
+    [loading, defaultBookingValuation, defaultInvoiceValuation]
+  )
+  if (loading || !defaultBookingValuation || !defaultInvoiceValuation) {
+    return <span />
+  }
   const unstarted = !loading && !data?.id
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
@@ -56,31 +67,6 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
         ) : (
           <Gv left squish>
             <Accordion
-              expanded={bookingsExpanded}
-              elevation={0}
-              onChange={(_, expanded) => onExpand("bookings", expanded)}
-            >
-              <AccordionSummary
-                expandIcon={
-                  <ContainedIconButton disableElevation={bookingsExpanded}>
-                    <ExpandMore />
-                  </ContainedIconButton>
-                }
-              >
-                <Typography variant={"h6"}>Bookings: Net Income and Fees</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Gv left>
-                  {defaultValuation && (
-                    <BookingValuationView
-                      valuation={defaultValuation}
-                      closing={!bookingsExpanded}
-                    />
-                  )}
-                </Gv>
-              </AccordionDetails>
-            </Accordion>
-            <Accordion
               expanded={invoiceExpanded}
               elevation={0}
               onChange={(_, expanded) => onExpand("invoice", expanded)}
@@ -97,6 +83,29 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               <AccordionDetails>
                 <Gv>
                   <InvoiceValuationView />
+                </Gv>
+              </AccordionDetails>
+            </Accordion>
+            <Accordion
+              expanded={bookingsExpanded}
+              elevation={0}
+              onChange={(_, expanded) => onExpand("bookings", expanded)}
+            >
+              <AccordionSummary
+                expandIcon={
+                  <ContainedIconButton disableElevation={bookingsExpanded}>
+                    <ExpandMore />
+                  </ContainedIconButton>
+                }
+              >
+                <Typography variant={"h6"}>Bookings: Net Income and Fees</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Gv left>
+                  <BookingValuationView
+                    valuation={defaultBookingValuation}
+                    closing={!bookingsExpanded}
+                  />
                 </Gv>
               </AccordionDetails>
             </Accordion>
@@ -121,7 +130,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               <Typography color={"textSecondary"} variant={"body2"}>
                 {viewsEverExpanded.invoice && viewsEverExpanded.bookings
                   ? "You'll be able to come back to this later."
-                  : "To continue, review bookings and invoices."}
+                  : "To continue, review invoices and bookings."}
               </Typography>
             </Gh>
           </Gv>

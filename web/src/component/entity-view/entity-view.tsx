@@ -15,12 +15,12 @@ import {
   MapToEntities,
   MissingEntity,
 } from "../../entity/entity"
-import WhenReady from "../when-ready"
 import { KtgResult } from "../../lib/ktg/ktg"
 import { toSentenceCase } from "../../lib/text/text"
 import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
 import { useRouter } from "next/router"
+import { useLoadingEffect } from "../../lib/loading/loading-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   entityView: {
@@ -189,6 +189,7 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = EntityCom
   getEntities: MapToEntities<T, Data>
   getParent?: MapToEntity<P, Data>
   className?: string
+  key?: unknown
 }
 
 export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({
@@ -206,14 +207,16 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   noLabels,
   tableProps,
   className,
+  key,
 }: EntityViewProps<T, Data, P>): ReactElement {
   const { data, loading } = useStream()
+  useLoadingEffect(`entity-view-${meta.kind}-${key}`, loading, [loading])
 
   const parent = data && getParent && getParent(data)
   const entities = data && getEntities(data)
 
   return (
-    <WhenReady loading={loading} className={className}>
+    <span className={className}>
       <EntityTable
         create={create === true}
         parent={parent || false}
@@ -228,6 +231,6 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
         noLabels={noLabels}
         tableProps={tableProps}
       />
-    </WhenReady>
+    </span>
   )
 }

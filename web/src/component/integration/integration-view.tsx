@@ -1,11 +1,11 @@
 import React from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
 import { useRouter } from "next/router"
-import WhenReady from "../when-ready"
 import { IntegrationStartView } from "./integration-start-view"
 import { IntegrationAwaitView } from "./integration-await-view"
 import { IntegrationVerifyView } from "./integration-verify-view"
 import { IntegrationAccountingView } from "./integration-accounting-view"
+import { useLoadingEffect } from "../../lib/loading/loading-context"
 
 const makeFakeKey = (length: number): string => {
   let result = ""
@@ -23,25 +23,24 @@ const fakeKey = makeFakeKey(16)
 let startedImport = false
 
 const IntegrationView: React.FunctionComponent = () => {
-  const { loading, error } = useImportStream()
+  const { loading } = useImportStream()
   const router = useRouter()
   const { pid } = router.query
+  useLoadingEffect("integration-view", loading || !pid, [loading, pid])
   return (
-    <WhenReady loading={loading || !pid} error={error}>
-      <div>
-        {pid === "start" && (
-          <IntegrationStartView
-            fakeKey={fakeKey}
-            onStart={() => {
-              startedImport = true
-            }}
-          />
-        )}
-        {pid === "await" && <IntegrationAwaitView beganImport={startedImport} />}
-        {pid === "verify" && <IntegrationVerifyView />}
-        {pid === "accounting" && <IntegrationAccountingView />}
-      </div>
-    </WhenReady>
+    <div>
+      {pid === "start" && (
+        <IntegrationStartView
+          fakeKey={fakeKey}
+          onStart={() => {
+            startedImport = true
+          }}
+        />
+      )}
+      {pid === "await" && <IntegrationAwaitView beganImport={startedImport} />}
+      {pid === "verify" && <IntegrationVerifyView />}
+      {pid === "accounting" && <IntegrationAccountingView />}
+    </div>
   )
 }
 

@@ -25,7 +25,7 @@ export const createInvoiceValuation = (
 
 export const createInvoiceValuationDefault = (): InvoiceValuation => {
   return new InvoiceValuationImpl({ id: null }, "default", {
-    expression: "0.8 * net_booking_income - activity_fees",
+    expression: "(bookings_net_income * 0.8) - one_time_fees",
     direction: "payout",
   })
 }

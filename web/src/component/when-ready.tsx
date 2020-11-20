@@ -17,10 +17,12 @@ const WhenReady: React.FunctionComponent<{
       </span>
     )
   }
-  if (loading) {
-    return <span className={className}>{text || "Your account is now loading."}</span>
-  }
-  return <span className={className}>{children}</span>
+  return (
+    <span className={className}>
+      {(loading && (text || "Your account is now loading.")) || undefined}
+      <span style={loading ? { display: "none!" } : {}}>{children}</span>
+    </span>
+  )
 }
 
 export default WhenReady

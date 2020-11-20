@@ -2,7 +2,6 @@ import Client from "../../../../entity/client"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { useAuth } from "../../../../lib/auth/auth-context"
 import { useCreateInvoice, useInvoiceStream } from "../../../../lib/data/invoice-ops"
 import { useRouter } from "next/router"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
@@ -10,12 +9,12 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import { getEditRoute } from "../../../../lib/route/route"
 import JsonSafe from "../../../../lib/json-safe"
 import Layout from "../../../layout"
-import WhenReady from "../../../when-ready"
 import EntityView from "../../../entity-view/entity-view"
 import { KooptianClients, useClientStream } from "../../../../lib/data/client-ops"
 import { getClients } from "../../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../../entity-render/client-render"
 import Gh from "../../../grid/gh"
+import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -33,7 +32,6 @@ const useStyles = makeStyles(() => ({
 
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { kooptian } = useAuth()
   const invoices = useInvoiceStream()
   const createInvoice = useCreateInvoice()
   const [client, setClient] = useState<Client>()
@@ -42,6 +40,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const [error, setError] = useState<Error>()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<InvoiceComposite>()
+  useLoadingEffect("create-invoice-page", invoices.loading, [invoices.loading])
   useEffect(() => {
     if (result || !client || invoices.error || invoices.loading || !invoices.data) {
       return
@@ -68,25 +67,23 @@ const CreateInvoicePage: React.FunctionComponent = () => {
 
   return (
     <Layout restricted={true}>
-      <WhenReady loading={invoices.loading} error={invoices.error}>
-        <Card className={classes.createInvoiceCard}>
-          <CardHeader title={"Who is the client?"} subheader={"Creating an invoice."} />
-          <CardContent className={classes.selectClientView}>
-            <Gh>
-              <EntityView<Client, KooptianClients>
-                useStream={useClientStream}
-                getEntities={getClients}
-                fields={["firstName", "lastName"]}
-                meta={ClientRenderMeta.create()}
-                embed={true}
-                onRowClick={setClient}
-                isRowClickUnderway={loading}
-                tableProps={{ tableBodyClass: classes.selectClientTable }}
-              />
-            </Gh>
-          </CardContent>
-        </Card>
-      </WhenReady>
+      <Card className={classes.createInvoiceCard}>
+        <CardHeader title={"Who is the client?"} subheader={"Creating an invoice."} />
+        <CardContent className={classes.selectClientView}>
+          <Gh>
+            <EntityView<Client, KooptianClients>
+              useStream={useClientStream}
+              getEntities={getClients}
+              fields={["firstName", "lastName"]}
+              meta={ClientRenderMeta.create()}
+              embed={true}
+              onRowClick={setClient}
+              isRowClickUnderway={loading}
+              tableProps={{ tableBodyClass: classes.selectClientTable }}
+            />
+          </Gh>
+        </CardContent>
+      </Card>
     </Layout>
   )
 }

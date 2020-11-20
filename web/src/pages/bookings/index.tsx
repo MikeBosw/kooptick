@@ -1,15 +1,14 @@
 import Layout from "../../component/layout"
 import React from "react"
-import WhenReady from "../../component/when-ready"
 import { useRealtyStream } from "../../lib/data/realty-ops"
+import { useLoadingEffect } from "../../lib/loading/loading-context"
 
 const BookingsPage: React.FunctionComponent = () => {
-  const { error, loading } = useRealtyStream()
+  const { loading } = useRealtyStream()
+  useLoadingEffect("bookings-page", loading, [loading])
   return (
     <Layout restricted={true}>
-      <WhenReady loading={loading} error={error} text={"Loading bookings..."}>
-        <div>hi there</div>
-      </WhenReady>
+      <div>hi there</div>
     </Layout>
   )
 }

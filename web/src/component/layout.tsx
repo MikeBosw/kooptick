@@ -11,6 +11,7 @@ import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
 import Gv from "./grid/gv"
 import Gh from "./grid/gh"
+import { useLoadingGate } from "../lib/loading/loading-context"
 
 const useStyles = makeStyles((theme) => ({
   mainGrid: {
@@ -46,8 +47,10 @@ const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }>
 }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
-  const { kooptian, pending } = useAuth()
+  const { kooptian, pending: loadingAuth } = useAuth()
+  const { loading: loadingOther } = useLoadingGate()
   const router = useRouter()
+  const pending = loadingAuth || loadingOther
   const authIsMissing = restricted && !kooptian
   useEffect(() => {
     if (authIsMissing && !pending) {

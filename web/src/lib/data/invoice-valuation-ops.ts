@@ -15,6 +15,7 @@ import {
 import { invoiceValuationFromKtg } from "./transform/invoice-valuation-transform"
 import JsonSafe from "../../lib/json-safe"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
+import uuid4 from "../uuid4"
 
 interface Valuations {
   readonly invoiceValuations: readonly InvoiceValuation[]
@@ -44,9 +45,14 @@ const STREAM_INVOICE_VALUATIONS = gql`
 `
 
 const INSERT_INVOICE_VALUATION = gql`
-  mutation InsertInvoiceValuation($kooptianId: uuid!, $isDefault: Boolean!, $formula: jsonb!) {
+  mutation InsertInvoiceValuation(
+    $kooptianId: uuid!
+    $id: uuid!
+    $isDefault: Boolean!
+    $formula: jsonb!
+  ) {
     insert_invoice_valuation_one(
-      object: { isDefault: $isDefault, kooptianId: $kooptianId, formula: $formula }
+      object: { id: $id, isDefault: $isDefault, kooptianId: $kooptianId, formula: $formula }
     ) {
       id
     }
@@ -66,11 +72,23 @@ export const useInsertInvoiceValuation = (): ((
   }
   const kooptianId = kooptian.id
   return async (valuation: InvoiceValuation) => {
+    console.log("creating default invoice valuation:", JsonSafe.stringify(valuation))
+    const id = uuid4()
     const { data, errors } = await update({
       variables: {
+        id,
         kooptianId,
         isDefault: valuation.isDefault,
         formula: valuation.formula,
+      },
+      optimisticResponse: () => {
+        return {
+          __typename: "mutation_root",
+          insert_invoice_valuation_one: {
+            __typename: "invoice_valuation",
+            id,
+          },
+        }
       },
     })
     if (errors) {
@@ -103,7 +121,6 @@ const useValuationStream = (): KtgResult<Valuations> => {
     if (subscribed) {
       return
     }
-    console.log("subscribing to invoice valuation stream")
     subscribeToMore<
       StreamInvoiceValuationsSubscription,
       StreamInvoiceValuationsSubscriptionVariables
@@ -158,7 +175,7 @@ export const useEnsureDefaultInvoiceValuation = (): {
       return
     }
     const currentDefault = data.invoiceValuations.find((b) => b.isDefault)
-    if (JSON.stringify(defaultValuation) === JSON.stringify(currentDefault)) {
+    if (currentDefault?.id === defaultValuation?.id) {
       return
     }
     if (currentDefault) {

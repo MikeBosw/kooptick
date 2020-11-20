@@ -12,8 +12,13 @@ import { ApolloProvider } from "@apollo/client"
 import "react-dates/initialize"
 import "react-dates/lib/css/_datepicker.css"
 import "../styles/react-dates-overrides.css"
+import { LoadingProvider, LoadingState } from "../lib/loading/loading-context"
+import { LoadingGate } from "../lib/loading/loading"
 
-class Kooptick extends React.Component<AppProps, { alertState: AlertState; authState: AuthState }> {
+class Kooptick extends React.Component<
+  AppProps,
+  { alertState: AlertState; authState: AuthState; loadingState: LoadingState }
+> {
   private readonly services: { alerter: Alerter; auth: Auth }
 
   constructor(props: Readonly<AppProps>) {
@@ -28,7 +33,12 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
       (alerts) => setState({ alertState: { alerts, alerter } }),
       () => auth.state.kooptian
     )
-    this.state = { alertState: { alerts: [], alerter: alerter }, authState: auth.state }
+    const loadingGate = new LoadingGate((loadingState) => setState({ loadingState }))
+    this.state = {
+      alertState: { alerts: [], alerter: alerter },
+      authState: auth.state,
+      loadingState: { loading: loadingGate.loading(), setLoading: loadingGate.setLoading },
+    }
     this.services = { alerter, auth }
   }
 
@@ -53,13 +63,15 @@ class Kooptick extends React.Component<AppProps, { alertState: AlertState; authS
         <ThemeProvider theme={theme}>
           <AlertsProvider value={this.state.alertState}>
             <AuthProvider value={this.state.authState}>
-              {this.state.authState.ktg ? (
-                <ApolloProvider client={this.state.authState.ktg}>
+              <LoadingProvider value={this.state.loadingState}>
+                {this.state.authState.ktg ? (
+                  <ApolloProvider client={this.state.authState.ktg}>
+                    <Component {...pageProps} />
+                  </ApolloProvider>
+                ) : (
                   <Component {...pageProps} />
-                </ApolloProvider>
-              ) : (
-                <Component {...pageProps} />
-              )}
+                )}
+              </LoadingProvider>
             </AuthProvider>
           </AlertsProvider>
         </ThemeProvider>
