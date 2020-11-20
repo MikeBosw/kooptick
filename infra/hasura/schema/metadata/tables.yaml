@@ -498,6 +498,9 @@
   - name: client
     using:
       foreign_key_constraint_on: client_id
+  - name: invoice_valuation
+    using:
+      foreign_key_constraint_on: invoice_valuation_id
   array_relationships:
   - name: invoice_activities
     using:
@@ -529,10 +532,12 @@
             username:
               _eq: X-Hasura-User-Id
       columns:
-      - id
-      - client_id
-      - name
       - archived
+      - client_id
+      - default_booking_valuation_id
+      - id
+      - invoice_valuation_id
+      - name
       backend_only: false
   select_permissions:
   - role: kooptian
@@ -540,7 +545,9 @@
       columns:
       - archived
       - client_id
+      - default_booking_valuation_id
       - id
+      - invoice_valuation_id
       - name
       filter:
         client:
@@ -552,6 +559,8 @@
     permission:
       columns:
       - archived
+      - default_booking_valuation_id
+      - invoice_valuation_id
       - name
       filter:
         client:
@@ -770,6 +779,89 @@
           revision: starting_at_invoice_revision
 - table:
     schema: public
+    name: invoice_valuation
+  object_relationships:
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
+  array_relationships:
+  - name: invoices
+    using:
+      foreign_key_constraint_on:
+        column: invoice_valuation_id
+        table:
+          schema: public
+          name: invoice
+  - name: invoice_valuation_revisions
+    using:
+      foreign_key_constraint_on:
+        column: id
+        table:
+          schema: public
+          name: invoice_valuation_revision
+  insert_permissions:
+  - role: kooptian
+    permission:
+      check:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      columns:
+      - formula
+      - id
+      - kooptian_id
+      backend_only: false
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - formula
+      - id
+      - kooptian_id
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+  update_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - formula
+      - id
+      - kooptian_id
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      check:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+- table:
+    schema: public
+    name: invoice_valuation_revision
+  object_relationships:
+  - name: invoice_valuation
+    using:
+      foreign_key_constraint_on: id
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - revision
+      - revision_ts
+      - id
+      - formula
+      - kooptian_id
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+- table:
+    schema: public
     name: kooptian
   array_relationships:
   - name: booking_valuations
@@ -793,6 +885,20 @@
         table:
           schema: public
           name: import_request
+  - name: invoice_valuation_revisions
+    using:
+      foreign_key_constraint_on:
+        column: kooptian_id
+        table:
+          schema: public
+          name: invoice_valuation_revision
+  - name: invoice_valuations
+    using:
+      foreign_key_constraint_on:
+        column: kooptian_id
+        table:
+          schema: public
+          name: invoice_valuation
   - name: kooptian_revisions
     using:
       foreign_key_constraint_on:

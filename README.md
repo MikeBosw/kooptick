@@ -49,11 +49,11 @@ the thing we want to insert. We need to be polling it. At least until the next A
   
 ## Assumptions / Know-How
 
-- Whenever creating a new table, generate and execute _revision SQL using
+- Whenever creating a new table, generate and execute `_revision` SQL using
 
    `./infra/hasura/revision-template.sh table_name pk_column`
 
-- Whenever altering the columns of a table, make exactly the same changes to its _revision table.
+- Whenever altering the columns of a table, make exactly the same changes to its `_revision` table.
 
 - To run tests containerized, use one of the following
 
