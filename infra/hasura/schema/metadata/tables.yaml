@@ -807,6 +807,7 @@
           username:
             _eq: X-Hasura-User-Id
       columns:
+      - is_default
       - formula
       - id
       - kooptian_id
@@ -815,9 +816,10 @@
   - role: kooptian
     permission:
       columns:
-      - formula
       - id
+      - formula
       - kooptian_id
+      - is_default
       filter:
         kooptian:
           username:
@@ -828,6 +830,7 @@
       columns:
       - formula
       - id
+      - is_default
       - kooptian_id
       filter:
         kooptian:
