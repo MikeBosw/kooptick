@@ -780,6 +780,10 @@
 - table:
     schema: public
     name: invoice_valuation
+  configuration:
+    custom_root_fields: {}
+    custom_column_names:
+      is_default: isDefault
   object_relationships:
   - name: kooptian
     using:
