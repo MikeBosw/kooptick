@@ -245,6 +245,13 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                     size={"small"}
                     inputProps={{
                       className: classes.textInput,
+                      onKeyPress: (e) => {
+                        if (e.key !== "Enter") {
+                          return
+                        }
+                        e.preventDefault()
+                        saveNetIncome(editText)
+                      },
                     }}
                     InputProps={{
                       onBlur: () => onValuationAttention("blur"),

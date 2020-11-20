@@ -104,8 +104,8 @@ const NamedFeesView: React.FunctionComponent<{
 }> = ({ valuation, closing, onNetIncomeConflict, onBeginEdit }) => {
   const classes = useStyles()
   const [feeToEdit, setFeeToEdit] = useState<KooptianFee | undefined>()
-  const nameTextFieldRef = useRef(null)
-  const amountTextFieldRef = useRef(null)
+  const nameTextFieldRef = useRef<Focusable>(null)
+  const amountTextFieldRef = useRef<Focusable>(null)
   const [needsFocus, setNeedsFocus] = useState<{ target: RefObject<Focusable>; cursor?: number }>()
   const updateValuation = useUpdateBookingValuation()
   const { alerter } = useAlerts()
@@ -222,6 +222,8 @@ const NamedFeesView: React.FunctionComponent<{
       () => valuation.withRevisedFee(be(feeToEdit), { displayName, amount }),
       "Sorry! Could not edit the fee.\nPlease wait a minute and try again."
     )
+    nameTextFieldRef.current?.blur()
+    amountTextFieldRef.current?.blur()
     setFeeToEdit(undefined)
   }
   const onCancel = () => {
@@ -279,6 +281,13 @@ const NamedFeesView: React.FunctionComponent<{
                             value={isEditingThis ? feeNameText : f.displayName}
                             inputProps={{
                               className: classes.textInputLikeTypography,
+                              onKeyPress: (e) => {
+                                if (e.key !== "Enter") {
+                                  return
+                                }
+                                e.preventDefault()
+                                onSave()
+                              },
                             }}
                             InputProps={{}}
                             inputRef={isEditingThis ? nameTextFieldRef : undefined}
@@ -305,7 +314,17 @@ const NamedFeesView: React.FunctionComponent<{
                             className={`${classes.textFieldShort}${
                               hideBorder ? " " + CommonCss.hideTextFieldBorder : ""
                             }`}
-                            inputProps={{ className: classes.textInputLikeTypography }}
+                            inputProps={{
+                              className: classes.textInputLikeTypography,
+
+                              onKeyPress: (e) => {
+                                if (e.key !== "Enter") {
+                                  return
+                                }
+                                e.preventDefault()
+                                onSave()
+                              },
+                            }}
                             InputProps={{}}
                             inputRef={isEditingThis ? amountTextFieldRef : undefined}
                             onFocus={() => {
