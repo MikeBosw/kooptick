@@ -206,7 +206,7 @@ const NamedFeesView: React.FunctionComponent<{
         displayName,
         description: "",
       }).getId()
-      const conflict = valuation.namedFees.find((f) => f.getId() === newId)
+      const conflict = valuation.namedFees.find((f) => f.getId() === newId && f !== feeToEdit)
       if (conflict) {
         setFeeNameError(true)
         setErrorMsg(`There is already a fee called "${conflict.displayName}."`)
