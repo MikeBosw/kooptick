@@ -119,7 +119,8 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   closing: boolean
   highlight: boolean
   setHighlight: (highlight: boolean) => void
-}> = ({ valuation, closing, highlight, setHighlight }) => {
+  onBeginEdit: () => void
+}> = ({ valuation, closing, highlight, setHighlight, onBeginEdit }) => {
   const classes = useStyles()
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
@@ -133,9 +134,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     if (!highlight || !unhighlightReady) {
       return
     }
-    console.log("setting unhighlight timer")
     const timer = setTimeout(() => {
-      console.log("setting highlight to false")
       setHighlight(false)
     }, 10000)
     return () => clearTimeout(timer)
@@ -211,6 +210,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const onValuationAttention = (attention: "focus" | "blur") => {
     setValuationAttention(attention)
     if (attention === "focus") {
+      if (!isEditing) {
+        onBeginEdit()
+      }
       setIsEditing(true)
       setHighlight(false)
     }

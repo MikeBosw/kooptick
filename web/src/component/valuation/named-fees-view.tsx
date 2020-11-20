@@ -98,9 +98,10 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const NamedFeesView: React.FunctionComponent<{
   valuation: BookingValuation
-  onNetIncomeConflict: () => void
   closing: boolean
-}> = ({ valuation, onNetIncomeConflict, closing }) => {
+  onNetIncomeConflict: () => void
+  onBeginEdit: () => void
+}> = ({ valuation, closing, onNetIncomeConflict, onBeginEdit }) => {
   const classes = useStyles()
   const [feeToEdit, setFeeToEdit] = useState<KooptianFee | undefined>()
   const nameTextFieldRef = useRef(null)
@@ -161,6 +162,9 @@ const NamedFeesView: React.FunctionComponent<{
   }
 
   const startEditing = (f: KooptianFee, field?: "name" | "amount") => {
+    if (feeToEdit !== f) {
+      onBeginEdit()
+    }
     setFeeToEdit(f)
     setAmountText(f.expression)
     setFeeNameText(f.displayName)
