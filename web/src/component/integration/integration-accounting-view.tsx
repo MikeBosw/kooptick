@@ -18,8 +18,8 @@ import BookingValuationView from "../valuation/booking-valuation-view"
 import Gv from "../grid/gv"
 import { ExpandMore } from "@material-ui/icons"
 import Gh from "../grid/gh"
-import CardDescription from "../valuation/card-description"
 import ContainedIconButton from "../valuation/contained-icon-button"
+import InvoiceValuationView from "../valuation/invoice-valuation-view"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
@@ -92,18 +92,11 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                   </ContainedIconButton>
                 }
               >
-                <Typography variant={"h6"}>Invoices: Amount Owed</Typography>
+                <Typography variant={"h6"}>Invoices: Payout and Chargeback</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Gv>
-                  <Card variant={"outlined"}>
-                    <CardDescription>Here is your default formula for invoices.</CardDescription>
-                    <CardContent>
-                      <Gh>
-                        <Typography>Nothing to see here yet. La la la.</Typography>
-                      </Gh>
-                    </CardContent>
-                  </Card>
+                  <InvoiceValuationView />
                 </Gv>
               </AccordionDetails>
             </Accordion>
