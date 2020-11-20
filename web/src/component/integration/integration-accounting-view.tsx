@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@material-ui/core"
 import { KtLink } from "../kt-link"
-import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
+import { useEnsureDefaultBookingValuation } from "../../lib/data/booking-valuation-ops"
 import BookingValuationView from "../valuation/booking-valuation-view"
 import Gv from "../grid/gv"
 import { ExpandMore } from "@material-ui/icons"

@@ -13,7 +13,7 @@ import {
 import { KtLink } from "../kt-link"
 import { HELP } from "../../lib/alerts/help"
 import { makeStyles } from "@material-ui/core/styles"
-import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
+import { useEnsureDefaultBookingValuation } from "../../lib/data/booking-valuation-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   errorMessage: {

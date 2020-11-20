@@ -13,6 +13,8 @@ the thing we want to insert. We need to be polling it. At least until the next A
 
 ## TODO
 
+* We're starting to accumulate little preferences spread out around the code. Which booking 
+  valuation is the default? Which invoice valuation, for which clients? Etc.
 * Create a way for deep child components to signal page unreadiness.
 * SETUP screen
     - Ignore duplicate / unused clients

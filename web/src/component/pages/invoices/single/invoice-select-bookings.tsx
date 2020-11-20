@@ -10,7 +10,7 @@ import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
-import { useEnsureDefaultBookingValuation } from "../../../../lib/data/valuation-ops"
+import { useEnsureDefaultBookingValuation } from "../../../../lib/data/booking-valuation-ops"
 
 Arrays.extend()
 

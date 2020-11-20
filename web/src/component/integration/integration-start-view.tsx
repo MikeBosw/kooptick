@@ -13,7 +13,7 @@ import {
   TextField,
   Typography,
 } from "@material-ui/core"
-import { useEnsureDefaultBookingValuation } from "../../lib/data/valuation-ops"
+import { useEnsureDefaultBookingValuation } from "../../lib/data/booking-valuation-ops"
 
 export const IntegrationStartView: React.FunctionComponent<{
   onStart: () => void

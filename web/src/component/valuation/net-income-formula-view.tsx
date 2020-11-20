@@ -23,7 +23,7 @@ import stylez from "../../styles/Common.module.css"
 import DatumActionWidget from "./datum-action-widget"
 import Focusable from "./focusable"
 import { Motion, spring } from "react-motion"
-import { useUpdateBookingValuation } from "../../lib/data/valuation-ops"
+import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 
 const useStyles = makeStyles((theme: Theme) => ({

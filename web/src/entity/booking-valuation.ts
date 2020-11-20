@@ -7,6 +7,7 @@ export type KooptianFee = {
   expression: string
   description: string
 }
+
 export type VendorFee = {
   kind: "fee-vendor"
   getId: () => string

@@ -97,7 +97,7 @@ interface Valuations {
   readonly bookingValuations: readonly BookingValuation[]
 }
 
-export const useValuationStream = (): KtgResult<Valuations> => {
+const useValuationStream = (): KtgResult<Valuations> => {
   if (!process.browser) {
     return { loading: true }
   }
