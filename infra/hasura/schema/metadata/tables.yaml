@@ -532,18 +532,20 @@
             username:
               _eq: X-Hasura-User-Id
       columns:
-      - archived
-      - client_id
-      - default_booking_valuation_id
       - id
-      - invoice_valuation_id
+      - client_id
       - name
+      - archived
+      - default_booking_valuation_id
+      - invoice_valuation_id
+      - invoice_valuation_revision
       backend_only: false
   select_permissions:
   - role: kooptian
     permission:
       columns:
       - archived
+      - invoice_valuation_revision
       - client_id
       - default_booking_valuation_id
       - id
@@ -561,6 +563,7 @@
       - archived
       - default_booking_valuation_id
       - invoice_valuation_id
+      - invoice_valuation_revision
       - name
       filter:
         client:
@@ -784,6 +787,7 @@
     custom_root_fields: {}
     custom_column_names:
       is_default: isDefault
+      kooptian_id: kooptianId
   object_relationships:
   - name: kooptian
     using:
@@ -847,6 +851,11 @@
 - table:
     schema: public
     name: invoice_valuation_revision
+  configuration:
+    custom_root_fields: {}
+    custom_column_names:
+      is_default: isDefault
+      kooptian_id: kooptianId
   object_relationships:
   - name: invoice_valuation
     using:
@@ -858,11 +867,12 @@
   - role: kooptian
     permission:
       columns:
+      - formula
+      - id
+      - is_default
+      - kooptian_id
       - revision
       - revision_ts
-      - id
-      - formula
-      - kooptian_id
       filter:
         kooptian:
           username:
