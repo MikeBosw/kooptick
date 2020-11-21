@@ -10,7 +10,7 @@ import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
-import { useEnsureDefaultBookingValuation } from "../../../../lib/data/booking-valuation-ops"
+import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 
 Arrays.extend()
 
@@ -23,7 +23,8 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoiceStream()
   const updateInvoice = useUpdateInvoice()
-  const { defaultValuation } = useEnsureDefaultBookingValuation()
+  const valuationStore = useValuationStore()
+  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
   const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)

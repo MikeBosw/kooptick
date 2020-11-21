@@ -13,7 +13,7 @@ import {
 import { KtLink } from "../kt-link"
 import { HELP } from "../../lib/alerts/help"
 import { makeStyles } from "@material-ui/core/styles"
-import { useEnsureDefaultBookingValuation } from "../../lib/data/booking-valuation-ops"
+import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   errorMessage: {
@@ -30,14 +30,19 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const classes = useStyles()
   const router = useRouter()
   const { data, loading } = useImportStream()
-  const { defaultValuation } = useEnsureDefaultBookingValuation()
+  const valuationStore = useValuationStore()
+  const { data: defaultValuationBooking } = valuationStore.getOrCreateBookingDefault()
+  const { data: defaultValuationInvoice } = valuationStore.getOrCreateInvoiceDefault()
   const unstarted = !loading && !data?.id && !beganImport
   const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
   const blobFromHostfully = data?.import_state?.blob.blobFromHostfully
   const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"
   const failed = apiKeyDenied
   const success =
-    terminated && data?.import_state?.blob.successness === "SUCCESS" && !!defaultValuation
+    terminated &&
+    data?.import_state?.blob.successness === "SUCCESS" &&
+    !!defaultValuationBooking &&
+    !!defaultValuationInvoice
   useEffect(() => {
     if (!success) {
       return

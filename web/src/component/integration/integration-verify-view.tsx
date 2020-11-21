@@ -11,10 +11,21 @@ import {
   Typography,
 } from "@material-ui/core"
 import { KtLink } from "../kt-link"
+import { useLoadingEffect } from "../../lib/loading/loading-context"
+import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 
 export const IntegrationVerifyView: React.FunctionComponent = () => {
-  const { data, loading } = useImportStream()
+  const { data, loading: loadingImports } = useImportStream()
   const router = useRouter()
+  const valuationStore = useValuationStore()
+  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
+  const { data: defaultInvoiceValuation } = valuationStore.getOrCreateInvoiceDefault()
+  const loading = loadingImports || !defaultBookingValuation || !defaultInvoiceValuation
+  useLoadingEffect("integration-verify-view", loading, [
+    loadingImports,
+    defaultBookingValuation,
+    defaultInvoiceValuation,
+  ])
   const unstarted = !loading && !data?.id
   return (
     <Card>

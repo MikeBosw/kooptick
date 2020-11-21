@@ -18,14 +18,15 @@ class InvoiceValuationImpl implements InvoiceValuation {
 
 export const createInvoiceValuation = (
   id: string,
-  formula: InvoiceValuationFormula
+  formula: InvoiceValuationFormula,
+  defaultness: "default" | "non-default"
 ): InvoiceValuation => {
-  return new InvoiceValuationImpl({ id }, "non-default", formula)
+  return new InvoiceValuationImpl({ id }, defaultness, formula)
 }
 
 export const createInvoiceValuationDefault = (): InvoiceValuation => {
   return new InvoiceValuationImpl({ id: null }, "default", {
-    expression: "(bookings_net_income * 0.8) - one_time_fees",
+    expression: "(booking_income * 0.8) - one_time_fees",
     direction: "payout",
   })
 }

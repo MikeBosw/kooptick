@@ -14,6 +14,8 @@ import "react-dates/lib/css/_datepicker.css"
 import "../styles/react-dates-overrides.css"
 import { LoadingProvider, LoadingState } from "../lib/loading/loading-context"
 import { LoadingGate } from "../lib/loading/loading"
+import { ValuationStore } from "../lib/data/store/valuation-store"
+import { ValuationStoreProvider } from "../lib/data/store/valuation-store-context"
 
 class Kooptick extends React.Component<
   AppProps,
@@ -64,13 +66,15 @@ class Kooptick extends React.Component<
           <AlertsProvider value={this.state.alertState}>
             <AuthProvider value={this.state.authState}>
               <LoadingProvider value={this.state.loadingState}>
-                {this.state.authState.ktg ? (
-                  <ApolloProvider client={this.state.authState.ktg}>
+                <ValuationStoreProvider>
+                  {this.state.authState.ktg ? (
+                    <ApolloProvider client={this.state.authState.ktg}>
+                      <Component {...pageProps} />
+                    </ApolloProvider>
+                  ) : (
                     <Component {...pageProps} />
-                  </ApolloProvider>
-                ) : (
-                  <Component {...pageProps} />
-                )}
+                  )}
+                </ValuationStoreProvider>
               </LoadingProvider>
             </AuthProvider>
           </AlertsProvider>

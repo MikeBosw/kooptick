@@ -132,8 +132,7 @@ export type KtgResultWithData<T> = {
   loading: false
 }
 
-export type KtgResult<T> =
-  | KtgResultWithData<T>
+export type KtgAbsence =
   | {
       data?: undefined
       error?: ApolloError | Error
@@ -144,6 +143,8 @@ export type KtgResult<T> =
       error: ApolloError | Error
       loading: boolean
     }
+
+export type KtgResult<T> = KtgResultWithData<T> | KtgAbsence
 
 export type Mutator<T> = [mutate: () => void, result: KtgResult<T>]
 

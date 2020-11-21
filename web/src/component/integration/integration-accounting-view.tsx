@@ -13,7 +13,6 @@ import {
   Typography,
 } from "@material-ui/core"
 import { KtLink } from "../kt-link"
-import { useEnsureDefaultBookingValuation } from "../../lib/data/booking-valuation-ops"
 import BookingValuationView from "../valuation/booking-valuation-view"
 import Gv from "../grid/gv"
 import { ExpandMore } from "@material-ui/icons"
@@ -21,13 +20,14 @@ import Gh from "../grid/gh"
 import ContainedIconButton from "../valuation/contained-icon-button"
 import InvoiceValuationView from "../valuation/invoice-valuation-view"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
-import { useEnsureDefaultInvoiceValuation } from "../../lib/data/invoice-valuation-ops"
+import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
   const router = useRouter()
-  const { defaultValuation: defaultBookingValuation } = useEnsureDefaultBookingValuation()
-  const { defaultValuation: defaultInvoiceValuation } = useEnsureDefaultInvoiceValuation()
+  const valuationStore = useValuationStore()
+  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
+  const { data: defaultInvoiceValuation } = valuationStore.getOrCreateInvoiceDefault()
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
@@ -36,9 +36,6 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
     loading || !defaultBookingValuation || !defaultInvoiceValuation,
     [loading, defaultBookingValuation, defaultInvoiceValuation]
   )
-  if (loading || !defaultBookingValuation || !defaultInvoiceValuation) {
-    return <span />
-  }
   const unstarted = !loading && !data?.id
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
@@ -82,7 +79,9 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               </AccordionSummary>
               <AccordionDetails>
                 <Gv>
-                  <InvoiceValuationView />
+                  {defaultInvoiceValuation && (
+                    <InvoiceValuationView valuation={defaultInvoiceValuation} />
+                  )}
                 </Gv>
               </AccordionDetails>
             </Accordion>
@@ -102,10 +101,12 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               </AccordionSummary>
               <AccordionDetails>
                 <Gv left>
-                  <BookingValuationView
-                    valuation={defaultBookingValuation}
-                    closing={!bookingsExpanded}
-                  />
+                  {defaultBookingValuation && (
+                    <BookingValuationView
+                      valuation={defaultBookingValuation}
+                      closing={!bookingsExpanded}
+                    />
+                  )}
                 </Gv>
               </AccordionDetails>
             </Accordion>

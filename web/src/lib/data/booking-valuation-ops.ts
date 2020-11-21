@@ -21,7 +21,7 @@ import { createBookingValuationDefault } from "../invoice/booking-computation"
 // see https://github.com/apollographql/apollo-client/issues/5267 for why we have two ~ identical
 // booking valuation fetches.
 
-const INIT_BOOKING_VALUATIONS = gql`
+export const INIT_BOOKING_VALUATIONS = gql`
   query InitBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
@@ -33,7 +33,7 @@ const INIT_BOOKING_VALUATIONS = gql`
   }
 `
 
-const STREAM_BOOKING_VALUATIONS = gql`
+export const STREAM_BOOKING_VALUATIONS = gql`
   subscription StreamBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
@@ -91,13 +91,13 @@ const UPDATE_BOOKING_VALUATION = gql`
   }
 `
 
-let cached: Valuations
+let cached: BookingValuations
 
-interface Valuations {
+export interface BookingValuations {
   readonly bookingValuations: readonly BookingValuation[]
 }
 
-const useValuationStream = (): KtgResult<Valuations> => {
+export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
   if (!process.browser) {
     return { loading: true }
   }
@@ -136,7 +136,7 @@ const useValuationStream = (): KtgResult<Valuations> => {
   if (loading) {
     return { error, loading }
   }
-  const data: Valuations = {
+  const data: BookingValuations = {
     bookingValuations:
       info?.booking_valuation
         .filter((v) => {
@@ -233,21 +233,23 @@ export const useUpdateBookingValuation = (): ((
   }
 }
 
-export const useEnsureDefaultBookingValuation = (): {
-  defaultValuation?: BookingValuation
-  loading: boolean
-} => {
-  const { data, error, loading } = useValuationStream()
+/** Do not call this directly. Use ValuationStore instead. */
+export const useEnsureDefaultBookingValuation = (
+  previous: KtgResult<BookingValuation> | undefined
+): KtgResult<BookingValuation> => {
+  const { data, error: readError, loading: readLoading } = useBookingValuationStream()
   const insertBookingValuation = useInsertBookingValuation()
-  const [isCreating, setIsCreating] = useState(false)
+  const [writeError, setWriteError] = useState<Error>()
   const [defaultValuation, setDefaultValuation] = useState(
     data?.bookingValuations.find((b) => b.isDefault)
   )
   useEffect(() => {
+    if (previous) {
+      return
+    }
     if (
-      isCreating ||
-      loading ||
-      error ||
+      readLoading ||
+      readError ||
       !data ||
       data.bookingValuations === null ||
       data.bookingValuations === undefined
@@ -263,7 +265,6 @@ export const useEnsureDefaultBookingValuation = (): {
       setDefaultValuation(currentDefault)
       return
     }
-    setIsCreating(true)
     insertBookingValuation(createBookingValuationDefault())
       .then((valuation) => {
         console.log("created default booking valuation:", valuation)
@@ -271,7 +272,18 @@ export const useEnsureDefaultBookingValuation = (): {
       })
       .catch((e) => {
         console.error("could not create default booking valuation", e)
+        setWriteError(e)
       })
-  }, [data, error, loading, isCreating])
-  return { defaultValuation, loading }
+  }, [data, readError, readLoading])
+  if (previous) {
+    return previous
+  }
+  const error: Error | undefined = readError || writeError
+  if (error) {
+    return { error, loading: readLoading }
+  }
+  if (readLoading || !defaultValuation) {
+    return { loading: true }
+  }
+  return { data: defaultValuation, loading: false }
 }

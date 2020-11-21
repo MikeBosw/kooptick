@@ -1,5 +1,7 @@
+// something is wrong with this. try deleting the default invoice valuation and see what happens
+// when you load http://localhost:3000/onboard/verify and click Continue
+
 import { useEffect, useState } from "react"
-import { createInvoiceValuationDefault } from "../invoice/invoice-computation"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
@@ -16,8 +18,10 @@ import { invoiceValuationFromKtg } from "./transform/invoice-valuation-transform
 import JsonSafe from "../../lib/json-safe"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import uuid4 from "../uuid4"
+import { createInvoiceValuationDefault } from "../invoice/invoice-computation"
+import BookingValuation from "../../entity/booking-valuation"
 
-interface Valuations {
+export interface InvoiceValuations {
   readonly invoiceValuations: readonly InvoiceValuation[]
 }
 
@@ -72,7 +76,6 @@ export const useInsertInvoiceValuation = (): ((
   }
   const kooptianId = kooptian.id
   return async (valuation: InvoiceValuation) => {
-    console.log("creating default invoice valuation:", JsonSafe.stringify(valuation))
     const id = uuid4()
     const { data, errors } = await update({
       variables: {
@@ -101,7 +104,7 @@ export const useInsertInvoiceValuation = (): ((
   }
 }
 
-const useValuationStream = (): KtgResult<Valuations> => {
+export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
   if (!process.browser) {
     return { loading: true }
   }
@@ -121,6 +124,7 @@ const useValuationStream = (): KtgResult<Valuations> => {
     if (subscribed) {
       return
     }
+    console.log("subscribing to invoice valuation stream")
     subscribeToMore<
       StreamInvoiceValuationsSubscription,
       StreamInvoiceValuationsSubscriptionVariables
@@ -136,7 +140,7 @@ const useValuationStream = (): KtgResult<Valuations> => {
   if (loading) {
     return { error, loading }
   }
-  const data: Valuations = {
+  const data: InvoiceValuations = {
     invoiceValuations:
       info?.invoice_valuation
         .filter((v) => {
@@ -153,21 +157,23 @@ const useValuationStream = (): KtgResult<Valuations> => {
   return { data, error, loading }
 }
 
-export const useEnsureDefaultInvoiceValuation = (): {
-  defaultValuation?: InvoiceValuation
-  loading: boolean
-} => {
-  const { data, error, loading } = useValuationStream()
+/** Do not call this directly. Use ValuationStore instead. */
+export const useEnsureDefaultInvoiceValuation = (
+  previous: KtgResult<InvoiceValuation> | undefined
+): KtgResult<InvoiceValuation> => {
+  const { data, error: readError, loading: readLoading } = useInvoiceValuationStream()
   const insertInvoiceValuation = useInsertInvoiceValuation()
-  const [isCreating, setIsCreating] = useState(false)
+  const [writeError, setWriteError] = useState<Error>()
   const [defaultValuation, setDefaultValuation] = useState(
     data?.invoiceValuations.find((b) => b.isDefault)
   )
   useEffect(() => {
+    if (previous) {
+      return
+    }
     if (
-      isCreating ||
-      loading ||
-      error ||
+      readLoading ||
+      readError ||
       !data ||
       data.invoiceValuations === null ||
       data.invoiceValuations === undefined
@@ -175,7 +181,7 @@ export const useEnsureDefaultInvoiceValuation = (): {
       return
     }
     const currentDefault = data.invoiceValuations.find((b) => b.isDefault)
-    if (currentDefault?.id === defaultValuation?.id) {
+    if (JSON.stringify(defaultValuation) === JSON.stringify(currentDefault)) {
       return
     }
     if (currentDefault) {
@@ -183,7 +189,6 @@ export const useEnsureDefaultInvoiceValuation = (): {
       setDefaultValuation(currentDefault)
       return
     }
-    setIsCreating(true)
     insertInvoiceValuation(createInvoiceValuationDefault())
       .then((valuation) => {
         console.log("created default invoice valuation:", valuation)
@@ -191,7 +196,18 @@ export const useEnsureDefaultInvoiceValuation = (): {
       })
       .catch((e) => {
         console.error("could not create default invoice valuation", e)
+        setWriteError(e)
       })
-  }, [data, error, loading, isCreating])
-  return { defaultValuation, loading }
+  }, [data, readError, readLoading])
+  if (previous) {
+    return previous
+  }
+  const error: Error | undefined = readError || writeError
+  if (error) {
+    return { error, loading: readLoading }
+  }
+  if (readLoading || !defaultValuation) {
+    return { loading: true }
+  }
+  return { data: defaultValuation, loading: false }
 }

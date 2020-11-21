@@ -20,7 +20,7 @@ const WhenReady: React.FunctionComponent<{
   return (
     <span className={className}>
       {(loading && (text || "Your account is now loading.")) || undefined}
-      <span style={loading ? { display: "none!" } : {}}>{children}</span>
+      <div style={loading ? { display: "none" } : {}}>{children}</div>
     </span>
   )
 }
