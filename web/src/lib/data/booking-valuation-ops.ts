@@ -235,7 +235,8 @@ export const useUpdateBookingValuation = (): ((
 
 /** Do not call this directly. Use ValuationStore instead. */
 export const useEnsureDefaultBookingValuation = (
-  previous: KtgResult<BookingValuation> | undefined
+  alreadyTried: boolean,
+  clear: () => void
 ): KtgResult<BookingValuation> => {
   const { data, error: readError, loading: readLoading } = useBookingValuationStream()
   const insertBookingValuation = useInsertBookingValuation()
@@ -244,7 +245,7 @@ export const useEnsureDefaultBookingValuation = (
     data?.bookingValuations.find((b) => b.isDefault)
   )
   useEffect(() => {
-    if (previous) {
+    if (alreadyTried) {
       return
     }
     if (
@@ -274,10 +275,8 @@ export const useEnsureDefaultBookingValuation = (
         console.error("could not create default booking valuation", e)
         setWriteError(e)
       })
+      .finally(clear)
   }, [data, readError, readLoading])
-  if (previous) {
-    return previous
-  }
   const error: Error | undefined = readError || writeError
   if (error) {
     return { error, loading: readLoading }

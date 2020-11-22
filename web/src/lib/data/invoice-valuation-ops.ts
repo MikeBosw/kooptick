@@ -159,7 +159,8 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
 
 /** Do not call this directly. Use ValuationStore instead. */
 export const useEnsureDefaultInvoiceValuation = (
-  previous: KtgResult<InvoiceValuation> | undefined
+  alreadyTried: boolean,
+  clear: () => void
 ): KtgResult<InvoiceValuation> => {
   const { data, error: readError, loading: readLoading } = useInvoiceValuationStream()
   const insertInvoiceValuation = useInsertInvoiceValuation()
@@ -168,7 +169,7 @@ export const useEnsureDefaultInvoiceValuation = (
     data?.invoiceValuations.find((b) => b.isDefault)
   )
   useEffect(() => {
-    if (previous) {
+    if (alreadyTried) {
       return
     }
     if (
@@ -198,10 +199,8 @@ export const useEnsureDefaultInvoiceValuation = (
         console.error("could not create default invoice valuation", e)
         setWriteError(e)
       })
+      .finally(clear)
   }, [data, readError, readLoading])
-  if (previous) {
-    return previous
-  }
   const error: Error | undefined = readError || writeError
   if (error) {
     return { error, loading: readLoading }
