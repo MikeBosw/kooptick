@@ -21,13 +21,6 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultInvoiceValuation } = valuationStore.getOrCreateInvoiceDefault()
   const loading = loadingImports || !defaultBookingValuation || !defaultInvoiceValuation
-  useEffect(() => {
-    console.log("integration-verify-view loading vars: ", [
-      loadingImports,
-      defaultBookingValuation,
-      defaultInvoiceValuation,
-    ])
-  }, [loadingImports, defaultBookingValuation, defaultInvoiceValuation])
   useLoadingEffect("integration-verify-view", loading, [
     loadingImports,
     defaultBookingValuation,

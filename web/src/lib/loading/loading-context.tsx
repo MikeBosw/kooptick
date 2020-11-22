@@ -23,9 +23,11 @@ export const useLoadingEffect = (
   isLoading: boolean,
   vars: Array<unknown>
 ): boolean => {
-  const { setLoading } = useLoadingGate()
+  const { loading: wasLoading, setLoading } = useLoadingGate()
   useEffect(() => {
-    console.log("isLoading:", key, isLoading)
+    if (isLoading !== wasLoading) {
+      console.log(`isLoading(${key}): ${wasLoading} -> ${isLoading}`)
+    }
     setLoading("key", isLoading)
     return () => setLoading("integration-accounting-view", false)
   }, vars)

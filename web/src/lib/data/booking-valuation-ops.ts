@@ -16,7 +16,10 @@ import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import JsonSafe from "../json-safe"
 import { useEffect, useState } from "react"
-import { createBookingValuationDefault } from "../invoice/booking-computation"
+
+interface BookingValuations {
+  readonly valuations: readonly BookingValuation[]
+}
 
 // see https://github.com/apollographql/apollo-client/issues/5267 for why we have two ~ identical
 // booking valuation fetches.
@@ -91,12 +94,6 @@ const UPDATE_BOOKING_VALUATION = gql`
   }
 `
 
-let cached: BookingValuations
-
-export interface BookingValuations {
-  readonly bookingValuations: readonly BookingValuation[]
-}
-
 export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
   if (!process.browser) {
     return { loading: true }
@@ -127,9 +124,6 @@ export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
     })
     setSubscribed(true)
   }, [subscribed])
-  if (cached && loading) {
-    return { data: cached, loading: false }
-  }
   if (error) {
     return { error, loading: false }
   }
@@ -137,7 +131,7 @@ export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
     return { error, loading }
   }
   const data: BookingValuations = {
-    bookingValuations:
+    valuations:
       info?.booking_valuation
         .filter((v) => {
           try {
@@ -150,7 +144,6 @@ export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
         })
         .map((v) => bookingValuationFromKtg(v, "validate")) || [],
   }
-  cached = data
   return { data, error, loading }
 }
 
@@ -231,61 +224,4 @@ export const useUpdateBookingValuation = (): ((
     }
     return valuation
   }
-}
-
-/** Do not call this directly. Use ValuationStore instead. */
-export const useEnsureDefaultBookingValuation = (
-  mutating: boolean,
-  setMutating: (v: boolean) => void
-): KtgResult<BookingValuation> => {
-  const kind = "booking"
-  const { data, error: readError, loading: readLoading } = useBookingValuationStream()
-  const insertBookingValuation = useInsertBookingValuation()
-  const [writeError, setWriteError] = useState<Error>()
-  const [defaultValuation, setDefaultValuation] = useState(
-    data?.bookingValuations.find((b) => b.isDefault)
-  )
-  useEffect(() => {
-    if (
-      readLoading ||
-      readError ||
-      !data ||
-      data.bookingValuations === null ||
-      data.bookingValuations === undefined
-    ) {
-      return
-    }
-    const currentDefault = data.bookingValuations.find((b) => b.isDefault)
-    if (currentDefault) {
-      console.log(`found default ${kind} valuation:`, currentDefault)
-      if (currentDefault.id !== defaultValuation?.id) {
-        setDefaultValuation(currentDefault)
-      }
-      return
-    }
-    if (mutating) {
-      console.log(`not creating default ${kind} valuation because that is underway`)
-      return
-    }
-    console.log(`will create default ${kind} valuation:`, defaultValuation)
-    setMutating(true)
-    insertBookingValuation(createBookingValuationDefault())
-      .then((valuation) => {
-        console.log(`created default ${kind} valuation:`, valuation)
-        setDefaultValuation(valuation)
-      })
-      .catch((e) => {
-        console.error(`could not create ${kind} booking valuation`, e)
-        setWriteError(e)
-      })
-      .finally(() => setMutating(false))
-  }, [data, readError, readLoading])
-  const error: Error | undefined = readError || writeError
-  if (error) {
-    return { error, loading: readLoading }
-  }
-  if (readLoading || !defaultValuation) {
-    return { loading: true }
-  }
-  return { data: defaultValuation, loading: false }
 }

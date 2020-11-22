@@ -18,11 +18,9 @@ import { invoiceValuationFromKtg } from "./transform/invoice-valuation-transform
 import JsonSafe from "../../lib/json-safe"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import uuid4 from "../uuid4"
-import { createInvoiceValuationDefault } from "../invoice/invoice-computation"
-import BookingValuation from "../../entity/booking-valuation"
 
-export interface InvoiceValuations {
-  readonly invoiceValuations: readonly InvoiceValuation[]
+interface InvoiceValuations {
+  readonly valuations: readonly InvoiceValuation[]
 }
 
 // see https://github.com/apollographql/apollo-client/issues/5267 for why we have two ~ identical
@@ -141,7 +139,7 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
     return { error, loading }
   }
   const data: InvoiceValuations = {
-    invoiceValuations:
+    valuations:
       info?.invoice_valuation
         .filter((v) => {
           try {
@@ -155,62 +153,4 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
         .map((v) => invoiceValuationFromKtg(v)) || [],
   }
   return { data, error, loading }
-}
-
-/** Do not call this directly. Use ValuationStore instead. */
-export const useEnsureDefaultInvoiceValuation = (
-  mutating: boolean,
-  setMutating: (v: boolean) => void
-): KtgResult<InvoiceValuation> => {
-  const kind = "invoice"
-  const { data, error: readError, loading: readLoading } = useInvoiceValuationStream()
-  const insertInvoiceValuation = useInsertInvoiceValuation()
-  const [writeError, setWriteError] = useState<Error>()
-  const [defaultValuation, setDefaultValuation] = useState(
-    data?.invoiceValuations.find((b) => b.isDefault)
-  )
-  useEffect(() => {
-    if (
-      readLoading ||
-      readError ||
-      !data ||
-      data.invoiceValuations === null ||
-      data.invoiceValuations === undefined
-    ) {
-      console.log(`not creating default ${kind} valuation because data is pending`)
-      return
-    }
-    const currentDefault = data.invoiceValuations.find((b) => b.isDefault)
-    if (currentDefault) {
-      console.log(`found default ${kind} valuation:`, currentDefault)
-      if (currentDefault.id !== defaultValuation?.id) {
-        setDefaultValuation(currentDefault)
-      }
-      return
-    }
-    if (mutating) {
-      console.log(`not creating default ${kind} valuation because that is underway`)
-      return
-    }
-    console.log(`will create default ${kind} valuation:`, defaultValuation)
-    setMutating(true)
-    insertInvoiceValuation(createInvoiceValuationDefault())
-      .then((valuation) => {
-        console.log("created default invoice valuation:", valuation)
-        setDefaultValuation(valuation)
-      })
-      .catch((e) => {
-        console.error(`could not create default ${kind} valuation`, e)
-        setWriteError(e)
-      })
-      .finally(() => setMutating(false))
-  }, [data, readError, readLoading])
-  const error: Error | undefined = readError || writeError
-  if (error) {
-    return { error, loading: readLoading }
-  }
-  if (readLoading || !defaultValuation) {
-    return { loading: true }
-  }
-  return { data: defaultValuation, loading: false }
 }
