@@ -82,15 +82,6 @@ export const useInsertInvoiceValuation = (): ((
         isDefault: valuation.isDefault,
         formula: valuation.formula,
       },
-      optimisticResponse: () => {
-        return {
-          __typename: "mutation_root",
-          insert_invoice_valuation_one: {
-            __typename: "invoice_valuation",
-            id,
-          },
-        }
-      },
     })
     if (errors) {
       throw new Error(`error creating invoice: ${JsonSafe.stringify(errors)}`)
@@ -129,6 +120,15 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
     >({
       document: STREAM_INVOICE_VALUATIONS,
       variables: { username: kooptian.username },
+      updateQuery: (previousQueryResult, { subscriptionData }) => {
+        if (!subscriptionData.data) {
+          return previousQueryResult
+        }
+        return {
+          __typename: "query_root",
+          invoice_valuation: subscriptionData.data.invoice_valuation,
+        }
+      },
     })
     setSubscribed(true)
   }, [subscribed])

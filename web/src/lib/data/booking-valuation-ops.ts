@@ -121,6 +121,15 @@ export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
     >({
       document: STREAM_BOOKING_VALUATIONS,
       variables: { username: kooptian.username },
+      updateQuery: (previousQueryResult, { subscriptionData }) => {
+        if (!subscriptionData.data) {
+          return previousQueryResult
+        }
+        return {
+          __typename: "query_root",
+          booking_valuation: subscriptionData.data.booking_valuation,
+        }
+      },
     })
     setSubscribed(true)
   }, [subscribed])

@@ -99,11 +99,6 @@ class BookingValuationImpl implements BookingValuation {
     netIncomeFormula: BookingValuationFormula,
     namedFees: BookingNamedFees
   ) {
-    console.log(
-      "validating formulas:",
-      JsonSafe.stringify(netIncomeFormula),
-      JsonSafe.stringify(namedFees)
-    )
     const scope: { [k in string]: 0 } = {
       revenue: 0,
     }
@@ -115,7 +110,14 @@ class BookingValuationImpl implements BookingValuation {
       try {
         scope[f.getId()] = Maths.evaluate(f.expression, scope)
       } catch (error) {
-        console.log(`mathjs error message for fee ${f.displayName} was:`, error.message)
+        console.log(
+          `mathjs error message for fee ${f.displayName} was:`,
+          error.message,
+          "netIncome:",
+          JsonSafe.stringify(netIncomeFormula),
+          "namedFees:",
+          JsonSafe.stringify(namedFees)
+        )
         throw new AlertError(
           `invalid booking valuation: ${description}`,
           `formula for fee "${f.getId()}" is invalid: ${f.expression}; 
@@ -127,7 +129,14 @@ class BookingValuationImpl implements BookingValuation {
     try {
       Maths.evaluate(netIncomeFormula.expression, scope)
     } catch (error) {
-      console.log("mathjs error message for netIncomeFormula was:", error.message)
+      console.log(
+        "mathjs error message for netIncomeFormula was:",
+        error.message,
+        "netIncome:",
+        JsonSafe.stringify(netIncomeFormula),
+        "namedFees:",
+        JsonSafe.stringify(namedFees)
+      )
       throw new AlertError(
         `invalid booking valuation: ${description}`,
         `net income formula is invalid: ${netIncomeFormula.expression}; 
