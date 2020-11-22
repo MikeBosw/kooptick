@@ -159,9 +159,10 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
 
 /** Do not call this directly. Use ValuationStore instead. */
 export const useEnsureDefaultInvoiceValuation = (
-  alreadyTried: boolean,
-  clear: () => void
+  mutating: boolean,
+  setMutating: (v: boolean) => void
 ): KtgResult<InvoiceValuation> => {
+  const kind = "invoice"
   const { data, error: readError, loading: readLoading } = useInvoiceValuationStream()
   const insertInvoiceValuation = useInsertInvoiceValuation()
   const [writeError, setWriteError] = useState<Error>()
@@ -169,9 +170,6 @@ export const useEnsureDefaultInvoiceValuation = (
     data?.invoiceValuations.find((b) => b.isDefault)
   )
   useEffect(() => {
-    if (alreadyTried) {
-      return
-    }
     if (
       readLoading ||
       readError ||
@@ -179,27 +177,33 @@ export const useEnsureDefaultInvoiceValuation = (
       data.invoiceValuations === null ||
       data.invoiceValuations === undefined
     ) {
+      console.log(`not creating default ${kind} valuation because data is pending`)
       return
     }
     const currentDefault = data.invoiceValuations.find((b) => b.isDefault)
-    if (JSON.stringify(defaultValuation) === JSON.stringify(currentDefault)) {
-      return
-    }
     if (currentDefault) {
-      console.log("found default invoice valuation:", currentDefault)
-      setDefaultValuation(currentDefault)
+      console.log(`found default ${kind} valuation:`, currentDefault)
+      if (currentDefault.id !== defaultValuation?.id) {
+        setDefaultValuation(currentDefault)
+      }
       return
     }
+    if (mutating) {
+      console.log(`not creating default ${kind} valuation because that is underway`)
+      return
+    }
+    console.log(`will create default ${kind} valuation:`, defaultValuation)
+    setMutating(true)
     insertInvoiceValuation(createInvoiceValuationDefault())
       .then((valuation) => {
         console.log("created default invoice valuation:", valuation)
         setDefaultValuation(valuation)
       })
       .catch((e) => {
-        console.error("could not create default invoice valuation", e)
+        console.error(`could not create default ${kind} valuation`, e)
         setWriteError(e)
       })
-      .finally(clear)
+      .finally(() => setMutating(false))
   }, [data, readError, readLoading])
   const error: Error | undefined = readError || writeError
   if (error) {

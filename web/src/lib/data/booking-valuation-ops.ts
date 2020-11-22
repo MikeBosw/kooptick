@@ -235,9 +235,10 @@ export const useUpdateBookingValuation = (): ((
 
 /** Do not call this directly. Use ValuationStore instead. */
 export const useEnsureDefaultBookingValuation = (
-  alreadyTried: boolean,
-  clear: () => void
+  mutating: boolean,
+  setMutating: (v: boolean) => void
 ): KtgResult<BookingValuation> => {
+  const kind = "booking"
   const { data, error: readError, loading: readLoading } = useBookingValuationStream()
   const insertBookingValuation = useInsertBookingValuation()
   const [writeError, setWriteError] = useState<Error>()
@@ -245,9 +246,6 @@ export const useEnsureDefaultBookingValuation = (
     data?.bookingValuations.find((b) => b.isDefault)
   )
   useEffect(() => {
-    if (alreadyTried) {
-      return
-    }
     if (
       readLoading ||
       readError ||
@@ -258,24 +256,29 @@ export const useEnsureDefaultBookingValuation = (
       return
     }
     const currentDefault = data.bookingValuations.find((b) => b.isDefault)
-    if (JSON.stringify(defaultValuation) === JSON.stringify(currentDefault)) {
-      return
-    }
     if (currentDefault) {
-      console.log("found default booking valuation:", currentDefault)
-      setDefaultValuation(currentDefault)
+      console.log(`found default ${kind} valuation:`, currentDefault)
+      if (currentDefault.id !== defaultValuation?.id) {
+        setDefaultValuation(currentDefault)
+      }
       return
     }
+    if (mutating) {
+      console.log(`not creating default ${kind} valuation because that is underway`)
+      return
+    }
+    console.log(`will create default ${kind} valuation:`, defaultValuation)
+    setMutating(true)
     insertBookingValuation(createBookingValuationDefault())
       .then((valuation) => {
-        console.log("created default booking valuation:", valuation)
+        console.log(`created default ${kind} valuation:`, valuation)
         setDefaultValuation(valuation)
       })
       .catch((e) => {
-        console.error("could not create default booking valuation", e)
+        console.error(`could not create ${kind} booking valuation`, e)
         setWriteError(e)
       })
-      .finally(clear)
+      .finally(() => setMutating(false))
   }, [data, readError, readLoading])
   const error: Error | undefined = readError || writeError
   if (error) {

@@ -28,20 +28,16 @@ export class ValuationStore {
   }
 
   getOrCreateBookingDefault(): KtgResult<BookingValuation> {
-    const defaultValuation = useEnsureDefaultBookingValuation(
+    return useEnsureDefaultBookingValuation(
       this.state.booking.mutating,
-      () => (this.state.booking.mutating = false)
+      (v) => (this.state.booking.mutating = v)
     )
-    this.state.booking.mutating = true
-    return defaultValuation
   }
 
   getOrCreateInvoiceDefault(): KtgResult<InvoiceValuation> {
-    const defaultValuation = useEnsureDefaultInvoiceValuation(
+    return useEnsureDefaultInvoiceValuation(
       this.state.invoice.mutating,
-      () => (this.state.invoice.mutating = false)
+      (v) => (this.state.invoice.mutating = v)
     )
-    this.state.invoice.mutating = true
-    return defaultValuation
   }
 }
