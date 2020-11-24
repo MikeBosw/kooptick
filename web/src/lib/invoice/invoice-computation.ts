@@ -1,6 +1,11 @@
 import Booking, { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import BookingValuation from "../../entity/booking-valuation"
-import { InvoiceValuation, InvoiceValuationFormula } from "../../entity/invoice-valuation"
+import {
+  InvoiceValuation,
+  InvoiceValuationDefaults,
+  InvoiceValuationFormula,
+} from "../../entity/invoice-valuation"
+import uuid4 from "../uuid4"
 
 type Id = { readonly id: string | null }
 
@@ -24,11 +29,17 @@ export const createInvoiceValuation = (
   return new InvoiceValuationImpl({ id }, defaultness, formula)
 }
 
-export const createInvoiceValuationDefault = (): InvoiceValuation => {
-  return new InvoiceValuationImpl({ id: null }, "default", {
-    expression: "(booking_income * 0.8) - one_time_fees",
-    direction: "payout",
-  })
+export const createInvoiceValuationDefaults = (): InvoiceValuationDefaults => {
+  return {
+    payout: new InvoiceValuationImpl({ id: uuid4() }, "default", {
+      expression: "bookings * (1 - commission) - misc_fees",
+      direction: "payout",
+    }),
+    chargeback: new InvoiceValuationImpl({ id: uuid4() }, "non-default", {
+      expression: "bookings * commission + misc_fees",
+      direction: "chargeback",
+    }),
+  }
 }
 
 export const computeRevenueCents = (booking: Booking): number => {

@@ -25,6 +25,7 @@ import Focusable from "./focusable"
 import { Motion, spring } from "react-motion"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
+import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -33,7 +34,6 @@ const useStyles = makeStyles((theme: Theme) => ({
       paddingBottom: theme.spacing(),
     },
   },
-
   valuationTextField: {
     width: theme.spacing() * 40,
     marginBottom: 0,
@@ -58,61 +58,6 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginBottom: theme.spacing() * 2,
   },
 }))
-
-const INVALID_FORMULA_CHAR = /[^a-zA-Z_.+\-*/ 0-9()]/
-
-const parseMathError = (
-  err: string,
-  expression: string
-): { badCharIndex: number | undefined; humanFriendlyError: string } => {
-  let badCharIndex: number | undefined = undefined
-  if (err.startsWith("property name") || err.startsWith("no access")) {
-    return { badCharIndex, humanFriendlyError: "cannot have a dot (\".\") there" }
-  }
-  const errUpToParens = err.substring(0, err.indexOf("(") < 0 ? undefined : err.indexOf("("))
-  if (err.startsWith("syntax error in part")) {
-    return {
-      badCharIndex,
-      humanFriendlyError: `${errUpToParens
-        .substring("syntax error in part".length)
-        .trim()} is not a valid character`,
-    }
-  }
-  if (errUpToParens.length !== err.length) {
-    const msgInsideParens = err.substring(errUpToParens.length + 1, err.length - 1)
-    if (msgInsideParens.toLowerCase().startsWith("char")) {
-      badCharIndex = Number.parseInt(msgInsideParens.split(" ")[1]) - 1
-      const wrongValue = expression[badCharIndex]
-      if (
-        err.toLowerCase().startsWith("value expected") ||
-        err.toLowerCase().startsWith("unexpected operator")
-      ) {
-        if (badCharIndex === 0) {
-          return {
-            badCharIndex,
-            humanFriendlyError: `a formula cannot start with "${wrongValue}"`,
-          }
-        }
-        return { badCharIndex, humanFriendlyError: `cannot have a "${wrongValue}" there` }
-      }
-    }
-  }
-  if (errUpToParens.toLowerCase().startsWith("unexpected part")) {
-    const wrongValue = errUpToParens
-      .substring(0, err.length - 1)
-      .toLowerCase()
-      .replace("unexpected part", "")
-    return { badCharIndex, humanFriendlyError: `cannot have a ${wrongValue} there` }
-  }
-  return {
-    badCharIndex,
-    humanFriendlyError: errUpToParens
-      .replace("undefined symbol", "there's no such variable:")
-      .replace("value expected", "")
-      .replace("unexpected end of expression", "a formula cannot end that way")
-      .trim(),
-  }
-}
 
 const NetIncomeFormulaView: React.FunctionComponent<{
   valuation: BookingValuation
@@ -165,7 +110,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     (valuationTextFieldRef.current as Focusable | null)?.focus()
   }
   const saveNetIncome = (expression: string) => {
-    const invalidChar = expression.match(INVALID_FORMULA_CHAR)
+    const invalidChar = expression.match(FORBIDDEN_FORMULA_CHAR)
     const textFieldRef = valuationTextFieldRef.current as Focusable | null
     if (invalidChar) {
       setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
@@ -199,7 +144,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       })
   }
   const reviseEditText = (expression: string) => {
-    if (expression.match(INVALID_FORMULA_CHAR)) {
+    if (expression.match(FORBIDDEN_FORMULA_CHAR)) {
       return
     }
     if (expression.trim() !== editText.trim()) {

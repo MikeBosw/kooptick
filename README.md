@@ -1,18 +1,8 @@
 # Kooptick
 
-## Takeaways for the next project
-
-Do not reshape / transform objects retrieved from Hasura. Instead, work with the Hasura objects
-directly. The _ naming convention can be fixed via scripting. Hasura offers an expose-as feature for
-renaming fields. Use that next time.
-
-Ids for customers going forward should be their usernames, with display names a separate field.
-
-Some R&D to do here but it seems like the only way to get instant inserts is if we aren't streaming
-the thing we want to insert. We need to be polling it. At least until the next Apollo release.
-
 ## TODO
 
+* Scroll booking valuation editor as into view as possible upon expanding it
 * There is almost pure duplication between useEnsureDefaultBookingValuation and
   useEnsureDefaultInvoiceValuation.
 * Make sure the new isLoading stuff works with errors.
@@ -39,6 +29,17 @@ the thing we want to insert. We need to be polling it. At least until the next A
 * Implement kooptian notification
 * Search and filtering features for all tables
 * Invoice PDF generation
+
+## Takeaways for the next project
+
+Do not reshape / transform objects retrieved from Hasura. Instead, work with the Hasura objects
+directly. The _ naming convention can be fixed via scripting. Hasura offers an expose-as feature for
+renaming fields. Use that next time.
+
+Ids for customers going forward should be their usernames, with display names a separate field.
+
+Don't just use subscriptions for data. Use an init query and call its subscribeToMore handler. At 
+least until Apollo gets their subscriptions to work with caching.
 
 ## Deployment
 

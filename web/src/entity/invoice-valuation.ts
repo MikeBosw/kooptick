@@ -8,3 +8,8 @@ export type InvoiceValuation = {
   readonly isDefault: boolean
   readonly formula: InvoiceValuationFormula
 }
+
+export type InvoiceValuationDefaults = {
+  readonly payout: InvoiceValuation
+  readonly chargeback: InvoiceValuation
+}

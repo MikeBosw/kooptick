@@ -4,7 +4,7 @@ import { InvoiceValuation } from "../../../entity/invoice-valuation"
 import { useBookingValuationStream, useInsertBookingValuation } from "../booking-valuation-ops"
 import { useInsertInvoiceValuation, useInvoiceValuationStream } from "../invoice-valuation-ops"
 import { useEffect, useState } from "react"
-import { createInvoiceValuationDefault } from "../../invoice/invoice-computation"
+import { createInvoiceValuationDefaults } from "../../invoice/invoice-computation"
 import { createBookingValuationDefault } from "../../invoice/booking-computation"
 
 const DEBUG = { invoice: false, booking: false }
@@ -56,7 +56,7 @@ export class ValuationStore {
   getOrCreateInvoiceDefault(): KtgResult<InvoiceValuation> {
     return this.useEnsureDefaultExists(
       "invoice",
-      createInvoiceValuationDefault,
+      () => createInvoiceValuationDefaults().payout,
       useInvoiceValuationStream,
       useInsertInvoiceValuation
     )

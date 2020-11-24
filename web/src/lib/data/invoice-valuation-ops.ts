@@ -74,7 +74,7 @@ export const useInsertInvoiceValuation = (): ((
   }
   const kooptianId = kooptian.id
   return async (valuation: InvoiceValuation) => {
-    const id = uuid4()
+    const id = valuation.id || uuid4()
     const { data, errors } = await update({
       variables: {
         id,
