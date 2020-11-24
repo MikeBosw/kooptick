@@ -42,8 +42,8 @@ export const createInvoiceValuationDefaults = (): InvoiceValuationDefaults => {
   }
 }
 
-export const computeRevenueCents = (booking: Booking): number => {
-  return booking.revenueCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+export const computeBookingCostCents = (booking: Booking): number => {
+  return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
 export const computeFees = (
@@ -51,5 +51,5 @@ export const computeFees = (
   booking: Booking,
   valuation: BookingValuation
 ): number => {
-  return computeRevenueCents(booking) - valuation.computeIncomeCents(booking)
+  return computeBookingCostCents(booking) - valuation.computeIncomeCents(booking)
 }

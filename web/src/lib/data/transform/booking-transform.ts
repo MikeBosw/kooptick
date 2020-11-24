@@ -68,7 +68,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     startTs,
     endTs,
     range: { startTs, endTs },
-    revenueCents: stringToCents(order.blob.total),
+    bookingCostCents: stringToCents(order.blob.total),
     feeCentsByName: getFees(order),
     status: lead.blob.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,

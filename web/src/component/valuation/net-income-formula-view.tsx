@@ -109,7 +109,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const editNetIncome = () => {
     (valuationTextFieldRef.current as Focusable | null)?.focus()
   }
-  const saveNetIncome = (expression: string) => {
+  const saveRevenue = (expression: string) => {
     const invalidChar = expression.match(FORBIDDEN_FORMULA_CHAR)
     const textFieldRef = valuationTextFieldRef.current as Focusable | null
     if (invalidChar) {
@@ -195,7 +195,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                           return
                         }
                         e.preventDefault()
-                        saveNetIncome(editText)
+                        saveRevenue(editText)
                       },
                     }}
                     InputProps={{
@@ -220,7 +220,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       isEditing={isEditing}
                       erroneous={!!formulaError}
                       onBeginToEdit={editNetIncome}
-                      onSave={() => saveNetIncome(editText)}
+                      onSave={() => saveRevenue(editText)}
                       onCancel={() => {
                         reviseEditText(valuation.netIncome.expression)
                         setIsEditing(false)

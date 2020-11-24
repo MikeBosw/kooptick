@@ -4,8 +4,8 @@ import { compareTimeRange, TimeRange } from "../lib/time/time"
 /**
  * Hostfully gives us a total and a subTotal for each booking. There is no way to get from total to
  * subTotal using the fees they give us. And we only care about the subTotal, apparently. In order
- * to make the (revenue - fees) math add up, we insert a synthetic mystery fee that gets us from
- * total to subtotal.
+ * to make the (booking_cost - fees) math add up, we insert a synthetic mystery fee that gets us
+ * from total to subtotal.
  */
 export const SYNTHETIC_MYSTERY_FEE = "SYNTHETIC_MYSTERY_FEE"
 export const AIRBNB_HOST_SERVICE_FEE = "Airbnb Host Service Fee"
@@ -18,7 +18,7 @@ export default interface Booking extends Entity<Booking> {
   readonly endTs: number
   readonly range: TimeRange
   readonly status: string
-  readonly revenueCents: number
+  readonly bookingCostCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
 }
@@ -37,7 +37,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
-    revenueCents: { name: "Revenue", contentType: "dollars" },
+    bookingCostCents: { name: "REDO THIS", contentType: "dollars" },
     feeCentsByName: { name: "Fees", contentType: "dollars" },
   },
 }))

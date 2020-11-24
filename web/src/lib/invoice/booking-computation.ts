@@ -10,8 +10,10 @@ import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be, beOrElse } from "../nulls"
-import { computeRevenueCents } from "./invoice-computation"
+import { computeBookingCostCents } from "./invoice-computation"
 import { toSentenceCase } from "../text/text"
+
+export const RESERVED_FIELD_NAME = "booking_cost"
 
 type BookingNamedFees = readonly BookingNamedFee[]
 
@@ -86,10 +88,10 @@ class BookingValuationImpl implements BookingValuation {
         `one or more duplicate kooptian fee names: ${JsonSafe.stringify(namedFees)}`
       )
     }
-    if (namedFees.find((f) => f.getId() === "revenue")) {
+    if (namedFees.find((f) => f.getId() === RESERVED_FIELD_NAME)) {
       throw new AlertError(
         `invalid booking valuation: ${description}`,
-        `field name "revenue" is forbidden: ${JsonSafe.stringify(namedFees)}`
+        `field name "${RESERVED_FIELD_NAME}" is forbidden: ${JsonSafe.stringify(namedFees)}`
       )
     }
   }
@@ -100,7 +102,7 @@ class BookingValuationImpl implements BookingValuation {
     namedFees: BookingNamedFees
   ) {
     const scope: { [k in string]: 0 } = {
-      revenue: 0,
+      booking_cost: 0,
     }
     namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
     namedFees.forEach((f) => {
@@ -155,7 +157,7 @@ class BookingValuationImpl implements BookingValuation {
   computeFieldScope(booking?: Booking): { [k in string]: number } {
     const resultByFeeId = new Map<string, number>()
     const scope: { [k in string]: number } = {
-      revenue: booking ? computeRevenueCents(booking) / 100 : 0,
+      booking_cost: booking ? computeBookingCostCents(booking) / 100 : 0,
     }
     this.namedFees.forEach((f) => {
       if (f.kind === "fee-vendor") {
@@ -261,13 +263,31 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
   new BookingValuationImpl(
     true,
     "",
-    { expression: "revenue - cleaning_fee - airbnb_fee" },
+    { expression: "revenue - cleaning_fee - management_fee" },
     [
       createBookingFee({
         kind: "fee-kooptian",
         displayName: "Cleaning Fee",
         expression: "75",
         description: "a regular cleaning",
+      }),
+      createBookingFee({
+        kind: "fee-kooptian",
+        displayName: "Management Rate",
+        expression: "0.2",
+        description: "the rate you charge",
+      }),
+      createBookingFee({
+        kind: "fee-kooptian",
+        displayName: "Revenue",
+        expression: "booking_cost + cleaning_fee - airbnb_fee",
+        description: "the payout from Airbnb",
+      }),
+      createBookingFee({
+        kind: "fee-kooptian",
+        displayName: "Management Fee",
+        expression: "(revenue - cleaning_fee) * management_rate",
+        description: "the amount you earn",
       }),
       {
         ...createBookingFee({

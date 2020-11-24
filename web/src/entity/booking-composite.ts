@@ -9,7 +9,7 @@ export default interface BookingComposite extends Entity<BookingComposite> {
   readonly endTs: number
   readonly range: TimeRange
   readonly status: string
-  readonly revenueCents: number
+  readonly bookingCostCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
   readonly valuation: BookingValuation
@@ -29,7 +29,7 @@ export const BookingCompositeMeta: EntityMeta<BookingComposite> = {
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
-    revenueCents: { name: "Revenue" },
+    bookingCostCents: { name: "REDO DIS" },
     feeCentsByName: { name: "Fees" },
     valuation: { name: "Valuation" },
   },

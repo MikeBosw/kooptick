@@ -27,6 +27,7 @@ import { useAlerts } from "../../lib/alerts/alerts-context"
 import { toSentenceCase } from "../../lib/text/text"
 import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
+import { RESERVED_FIELD_NAME } from "../../lib/invoice/booking-computation"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -212,9 +213,9 @@ const NamedFeesView: React.FunctionComponent<{
         setErrorMsg(`There is already a fee called "${conflict.displayName}."`)
         return
       }
-      if (newId === "revenue") {
+      if (newId === RESERVED_FIELD_NAME) {
         setFeeNameError(true)
-        setErrorMsg("The name \"revenue\" is already taken.")
+        setErrorMsg(`The name "${RESERVED_FIELD_NAME}" is already taken.`)
         return
       }
     }
