@@ -65,6 +65,7 @@ const InvoiceValuationView: React.FunctionComponent<{
       setIsEditing(true)
     }
   }
+  const directionText = valuation.formula.direction === "payout" ? "Owed to Client" : "Client Owes"
   return (
     <Card variant={"outlined"}>
       <CardDescription>Here is your default formula for invoices.</CardDescription>
@@ -86,7 +87,7 @@ const InvoiceValuationView: React.FunctionComponent<{
               onBlur: () => onValuationAttention("blur"),
               onFocus: () => onValuationAttention("focus"),
             }}
-            label={valuation.formula.direction === "payout" ? "Owed to Client" : "Client Owes"}
+            label={`Invoice Amount (${directionText})`}
             value={isEditing ? text : valuation.formula.expression}
             variant={"outlined"}
             className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}

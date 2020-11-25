@@ -75,7 +75,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                   </ContainedIconButton>
                 }
               >
-                <Typography variant={"h6"}>Invoices: Payout and Chargeback</Typography>
+                <Typography variant={"h6"}>Invoices: Disbursement and Chargeback</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Gv>
@@ -97,7 +97,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                   </ContainedIconButton>
                 }
               >
-                <Typography variant={"h6"}>Bookings: Net Income and Fees</Typography>
+                <Typography variant={"h6"}>Bookings: Income and Fees</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Gv left>

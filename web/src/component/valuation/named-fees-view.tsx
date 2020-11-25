@@ -167,8 +167,10 @@ const NamedFeesView: React.FunctionComponent<{
       onBeginEdit()
     }
     setFeeToEdit(f)
-    setAmountText(f.expression)
-    setFeeNameText(f.displayName)
+    if (feeToEdit !== f) {
+      setAmountText(f.expression)
+      setFeeNameText(f.displayName)
+    }
     if (field === undefined) {
       return
     }

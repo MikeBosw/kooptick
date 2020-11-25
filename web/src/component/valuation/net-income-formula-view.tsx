@@ -163,6 +163,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       setHighlight(false)
     }
   }
+  const directionText = "Owed to Client"
 
   return (
     <Motion
@@ -203,7 +204,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       onBlur: () => onValuationAttention("blur"),
                       onFocus: () => onValuationAttention("focus"),
                     }}
-                    label={"Owed to Client"}
+                    label={`Booking Income (${directionText})`}
                     value={isEditing ? editText : valuation.netIncome.expression}
                     variant={"outlined"}
                     className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
