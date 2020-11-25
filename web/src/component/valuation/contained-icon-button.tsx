@@ -20,7 +20,8 @@ const ContainedIconButton: React.FunctionComponent<{
   color?: "primary" | "secondary" | "inherit" | "default"
   disabled?: boolean
   disableElevation?: boolean
-}> = ({ onClick, className, color, children, disabled, disableElevation }) => {
+  hidden?: boolean
+}> = ({ onClick, className, color, children, disabled, disableElevation, hidden }) => {
   const classes = useStyles()
   return (
     <Button
@@ -31,6 +32,7 @@ const ContainedIconButton: React.FunctionComponent<{
       disabled={disabled}
       disableElevation={disableElevation}
       onClick={onClick}
+      style={hidden ? { visibility: "hidden" } : {}}
     >
       {children}
     </Button>

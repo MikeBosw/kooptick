@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation from "../../entity/booking-valuation"
-import { bookingValuationCopy } from "../../lib/invoice/booking-computation"
+import { bookingValuationCopy, BOOKING_COST, PAYOUT } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
 import {
@@ -65,7 +65,8 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   highlight: boolean
   setHighlight: (highlight: boolean) => void
   onBeginEdit: () => void
-}> = ({ valuation, closing, highlight, setHighlight, onBeginEdit }) => {
+  advanced?: boolean
+}> = ({ valuation, closing, highlight, setHighlight, onBeginEdit, advanced }) => {
   const classes = useStyles()
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
@@ -181,7 +182,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         >
           <Gv>
             <CardDescription>
-              How is the income calculated for a <b>typical</b> booking?
+              What is the invoice amount for a <b>typical</b> booking?
             </CardDescription>
             <CardContent className={classes.valuationEditorCardContent}>
               <Gv>
@@ -202,7 +203,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       onBlur: () => onValuationAttention("blur"),
                       onFocus: () => onValuationAttention("focus"),
                     }}
-                    label={"Net Income Formula"}
+                    label={"Owed to Client"}
                     value={isEditing ? editText : valuation.netIncome.expression}
                     variant={"outlined"}
                     className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
@@ -235,26 +236,52 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       <TableHead>
                         <TableRow>
                           <TableCell>Term</TableCell>
-                          <TableCell>Meaning</TableCell>
+                          <TableCell>Definition</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        <TableRow>
-                          <TableCell className={stylez.noBorderBottom}>revenue</TableCell>
-                          <TableCell className={stylez.noBorderBottom}>
-                            the payout amount before fees
-                          </TableCell>
-                        </TableRow>
-                        {valuation.namedFees.map((f) => {
-                          return (
-                            <TableRow key={f.getId()}>
-                              <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
-                              <TableCell className={stylez.noBorderBottom}>
-                                {f.description || f.displayName}
-                              </TableCell>
-                            </TableRow>
-                          )
-                        })}
+                        {!advanced && (
+                          <TableRow>
+                            <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
+                            <TableCell className={stylez.noBorderBottom}>
+                              the payout amount from Airbnb
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        {[...valuation.namedFees]
+                          .filter((f) => advanced || !f.advanced)
+                          .sortStable((a, b) => {
+                            const a_i = valuation.netIncome.expression.indexOf(a.getId())
+                            const b_i = valuation.netIncome.expression.indexOf(b.getId())
+                            if (a_i === b_i) {
+                              if (a.kind !== b.kind) {
+                                return a.kind.localeCompare(b.kind)
+                              }
+                              return a.getId().localeCompare(b.getId())
+                            }
+                            if (a_i === -1 || b_i === -1) {
+                              return a_i >= 0 ? -1 : 1
+                            }
+                            return a_i < b_i ? -1 : 1
+                          })
+                          .map((f) => {
+                            return (
+                              <TableRow key={f.getId()}>
+                                <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
+                                <TableCell className={stylez.noBorderBottom}>
+                                  {f.description || f.displayName}
+                                </TableCell>
+                              </TableRow>
+                            )
+                          })}
+                        {advanced && (
+                          <TableRow>
+                            <TableCell className={stylez.noBorderBottom}>{BOOKING_COST}</TableCell>
+                            <TableCell className={stylez.noBorderBottom}>
+                              cost of reservation <i>before</i> fees
+                            </TableCell>
+                          </TableRow>
+                        )}
                         <TableRow>
                           <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
                           <TableCell className={stylez.noBorderBottom}>

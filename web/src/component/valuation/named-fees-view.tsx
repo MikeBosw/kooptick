@@ -27,7 +27,7 @@ import { useAlerts } from "../../lib/alerts/alerts-context"
 import { toSentenceCase } from "../../lib/text/text"
 import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
-import { RESERVED_FIELD_NAME } from "../../lib/invoice/booking-computation"
+import { BOOKING_COST } from "../../lib/invoice/booking-computation"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -213,9 +213,9 @@ const NamedFeesView: React.FunctionComponent<{
         setErrorMsg(`There is already a fee called "${conflict.displayName}."`)
         return
       }
-      if (newId === RESERVED_FIELD_NAME) {
+      if (newId === BOOKING_COST) {
         setFeeNameError(true)
-        setErrorMsg(`The name "${RESERVED_FIELD_NAME}" is already taken.`)
+        setErrorMsg(`The name "${BOOKING_COST}" is already taken.`)
         return
       }
     }
@@ -244,7 +244,7 @@ const NamedFeesView: React.FunctionComponent<{
   return (
     <Card variant={"outlined"}>
       <Gv>
-        <CardDescription>Would you like to change or add any standard fees?</CardDescription>
+        <CardDescription>Would you like to change or add any standard rates?</CardDescription>
         <CardContent className={classes.valuationEditorCardContent}>
           <Gv>
             <Table size={"small"} cellSpacing={0}>
@@ -254,7 +254,7 @@ const NamedFeesView: React.FunctionComponent<{
                     <Typography variant={"overline"}>Name</Typography>
                   </TableCell>
                   <TableCell className={classes.tightTableHeadCell} align={"center"}>
-                    <Typography variant={"overline"}>$ Amount</Typography>
+                    <Typography variant={"overline"}>Amount</Typography>
                   </TableCell>
                   <TableCell className={classes.tightTableCell} align={"right"}>
                     <ContainedIconButton onClick={() => onAdd()} color={"secondary"}>
@@ -265,7 +265,7 @@ const NamedFeesView: React.FunctionComponent<{
               </TableHead>
               <TableBody>
                 {(awaitingUpdate || valuation).namedFees
-                  .filter((n) => n.kind === "fee-kooptian")
+                  .filter((n) => n.kind === "fee-kooptian" && !n.uneditable && !n.advanced)
                   .map((f) => {
                     if (f.kind !== "fee-kooptian") {
                       return
@@ -347,7 +347,8 @@ const NamedFeesView: React.FunctionComponent<{
                               onBeginToEdit={() => startEditing(f, "amount")}
                               onSave={onSave}
                               onCancel={onCancel}
-                              onDelete={() => onDelete(f)}
+                              onDelete={f.indelible ? undefined : () => onDelete(f)}
+                              alwaysFullSize
                             />
                           </div>
                         </TableCell>

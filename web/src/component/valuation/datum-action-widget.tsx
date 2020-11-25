@@ -22,6 +22,15 @@ const useStyles = makeStyles((theme: Theme) => ({
   deleteButton: {},
 }))
 
+const DeleteButtonSpacer: React.FunctionComponent = () => {
+  const classes = useStyles()
+  return (
+    <ContainedIconButton disabled={true} className={classes.deleteButton} hidden>
+      <Delete fontSize={"small"} />
+    </ContainedIconButton>
+  )
+}
+
 const DatumActionWidget: React.FunctionComponent<{
   isEditing: boolean
   disabled?: boolean
@@ -30,10 +39,22 @@ const DatumActionWidget: React.FunctionComponent<{
   onSave: () => void
   onCancel: () => void
   onDelete?: () => void
-}> = ({ isEditing, disabled, erroneous, onBeginToEdit, onSave, onCancel, onDelete }) => {
+  alwaysFullSize?: boolean
+}> = ({
+  isEditing,
+  disabled,
+  erroneous,
+  onBeginToEdit,
+  onSave,
+  onCancel,
+  onDelete,
+  alwaysFullSize,
+}) => {
   const classes = useStyles()
   return (
     <Gh right squish>
+      {alwaysFullSize && !onDelete && <span>&nbsp;</span>}
+      {alwaysFullSize && !onDelete && <DeleteButtonSpacer />}
       <Fade in={isEditing}>
         <div>
           <ContainedIconButton

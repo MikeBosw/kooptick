@@ -32,11 +32,11 @@ export const createInvoiceValuation = (
 export const createInvoiceValuationDefaults = (): InvoiceValuationDefaults => {
   return {
     payout: new InvoiceValuationImpl({ id: uuid4() }, "default", {
-      expression: "bookings * (1 - commission) - misc_fees",
+      expression: "bookings - adjustments",
       direction: "payout",
     }),
     chargeback: new InvoiceValuationImpl({ id: uuid4() }, "non-default", {
-      expression: "bookings * commission + misc_fees",
+      expression: "management_fee + cleaning_fee + adjustments",
       direction: "chargeback",
     }),
   }

@@ -6,6 +6,9 @@ export type KooptianFee = {
   displayName: string
   expression: string
   description: string
+  uneditable?: boolean
+  indelible?: boolean
+  advanced?: boolean
 }
 
 export type VendorFee = {
@@ -16,6 +19,8 @@ export type VendorFee = {
   /** The name of this fee as chosen by Hostfully; cannot be user-defined */
   vendorFeeName: string
   description: string
+  indelible?: boolean
+  advanced?: boolean
 }
 
 export type BookingValuationFormula = { expression: string }
