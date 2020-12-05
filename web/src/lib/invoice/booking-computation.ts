@@ -279,16 +279,16 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
     [
       createBookingFee({
         kind: "fee-kooptian",
-        displayName: "Management Rate",
-        expression: "0.2",
-        description: "the rate you charge clients",
+        displayName: "Cleaning Fee",
+        expression: "125",
+        description: "cleaning fee paid by guest",
         indelible: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
-        displayName: "Cleaning Fee",
-        expression: "125",
-        description: "cleaning fee paid by guest",
+        displayName: "Management Rate",
+        expression: "0.2",
+        description: "the rate you charge clients",
         indelible: true,
       }),
       createBookingFee({

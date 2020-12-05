@@ -32,7 +32,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const { data, loading } = useImportStream()
   const valuationStore = useValuationStore()
   const { data: defaultValuationBooking } = valuationStore.getOrCreateBookingDefault()
-  const { data: defaultValuationInvoice } = valuationStore.getOrCreateInvoiceDefault()
+  const { data: defaultValuationDisbursement } = valuationStore.getOrCreateDisbursementDefault()
+  const { data: defaultValuationChargeback } = valuationStore.getOrCreateChargebackDefault()
   const unstarted = !loading && !data?.id && !beganImport
   const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
   const blobFromHostfully = data?.import_state?.blob.blobFromHostfully
@@ -42,7 +43,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     terminated &&
     data?.import_state?.blob.successness === "SUCCESS" &&
     !!defaultValuationBooking &&
-    !!defaultValuationInvoice
+    !!defaultValuationDisbursement &&
+    !!defaultValuationChargeback
   useEffect(() => {
     if (!success) {
       return

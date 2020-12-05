@@ -246,7 +246,7 @@ const NamedFeesView: React.FunctionComponent<{
   return (
     <Card variant={"outlined"}>
       <Gv>
-        <CardDescription>Would you like to change or add any standard rates?</CardDescription>
+        <CardDescription>Would you like to change or add any standard fees?</CardDescription>
         <CardContent className={classes.valuationEditorCardContent}>
           <Gv>
             <Table size={"small"} cellSpacing={0}>

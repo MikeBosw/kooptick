@@ -24,7 +24,8 @@ export const IntegrationStartView: React.FunctionComponent<{
   }
   const valuationStore = useValuationStore()
   valuationStore.getOrCreateBookingDefault()
-  valuationStore.getOrCreateInvoiceDefault()
+  valuationStore.getOrCreateDisbursementDefault()
+  valuationStore.getOrCreateChargebackDefault()
   const { alerter } = useAlerts()
   const router = useRouter()
   const [requestInFlight, setRequestInFlight] = useState(false)

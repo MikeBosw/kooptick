@@ -1,6 +1,6 @@
 export type InvoiceValuationFormula = {
   readonly expression: string
-  readonly direction: "payout" | "chargeback"
+  readonly direction: "disbursement" | "chargeback"
 }
 
 export type InvoiceValuation = {
@@ -10,6 +10,6 @@ export type InvoiceValuation = {
 }
 
 export type InvoiceValuationDefaults = {
-  readonly payout: InvoiceValuation
+  readonly disbursement: InvoiceValuation
   readonly chargeback: InvoiceValuation
 }

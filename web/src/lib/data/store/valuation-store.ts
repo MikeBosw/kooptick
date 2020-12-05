@@ -30,7 +30,8 @@ export class ValuationStore {
     kind: T extends InvoiceValuation ? "invoice" : "booking",
     createDefault: () => T,
     useValuationStream: () => KtgResult<Valuations<T>>,
-    useInsertValuation: () => (valuation: T) => Promise<T>
+    useInsertValuation: () => (valuation: T) => Promise<T>,
+    isDefault?: (v: T) => boolean
   ): KtgResult<T> {
     return useEnsureDefaultExists(
       kind,
@@ -40,7 +41,8 @@ export class ValuationStore {
       MUTATION_STATE[kind].mutating,
       (v) => (MUTATION_STATE[kind].mutating = v),
       MUTATION_STATE[kind].created,
-      (v) => (MUTATION_STATE[kind].created = v)
+      (v) => (MUTATION_STATE[kind].created = v),
+      isDefault || ((v: T) => v.isDefault)
     )
   }
 
@@ -53,12 +55,23 @@ export class ValuationStore {
     )
   }
 
-  getOrCreateInvoiceDefault(): KtgResult<InvoiceValuation> {
+  getOrCreateDisbursementDefault(): KtgResult<InvoiceValuation> {
     return this.useEnsureDefaultExists(
       "invoice",
-      () => createInvoiceValuationDefaults().payout,
+      () => createInvoiceValuationDefaults().disbursement,
       useInvoiceValuationStream,
-      useInsertInvoiceValuation
+      useInsertInvoiceValuation,
+      (v) => v.formula.direction === "disbursement"
+    )
+  }
+
+  getOrCreateChargebackDefault(): KtgResult<InvoiceValuation> {
+    return this.useEnsureDefaultExists(
+      "invoice",
+      () => createInvoiceValuationDefaults().chargeback,
+      useInvoiceValuationStream,
+      useInsertInvoiceValuation,
+      (v) => v.formula.direction === "chargeback"
     )
   }
 }
@@ -89,15 +102,14 @@ const useEnsureDefaultExists = <T extends InvoiceValuation | BookingValuation>(
   mutating: boolean,
   setMutating: (v: boolean) => void,
   created: boolean,
-  setCreated: (v: boolean) => void
+  setCreated: (v: boolean) => void,
+  isDefault: (v: T) => boolean
 ): KtgResult<T> => {
   const debug = DEBUG[kind]
   const { data, error: readError, loading: readLoading } = useValuationStream()
   const insertValuation = useInsertValuation()
   const [writeError, setWriteError] = useState<Error>()
-  const [defaultValuation, setDefaultValuation] = useState(
-    data?.valuations.find((b) => b.isDefault)
-  )
+  const [defaultValuation, setDefaultValuation] = useState(data?.valuations.find(isDefault))
   useEffect(() => {
     if (
       readLoading ||
@@ -109,7 +121,7 @@ const useEnsureDefaultExists = <T extends InvoiceValuation | BookingValuation>(
       debug && console.log(`not creating default ${kind} valuation because data is pending`)
       return
     }
-    const currentDefault = data.valuations.find((b) => b.isDefault)
+    const currentDefault = data.valuations.find(isDefault)
     if (currentDefault) {
       debug && console.log(`found default ${kind} valuation:`, currentDefault)
       if (!isEqual(currentDefault, defaultValuation)) {

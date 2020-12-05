@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"
+import React from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
 import { useRouter } from "next/router"
 import {
@@ -19,12 +19,18 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
   const router = useRouter()
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  const { data: defaultInvoiceValuation } = valuationStore.getOrCreateInvoiceDefault()
-  const loading = loadingImports || !defaultBookingValuation || !defaultInvoiceValuation
+  const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
+  const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
+  const loading =
+    loadingImports ||
+    !defaultBookingValuation ||
+    !defaultDisbursementValuation ||
+    !defaultChargebackValuation
   useLoadingEffect("integration-verify-view", loading, [
     loadingImports,
     defaultBookingValuation,
-    defaultInvoiceValuation,
+    defaultDisbursementValuation,
+    defaultChargebackValuation,
   ])
   const unstarted = !loading && !data?.id
   return (

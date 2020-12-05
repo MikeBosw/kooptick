@@ -27,14 +27,18 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   const router = useRouter()
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  const { data: defaultInvoiceValuation } = valuationStore.getOrCreateInvoiceDefault()
+  const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
+  const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
   useLoadingEffect(
     "integration-accounting-view",
-    loading || !defaultBookingValuation || !defaultInvoiceValuation,
-    [loading, defaultBookingValuation, defaultInvoiceValuation]
+    loading ||
+      !defaultBookingValuation ||
+      !defaultDisbursementValuation ||
+      !defaultChargebackValuation,
+    [loading, defaultBookingValuation, defaultDisbursementValuation, defaultChargebackValuation]
   )
   const unstarted = !loading && !data?.id
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
@@ -79,8 +83,8 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               </AccordionSummary>
               <AccordionDetails>
                 <Gv>
-                  {defaultInvoiceValuation && (
-                    <InvoiceValuationView valuation={defaultInvoiceValuation} />
+                  {defaultDisbursementValuation && (
+                    <InvoiceValuationView valuation={defaultDisbursementValuation} />
                   )}
                 </Gv>
               </AccordionDetails>
