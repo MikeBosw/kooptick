@@ -27,8 +27,8 @@ class Kooptick extends React.Component<
     super(props)
     const setState = this.setState.bind(this)
     const auth: Auth = createAuth((authState) => {
-      const { kooptian, pending } = authState
-      console.info("app auth status:", { kooptian, pending })
+      const { kooptian, loading } = authState
+      console.info("app auth status:", { kooptian, loading: loading })
       this.setState({ authState })
     })
     const alerter: Alerter = new Alerter(

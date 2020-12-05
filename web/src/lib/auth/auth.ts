@@ -21,7 +21,7 @@ const CREATE_OR_GET_KOOPTIAN = gql`
 
 export type AuthState = {
   readonly auth: Auth
-  readonly pending: boolean
+  readonly loading: boolean
   readonly kooptian?: Kooptian
   readonly ktg?: KtgClient
 }
@@ -46,16 +46,16 @@ class AuthImpl implements Auth {
     this.setState = (s) => {
       if (
         JSON.stringify(s.kooptian) === JSON.stringify(this._state.kooptian) &&
-        s.pending === this._state.pending
+        s.loading === this._state.loading
       ) {
         return
       }
-      console.info("auth status:", { kooptian: s.kooptian, pending: s.pending })
+      console.info("auth status:", { kooptian: s.kooptian, pending: s.loading })
       this._state = s
       this.onAuthChange(s)
     }
-    const pending = !process.browser || window.location.hash === `#${AUTH_HASH}`
-    this._state = { auth: this, pending }
+    const loading = !process.browser || window.location.hash === `#${AUTH_HASH}`
+    this._state = { auth: this, loading }
   }
 
   private _state: AuthState
@@ -85,13 +85,13 @@ class AuthImpl implements Auth {
 
   signOut(): void {
     if (!this._state.kooptian) {
-      console.log("already signed out")
+      console.log("not signed in")
       return
     }
     console.log("signing out", this._state.kooptian.username)
     Router.push("/").finally(() => {
       this.auth0?.logout({ localOnly: true })
-      this.setState({ pending: false, auth: this })
+      this.setState({ loading: false, auth: this })
       // this last step causes a redirect
       this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
     })
@@ -114,8 +114,8 @@ class AuthImpl implements Auth {
       })
       await this.loadExistingKooptian()
     } finally {
-      if (this._state.pending) {
-        this.setState({ ...this._state, pending: false })
+      if (this._state.loading) {
+        this.setState({ ...this._state, loading: false })
       }
     }
     return this.auth0
@@ -127,7 +127,7 @@ class AuthImpl implements Auth {
       return
     }
     if (process.browser && window.location.hash === `#${AUTH_HASH}`) {
-      this.setState({ ...this._state, pending: true })
+      this.setState({ ...this._state, loading: true })
       try {
         await auth0.handleRedirectCallback()
         if (process.browser) {
@@ -144,7 +144,7 @@ class AuthImpl implements Auth {
       this.signOut()
       return
     }
-    this.setState({ ...this._state, pending: true })
+    this.setState({ ...this._state, loading: true })
     console.info("getting existing auth token")
     const token = await getExistingToken(auth0)
     if (!token) {
@@ -184,7 +184,7 @@ class AuthImpl implements Auth {
     } else {
       console.info("Kooptian is either logged out or a first-time visitor")
     }
-    this.setState({ auth: this, kooptian, pending: false, ktg })
+    this.setState({ auth: this, kooptian, loading: false, ktg })
   }
 }
 

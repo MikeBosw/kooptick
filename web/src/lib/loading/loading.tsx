@@ -16,6 +16,9 @@ export class LoadingGate {
   }
 
   setLoading(key: string, loading: boolean): void {
+    if (loading !== this.awaiting.has(key)) {
+      console.log(`isLoading(${key}): ${this.awaiting.has(key)} -> ${loading}`)
+    }
     if (loading) {
       this.awaiting.add(key)
     } else {

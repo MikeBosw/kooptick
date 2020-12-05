@@ -9,8 +9,6 @@ import { SignOutLink } from "./sign-in-link"
 import WhenReady from "./when-ready"
 import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
-import Gv from "./grid/gv"
-import Gh from "./grid/gh"
 import { useLoadingGate } from "../lib/loading/loading-context"
 
 const useStyles = makeStyles((theme) => ({
@@ -47,25 +45,24 @@ const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }>
 }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
-  const { kooptian, pending: loadingAuth } = useAuth()
+  const { kooptian, loading: loadingAuth } = useAuth()
   const { loading: loadingOther } = useLoadingGate()
   const router = useRouter()
-  const pending = loadingAuth || loadingOther
   const authIsMissing = restricted && !kooptian
   useEffect(() => {
-    if (authIsMissing && !pending) {
+    if (authIsMissing && !loadingAuth) {
       router.push("/").then()
     }
-  }, [kooptian, pending])
+  }, [kooptian, loadingAuth])
   const showLoggedInFrame = restricted
   return (
     <Main
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
-      footerText={pending ? " " : undefined}
+      footerText={authIsMissing && loadingAuth ? " " : undefined}
       center={!!center}
     >
-      <WhenReady loading={pending}>
+      <WhenReady loading={loadingOther || (authIsMissing && loadingAuth)}>
         <span className={classes.layout}>
           {!authIsMissing && children}
           {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
