@@ -251,6 +251,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                         )}
                         {[...valuation.namedFees]
                           .filter((f) => advanced || !f.advanced)
+                          .filter((f) => !f.omitFromIncomeExplanation)
                           .sortStable((a, b) => {
                             const a_i = valuation.netIncome.expression.indexOf(a.getId())
                             const b_i = valuation.netIncome.expression.indexOf(b.getId())

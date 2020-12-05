@@ -8,6 +8,10 @@
   border-bottom: none !important;
 }
 
+.alwaysGrayTextFieldBorder fieldset, .alwaysGrayTextFieldBorder:hover fieldset {
+  border-color: rgba(0, 0, 0, 0.23) !important;
+}
+
 .hideTextFieldBorder fieldset {
   border-color: white !important;
 }

@@ -9,6 +9,7 @@ export type KooptianFee = {
   uneditable?: boolean
   indelible?: boolean
   advanced?: boolean
+  omitFromIncomeExplanation?: boolean
 }
 
 export type VendorFee = {
@@ -21,6 +22,7 @@ export type VendorFee = {
   description: string
   indelible?: boolean
   advanced?: boolean
+  omitFromIncomeExplanation?: boolean
 }
 
 export type BookingValuationFormula = { expression: string }

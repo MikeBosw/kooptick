@@ -290,6 +290,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         expression: "0.2",
         description: "the rate you charge clients",
         indelible: true,
+        omitFromIncomeExplanation: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",

@@ -86,6 +86,10 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                   {defaultDisbursementValuation && (
                     <InvoiceValuationView valuation={defaultDisbursementValuation} />
                   )}
+                  <div />
+                  {defaultChargebackValuation && (
+                    <InvoiceValuationView valuation={defaultChargebackValuation} />
+                  )}
                 </Gv>
               </AccordionDetails>
             </Accordion>
