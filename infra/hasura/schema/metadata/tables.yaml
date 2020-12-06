@@ -243,17 +243,28 @@
   - role: kooptian
     permission:
       columns:
-      - id
-      - kooptian_id
       - email
       - first_name
+      - id
+      - kooptian_id
       - last_name
       - mailing_address
       - phone_number
+      - prefs
       filter:
         kooptian:
           username:
             _eq: X-Hasura-User-Id
+  update_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - prefs
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      check: null
 - table:
     schema: public
     name: client_revision
@@ -937,6 +948,7 @@
         username:
           _eq: X-Hasura-User-Id
       columns:
+      - prefs
       - username
       backend_only: false
   select_permissions:
@@ -944,6 +956,7 @@
     permission:
       columns:
       - id
+      - prefs
       - username
       filter:
         username:
@@ -952,7 +965,7 @@
   - role: kooptian
     permission:
       columns:
-      - username
+      - prefs
       filter:
         username:
           _eq: X-Hasura-User-Id
