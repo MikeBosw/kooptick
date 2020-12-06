@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation from "../../entity/booking-valuation"
-import { bookingValuationCopy, BOOKING_COST, PAYOUT } from "../../lib/invoice/booking-computation"
+import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
 import {
@@ -100,7 +100,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     if (valuationAttention !== "focus") {
       if (highlightAnimationAmt) {
         const secondHalf = Math.max(0, highlightAnimationAmt - 0.6) * 2.5
-        const msg = "You can edit your Net Income Formula here.            "
+        const msg = "You can edit your Booking Income formula here.            "
         return msg.substring(0, Math.round(msg.length * secondHalf)) || " "
       }
       return " "
@@ -163,8 +163,6 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       setHighlight(false)
     }
   }
-  const directionText = "Owed to Client"
-
   return (
     <Motion
       defaultStyle={{ h: highlight ? 0 : 1 }}
@@ -183,7 +181,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         >
           <Gv>
             <CardDescription>
-              What is the income for a <b>typical</b> booking?
+              What does the <b>client</b> earn for a typical booking?
             </CardDescription>
             <CardContent className={classes.valuationEditorCardContent}>
               <Gv>
@@ -204,7 +202,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       onBlur: () => onValuationAttention("blur"),
                       onFocus: () => onValuationAttention("focus"),
                     }}
-                    label={`Booking Income (${directionText})`}
+                    label={"Booking Income (Client)"}
                     value={isEditing ? editText : valuation.netIncome.expression}
                     variant={"outlined"}
                     className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}

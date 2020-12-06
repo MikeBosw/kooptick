@@ -1,7 +1,7 @@
 import { gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
-import { InitPrefsQuery } from "../../generated/graphql"
-import { useStream } from "./data-ops"
+import { InitPrefsQuery, UpdatePrefsMutation } from "../../generated/graphql"
+import { useStream, useUpdate } from "./data-ops"
 import { createEmptyKooptianPrefs, KooptianPrefs } from "../../entity/kooptian-prefs"
 
 const INIT_PREFS = gql`
@@ -13,7 +13,7 @@ const INIT_PREFS = gql`
 `
 
 const STREAM_PREFS = gql`
-  subscription InitPrefs($username: String!) {
+  subscription StreamPrefs($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       prefs
     }
@@ -21,8 +21,8 @@ const STREAM_PREFS = gql`
 `
 
 const UPDATE_PREFS = gql`
-  mutation MyMutation($username: String!, $prefs: jsonb!) {
-    update_kooptian(where: { username: { _eq: $username } }, _set: { prefs: $prefs }) {
+  mutation UpdatePrefs($username: String!, $value: jsonb!) {
+    update_kooptian(where: { username: { _eq: $username } }, _set: { prefs: $value }) {
       returning {
         prefs
       }
@@ -36,5 +36,21 @@ export const useKooptianPrefs = (): KtgResult<KooptianPrefs> => {
     INIT_PREFS,
     STREAM_PREFS,
     (data) => data.kooptian.map((k) => k.prefs).first() || createEmptyKooptianPrefs()
+  )
+}
+
+export const useUpdateKooptianPrefs = (): ((value: KooptianPrefs) => Promise<KooptianPrefs>) => {
+  return useUpdate<KooptianPrefs, UpdatePrefsMutation>(
+    "kooptian prefs",
+    UPDATE_PREFS,
+    ({ value }) => {
+      return {
+        __typename: "mutation_root",
+        update_kooptian: {
+          __typename: "kooptian_mutation_response",
+          returning: [{ __typename: "kooptian", prefs: value }],
+        },
+      }
+    }
   )
 }

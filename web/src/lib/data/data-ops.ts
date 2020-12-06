@@ -1,10 +1,11 @@
 import { Omit } from "@material-ui/core"
-import { TypedDocumentNode, useQuery } from "@apollo/client"
+import { TypedDocumentNode, useMutation, useQuery } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { useEffect, useState } from "react"
 import { be } from "../nulls"
+import JsonSafe from "../json-safe"
 
 type SubscriptionFor<InitQuery extends { readonly __typename?: "query_root" }> = Omit<
   InitQuery,
@@ -61,4 +62,32 @@ export const useStream = <InitQuery extends { readonly __typename?: "query_root"
   }
   const data = transform(be(info))
   return { data, error, loading }
+}
+
+type UpdateVars<T> = { username: string; value: T }
+
+export const useUpdate = <T, Update>(
+  name: string,
+  update: TypedDocumentNode<Update, UpdateVars<T>>,
+  optimisticResponse: (vars: UpdateVars<T>) => Update
+): ((value: T) => Promise<T>) => {
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    throw new Error(`non-logged-in Kooptian was somehow invited to update a ${name}`)
+  }
+  const [doUpdate] = useMutation<Update, UpdateVars<T>>(update, {
+    optimisticResponse,
+  })
+  return async (value: T) => {
+    const { errors } = await doUpdate({
+      variables: {
+        username: kooptian.username,
+        value,
+      },
+    })
+    if (errors) {
+      throw new Error(`error updating ${name}: ${JsonSafe.stringify(errors)}`)
+    }
+    return value
+  }
 }

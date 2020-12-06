@@ -25,7 +25,7 @@ import Gh from "../grid/gh"
 import ContainedIconButton from "../valuation/contained-icon-button"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
-import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
@@ -37,7 +37,9 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
+  const [isUpdatingPrefs, setIsUpdatingPrefs] = useState(false)
   const { data: prefs } = useKooptianPrefs()
+  const updateKooptianPrefs = useUpdateKooptianPrefs()
   useLoadingEffect(
     "integration-accounting-view",
     loading ||
@@ -63,8 +65,12 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   }
   const onSelectInvoiceType = (value: string) => {
     console.log("selected an invoice type:", value)
-    const setChargebackTo = value === "chargeback" || value === "both"
-    const setDisbursementTo = value === "disbursement" || value === "both"
+    const chargeback = value === "chargeback" || value === "both"
+    const disbursement = value === "disbursement" || value === "both"
+    setIsUpdatingPrefs(true)
+    updateKooptianPrefs({ invoices: { directions: { disbursement, chargeback } } }).finally(() =>
+      setIsUpdatingPrefs(false)
+    )
   }
   const hasChargeback = !!prefs?.invoices.directions.chargeback
   const hasDisbursement = !!prefs?.invoices.directions.disbursement
@@ -99,17 +105,28 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                   <FormControl component="fieldset">
                     <FormLabel component="legend">What types of invoice do you create?</FormLabel>
                     <FormLabel component={"legend"}>&nbsp;</FormLabel>
-                    <RadioGroup onChange={(_, v) => onSelectInvoiceType(v)}>
+                    <RadioGroup
+                      defaultValue={
+                        hasChargeback && hasDisbursement
+                          ? "both"
+                          : hasChargeback
+                            ? "chargeback"
+                            : hasDisbursement
+                              ? "disbursement"
+                              : undefined
+                      }
+                      onChange={(_, v) => onSelectInvoiceType(v)}
+                    >
                       <FormControlLabel
-                        control={<Radio value={"disbursement"} />}
+                        control={<Radio disabled={isUpdatingPrefs} value={"disbursement"} />}
                         label="Disbursement: I owe the client"
                       />
                       <FormControlLabel
-                        control={<Radio value={"chargeback"} />}
+                        control={<Radio disabled={isUpdatingPrefs} value={"chargeback"} />}
                         label="Chargeback: the client owes me"
                       />
                       <FormControlLabel
-                        control={<Radio value={"both"} />}
+                        control={<Radio disabled={isUpdatingPrefs} value={"both"} />}
                         label="Sometimes chargeback, sometimes disbursement"
                       />
                     </RadioGroup>
