@@ -966,6 +966,7 @@
     permission:
       columns:
       - prefs
+      - username
       filter:
         username:
           _eq: X-Hasura-User-Id
