@@ -183,7 +183,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         >
           <Gv>
             <CardDescription>
-              What is the invoice amount for a <b>typical</b> booking?
+              What is the income for a <b>typical</b> booking?
             </CardDescription>
             <CardContent className={classes.valuationEditorCardContent}>
               <Gv>

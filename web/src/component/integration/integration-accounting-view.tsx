@@ -10,6 +10,13 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  FormLabel,
+  Radio,
+  RadioGroup,
   Typography,
 } from "@material-ui/core"
 import { KtLink } from "../kt-link"
@@ -32,6 +39,8 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
+  const [hasDisbursement, setHasDisbursement] = useState(false)
+  const [hasChargeback, setHasChargeback] = useState(false)
   useLoadingEffect(
     "integration-accounting-view",
     loading ||
@@ -54,6 +63,11 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
       copy[view] = true
       setViewsEverExpanded(copy)
     }
+  }
+  const onSelectInvoiceType = (value: string) => {
+    console.log("selected an invoice type:", value)
+    setHasChargeback(value === "chargeback" || value === "both")
+    setHasDisbursement(value === "disbursement" || value === "both")
   }
   return (
     <Card>
@@ -83,13 +97,24 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               </AccordionSummary>
               <AccordionDetails>
                 <Gv>
-                  {defaultDisbursementValuation && (
-                    <InvoiceValuationView valuation={defaultDisbursementValuation} />
-                  )}
-                  <div />
-                  {defaultChargebackValuation && (
-                    <InvoiceValuationView valuation={defaultChargebackValuation} />
-                  )}
+                  <FormControl component="fieldset">
+                    <FormLabel component="legend">What types of invoices do you create?</FormLabel>
+                    <FormLabel component={"legend"}>&nbsp;</FormLabel>
+                    <RadioGroup onChange={(_, v) => onSelectInvoiceType(v)}>
+                      <FormControlLabel
+                        control={<Radio value={"disbursement"} />}
+                        label="Disbursement: I owe the client"
+                      />
+                      <FormControlLabel
+                        control={<Radio value={"chargeback"} />}
+                        label="Chargeback: the client owes me"
+                      />
+                      <FormControlLabel
+                        control={<Radio value={"both"} />}
+                        label="Sometimes chargeback, sometimes disbursement"
+                      />
+                    </RadioGroup>
+                  </FormControl>
                 </Gv>
               </AccordionDetails>
             </Accordion>
@@ -99,6 +124,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               onChange={(_, expanded) => onExpand("bookings", expanded)}
             >
               <AccordionSummary
+                disabled={!hasChargeback && !hasDisbursement}
                 expandIcon={
                   <ContainedIconButton disableElevation={bookingsExpanded}>
                     <ExpandMore />

@@ -25,7 +25,9 @@ export type VendorFee = {
   omitFromIncomeExplanation?: boolean
 }
 
-export type BookingValuationFormula = { expression: string }
+export type BookingValuationFormula = {
+  expression: string
+}
 
 export type BookingNamedFee = VendorFee | KooptianFee
 
