@@ -1,0 +1,64 @@
+import { Omit } from "@material-ui/core"
+import { TypedDocumentNode, useQuery } from "@apollo/client"
+import { KtgResult } from "../ktg/ktg"
+import { useAuth } from "../auth/auth-context"
+import { NOT_SIGNED_IN } from "../error/error"
+import { useEffect, useState } from "react"
+import { be } from "../nulls"
+
+type SubscriptionFor<InitQuery extends { readonly __typename?: "query_root" }> = Omit<
+  InitQuery,
+  "__typename"
+> & { readonly __typename?: "subscription_root" }
+
+export const useStream = <InitQuery extends { readonly __typename?: "query_root" }, T>(
+  name: string,
+  init: TypedDocumentNode<InitQuery, { username: string }>,
+  stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
+  transform: (data: InitQuery) => T
+): KtgResult<T> => {
+  if (!process.browser) {
+    return { loading: true }
+  }
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return { loading: false, error: NOT_SIGNED_IN }
+  }
+  const [subscribed, setSubscribed] = useState(false)
+  const { data: info, error, loading, subscribeToMore } = useQuery<InitQuery, { username: string }>(
+    init,
+    {
+      variables: { username: kooptian.username },
+      fetchPolicy: "cache-first",
+    }
+  )
+  useEffect(() => {
+    if (subscribed) {
+      return
+    }
+    console.log(`subscribing to ${name} stream`)
+    subscribeToMore<SubscriptionFor<InitQuery>, { username: string }>({
+      document: stream,
+      variables: { username: kooptian.username },
+      updateQuery: (previousQueryResult, { subscriptionData }) => {
+        if (!subscriptionData.data) {
+          return previousQueryResult
+        }
+        const newQueryResult: InitQuery = {
+          __typename: "query_root",
+          ...subscriptionData.data,
+        }
+        return newQueryResult
+      },
+    })
+    setSubscribed(true)
+  }, [subscribed])
+  if (error) {
+    return { error, loading: false }
+  }
+  if (loading) {
+    return { error, loading }
+  }
+  const data = transform(be(info))
+  return { data, error, loading }
+}

@@ -23,6 +23,7 @@ const STREAM_ALL = gql`
       id
       last_name
       phone_number
+      prefs
     }
   }
 `

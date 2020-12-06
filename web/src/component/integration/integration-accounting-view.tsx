@@ -10,10 +10,8 @@ import {
   CardActions,
   CardContent,
   CardHeader,
-  Checkbox,
   FormControl,
   FormControlLabel,
-  FormHelperText,
   FormLabel,
   Radio,
   RadioGroup,
@@ -25,9 +23,9 @@ import Gv from "../grid/gv"
 import { ExpandMore } from "@material-ui/icons"
 import Gh from "../grid/gh"
 import ContainedIconButton from "../valuation/contained-icon-button"
-import InvoiceValuationView from "../valuation/invoice-valuation-view"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
 
 export const IntegrationAccountingView: React.FunctionComponent = () => {
   const { data, loading } = useImportStream()
@@ -39,8 +37,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
-  const [hasDisbursement, setHasDisbursement] = useState(false)
-  const [hasChargeback, setHasChargeback] = useState(false)
+  const { data: prefs } = useKooptianPrefs()
   useLoadingEffect(
     "integration-accounting-view",
     loading ||
@@ -66,9 +63,11 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   }
   const onSelectInvoiceType = (value: string) => {
     console.log("selected an invoice type:", value)
-    setHasChargeback(value === "chargeback" || value === "both")
-    setHasDisbursement(value === "disbursement" || value === "both")
+    const setChargebackTo = value === "chargeback" || value === "both"
+    const setDisbursementTo = value === "disbursement" || value === "both"
   }
+  const hasChargeback = !!prefs?.invoices.directions.chargeback
+  const hasDisbursement = !!prefs?.invoices.directions.disbursement
   return (
     <Card>
       <CardHeader title={"Set Up Invoicing"} subheader={"Step 3 out of 3"} />
@@ -98,7 +97,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
               <AccordionDetails>
                 <Gv>
                   <FormControl component="fieldset">
-                    <FormLabel component="legend">What types of invoices do you create?</FormLabel>
+                    <FormLabel component="legend">What types of invoice do you create?</FormLabel>
                     <FormLabel component={"legend"}>&nbsp;</FormLabel>
                     <RadioGroup onChange={(_, v) => onSelectInvoiceType(v)}>
                       <FormControlLabel
