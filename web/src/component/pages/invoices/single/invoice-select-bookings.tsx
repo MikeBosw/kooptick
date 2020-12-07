@@ -49,7 +49,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   }, [shouldSave, defaultValuation])
 
   if (!defaultValuation) {
-    throw new Error("default booking valuation has not yet been created")
+    return <span />
   }
 
   // TODO: make the realty selectable.

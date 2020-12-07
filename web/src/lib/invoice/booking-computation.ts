@@ -22,7 +22,7 @@ const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
   try {
     return Maths.evaluate(expression, scope)
   } catch (e) {
-    console.log(`error evaluating ${expression}`, e)
+    console.log(`error evaluating ${expression}; scope was: ${JsonSafe.stringify(scope)}`, e)
     return 0
   }
 }
@@ -155,24 +155,22 @@ class BookingValuationImpl implements BookingValuation {
   }
 
   computeFieldScope(booking?: Booking): { [k in string]: number } {
-    const resultByFeeId = new Map<string, number>()
     const scope: { [k in string]: number } = {}
     scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
     this.namedFees.forEach((f) => {
-      if (f.kind === "fee-vendor") {
-        resultByFeeId.set(f.getId(), (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0)
+      if (f.kind !== "fee-vendor") {
+        return
       }
+      scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
     })
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
     }
     this.namedFees.forEach((f) => {
-      if (f.kind === "fee-kooptian") {
-        resultByFeeId.set(f.getId(), compute(f))
+      if (f.kind !== "fee-kooptian") {
+        return
       }
-    })
-    resultByFeeId.forEach((result, feeId) => {
-      scope[feeId] = result
+      scope[f.getId()] = compute(f)
     })
     return scope
   }
