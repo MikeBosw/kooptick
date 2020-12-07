@@ -3,6 +3,7 @@ import Client from "./client"
 import Activity from "./activity"
 import { BookingBookingValuation } from "../lib/data/invoice-ops"
 import { Entity, entityMetaFactory } from "./entity"
+import { InvoiceValuation } from "./invoice-valuation"
 
 export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<InvoiceComposite> {
   readonly id: string
@@ -10,6 +11,7 @@ export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<In
   readonly client: Client
   readonly bookings: ReadonlyArray<BookingBookingValuation>
   readonly activities: ReadonlyArray<Activity>
+  readonly valuation: InvoiceValuation
 }
 
 export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
@@ -25,5 +27,6 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     activities: { name: "Activities" },
     bookings: { name: "Bookings" },
     client: { name: "Client" },
+    valuation: { name: "Valuation" },
   },
 }))

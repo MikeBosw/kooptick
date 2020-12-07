@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import styles from "../styles/Home.module.css"
 import { SignInLink } from "../component/sign-in-link"
 import Layout from "../component/layout"
@@ -7,6 +7,7 @@ import Logo from "../component/logo"
 import { useImportStream } from "../lib/data/integration-ops"
 import { useRouter } from "next/router"
 import WhenReady from "../component/when-ready"
+import { Fade } from "@material-ui/core"
 
 function Home(): JSX.Element {
   return (
@@ -51,6 +52,11 @@ const SignedInElement: React.FunctionComponent = () => {
 }
 
 const SignedOutElement: React.FunctionComponent = () => {
+  const auth = useAuth()
+  const [loading, setLoading] = useState(false)
+  useEffect(() => {
+    setLoading(auth.loading)
+  }, [auth.loading])
   return (
     <span>
       <Logo />
@@ -61,9 +67,11 @@ const SignedOutElement: React.FunctionComponent = () => {
 
       <p className={styles.description}>Save hours of time, every week.</p>
 
-      <p className={styles.description}>
-        <SignInLink /> to try it out.
-      </p>
+      <Fade in={!loading && !auth.kooptian}>
+        <p className={styles.description}>
+          <SignInLink /> to try it out.
+        </p>
+      </Fade>
     </span>
   )
 }

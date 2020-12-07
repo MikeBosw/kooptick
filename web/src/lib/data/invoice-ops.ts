@@ -19,6 +19,7 @@ import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import { useAlerts } from "../alerts/alerts-context"
 import { AlertError } from "../alerts/alerts"
+import { InvoiceValuation } from "../../entity/invoice-valuation"
 
 Arrays.extend()
 
@@ -122,8 +123,10 @@ const QUERY_ONE = gql`
 `
 
 const CREATE_ONE = gql`
-  mutation CreateInvoice($clientId: uuid!, $name: String!) {
-    insert_invoice(objects: { client_id: $clientId, name: $name }) {
+  mutation CreateInvoice($clientId: uuid!, $name: String!, $invoice_valuation_id: String!) {
+    insert_invoice(
+      objects: { client_id: $clientId, name: $name, invoice_valuation_id: $invoice_valuation_id }
+    ) {
       returning {
         archived
         name
@@ -300,11 +303,12 @@ export const useUpdateInvoice = (): ((
 
 export const useCreateInvoice = (): ((
   name: string,
-  client: Client
+  client: Client,
+  valuation: InvoiceValuation
 ) => Promise<InvoiceComposite>) => {
   const { ktg } = useAuth()
   const { alerter } = useAlerts()
-  return async (name, client) => {
+  return async (name, client, valuation) => {
     if (!ktg) {
       throw new Error(
         "Kooptian, having not been fully signed in, was prematurely invited to create invoice"
@@ -313,7 +317,7 @@ export const useCreateInvoice = (): ((
     console.log(`creating invoice ${name} for client ${client.name}`)
     const { data, errors } = await ktg.mutate<CreateInvoiceMutation>({
       mutation: CREATE_ONE,
-      variables: { name, clientId: client.id },
+      variables: { name, clientId: client.id, valuation_id: valuation.id },
     })
     if (errors && errors.length) {
       errors.forEach((error) => {

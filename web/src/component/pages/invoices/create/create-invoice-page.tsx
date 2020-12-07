@@ -15,6 +15,9 @@ import { getClients } from "../../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../../entity-render/client-render"
 import Gh from "../../../grid/gh"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
+import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
+import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import { be } from "../../../../lib/nulls"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -40,20 +43,28 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const [error, setError] = useState<Error>()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<InvoiceComposite>()
-  useLoadingEffect("create-invoice-page", invoices.loading, [invoices.loading])
+  const valuations = useInvoiceValuationStream()
+  const prefs = useKooptianPrefs()
+  useLoadingEffect("create-invoice-page", invoices.loading || valuations.loading || prefs.loading, [
+    invoices.loading,
+    valuations.loading,
+    prefs.loading,
+  ])
   useEffect(() => {
-    if (result || !client || invoices.error || invoices.loading || !invoices.data) {
+    if (result || !client || !invoices.data || !valuations.data || !prefs.data) {
       return
     }
+    const direction = prefs.data.invoices.directions.disbursement ? "disbursement" : "chargeback"
     const name = `Invoice ${(invoices.data.invoices.length || 0) + 1}`
-    createInvoice(name, client)
+    const valuation = be(valuations.data.valuations.find((v) => v.formula.direction === direction))
+    createInvoice(name, client, valuation)
       .then((v) => {
         setResult(v)
         router.push(getEditRoute(v)).then()
       })
       .catch((e) => setError(e))
       .finally(() => setLoading(false))
-  }, [result, client, invoices.loading, invoices.error])
+  }, [result, client, invoices.loading, valuations.loading, prefs.loading])
   useEffect(() => {
     if (!error) {
       return

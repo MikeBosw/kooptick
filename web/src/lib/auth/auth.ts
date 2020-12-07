@@ -22,6 +22,7 @@ const CREATE_OR_GET_KOOPTIAN = gql`
 export type AuthState = {
   readonly auth: Auth
   readonly loading: boolean
+  readonly signingIn: boolean
   readonly kooptian?: Kooptian
   readonly ktg?: KtgClient
 }
@@ -55,7 +56,8 @@ class AuthImpl implements Auth {
       this.onAuthChange(s)
     }
     const loading = !process.browser || window.location.hash === `#${AUTH_HASH}`
-    this._state = { auth: this, loading }
+    const signingIn = process.browser && window.location.hash === `#${AUTH_HASH}`
+    this._state = { auth: this, loading, signingIn }
   }
 
   private _state: AuthState
@@ -91,7 +93,7 @@ class AuthImpl implements Auth {
     console.log("signing out", this._state.kooptian.username)
     Router.push("/").finally(() => {
       this.auth0?.logout({ localOnly: true })
-      this.setState({ loading: false, auth: this })
+      this.setState({ loading: false, auth: this, signingIn: false })
       // this last step causes a redirect
       this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
     })
@@ -184,7 +186,7 @@ class AuthImpl implements Auth {
     } else {
       console.info("Kooptian is either logged out or a first-time visitor")
     }
-    this.setState({ auth: this, kooptian, loading: false, ktg })
+    this.setState({ auth: this, kooptian, loading: false, ktg, signingIn: false })
   }
 }
 

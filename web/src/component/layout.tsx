@@ -45,16 +45,17 @@ const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }>
 }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
-  const { kooptian, loading: loadingAuth } = useAuth()
+  const { kooptian, loading: loadingAuth, signingIn } = useAuth()
   const { loading: loadingOther } = useLoadingGate()
   const router = useRouter()
-  const authIsMissing = restricted && !kooptian
+  const authIsMissing = (restricted || signingIn) && !kooptian
   useEffect(() => {
     if (authIsMissing && !loadingAuth) {
+      console.log("cannot access this page when logged out; redirecting")
       router.push("/").then()
     }
   }, [kooptian, loadingAuth])
-  const showLoggedInFrame = restricted
+  const showLoggedInFrame = restricted || signingIn || !!kooptian
   return (
     <Main
       header={showLoggedInFrame}

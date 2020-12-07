@@ -45,6 +45,9 @@ const createErrorLink = (onAuthError: (e: ServerError) => void) => {
       // log out
       onAuthError(serverError)
     }
+    if (serverError?.message?.toLowerCase().indexOf("JWTExpired")) {
+      onAuthError(serverError)
+    }
   })
 }
 
