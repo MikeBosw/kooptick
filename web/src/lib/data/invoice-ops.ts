@@ -4,6 +4,7 @@ import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import {
   CreateInvoiceMutation,
+  CreateInvoiceMutationVariables,
   StreamInvoicesSubscription,
   StreamInvoicesSubscriptionVariables,
   UpdateInvoiceMutation,
@@ -123,7 +124,7 @@ const QUERY_ONE = gql`
 `
 
 const CREATE_ONE = gql`
-  mutation CreateInvoice($clientId: uuid!, $name: String!, $invoice_valuation_id: String!) {
+  mutation CreateInvoice($clientId: uuid!, $name: String!, $invoice_valuation_id: uuid!) {
     insert_invoice(
       objects: { client_id: $clientId, name: $name, invoice_valuation_id: $invoice_valuation_id }
     ) {
@@ -315,9 +316,12 @@ export const useCreateInvoice = (): ((
       )
     }
     console.log(`creating invoice ${name} for client ${client.name}`)
-    const { data, errors } = await ktg.mutate<CreateInvoiceMutation>({
+    const { data, errors } = await ktg.mutate<
+      CreateInvoiceMutation,
+      CreateInvoiceMutationVariables
+    >({
       mutation: CREATE_ONE,
-      variables: { name, clientId: client.id, valuation_id: valuation.id },
+      variables: { name, clientId: client.id, invoice_valuation_id: valuation.id },
     })
     if (errors && errors.length) {
       errors.forEach((error) => {
