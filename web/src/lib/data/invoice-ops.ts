@@ -1,12 +1,10 @@
-import { FetchResult, gql, useSubscription } from "@apollo/client"
+import { FetchResult, gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
-import { NOT_SIGNED_IN } from "../error/error"
 import {
   CreateInvoiceMutation,
   CreateInvoiceMutationVariables,
-  StreamInvoicesSubscription,
-  StreamInvoicesSubscriptionVariables,
+  InitInvoicesQuery,
   UpdateInvoiceMutation,
 } from "../../generated/graphql"
 import { be } from "../nulls"
@@ -21,13 +19,76 @@ import JsonSafe from "../json-safe"
 import { useAlerts } from "../alerts/alerts-context"
 import { AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
+import { useStream } from "./data-ops"
 
 Arrays.extend()
 
-// According to apollographql.com/docs/angular/features/subscriptions/#when-to-use-subscriptions, we
-// should not be using a subscription here. "In most cases, intermittent polling or manual
-// refetching are actually the best way to keep your client up to date." Whoops.
-const STREAM_ALL = gql`
+const INIT_INVOICES = gql`
+  query InitInvoices($username: String!) {
+    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+      archived
+      name
+      id
+      client {
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        hostfully_client {
+          blob
+        }
+        id
+      }
+      invoice_activities {
+        activity {
+          name
+          cost_cents
+          details
+          happened_ts
+          id
+          realty {
+            address
+            id
+            name
+            time_zone_id
+          }
+        }
+        deleted_from_invoice
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking {
+          id
+          end_ts
+          start_ts
+          realty {
+            address
+            name
+            time_zone_id
+            id
+          }
+          hostfully_booking_lead {
+            blob
+          }
+          hostfully_booking_order {
+            blob
+          }
+        }
+        id
+        booking_valuation {
+          field_names
+          id
+          named_fee_formulas
+          net_income_formula
+          is_default
+        }
+      }
+    }
+  }
+`
+
+const STREAM_INVOICES = gql`
   subscription StreamInvoices($username: String!) {
     invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
       archived
@@ -91,8 +152,7 @@ const STREAM_ALL = gql`
     }
   }
 `
-// Depending on how you interpret apollo docs, a refetch of this query supposedly updates the cache,
-// which supposedly should affect consumers of the STREAM_ALL subscription.
+
 const QUERY_ONE = gql`
   query GetInvoice($id: uuid!) {
     invoice(where: { id: { _eq: $id } }) {
@@ -213,8 +273,6 @@ const UPDATE_INVOICE = gql`
   }
 `
 
-let cached: KooptianInvoices | undefined
-
 export type BookingBookingValuation = {
   readonly booking: Booking
   readonly valuation: BookingValuation
@@ -225,7 +283,7 @@ export type KooptianInvoices = {
   readonly invoices: ReadonlyArray<InvoiceComposite>
 }
 
-const computeBookingDelta = (
+const computeBookingState = (
   prev: InvoiceComposite,
   next: InvoiceComposite
 ): readonly { booking_id: string; invoice_id: string; deleted_from_invoice: boolean }[] => {
@@ -268,7 +326,7 @@ export const useUpdateInvoice = (): ((
       throw new Error(`attempted to change invoice ${old.id}'s client`)
     }
     const { archived: invoiceArchived, name: invoiceName } = updated
-    const bookings = computeBookingDelta(old, updated)
+    const bookings = computeBookingState(old, updated)
     if (invoiceArchived === old.archived && invoiceName === old.name && bookings.length === 0) {
       return updated
     }
@@ -344,43 +402,26 @@ export const useCreateInvoice = (): ((
   }
 }
 
-export const useInvoiceStream = (): KtgResult<KooptianInvoices> => {
-  if (!process.browser) {
-    return { loading: true }
-  }
-  const { kooptian } = useAuth()
+export const useInvoices = (): KtgResult<KooptianInvoices> => {
   const { alerter } = useAlerts()
-  if (!kooptian) {
-    return { loading: false, error: NOT_SIGNED_IN }
-  }
-  const { data: info, error, loading } = useSubscription<
-    StreamInvoicesSubscription,
-    StreamInvoicesSubscriptionVariables
-  >(STREAM_ALL, {
-    variables: { username: kooptian.username },
-  })
-  if (cached && loading) {
-    return { data: cached, loading: false }
-  }
-  if (error) {
-    return { error, loading: false }
-  }
-  if (loading) {
-    return { loading: true }
-  }
-  let invoices: ReadonlyArray<InvoiceComposite>
-  try {
-    invoices = invoicesFromKtg(be(info).invoice, "validate")
-  } catch (e) {
-    if (e instanceof AlertError) {
-      alerter.tellAdmin(e.key, e.message, e.cause)
+  return useStream<InitInvoicesQuery, KooptianInvoices>(
+    "invoices",
+    INIT_INVOICES,
+    STREAM_INVOICES,
+    (info, kooptian) => {
+      let invoices: ReadonlyArray<InvoiceComposite>
+      try {
+        invoices = invoicesFromKtg(be(info).invoice, "validate")
+      } catch (e) {
+        if (e instanceof AlertError) {
+          alerter.tellAdmin(e.key, e.message, e.cause)
+        }
+        invoices = invoicesFromKtg(be(info).invoice, "skipValidation")
+      }
+      return {
+        invoices,
+        kooptian,
+      }
     }
-    invoices = invoicesFromKtg(be(info).invoice, "skipValidation")
-  }
-  const data = {
-    invoices,
-    kooptian,
-  }
-  cached = data
-  return { data, loading: false }
+  )
 }

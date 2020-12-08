@@ -2,11 +2,7 @@ import React, { useState } from "react"
 import { Card, CardContent, CardHeader, IconButton, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useRouter } from "next/router"
-import {
-  KooptianInvoices,
-  useInvoiceStream,
-  useUpdateInvoice,
-} from "../../../../lib/data/invoice-ops"
+import { KooptianInvoices, useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
@@ -47,7 +43,7 @@ const InvoicePage: React.FunctionComponent = () => {
         <CardContent>
           <Gv>
             <EntityViewSingle<InvoiceComposite, KooptianInvoices>
-              useStream={useInvoiceStream}
+              useStream={useInvoices}
               getEntity={getInvoice}
               fields={["name", "client"]}
               focus={"name"}
@@ -74,7 +70,7 @@ const InvoicePage: React.FunctionComponent = () => {
             />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoiceStream}
+              useStream={useInvoices}
               getEntity={getInvoice}
               component={InvoiceViewBookings}
             />
@@ -91,7 +87,7 @@ const InvoicePage: React.FunctionComponent = () => {
             <InvoiceSelectActivities invoiceId={`${id}`} show={showSelectActivities} />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoiceStream}
+              useStream={useInvoices}
               getEntity={getInvoice}
               component={InvoiceViewActivities}
               componentProps={{}}

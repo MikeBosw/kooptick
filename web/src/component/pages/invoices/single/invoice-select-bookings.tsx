@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
-import { useInvoiceStream, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
@@ -21,7 +21,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   invoiceId: string
 }> = ({ show, invoiceId, onSave, onCancel }) => {
   const realtyStream = useRealtyStream()
-  const invoiceStream = useInvoiceStream()
+  const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
   const valuationStore = useValuationStore()
   const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()

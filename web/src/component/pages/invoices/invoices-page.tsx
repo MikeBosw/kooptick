@@ -1,7 +1,7 @@
 import React from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
-import { useInvoiceStream } from "../../../lib/data/invoice-ops"
+import { useInvoices } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import InvoiceCompositeRenderMeta from "../../entity-render/invoice-composite-render"
 import Gv from "../../grid/gv"
@@ -11,7 +11,7 @@ const InvoicesPage: React.FunctionComponent = () => {
     <Layout restricted={true}>
       <Gv>
         <EntityView
-          useStream={useInvoiceStream}
+          useStream={useInvoices}
           getEntities={getInvoices}
           fields={["name", "client"]}
           meta={InvoiceCompositeRenderMeta.create()}

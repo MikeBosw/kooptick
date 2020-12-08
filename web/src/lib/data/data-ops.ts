@@ -6,6 +6,12 @@ import { NOT_SIGNED_IN } from "../error/error"
 import { useEffect, useState } from "react"
 import { be } from "../nulls"
 import JsonSafe from "../json-safe"
+import Kooptian from "../../entity/kooptian"
+
+// According to apollographql.com/docs/angular/features/subscriptions/#when-to-use-subscriptions, we
+// should not be using a subscription by itself. "In most cases, intermittent polling or manual
+// re-fetching are actually the best way to keep your client up to date." That's because
+// subscriptions don't use the local cache, which means you can't reflect user updates instantly.
 
 type SubscriptionFor<InitQuery extends { readonly __typename?: "query_root" }> = Omit<
   InitQuery,
@@ -16,7 +22,7 @@ export const useStream = <InitQuery extends { readonly __typename?: "query_root"
   name: string,
   init: TypedDocumentNode<InitQuery, { username: string }>,
   stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
-  transform: (data: InitQuery) => T
+  transform: (data: InitQuery, kooptian: Kooptian) => T
 ): KtgResult<T> => {
   if (!process.browser) {
     return { loading: true }
@@ -60,7 +66,7 @@ export const useStream = <InitQuery extends { readonly __typename?: "query_root"
   if (loading) {
     return { error, loading }
   }
-  const data = transform(be(info))
+  const data = transform(be(info), kooptian)
   return { data, error, loading }
 }
 

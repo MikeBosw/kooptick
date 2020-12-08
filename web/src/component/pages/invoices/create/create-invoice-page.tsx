@@ -2,7 +2,7 @@ import Client from "../../../../entity/client"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { useCreateInvoice, useInvoiceStream } from "../../../../lib/data/invoice-ops"
+import { useCreateInvoice, useInvoices } from "../../../../lib/data/invoice-ops"
 import { useRouter } from "next/router"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import InvoiceComposite from "../../../../entity/invoice-composite"
@@ -35,7 +35,7 @@ const useStyles = makeStyles(() => ({
 
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const invoices = useInvoiceStream()
+  const invoices = useInvoices()
   const createInvoice = useCreateInvoice()
   const [client, setClient] = useState<Client>()
   const router = useRouter()
