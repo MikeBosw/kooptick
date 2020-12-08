@@ -9,6 +9,7 @@ import {
   Invoice as InvoiceKtg,
   InvoiceActivity as InvoiceActivityKtg,
   InvoiceBooking as InvoiceBookingKtg,
+  InvoiceValuation,
   Maybe,
   Realty as RealtyKtg,
 } from "../../../generated/graphql"
@@ -20,6 +21,7 @@ import { bookingValuationFromKtg } from "./booking-valuation-transform"
 import { activityFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import { BookingBookingValuation } from "../invoice-ops"
+import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
 
 const invoiceStubFromKtg = (i: Pick<InvoiceKtg, "id" | "archived" | "name">): Invoice => ({
   ...i,
@@ -53,6 +55,7 @@ type InvoiceCompositeResult = Pick<InvoiceKtg, "archived" | "name" | "id"> & {
       >
     }
   >
+  readonly invoice_valuation: Pick<InvoiceValuation, "id" | "formula" | "isDefault">
 }
 
 export const invoiceFromKtg = (
@@ -61,6 +64,7 @@ export const invoiceFromKtg = (
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
   const client = clientFromKtg(i.client)
+  const valuation = invoiceValuationFromKtg(i.invoice_valuation)
   const bookings: BookingBookingValuation[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
@@ -78,6 +82,7 @@ export const invoiceFromKtg = (
     client,
     bookings,
     activities,
+    valuation,
     kind: "invoiceComposite",
     meta: InvoiceCompositeRenderMeta.create(),
   }

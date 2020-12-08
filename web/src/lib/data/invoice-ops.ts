@@ -84,6 +84,11 @@ const INIT_INVOICES = gql`
           is_default
         }
       }
+      invoice_valuation {
+        id
+        formula
+        isDefault
+      }
     }
   }
 `
@@ -149,6 +154,11 @@ const STREAM_INVOICES = gql`
           is_default
         }
       }
+      invoice_valuation {
+        id
+        formula
+        isDefault
+      }
     }
   }
 `
@@ -178,6 +188,11 @@ const QUERY_ONE = gql`
           net_income_formula
           is_default
         }
+      }
+      invoice_valuation {
+        id
+        formula
+        isDefault
       }
     }
   }
@@ -246,6 +261,11 @@ const CREATE_ONE = gql`
             net_income_formula
             is_default
           }
+        }
+        invoice_valuation {
+          id
+          formula
+          isDefault
         }
       }
     }
