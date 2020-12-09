@@ -1,11 +1,12 @@
 import Booking, { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
-import BookingValuation from "../../entity/booking-valuation"
+import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
   InvoiceValuation,
   InvoiceValuationDefaults,
   InvoiceValuationFormula,
 } from "../../entity/invoice-valuation"
 import uuid4 from "../uuid4"
+import InvoiceComposite from "../../entity/invoice-composite"
 
 type Id = { readonly id: string | null }
 
@@ -46,10 +47,12 @@ export const computeBookingCostCents = (booking: Booking): number => {
   return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
-export const computeFees = (
-  fees: ReadonlyMap<string, number>,
-  booking: Booking,
-  valuation: BookingValuation
-): number => {
+export const computeNetFeeCents = (booking: Booking, valuation: BookingValuation): number => {
   return computeBookingCostCents(booking) - valuation.computeIncomeCents(booking)
+}
+
+export const computeNamedFees = (
+  invoice: InvoiceComposite
+): ReadonlyArray<{ name: string; cents: number }> => {
+  invoice.bookings.map((b) => b.valuation || invoice.valuation)
 }

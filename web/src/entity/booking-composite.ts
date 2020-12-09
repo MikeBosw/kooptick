@@ -29,7 +29,7 @@ export const BookingCompositeMeta: EntityMeta<BookingComposite> = {
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
-    bookingCostCents: { name: "REDO DIS" },
+    bookingCostCents: { name: "Revenue" },
     feeCentsByName: { name: "Fees" },
     valuation: { name: "Valuation" },
   },

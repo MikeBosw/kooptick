@@ -8,7 +8,10 @@ import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import { centsToDollarString } from "../../../../lib/money/money"
-import { computeFees, computeBookingCostCents } from "../../../../lib/invoice/invoice-computation"
+import {
+  computeNetFeeCents,
+  computeBookingCostCents,
+} from "../../../../lib/invoice/invoice-computation"
 import { be } from "../../../../lib/nulls"
 import { makeStyles } from "@material-ui/core/styles"
 
@@ -49,7 +52,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
         meta={BookingRenderMeta.builder()
           .withRender("bookingCostCents", (r, b) => centsToDollarString(computeBookingCostCents(b)))
           .withRender("feeCentsByName", (f, b) =>
-            centsToDollarString(computeFees(f, b, be(valuationByBookingId.get(b.id))))
+            centsToDollarString(computeNetFeeCents(b, be(valuationByBookingId.get(b.id))))
           )
           .withRender("status", (s) => s.replaceAll("_", " ").toLowerCase().split(" ")[0])
           .build()}

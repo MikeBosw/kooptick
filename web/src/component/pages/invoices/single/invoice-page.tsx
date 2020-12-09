@@ -17,6 +17,7 @@ import InvoiceViewBookings from "./invoice-view-bookings"
 import InvoiceSelectActivities from "./invoice-select-activities"
 import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewActivities } from "./invoice-view-activities"
+import InvoiceSummary from "./invoice-summary"
 
 Arrays.extend()
 
@@ -45,7 +46,7 @@ const InvoicePage: React.FunctionComponent = () => {
             <EntityViewSingle<InvoiceComposite, KooptianInvoices>
               useStream={useInvoices}
               getEntity={getInvoice}
-              fields={["name", "client"]}
+              fields={["client", "name"]}
               focus={"name"}
               meta={InvoiceCompositeRenderMeta.create()}
               update={async (prev, next) => {
@@ -53,6 +54,7 @@ const InvoicePage: React.FunctionComponent = () => {
               }}
               embed
             />
+            {!!id && <InvoiceSummary invoiceId={`${id}`} />}
             <Gh left>
               <Typography variant={"h5"}>Bookings</Typography>
               <IconButton

@@ -1,18 +1,4 @@
-import {
-  Activity as ActivityKtg,
-  Booking as BookingKtg,
-  BookingValuation as BookingValuationKtg,
-  Client as ClientKtg,
-  HostfullyBookingLead as HostfullyBookingLeadKtg,
-  HostfullyBookingOrder as HostfullyBookingOrderKtg,
-  HostfullyClient as HostfullyClientKtg,
-  Invoice as InvoiceKtg,
-  InvoiceActivity as InvoiceActivityKtg,
-  InvoiceBooking as InvoiceBookingKtg,
-  InvoiceValuation,
-  Maybe,
-  Realty as RealtyKtg,
-} from "../../../generated/graphql"
+import { InitInvoicesQuery } from "../../../generated/graphql"
 import Invoice from "../../../entity/invoice"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import { clientFromKtg } from "./client-transform"
@@ -23,43 +9,15 @@ import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice
 import { BookingBookingValuation } from "../invoice-ops"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
 
-const invoiceStubFromKtg = (i: Pick<InvoiceKtg, "id" | "archived" | "name">): Invoice => ({
+const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
+  defaultBookingValuation: i.default_booking_valuation
+    ? bookingValuationFromKtg(i.default_booking_valuation, "validate")
+    : undefined,
 })
 
-type InvoiceCompositeResult = Pick<InvoiceKtg, "archived" | "name" | "id"> & {
-  readonly client: Pick<
-    ClientKtg,
-    "email" | "first_name" | "last_name" | "mailing_address" | "phone_number" | "id"
-  > & { readonly hostfully_client?: Maybe<Pick<HostfullyClientKtg, "blob">> }
-  readonly invoice_activities: ReadonlyArray<
-    Pick<InvoiceActivityKtg, "deleted_from_invoice"> & {
-      readonly activity: Pick<
-        ActivityKtg,
-        "name" | "cost_cents" | "details" | "happened_ts" | "id"
-      > & {
-        readonly realty?: Maybe<Pick<RealtyKtg, "address" | "id" | "name" | "time_zone_id">>
-      }
-    }
-  >
-  readonly invoice_bookings: ReadonlyArray<
-    Pick<InvoiceBookingKtg, "deleted_from_invoice" | "id"> & {
-      readonly booking: Pick<BookingKtg, "id" | "end_ts" | "start_ts"> & {
-        readonly realty: Pick<RealtyKtg, "address" | "name" | "time_zone_id" | "id">
-        readonly hostfully_booking_lead?: Maybe<Pick<HostfullyBookingLeadKtg, "blob">>
-        readonly hostfully_booking_order?: Maybe<Pick<HostfullyBookingOrderKtg, "blob">>
-      }
-      readonly booking_valuation: Pick<
-        BookingValuationKtg,
-        "field_names" | "id" | "named_fee_formulas" | "net_income_formula" | "is_default"
-      >
-    }
-  >
-  readonly invoice_valuation: Pick<InvoiceValuation, "id" | "formula" | "isDefault">
-}
-
 export const invoiceFromKtg = (
-  i: InvoiceCompositeResult,
+  i: InitInvoicesQuery["invoice"][0],
   validation: "validate" | "skipValidation"
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
@@ -89,6 +47,6 @@ export const invoiceFromKtg = (
 }
 
 export const invoicesFromKtg = (
-  invoices: ReadonlyArray<InvoiceCompositeResult>,
+  invoices: InitInvoicesQuery["invoice"],
   validation: "validate" | "skipValidation"
 ): ReadonlyArray<InvoiceComposite> => invoices.map((i) => invoiceFromKtg(i, validation))

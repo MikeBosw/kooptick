@@ -89,6 +89,13 @@ const INIT_INVOICES = gql`
         formula
         isDefault
       }
+      default_booking_valuation {
+        field_names
+        id
+        is_default
+        named_fee_formulas
+        net_income_formula
+      }
     }
   }
 `
@@ -159,6 +166,13 @@ const STREAM_INVOICES = gql`
         formula
         isDefault
       }
+      default_booking_valuation {
+        field_names
+        id
+        is_default
+        named_fee_formulas
+        net_income_formula
+      }
     }
   }
 `
@@ -169,9 +183,30 @@ const QUERY_ONE = gql`
       archived
       name
       id
+      client {
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        hostfully_client {
+          blob
+        }
+        id
+      }
       invoice_activities {
         activity {
+          name
+          cost_cents
+          details
+          happened_ts
           id
+          realty {
+            address
+            id
+            name
+            time_zone_id
+          }
         }
         deleted_from_invoice
       }
@@ -179,6 +214,20 @@ const QUERY_ONE = gql`
         deleted_from_invoice
         booking {
           id
+          end_ts
+          start_ts
+          realty {
+            address
+            name
+            time_zone_id
+            id
+          }
+          hostfully_booking_lead {
+            blob
+          }
+          hostfully_booking_order {
+            blob
+          }
         }
         id
         booking_valuation {
@@ -193,6 +242,13 @@ const QUERY_ONE = gql`
         id
         formula
         isDefault
+      }
+      default_booking_valuation {
+        field_names
+        id
+        is_default
+        named_fee_formulas
+        net_income_formula
       }
     }
   }
@@ -428,7 +484,7 @@ export const useInvoices = (): KtgResult<KooptianInvoices> => {
     "invoices",
     INIT_INVOICES,
     STREAM_INVOICES,
-    (info, kooptian) => {
+    (info: InitInvoicesQuery, kooptian: Kooptian) => {
       let invoices: ReadonlyArray<InvoiceComposite>
       try {
         invoices = invoicesFromKtg(be(info).invoice, "validate")
