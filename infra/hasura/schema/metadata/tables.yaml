@@ -509,6 +509,14 @@
   - name: client
     using:
       foreign_key_constraint_on: client_id
+  - name: default_booking_valuation
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking_valuation
+        column_mapping:
+          default_booking_valuation_id: id
   - name: invoice_valuation
     using:
       foreign_key_constraint_on: invoice_valuation_id
