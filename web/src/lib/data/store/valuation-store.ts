@@ -26,37 +26,38 @@ const MUTATION_STATE = { invoice: createValuationState(), booking: createValuati
  * It must be instantiated within a React component, once, at the top level.
  */
 export class ValuationStore {
-  useEnsureDefaultExists<T extends InvoiceValuation | BookingValuation>(
+  useEnsureUniqueExists<T extends InvoiceValuation | BookingValuation>(
     kind: T extends InvoiceValuation ? "invoice" : "booking",
-    createDefault: () => T,
+    createTheOne: () => T,
     useValuationStream: () => KtgResult<Valuations<T>>,
     useInsertValuation: () => (valuation: T) => Promise<T>,
-    isDefault?: (v: T) => boolean
+    isTheOne: (v: T) => boolean
   ): KtgResult<T> {
-    return useEnsureDefaultExists(
+    return useEnsureUniqueExists(
       kind,
-      createDefault,
+      createTheOne,
       useValuationStream,
       useInsertValuation,
       MUTATION_STATE[kind].mutating,
       (v) => (MUTATION_STATE[kind].mutating = v),
       MUTATION_STATE[kind].created,
       (v) => (MUTATION_STATE[kind].created = v),
-      isDefault || ((v: T) => v.isDefault)
+      isTheOne
     )
   }
 
   getOrCreateBookingDefault(): KtgResult<BookingValuation> {
-    return this.useEnsureDefaultExists(
+    return this.useEnsureUniqueExists(
       "booking",
       createBookingValuationDefault,
       useBookingValuationStream,
-      useInsertBookingValuation
+      useInsertBookingValuation,
+      (b) => b.isDefault
     )
   }
 
   getOrCreateDisbursementDefault(): KtgResult<InvoiceValuation> {
-    return this.useEnsureDefaultExists(
+    return this.useEnsureUniqueExists(
       "invoice",
       () => createInvoiceValuationDefaults().disbursement,
       useInvoiceValuationStream,
@@ -66,7 +67,7 @@ export class ValuationStore {
   }
 
   getOrCreateChargebackDefault(): KtgResult<InvoiceValuation> {
-    return this.useEnsureDefaultExists(
+    return this.useEnsureUniqueExists(
       "invoice",
       () => createInvoiceValuationDefaults().chargeback,
       useInvoiceValuationStream,
@@ -94,9 +95,9 @@ const isEqual = <T extends InvoiceValuation | BookingValuation>(
   return equal
 }
 
-const useEnsureDefaultExists = <T extends InvoiceValuation | BookingValuation>(
+const useEnsureUniqueExists = <T extends InvoiceValuation | BookingValuation>(
   kind: T extends InvoiceValuation ? "invoice" : "booking",
-  createDefault: () => T,
+  createTheOne: () => T,
   useValuationStream: () => KtgResult<Valuations<T>>,
   useInsertValuation: () => (valuation: T) => Promise<T>,
   mutating: boolean,
@@ -139,7 +140,7 @@ const useEnsureDefaultExists = <T extends InvoiceValuation | BookingValuation>(
     }
     debug && console.log(`will create default ${kind} valuation`)
     setMutating(true)
-    insertValuation(createDefault())
+    insertValuation(createTheOne())
       .then((valuation) => {
         console.log(`created default ${kind} valuation:`, valuation)
         setDefaultValuation(valuation)

@@ -54,5 +54,7 @@ export const computeNetFeeCents = (booking: Booking, valuation: BookingValuation
 export const computeNamedFees = (
   invoice: InvoiceComposite
 ): ReadonlyArray<{ name: string; cents: number }> => {
-  invoice.bookings.map((b) => b.valuation || invoice.valuation)
+  invoice.bookings.map((b) => {
+    const valuation = b.valuation || invoice.defaultBookingValuation
+  })
 }

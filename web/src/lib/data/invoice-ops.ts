@@ -323,6 +323,13 @@ const CREATE_ONE = gql`
           formula
           isDefault
         }
+        default_booking_valuation {
+          field_names
+          id
+          is_default
+          named_fee_formulas
+          net_income_formula
+        }
       }
     }
   }

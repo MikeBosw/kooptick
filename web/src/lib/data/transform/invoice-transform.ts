@@ -11,9 +11,7 @@ import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
 
 const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
-  defaultBookingValuation: i.default_booking_valuation
-    ? bookingValuationFromKtg(i.default_booking_valuation, "validate")
-    : undefined,
+  defaultBookingValuation: bookingValuationFromKtg(i.default_booking_valuation, "validate"),
 })
 
 export const invoiceFromKtg = (
