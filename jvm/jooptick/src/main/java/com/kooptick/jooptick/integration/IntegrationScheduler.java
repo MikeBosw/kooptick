@@ -23,7 +23,6 @@ import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTask.TaskAvailability;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
-import com.kooptick.jooptick.entity.integration.ImportTasklet.TaskletAvailability;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
@@ -162,9 +161,7 @@ public final class IntegrationScheduler {
                       continue;
                     }
                     var taskletMaybe =
-                        task.tasklets().stream()
-                            .filter(t -> t.availability() == TaskletAvailability.AVAILABLE)
-                            .findAny();
+                        task.tasklets().stream().filter(t -> t.owner().isEmpty()).findAny();
                     if (taskletMaybe.isEmpty()) {
                       // This import is waiting for its remaining tasklet(s) to complete.
                       // A replace is safe because nobody else will operate on an OWNED task.
@@ -188,26 +185,58 @@ public final class IntegrationScheduler {
     }
   }
 
-  private void runImport(ImportTask task, ImportTasklet tasklet) {
+  private void runImport(ImportTask importTask, ImportTasklet tasklet) {
+    var request = importTask.request();
     /*
      Claim the tasklet, but make its parent available again.
      This part is delicate and suspect and susceptible to race conditions.
      A replace is safe, I argue, because nobody else will operate on this task while it's OWNED.
     */
-    taskByRequest.replace(
-        task.request(),
-        task.withAvailability(TaskAvailability.AVAILABLE)
-            .withTaskletUpdated(tasklet.withAvailability(TaskletAvailability.CLAIMED)));
+    logger.atInfo().log("%s claiming tasklet %s", Thread.currentThread().getName(), tasklet.id());
+    ImportTask claimAttempt =
+        taskByRequest.compute(
+            request,
+            (ignored, task) -> {
+              if (task == null) {
+                // we finished the whole task already, somehow.
+                return null;
+              }
+              var target = task.tasklets().stream().filter(t -> t.id() == tasklet.id()).findFirst();
+              if (target.isEmpty()) {
+                // another thread completed this tasklet, somehow.
+                return task;
+              }
+              if (target.get().owner().isPresent()) {
+                // another thread snagged this tasklet, somehow.
+                return task;
+              }
+              // the task is AVAILABLE and the tasklet is not owned; we can claim it.
+              return task.withAvailability(TaskAvailability.AVAILABLE)
+                  .withTaskletUpdated(tasklet.withOwner(Thread.currentThread().getName()));
+            });
+    if (claimAttempt == null) {
+      return;
+    }
+    boolean gotIt =
+        claimAttempt.tasklets().stream()
+            .filter(t -> t.id().equals(tasklet.id()))
+            .findFirst()
+            .flatMap(ImportTasklet::owner)
+            .map(o -> o.id().equals(Thread.currentThread().getName()))
+            .orElse(false);
+    if (!gotIt) {
+      return;
+    }
     // This thread will now be occupied by running the tasklet.
-    var transformation = runTasklet(task.request(), tasklet);
+    var transformation = runTasklet(request, tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
-    var ourTaskUpdate =
-        taskByRequest.computeIfPresent(task.request(), (r, t) -> transformation.transform(t));
+    ImportTask ourTaskUpdate =
+        taskByRequest.computeIfPresent(request, (r, t) -> transformation.transform(t));
     // Let the import persistence thread know there's something new to persist.
     if (ourTaskUpdate != null) {
       var ourStateUpdate = ourTaskUpdate.importState();
       stateToPersistByRequest.compute(
-          task.request(),
+          request,
           (r, pos) -> {
             ImportState otherState = pos != null ? pos.state() : null;
             return (otherState == null || ourStateUpdate.version() > otherState.version())
@@ -219,6 +248,23 @@ public final class IntegrationScheduler {
         bus.post(new ImportTerminated(ourTaskUpdate));
       }
     }
+    logger.atInfo().log(
+        "%s ceased tasklet %s; status = %s; new state for task: [%s]",
+        Thread.currentThread().getName(),
+        tasklet.id(),
+        ourTaskUpdate == null
+            ? "terminated"
+            : ourTaskUpdate.tasklets().stream()
+                .filter(t -> t.id().equals(tasklet.id()))
+                .findFirst()
+                .map(ImportTasklet::owner)
+                .map(o -> o.map(v -> "owner=%s".formatted(v.id())).orElse("<no owner>"))
+                .orElse("gone"),
+        ourTaskUpdate == null
+            ? "gone"
+            : ourTaskUpdate.tasklets().stream()
+                .map(l -> "%s: %s".formatted(l.id(), l.owner()))
+                .collect(Collectors.joining(" | ")));
   }
 
   /** Performs the next step this task needs. Does not update the task's status in the database. */
@@ -263,7 +309,7 @@ public final class IntegrationScheduler {
         } else {
           return t.withImportState(importState)
               .withHiatus(hiatus)
-              .withTaskletUpdated(tasklet.withAvailability(TaskletAvailability.AVAILABLE));
+              .withTaskletUpdated(tasklet.withNoOwner());
         }
       };
     }

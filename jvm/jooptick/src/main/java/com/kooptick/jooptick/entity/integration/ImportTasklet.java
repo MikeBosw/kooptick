@@ -8,16 +8,20 @@ import java.util.UUID;
 public record ImportTasklet(
     UUID id,
     String name,
-    TaskletAvailability availability,
+    Optional<TaskletOwner> owner,
     IntegrationStep step,
     Optional<ImportStateTransformer> result) {
 
-  public ImportTasklet withAvailability(TaskletAvailability availability) {
-    return new ImportTasklet(id, name, availability, step, result);
+  public ImportTasklet withNoOwner() {
+    return new ImportTasklet(id, name, Optional.empty(), step, result);
+  }
+
+  public ImportTasklet withOwner(String owner) {
+    return new ImportTasklet(id, name, Optional.of(new TaskletOwner(owner)), step, result);
   }
 
   public ImportTasklet(String name, IntegrationStep step) {
-    this(UUID.randomUUID(), name, TaskletAvailability.AVAILABLE, step, Optional.empty());
+    this(UUID.randomUUID(), name, Optional.empty(), step, Optional.empty());
   }
 
   @Override
@@ -41,6 +45,8 @@ public record ImportTasklet(
     CLAIMED,
     AVAILABLE,
   }
+
+  public record TaskletOwner(String id) {}
 
   public interface IntegrationStep {
     ImportStateTransformer prepareTransformation() throws RateLimitException;
