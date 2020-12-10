@@ -4,6 +4,7 @@ export type KooptianFee = {
   kind: "fee-kooptian"
   getId: () => string
   displayName: string
+  displayNamePlural?: string
   expression: string
   description: string
   uneditable?: boolean
@@ -17,6 +18,7 @@ export type VendorFee = {
   getId: () => string
   /** The way this fee is displayed outside of formulas */
   displayName: string
+  displayNamePlural?: string
   /** The name of this fee as chosen by Hostfully; cannot be user-defined */
   vendorFeeName: string
   description: string
@@ -62,4 +64,8 @@ export const createBookingFee = (fields: BookingFeeInit): KooptianFee | VendorFe
     displayName,
     getId: () => id,
   }
+}
+
+export const pluralizeFee = (fee: BookingNamedFee): string => {
+  return fee.displayNamePlural ? fee.displayNamePlural : `${fee.displayName}s`
 }
