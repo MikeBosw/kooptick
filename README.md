@@ -2,6 +2,8 @@
 
 ## TODO
 
+* Rename BookingNamedFee to BookingNamedField (because of entities like "payout") and make 
+  appropriate related changes
 * Scroll booking valuation editor as into view as possible upon expanding it
 * There is almost pure duplication between useEnsureDefaultBookingValuation and
   useEnsureDefaultInvoiceValuation.

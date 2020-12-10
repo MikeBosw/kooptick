@@ -7,6 +7,8 @@ import {
 } from "../../entity/invoice-valuation"
 import uuid4 from "../uuid4"
 import InvoiceComposite from "../../entity/invoice-composite"
+import { be } from "../nulls"
+import { PAYOUT } from "./booking-computation"
 
 type Id = { readonly id: string | null }
 
@@ -47,14 +49,38 @@ export const computeBookingCostCents = (booking: Booking): number => {
   return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
+export const computePayoutCents = (booking: Booking, valuation: BookingValuation): number =>
+  valuation.computeFeeCents(PAYOUT, booking) || 0
+
 export const computeNetFeeCents = (booking: Booking, valuation: BookingValuation): number => {
-  return computeBookingCostCents(booking) - valuation.computeIncomeCents(booking)
+  return computePayoutCents(booking, valuation) - valuation.computeIncomeCents(booking)
+}
+
+function getNamedFeesInKindaOrder(invoice: InvoiceComposite) {
+  const knownFeeIds = new Set<string>()
+  const namedFees: BookingNamedFee[] = []
+  invoice.bookings
+    .flatMap((b) => b.valuation.namedFees)
+    .forEach((f) => {
+      if (knownFeeIds.has(f.getId())) {
+        return
+      }
+      knownFeeIds.add(f.getId())
+      namedFees.push(f)
+    })
+  return namedFees
 }
 
 export const computeNamedFees = (
   invoice: InvoiceComposite
-): ReadonlyArray<{ name: string; cents: number }> => {
-  invoice.bookings.map((b) => {
-    const valuation = b.valuation || invoice.defaultBookingValuation
+): ReadonlyArray<{ fee: BookingNamedFee; cents: number }> => {
+  const namedFees = getNamedFeesInKindaOrder(invoice)
+  return namedFees.map((fee) => {
+    const cents = invoice.bookings
+      .map((b) => {
+        return b.valuation.computeFeeCents(fee.getId(), b.booking) || 0
+      })
+      .reduce((a, b) => a + b)
+    return { fee, cents }
   })
 }

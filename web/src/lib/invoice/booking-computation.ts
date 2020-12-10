@@ -14,6 +14,7 @@ import { computeBookingCostCents } from "./invoice-computation"
 import { toSentenceCase } from "../text/text"
 
 export const BOOKING_COST = "booking_cost"
+export const CLEANING_FEE = "cleaning_fee"
 export const PAYOUT = "payout"
 
 type BookingNamedFees = readonly BookingNamedFee[]
@@ -150,8 +151,16 @@ class BookingValuationImpl implements BookingValuation {
 
   computeIncomeCents(booking: Booking): number {
     const scope = this.computeFieldScope(booking)
-    const result = evaluateOrZero(this.netIncome.expression, scope)
-    return result * 100
+    return evaluateOrZero(this.netIncome.expression, scope) * 100
+  }
+
+  computeFeeCents(feeId: string, booking: Booking): number | undefined {
+    const fee = this.namedFees.find((f) => f.getId() === feeId)
+    if (!fee) {
+      return undefined
+    }
+    const scope = this.computeFieldScope(booking)
+    return evaluateOrZero(feeId, scope) * 100
   }
 
   computeFieldScope(booking?: Booking): { [k in string]: number } {
@@ -273,7 +282,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
   new BookingValuationImpl(
     true,
     "",
-    { expression: `${PAYOUT} - cleaning_fee - management_fee` },
+    { expression: `${PAYOUT} - ${CLEANING_FEE} - management_fee` },
     [
       createBookingFee({
         kind: "fee-kooptian",
@@ -292,16 +301,16 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       }),
       createBookingFee({
         kind: "fee-kooptian",
-        displayName: PAYOUT,
-        expression: `${BOOKING_COST} - airbnb_fee + cleaning_fee`,
+        displayName: toSentenceCase(PAYOUT),
+        expression: `${BOOKING_COST} - airbnb_fee + ${CLEANING_FEE}`,
         description: "the payout amount from Airbnb",
         advanced: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
         displayName: "Management Fee",
-        expression: `(${PAYOUT} - cleaning_fee) * management_rate`,
-        description: `(${PAYOUT} - cleaning_fee) * management_rate`,
+        expression: `(${PAYOUT} - ${CLEANING_FEE}) * management_rate`,
+        description: `(${PAYOUT} - ${CLEANING_FEE}) * management_rate`,
         uneditable: true,
       }),
       {

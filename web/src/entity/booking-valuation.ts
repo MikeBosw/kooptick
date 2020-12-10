@@ -29,12 +29,14 @@ export type BookingValuationFormula = {
   expression: string
 }
 
+// this now should really be BookingNamedField
 export type BookingNamedFee = VendorFee | KooptianFee
 
 export default interface BookingValuation {
   readonly id: string
   readonly isDefault: boolean
   readonly computeIncomeCents: (booking: Booking) => number
+  readonly computeFeeCents: (feeId: string, b: Booking) => number | undefined
   readonly namedFees: readonly BookingNamedFee[]
   readonly netIncome: BookingValuationFormula
 
