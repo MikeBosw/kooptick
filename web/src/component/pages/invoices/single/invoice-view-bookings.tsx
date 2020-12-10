@@ -23,6 +23,8 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const [waiting, setWaiting] = useState(false)
   const updateInvoice = useUpdateInvoice()
 
+  console.log("booking view bookings:", invoice?.bookings)
+
   const valuationByBookingId = new Map<string, BookingValuation>(
     invoice.bookings.map((b) => [b.booking.id, b.valuation])
   )

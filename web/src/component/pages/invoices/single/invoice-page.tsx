@@ -54,7 +54,12 @@ const InvoicePage: React.FunctionComponent = () => {
               }}
               embed
             />
-            {!!id && <InvoiceSummary invoiceId={`${id}`} />}
+            <WithEntity
+              meta={InvoiceCompositeRenderMeta.create()}
+              useStream={useInvoices}
+              getEntity={getInvoice}
+              component={InvoiceSummary}
+            />
             <Gh left>
               <Typography variant={"h5"}>Bookings</Typography>
               <IconButton
