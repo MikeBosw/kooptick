@@ -80,6 +80,9 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoices}
               getEntity={getInvoice}
               component={InvoiceViewBookings}
+              componentProps={{
+                onEdit: (b) => console.log("fake edit:", b),
+              }}
             />
             <div />
             <Gh left>

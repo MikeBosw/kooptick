@@ -1,4 +1,4 @@
-import Booking, { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
+import { HasBookingFields, SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
   InvoiceValuation,
@@ -8,7 +8,6 @@ import {
 import uuid4 from "../uuid4"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { PAYOUT } from "./booking-computation"
-import { be } from "../nulls"
 
 type Id = { readonly id: string | null }
 
@@ -45,14 +44,19 @@ export const createInvoiceValuationDefaults = (): InvoiceValuationDefaults => {
   }
 }
 
-export const computeBookingCostCents = (booking: Booking): number => {
+export const computeBookingCostCents = (booking: HasBookingFields): number => {
   return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
-export const computePayoutCents = (booking: Booking, valuation: BookingValuation): number =>
-  valuation.computeFeeCents(PAYOUT, booking) || 0
+export const computePayoutCents = (
+  booking: HasBookingFields,
+  valuation: BookingValuation
+): number => valuation.computeFeeCents(PAYOUT, booking) || 0
 
-export const computeNetFeeCents = (booking: Booking, valuation: BookingValuation): number => {
+export const computeNetFeeCents = (
+  booking: HasBookingFields,
+  valuation: BookingValuation
+): number => {
   return computePayoutCents(booking, valuation) - valuation.computeIncomeCents(booking)
 }
 

@@ -1,8 +1,9 @@
-import { Entity, EntityMeta } from "./entity"
+import { Entity, entityMetaFactory } from "./entity"
 import { compareTimeRange, TimeRange } from "../lib/time/time"
 import BookingValuation from "./booking-valuation"
+import { HasBookingFields } from "./booking"
 
-export default interface BookingComposite extends Entity<BookingComposite> {
+export default interface BookingComposite extends HasBookingFields, Entity<BookingComposite> {
   readonly kind: "bookingComposite"
   readonly id: string
   readonly startTs: number
@@ -15,7 +16,7 @@ export default interface BookingComposite extends Entity<BookingComposite> {
   readonly valuation: BookingValuation
 }
 
-export const BookingCompositeMeta: EntityMeta<BookingComposite> = {
+export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
   sort: ["range"],
   kind: "bookingComposite",
   words: {
@@ -29,8 +30,8 @@ export const BookingCompositeMeta: EntityMeta<BookingComposite> = {
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
-    bookingCostCents: { name: "Revenue" },
-    feeCentsByName: { name: "Fees" },
+    bookingCostCents: { name: "Revenue", contentType: "dollars" },
+    feeCentsByName: { name: "Fees", contentType: "dollars" },
     valuation: { name: "Valuation" },
   },
-}
+}))

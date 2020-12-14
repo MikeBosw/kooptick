@@ -1,4 +1,4 @@
-import Booking from "./booking"
+import { HasBookingFields } from "./booking"
 
 export type KooptianFee = {
   kind: "fee-kooptian"
@@ -37,8 +37,8 @@ export type BookingNamedFee = VendorFee | KooptianFee
 export default interface BookingValuation {
   readonly id: string
   readonly isDefault: boolean
-  readonly computeIncomeCents: (booking: Booking) => number
-  readonly computeFeeCents: (feeId: string, b: Booking) => number | undefined
+  readonly computeIncomeCents: (booking: HasBookingFields) => number
+  readonly computeFeeCents: (feeId: string, b: HasBookingFields) => number | undefined
   readonly namedFees: readonly BookingNamedFee[]
   readonly netIncome: BookingValuationFormula
 

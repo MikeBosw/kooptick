@@ -11,7 +11,18 @@ export const SYNTHETIC_MYSTERY_FEE = "SYNTHETIC_MYSTERY_FEE"
 export const AIRBNB_HOST_SERVICE_FEE = "Airbnb Host Service Fee"
 export const REQUIRED_FEES: readonly string[] = [AIRBNB_HOST_SERVICE_FEE]
 
-export default interface Booking extends Entity<Booking> {
+export interface HasBookingFields {
+  readonly id: string
+  readonly startTs: number
+  readonly endTs: number
+  readonly range: TimeRange
+  readonly status: string
+  readonly bookingCostCents: number
+  readonly feeCentsByName: ReadonlyMap<string, number>
+  readonly guest: string
+}
+
+export default interface Booking extends HasBookingFields, Entity<Booking> {
   readonly kind: "booking"
   readonly id: string
   readonly startTs: number
