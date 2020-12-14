@@ -2,6 +2,16 @@
 
 ## TODO
 
+### Summary of major pieces
+* Scouring of the data
+* Kooptian assistance with data, e.g., assignment of clients to realties (/onboard/verify) 
+* Adjustments (laundry, misc repairs, etc)
+* Creation of invoice PDFs
+* Editing of bad bookings
+* Productionization: test multiple non-admin users, test Jooptick stability > 48h, make the launch
+  and termination super easy.
+
+### Details
 * Scour the filthy, filthy data. What is this booking? 78fed9d4-391f-4f1b-a3c3-12d3fae42fd2
 * Rename BookingNamedFee to BookingNamedField (because of entities like "payout") and make 
   appropriate related changes
