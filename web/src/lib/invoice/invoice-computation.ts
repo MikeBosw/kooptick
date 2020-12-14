@@ -8,6 +8,7 @@ import {
 import uuid4 from "../uuid4"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { PAYOUT } from "./booking-computation"
+import { be } from "../nulls"
 
 type Id = { readonly id: string | null }
 
@@ -82,4 +83,21 @@ export const computeNamedFees = (
       .reduce((a, b) => a + b)
     return { fee, cents }
   })
+}
+
+export const computeInvoicePayoutCents = (invoice: InvoiceComposite): number => {
+  return computeNamedFees(invoice).find((f) => f.fee.getId() === PAYOUT)?.cents || 0
+}
+
+export const computeInvoiceAmountCents = (invoice: InvoiceComposite): number => {
+  const bookingIncome = invoice.bookings
+    .map((b) => b.valuation.computeIncomeCents(b.booking))
+    .reduce((a, b) => a + b, 0)
+  const activityAdjustments = invoice.activities.map((a) => a.costCents).reduce((a, b) => a + b, 0)
+  const owedToClient = bookingIncome - activityAdjustments
+  if (invoice.valuation.formula.direction === "disbursement") {
+    return owedToClient
+  } else {
+    return computeInvoicePayoutCents(invoice) - owedToClient
+  }
 }

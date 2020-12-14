@@ -2,6 +2,7 @@
 
 ## TODO
 
+* Scour the filthy, filthy data. What is this booking? 78fed9d4-391f-4f1b-a3c3-12d3fae42fd2
 * Rename BookingNamedFee to BookingNamedField (because of entities like "payout") and make 
   appropriate related changes
 * Scroll booking valuation editor as into view as possible upon expanding it
