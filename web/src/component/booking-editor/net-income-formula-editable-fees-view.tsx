@@ -23,6 +23,7 @@ import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import BookingComposite from "../../entity/booking-composite"
+import { centsToDollarString } from "../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -130,7 +131,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   }
   return (
     <Gv>
-      <CardDescription>
+      <CardDescription underBorder={false}>
         What does the <b>client</b> earn for this booking?
       </CardDescription>
 
@@ -183,6 +184,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
             <TableRow>
               <TableCell>Term</TableCell>
               <TableCell>Amount</TableCell>
+              <TableCell>
+                <span />
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -190,8 +194,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
               <TableRow>
                 <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
                 <TableCell className={stylez.noBorderBottom}>
-                  the payout amount from Airbnb
+                  {centsToDollarString(valuation.computeFeeCents(PAYOUT, booking) || 0)}
                 </TableCell>
+                <TableCell className={stylez.noBorderBottom}>buttons</TableCell>
               </TableRow>
             )}
             {[...valuation.namedFees]
@@ -218,8 +223,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     <TableCell className={stylez.noBorderBottom}>
                       {advanced && f.kind === "fee-kooptian"
                         ? f.expression
-                        : f.description || f.displayName}
+                        : centsToDollarString(valuation.computeFeeCents(f.getId(), booking) || 0)}
                     </TableCell>
+                    <TableCell className={stylez.noBorderBottom}>buttons</TableCell>
                   </TableRow>
                 )
               })}
@@ -236,6 +242,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
               <TableCell className={stylez.noBorderBottom}>
                 multiply, divide, add, or subtract
               </TableCell>
+              <TableCell className={stylez.noBorderBottom}>buttons</TableCell>
             </TableRow>
           </TableBody>
         </Table>

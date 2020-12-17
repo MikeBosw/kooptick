@@ -12,15 +12,29 @@ const useStyles = makeStyles((theme: Theme) => ({
     paddingBottom: theme.spacing(),
     borderBottom: "solid 1px rgba(0, 0, 0, 0.06)",
   },
+  cardHeaderBorderless: {
+    paddingTop: theme.spacing(),
+    paddingLeft: theme.spacing() * 1.5,
+    paddingRight: theme.spacing() * 1.5,
+    paddingBottom: theme.spacing(),
+    borderBottom: "solid 1px rgba(0, 0, 0, 0)",
+  },
   cardHeaderContrastingText: {
     color: theme.palette.getContrastText(theme.palette.secondary.light),
   },
 }))
 
-const CardDescription: React.FunctionComponent = ({ children }) => {
+const CardDescription: React.FunctionComponent<{ underBorder?: boolean }> = ({
+  underBorder,
+  children,
+}) => {
   const classes = useStyles()
   return (
-    <div className={classes.cardHeaderContrasting}>
+    <div
+      className={
+        underBorder === false ? classes.cardHeaderBorderless : classes.cardHeaderContrasting
+      }
+    >
       <Gh>
         <span className={classes.cardHeaderContrastingText}>{children}</span>
       </Gh>
