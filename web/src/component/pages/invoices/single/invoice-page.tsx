@@ -93,35 +93,18 @@ const InvoicePage: React.FunctionComponent = () => {
               onSave={() => setShowSelectBookings(false)}
               onCancel={() => setShowSelectBookings(false)}
             />
-            <Collapse
-              in={!bookingToEdit}
-              timeout={{ appear: 200, enter: 200, exit: 200 }}
-              onEntering={() => setBookingsViewGoodbye(false)}
-              onExiting={() => setBookingsViewGoodbye(true)}
-            >
-              <div>
-                <WithEntity
-                  meta={InvoiceCompositeRenderMeta.create()}
-                  useStream={useInvoices}
-                  getEntity={getInvoice}
-                  component={InvoiceViewBookings}
-                  componentProps={{
-                    onEdit: (b) => selectBookingToEdit(b),
-                    actionsDisabled: showSelectBookings,
-                  }}
-                />
-              </div>
-            </Collapse>
-            <Collapse
-              timeout={{ appear: 200, enter: 200, exit: 200 }}
-              in={!!bookingToEdit && bookingsViewGoodbye}
-            >
+            <Collapse timeout={{ appear: 600, enter: 600, exit: 200 }} in={!!bookingToEdit}>
               <Card variant={"outlined"}>
                 <CardContent>
                   <Gv>
-                    <ContainedIconButton onClick={() => selectBookingToEdit(undefined)}>
-                      <ArrowBack />
-                    </ContainedIconButton>
+                    <Gh spread>
+                      <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                        Edit Booking
+                      </Typography>
+                      <ContainedIconButton onClick={() => selectBookingToEdit(undefined)}>
+                        <KeyboardArrowUp />
+                      </ContainedIconButton>
+                    </Gh>
                     <WithEntity
                       meta={BookingCompositeMeta.create()}
                       useStream={useInvoices}
@@ -131,6 +114,20 @@ const InvoicePage: React.FunctionComponent = () => {
                   </Gv>
                 </CardContent>
               </Card>
+            </Collapse>
+            <Collapse in={true} timeout={{ appear: 200, enter: 200, exit: 200 }}>
+              <div>
+                <WithEntity
+                  meta={InvoiceCompositeRenderMeta.create()}
+                  useStream={useInvoices}
+                  getEntity={getInvoice}
+                  component={InvoiceViewBookings}
+                  componentProps={{
+                    onEdit: (b) => selectBookingToEdit(b),
+                    actionsDisabled: showSelectBookings || !!bookingToEdit,
+                  }}
+                />
+              </div>
             </Collapse>
             <div />
             <Gh left>
