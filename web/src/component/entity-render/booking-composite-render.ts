@@ -9,7 +9,7 @@ const BookingCompositeRenderMeta = entityMetaFactory(() =>
     .withRender("startTs", tsToDateStr)
     .withRender("endTs", tsToDateStr)
     .withRender("range", timeRangeToDateStr)
-    .withRender("guest", (g) => g?.split(" ").first() || "")
+    .withRender("guest", (g) => g?.split(" ").first() || "unknown")
     .withRender("status", (s) => s.replaceAll("_", " ").toLowerCase().split(" ")[0])
     .withRender("bookingCostCents", (r, b) =>
       centsToDollarString(computePayoutCents(b, b.valuation))
