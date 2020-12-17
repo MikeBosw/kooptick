@@ -26,6 +26,9 @@ import BookingComposite from "../../entity/booking-composite"
 import { centsToDollarString } from "../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  smallText: {
+    fontSize: theme.typography.caption.fontSize,
+  },
   valuationEditorCardContent: {
     paddingBottom: theme.spacing(),
     "&:last-child": {
@@ -183,20 +186,33 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           <TableHead>
             <TableRow>
               <TableCell>Term</TableCell>
-              <TableCell>Amount</TableCell>
-              <TableCell>
-                <span />
-              </TableCell>
+              <TableCell>Default Amount</TableCell>
+              <TableCell align={"right"}>Actual Amount</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {!advanced && (
               <TableRow>
-                <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
-                <TableCell className={stylez.noBorderBottom}>
+                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                  {PAYOUT}
+                </TableCell>
+                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                   {centsToDollarString(valuation.computeFeeCents(PAYOUT, booking) || 0)}
                 </TableCell>
-                <TableCell className={stylez.noBorderBottom}>buttons</TableCell>
+                <TableCell
+                  align={"right"}
+                  className={`${stylez.noBorderBottom} ${classes.smallText}`}
+                >
+                  <Gh right>
+                    fake
+                    <DatumActionWidget
+                      isEditing={false}
+                      onBeginToEdit={() => undefined}
+                      onSave={() => undefined}
+                      onCancel={() => undefined}
+                    />
+                  </Gh>
+                </TableCell>
               </TableRow>
             )}
             {[...valuation.namedFees]
@@ -219,30 +235,48 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
               .map((f: BookingNamedFee) => {
                 return (
                   <TableRow key={f.getId()}>
-                    <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
-                    <TableCell className={stylez.noBorderBottom}>
+                    <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                      {f.getId()}
+                    </TableCell>
+                    <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                       {advanced && f.kind === "fee-kooptian"
                         ? f.expression
                         : centsToDollarString(valuation.computeFeeCents(f.getId(), booking) || 0)}
                     </TableCell>
-                    <TableCell className={stylez.noBorderBottom}>buttons</TableCell>
+                    <TableCell
+                      align={"right"}
+                      className={`${stylez.noBorderBottom} ${classes.smallText}`}
+                    >
+                      <Gh right>
+                        fake
+                        <DatumActionWidget
+                          isEditing={false}
+                          onBeginToEdit={() => undefined}
+                          onSave={() => undefined}
+                          onCancel={() => undefined}
+                        />
+                      </Gh>
+                    </TableCell>
                   </TableRow>
                 )
               })}
             {advanced && (
               <TableRow>
-                <TableCell className={stylez.noBorderBottom}>{BOOKING_COST}</TableCell>
-                <TableCell className={stylez.noBorderBottom}>
+                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                  {BOOKING_COST}
+                </TableCell>
+                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                   cost of reservation <i>before</i> fees
                 </TableCell>
               </TableRow>
             )}
             <TableRow>
-              <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
-              <TableCell className={stylez.noBorderBottom}>
+              <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                *, /, +, or -
+              </TableCell>
+              <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`} colSpan={2}>
                 multiply, divide, add, or subtract
               </TableCell>
-              <TableCell className={stylez.noBorderBottom}>buttons</TableCell>
             </TableRow>
           </TableBody>
         </Table>

@@ -5,11 +5,13 @@ import Gv from "../grid/gv"
 import EntityViewSingle from "../entity-view/entity-view-single"
 import BookingCompositeRenderMeta from "../entity-render/booking-composite-render"
 import Gh from "../grid/gh"
-import { FormHelperText, Typography } from "@material-ui/core"
+import { FormHelperText, Theme, Typography } from "@material-ui/core"
 import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
 
-const styles = () => ({
-  layout: {},
+const styles = (theme: Theme) => ({
+  formHelperHeader: {
+    color: theme.palette.text.primary,
+  },
 })
 
 const useStyles = makeStyles(styles)
@@ -22,8 +24,10 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
     if (booking.status.toLowerCase().indexOf("book") >= 0) {
       return (
         <Gv squish>
-          <FormHelperText>This looks like a normal booking.</FormHelperText>
-          <FormHelperText>Hostfully does not report it as cancelled.</FormHelperText>
+          <FormHelperText className={classes.formHelperHeader}>
+            This looks like a normal booking.
+          </FormHelperText>
+          <FormHelperText>{"Hostfully says it's not a cancellation or blocked."}</FormHelperText>
         </Gv>
       )
     }
@@ -39,12 +43,12 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
     if (booking.status.toLowerCase().indexOf("archive") >= 0) {
       return (
         <Gv squish>
-          <FormHelperText color={"black"}>
-            {`Hostfully reports this booking simply as "${booking.status
-              .toLowerCase()
-              .replaceAll("_", " ")}."`}
+          <FormHelperText className={classes.formHelperHeader}>
+            <b>If</b> this booking was a cancellation, {"Kooptick can't tell."}
           </FormHelperText>
-          <FormHelperText>{"This is common, but we can't see cancellation status."}</FormHelperText>
+          <FormHelperText>
+            {"Hostfully doesn't report an archived booking's status."}
+          </FormHelperText>
         </Gv>
       )
     }
@@ -57,7 +61,7 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
     )
   }
   return (
-    <Gv className={classes.layout}>
+    <Gv>
       <Gh spread>
         <EntityViewSingle
           embed

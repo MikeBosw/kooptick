@@ -14,7 +14,7 @@ import { KooptianInvoices, useInvoices, useUpdateInvoice } from "../../../../lib
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { AddCircleOutline, ArrowBack, KeyboardArrowUp } from "@material-ui/icons"
+import { AddCircleOutline, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -27,8 +27,8 @@ import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewActivities } from "./invoice-view-activities"
 import InvoiceSummary from "./invoice-summary"
 import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booking-composite"
-import ContainedIconButton from "../../../contained-icon-button"
 import BookingEditor from "../../../booking-editor/booking-editor"
+import ContainedTextButton from "../../../contained-text-button"
 
 Arrays.extend()
 
@@ -48,8 +48,6 @@ const InvoicePage: React.FunctionComponent = () => {
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectActivities, setShowSelectActivities] = useState(false)
   const [bookingToEdit, setBookingToEdit] = useState<BookingComposite>()
-  // visibleBookingToEdit serves a purely cosmetic purpose. allows for gradual disappearance.
-  const [bookingsViewGoodbye, setBookingsViewGoodbye] = useState<boolean>()
   const updateInvoice = useUpdateInvoice()
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
     setBookingToEdit(b)
@@ -101,9 +99,18 @@ const InvoicePage: React.FunctionComponent = () => {
                       <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
                         Edit Booking
                       </Typography>
-                      <ContainedIconButton onClick={() => selectBookingToEdit(undefined)}>
-                        <KeyboardArrowUp />
-                      </ContainedIconButton>
+                      <Gh>
+                        <ContainedTextButton
+                          disabled={true}
+                          color={"secondary"}
+                          onClick={() => console.log("pretending to reset")}
+                        >
+                          Reset
+                        </ContainedTextButton>
+                        <ContainedTextButton onClick={() => selectBookingToEdit(undefined)}>
+                          Close
+                        </ContainedTextButton>
+                      </Gh>
                     </Gh>
                     <WithEntity
                       meta={BookingCompositeMeta.create()}
