@@ -5,7 +5,7 @@ import React, { useRef, useState } from "react"
 import { InvoiceValuation, InvoiceValuationFormula } from "../../entity/invoice-valuation"
 
 import { makeStyles } from "@material-ui/core/styles"
-import Focusable from "./focusable"
+import Focusable from "../focusable"
 import { FORBIDDEN_FORMULA_CHAR } from "../../lib/math/maths"
 import TextFieldAsLabel from "../text-field-as-label"
 import Gv from "../grid/gv"

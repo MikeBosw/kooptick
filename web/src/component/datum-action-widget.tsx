@@ -4,7 +4,7 @@ import { Delete, Done, Edit, Undo } from "@material-ui/icons"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { Fade, Theme } from "@material-ui/core"
-import Gh from "../grid/gh"
+import Gh from "./grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationButtons: {},

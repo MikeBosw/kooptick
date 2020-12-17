@@ -27,7 +27,7 @@ import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewActivities } from "./invoice-view-activities"
 import InvoiceSummary from "./invoice-summary"
 import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booking-composite"
-import ContainedIconButton from "../../../valuation/contained-icon-button"
+import ContainedIconButton from "../../../contained-icon-button"
 import BookingEditor from "../../../booking-editor/booking-editor"
 
 Arrays.extend()

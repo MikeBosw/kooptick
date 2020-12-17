@@ -1,9 +1,7 @@
-import { EditRounded, SvgIconComponent } from "@material-ui/icons"
-import { Button } from "@material-ui/core"
+import { Button, Theme } from "@material-ui/core"
 import React, { MouseEventHandler } from "react"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 
 const useStyles = makeStyles((theme: Theme) => ({
   squareButton: {

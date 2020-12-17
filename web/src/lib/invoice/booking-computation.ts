@@ -1,4 +1,4 @@
-import Booking, { AIRBNB_HOST_SERVICE_FEE } from "../../entity/booking"
+import { AIRBNB_HOST_SERVICE_FEE, HasBookingFields } from "../../entity/booking"
 import BookingValuation, {
   BookingFeeInit,
   BookingNamedFee,
@@ -149,12 +149,12 @@ class BookingValuationImpl implements BookingValuation {
     }
   }
 
-  computeIncomeCents(booking: Booking): number {
+  computeIncomeCents(booking: HasBookingFields): number {
     const scope = this.computeFieldScope(booking)
     return evaluateOrZero(this.netIncome.expression, scope) * 100
   }
 
-  computeFeeCents(feeId: string, booking: Booking): number | undefined {
+  computeFeeCents(feeId: string, booking: HasBookingFields): number | undefined {
     const fee = this.namedFees.find((f) => f.getId() === feeId)
     if (!fee) {
       return undefined
@@ -163,7 +163,7 @@ class BookingValuationImpl implements BookingValuation {
     return evaluateOrZero(feeId, scope) * 100
   }
 
-  computeFieldScope(booking?: Booking): { [k in string]: number } {
+  computeFieldScope(booking?: HasBookingFields): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
     scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
     this.namedFees.forEach((f) => {

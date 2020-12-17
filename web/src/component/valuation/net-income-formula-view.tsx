@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
-import BookingValuation from "../../entity/booking-valuation"
+import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
@@ -20,8 +20,8 @@ import CardDescription from "./card-description"
 import Gh from "../grid/gh"
 import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"
-import DatumActionWidget from "./datum-action-widget"
-import Focusable from "./focusable"
+import DatumActionWidget from "../datum-action-widget"
+import Focusable from "../focusable"
 import { Motion, spring } from "react-motion"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
@@ -64,7 +64,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   closing: boolean
   highlight: boolean
   setHighlight: (highlight: boolean) => void
-  onBeginEdit: () => void
+  onBeginEdit?: () => void
   advanced?: boolean
 }> = ({ valuation, closing, highlight, setHighlight, onBeginEdit, advanced }) => {
   const classes = useStyles()
@@ -157,7 +157,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     setValuationAttention(attention)
     if (attention === "focus") {
       if (!isEditing) {
-        onBeginEdit()
+        onBeginEdit && onBeginEdit()
       }
       setIsEditing(true)
       setHighlight(false)
@@ -264,12 +264,14 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                             }
                             return a_i < b_i ? -1 : 1
                           })
-                          .map((f) => {
+                          .map((f: BookingNamedFee) => {
                             return (
                               <TableRow key={f.getId()}>
                                 <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
                                 <TableCell className={stylez.noBorderBottom}>
-                                  {f.description || f.displayName}
+                                  {advanced && f.kind === "fee-kooptian"
+                                    ? f.expression
+                                    : f.description || f.displayName}
                                 </TableCell>
                               </TableRow>
                             )
