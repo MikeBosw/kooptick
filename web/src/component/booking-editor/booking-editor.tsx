@@ -46,9 +46,7 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
           <FormHelperText className={classes.formHelperHeader}>
             <b>If</b> this booking was a cancellation, {"Kooptick can't tell."}
           </FormHelperText>
-          <FormHelperText>
-            {"Hostfully doesn't report an archived booking's status."}
-          </FormHelperText>
+          <FormHelperText>{"Hostfully doesn't report status of archived bookings."}</FormHelperText>
         </Gv>
       )
     }
