@@ -312,6 +312,7 @@ export type BasicTableProps<T extends Entity<T>> = {
   disabled?: boolean
   noHeader?: boolean
   lockSort?: boolean
+  actionsDisabled?: boolean
   onEditClick?: (row: T) => void
   onDeleteClick?: (row: T) => void
 }
@@ -337,7 +338,6 @@ const ActionButtons: React.FunctionComponent<{
   onDeleteClick?: (row: unknown) => void
   disabled: boolean
 }> = ({ row, disabled, onEditClick, onDeleteClick }) => {
-  const classes = useStyles()
   if (!onEditClick && !onDeleteClick) {
     return <span />
   }
@@ -395,6 +395,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   entityMeta,
   tableBodyClass,
   disabled,
+  actionsDisabled,
 }: BasicTableDefaultProps<RowData>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
@@ -441,7 +442,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
             row={row}
             onEditClick={onEditClick as (row: unknown) => void}
             onDeleteClick={onDeleteClick as (row: unknown) => void}
-            disabled={!!disabled}
+            disabled={!!disabled || !!actionsDisabled}
           />
         )
       },
@@ -538,7 +539,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
         subtitle={subtitle || ""}
       />
       {(rows.length || undefined) && (
-        <Card elevation={3} className={bodyClass} onMouseEnter={showScrollBarOnce}>
+        <Card variant={"outlined"} className={bodyClass} onMouseEnter={showScrollBarOnce}>
           <TableContainer
             className={
               disabled ? `${classes.tableContainer} ${classes.disabled}` : classes.tableContainer

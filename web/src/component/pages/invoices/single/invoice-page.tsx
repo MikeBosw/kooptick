@@ -1,12 +1,20 @@
 import React, { useState } from "react"
-import { Card, CardContent, CardHeader, IconButton, Theme, Typography } from "@material-ui/core"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Collapse,
+  IconButton,
+  Theme,
+  Typography,
+} from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useRouter } from "next/router"
 import { KooptianInvoices, useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { AddCircleOutline, KeyboardArrowUp } from "@material-ui/icons"
+import { AddCircleOutline, ArrowBack, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -18,6 +26,9 @@ import InvoiceSelectActivities from "./invoice-select-activities"
 import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewActivities } from "./invoice-view-activities"
 import InvoiceSummary from "./invoice-summary"
+import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booking-composite"
+import ContainedIconButton from "../../../valuation/contained-icon-button"
+import BookingEditor from "../../../booking-editor/booking-editor"
 
 Arrays.extend()
 
@@ -36,7 +47,13 @@ const InvoicePage: React.FunctionComponent = () => {
     data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectActivities, setShowSelectActivities] = useState(false)
+  const [bookingToEdit, setBookingToEdit] = useState<BookingComposite>()
+  // visibleBookingToEdit serves a purely cosmetic purpose. allows for gradual disappearance.
+  const [bookingsViewGoodbye, setBookingsViewGoodbye] = useState<boolean>()
   const updateInvoice = useUpdateInvoice()
+  const selectBookingToEdit = (b: BookingComposite | undefined) => {
+    setBookingToEdit(b)
+  }
   return (
     <Layout restricted={true}>
       <Card>
@@ -65,6 +82,7 @@ const InvoicePage: React.FunctionComponent = () => {
               <IconButton
                 color={"secondary"}
                 onClick={() => setShowSelectBookings(!showSelectBookings)}
+                disabled={!!bookingToEdit}
               >
                 {showSelectBookings ? <KeyboardArrowUp /> : <AddCircleOutline />}
               </IconButton>
@@ -75,15 +93,45 @@ const InvoicePage: React.FunctionComponent = () => {
               onSave={() => setShowSelectBookings(false)}
               onCancel={() => setShowSelectBookings(false)}
             />
-            <WithEntity
-              meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoices}
-              getEntity={getInvoice}
-              component={InvoiceViewBookings}
-              componentProps={{
-                onEdit: (b) => console.log("fake edit:", b),
-              }}
-            />
+            <Collapse
+              in={!bookingToEdit}
+              timeout={{ appear: 200, enter: 200, exit: 200 }}
+              onEntering={() => setBookingsViewGoodbye(false)}
+              onExiting={() => setBookingsViewGoodbye(true)}
+            >
+              <div>
+                <WithEntity
+                  meta={InvoiceCompositeRenderMeta.create()}
+                  useStream={useInvoices}
+                  getEntity={getInvoice}
+                  component={InvoiceViewBookings}
+                  componentProps={{
+                    onEdit: (b) => selectBookingToEdit(b),
+                    actionsDisabled: showSelectBookings,
+                  }}
+                />
+              </div>
+            </Collapse>
+            <Collapse
+              timeout={{ appear: 200, enter: 200, exit: 200 }}
+              in={!!bookingToEdit && bookingsViewGoodbye}
+            >
+              <Card variant={"outlined"}>
+                <CardContent>
+                  <Gv>
+                    <ContainedIconButton onClick={() => selectBookingToEdit(undefined)}>
+                      <ArrowBack />
+                    </ContainedIconButton>
+                    <WithEntity
+                      meta={BookingCompositeMeta.create()}
+                      useStream={useInvoices}
+                      getEntity={() => bookingToEdit || BookingCompositeMeta.missing()}
+                      component={BookingEditor}
+                    />
+                  </Gv>
+                </CardContent>
+              </Card>
+            </Collapse>
             <div />
             <Gh left>
               <Typography variant={"h5"}>Activities</Typography>

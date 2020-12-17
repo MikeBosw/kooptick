@@ -1,6 +1,8 @@
 import { entityMetaFactory } from "../../entity/entity"
 import { timeRangeToDateStr, tsToDateStr } from "../../lib/time/time"
 import { BookingCompositeMeta } from "../../entity/booking-composite"
+import { centsToDollarString } from "../../lib/money/money"
+import { computeNetFeeCents, computePayoutCents } from "../../lib/invoice/invoice-computation"
 
 const BookingCompositeRenderMeta = entityMetaFactory(() =>
   BookingCompositeMeta.builder()
@@ -9,6 +11,10 @@ const BookingCompositeRenderMeta = entityMetaFactory(() =>
     .withRender("range", timeRangeToDateStr)
     .withRender("guest", (g) => g?.split(" ").first() || "")
     .withRender("status", (s) => s.replaceAll("_", " ").toLowerCase().split(" ")[0])
+    .withRender("bookingCostCents", (r, b) =>
+      centsToDollarString(computePayoutCents(b, b.valuation))
+    )
+    .withRender("feeCentsByName", (f, b) => centsToDollarString(computeNetFeeCents(b, b.valuation)))
     .build()
 )
 
