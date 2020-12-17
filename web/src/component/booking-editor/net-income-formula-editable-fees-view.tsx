@@ -1,0 +1,247 @@
+import React, { useRef, useState } from "react"
+import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
+import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
+import { AlertError } from "../../lib/alerts/alerts"
+import { toSentenceCase } from "../../lib/text/text"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Theme,
+} from "@material-ui/core"
+import Gv from "../grid/gv"
+import CardDescription from "../card-description"
+import Gh from "../grid/gh"
+import { makeStyles } from "@material-ui/core/styles"
+import stylez from "../../styles/Common.module.css"
+import DatumActionWidget from "../datum-action-widget"
+import Focusable from "../focusable"
+import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
+import { useAlerts } from "../../lib/alerts/alerts-context"
+import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
+import BookingComposite from "../../entity/booking-composite"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  valuationEditorCardContent: {
+    paddingBottom: theme.spacing(),
+    "&:last-child": {
+      paddingBottom: theme.spacing(),
+    },
+  },
+  valuationTextField: {
+    width: theme.spacing() * 40,
+    marginBottom: 0,
+  },
+  textField: {
+    marginTop: theme.spacing(),
+    marginBottom: theme.spacing() * 2,
+  },
+  textInput: {
+    fontSize: "0.925rem",
+  },
+  textInputReadOnly: {
+    color: theme.palette.text.primary,
+    fontSize: "0.925rem",
+  },
+
+  noMarginBottom: {
+    marginBottom: 0,
+  },
+  netIncomeActions: {
+    // for buttons to align with text field
+    marginBottom: theme.spacing() * 2,
+  },
+}))
+
+const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
+  booking: BookingComposite
+  advanced?: boolean
+}> = ({ booking, advanced }) => {
+  const classes = useStyles()
+  const { valuation } = booking
+  const [editText, setEditText] = useState(valuation.netIncome.expression)
+  const [formulaError, setFormulaError] = useState("")
+  const [, setValuationAttention] = useState<"focus" | "blur">("blur")
+  const [isEditing, setIsEditing] = useState(false)
+  const valuationTextFieldRef = useRef(null)
+  const updateValuation = useUpdateBookingValuation()
+  const { alerter } = useAlerts()
+
+  const valuationHelperTextFn = () => {
+    if (formulaError) {
+      return formulaError
+    }
+    return "You can use the terms below, as well as numbers."
+  }
+  const editNetIncome = () => {
+    (valuationTextFieldRef.current as Focusable | null)?.focus()
+  }
+  const saveRevenue = (expression: string) => {
+    const invalidChar = expression.match(FORBIDDEN_FORMULA_CHAR)
+    const textFieldRef = valuationTextFieldRef.current as Focusable | null
+    if (invalidChar) {
+      setFormulaError(`"${invalidChar[0]}" is not a valid character.`)
+      return
+    }
+    let newValuation: BookingValuation
+    try {
+      newValuation = bookingValuationCopy(valuation, { netIncome: { expression } })
+    } catch (e) {
+      textFieldRef?.focus()
+      const error = `${(e instanceof AlertError ? e.cause : e).message}`.toLowerCase().trim()
+      const { badCharIndex, humanFriendlyError } = parseMathError(error, expression)
+      if (badCharIndex !== undefined) {
+        textFieldRef?.setSelectionRange(badCharIndex, badCharIndex)
+      }
+      setFormulaError(`${toSentenceCase(humanFriendlyError)}.`)
+      return
+    }
+    setEditText(newValuation.netIncome.expression)
+    updateValuation(newValuation)
+      .then(() => {
+        setIsEditing(false)
+        textFieldRef?.blur()
+      })
+      .catch((e) => {
+        alerter.tellKooptian(
+          e instanceof AlertError
+            ? toSentenceCase(e.message)
+            : "Oh no! An error occurred.\nPlease try again in a minute."
+        )
+      })
+  }
+  const reviseEditText = (expression: string) => {
+    if (expression.match(FORBIDDEN_FORMULA_CHAR)) {
+      return
+    }
+    if (expression.trim() !== editText.trim()) {
+      setFormulaError("")
+    }
+    setEditText(expression.toLowerCase())
+  }
+  const onValuationAttention = (attention: "focus" | "blur") => {
+    setValuationAttention(attention)
+    if (attention === "focus") {
+      setIsEditing(true)
+    }
+  }
+  return (
+    <Gv>
+      <CardDescription>
+        What does the <b>client</b> earn for this booking?
+      </CardDescription>
+
+      <Gh>
+        <TextField
+          size={"small"}
+          inputProps={{
+            className: classes.textInput,
+            onKeyPress: (e) => {
+              if (e.key !== "Enter") {
+                return
+              }
+              e.preventDefault()
+              saveRevenue(editText)
+            },
+          }}
+          InputProps={{
+            onBlur: () => onValuationAttention("blur"),
+            onFocus: () => onValuationAttention("focus"),
+          }}
+          label={"Booking Income (Client)"}
+          value={isEditing ? editText : valuation.netIncome.expression}
+          variant={"outlined"}
+          className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
+          inputRef={valuationTextFieldRef}
+          onChange={(e) => {
+            reviseEditText(e.target.value)
+          }}
+          multiline={true}
+          helperText={valuationHelperTextFn()}
+          FormHelperTextProps={{}}
+          error={!!formulaError}
+        />
+        <div className={classes.netIncomeActions}>
+          <DatumActionWidget
+            isEditing={isEditing}
+            erroneous={!!formulaError}
+            onBeginToEdit={editNetIncome}
+            onSave={() => saveRevenue(editText)}
+            onCancel={() => {
+              reviseEditText(valuation.netIncome.expression)
+              setIsEditing(false)
+            }}
+          />
+        </div>
+      </Gh>
+      <Gv>
+        <Table size={"small"} cellSpacing={0}>
+          <TableHead>
+            <TableRow>
+              <TableCell>Term</TableCell>
+              <TableCell>Amount</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {!advanced && (
+              <TableRow>
+                <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
+                <TableCell className={stylez.noBorderBottom}>
+                  the payout amount from Airbnb
+                </TableCell>
+              </TableRow>
+            )}
+            {[...valuation.namedFees]
+              .filter((f) => advanced || !f.advanced)
+              .filter((f) => !f.omitFromIncomeExplanation)
+              .sortStable((a, b) => {
+                const a_i = valuation.netIncome.expression.indexOf(a.getId())
+                const b_i = valuation.netIncome.expression.indexOf(b.getId())
+                if (a_i === b_i) {
+                  if (a.kind !== b.kind) {
+                    return a.kind.localeCompare(b.kind)
+                  }
+                  return a.getId().localeCompare(b.getId())
+                }
+                if (a_i === -1 || b_i === -1) {
+                  return a_i >= 0 ? -1 : 1
+                }
+                return a_i < b_i ? -1 : 1
+              })
+              .map((f: BookingNamedFee) => {
+                return (
+                  <TableRow key={f.getId()}>
+                    <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
+                    <TableCell className={stylez.noBorderBottom}>
+                      {advanced && f.kind === "fee-kooptian"
+                        ? f.expression
+                        : f.description || f.displayName}
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            {advanced && (
+              <TableRow>
+                <TableCell className={stylez.noBorderBottom}>{BOOKING_COST}</TableCell>
+                <TableCell className={stylez.noBorderBottom}>
+                  cost of reservation <i>before</i> fees
+                </TableCell>
+              </TableRow>
+            )}
+            <TableRow>
+              <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
+              <TableCell className={stylez.noBorderBottom}>
+                multiply, divide, add, or subtract
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Gv>
+    </Gv>
+  )
+}
+
+export default NetIncomeFormulaEditableFeesView

@@ -5,7 +5,8 @@ import Gv from "../grid/gv"
 import EntityViewSingle from "../entity-view/entity-view-single"
 import BookingCompositeRenderMeta from "../entity-render/booking-composite-render"
 import Gh from "../grid/gh"
-import { Typography } from "@material-ui/core"
+import { FormHelperText, Typography } from "@material-ui/core"
+import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
 
 const styles = () => ({
   layout: {},
@@ -20,33 +21,30 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
   const statusInfo = () => {
     if (booking.status.toLowerCase().indexOf("book") >= 0) {
       return (
-        <Gv>
-          <Typography variant={"body2"}>This looks like a normal booking.</Typography>
-          <Typography variant={"body2"}>Hostfully does not report it as cancelled.</Typography>
+        <Gv squish>
+          <FormHelperText>This looks like a normal booking.</FormHelperText>
+          <FormHelperText>Hostfully does not report it as cancelled.</FormHelperText>
         </Gv>
       )
     }
     if (booking.status.toLowerCase().indexOf("cancel") >= 0) {
       return (
-        <Gv>
-          <Typography variant={"body2"}>This appears to be a cancellation.</Typography>
-          <Typography variant={"body2"}>Hostfully does not report refunds.</Typography>
-          <Typography variant={"body2"}>You may need to update the net income.</Typography>
+        <Gv squish>
+          <FormHelperText error>This appears to be a cancellation.</FormHelperText>
+          <FormHelperText>Hostfully does not report refunds.</FormHelperText>
+          <FormHelperText>You may need to update the net income.</FormHelperText>
         </Gv>
       )
     }
     if (booking.status.toLowerCase().indexOf("archive") >= 0) {
       return (
-        <Gv>
-          <Typography
-            variant={"body2"}
-          >{`Hostfully reports this booking as "${booking.status
+        <Gv squish>
+          <FormHelperText color={"black"}>
+            {`Hostfully reports this booking simply as "${booking.status
               .toLowerCase()
-              .replaceAll("_", " ")}."`}</Typography>
-          <Typography variant={"body2"}>
-            {"Was this a normal booking? Cancelled? Blocked?"}
-          </Typography>
-          <Typography variant={"body2"}>{"Its original status is not reported."}</Typography>
+              .replaceAll("_", " ")}."`}
+          </FormHelperText>
+          <FormHelperText>{"This is common, but we can't see cancellation status."}</FormHelperText>
         </Gv>
       )
     }
@@ -71,6 +69,7 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
         />
         <Gv>{statusInfo()}</Gv>
       </Gh>
+      <NetIncomeFormulaEditableFeesView booking={booking} />
     </Gv>
   )
 }
