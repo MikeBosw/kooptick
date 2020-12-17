@@ -1,9 +1,8 @@
 import React from "react"
-import Gh from "../grid/gh"
-import { Typography } from "@material-ui/core"
+import Gh from "./grid/gh"
+import { Theme } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 
 const useStyles = makeStyles((theme: Theme) => ({
   cardHeaderContrasting: {

@@ -16,7 +16,7 @@ import {
   Theme,
 } from "@material-ui/core"
 import Gv from "../grid/gv"
-import CardDescription from "./card-description"
+import CardDescription from "../card-description"
 import Gh from "../grid/gh"
 import { makeStyles } from "@material-ui/core/styles"
 import stylez from "../../styles/Common.module.css"

@@ -1,4 +1,4 @@
-import CardDescription from "./card-description"
+import CardDescription from "../card-description"
 import { Card, CardContent, Theme } from "@material-ui/core"
 import Gh from "../grid/gh"
 import React, { useRef, useState } from "react"
