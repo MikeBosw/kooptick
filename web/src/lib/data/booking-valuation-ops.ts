@@ -16,6 +16,7 @@ import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import JsonSafe from "../json-safe"
 import { useEffect, useState } from "react"
+import { bookingValuationCopy } from "../invoice/booking-computation"
 
 interface BookingValuations {
   readonly valuations: readonly BookingValuation[]
@@ -180,10 +181,11 @@ export const useCreateBookingValuation = (): ((
     if (errors) {
       throw new Error(`error creating booking: ${JsonSafe.stringify(errors)}`)
     }
-    if (!data?.insert_booking_valuation_one?.id) {
+    const id = data?.insert_booking_valuation_one?.id
+    if (!id) {
       throw new Error(`error creating booking - no id was returned: ${JsonSafe.stringify(data)}`)
     }
-    const result = { ...valuation, id: data?.insert_booking_valuation_one?.id }
+    const result = bookingValuationCopy(valuation, { id })
     console.log("created booking valuation:", result)
     return result
   }

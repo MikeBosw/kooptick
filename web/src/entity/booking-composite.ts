@@ -1,7 +1,7 @@
-import { Entity, entityMetaFactory } from "./entity"
+import { Entity, EntityMeta, entityMetaFactory } from "./entity"
 import { compareTimeRange, TimeRange } from "../lib/time/time"
 import BookingValuation from "./booking-valuation"
-import { HasBookingFields } from "./booking"
+import Booking, { HasBookingFields } from "./booking"
 
 export default interface BookingComposite extends HasBookingFields, Entity<BookingComposite> {
   readonly kind: "bookingComposite"
@@ -35,3 +35,15 @@ export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
     valuation: { name: "Valuation" },
   },
 }))
+
+export const asBookingComposite = (
+  { booking, valuation }: { booking: Booking; valuation: BookingValuation },
+  meta: EntityMeta<BookingComposite>
+): BookingComposite => {
+  return {
+    ...booking,
+    meta,
+    valuation: valuation,
+    kind: "bookingComposite",
+  }
+}

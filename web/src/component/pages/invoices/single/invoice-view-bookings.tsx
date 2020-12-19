@@ -5,7 +5,7 @@ import { Typography } from "@material-ui/core"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import { makeStyles } from "@material-ui/core/styles"
-import BookingComposite from "../../../../entity/booking-composite"
+import BookingComposite, { asBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 
 const useStyles = makeStyles(() => ({
@@ -43,14 +43,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
         }}
         fields={["range", "bookingCostCents", "feeCentsByName", "status"]}
         meta={meta}
-        getEntities={() =>
-          invoice.bookings.map((b) => ({
-            ...b.booking,
-            meta,
-            valuation: b.valuation,
-            kind: "bookingComposite",
-          }))
-        }
+        getEntities={() => invoice.bookings.map((b) => asBookingComposite(b, meta))}
         embed
         onRowClick={() => {
           // do nothing here

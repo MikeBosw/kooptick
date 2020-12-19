@@ -1,20 +1,12 @@
 import React, { useState } from "react"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Collapse,
-  IconButton,
-  Theme,
-  Typography,
-} from "@material-ui/core"
+import { Card, CardContent, CardHeader, Collapse, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useRouter } from "next/router"
 import { KooptianInvoices, useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import { Add, AddCircleOutline, ExpandMore, KeyboardArrowUp } from "@material-ui/icons"
+import { Add, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -26,12 +18,16 @@ import InvoiceSelectActivities from "./invoice-select-activities"
 import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewActivities } from "./invoice-view-activities"
 import InvoiceSummary from "./invoice-summary"
-import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booking-composite"
+import BookingComposite, {
+  asBookingComposite,
+  BookingCompositeMeta,
+} from "../../../../entity/booking-composite"
 import BookingEditor from "../../../booking-editor/booking-editor"
 import ContainedTextButton from "../../../contained-text-button"
 import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
 import { bookingValuationCopy } from "../../../../lib/invoice/booking-computation"
 import ContainedIconButton from "../../../contained-icon-button"
+import { be } from "../../../../lib/nulls"
 
 Arrays.extend()
 
@@ -58,7 +54,10 @@ const InvoicePage: React.FunctionComponent = () => {
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data } = useInvoices()
-  const cloneBookingValuation = async (oldInvoice: InvoiceComposite, b: BookingComposite) => {
+  const cloneBookingValuation = async (
+    oldInvoice: InvoiceComposite,
+    b: BookingComposite
+  ): Promise<BookingComposite> => {
     const newValuation = await createBookingValuation(
       bookingValuationCopy(b.valuation, { isDefault: false })
     )
@@ -68,10 +67,11 @@ const InvoicePage: React.FunctionComponent = () => {
         if (bc.booking.id !== b.id) {
           return bc
         }
-        return { ...bc, valuation: newValuation }
+        return { booking: bc.booking, valuation: newValuation }
       }),
     }
     await updateInvoice(oldInvoice, newInvoice)
+    return asBookingComposite(be(newInvoice.bookings.find((bc) => bc.booking.id === b.id)), b.meta)
   }
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
     if (!b) {
@@ -88,12 +88,19 @@ const InvoicePage: React.FunctionComponent = () => {
       // this is some sort of weird intermediate data loading state, sigh; hopefully never happens
       return
     }
-    console.log("creating custom valuation for booking", b.id, " - was:", b.valuation)
     setBookingUpdateInProgress(true)
     cloneBookingValuation(invoice, b)
-      .then(() => {
-        setBookingToEdit(b)
-        setBookingToEditInView(b)
+      .then((custom) => {
+        console.log(
+          "created custom valuation for booking",
+          b.id,
+          " - was:",
+          b.valuation,
+          "now:",
+          custom.valuation
+        )
+        setBookingToEdit(custom)
+        setBookingToEditInView(custom)
       })
       .finally(() => setBookingUpdateInProgress(false))
   }
