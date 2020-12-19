@@ -167,7 +167,13 @@ class BookingValuationImpl implements BookingValuation {
     const scope: { [k in string]: number } = {}
     scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
     this.namedFees.forEach((f) => {
-      if (f.kind !== "fee-vendor") {
+      if (f.overrideCents === undefined) {
+        return
+      }
+      scope[f.getId()] = f.overrideCents
+    })
+    this.namedFees.forEach((f) => {
+      if (f.kind !== "fee-vendor" || f.overrideCents !== undefined) {
         return
       }
       scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
@@ -176,7 +182,7 @@ class BookingValuationImpl implements BookingValuation {
       return evaluateOrZero(formula.expression, scope)
     }
     this.namedFees.forEach((f) => {
-      if (f.kind !== "fee-kooptian") {
+      if (f.kind !== "fee-kooptian" || f.overrideCents !== undefined) {
         return
       }
       scope[f.getId()] = compute(f)

@@ -11,6 +11,7 @@ export type KooptianFee = {
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
+  overrideCents?: number
 }
 
 export type VendorFee = {
@@ -25,6 +26,7 @@ export type VendorFee = {
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
+  overrideCents?: number
 }
 
 export type BookingValuationFormula = {
