@@ -5,6 +5,7 @@ import { Entity, EntityField, EntityMeta } from "../../entity/entity"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import EntityView from "./entity-view"
+import ContainedTextButton from "../contained-text-button"
 
 const useStyles = makeStyles(() => ({
   zero: {
@@ -67,28 +68,26 @@ const EntitySelect = <T extends Entity<T>>(props: {
           <span />
         </Gh>
         <Gh>
-          <Button
+          <ContainedTextButton
             onClick={() => {
               setFrozenVerb({ oldVerb: verb })
               onSave(selection)
             }}
-            variant={"contained"}
             color={"secondary"}
             disabled={selection.length === 0 || isSaving}
           >
             {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
-          </Button>
+          </ContainedTextButton>
           {onCancel && (
-            <Button
+            <ContainedTextButton
               onClick={() => {
                 setSelection([])
                 onCancel()
               }}
-              variant={"contained"}
               color={"primary"}
             >
               Cancel
-            </Button>
+            </ContainedTextButton>
           )}
         </Gh>
       </Gh>

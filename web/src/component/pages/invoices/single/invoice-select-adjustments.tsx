@@ -1,30 +1,75 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import Accordion from "@material-ui/core/Accordion"
-import { AccordionDetails, AccordionSummary } from "@material-ui/core"
+import {
+  AccordionDetails,
+  AccordionSummary,
+  Card,
+  CardContent,
+  Typography,
+} from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
 import Gv from "../../../grid/gv"
 import EntitySelect from "../../../entity-view/entity-select"
-import { ActivityMeta } from "../../../../entity/activity"
+import Activity, { ActivityMeta } from "../../../../entity/activity"
 import InvoiceComposite from "../../../../entity/invoice-composite"
+import EntityViewSingle from "../../../entity-view/entity-view-single"
+import { EntityMeta } from "../../../../entity/entity"
+import Gh from "../../../grid/gh"
+import ContainedTextButton from "../../../contained-text-button"
+
+const newActivity = (meta: EntityMeta<Activity>): Activity => ({
+  meta: meta,
+  kind: "activity",
+  name: "New Line Item",
+  details: "",
+  happenedTs: new Date().getTime(),
+  costCents: 1000,
+  id: "<id>",
+})
 
 const InvoiceSelectAdjustments: React.FunctionComponent<{
   show: boolean
   entity: InvoiceComposite
 }> = ({ show, entity: invoice }) => {
+  const meta = ActivityMeta.create()
+  const [activity, setActivity] = useState(newActivity(meta))
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
-        <Gv>
-          <EntitySelect
-            meta={ActivityMeta.create()}
-            fields={["name", "costCents"]}
-            entities={invoice.activities}
-            onSave={() => undefined}
-            isSaving={false}
-            obscured={!show}
-          />
-        </Gv>
+        <Card variant={"outlined"}>
+          <CardContent>
+            <Gv spacious>
+              <Gh spread>
+                <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                  Create Adjustment
+                </Typography>
+                <Gh right>
+                  <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
+                  <ContainedTextButton color={"primary"}>Cancel</ContainedTextButton>
+                </Gh>
+              </Gh>
+
+              <EntityViewSingle
+                horizontal
+                useStream={() => ({ data: { invoice }, loading: false })}
+                getEntity={() => activity}
+                update={async (prev, next) => setActivity(next)}
+                fields={["name", "happenedTs", "costCents"]}
+                meta={meta}
+                embed
+              />
+              <EntitySelect
+                meta={meta}
+                fields={["name", "costCents"]}
+                entities={invoice.activities}
+                onSave={() => undefined}
+                isSaving={false}
+                obscured={!show}
+              />
+            </Gv>
+          </CardContent>
+        </Card>
       </AccordionDetails>
     </Accordion>
   )

@@ -7,6 +7,7 @@ import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { DateRangePicker } from "react-dates"
 import EntityView from "./entity-view"
+import ContainedTextButton from "../contained-text-button"
 
 const useStyles = makeStyles(() => ({
   zero: {
@@ -130,30 +131,28 @@ const EntitySelectByDate = <
           />
         </Gh>
         <Gh>
-          <Button
+          <ContainedTextButton
             onClick={() => {
               setFrozenVerb({ oldVerb: verb })
               onSave(selection)
             }}
-            variant={"contained"}
             color={"secondary"}
             disabled={selection.length === 0 || isSaving}
           >
             {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
-          </Button>
+          </ContainedTextButton>
           {onCancel && (
-            <Button
+            <ContainedTextButton
               onClick={() => {
                 setSelection([])
                 setStartDate(null)
                 setEndDate(null)
                 onCancel()
               }}
-              variant={"contained"}
               color={"primary"}
             >
               Cancel
-            </Button>
+            </ContainedTextButton>
           )}
         </Gh>
       </Gh>

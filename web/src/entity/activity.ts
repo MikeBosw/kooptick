@@ -17,9 +17,9 @@ export const ActivityMeta = entityMetaFactory<Activity>(() => ({
     plural: "activities",
   },
   fields: {
-    name: { name: "Name" },
-    happenedTs: { name: "Date", order: "desc" },
-    costCents: { name: "Cost" },
-    details: { name: "Details" },
+    name: { name: "Name", modifiable: true },
+    happenedTs: { name: "Date", order: "desc", modifiable: true, contentType: "timestamp" },
+    costCents: { name: "Cost", modifiable: true, contentType: "cents" },
+    details: { name: "Details", modifiable: true },
   },
 }))

@@ -33,6 +33,9 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
 }): ReactElement {
   const { data, loading } = useStream()
   const [isUpdating, setIsUpdating] = useState(false)
+  const [fieldThatShouldGetFocusAfterSave, setFieldThatShouldGetFocusAfterSave] = useState<
+    EntityField<T>
+  >()
   useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, loading, [loading])
 
   const entity = data && asEntity(getEntity(data))
@@ -67,11 +70,20 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                 disabled={isUpdating}
                 entity={entity}
                 field={field}
+                squish={horizontal}
                 onUpdate={(prev, next) => {
+                  setFieldThatShouldGetFocusAfterSave(field)
                   setIsUpdating(true)
-                  update(prev, next).finally(() => setIsUpdating(false))
+                  update(prev, next).finally(() => {
+                    setIsUpdating(false)
+                  })
                 }}
-                focus={field === focus}
+                focus={focus === field || fieldThatShouldGetFocusAfterSave === field}
+                onBlur={() => {
+                  if (fieldThatShouldGetFocusAfterSave === field) {
+                    setFieldThatShouldGetFocusAfterSave(undefined)
+                  }
+                }}
               />
             </Gh>
           )
