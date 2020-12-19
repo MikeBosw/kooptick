@@ -65,7 +65,7 @@ public final class EntityTestSupport {
   public static ImportState createImportState(UUID requestId) {
     return new ImportState(
         new ImportRequestId(requestId),
-        0,
+        0L,
         Vendor.HOSTFULLY,
         ImportStatus.IN_PROGRESS,
         ImmutableList.of("because I failed this one time"),

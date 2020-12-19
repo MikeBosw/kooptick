@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public record ImportState(
     ImportRequestId requestId,
-    int version,
+    Long version,
     Vendor vendor,
     ImportStatus status,
     ImmutableList<String> failures,
@@ -26,7 +26,7 @@ public record ImportState(
   public static ImportState blank(ImportRequestId requestId, Vendor vendor) {
     return new ImportState(
         requestId,
-        0,
+        0L,
         vendor,
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,

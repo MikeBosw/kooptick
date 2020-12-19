@@ -231,7 +231,24 @@ public final class IntegrationScheduler {
     var transformation = runTasklet(request, tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
     ImportTask ourTaskUpdate =
-        taskByRequest.computeIfPresent(request, (r, t) -> transformation.transform(t));
+        taskByRequest.computeIfPresent(
+            request,
+            (r, t) -> {
+              ImportTask result = transformation.transform(t);
+              if (result.importState().status() == ImportStatus.TERMINATED
+                  && result.waitUntil().orElse(Instant.MIN).isBefore(clock.rightNow())) {
+                logger.atInfo().log(
+                    "pausing successful import for %s minutes",
+                    SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get());
+                return result.withHiatus(
+                    clock
+                        .rightNow()
+                        .plus(
+                            Duration.ofMinutes(
+                                SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get())));
+              }
+              return result;
+            });
     // Let the import persistence thread know there's something new to persist.
     if (ourTaskUpdate != null) {
       var ourStateUpdate = ourTaskUpdate.importState();
@@ -527,6 +544,9 @@ public final class IntegrationScheduler {
           if (!taskByRequest.remove(importFromDb.request(), task)) {
             return;
           }
+          logger.atInfo().log(
+              "%s: deleted old task for import request %s because the task is ready for a rerun",
+              Thread.currentThread().getName(), importFromDb.request().id());
         }
       }
       enqueue(importFromDb.request(), persistableState.state(), isRerun);
