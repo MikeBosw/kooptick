@@ -1,0 +1,111 @@
+import React, { ReactElement, useEffect, useState } from "react"
+import { Button, Typography } from "@material-ui/core"
+import { makeStyles } from "@material-ui/styles"
+import { Entity, EntityField, EntityMeta } from "../../entity/entity"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
+import EntityView from "./entity-view"
+
+const useStyles = makeStyles(() => ({
+  zero: {
+    width: 0,
+    height: 0,
+    display: "none",
+  },
+  allowOverflow: {
+    overflow: "visible",
+  },
+  invisible: {
+    visibility: "hidden",
+  },
+  translucent: {
+    opacity: 0.25,
+  },
+  selectEntitiesTable: {
+    height: "30vh",
+  },
+}))
+
+const EntitySelect = <T extends Entity<T>>(props: {
+  meta: EntityMeta<T>
+  fields: readonly EntityField<T>[]
+  entities: readonly T[]
+  onSave: (selection: readonly T[]) => void
+  isSaving: boolean
+  obscured: boolean
+  verb?: string
+  onCancel?: () => void
+}): ReactElement => {
+  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured } = props
+  const classes = useStyles()
+  const [selection, setSelection] = useState<readonly T[]>([])
+  const [frozenVerb, setFrozenVerb] = useState<{ oldVerb: string | undefined } | undefined>()
+  useEffect(() => {
+    if (obscured) {
+      const t = setTimeout(() => {
+        setSelection([])
+        setFrozenVerb(undefined)
+      }, 500)
+      return () => clearTimeout(t)
+    }
+  }, [obscured])
+
+  if (!entities.length) {
+    return <span />
+  }
+
+  return (
+    <Gv>
+      <Gh>
+        <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+          Which {meta.words.plural} would you like to{" "}
+          {(frozenVerb ? frozenVerb.oldVerb : verb) || "include"}?
+        </Typography>
+      </Gh>
+      <Gh spread>
+        <Gh>
+          <span />
+        </Gh>
+        <Gh>
+          <Button
+            onClick={() => {
+              setFrozenVerb({ oldVerb: verb })
+              onSave(selection)
+            }}
+            variant={"contained"}
+            color={"secondary"}
+            disabled={selection.length === 0 || isSaving}
+          >
+            {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
+          </Button>
+          {onCancel && (
+            <Button
+              onClick={() => {
+                setSelection([])
+                onCancel()
+              }}
+              variant={"contained"}
+              color={"primary"}
+            >
+              Cancel
+            </Button>
+          )}
+        </Gh>
+      </Gh>
+      <EntityView<T, readonly T[]>
+        useStream={() => ({ data: entities, loading: false })}
+        getEntities={() => entities}
+        fields={fields}
+        meta={meta}
+        embed
+        selectionState={[selection, setSelection]}
+        tableProps={{
+          tableBodyClass: classes.selectEntitiesTable,
+          lockSort: true,
+        }}
+      />
+    </Gv>
+  )
+}
+
+export default EntitySelect

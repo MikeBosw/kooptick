@@ -45,6 +45,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const { id } = router.query
   const getInvoice = (data: KooptianInvoices) =>
     data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
+  const [everDidAnything, setEverDidAnything] = useState(false)
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
@@ -75,6 +76,7 @@ const InvoicePage: React.FunctionComponent = () => {
     return asBookingComposite(be(newInvoice.bookings.find((bc) => bc.booking.id === b.id)), b.meta)
   }
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
+    setEverDidAnything(true)
     if (!b) {
       setBookingToEdit(b)
       // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
@@ -116,7 +118,7 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoices}
               getEntity={getInvoice}
               fields={["client", "name"]}
-              focus={bookingToEditInView ? undefined : "name"}
+              focus={everDidAnything ? undefined : "name"}
               meta={InvoiceCompositeRenderMeta.create()}
               update={async (prev, next) => {
                 await updateInvoice(prev, next)
@@ -134,7 +136,10 @@ const InvoicePage: React.FunctionComponent = () => {
               <ContainedIconButton
                 wee
                 color={"secondary"}
-                onClick={() => setShowSelectBookings(!showSelectBookings)}
+                onClick={() => {
+                  setEverDidAnything(true)
+                  setShowSelectBookings(!showSelectBookings)
+                }}
                 disabled={!!bookingToEdit}
               >
                 {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
@@ -220,12 +225,21 @@ const InvoicePage: React.FunctionComponent = () => {
               <ContainedIconButton
                 wee
                 color={showSelectAdjustments ? "primary" : "secondary"}
-                onClick={() => setShowSelectAdjustments(!showSelectAdjustments)}
+                onClick={() => {
+                  setEverDidAnything(true)
+                  setShowSelectAdjustments(!showSelectAdjustments)
+                }}
               >
                 {showSelectAdjustments ? <KeyboardArrowUp /> : <Add />}
               </ContainedIconButton>
             </Gh>
-            <InvoiceSelectAdjustments invoiceId={`${id}`} show={showSelectAdjustments} />
+            <WithEntity
+              meta={InvoiceCompositeRenderMeta.create()}
+              useStream={useInvoices}
+              getEntity={getInvoice}
+              component={InvoiceSelectAdjustments}
+              componentProps={{ show: showSelectAdjustments }}
+            />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoices}
