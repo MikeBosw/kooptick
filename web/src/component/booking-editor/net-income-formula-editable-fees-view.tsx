@@ -36,7 +36,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
   },
   valuationTextField: {
-    width: theme.spacing() * 40,
+    width: theme.spacing() * 45,
     marginBottom: 0,
   },
   textField: {

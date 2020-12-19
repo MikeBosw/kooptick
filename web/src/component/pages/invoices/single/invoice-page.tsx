@@ -52,6 +52,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const [showSelectActivities, setShowSelectActivities] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
   const [bookingToEdit, setBookingToEdit] = useState<BookingComposite>()
+  const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
   // this state exists purely for cosmetic reasons - prevents a size flickering.
   const [bookingToEditInView, setBookingToEditInView] = useState<BookingComposite>()
   const updateInvoice = useUpdateInvoice()
@@ -88,10 +89,13 @@ const InvoicePage: React.FunctionComponent = () => {
       return
     }
     console.log("creating custom valuation for booking", b.id, " - was:", b.valuation)
-    cloneBookingValuation(invoice, b).then(() => {
-      setBookingToEdit(b)
-      setBookingToEditInView(b)
-    })
+    setBookingUpdateInProgress(true)
+    cloneBookingValuation(invoice, b)
+      .then(() => {
+        setBookingToEdit(b)
+        setBookingToEditInView(b)
+      })
+      .finally(() => setBookingUpdateInProgress(false))
   }
   return (
     <Layout restricted={true}>
@@ -174,7 +178,12 @@ const InvoicePage: React.FunctionComponent = () => {
             </Collapse>
             <div
               style={
-                !bookingToEdit && exitedBookingEditor ? {} : { opacity: 0.5, pointerEvents: "none" }
+                bookingToEdit || !exitedBookingEditor || bookingUpdateInProgress
+                  ? {
+                    opacity: 0.5,
+                    pointerEvents: "none",
+                  }
+                  : {}
               }
             >
               <WithEntity
