@@ -4,7 +4,7 @@ import { AccordionDetails, AccordionSummary } from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
 import Gv from "../../../grid/gv"
 
-const InvoiceSelectActivities: React.FunctionComponent<{
+const InvoiceSelectAdjustments: React.FunctionComponent<{
   show: boolean
   invoiceId: string
 }> = ({ show, invoiceId }) => {
@@ -12,10 +12,10 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
-        <Gv>...activities for invoice {invoiceId} go here...</Gv>
+        <Gv>...adjustments for invoice {invoiceId} go here...</Gv>
       </AccordionDetails>
     </Accordion>
   )
 }
 
-export default InvoiceSelectActivities
+export default InvoiceSelectAdjustments

@@ -27,8 +27,8 @@ Arrays.extend()
 const INIT_INVOICES = gql`
   query InitInvoices($username: String!) {
     invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
-      archived
       name
+      archived
       id
       client {
         email

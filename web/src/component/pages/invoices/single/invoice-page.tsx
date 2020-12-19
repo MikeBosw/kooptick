@@ -14,9 +14,9 @@ import Arrays from "../../../../lib/arrays"
 import WithEntity from "../../../entity-view/with-entity"
 import InvoiceSelectBookings from "./invoice-select-bookings"
 import InvoiceViewBookings from "./invoice-view-bookings"
-import InvoiceSelectActivities from "./invoice-select-activities"
+import InvoiceSelectAdjustments from "./invoice-select-adjustments"
 import stylez from "../../../../styles/Common.module.css"
-import { InvoiceViewActivities } from "./invoice-view-activities"
+import { InvoiceViewAdjustments } from "./invoice-view-adjustments"
 import InvoiceSummary from "./invoice-summary"
 import BookingComposite, {
   asBookingComposite,
@@ -46,7 +46,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const getInvoice = (data: KooptianInvoices) =>
     data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
-  const [showSelectActivities, setShowSelectActivities] = useState(false)
+  const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
   const [bookingToEdit, setBookingToEdit] = useState<string>()
   // this state exists purely for cosmetic reasons - prevents a size flickering.
@@ -216,21 +216,21 @@ const InvoicePage: React.FunctionComponent = () => {
             </div>
             <div />
             <Gh left>
-              <Typography variant={"h5"}>Activities</Typography>
+              <Typography variant={"h5"}>Adjustments</Typography>
               <ContainedIconButton
                 wee
-                color={showSelectActivities ? "primary" : "secondary"}
-                onClick={() => setShowSelectActivities(!showSelectActivities)}
+                color={showSelectAdjustments ? "primary" : "secondary"}
+                onClick={() => setShowSelectAdjustments(!showSelectAdjustments)}
               >
-                {showSelectActivities ? <KeyboardArrowUp /> : <Add />}
+                {showSelectAdjustments ? <KeyboardArrowUp /> : <Add />}
               </ContainedIconButton>
             </Gh>
-            <InvoiceSelectActivities invoiceId={`${id}`} show={showSelectActivities} />
+            <InvoiceSelectAdjustments invoiceId={`${id}`} show={showSelectAdjustments} />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoices}
               getEntity={getInvoice}
-              component={InvoiceViewActivities}
+              component={InvoiceViewAdjustments}
               componentProps={{}}
             />
           </Gv>
@@ -238,7 +238,7 @@ const InvoicePage: React.FunctionComponent = () => {
       </Card>
       <div
         className={
-          showSelectActivities || showSelectBookings ? classes.roomForDateSelection : stylez.zero
+          showSelectAdjustments || showSelectBookings ? classes.roomForDateSelection : stylez.zero
         }
       />
     </Layout>
