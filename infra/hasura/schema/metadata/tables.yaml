@@ -30,7 +30,6 @@
       - client_id
       - cost_cents
       - details
-      - happened_ts
       - id
       - name
       - realty_id
@@ -631,22 +630,24 @@
               username:
                 _eq: X-Hasura-User-Id
       columns:
-      - deleted_from_invoice
-      - activity_revision
-      - starting_at_invoice_revision
       - activity_id
+      - activity_revision
+      - deleted_from_invoice
+      - happened_ts
       - id
       - invoice_id
+      - starting_at_invoice_revision
       backend_only: false
   select_permissions:
   - role: kooptian
     permission:
       columns:
-      - id
-      - invoice_id
       - activity_id
       - activity_revision
       - deleted_from_invoice
+      - happened_ts
+      - id
+      - invoice_id
       - starting_at_invoice_revision
       filter:
         invoice:

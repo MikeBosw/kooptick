@@ -46,7 +46,6 @@ const INIT_INVOICES = gql`
           name
           cost_cents
           details
-          happened_ts
           id
           realty {
             address
@@ -56,6 +55,7 @@ const INIT_INVOICES = gql`
           }
         }
         deleted_from_invoice
+        happened_ts
       }
       invoice_bookings {
         deleted_from_invoice
@@ -123,7 +123,6 @@ const STREAM_INVOICES = gql`
           name
           cost_cents
           details
-          happened_ts
           id
           realty {
             address
@@ -133,6 +132,7 @@ const STREAM_INVOICES = gql`
           }
         }
         deleted_from_invoice
+        happened_ts
       }
       invoice_bookings {
         deleted_from_invoice
@@ -200,7 +200,6 @@ const QUERY_ONE = gql`
           name
           cost_cents
           details
-          happened_ts
           id
           realty {
             address
@@ -210,6 +209,7 @@ const QUERY_ONE = gql`
           }
         }
         deleted_from_invoice
+        happened_ts
       }
       invoice_bookings {
         deleted_from_invoice
@@ -280,7 +280,6 @@ const CREATE_ONE = gql`
             name
             cost_cents
             details
-            happened_ts
             id
             realty {
               address
@@ -290,6 +289,7 @@ const CREATE_ONE = gql`
             }
           }
           deleted_from_invoice
+          happened_ts
         }
         invoice_bookings {
           deleted_from_invoice
