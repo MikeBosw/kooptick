@@ -51,9 +51,6 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.text.primary,
     fontSize: "0.925rem",
   },
-  centsTextField: {
-    width: theme.spacing() * 10,
-  },
 
   noMarginBottom: {
     marginBottom: 0,
@@ -73,7 +70,8 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
   const [, setValuationAttention] = useState<"focus" | "blur">("blur")
-  const [isEditing, setIsEditing] = useState(false)
+  const [isEditingIncome, setIsEditingIncome] = useState(false)
+  const [feeBeingEdited, setFeeBeingEdited] = useState<string | undefined>()
   const valuationTextFieldRef = useRef(null)
   const updateValuation = useUpdateBookingValuation()
   const { alerter } = useAlerts()
@@ -82,7 +80,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     if (formulaError) {
       return formulaError
     }
-    if (!isEditing) {
+    if (!isEditingIncome) {
       return " "
     }
     return "You can use the terms below, as well as numbers."
@@ -113,7 +111,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     setEditText(newValuation.netIncome.expression)
     updateValuation(newValuation)
       .then(() => {
-        setIsEditing(false)
+        setIsEditingIncome(false)
         textFieldRef?.blur()
       })
       .catch((e) => {
@@ -136,7 +134,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const onValuationAttention = (attention: "focus" | "blur") => {
     setValuationAttention(attention)
     if (attention === "focus") {
-      setIsEditing(true)
+      setIsEditingIncome(true)
     }
   }
   return (
@@ -167,7 +165,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
             onFocus: () => onValuationAttention("focus"),
           }}
           label={"Owed to Client"}
-          value={isEditing ? editText : valuation.netIncome.expression}
+          value={isEditingIncome ? editText : valuation.netIncome.expression}
           variant={"outlined"}
           className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
           inputRef={valuationTextFieldRef}
@@ -181,13 +179,13 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         />
         <div className={classes.netIncomeActions}>
           <DatumActionWidget
-            isEditing={isEditing}
+            isEditing={isEditingIncome}
             erroneous={!!formulaError}
             onBeginToEdit={editNetIncome}
             onSave={() => saveRevenue(editText)}
             onCancel={() => {
               reviseEditText(valuation.netIncome.expression)
-              setIsEditing(false)
+              setIsEditingIncome(false)
             }}
           />
         </div>
@@ -218,14 +216,16 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     <TextFieldLikeLabel
                       wee
                       editable
-                      className={classes.centsTextField}
+                      cents
+                      isEditingEvenIfBlurred={feeBeingEdited === PAYOUT}
+                      onFocus={() => setFeeBeingEdited(PAYOUT)}
                       value={centsToDollarString(valuation.computeFeeCents(PAYOUT, booking) || 0)}
                     />
                     <DatumActionWidget
-                      isEditing={false}
-                      onBeginToEdit={() => undefined}
+                      isEditing={feeBeingEdited === PAYOUT}
+                      onBeginToEdit={() => setFeeBeingEdited(PAYOUT)}
                       onSave={() => undefined}
-                      onCancel={() => undefined}
+                      onCancel={() => setFeeBeingEdited(undefined)}
                     />
                   </Gh>
                 </TableCell>
@@ -269,16 +269,18 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                         <TextFieldLikeLabel
                           wee
                           editable
-                          className={classes.centsTextField}
+                          cents
+                          isEditingEvenIfBlurred={feeBeingEdited === f.getId()}
+                          onFocus={() => setFeeBeingEdited(f.getId())}
                           value={centsToDollarString(
                             valuation.computeFeeCents(f.getId(), booking) || 0
                           )}
                         />
                         <DatumActionWidget
-                          isEditing={false}
-                          onBeginToEdit={() => undefined}
+                          isEditing={feeBeingEdited === f.getId()}
+                          onBeginToEdit={() => setFeeBeingEdited(f.getId())}
                           onSave={() => undefined}
-                          onCancel={() => undefined}
+                          onCancel={() => setFeeBeingEdited(undefined)}
                         />
                       </Gh>
                     </TableCell>

@@ -1,7 +1,8 @@
-import React, { FunctionComponent } from "react"
+import React, { FunctionComponent, useState } from "react"
 import { TextField, Theme } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import stylez from "../styles/Common.module.css"
+import CommonCss from "../styles/Common.module.css"
+import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -14,6 +15,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   textInputReadOnly: {
     color: theme.palette.text.primary,
   },
+  centsTextField: {
+    width: theme.spacing() * 15,
+  },
+  centsTextFieldWee: {
+    width: theme.spacing() * 10,
+  },
 }))
 
 const TextFieldLikeLabel: FunctionComponent<{
@@ -22,23 +29,67 @@ const TextFieldLikeLabel: FunctionComponent<{
   helperText?: string
   className?: string
   editable?: boolean
+  cents?: boolean
   wee?: boolean
-}> = ({ label, value, helperText, className, editable, wee }) => {
+  isEditingEvenIfBlurred?: boolean
+  onFocus?: () => void
+  onBlur?: () => void
+  onChange?: (value: string) => void
+}> = ({
+  label,
+  value,
+  helperText,
+  className,
+  editable,
+  wee,
+  cents,
+  onFocus,
+  onBlur,
+  onChange,
+  isEditingEvenIfBlurred,
+}) => {
   const classes = useStyles()
+  const [isFocused, setIsFocused] = useState(false)
+  const centsFieldClass = cents ? (wee ? classes.centsTextFieldWee : classes.centsTextField) : ""
+  const weeInputClass = wee ? classes.smallText : ""
+  const hideBorderClass = !isFocused && !isEditingEvenIfBlurred ? CommonCss.hideTextFieldBorder : ""
+  const setFocus = (isFocusedNow: boolean) => {
+    const wasFocused = isFocused
+    setIsFocused(isFocusedNow)
+    if (onFocus && !wasFocused && isFocusedNow) {
+      onFocus()
+    }
+    if (onBlur && wasFocused && !isFocusedNow) {
+      onBlur()
+    }
+  }
+  const emitChange = (value: string) => {
+    if (onChange) {
+      onChange(value)
+    }
+  }
   return (
     <TextField
       size={"small"}
-      focused={false}
+      focused={!editable ? false : undefined}
       inputProps={{
-        className: `${classes.textInputReadOnly}${wee ? ` ${classes.smallText}` : ""}`,
+        className: `${joinTheTruthy([classes.textInputReadOnly, weeInputClass])}`,
       }}
       InputProps={{
         readOnly: !editable,
       }}
       label={label}
       value={value}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      onChange={(e) => emitChange(e.target.value)}
       variant={"outlined"}
-      className={`${classes.textField} ${className} ${stylez.alwaysGrayTextFieldBorder}`}
+      className={`${joinTheTruthy([
+        classes.textField,
+        className,
+        centsFieldClass,
+        hideBorderClass,
+      ])}`}
       helperText={helperText}
       FormHelperTextProps={{}}
     />

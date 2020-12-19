@@ -8,3 +8,8 @@ export const toSentenceCase = (value: string): string => {
   }
   return `${value.substring(0, 1).toUpperCase()}${value.substring(1)}`
 }
+
+export const joinTheTruthy = (strings: readonly (string | undefined | false | null)[]): string => {
+  const filtered = strings.filter((s) => !!s) as readonly string[]
+  return filtered.reduce((a, b) => `${a} ${b}`, "")
+}

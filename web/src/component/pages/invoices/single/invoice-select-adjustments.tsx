@@ -42,7 +42,7 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
             <Gv spacious>
               <Gh spread>
                 <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-                  Create Adjustment
+                  Invoice Adjustment
                 </Typography>
                 <Gh right>
                   <ContainedTextButton color={"secondary"}>TD: Add</ContainedTextButton>
