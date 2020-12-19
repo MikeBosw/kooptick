@@ -16,7 +16,6 @@ import { Table, TableBody, TableCell, TableHead, TableRow } from "@material-ui/c
 const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity: invoice,
 }) => {
-  console.log("summary bookings:", invoice?.bookings)
   const clientGets = invoice && invoice.valuation.formula.direction === "chargeback" ? "-" : ""
   const kooptianGets = invoice && invoice.valuation.formula.direction === "chargeback" ? "" : "-"
   return (

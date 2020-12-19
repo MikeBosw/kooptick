@@ -156,7 +156,7 @@ export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
   return { data, error, loading }
 }
 
-export const useInsertBookingValuation = (): ((
+export const useCreateBookingValuation = (): ((
   valuation: BookingValuation
 ) => Promise<BookingValuation>) => {
   const { kooptian } = useAuth()
@@ -183,7 +183,9 @@ export const useInsertBookingValuation = (): ((
     if (!data?.insert_booking_valuation_one?.id) {
       throw new Error(`error creating booking - no id was returned: ${JsonSafe.stringify(data)}`)
     }
-    return valuation
+    const result = { ...valuation, id: data?.insert_booking_valuation_one?.id }
+    console.log("created booking valuation:", result)
+    return result
   }
 }
 

@@ -13,10 +13,12 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   getEntity,
   fields,
   embed,
+  squish,
   update,
   focus,
   meta,
   key,
+  horizontal,
 }: {
   useStream: () => KtgResult<Data>
   getEntity: MapToEntity<T, Data>
@@ -26,6 +28,8 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   meta: EntityMeta<T>
   embed?: boolean
   key?: unknown
+  horizontal?: boolean
+  squish?: boolean
 }): ReactElement {
   const { data, loading } = useStream()
   const [isUpdating, setIsUpdating] = useState(false)
@@ -42,7 +46,17 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
         </Card>
       )}
     >
-      <Gv>
+      <Wrap
+        wrapper={({ children }) =>
+          horizontal ? (
+            <Gh squish={!!squish}>{children}</Gh>
+          ) : squish ? (
+            <Gv squish>{children}</Gv>
+          ) : (
+            <Gv>{children}</Gv>
+          )
+        }
+      >
         {fields.map((field: EntityField<T>) => {
           if (!entity) {
             return undefined
@@ -62,7 +76,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
             </Gh>
           )
         })}
-      </Gv>
+      </Wrap>
     </Wrap>
   )
 }

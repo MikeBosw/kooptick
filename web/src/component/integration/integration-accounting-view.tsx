@@ -40,6 +40,17 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   const [isUpdatingPrefs, setIsUpdatingPrefs] = useState(false)
   const { data: prefs } = useKooptianPrefs()
   const updateKooptianPrefs = useUpdateKooptianPrefs()
+  const hasChargeback = !!prefs?.invoices.directions.chargeback
+  const hasDisbursement = !!prefs?.invoices.directions.disbursement
+  const [defaultDirection] = useState(
+    hasChargeback && hasDisbursement
+      ? "both"
+      : hasChargeback
+        ? "chargeback"
+        : hasDisbursement
+          ? "disbursement"
+          : undefined
+  )
   useLoadingEffect(
     "integration-accounting-view",
     loading ||
@@ -72,8 +83,6 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
       setIsUpdatingPrefs(false)
     )
   }
-  const hasChargeback = !!prefs?.invoices.directions.chargeback
-  const hasDisbursement = !!prefs?.invoices.directions.disbursement
   return (
     <Card>
       <CardHeader title={"Set Up Invoicing"} subheader={"Step 3 out of 3"} />
@@ -106,15 +115,7 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
                     <FormLabel component="legend">What types of invoice do you create?</FormLabel>
                     <FormLabel component={"legend"}>&nbsp;</FormLabel>
                     <RadioGroup
-                      defaultValue={
-                        hasChargeback && hasDisbursement
-                          ? "both"
-                          : hasChargeback
-                            ? "chargeback"
-                            : hasDisbursement
-                              ? "disbursement"
-                              : undefined
-                      }
+                      defaultValue={defaultDirection}
                       onChange={(_, v) => onSelectInvoiceType(v)}
                     >
                       <FormControlLabel

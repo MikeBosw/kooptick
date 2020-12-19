@@ -61,7 +61,7 @@ const INSERT_INVOICE_VALUATION = gql`
   }
 `
 
-export const useInsertInvoiceValuation = (): ((
+export const useCreateInvoiceValuation = (): ((
   valuation: InvoiceValuation
 ) => Promise<InvoiceValuation>) => {
   const { kooptian } = useAuth()
@@ -113,7 +113,6 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
     if (subscribed) {
       return
     }
-    console.log("subscribing to invoice valuation stream")
     subscribeToMore<
       StreamInvoiceValuationsSubscription,
       StreamInvoiceValuationsSubscriptionVariables

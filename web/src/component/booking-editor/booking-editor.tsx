@@ -24,29 +24,47 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
     if (booking.status.toLowerCase().indexOf("book") >= 0) {
       return (
         <Gv squish>
-          <FormHelperText className={classes.formHelperHeader}>
-            This looks like a normal booking.
-          </FormHelperText>
-          <FormHelperText>{"Hostfully says it's not a cancellation or blocked."}</FormHelperText>
+          <Gh right>
+            <FormHelperText className={classes.formHelperHeader}>
+              This one looks like a normal booking.
+            </FormHelperText>
+          </Gh>
+          <Gh right>
+            <FormHelperText>
+              {"Hostfully says it's not a cancellation (or blocked)."}
+            </FormHelperText>
+          </Gh>
         </Gv>
       )
     }
     if (booking.status.toLowerCase().indexOf("cancel") >= 0) {
       return (
         <Gv squish>
-          <FormHelperText error>This appears to be a cancellation.</FormHelperText>
-          <FormHelperText>Hostfully does not report refunds.</FormHelperText>
-          <FormHelperText>You may need to update the net income.</FormHelperText>
+          <Gh right>
+            <FormHelperText error>This appears to be a cancellation.</FormHelperText>
+          </Gh>
+          <Gh right>
+            <FormHelperText>Hostfully does not report refunds.</FormHelperText>
+          </Gh>
+          <Gh right>
+            <FormHelperText>You may need to update the net income.</FormHelperText>
+          </Gh>
         </Gv>
       )
     }
     if (booking.status.toLowerCase().indexOf("archive") >= 0) {
       return (
         <Gv squish>
-          <FormHelperText className={classes.formHelperHeader}>
-            <b>If</b> this booking was a cancellation, {"Kooptick can't tell."}
-          </FormHelperText>
-          <FormHelperText>{"Hostfully doesn't report status of archived bookings."}</FormHelperText>
+          <Gh right>
+            <FormHelperText className={classes.formHelperHeader}>
+              <b>If</b> this booking was a cancellation, {"Kooptick can't tell."}
+            </FormHelperText>
+          </Gh>
+          <Gh right>
+            <FormHelperText>
+              {"Hostfully doesn't report the status of archived bookings."}
+            </FormHelperText>
+          </Gh>
         </Gv>
       )
     }
@@ -63,13 +81,16 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
       <Gh spread>
         <EntityViewSingle
           embed
+          squish
           useStream={() => ({ data: booking, loading: false })}
           getEntity={() => booking}
           update={async () => undefined}
           fields={["range", "guest"]}
           meta={BookingCompositeRenderMeta.create()}
         />
-        <Gv>{statusInfo()}</Gv>
+        <div style={{ width: "100%" }}>
+          <Gh right>{statusInfo()}</Gh>
+        </div>
       </Gh>
       <NetIncomeFormulaEditableFeesView booking={booking} />
     </Gv>

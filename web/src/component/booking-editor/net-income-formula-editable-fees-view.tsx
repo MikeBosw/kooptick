@@ -78,6 +78,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     if (formulaError) {
       return formulaError
     }
+    if (!isEditing) {
+      return " "
+    }
     return "You can use the terms below, as well as numbers."
   }
   const editNetIncome = () => {
@@ -134,10 +137,14 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   }
   return (
     <Gv>
-      <CardDescription underBorder={false}>
-        What does the <b>client</b> earn for this booking?
+      <div />
+      <CardDescription
+        style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
+        underBorder={false}
+      >
+        Client Income and Fees
       </CardDescription>
-
+      <div />
       <Gh>
         <TextField
           size={"small"}
@@ -155,7 +162,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
             onBlur: () => onValuationAttention("blur"),
             onFocus: () => onValuationAttention("focus"),
           }}
-          label={"Booking Income (Client)"}
+          label={"Owed to Client"}
           value={isEditing ? editText : valuation.netIncome.expression}
           variant={"outlined"}
           className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
@@ -186,7 +193,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           <TableHead>
             <TableRow>
               <TableCell>Term</TableCell>
-              <TableCell>Default Amount</TableCell>
+              <TableCell>Original Amount</TableCell>
               <TableCell align={"right"}>Actual Amount</TableCell>
             </TableRow>
           </TableHead>
@@ -270,14 +277,6 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                 </TableCell>
               </TableRow>
             )}
-            <TableRow>
-              <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                *, /, +, or -
-              </TableCell>
-              <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`} colSpan={2}>
-                multiply, divide, add, or subtract
-              </TableCell>
-            </TableRow>
           </TableBody>
         </Table>
       </Gv>

@@ -10,6 +10,13 @@ const useStyles = makeStyles((theme: Theme) => ({
     paddingLeft: 0,
     paddingRight: 0,
   },
+  squareButtonWee: {
+    height: theme.spacing() * 3,
+    width: theme.spacing() * 3,
+    minWidth: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
+  },
 }))
 
 const ContainedIconButton: React.FunctionComponent<{
@@ -19,14 +26,17 @@ const ContainedIconButton: React.FunctionComponent<{
   disabled?: boolean
   disableElevation?: boolean
   hidden?: boolean
-}> = ({ onClick, className, color, children, disabled, disableElevation, hidden }) => {
+  wee?: boolean
+}> = ({ onClick, className, color, children, disabled, disableElevation, hidden, wee }) => {
   const classes = useStyles()
   return (
     <Button
       size={"small"}
       variant={"contained"}
       color={color || "primary"}
-      className={`${classes.squareButton}${className ? " " : ""}${className || ""}`}
+      className={`${wee ? classes.squareButtonWee : classes.squareButton}${className ? " " : ""}${
+        className || ""
+      }`}
       disabled={disabled}
       disableElevation={disableElevation}
       onClick={onClick}

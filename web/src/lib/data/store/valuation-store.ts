@@ -1,8 +1,8 @@
 import { KtgResult } from "../../ktg/ktg"
 import BookingValuation from "../../../entity/booking-valuation"
 import { InvoiceValuation } from "../../../entity/invoice-valuation"
-import { useBookingValuationStream, useInsertBookingValuation } from "../booking-valuation-ops"
-import { useInsertInvoiceValuation, useInvoiceValuationStream } from "../invoice-valuation-ops"
+import { useBookingValuationStream, useCreateBookingValuation } from "../booking-valuation-ops"
+import { useCreateInvoiceValuation, useInvoiceValuationStream } from "../invoice-valuation-ops"
 import { useEffect, useState } from "react"
 import { createInvoiceValuationDefaults } from "../../invoice/invoice-computation"
 import { createBookingValuationDefault } from "../../invoice/booking-computation"
@@ -51,7 +51,7 @@ export class ValuationStore {
       "booking",
       createBookingValuationDefault,
       useBookingValuationStream,
-      useInsertBookingValuation,
+      useCreateBookingValuation,
       (b) => b.isDefault
     )
   }
@@ -61,7 +61,7 @@ export class ValuationStore {
       "invoice",
       () => createInvoiceValuationDefaults().disbursement,
       useInvoiceValuationStream,
-      useInsertInvoiceValuation,
+      useCreateInvoiceValuation,
       (v) => v.formula.direction === "disbursement"
     )
   }
@@ -71,7 +71,7 @@ export class ValuationStore {
       "invoice",
       () => createInvoiceValuationDefaults().chargeback,
       useInvoiceValuationStream,
-      useInsertInvoiceValuation,
+      useCreateInvoiceValuation,
       (v) => v.formula.direction === "chargeback"
     )
   }

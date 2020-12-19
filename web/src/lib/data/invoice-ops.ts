@@ -6,6 +6,7 @@ import {
   CreateInvoiceMutationVariables,
   InitInvoicesQuery,
   UpdateInvoiceMutation,
+  UpdateInvoiceMutationVariables,
 } from "../../generated/graphql"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
@@ -340,17 +341,21 @@ const UPDATE_INVOICE = gql`
     $bookings: [invoice_booking_insert_input!]!
     $invoiceName: String
     $invoiceArchived: Boolean
+    $invoiceId: uuid!
   ) {
     insert_invoice_booking(
       objects: $bookings
       on_conflict: {
         constraint: invoice_booking_invoice_id_booking_id_key
-        update_columns: deleted_from_invoice
+        update_columns: [deleted_from_invoice, booking_valuation_id]
       }
     ) {
       affected_rows
     }
-    update_invoice(where: {}, _set: { name: $invoiceName, archived: $invoiceArchived }) {
+    update_invoice(
+      where: { id: { _eq: $invoiceId } }
+      _set: { name: $invoiceName, archived: $invoiceArchived }
+    ) {
       affected_rows
     }
   }
@@ -369,11 +374,15 @@ export type KooptianInvoices = {
 const computeBookingState = (
   prev: InvoiceComposite,
   next: InvoiceComposite
-): readonly { booking_id: string; invoice_id: string; deleted_from_invoice: boolean }[] => {
+): readonly {
+  booking_id: string
+  invoice_id: string
+  deleted_from_invoice: boolean
+  booking_valuation_id: string
+}[] => {
   if (prev.id !== next.id) {
     throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
   }
-  const prevIds = new Set<string>(prev.bookings.map((b) => b.booking.id))
   const nextIds = new Set<string>(next.bookings.map((b) => b.booking.id))
   console.log("prev:", prev, "next:", next)
   const nuked = prev.bookings
@@ -382,15 +391,16 @@ const computeBookingState = (
       booking_id: b.booking.id,
       invoice_id: prev.id,
       deleted_from_invoice: true,
+      booking_valuation_id: b.valuation.id,
     }))
-  const added = next.bookings
-    .filter((b) => !prevIds.has(b.booking.id))
-    .map((b) => ({
-      booking_id: b.booking.id,
-      invoice_id: prev.id,
-      deleted_from_invoice: false,
-    }))
-  return nuked.concat(added)
+  const addedOrUpdated = next.bookings.map((b) => ({
+    booking_id: b.booking.id,
+    invoice_id: prev.id,
+    deleted_from_invoice: false,
+    booking_valuation_id: b.valuation.id,
+  }))
+  console.log("deleted:", nuked, "added or updated:", addedOrUpdated)
+  return nuked.concat(addedOrUpdated)
 }
 
 export const useUpdateInvoice = (): ((
@@ -411,20 +421,19 @@ export const useUpdateInvoice = (): ((
     const { archived: invoiceArchived, name: invoiceName } = updated
     const bookings = computeBookingState(old, updated)
     if (invoiceArchived === old.archived && invoiceName === old.name && bookings.length === 0) {
+      console.log("not updating invoice because nothing substantively changed")
       return updated
     }
     let update: FetchResult<UpdateInvoiceMutation>
     try {
-      console.log(
-        `updating bookings of invoice ${old.id} to ${JsonSafe.stringify({
-          bookings,
-          invoiceArchived,
-          invoiceName,
-        })}`
-      )
-      update = await ktg.mutate<UpdateInvoiceMutation>({
+      console.log(`updating bookings of invoice ${old.id} to`, {
+        bookings,
+        invoiceArchived,
+        invoiceName,
+      })
+      update = await ktg.mutate<UpdateInvoiceMutation, UpdateInvoiceMutationVariables>({
         mutation: UPDATE_INVOICE,
-        variables: { bookings, invoiceArchived, invoiceName },
+        variables: { bookings, invoiceArchived, invoiceName, invoiceId: old.id },
         refetchQueries: [{ query: QUERY_ONE, variables: { id: updated.id } }],
         awaitRefetchQueries: true,
       })

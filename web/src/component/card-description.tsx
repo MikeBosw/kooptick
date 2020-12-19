@@ -1,4 +1,4 @@
-import React from "react"
+import React, { CSSProperties } from "react"
 import Gh from "./grid/gh"
 import { Theme } from "@material-ui/core"
 
@@ -24,13 +24,14 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const CardDescription: React.FunctionComponent<{ underBorder?: boolean }> = ({
-  underBorder,
-  children,
-}) => {
+const CardDescription: React.FunctionComponent<{
+  underBorder?: boolean
+  style?: CSSProperties
+}> = ({ underBorder, children, style }) => {
   const classes = useStyles()
   return (
     <div
+      style={style}
       className={
         underBorder === false ? classes.cardHeaderBorderless : classes.cardHeaderContrasting
       }

@@ -21,7 +21,6 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const [waiting, setWaiting] = useState(false)
   const updateInvoice = useUpdateInvoice()
 
-  console.log("booking view bookings:", invoice?.bookings)
   if (!invoice.bookings.length) {
     return <Typography>No bookings selected yet.</Typography>
   }
