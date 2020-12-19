@@ -28,6 +28,7 @@ import { useCreateBookingValuation } from "../../../../lib/data/booking-valuatio
 import { bookingValuationCopy } from "../../../../lib/invoice/booking-computation"
 import ContainedIconButton from "../../../contained-icon-button"
 import { be } from "../../../../lib/nulls"
+import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 
 Arrays.extend()
 
@@ -47,10 +48,10 @@ const InvoicePage: React.FunctionComponent = () => {
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectActivities, setShowSelectActivities] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
-  const [bookingToEdit, setBookingToEdit] = useState<BookingComposite>()
-  const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
+  const [bookingToEdit, setBookingToEdit] = useState<string>()
   // this state exists purely for cosmetic reasons - prevents a size flickering.
-  const [bookingToEditInView, setBookingToEditInView] = useState<BookingComposite>()
+  const [bookingToEditInView, setBookingToEditInView] = useState<string>()
+  const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data } = useInvoices()
@@ -76,11 +77,12 @@ const InvoicePage: React.FunctionComponent = () => {
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
     if (!b) {
       setBookingToEdit(b)
+      // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
       return
     }
     if (!b.valuation.isDefault) {
-      setBookingToEdit(b)
-      setBookingToEditInView(b)
+      setBookingToEdit(b.id)
+      setBookingToEditInView(b.id)
       return
     }
     const invoice = data?.invoices.find((i) => i.id === id)
@@ -99,8 +101,8 @@ const InvoicePage: React.FunctionComponent = () => {
           "now:",
           custom.valuation
         )
-        setBookingToEdit(custom)
-        setBookingToEditInView(custom)
+        setBookingToEdit(custom.id)
+        setBookingToEditInView(custom.id)
       })
       .finally(() => setBookingUpdateInProgress(false))
   }
@@ -114,7 +116,7 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoices}
               getEntity={getInvoice}
               fields={["client", "name"]}
-              focus={"name"}
+              focus={bookingToEditInView ? undefined : "name"}
               meta={InvoiceCompositeRenderMeta.create()}
               update={async (prev, next) => {
                 await updateInvoice(prev, next)
@@ -176,7 +178,15 @@ const InvoicePage: React.FunctionComponent = () => {
                     <WithEntity
                       meta={BookingCompositeMeta.create()}
                       useStream={useInvoices}
-                      getEntity={() => bookingToEditInView || BookingCompositeMeta.missing()}
+                      getEntity={(data) => {
+                        const entity = data.invoices
+                          .find((i) => i.id === id)
+                          ?.bookings.find((b) => b.booking.id === bookingToEditInView)
+                        if (!entity) {
+                          return BookingCompositeMeta.missing()
+                        }
+                        return asBookingComposite(entity, BookingCompositeRenderMeta.create())
+                      }}
                       component={BookingEditor}
                     />
                   </Gv>
