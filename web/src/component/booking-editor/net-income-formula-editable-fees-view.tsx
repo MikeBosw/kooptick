@@ -24,6 +24,7 @@ import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import BookingComposite from "../../entity/booking-composite"
 import { centsToDollarString } from "../../lib/money/money"
+import TextFieldLikeLabel from "../text-field-like-label"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -49,6 +50,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   textInputReadOnly: {
     color: theme.palette.text.primary,
     fontSize: "0.925rem",
+  },
+  centsTextField: {
+    width: theme.spacing() * 10,
   },
 
   noMarginBottom: {
@@ -194,7 +198,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
             <TableRow>
               <TableCell>Term</TableCell>
               <TableCell>Original Amount</TableCell>
-              <TableCell align={"right"}>Actual Amount</TableCell>
+              <TableCell>Actual Amount</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -204,14 +208,19 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   {PAYOUT}
                 </TableCell>
                 <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                  {centsToDollarString(valuation.computeFeeCents(PAYOUT, booking) || 0)}
+                  {centsToDollarString(valuation.computeFeeCentsNoOverride(PAYOUT, booking) || 0)}
                 </TableCell>
                 <TableCell
                   align={"right"}
                   className={`${stylez.noBorderBottom} ${classes.smallText}`}
                 >
                   <Gh right>
-                    fake
+                    <TextFieldLikeLabel
+                      wee
+                      editable
+                      className={classes.centsTextField}
+                      value={centsToDollarString(valuation.computeFeeCents(PAYOUT, booking) || 0)}
+                    />
                     <DatumActionWidget
                       isEditing={false}
                       onBeginToEdit={() => undefined}
@@ -248,14 +257,23 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                       {advanced && f.kind === "fee-kooptian"
                         ? f.expression
-                        : centsToDollarString(valuation.computeFeeCents(f.getId(), booking) || 0)}
+                        : centsToDollarString(
+                          valuation.computeFeeCentsNoOverride(f.getId(), booking) || 0
+                        )}
                     </TableCell>
                     <TableCell
                       align={"right"}
                       className={`${stylez.noBorderBottom} ${classes.smallText}`}
                     >
                       <Gh right>
-                        fake
+                        <TextFieldLikeLabel
+                          wee
+                          editable
+                          className={classes.centsTextField}
+                          value={centsToDollarString(
+                            valuation.computeFeeCents(f.getId(), booking) || 0
+                          )}
+                        />
                         <DatumActionWidget
                           isEditing={false}
                           onBeginToEdit={() => undefined}

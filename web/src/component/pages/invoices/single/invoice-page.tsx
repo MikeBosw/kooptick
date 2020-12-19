@@ -131,6 +131,8 @@ const InvoicePage: React.FunctionComponent = () => {
               getEntity={getInvoice}
               component={InvoiceSummary}
             />
+            <span />
+            <span />
             <Gh left>
               <Typography variant={"h5"}>Bookings</Typography>
               <ContainedIconButton
@@ -221,7 +223,7 @@ const InvoicePage: React.FunctionComponent = () => {
             </div>
             <div />
             <Gh left>
-              <Typography variant={"h5"}>Adjustments</Typography>
+              <Typography variant={"h5"}>Other Items</Typography>
               <ContainedIconButton
                 wee
                 color={showSelectAdjustments ? "primary" : "secondary"}

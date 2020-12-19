@@ -7,7 +7,7 @@ import { InvoiceValuation, InvoiceValuationFormula } from "../../entity/invoice-
 import { makeStyles } from "@material-ui/core/styles"
 import Focusable from "../focusable"
 import { FORBIDDEN_FORMULA_CHAR } from "../../lib/math/maths"
-import TextFieldAsLabel from "../text-field-as-label"
+import TextFieldLikeLabel from "../text-field-like-label"
 import Gv from "../grid/gv"
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -17,6 +17,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   noMarginBottom: {
     marginBottom: 0,
+  },
+  invoiceFormulaLabel: {
+    width: theme.spacing() * 40,
   },
   textField: {
     marginTop: theme.spacing(),
@@ -73,8 +76,8 @@ const InvoiceValuationView: React.FunctionComponent<{
         <CardDescription>Here is the invoice formula when {titleClause}.</CardDescription>
         <CardContent>
           <Gh>
-            <TextFieldAsLabel
-              className={classes.noMarginBottom}
+            <TextFieldLikeLabel
+              className={`${classes.noMarginBottom} ${classes.invoiceFormulaLabel}`}
               label={`Invoice Amount (${valuation.formula.direction})`}
               value={valuation.formula.expression}
               helperText={valuationHelperTextFn()}

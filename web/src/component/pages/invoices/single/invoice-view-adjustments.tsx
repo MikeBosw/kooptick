@@ -12,7 +12,7 @@ export const InvoiceViewAdjustments: React.FunctionComponent<{ entity: InvoiceCo
     <Gv left>
       <Typography>
         {entity.activities.length === 0 ? (
-          "No adjustments selected yet."
+          "No other items."
         ) : (
           <EntityView
             fields={["name", "details", "costCents", "happenedTs"]}
@@ -24,7 +24,7 @@ export const InvoiceViewAdjustments: React.FunctionComponent<{ entity: InvoiceCo
       </Typography>
       {entity.activities.length === 0 && (
         <Typography variant={"caption"}>
-          This is where you can add one-offs like laundry, repairs, etc.
+          This is where you can add one-off adjustments like laundry, repairs, etc.
         </Typography>
       )}
     </Gv>

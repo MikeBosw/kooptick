@@ -41,6 +41,7 @@ export default interface BookingValuation {
   readonly isDefault: boolean
   readonly computeIncomeCents: (booking: HasBookingFields) => number
   readonly computeFeeCents: (feeId: string, b: HasBookingFields) => number | undefined
+  readonly computeFeeCentsNoOverride: (feeId: string, b: HasBookingFields) => number | undefined
   readonly namedFees: readonly BookingNamedFee[]
   readonly netIncome: BookingValuationFormula
 

@@ -37,7 +37,7 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
-        <Card variant={"outlined"}>
+        <Card variant={"outlined"} style={{ width: "100%" }}>
           <CardContent>
             <Gv spacious>
               <Gh spread>
@@ -45,11 +45,10 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
                   Create Adjustment
                 </Typography>
                 <Gh right>
-                  <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
-                  <ContainedTextButton color={"primary"}>Cancel</ContainedTextButton>
+                  <ContainedTextButton color={"secondary"}>TD: Add</ContainedTextButton>
+                  <ContainedTextButton color={"primary"}>TD: Cancel</ContainedTextButton>
                 </Gh>
               </Gh>
-
               <EntityViewSingle
                 horizontal
                 useStream={() => ({ data: { invoice }, loading: false })}
@@ -59,6 +58,7 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
                 meta={meta}
                 embed
               />
+              [TD: reuse past adjustments here]
               <EntitySelect
                 meta={meta}
                 fields={["name", "costCents"]}

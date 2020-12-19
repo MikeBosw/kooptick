@@ -150,7 +150,7 @@ class BookingValuationImpl implements BookingValuation {
   }
 
   computeIncomeCents(booking: HasBookingFields): number {
-    const scope = this.computeFieldScope(booking)
+    const scope = this.computeFieldScope("apply-overrides", booking)
     return evaluateOrZero(this.netIncome.expression, scope) * 100
   }
 
@@ -159,21 +159,34 @@ class BookingValuationImpl implements BookingValuation {
     if (!fee) {
       return undefined
     }
-    const scope = this.computeFieldScope(booking)
+    const scope = this.computeFieldScope("apply-overrides", booking)
     return evaluateOrZero(feeId, scope) * 100
   }
 
-  computeFieldScope(booking?: HasBookingFields): { [k in string]: number } {
+  computeFeeCentsNoOverride(feeId: string, booking: HasBookingFields): number | undefined {
+    const fee = this.namedFees.find((f) => f.getId() === feeId)
+    if (!fee) {
+      return undefined
+    }
+    const scope = this.computeFieldScope("ignore-overrides", booking)
+    return evaluateOrZero(feeId, scope) * 100
+  }
+
+  computeFieldScope(
+    overrides: "apply-overrides" | "ignore-overrides",
+    booking?: HasBookingFields
+  ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
     scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
+    const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
-      if (f.overrideCents === undefined) {
+      if (f.overrideCents === undefined || !applyOverrides) {
         return
       }
       scope[f.getId()] = f.overrideCents
     })
     this.namedFees.forEach((f) => {
-      if (f.kind !== "fee-vendor" || f.overrideCents !== undefined) {
+      if (f.kind !== "fee-vendor" || (f.overrideCents !== undefined && applyOverrides)) {
         return
       }
       scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
@@ -182,7 +195,7 @@ class BookingValuationImpl implements BookingValuation {
       return evaluateOrZero(formula.expression, scope)
     }
     this.namedFees.forEach((f) => {
-      if (f.kind !== "fee-kooptian" || f.overrideCents !== undefined) {
+      if (f.kind !== "fee-kooptian" || (f.overrideCents !== undefined && applyOverrides)) {
         return
       }
       scope[f.getId()] = compute(f)
@@ -191,7 +204,7 @@ class BookingValuationImpl implements BookingValuation {
   }
 
   toString(): string {
-    const scope = this.computeFieldScope()
+    const scope = this.computeFieldScope("apply-overrides")
     const expression = Maths.parse(this.netIncome.expression, scope)
     const symbols = expression.filter((node) => node.isSymbolNode)
     let rawString = expression.toString()
