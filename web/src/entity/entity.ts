@@ -39,6 +39,12 @@ export type EntityFields<T extends EntityBase> = {
   readonly [key in EntityField<T>]: FieldMeta<T, key>
 }
 
+// sometimes the entity updates and the rendering of entity updates should be out of sync because
+// the user types letters in one at a time rather than entering whole complete values.
+export type EntityRendered<T extends EntityBase> = {
+  readonly [key in EntityField<T>]: string
+}
+
 export type EntityMeta<T extends EntityBase> = {
   readonly fields: EntityFields<T>
   readonly sort: EntityField<T>[]

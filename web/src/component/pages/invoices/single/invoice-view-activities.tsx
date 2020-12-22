@@ -5,7 +5,7 @@ import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
 import { ActivityMeta } from "../../../../entity/activity"
 
-export const InvoiceViewAdjustments: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
+export const InvoiceViewActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity,
 }) => {
   return (

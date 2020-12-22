@@ -16,7 +16,7 @@ import InvoiceSelectBookings from "./invoice-select-bookings"
 import InvoiceViewBookings from "./invoice-view-bookings"
 import InvoiceSelectActivities from "./invoice-select-activities"
 import stylez from "../../../../styles/Common.module.css"
-import { InvoiceViewAdjustments } from "./invoice-view-adjustments"
+import { InvoiceViewActivities } from "./invoice-view-activities"
 import InvoiceSummary from "./invoice-summary"
 import BookingComposite, {
   asBookingComposite,
@@ -257,7 +257,7 @@ const InvoicePage: React.FunctionComponent = () => {
               meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoices}
               getEntity={getInvoice}
-              component={InvoiceViewAdjustments}
+              component={InvoiceViewActivities}
               componentProps={{}}
             />
           </Gv>

@@ -1,0 +1,160 @@
+import { Entity, EntityField, FieldMeta } from "../../entity/entity"
+import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
+import { InputAdornment, TextField, Theme } from "@material-ui/core"
+import React, { ReactElement } from "react"
+import { makeStyles } from "@material-ui/core/styles"
+import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
+import DateFnsUtils from "@date-io/date-fns"
+import { dollarsToCents } from "../../lib/money/money"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  textFieldReadOnly: {
+    color: theme.palette.text.primary,
+  },
+  textFieldMutable: {},
+  textFieldCents: {
+    width: theme.spacing() * 7,
+  },
+  textFieldDate: {
+    width: theme.spacing() * 10,
+  },
+  textFieldSmallerText: {
+    fontSize: theme.typography.body2.fontSize,
+  },
+  root: {
+    background: "pink",
+  },
+}))
+
+export function TextEntityFieldView<
+  T extends Entity<T>,
+  K extends keyof T & EntityField<T>
+>(props: {
+  meta: FieldMeta<T, K>
+  value: string
+  setValue: (v: string) => void
+  valueRendered: string
+  setValueRendered: (v: string) => void
+  disabled?: boolean
+}): ReactElement {
+  const { meta, disabled, value, setValue, valueRendered, setValueRendered } = props
+  const classes = useStyles()
+  return (
+    <TextField
+      size={"small"}
+      label={toSentenceCase(meta.name)}
+      inputProps={{
+        className: joinTheTruthy([classes.textFieldMutable, classes.textFieldSmallerText]),
+      }}
+      variant={"outlined"}
+      value={valueRendered}
+      onChange={(e) => {
+        if (disabled) {
+          return
+        }
+        const oldValue = value
+        const newValueRendered = e.target.value
+        const newValue = newValueRendered.trim()
+        if (newValue !== oldValue) {
+          setValue(newValue)
+        }
+        // we may not update the real value, but definitely allow whitespace-only changes in editor
+        setValueRendered(newValueRendered)
+        return
+      }}
+    />
+  )
+}
+
+export function DollarEntityFieldView<
+  T extends Entity<T>,
+  K extends keyof T & EntityField<T>
+>(props: {
+  meta: FieldMeta<T, K>
+  value: number
+  setValue: (v: number) => void
+  valueRendered: string
+  setValueRendered: (v: string) => void
+  disabled?: boolean
+}): ReactElement {
+  const { meta, disabled, value, setValue, valueRendered, setValueRendered } = props
+  const classes = useStyles()
+  return (
+    <TextField
+      size={"small"}
+      label={toSentenceCase(meta.name)}
+      inputProps={{
+        className: joinTheTruthy([
+          classes.textFieldMutable,
+          classes.textFieldSmallerText,
+          classes.textFieldCents,
+        ]),
+      }}
+      variant={"outlined"}
+      InputProps={{
+        startAdornment: <InputAdornment position="start">$</InputAdornment>,
+      }}
+      value={valueRendered}
+      onChange={(e) => {
+        if (disabled) {
+          return
+        }
+        const newValueRendered = e.target.value
+        const newValue = dollarsToCents(Number(newValueRendered))
+        if (!newValueRendered.match(/^-?[0-9]*[.]?[0-9]*$/)) {
+          // no error, just block this change. for example, z5abc or 0.0.3
+          return
+        }
+        setValueRendered(newValueRendered)
+        if (newValueRendered === ".") {
+          // legitimate for editing, but let's make the real value "0" instead of NaN
+          setValue(0)
+          return
+        }
+        if (newValue !== value) {
+          setValue(newValue)
+        }
+      }}
+    />
+  )
+}
+
+export function DateEntityFieldView<
+  T extends Entity<T>,
+  K extends keyof T & EntityField<T>
+>(props: {
+  meta: FieldMeta<T, K>
+  value: T[K] & number
+  setValue: (v: number) => void
+}): ReactElement {
+  const { meta, setValue, value } = props
+  const classes = useStyles()
+  return (
+    <MuiPickersUtilsProvider utils={DateFnsUtils}>
+      <KeyboardDatePicker
+        style={{ margin: 0 }}
+        disableToolbar
+        size={"small"}
+        inputVariant={"outlined"}
+        inputProps={{
+          className: joinTheTruthy([
+            classes.textFieldMutable,
+            classes.textFieldSmallerText,
+            classes.textFieldDate,
+          ]),
+        }}
+        variant={"inline"}
+        format="MM/dd/yyyy"
+        margin="normal"
+        label={meta.name}
+        value={new Date(value)}
+        onChange={(d) => {
+          if (!d) {
+            return
+          }
+          setValue(d.getTime())
+        }}
+      />
+    </MuiPickersUtilsProvider>
+  )
+}

@@ -5,6 +5,7 @@ import {
   AccordionSummary,
   Card,
   CardContent,
+  Theme,
   Typography,
 } from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
@@ -12,14 +13,12 @@ import Gv from "../../../grid/gv"
 import EntitySelect from "../../../entity-view/entity-select"
 import Activity, { ActivityMeta } from "../../../../entity/activity"
 import InvoiceComposite from "../../../../entity/invoice-composite"
-import EntityViewSingle from "../../../entity-view/entity-view-single"
 import { EntityMeta } from "../../../../entity/entity"
 import Gh from "../../../grid/gh"
 import ContainedTextButton from "../../../contained-text-button"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
-import EntityViewSingleInMem from "../../../entity-view/entity-view-single-in-mem"
+import ActivityEditor, { renderActivity } from "../../../activity-editor/activity-editor"
 
 const useStyles = makeStyles((theme: Theme) => ({
   h7: {
@@ -44,6 +43,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
 }> = ({ show, entity: invoice, onCancel }) => {
   const meta = ActivityMeta.create()
   const [activity, setActivity] = useState(newActivity(meta))
+  const [activityRendered, setActivityRendered] = useState(renderActivity(activity))
   const classes = useStyles()
   const cancel = () => onCancel()
   return (
@@ -53,7 +53,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
         <Gv>
           <Gh>
             <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-              What adjustment would you like to make?
+              What is the adjustment you would like to make?
             </Typography>
           </Gh>
           <Card variant={"outlined"} style={{ width: "100%" }}>
@@ -69,12 +69,11 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   </Gh>
                 </Gh>
                 <span />
-                <EntityViewSingleInMem
-                  factory={() => newActivity(meta)}
-                  horizontal
-                  fields={["name", "happenedTs", "costCents"]}
-                  meta={meta}
-                  embed
+                <ActivityEditor
+                  activity={activity}
+                  setActivity={setActivity}
+                  activityRendered={activityRendered}
+                  setActivityRendered={setActivityRendered}
                 />
                 [TD: reuse past adjustments here]
                 <EntitySelect
