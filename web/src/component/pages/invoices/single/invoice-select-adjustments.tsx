@@ -5,6 +5,7 @@ import {
   AccordionSummary,
   Card,
   CardContent,
+  Divider,
   Typography,
 } from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
@@ -39,41 +40,44 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
-        <Card variant={"outlined"} style={{ width: "100%" }}>
-          <CardContent>
-            <Gv spacious>
-              <Gh spread>
-                <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-                  Invoice Adjustment
-                </Typography>
+        <Gv>
+          <Gh>
+            <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+              What adjustment would you like to make?
+            </Typography>
+          </Gh>
+          <Card variant={"outlined"} style={{ width: "100%" }}>
+            <CardContent>
+              <Gv spacious>
                 <Gh right>
                   <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
                   <ContainedTextButton color={"primary"} onClick={cancel}>
                     Cancel
                   </ContainedTextButton>
                 </Gh>
-              </Gh>
-              <EntityViewSingle
-                horizontal
-                useStream={() => ({ data: { invoice }, loading: false })}
-                getEntity={() => activity}
-                update={async (prev, next) => setActivity(next)}
-                fields={["name", "happenedTs", "costCents"]}
-                meta={meta}
-                embed
-              />
-              [TD: reuse past adjustments here]
-              <EntitySelect
-                meta={meta}
-                fields={["name", "costCents"]}
-                entities={invoice.activities}
-                onSave={() => undefined}
-                isSaving={false}
-                obscured={!show}
-              />
-            </Gv>
-          </CardContent>
-        </Card>
+                <span />
+                <EntityViewSingle
+                  horizontal
+                  useStream={() => ({ data: { invoice }, loading: false })}
+                  getEntity={() => activity}
+                  update={async (prev, next) => setActivity(next)}
+                  fields={["name", "happenedTs", "costCents"]}
+                  meta={meta}
+                  embed
+                />
+                [TD: reuse past adjustments here]
+                <EntitySelect
+                  meta={meta}
+                  fields={["name", "costCents"]}
+                  entities={invoice.activities}
+                  onSave={() => undefined}
+                  isSaving={false}
+                  obscured={!show}
+                />
+              </Gv>
+            </CardContent>
+          </Card>
+        </Gv>
       </AccordionDetails>
     </Accordion>
   )

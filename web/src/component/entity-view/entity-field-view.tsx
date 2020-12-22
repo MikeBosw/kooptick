@@ -12,7 +12,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   textFieldMutable: {},
   textFieldCents: {
-    width: theme.spacing() * 5,
+    width: theme.spacing() * 7,
   },
   textFieldDate: {
     width: theme.spacing() * 10,

@@ -229,7 +229,7 @@ const InvoicePage: React.FunctionComponent = () => {
             <Gh left>
               <ContainedIconButton
                 wee
-                color={showSelectAdjustments ? "primary" : "secondary"}
+                color={"secondary"}
                 onClick={() => {
                   setEverDidAnything(true)
                   const showSelectAdjustmentsNow = !showSelectAdjustments

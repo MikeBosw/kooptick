@@ -54,9 +54,9 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
           horizontal ? (
             <Gh squish={!!squish}>{children}</Gh>
           ) : squish ? (
-            <Gv squish>{children}</Gv>
-          ) : (
             <Gv>{children}</Gv>
+          ) : (
+            <Gv spacious>{children}</Gv>
           )
         }
       >
@@ -70,7 +70,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                 disabled={isUpdating}
                 entity={entity}
                 field={field}
-                squish={horizontal}
+                squish={horizontal || squish}
                 onUpdate={(prev, next) => {
                   setFieldThatShouldGetFocusAfterSave(field)
                   setIsUpdating(true)
