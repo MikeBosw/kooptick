@@ -19,6 +19,7 @@ import ContainedTextButton from "../../../contained-text-button"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
+import EntityViewSingleInMem from "../../../entity-view/entity-view-single-in-mem"
 
 const useStyles = makeStyles((theme: Theme) => ({
   h7: {
@@ -36,7 +37,7 @@ const newActivity = (meta: EntityMeta<Activity>): Activity => ({
   id: "<id>",
 })
 
-const InvoiceSelectAdjustments: React.FunctionComponent<{
+const InvoiceSelectActivities: React.FunctionComponent<{
   show: boolean
   onCancel: () => void
   entity: InvoiceComposite
@@ -68,11 +69,9 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
                   </Gh>
                 </Gh>
                 <span />
-                <EntityViewSingle
+                <EntityViewSingleInMem
+                  factory={() => newActivity(meta)}
                   horizontal
-                  useStream={() => ({ data: { invoice }, loading: false })}
-                  getEntity={() => activity}
-                  update={async (_, next) => setActivity(next)}
                   fields={["name", "happenedTs", "costCents"]}
                   meta={meta}
                   embed
@@ -95,4 +94,4 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
   )
 }
 
-export default InvoiceSelectAdjustments
+export default InvoiceSelectActivities

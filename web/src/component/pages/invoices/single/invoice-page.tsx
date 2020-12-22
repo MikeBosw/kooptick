@@ -14,7 +14,7 @@ import Arrays from "../../../../lib/arrays"
 import WithEntity from "../../../entity-view/with-entity"
 import InvoiceSelectBookings from "./invoice-select-bookings"
 import InvoiceViewBookings from "./invoice-view-bookings"
-import InvoiceSelectAdjustments from "./invoice-select-adjustments"
+import InvoiceSelectActivities from "./invoice-select-activities"
 import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewAdjustments } from "./invoice-view-adjustments"
 import InvoiceSummary from "./invoice-summary"
@@ -120,8 +120,8 @@ const InvoicePage: React.FunctionComponent = () => {
               fields={["client", "name"]}
               focus={everDidAnything ? undefined : "name"}
               meta={InvoiceCompositeRenderMeta.create()}
-              update={async (prev, next) => {
-                await updateInvoice(prev, next)
+              update={(prev, next) => {
+                updateInvoice(prev, next).then()
               }}
               embed
             />
@@ -247,7 +247,7 @@ const InvoicePage: React.FunctionComponent = () => {
               meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoices}
               getEntity={getInvoice}
-              component={InvoiceSelectAdjustments}
+              component={InvoiceSelectActivities}
               componentProps={{
                 show: showSelectAdjustments,
                 onCancel: () => setShowSelectAdjustments(false),
