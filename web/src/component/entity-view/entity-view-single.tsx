@@ -78,8 +78,6 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                     setIsUpdating(false)
                   })
                 }}
-                // TODO: we have to do better than relying on autofocus, this will be bug-prone
-                focus={focus === field || fieldThatShouldGetFocusAfterSave === field}
                 onBlur={() => {
                   if (fieldThatShouldGetFocusAfterSave === field) {
                     setFieldThatShouldGetFocusAfterSave(undefined)

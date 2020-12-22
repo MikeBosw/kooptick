@@ -72,7 +72,7 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
                   horizontal
                   useStream={() => ({ data: { invoice }, loading: false })}
                   getEntity={() => activity}
-                  update={async (prev, next) => setActivity(next)}
+                  update={async (_, next) => setActivity(next)}
                   fields={["name", "happenedTs", "costCents"]}
                   meta={meta}
                   embed

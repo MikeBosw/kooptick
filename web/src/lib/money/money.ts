@@ -16,6 +16,8 @@ export const stringToCents: (s: string) => number = (s) => {
 
 export const centsToDollarString: (cents: number) => string = (s) => `${toDollarFormat(s / 100)}`
 
+export const dollarsToCents: (dollars: number) => number = (d) => Math.round(d * 100)
+
 export const toDollarFormat: (n: number) => string = (n: number) => {
   const s = String(Math.round(n * 100) / 100.0)
   const hasDot = s.indexOf(".") >= 0
