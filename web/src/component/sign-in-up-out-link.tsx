@@ -1,10 +1,12 @@
-import React from "react"
+import React, { FunctionComponent } from "react"
 import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
 import { KtLink } from "./kt-link"
 
-export const SignInLink: React.FunctionComponent = () => {
+export const SignInUpLink: FunctionComponent<
+  { up: true; in?: undefined | false } | { in: true; up?: undefined | false }
+> = ({ up }) => {
   const { alerter } = useAlerts()
   const { auth, kooptian } = useAuth()
   if (kooptian) {
@@ -17,12 +19,12 @@ export const SignInLink: React.FunctionComponent = () => {
   })
   return (
     <KtLink href={"#"} onClick={execute} loading={status === "pending"}>
-      Sign Up
+      {up ? "Sign Up" : "Sign In"}
     </KtLink>
   )
 }
 
-export const SignOutLink: React.FunctionComponent = () => {
+export const SignOutLink: FunctionComponent = () => {
   const { auth, kooptian } = useAuth()
   if (!kooptian) {
     return <span />

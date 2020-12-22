@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import styles from "../styles/Home.module.css"
-import { SignInLink } from "../component/sign-in-link"
+import { SignInUpLink } from "../component/sign-in-up-out-link"
 import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
@@ -69,7 +69,7 @@ const SignedOutElement: React.FunctionComponent = () => {
 
       <Fade in={!loading && !auth.kooptian}>
         <p className={styles.description}>
-          <SignInLink /> to try it out.
+          <SignInUpLink up /> to try it out, or <SignInUpLink in />.
         </p>
       </Fade>
     </span>
