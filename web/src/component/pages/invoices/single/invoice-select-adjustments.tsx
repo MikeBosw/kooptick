@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { useState } from "react"
 import Accordion from "@material-ui/core/Accordion"
 import {
   AccordionDetails,
@@ -29,10 +29,12 @@ const newActivity = (meta: EntityMeta<Activity>): Activity => ({
 
 const InvoiceSelectAdjustments: React.FunctionComponent<{
   show: boolean
+  onCancel: () => void
   entity: InvoiceComposite
-}> = ({ show, entity: invoice }) => {
+}> = ({ show, entity: invoice, onCancel }) => {
   const meta = ActivityMeta.create()
   const [activity, setActivity] = useState(newActivity(meta))
+  const cancel = () => onCancel()
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
@@ -45,8 +47,10 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
                   Invoice Adjustment
                 </Typography>
                 <Gh right>
-                  <ContainedTextButton color={"secondary"}>TD: Add</ContainedTextButton>
-                  <ContainedTextButton color={"primary"}>TD: Cancel</ContainedTextButton>
+                  <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
+                  <ContainedTextButton color={"primary"} onClick={cancel}>
+                    Cancel
+                  </ContainedTextButton>
                 </Gh>
               </Gh>
               <EntityViewSingle

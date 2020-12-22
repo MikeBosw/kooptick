@@ -134,18 +134,22 @@ const InvoicePage: React.FunctionComponent = () => {
             <span />
             <span />
             <Gh left>
-              <Typography variant={"h5"}>Bookings</Typography>
               <ContainedIconButton
                 wee
                 color={"secondary"}
                 onClick={() => {
                   setEverDidAnything(true)
-                  setShowSelectBookings(!showSelectBookings)
+                  const showSelectBookingsNow = !showSelectBookings
+                  setShowSelectBookings(showSelectBookingsNow)
+                  if (showSelectBookingsNow) {
+                    setShowSelectAdjustments(false)
+                  }
                 }}
                 disabled={!!bookingToEdit}
               >
                 {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
               </ContainedIconButton>
+              <Typography variant={"h5"}>Bookings</Typography>
             </Gh>
             <InvoiceSelectBookings
               invoiceId={`${id}`}
@@ -223,24 +227,31 @@ const InvoicePage: React.FunctionComponent = () => {
             </div>
             <div />
             <Gh left>
-              <Typography variant={"h5"}>Other Items</Typography>
               <ContainedIconButton
                 wee
                 color={showSelectAdjustments ? "primary" : "secondary"}
                 onClick={() => {
                   setEverDidAnything(true)
-                  setShowSelectAdjustments(!showSelectAdjustments)
+                  const showSelectAdjustmentsNow = !showSelectAdjustments
+                  setShowSelectAdjustments(showSelectAdjustmentsNow)
+                  if (showSelectAdjustmentsNow) {
+                    setShowSelectBookings(false)
+                  }
                 }}
               >
                 {showSelectAdjustments ? <KeyboardArrowUp /> : <Add />}
               </ContainedIconButton>
+              <Typography variant={"h5"}>Other Items</Typography>
             </Gh>
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoices}
               getEntity={getInvoice}
               component={InvoiceSelectAdjustments}
-              componentProps={{ show: showSelectAdjustments }}
+              componentProps={{
+                show: showSelectAdjustments,
+                onCancel: () => setShowSelectAdjustments(false),
+              }}
             />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}

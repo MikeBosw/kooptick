@@ -2,7 +2,6 @@ import { Button, Theme, Typography } from "@material-ui/core"
 import React, { MouseEventHandler } from "react"
 
 import { makeStyles } from "@material-ui/core/styles"
-import Gv from "./grid/gv"
 import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
