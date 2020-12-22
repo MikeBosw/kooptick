@@ -5,7 +5,6 @@ import {
   AccordionSummary,
   Card,
   CardContent,
-  Divider,
   Typography,
 } from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
@@ -17,6 +16,15 @@ import EntityViewSingle from "../../../entity-view/entity-view-single"
 import { EntityMeta } from "../../../../entity/entity"
 import Gh from "../../../grid/gh"
 import ContainedTextButton from "../../../contained-text-button"
+
+import { makeStyles } from "@material-ui/core/styles"
+import { Theme } from "@material-ui/core"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  h7: {
+    fontSize: theme.typography.fontSize * 1.125,
+  },
+}))
 
 const newActivity = (meta: EntityMeta<Activity>): Activity => ({
   meta: meta,
@@ -35,6 +43,7 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
 }> = ({ show, entity: invoice, onCancel }) => {
   const meta = ActivityMeta.create()
   const [activity, setActivity] = useState(newActivity(meta))
+  const classes = useStyles()
   const cancel = () => onCancel()
   return (
     <Accordion elevation={0} expanded={show}>
@@ -49,11 +58,14 @@ const InvoiceSelectAdjustments: React.FunctionComponent<{
           <Card variant={"outlined"} style={{ width: "100%" }}>
             <CardContent>
               <Gv spacious>
-                <Gh right>
-                  <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
-                  <ContainedTextButton color={"primary"} onClick={cancel}>
-                    Cancel
-                  </ContainedTextButton>
+                <Gh spread>
+                  <Typography className={classes.h7}>{activity.name}</Typography>
+                  <Gh right>
+                    <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
+                    <ContainedTextButton color={"primary"} onClick={cancel}>
+                      Cancel
+                    </ContainedTextButton>
+                  </Gh>
                 </Gh>
                 <span />
                 <EntityViewSingle
