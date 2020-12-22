@@ -10,6 +10,9 @@ import WhenReady from "./when-ready"
 import { Grid } from "@material-ui/core"
 import { useRouter } from "next/router"
 import { useLoadingGate } from "../lib/loading/loading-context"
+import ContainedIconButton from "./contained-icon-button"
+import { ArrowBack, ListAlt, Settings } from "@material-ui/icons"
+import Gh from "./grid/gh"
 
 const useStyles = makeStyles((theme) => ({
   mainGrid: {
@@ -34,16 +37,54 @@ const useStyles = makeStyles((theme) => ({
     position: "absolute",
     right: 0,
   },
+  floatingLeft: {
+    position: "absolute",
+    left: 0,
+  },
+  captionAdjusted: {
+    top: theme.spacing() * 2.625,
+  },
   layout: {
     margin: theme.spacing() * 4,
   },
   contentInsideLayout: {
     height: "100%",
   },
+  navButtons: {
+    padding: theme.spacing(),
+  },
 }))
 
-const NavButtons: FunctionComponent<{ className?: string }> = ({ className }) => {
-  return <div className={className}>[NAV BUTTONS]</div>
+const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className }) => {
+  const classes = useStyles()
+  const router = useRouter()
+  return (
+    <div className={`${className} ${classes.navButtons}`}>
+      <Gh>
+        <ContainedIconButton caption={"Home"} onClick={() => router.push("/dashboard")}>
+          <ListAlt />
+        </ContainedIconButton>
+        <ContainedIconButton caption={"Settings"} onClick={() => router.push("/settings")}>
+          <Settings />
+        </ContainedIconButton>
+      </Gh>
+    </div>
+  )
+}
+
+const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }) => {
+  const classes = useStyles()
+  const router = useRouter()
+  const isHome = router.asPath.startsWith("/dashboard")
+  return (
+    <div className={`${className} ${classes.navButtons}`}>
+      <Gh>
+        <ContainedIconButton disabled={isHome} color={"secondary"}>
+          <ArrowBack onClick={router.back} />
+        </ContainedIconButton>
+      </Gh>
+    </div>
+  )
 }
 
 const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }> = ({
@@ -92,8 +133,9 @@ const Main: React.FunctionComponent<{
     <div className={stylez.container}>
       {header && (
         <header className={stylez.header}>
+          <NavButtonsLeft className={classes.floatingLeft} />
           <Logo />
-          <NavButtons className={classes.floatingRight} />
+          <NavButtonsRight className={`${classes.floatingRight} ${classes.captionAdjusted}`} />
         </header>
       )}
       <main>

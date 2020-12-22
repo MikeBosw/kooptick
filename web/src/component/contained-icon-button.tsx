@@ -1,7 +1,9 @@
-import { Button, Theme } from "@material-ui/core"
+import { Button, Theme, Typography } from "@material-ui/core"
 import React, { MouseEventHandler } from "react"
 
 import { makeStyles } from "@material-ui/core/styles"
+import Gv from "./grid/gv"
+import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   squareButton: {
@@ -17,6 +19,22 @@ const useStyles = makeStyles((theme: Theme) => ({
     paddingLeft: 0,
     paddingRight: 0,
   },
+  container: {
+    textAlign: "center",
+    color: theme.palette.text.secondary,
+  },
+  caption: {
+    height: theme.spacing() * 2.625,
+  },
+  cursorEnabled: {
+    cursor: "pointer",
+    "&:hover": {
+      color: theme.palette.primary.main,
+    },
+  },
+  cursorDisabled: {
+    cursor: "default",
+  },
 }))
 
 const ContainedIconButton: React.FunctionComponent<{
@@ -27,23 +45,41 @@ const ContainedIconButton: React.FunctionComponent<{
   disableElevation?: boolean
   hidden?: boolean
   wee?: boolean
-}> = ({ onClick, className, color, children, disabled, disableElevation, hidden, wee }) => {
+  caption?: string
+}> = ({
+  onClick,
+  className,
+  color,
+  children,
+  disabled,
+  disableElevation,
+  hidden,
+  wee,
+  caption,
+}) => {
   const classes = useStyles()
+  const buttonClass = wee ? classes.squareButtonWee : classes.squareButton
+  const cursorClass = disabled ? classes.cursorDisabled : classes.cursorEnabled
   return (
-    <Button
-      size={"small"}
-      variant={"contained"}
-      color={color || "primary"}
-      className={`${wee ? classes.squareButtonWee : classes.squareButton}${className ? " " : ""}${
-        className || ""
-      }`}
-      disabled={disabled}
-      disableElevation={disableElevation}
-      onClick={onClick}
-      style={hidden ? { visibility: "hidden" } : {}}
-    >
-      {children}
-    </Button>
+    <div className={joinTheTruthy([classes.container, cursorClass])}>
+      <Button
+        size={"small"}
+        variant={"contained"}
+        color={color || "primary"}
+        className={joinTheTruthy([buttonClass, className])}
+        disabled={disabled}
+        disableElevation={disableElevation}
+        onClick={onClick}
+        style={hidden ? { visibility: "hidden" } : {}}
+      >
+        {children}
+      </Button>
+      {(caption || undefined) && (
+        <div className={classes.caption} onClick={disabled ? undefined : onClick}>
+          <Typography variant={"caption"}>{caption}</Typography>
+        </div>
+      )}
+    </div>
   )
 }
 
