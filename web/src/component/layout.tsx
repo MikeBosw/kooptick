@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"
+import React, { FunctionComponent, useEffect } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
@@ -30,6 +30,10 @@ const useStyles = makeStyles((theme) => ({
     overflowY: "scroll",
     // background: "rgba(144, 88, 150, .1)"
   },
+  floatingRight: {
+    position: "absolute",
+    right: 0,
+  },
   layout: {
     margin: theme.spacing() * 4,
   },
@@ -37,6 +41,10 @@ const useStyles = makeStyles((theme) => ({
     height: "100%",
   },
 }))
+
+const NavButtons: FunctionComponent<{ className?: string }> = ({ className }) => {
+  return <div className={className}>[NAV BUTTONS]</div>
+}
 
 const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }> = ({
   restricted,
@@ -85,6 +93,7 @@ const Main: React.FunctionComponent<{
       {header && (
         <header className={stylez.header}>
           <Logo />
+          <NavButtons className={classes.floatingRight} />
         </header>
       )}
       <main>

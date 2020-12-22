@@ -3,11 +3,11 @@
 ## TODO
 
 ### Summary of major pieces
-* Scouring of the data
+* Adjustments (laundry, misc repairs, etc) - underway
+* Editing of bad bookings - underway
 * Kooptian assistance with data, e.g., assignment of clients to realties (/onboard/verify) 
-* Adjustments (laundry, misc repairs, etc)
 * Creation of invoice PDFs
-* Editing of bad bookings
+* Scouring of the data
 * Productionization: test multiple non-admin users, test Jooptick stability > 48h, make the launch
   and termination super easy.
 
