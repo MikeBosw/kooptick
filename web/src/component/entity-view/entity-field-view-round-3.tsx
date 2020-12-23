@@ -101,7 +101,7 @@ export function DollarEntityFieldView<
         }
         const newValueRendered = e.target.value
         const newValue = dollarsToCents(Number(newValueRendered))
-        if (!newValueRendered.match(/^-?[0-9]*[.]?[0-9]*$/)) {
+        if (!newValueRendered.match(/^-?[0-9]*[.]?[0-9]?[0-9]?$/)) {
           // no error, just block this change. for example, z5abc or 0.0.3
           return
         }

@@ -339,6 +339,7 @@ const CREATE_ONE = gql`
 const UPDATE_INVOICE = gql`
   mutation UpdateInvoice(
     $bookings: [invoice_booking_insert_input!]!
+    $activities: [invoice_activity_insert_input!]!
     $invoiceName: String
     $invoiceArchived: Boolean
     $invoiceId: uuid!
@@ -348,6 +349,15 @@ const UPDATE_INVOICE = gql`
       on_conflict: {
         constraint: invoice_booking_invoice_id_booking_id_key
         update_columns: [deleted_from_invoice, booking_valuation_id]
+      }
+    ) {
+      affected_rows
+    }
+    insert_invoice_activity(
+      objects: $activities
+      on_conflict: {
+        constraint: invoice_activity_invoice_id_activity_id_key
+        update_columns: [deleted_from_invoice, happened_ts]
       }
     ) {
       affected_rows
@@ -369,6 +379,38 @@ export type BookingBookingValuation = {
 export type KooptianInvoices = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceComposite>
+}
+
+const computeActivityState = (
+  prev: InvoiceComposite,
+  next: InvoiceComposite
+): readonly {
+  activity_id: string
+  invoice_id: string
+  deleted_from_invoice: boolean
+  happened_ts: number
+}[] => {
+  if (prev.id !== next.id) {
+    throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
+  }
+  const nextIds = new Set<string>(next.activities.map((a) => a.id))
+  console.log("prev:", prev, "next:", next)
+  const nuked = prev.activities
+    .filter((b) => !nextIds.has(b.id))
+    .map((b) => ({
+      activity_id: b.id,
+      invoice_id: prev.id,
+      deleted_from_invoice: true,
+      happened_ts: b.happenedTs,
+    }))
+  const addedOrUpdated = next.activities.map((b) => ({
+    activity_id: b.id,
+    invoice_id: prev.id,
+    deleted_from_invoice: false,
+    happened_ts: b.happenedTs,
+  }))
+  console.log("deleted:", nuked, "added or updated:", addedOrUpdated)
+  return nuked.concat(addedOrUpdated)
 }
 
 const computeBookingState = (
@@ -420,6 +462,7 @@ export const useUpdateInvoice = (): ((
     }
     const { archived: invoiceArchived, name: invoiceName } = updated
     const bookings = computeBookingState(old, updated)
+    const activities = computeActivityState(old, updated)
     if (invoiceArchived === old.archived && invoiceName === old.name && bookings.length === 0) {
       console.log("not updating invoice because nothing substantively changed")
       return updated
@@ -428,12 +471,12 @@ export const useUpdateInvoice = (): ((
     try {
       console.log(`updating bookings of invoice ${old.id} to`, {
         bookings,
-        invoiceArchived,
-        invoiceName,
       })
+      console.log(`updating activities of invoice ${old.id} to`, activities)
+      console.log(`updating state of invoice ${old.id} to`, { invoiceName, invoiceArchived })
       update = await ktg.mutate<UpdateInvoiceMutation, UpdateInvoiceMutationVariables>({
         mutation: UPDATE_INVOICE,
-        variables: { bookings, invoiceArchived, invoiceName, invoiceId: old.id },
+        variables: { bookings, activities, invoiceArchived, invoiceName, invoiceId: old.id },
         refetchQueries: [{ query: QUERY_ONE, variables: { id: updated.id } }],
         awaitRefetchQueries: true,
       })

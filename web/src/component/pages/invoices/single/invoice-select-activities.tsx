@@ -46,6 +46,9 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const [activityRendered, setActivityRendered] = useState(renderActivity(activity))
   const classes = useStyles()
   const cancel = () => onCancel()
+  const add = () => {
+    console.log("pretending to add activity to invoice:", activity)
+  }
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
@@ -62,7 +65,9 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                 <Gh spread>
                   <Typography className={classes.h7}>{activity.name}</Typography>
                   <Gh right>
-                    <ContainedTextButton color={"secondary"}>Add</ContainedTextButton>
+                    <ContainedTextButton color={"secondary"} onClick={add}>
+                      Add
+                    </ContainedTextButton>
                     <ContainedTextButton color={"primary"} onClick={cancel}>
                       Cancel
                     </ContainedTextButton>
