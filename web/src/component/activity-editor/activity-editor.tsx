@@ -1,6 +1,6 @@
 import React from "react"
 import { makeStyles } from "@material-ui/core/styles"
-import Activity from "../../entity/activity"
+import ActivityComposite from "../../entity/activity-composite"
 import Gh from "../grid/gh"
 import { Theme } from "@material-ui/core"
 import ActivityRenderMeta from "../entity-render/activity-render"
@@ -25,10 +25,10 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-export const renderActivity = (activity: Activity): EntityRendered<Activity> => {
-  const render = <F extends EntityField<Activity>>(
+export const renderActivity = (activity: ActivityComposite): EntityRendered<ActivityComposite> => {
+  const render = <F extends EntityField<ActivityComposite>>(
     field: F,
-    render?: (v: Activity[F]) => string
+    render?: (v: ActivityComposite[F]) => string
   ) => {
     return render ? render(activity[field]) : `${activity[field]}`
   }
@@ -41,10 +41,10 @@ export const renderActivity = (activity: Activity): EntityRendered<Activity> => 
 }
 
 const ActivityEditor: React.FunctionComponent<{
-  activity: Activity
-  setActivity: (activity: Activity) => void
-  activityRendered: EntityRendered<Activity>
-  setActivityRendered: (activity: EntityRendered<Activity>) => void
+  activity: ActivityComposite
+  setActivity: (activity: ActivityComposite) => void
+  activityRendered: EntityRendered<ActivityComposite>
+  setActivityRendered: (activity: EntityRendered<ActivityComposite>) => void
 }> = ({ activity, setActivity, activityRendered, setActivityRendered }) => {
   const meta = ActivityRenderMeta.create()
 

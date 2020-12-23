@@ -1,6 +1,6 @@
 import { Entity, entityMetaFactory } from "./entity"
 
-export default interface Activity extends Entity<Activity> {
+export default interface ActivityComposite extends Entity<ActivityComposite> {
   readonly kind: "activity"
   readonly id: string
   readonly name: string
@@ -9,7 +9,7 @@ export default interface Activity extends Entity<Activity> {
   readonly details: string
 }
 
-export const ActivityMeta = entityMetaFactory<Activity>(() => ({
+export const ActivityMeta = entityMetaFactory<ActivityComposite>(() => ({
   sort: ["happenedTs"],
   kind: "activity",
   words: {

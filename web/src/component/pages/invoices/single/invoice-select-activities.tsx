@@ -11,7 +11,7 @@ import {
 import stylez from "../../../../styles/Common.module.css"
 import Gv from "../../../grid/gv"
 import EntitySelect from "../../../entity-view/entity-select"
-import Activity, { ActivityMeta } from "../../../../entity/activity"
+import ActivityComposite, { ActivityMeta } from "../../../../entity/activity-composite"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { EntityMeta } from "../../../../entity/entity"
 import Gh from "../../../grid/gh"
@@ -26,7 +26,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const newActivity = (meta: EntityMeta<Activity>): Activity => ({
+const newActivity = (meta: EntityMeta<ActivityComposite>): ActivityComposite => ({
   meta: meta,
   kind: "activity",
   name: "New Line Item",

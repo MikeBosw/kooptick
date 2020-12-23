@@ -1,6 +1,6 @@
 import Invoice from "./invoice"
 import Client from "./client"
-import Activity from "./activity"
+import ActivityComposite from "./activity-composite"
 import { BookingBookingValuation } from "../lib/data/invoice-ops"
 import { Entity, entityMetaFactory } from "./entity"
 import { InvoiceValuation } from "./invoice-valuation"
@@ -10,7 +10,7 @@ export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<In
   readonly kind: "invoiceComposite"
   readonly client: Client
   readonly bookings: ReadonlyArray<BookingBookingValuation>
-  readonly activities: ReadonlyArray<Activity>
+  readonly activities: ReadonlyArray<ActivityComposite>
   readonly valuation: InvoiceValuation
 }
 

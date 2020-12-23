@@ -3,7 +3,7 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import Gv from "../../../grid/gv"
 import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
-import { ActivityMeta } from "../../../../entity/activity"
+import { ActivityMeta } from "../../../../entity/activity-composite"
 
 export const InvoiceViewActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity,
