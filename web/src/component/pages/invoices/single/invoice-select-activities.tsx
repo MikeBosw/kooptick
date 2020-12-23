@@ -11,7 +11,7 @@ import {
 import stylez from "../../../../styles/Common.module.css"
 import Gv from "../../../grid/gv"
 import EntitySelect from "../../../entity-view/entity-select"
-import ActivityComposite, { ActivityMeta } from "../../../../entity/activity-composite"
+import ActivityComposite, { ActivityCompositeMeta } from "../../../../entity/activity-composite"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { EntityMeta } from "../../../../entity/entity"
 import Gh from "../../../grid/gh"
@@ -41,7 +41,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   onCancel: () => void
   entity: InvoiceComposite
 }> = ({ show, entity: invoice, onCancel }) => {
-  const meta = ActivityMeta.create()
+  const meta = ActivityCompositeMeta.create()
   const [activity, setActivity] = useState(newActivity(meta))
   const [activityRendered, setActivityRendered] = useState(renderActivity(activity))
   const classes = useStyles()

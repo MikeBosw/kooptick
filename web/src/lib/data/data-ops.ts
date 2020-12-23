@@ -70,7 +70,7 @@ export const useStream = <InitQuery extends { readonly __typename?: "query_root"
   return { data, error, loading }
 }
 
-type UpdateVars<T> = { username: string; value: T }
+type UpdateVars<T> = { kooptian_id: string; username: string; value: T }
 
 export const useUpdate = <T, Update>(
   name: string,
@@ -88,6 +88,7 @@ export const useUpdate = <T, Update>(
     const { errors } = await doUpdate({
       variables: {
         username: kooptian.username,
+        kooptian_id: kooptian.id,
         value,
       },
     })

@@ -61,6 +61,7 @@ export type EntityType =
   | "realty"
   | "booking"
   | "activity"
+  | "activityComposite"
   | "client"
   | "bookingComposite"
 
@@ -74,6 +75,7 @@ export const EntityWords: {
   booking: { singular: "booking", plural: "bookings", path: "bookings" },
   client: { singular: "client", plural: "clients", path: "clients" },
   activity: { singular: "activity", plural: "activities", path: "activities" },
+  activityComposite: { singular: "activity", plural: "activities", path: "activities" },
   bookingComposite: { singular: "booking", plural: "bookings", path: "bookings" },
 }
 

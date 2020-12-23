@@ -3,7 +3,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import ActivityComposite from "../../entity/activity-composite"
 import Gh from "../grid/gh"
 import { Theme } from "@material-ui/core"
-import ActivityRenderMeta from "../entity-render/activity-render"
+import ActivityCompositeRenderMeta from "../entity-render/activity-composite-render"
 import {
   DateEntityFieldView,
   DollarEntityFieldView,
@@ -46,7 +46,7 @@ const ActivityEditor: React.FunctionComponent<{
   activityRendered: EntityRendered<ActivityComposite>
   setActivityRendered: (activity: EntityRendered<ActivityComposite>) => void
 }> = ({ activity, setActivity, activityRendered, setActivityRendered }) => {
-  const meta = ActivityRenderMeta.create()
+  const meta = ActivityCompositeRenderMeta.create()
 
   return (
     <Gh>

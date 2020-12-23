@@ -4,7 +4,7 @@ import InvoiceComposite from "../../../entity/invoice-composite"
 import { clientFromKtg } from "./client-transform"
 import { bookingFromKtg } from "./booking-transform"
 import { bookingValuationFromKtg } from "./booking-valuation-transform"
-import { activityFromKtg } from "./activity-transform"
+import { activityCompositeFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import { BookingBookingValuation } from "../invoice-ops"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
@@ -32,7 +32,7 @@ export const invoiceFromKtg = (
   const activities = i.invoice_activities
     .filter((a) => !a.deleted_from_invoice)
     .map((a) => ({ ...a.activity, happened_ts: a.happened_ts }))
-    .map(activityFromKtg)
+    .map(activityCompositeFromKtg)
   return {
     ...invoice,
     client,

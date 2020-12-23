@@ -3,7 +3,7 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import Gv from "../../../grid/gv"
 import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
-import { ActivityMeta } from "../../../../entity/activity-composite"
+import { ActivityCompositeMeta } from "../../../../entity/activity-composite"
 
 export const InvoiceViewActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity,
@@ -16,7 +16,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{ entity: InvoiceCom
         ) : (
           <EntityView
             fields={["name", "details", "costCents", "happenedTs"]}
-            meta={ActivityMeta.create()}
+            meta={ActivityCompositeMeta.create()}
             useStream={() => ({ data: { entity }, loading: false })}
             getEntities={(data) => data.entity.activities}
           />
