@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
 import { useRouter } from "next/router"
 import {
@@ -44,7 +44,8 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   const updateKooptianPrefs = useUpdateKooptianPrefs()
   const hasChargeback = !!prefs?.invoices.directions.chargeback
   const hasDisbursement = !!prefs?.invoices.directions.disbursement
-  const [defaultDirection] = useState(
+  const [loadedDefaultDirection, setLoadedDirection] = useState(false)
+  const [defaultDirection, setDirection] = useState(
     hasChargeback && hasDisbursement
       ? "both"
       : hasChargeback
@@ -62,6 +63,27 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
       !defaultChargebackValuation,
     [loading, defaultBookingValuation, defaultDisbursementValuation, defaultChargebackValuation]
   )
+
+  const computeDirection = (hasChargeback: boolean, hasDisbursement: boolean) => {
+    return hasChargeback && hasDisbursement
+      ? "both"
+      : hasChargeback
+        ? "chargeback"
+        : hasDisbursement
+          ? "disbursement"
+          : undefined
+  }
+  useEffect(() => {
+    if (!prefs) {
+      return
+    }
+    if (loadedDefaultDirection) {
+      return
+    }
+    setDirection(computeDirection(hasChargeback, hasDisbursement))
+    setLoadedDirection(true)
+  }, [prefs])
+
   const unstarted = !loading && !data?.id
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
@@ -82,10 +104,16 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     const chargeback = value === "chargeback" || value === "both"
     const disbursement = value === "disbursement" || value === "both"
     setIsUpdatingPrefs(true)
-    updateKooptianPrefs({ invoices: { directions: { disbursement, chargeback } } }).finally(() =>
-      setIsUpdatingPrefs(false)
-    )
+    updateKooptianPrefs({ invoices: { directions: { disbursement, chargeback } } })
+      .then(() => {
+        setDirection(computeDirection(chargeback, disbursement))
+      })
+      .finally(() => {
+        setIsUpdatingPrefs(false)
+      })
   }
+  const directionDisabled = isUpdatingPrefs || !prefs
+
   return (
     <Card>
       <CardHeader
@@ -121,19 +149,19 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
                     <FormLabel component="legend">What types of invoice do you create?</FormLabel>
                     <FormLabel component={"legend"}>&nbsp;</FormLabel>
                     <RadioGroup
-                      defaultValue={defaultDirection}
+                      value={defaultDirection || null}
                       onChange={(_, v) => onSelectInvoiceType(v)}
                     >
                       <FormControlLabel
-                        control={<Radio disabled={isUpdatingPrefs} value={"disbursement"} />}
+                        control={<Radio disabled={directionDisabled} value={"disbursement"} />}
                         label="Disbursement: I owe the client"
                       />
                       <FormControlLabel
-                        control={<Radio disabled={isUpdatingPrefs} value={"chargeback"} />}
+                        control={<Radio disabled={directionDisabled} value={"chargeback"} />}
                         label="Chargeback: the client owes me"
                       />
                       <FormControlLabel
-                        control={<Radio disabled={isUpdatingPrefs} value={"both"} />}
+                        control={<Radio disabled={directionDisabled} value={"both"} />}
                         label="Sometimes chargeback, sometimes disbursement"
                       />
                     </RadioGroup>
