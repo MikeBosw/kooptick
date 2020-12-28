@@ -53,6 +53,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           ? "disbursement"
           : undefined
   )
+  console.log("default direction:", defaultDirection)
   useLoadingEffect(
     "integration-accounting-view",
     loading ||
@@ -169,22 +170,19 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           </Gv>
         )}
       </CardContent>
-      {!unstarted && (
+      {!unstarted && firstTime && (
         <CardActions>
           <Gv>
-            {firstTime && (
-              <Gh>
-                <Button
-                  onClick={() => router.push("/dashboard")}
-                  color={"secondary"}
-                  variant={"contained"}
-                  disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}
-                >
-                  Complete
-                </Button>
-              </Gh>
-            )}
-
+            <Gh>
+              <Button
+                onClick={() => router.push("/dashboard")}
+                color={"secondary"}
+                variant={"contained"}
+                disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}
+              >
+                Complete
+              </Button>
+            </Gh>
             <Gh squish>
               <Typography color={"textSecondary"} variant={"body2"}>
                 {viewsEverExpanded.invoice && viewsEverExpanded.bookings
