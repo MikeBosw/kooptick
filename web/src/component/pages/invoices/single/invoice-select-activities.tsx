@@ -60,7 +60,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const [needsReset, setNeedsReset] = useState(false)
   const [needsSelect, setNeedsSelect] = useState(false)
   const kooptian = useKooptian()
-  const { data: activityBases, loading } = useActivityBases()
+  const { data: activityBasesUnfiltered, loading } = useActivityBases()
   const createActivityBase = useCreateActivityBase(kooptian)
   const updateInvoice = useUpdateInvoice()
   const [creatingActivity, setCreatingActivity] = useState(false)
@@ -90,12 +90,15 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     setNeedsSelect(false)
   }, [needsSelect])
-  console.log("activity bases:", activityBases)
+  const activityBases = activityBasesUnfiltered?.filter(
+    (b) => !invoice.activities.find((a) => a.id === b.id)
+  )
+  console.log("activity bases:", activityBasesUnfiltered)
 
   const cancel = () => onCancel()
   const add = () => {
     async function getOrCreateBase() {
-      const existing = activityBases?.find(
+      const existing = activityBasesUnfiltered?.find(
         (a: ActivityBase) =>
           a.costCents === activity.costCents &&
           a.name === activity.name &&
@@ -111,7 +114,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     const doAdd = async () => {
       const base = await getOrCreateBase()
       if (invoice.activities.find((a) => a.id === base.id)) {
-        alerter.tellKooptian("The invoice already has this line item.")
+        alerter.tellKooptian("You have already added that line item.")
         return false
       }
       await updateInvoice(invoice, {
@@ -169,7 +172,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   nameRef={nameRef}
                 />
                 {(activityBases?.length || undefined) && (
-                  <Gh>{"To reuse a past item, select it just below."}</Gh>
+                  <Gh>{"To reuse a past item, select it here."}</Gh>
                 )}
                 <EntitySelect
                   meta={ActivityBaseMeta.create()}
