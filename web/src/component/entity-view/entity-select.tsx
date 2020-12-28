@@ -1,11 +1,12 @@
 import React, { ReactElement, useEffect, useState } from "react"
-import { Button, Typography } from "@material-ui/core"
+import { Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/styles"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import EntityView from "./entity-view"
 import ContainedTextButton from "../contained-text-button"
+import { BasicTableProps } from "../basic-table/basic-table"
 
 const useStyles = makeStyles(() => ({
   zero: {
@@ -22,9 +23,7 @@ const useStyles = makeStyles(() => ({
   translucent: {
     opacity: 0.25,
   },
-  selectEntitiesTable: {
-    height: "30vh",
-  },
+  selectEntitiesTable: {},
 }))
 
 const EntitySelect = <T extends Entity<T>>(props: {
@@ -36,8 +35,9 @@ const EntitySelect = <T extends Entity<T>>(props: {
   obscured: boolean
   verb?: string
   onCancel?: () => void
+  minimalist?: boolean
 }): ReactElement => {
-  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured } = props
+  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured, minimalist } = props
   const classes = useStyles()
   const [selection, setSelection] = useState<readonly T[]>([])
   const [frozenVerb, setFrozenVerb] = useState<{ oldVerb: string | undefined } | undefined>()
@@ -57,40 +57,44 @@ const EntitySelect = <T extends Entity<T>>(props: {
 
   return (
     <Gv>
-      <Gh>
-        <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-          Which {meta.words.plural} would you like to{" "}
-          {(frozenVerb ? frozenVerb.oldVerb : verb) || "include"}?
-        </Typography>
-      </Gh>
-      <Gh spread>
+      {!minimalist && (
         <Gh>
-          <span />
+          <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+            Which {meta.words.plural} would you like to{" "}
+            {(frozenVerb ? frozenVerb.oldVerb : verb) || "include"}?
+          </Typography>
         </Gh>
-        <Gh>
-          <ContainedTextButton
-            onClick={() => {
-              setFrozenVerb({ oldVerb: verb })
-              onSave(selection)
-            }}
-            color={"secondary"}
-            disabled={selection.length === 0 || isSaving}
-          >
-            {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
-          </ContainedTextButton>
-          {onCancel && (
+      )}
+      {!minimalist && (
+        <Gh spread>
+          <Gh>
+            <span />
+          </Gh>
+          <Gh>
             <ContainedTextButton
               onClick={() => {
-                setSelection([])
-                onCancel()
+                setFrozenVerb({ oldVerb: verb })
+                onSave(selection)
               }}
-              color={"primary"}
+              color={"secondary"}
+              disabled={selection.length === 0 || isSaving}
             >
-              Cancel
+              {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
             </ContainedTextButton>
-          )}
+            {onCancel && (
+              <ContainedTextButton
+                onClick={() => {
+                  setSelection([])
+                  onCancel()
+                }}
+                color={"primary"}
+              >
+                Cancel
+              </ContainedTextButton>
+            )}
+          </Gh>
         </Gh>
-      </Gh>
+      )}
       <EntityView<T, readonly T[]>
         useStream={() => ({ data: entities, loading: false })}
         getEntities={() => entities}
@@ -101,6 +105,14 @@ const EntitySelect = <T extends Entity<T>>(props: {
         tableProps={{
           tableBodyClass: classes.selectEntitiesTable,
           lockSort: true,
+          dense: !!minimalist,
+          noHeader: !!minimalist,
+          selectableRows: !minimalist,
+          onRowClick:
+            (minimalist || undefined) &&
+            ((selection) => {
+              onSave([selection])
+            }),
         }}
       />
     </Gv>

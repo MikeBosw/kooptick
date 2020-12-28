@@ -258,7 +258,9 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoices}
               getEntity={getInvoice}
               component={InvoiceViewActivities}
-              componentProps={{}}
+              componentProps={{
+                disabled: showSelectAdjustments,
+              }}
             />
           </Gv>
         </CardContent>

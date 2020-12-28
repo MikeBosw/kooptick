@@ -1,32 +1,69 @@
-import React from "react"
+import React, { useState } from "react"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import Gv from "../../../grid/gv"
 import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
-import { ActivityCompositeMeta } from "../../../../entity/activity-composite"
+import ActivityComposite, { ActivityCompositeMeta } from "../../../../entity/activity-composite"
 
-export const InvoiceViewActivities: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
-  entity,
-}) => {
+import { makeStyles } from "@material-ui/core/styles"
+import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+
+const useStyles = makeStyles(() => ({
+  heightOmitted: {},
+  fullWidth: { width: "100%" },
+}))
+
+export const InvoiceViewActivities: React.FunctionComponent<{
+  entity: InvoiceComposite
+  disabled?: boolean
+}> = ({ entity: invoice, disabled }) => {
+  const classes = useStyles()
+  const updateInvoice = useUpdateInvoice()
+  const [isUpdating, setIsUpdating] = useState(false)
+  const onDeleteClick = (activity: ActivityComposite) => {
+    console.log("pretending to delete activity from invoice:", activity)
+    setIsUpdating(true)
+    updateInvoice(
+      { ...invoice },
+      { ...invoice, activities: invoice.activities.filter((a) => a.id !== activity.id) }
+    ).finally(() => setIsUpdating(false))
+  }
   return (
     <Gv left>
-      <Typography>
-        {entity.activities.length === 0 ? (
-          "No other items."
-        ) : (
+      {invoice.activities.length === 0 ? (
+        <Typography>No other items.</Typography>
+      ) : (
+        <div
+          className={classes.fullWidth}
+          style={
+            disabled && invoice.activities.length
+              ? {
+                opacity: 0.5,
+                pointerEvents: "none",
+              }
+              : {}
+          }
+        >
           <EntityView
-            fields={["name", "details", "costCents", "happenedTs"]}
+            className={classes.fullWidth}
+            embed
+            untitled
+            fields={["name", "costCents", "happenedTs"]}
             meta={ActivityCompositeMeta.create()}
-            useStream={() => ({ data: { entity }, loading: false })}
-            getEntities={(data) => data.entity.activities}
+            useStream={() => ({ data: { invoice }, loading: false })}
+            getEntities={(data) => data.invoice.activities}
+            tableProps={{
+              tableBodyClass: classes.heightOmitted,
+              dense: true,
+              onDeleteClick,
+              actionsDisabled: isUpdating,
+            }}
           />
-        )}
-      </Typography>
-      {entity.activities.length === 0 && (
-        <Typography variant={"caption"}>
-          This is where you can add one-off adjustments like laundry, repairs, etc.
-        </Typography>
+        </div>
       )}
+      <Typography variant={"caption"}>
+        This is where you can add one-off adjustments like laundry, repairs, etc.
+      </Typography>
     </Gv>
   )
 }

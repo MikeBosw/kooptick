@@ -48,6 +48,7 @@ export function TextEntityFieldView<
       }}
       variant={"outlined"}
       value={valueRendered}
+      placeholder={meta.suggestedValue ? `${meta.suggestedValue}` : ""}
       onChange={(e) => {
         if (disabled) {
           return

@@ -16,11 +16,11 @@ import IconButton from "@material-ui/core/IconButton"
 import Tooltip from "@material-ui/core/Tooltip"
 import DeleteIcon from "@material-ui/icons/Delete"
 import FilterListIcon from "@material-ui/icons/FilterList"
-import { toDollarFormat } from "../../lib/money/money"
+import { centsToDollarString } from "../../lib/money/money"
 import { useCramped } from "../../lib/screen"
 import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
-import { Entity, EntityComparators, EntityField, EntityMeta } from "../../entity/entity"
+import { Entity, EntityComparators, EntityField, EntityMeta, FieldMeta } from "../../entity/entity"
 import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
@@ -63,7 +63,7 @@ const useStyles = makeStyles((theme: Theme) =>
       cursor: "pointer",
     },
     tableScrollableCard: {
-      height: "60vh",
+      height: "55vh",
     },
     tableScrollableCardEmpty: {
       height: "0vh",
@@ -138,14 +138,14 @@ export interface BasicColumn<RowData extends Entity<RowData>> {
   field?: EntityField<RowData>
   disablePadding?: boolean
   label?: string
-  kind?: "numeric" | "dollars" | "text" | "action"
+  kind?: FieldMeta<never, never>["contentType"] | "action"
   render?: (row: RowData) => JSX.Element | string
   disableSorting?: boolean
   hidden?: boolean
 }
 
 function getColumnAlignment<T extends Entity<T>>(column: BasicColumn<T>): "right" | "left" {
-  return column.kind === "numeric" || column.kind === "dollars" || column.kind === "action"
+  return column.kind === "numeric" || column.kind === "cents" || column.kind === "action"
     ? "right"
     : "left"
 }
@@ -313,12 +313,13 @@ export type BasicTableProps<T extends Entity<T>> = {
   noHeader?: boolean
   lockSort?: boolean
   actionsDisabled?: boolean
+  selectableRows?: boolean
+  onRowClick?: (row: T, index: number) => void
   onEditClick?: (row: T) => void
   onDeleteClick?: (row: T) => void
 }
 
 type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
-  selectableRows?: boolean
   columns: BasicColumn<T>[]
   title?: string
   subtitle?: string
@@ -328,7 +329,6 @@ type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
   columnSorters?: EntityComparators<T>
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   rowClass?: (row: T, index: number) => string | undefined
-  onRowClick?: (row: T, index: number) => void
   entityMeta: EntityMeta<T>
 }
 
@@ -610,9 +610,11 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                               ? column.render(row)
                               : !column.field
                                 ? ""
-                                : column.kind === "dollars"
-                                  ? `${toDollarFormat(Number(row[column.field] || 0))}`
-                                  : row[column.field]
+                                : column.kind === "cents"
+                                  ? `${centsToDollarString(Number(row[column.field] || 0))}`
+                                  : column.kind === "timestamp"
+                                    ? `${new Date(Number(row[column.field])).toLocaleDateString()}`
+                                    : row[column.field]
                             return index === 0 ? (
                               <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
                                 {value}

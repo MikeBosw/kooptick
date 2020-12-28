@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Accordion from "@material-ui/core/Accordion"
 import {
   AccordionDetails,
@@ -24,21 +24,23 @@ import { makeStyles } from "@material-ui/core/styles"
 import ActivityEditor, { renderActivity } from "../../../activity-editor/activity-editor"
 import { useActivityBases, useCreateActivityBase } from "../../../../lib/data/activity-ops"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
-import ActivityBase from "../../../../entity/activityBase"
+import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import uuid4 from "../../../../lib/uuid4"
 import { useKooptian } from "../../../../lib/auth/auth-context"
+import { be } from "../../../../lib/nulls"
 
 const useStyles = makeStyles((theme: Theme) => ({
   h7: {
     fontSize: theme.typography.fontSize * 1.125,
+    color: "rgba(0, 0, 0, 0.67)",
   },
 }))
 
 const newActivity = (meta: EntityMeta<ActivityComposite>): ActivityComposite => ({
   meta: meta,
   kind: "activityComposite",
-  name: "New Line Item",
+  name: "",
   details: "",
   happenedTs: new Date().getTime(),
   costCents: 1000,
@@ -53,6 +55,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const meta = ActivityCompositeMeta.create()
   const [activity, setActivity] = useState(newActivity(meta))
   const [activityRendered, setActivityRendered] = useState(renderActivity(activity))
+  const [needsReset, setNeedsReset] = useState(false)
   const kooptian = useKooptian()
   const { data: activityBases, loading } = useActivityBases()
   const createActivityBase = useCreateActivityBase(kooptian)
@@ -60,6 +63,18 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const [creatingActivity, setCreatingActivity] = useState(false)
   const classes = useStyles()
   useLoadingEffect("invoice-select-activities", loading, [loading])
+  useEffect(() => {
+    if (show) {
+      if (!needsReset) {
+        return
+      }
+      setActivity(newActivity(meta))
+      setActivityRendered(renderActivity(newActivity(meta)))
+      setNeedsReset(false)
+    } else {
+      setNeedsReset(true)
+    }
+  }, [show])
 
   const cancel = () => onCancel()
   const add = () => {
@@ -85,7 +100,9 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       })
     }
     setCreatingActivity(true)
-    doAdd().finally(() => setCreatingActivity(false))
+    doAdd()
+      .then(onCancel)
+      .finally(() => setCreatingActivity(false))
   }
 
   return (
@@ -102,14 +119,16 @@ const InvoiceSelectActivities: React.FunctionComponent<{
             <CardContent>
               <Gv spacious>
                 <Gh spread>
-                  <Typography className={classes.h7}>{activity.name}</Typography>
+                  <Typography className={classes.h7}>
+                    {activity.name ? `Adding "${activity.name}"` : "Adding Adjustment"}
+                  </Typography>
                   <Gh right>
                     <ContainedTextButton
                       color={"secondary"}
                       onClick={add}
                       disabled={creatingActivity}
                     >
-                      Add
+                      Save
                     </ContainedTextButton>
                     <ContainedTextButton
                       color={"primary"}
@@ -127,14 +146,29 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   activityRendered={activityRendered}
                   setActivityRendered={setActivityRendered}
                 />
-                [TD: reuse past adjustments here]
+                {(activityBases?.length || undefined) && (
+                  <Gh>{"To reuse a past item, select it here."}</Gh>
+                )}
                 <EntitySelect
-                  meta={meta}
+                  meta={ActivityBaseMeta.create()}
                   fields={["name", "costCents"]}
-                  entities={invoice.activities}
-                  onSave={() => undefined}
+                  entities={activityBases || []}
+                  onSave={(selections) => {
+                    const activityBase: ActivityBase = be(selections[0])
+                    const activityFields: {
+                      [k in keyof ActivityComposite]?: ActivityComposite[k]
+                    } = {
+                      name: activityBase.name,
+                      details: activityBase.details,
+                      costCents: activityBase.costCents,
+                    }
+                    const newActivity = { ...activity, ...activityFields }
+                    setActivity(newActivity)
+                    setActivityRendered(renderActivity(newActivity))
+                  }}
                   isSaving={false}
                   obscured={!show}
+                  minimalist
                 />
               </Gv>
             </CardContent>

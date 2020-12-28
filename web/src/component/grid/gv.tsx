@@ -26,13 +26,22 @@ const Gv: React.FunctionComponent<LeftOrRight & SquishOrSpacious & { className?:
       className={className}
     >
       {!Array.isArray(children) ? (
-        <Grid item>{children}</Grid>
+        <Grid item className={children?.props?.className}>
+          {children}
+        </Grid>
       ) : (
-        children.map((c, i) => (
-          <Grid item key={i}>
-            {c}
-          </Grid>
-        ))
+        React.Children.map(
+          children.filter((c) => !!c),
+          (c, i) => (
+            <Grid
+              item
+              key={i}
+              className={(c as { props?: { className?: string } } | undefined)?.props?.className}
+            >
+              {c}
+            </Grid>
+          )
+        )
       )}
     </Grid>
   )

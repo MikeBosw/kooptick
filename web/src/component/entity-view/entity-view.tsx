@@ -35,7 +35,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginLeft: theme.spacing() * 2,
   },
   shortTableBody: {
-    height: "58vh",
+    height: "50vh",
   },
 }))
 

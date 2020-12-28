@@ -53,9 +53,13 @@ const ActivityEditor: React.FunctionComponent<{
       <TextEntityFieldView
         meta={meta.fields.name}
         value={activity.name}
-        setValue={(name) => setActivity({ ...activity, name })}
+        // we ban double quotation marks because we're using them to refer to this value in the
+        // activity selector, which reads: Adding "Name of Activity"
+        setValue={(name) => setActivity({ ...activity, name: name.replaceAll("\"", "") })}
         valueRendered={activityRendered.name}
-        setValueRendered={(name) => setActivityRendered({ ...activityRendered, name })}
+        setValueRendered={(name) =>
+          setActivityRendered({ ...activityRendered, name: name.replaceAll("\"", "") })
+        }
       />
       <DollarEntityFieldView
         meta={meta.fields.costCents}

@@ -1,6 +1,6 @@
 import { Activity as ActivityKtg } from "../../../generated/graphql"
 import ActivityComposite, { ActivityCompositeMeta } from "../../../entity/activity-composite"
-import ActivityBase, { ActivityBaseMeta } from "../../../entity/activityBase"
+import ActivityBase, { ActivityBaseMeta } from "../../../entity/activity-base"
 
 export type ActivityFromKtg = Pick<ActivityKtg, "id" | "name" | "cost_cents" | "details">
 

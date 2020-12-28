@@ -1,5 +1,5 @@
 import { Entity, EntityMeta, entityMetaFactory } from "./entity"
-import ActivityBase, { ActivityBaseMeta } from "./activityBase"
+import ActivityBase, { ActivityBaseMeta } from "./activity-base"
 
 export default interface ActivityComposite
   extends Omit<ActivityBase, "kind" | "meta">,
@@ -20,7 +20,7 @@ export const ActivityCompositeMeta = entityMetaFactory<ActivityComposite>(() => 
     plural: "activities",
   },
   fields: {
-    name: { name: "Name", modifiable: true },
+    name: { name: "Description", modifiable: true, suggestedValue: "New Line Item" },
     happenedTs: { name: "Date", order: "desc", modifiable: true, contentType: "timestamp" },
     costCents: { name: "Client Owes", modifiable: true, contentType: "cents" },
     details: { name: "Details", modifiable: true },

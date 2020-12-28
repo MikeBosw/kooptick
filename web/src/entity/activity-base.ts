@@ -16,7 +16,7 @@ export const ActivityBaseMeta = entityMetaFactory<ActivityBase>(() => ({
     plural: "activities",
   },
   fields: {
-    name: { name: "Name", modifiable: true },
+    name: { name: "Name", modifiable: true, suggestedValue: "New Line Item" },
     costCents: { name: "Client Owes", modifiable: true, contentType: "cents" },
     details: { name: "Details", modifiable: true },
   },
