@@ -29,6 +29,7 @@ import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import uuid4 from "../../../../lib/uuid4"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { be } from "../../../../lib/nulls"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   h7: {
@@ -63,6 +64,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const createActivityBase = useCreateActivityBase(kooptian)
   const updateInvoice = useUpdateInvoice()
   const [creatingActivity, setCreatingActivity] = useState(false)
+  const { alerter } = useAlerts()
   const classes = useStyles()
   useLoadingEffect("invoice-select-activities", loading, [loading])
   useEffect(() => {
@@ -88,6 +90,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     setNeedsSelect(false)
   }, [needsSelect])
+  console.log("activity bases:", activityBases)
 
   const cancel = () => onCancel()
   const add = () => {
@@ -107,14 +110,19 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     const doAdd = async () => {
       const base = await getOrCreateBase()
+      if (invoice.activities.find((a) => a.id === base.id)) {
+        alerter.tellKooptian("The invoice already has this line item.")
+        return false
+      }
       await updateInvoice(invoice, {
         ...invoice,
         activities: invoice.activities.concat([{ ...activity, id: base.id }]),
       })
+      return true
     }
     setCreatingActivity(true)
     doAdd()
-      .then(onCancel)
+      .then((v) => v && onCancel())
       .finally(() => setCreatingActivity(false))
   }
 
@@ -133,7 +141,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
               <Gv spacious>
                 <Gh spread>
                   <Typography className={classes.h7}>
-                    {activity.name ? `Adding "${activity.name}"` : "Adding Adjustment"}
+                    {activity.name ? `Adding "${activity.name}"` : "Adding Line Item"}
                   </Typography>
                   <Gh right>
                     <ContainedTextButton
@@ -161,7 +169,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   nameRef={nameRef}
                 />
                 {(activityBases?.length || undefined) && (
-                  <Gh>{"To reuse a past item, select it here."}</Gh>
+                  <Gh>{"To reuse a past item, select it just below."}</Gh>
                 )}
                 <EntitySelect
                   meta={ActivityBaseMeta.create()}

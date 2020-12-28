@@ -16,17 +16,22 @@ const useStyles = makeStyles(() => ({
 export const InvoiceViewActivities: React.FunctionComponent<{
   entity: InvoiceComposite
   disabled?: boolean
-}> = ({ entity: invoice, disabled }) => {
+  setIsUpdating: (b: boolean) => void
+}> = ({ entity: invoice, disabled, setIsUpdating }) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
-  const [isUpdating, setIsUpdating] = useState(false)
+  const [isUpdating, setIsUpdatingLocal] = useState(false)
   const onDeleteClick = (activity: ActivityComposite) => {
     console.log("pretending to delete activity from invoice:", activity)
+    setIsUpdatingLocal(true)
     setIsUpdating(true)
     updateInvoice(
       { ...invoice },
       { ...invoice, activities: invoice.activities.filter((a) => a.id !== activity.id) }
-    ).finally(() => setIsUpdating(false))
+    ).finally(() => {
+      setIsUpdatingLocal(false)
+      setIsUpdating(false)
+    })
   }
   return (
     <Gv left>

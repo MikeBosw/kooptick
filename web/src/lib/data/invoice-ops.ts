@@ -466,7 +466,12 @@ export const useUpdateInvoice = (): ((
       ...a,
       happened_ts: new Date(a.happened_ts).toUTCString(),
     }))
-    if (invoiceArchived === old.archived && invoiceName === old.name && bookings.length === 0) {
+    if (
+      invoiceArchived === old.archived &&
+      invoiceName === old.name &&
+      bookings.length === 0 &&
+      activities.length === 0
+    ) {
       console.log("not updating invoice because nothing substantively changed")
       return updated
     }

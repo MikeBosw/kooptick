@@ -48,6 +48,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const [everDidAnything, setEverDidAnything] = useState(false)
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
+  const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
   const [bookingToEdit, setBookingToEdit] = useState<string>()
   // this state exists purely for cosmetic reasons - prevents a size flickering.
@@ -230,6 +231,7 @@ const InvoicePage: React.FunctionComponent = () => {
               <ContainedIconButton
                 wee
                 color={"secondary"}
+                disabled={isUpdatingActivities}
                 onClick={() => {
                   setEverDidAnything(true)
                   const showSelectAdjustmentsNow = !showSelectAdjustments
@@ -260,6 +262,10 @@ const InvoicePage: React.FunctionComponent = () => {
               component={InvoiceViewActivities}
               componentProps={{
                 disabled: showSelectAdjustments,
+                setIsUpdating: (isUpdating) => {
+                  setEverDidAnything(true)
+                  setIsUpdatingActivities(isUpdating)
+                },
               }}
             />
           </Gv>
@@ -270,6 +276,7 @@ const InvoicePage: React.FunctionComponent = () => {
           showSelectAdjustments || showSelectBookings ? classes.roomForDateSelection : stylez.zero
         }
       />
+      <div style={{ height: "35vh" }} />
     </Layout>
   )
 }
