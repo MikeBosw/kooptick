@@ -1,11 +1,12 @@
 import React from "react"
 import Layout from "../../layout"
 import Gv from "../../grid/gv"
+import { IntegrationAccountingView } from "../../integration/integration-accounting-view"
 
 const SettingsPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
-      <Gv>[TD: settings]</Gv>
+      <IntegrationAccountingView firstTime={false} />
     </Layout>
   )
 }

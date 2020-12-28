@@ -27,7 +27,9 @@ import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
-export const IntegrationAccountingView: React.FunctionComponent = () => {
+export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boolean }> = ({
+  firstTime,
+}) => {
   const { data, loading } = useImportStream()
   const router = useRouter()
   const valuationStore = useValuationStore()
@@ -85,7 +87,10 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
   }
   return (
     <Card>
-      <CardHeader title={"Set Up Invoicing"} subheader={"Step 3 out of 3"} />
+      <CardHeader
+        title={firstTime ? "Set Up Invoicing" : "Settings"}
+        subheader={firstTime ? "Step 3 out of 3" : ""}
+      />
       <CardContent>
         {unstarted ? (
           <div>
@@ -167,16 +172,18 @@ export const IntegrationAccountingView: React.FunctionComponent = () => {
       {!unstarted && (
         <CardActions>
           <Gv>
-            <Gh>
-              <Button
-                onClick={() => router.push("/dashboard")}
-                color={"secondary"}
-                variant={"contained"}
-                disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}
-              >
-                Complete
-              </Button>
-            </Gh>
+            {firstTime && (
+              <Gh>
+                <Button
+                  onClick={() => router.push("/dashboard")}
+                  color={"secondary"}
+                  variant={"contained"}
+                  disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}
+                >
+                  Complete
+                </Button>
+              </Gh>
+            )}
 
             <Gh squish>
               <Typography color={"textSecondary"} variant={"body2"}>
