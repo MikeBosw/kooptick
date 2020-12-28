@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { MutableRefObject, useEffect, useRef, useState } from "react"
 import Accordion from "@material-ui/core/Accordion"
 import {
   AccordionDetails,
@@ -55,7 +55,9 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const meta = ActivityCompositeMeta.create()
   const [activity, setActivity] = useState(newActivity(meta))
   const [activityRendered, setActivityRendered] = useState(renderActivity(activity))
+  const nameRef: MutableRefObject<HTMLInputElement | undefined> = useRef<HTMLInputElement>()
   const [needsReset, setNeedsReset] = useState(false)
+  const [needsSelect, setNeedsSelect] = useState(false)
   const kooptian = useKooptian()
   const { data: activityBases, loading } = useActivityBases()
   const createActivityBase = useCreateActivityBase(kooptian)
@@ -70,11 +72,22 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       }
       setActivity(newActivity(meta))
       setActivityRendered(renderActivity(newActivity(meta)))
+      nameRef.current?.focus()
       setNeedsReset(false)
     } else {
       setNeedsReset(true)
     }
   }, [show])
+  useEffect(() => {
+    if (!needsSelect) {
+      return
+    }
+    const nameInput = nameRef.current
+    if (nameInput) {
+      nameInput.select()
+    }
+    setNeedsSelect(false)
+  }, [needsSelect])
 
   const cancel = () => onCancel()
   const add = () => {
@@ -145,6 +158,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   setActivity={setActivity}
                   activityRendered={activityRendered}
                   setActivityRendered={setActivityRendered}
+                  nameRef={nameRef}
                 />
                 {(activityBases?.length || undefined) && (
                   <Gh>{"To reuse a past item, select it here."}</Gh>
@@ -165,6 +179,11 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                     const newActivity = { ...activity, ...activityFields }
                     setActivity(newActivity)
                     setActivityRendered(renderActivity(newActivity))
+                    const nameInput = nameRef.current
+                    if (nameInput) {
+                      nameInput.select()
+                    }
+                    setNeedsSelect(true)
                   }}
                   isSaving={false}
                   obscured={!show}

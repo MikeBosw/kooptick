@@ -1,7 +1,7 @@
 import { Entity, EntityField, FieldMeta } from "../../entity/entity"
 import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import { InputAdornment, TextField, Theme } from "@material-ui/core"
-import React, { ReactElement } from "react"
+import React, { MutableRefObject, ReactElement } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
 import DateFnsUtils from "@date-io/date-fns"
@@ -36,8 +36,9 @@ export function TextEntityFieldView<
   valueRendered: string
   setValueRendered: (v: string) => void
   disabled?: boolean
+  inputRef?: MutableRefObject<HTMLInputElement | undefined>
 }): ReactElement {
-  const { meta, disabled, value, setValue, valueRendered, setValueRendered } = props
+  const { meta, disabled, value, setValue, valueRendered, setValueRendered, inputRef } = props
   const classes = useStyles()
   return (
     <TextField
@@ -49,6 +50,7 @@ export function TextEntityFieldView<
       variant={"outlined"}
       value={valueRendered}
       placeholder={meta.suggestedValue ? `${meta.suggestedValue}` : ""}
+      inputRef={inputRef}
       onChange={(e) => {
         if (disabled) {
           return

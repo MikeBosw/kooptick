@@ -1,4 +1,4 @@
-import React from "react"
+import React, { MutableRefObject } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import ActivityComposite from "../../entity/activity-composite"
 import Gh from "../grid/gh"
@@ -45,7 +45,8 @@ const ActivityEditor: React.FunctionComponent<{
   setActivity: (activity: ActivityComposite) => void
   activityRendered: EntityRendered<ActivityComposite>
   setActivityRendered: (activity: EntityRendered<ActivityComposite>) => void
-}> = ({ activity, setActivity, activityRendered, setActivityRendered }) => {
+  nameRef: MutableRefObject<HTMLInputElement | undefined>
+}> = ({ activity, setActivity, activityRendered, setActivityRendered, nameRef }) => {
   const meta = ActivityCompositeRenderMeta.create()
 
   return (
@@ -60,6 +61,7 @@ const ActivityEditor: React.FunctionComponent<{
         setValueRendered={(name) =>
           setActivityRendered({ ...activityRendered, name: name.replaceAll("\"", "") })
         }
+        inputRef={nameRef}
       />
       <DollarEntityFieldView
         meta={meta.fields.costCents}
