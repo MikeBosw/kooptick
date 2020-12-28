@@ -2,9 +2,7 @@
 
 ## TODO
 
-### Summary of major pieces
-* Adjustments (laundry, misc repairs, etc) - underway
-* Editing of bad bookings - underway
+### Summary of major missing pieces
 * Kooptian assistance with data, e.g., assignment of clients to realties (/onboard/verify) 
 * Creation of invoice PDFs
 * Scouring of the data
