@@ -134,17 +134,12 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
         <Gv>
-          <Gh>
-            <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-              What is the adjustment you would like to make?
-            </Typography>
-          </Gh>
           <Card variant={"outlined"} style={{ width: "100%" }}>
             <CardContent>
               <Gv spacious>
                 <Gh spread>
-                  <Typography className={classes.h7}>
-                    {activity.name ? `Adding "${activity.name}"` : "Adding Line Item"}
+                  <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                    {activity.name ? `Adding "${activity.name}"` : "Add Line Item"}
                   </Typography>
                   <Gh right>
                     <ContainedTextButton
