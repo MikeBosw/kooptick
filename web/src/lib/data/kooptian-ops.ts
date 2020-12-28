@@ -39,7 +39,10 @@ export const useKooptianPrefs = (): KtgResult<KooptianPrefs> => {
   )
 }
 
-export const useUpdateKooptianPrefs = (): ((value: KooptianPrefs) => Promise<KooptianPrefs>) => {
+export const useUpdateKooptianPrefs = (): ((
+  value: KooptianPrefs,
+  variables?: { kooptian_id: boolean; username: boolean; value: boolean }
+) => Promise<KooptianPrefs>) => {
   return useUpdate<KooptianPrefs, UpdatePrefsMutation>(
     "kooptian prefs",
     UPDATE_PREFS,
@@ -51,6 +54,7 @@ export const useUpdateKooptianPrefs = (): ((value: KooptianPrefs) => Promise<Koo
           returning: [{ __typename: "kooptian", prefs: value }],
         },
       }
-    }
+    },
+    { kooptian_id: false, username: true }
   )
 }

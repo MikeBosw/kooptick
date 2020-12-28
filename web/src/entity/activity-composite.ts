@@ -1,8 +1,8 @@
-import { Entity, entityMetaFactory } from "./entity"
-import Activity from "./activity"
+import { Entity, EntityMeta, entityMetaFactory } from "./entity"
+import ActivityBase, { ActivityBaseMeta } from "./activityBase"
 
 export default interface ActivityComposite
-  extends Omit<Activity, "kind" | "meta">,
+  extends Omit<ActivityBase, "kind" | "meta">,
     Entity<ActivityComposite> {
   readonly kind: "activityComposite"
   readonly id: string
@@ -26,3 +26,18 @@ export const ActivityCompositeMeta = entityMetaFactory<ActivityComposite>(() => 
     details: { name: "Details", modifiable: true },
   },
 }))
+
+export const toBase = (
+  activity: ActivityComposite,
+  meta?: EntityMeta<ActivityBase>
+): ActivityBase => {
+  const { id, costCents, details, name } = activity
+  return {
+    kind: "activityBase",
+    meta: meta || ActivityBaseMeta.create(),
+    id,
+    costCents,
+    details,
+    name,
+  }
+}

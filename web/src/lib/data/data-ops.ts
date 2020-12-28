@@ -70,12 +70,13 @@ export const useStream = <InitQuery extends { readonly __typename?: "query_root"
   return { data, error, loading }
 }
 
-type UpdateVars<T> = { kooptian_id: string; username: string; value: T }
+type UpdateVars<T> = { kooptian_id?: string; username?: string; value: T }
 
 export const useUpdate = <T, Update>(
   name: string,
   update: TypedDocumentNode<Update, UpdateVars<T>>,
-  optimisticResponse: (vars: UpdateVars<T>) => Update
+  optimisticResponse: (vars: UpdateVars<T>) => Update,
+  variablesToUse?: { [k in keyof Omit<UpdateVars<T>, "value">]: boolean }
 ): ((value: T) => Promise<T>) => {
   const { kooptian } = useAuth()
   if (!kooptian) {
@@ -85,13 +86,14 @@ export const useUpdate = <T, Update>(
     optimisticResponse,
   })
   return async (value: T) => {
-    const { errors } = await doUpdate({
-      variables: {
-        username: kooptian.username,
-        kooptian_id: kooptian.id,
-        value,
-      },
-    })
+    const variables: UpdateVars<T> = { value }
+    if (!variablesToUse || variablesToUse?.kooptian_id) {
+      variables.kooptian_id = kooptian.id
+    }
+    if (!variablesToUse || variablesToUse?.username) {
+      variables.username = kooptian.username
+    }
+    const { errors } = await doUpdate({ variables })
     if (errors) {
       throw new Error(`error updating ${name}: ${JsonSafe.stringify(errors)}`)
     }

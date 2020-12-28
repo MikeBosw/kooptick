@@ -1,17 +1,17 @@
 import { Activity as ActivityKtg } from "../../../generated/graphql"
 import ActivityComposite, { ActivityCompositeMeta } from "../../../entity/activity-composite"
-import Activity, { ActivityMeta } from "../../../entity/activity"
+import ActivityBase, { ActivityBaseMeta } from "../../../entity/activityBase"
 
-type ActivityFromKtg = Pick<ActivityKtg, "id" | "name" | "cost_cents" | "details">
+export type ActivityFromKtg = Pick<ActivityKtg, "id" | "name" | "cost_cents" | "details">
 
 type ActivityCompositeFromKtg = Pick<ActivityKtg, "id" | "name" | "cost_cents" | "details"> & {
   happened_ts: number
 }
 
-export const activityTemplateFromKtg = (b: ActivityFromKtg): Activity => {
+export const activityTemplateFromKtg = (b: ActivityFromKtg): ActivityBase => {
   return {
-    kind: "activity",
-    meta: ActivityMeta.create(),
+    kind: "activityBase",
+    meta: ActivityBaseMeta.create(),
     id: b.id,
     name: b.name,
     costCents: b.cost_cents,

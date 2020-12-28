@@ -120,7 +120,7 @@ const InvoicePage: React.FunctionComponent = () => {
               fields={["client", "name"]}
               focus={everDidAnything ? undefined : "name"}
               meta={InvoiceCompositeRenderMeta.create()}
-              update={(prev, next) => {
+              update={async (prev, next) => {
                 updateInvoice(prev, next).then()
               }}
               embed

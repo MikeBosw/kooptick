@@ -63,7 +63,7 @@ const SignedOutElement: React.FunctionComponent = () => {
 
       <p className={styles.spacer} />
 
-      <p className={styles.description}>Invoicing for Hostfully.</p>
+      <p className={styles.description}>Invoicing for Airbnb with Hostfully.</p>
 
       <p className={styles.description}>Save hours of time, every week.</p>
 
