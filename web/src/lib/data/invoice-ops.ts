@@ -343,6 +343,7 @@ const UPDATE_INVOICE = gql`
     $invoiceName: String
     $invoiceArchived: Boolean
     $invoiceId: uuid!
+    $invoiceValuationId: uuid!
   ) {
     insert_invoice_booking(
       objects: $bookings
@@ -364,7 +365,11 @@ const UPDATE_INVOICE = gql`
     }
     update_invoice(
       where: { id: { _eq: $invoiceId } }
-      _set: { name: $invoiceName, archived: $invoiceArchived }
+      _set: {
+        name: $invoiceName
+        archived: $invoiceArchived
+        invoice_valuation_id: $invoiceValuationId
+      }
     ) {
       affected_rows
     }
@@ -484,7 +489,14 @@ export const useUpdateInvoice = (): ((
       console.log(`updating state of invoice ${old.id} to`, { invoiceName, invoiceArchived })
       update = await ktg.mutate<UpdateInvoiceMutation, UpdateInvoiceMutationVariables>({
         mutation: UPDATE_INVOICE,
-        variables: { bookings, activities, invoiceArchived, invoiceName, invoiceId: old.id },
+        variables: {
+          bookings,
+          activities,
+          invoiceArchived,
+          invoiceName,
+          invoiceId: old.id,
+          invoiceValuationId: updated.valuation.id,
+        },
         refetchQueries: [{ query: QUERY_ONE, variables: { id: updated.id } }],
         awaitRefetchQueries: true,
       })

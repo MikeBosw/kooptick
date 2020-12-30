@@ -1,7 +1,7 @@
 import React, { MutableRefObject, useEffect, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import InvoiceComposite from "../../entity/invoice-composite"
-import { Theme } from "@material-ui/core"
+import { FormControl, InputLabel, MenuItem, Select, Theme } from "@material-ui/core"
 import InvoiceCompositeRenderMeta from "../entity-render/invoice-composite-render"
 import {
   ImmutableEntityFieldView,
@@ -22,6 +22,15 @@ const styles = (theme: Theme) => ({
   },
   textFieldDate: {
     width: theme.spacing() * 10,
+  },
+  directionSelector: {
+    fontSize: theme.typography.body2.fontSize,
+  },
+  directionFormControl: {
+    left: theme.spacing() * 1.5,
+  },
+  menuItem: {
+    fontSize: theme.typography.body2.fontSize,
   },
 })
 
@@ -44,14 +53,17 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   entity: InvoiceComposite
   nameRef: MutableRefObject<HTMLInputElement | undefined>
 }> = ({ entity, nameRef }) => {
+  const classes = useStyles()
   const meta = InvoiceCompositeRenderMeta.create()
   const updateInvoice = useUpdateInvoice()
   const [isUpdating, setIsUpdating] = useState(false)
+  const [isUpdatingDirection, setIsUpdatingDirection] = useState(false)
   const [invoice, setInvoice] = useState(entity)
   const [invoiceRendered, setInvoiceRendered] = useState(renderInvoice(entity))
   const valuationStore = useValuationStore()
   const { data: disbursement } = valuationStore.getOrCreateDisbursementDefault()
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
+  const [valuation, setValuation] = useState(entity.valuation)
   useEffect(() => {
     const interval = setInterval(() => {
       updateInvoiceIfNecessary()
@@ -66,12 +78,32 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     if (!entity || !invoice) {
       return
     }
-    if (entity.name === invoice.name) {
+    const entityDirection = entity.valuation.formula.direction
+    const valuationDirection = valuation.formula.direction
+    if (entity.name === invoice.name && entityDirection === valuationDirection) {
       return
     }
-    console.log(`updating invoice name from ${entity.name} to ${invoice.name}`)
+    if (entity.name !== invoice.name) {
+      console.log(`updating invoice name from ${entity.name} to ${invoice.name}`)
+    }
+    if (entityDirection !== valuationDirection) {
+      console.log(`updating invoice name from ${entityDirection} to ${valuationDirection}`)
+      setIsUpdatingDirection(true)
+    }
     setIsUpdating(true)
-    updateInvoice(entity, { ...entity, name: invoice.name }).finally(() => setIsUpdating(false))
+    updateInvoice(entity, { ...entity, name: invoice.name, valuation }).finally(() => {
+      setIsUpdating(false)
+      setIsUpdatingDirection(false)
+    })
+  }
+  const handleDirectionChange = (value?: string) => {
+    if (value !== "disbursement" && value !== "chargeback") {
+      return
+    }
+    if (!disbursement || !chargeback) {
+      return
+    }
+    setValuation(value === "disbursement" ? disbursement : chargeback)
   }
 
   return (
@@ -91,6 +123,23 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
           inputRef={nameRef}
           onBlur={updateInvoiceIfNecessary}
         />
+        <FormControl className={classes.directionFormControl}>
+          <InputLabel>Direction</InputLabel>
+          <Select
+            disabled={isUpdatingDirection}
+            value={valuation.formula.direction}
+            onChange={(e) => handleDirectionChange(`${e.target.value}`)}
+            onBlur={updateInvoiceIfNecessary}
+            className={classes.directionSelector}
+          >
+            <MenuItem className={classes.menuItem} value={"disbursement"}>
+              Disbursement
+            </MenuItem>
+            <MenuItem className={classes.menuItem} value={"chargeback"}>
+              Chargeback
+            </MenuItem>
+          </Select>
+        </FormControl>
       </Gv>
     </Gh>
   )
