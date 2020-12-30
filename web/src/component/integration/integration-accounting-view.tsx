@@ -154,11 +154,11 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
                     >
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"disbursement"} />}
-                        label="Disbursement: I owe the client"
+                        label="Disbursement: I send a portion of income to the client"
                       />
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"chargeback"} />}
-                        label="Chargeback: the client owes me"
+                        label="Chargeback: the client owes me a portion of income"
                       />
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"both"} />}

@@ -1,7 +1,7 @@
 import React, { MutableRefObject, useEffect, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import InvoiceComposite from "../../entity/invoice-composite"
-import { FormControl, InputLabel, MenuItem, Select, Theme } from "@material-ui/core"
+import { FormControl, FormHelperText, InputLabel, MenuItem, Select, Theme } from "@material-ui/core"
 import InvoiceCompositeRenderMeta from "../entity-render/invoice-composite-render"
 import {
   ImmutableEntityFieldView,
@@ -64,12 +64,21 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const { data: disbursement } = valuationStore.getOrCreateDisbursementDefault()
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   const [valuation, setValuation] = useState(entity.valuation)
+  const [triggerUpdate, setTriggerUpdate] = useState(false)
   useEffect(() => {
     const interval = setInterval(() => {
       updateInvoiceIfNecessary()
     }, 2000)
     return () => clearInterval(interval)
-  }, [isUpdating, entity, invoice])
+  }, [isUpdating, isUpdatingDirection, entity, invoice, valuation])
+  useEffect(() => {
+    if (!triggerUpdate) {
+      return
+    }
+    const timeout = setTimeout(() => updateInvoiceIfNecessary(), 0)
+    setTriggerUpdate(false)
+    return () => clearTimeout(timeout)
+  }, [isUpdating, isUpdatingDirection, entity, invoice, valuation])
 
   const updateInvoiceIfNecessary = () => {
     if (isUpdating) {
@@ -87,7 +96,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
       console.log(`updating invoice name from ${entity.name} to ${invoice.name}`)
     }
     if (entityDirection !== valuationDirection) {
-      console.log(`updating invoice name from ${entityDirection} to ${valuationDirection}`)
+      console.log(`updating invoice direction from ${entityDirection} to ${valuationDirection}`)
       setIsUpdatingDirection(true)
     }
     setIsUpdating(true)
@@ -104,6 +113,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
       return
     }
     setValuation(value === "disbursement" ? disbursement : chargeback)
+    setTriggerUpdate(true)
   }
 
   return (
@@ -131,6 +141,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
             onChange={(e) => handleDirectionChange(`${e.target.value}`)}
             onBlur={updateInvoiceIfNecessary}
             className={classes.directionSelector}
+            fullWidth
           >
             <MenuItem className={classes.menuItem} value={"disbursement"}>
               Disbursement
@@ -139,6 +150,11 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
               Chargeback
             </MenuItem>
           </Select>
+          <FormHelperText>
+            {valuation.formula.direction === "disbursement"
+              ? "I owe profits to the client."
+              : "The client owes me profits."}
+          </FormHelperText>
         </FormControl>
       </Gv>
     </Gh>

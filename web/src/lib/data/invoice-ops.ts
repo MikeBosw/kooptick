@@ -465,7 +465,11 @@ export const useUpdateInvoice = (): ((
     if (old.client !== updated.client) {
       throw new Error(`attempted to change invoice ${old.id}'s client`)
     }
-    const { archived: invoiceArchived, name: invoiceName } = updated
+    const {
+      archived: invoiceArchived,
+      name: invoiceName,
+      valuation: { id: invoiceValuationId },
+    } = updated
     const bookings = computeBookingState(old, updated)
     const activities = computeActivityState(old, updated).map((a) => ({
       ...a,
@@ -474,6 +478,7 @@ export const useUpdateInvoice = (): ((
     if (
       invoiceArchived === old.archived &&
       invoiceName === old.name &&
+      invoiceValuationId === old.valuation.id &&
       bookings.length === 0 &&
       activities.length === 0
     ) {

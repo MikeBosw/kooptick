@@ -24,7 +24,7 @@ const useStyles = makeStyles(() => ({
     width: "80vw",
   },
   selectClientView: {
-    height: "65vh",
+    height: "62vh",
     width: "100%",
   },
   selectClientTable: {
@@ -85,7 +85,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
             <EntityView<Client, KooptianClients>
               useStream={useClientStream}
               getEntities={getClients}
-              fields={["firstName", "lastName"]}
+              fields={["firstName", "lastName", "email"]}
               meta={ClientRenderMeta.create()}
               embed={true}
               onRowClick={setClient}
