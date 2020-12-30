@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useState } from "react"
-import { TextField, Theme } from "@material-ui/core"
+import { InputAdornment, TextField, Theme } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import CommonCss from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
@@ -21,6 +21,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   centsTextFieldWee: {
     width: theme.spacing() * 10,
   },
+  centsTextFieldWeeAdorned: {
+    width: theme.spacing() * 12,
+  },
 }))
 
 const TextFieldLikeLabel: FunctionComponent<{
@@ -32,6 +35,8 @@ const TextFieldLikeLabel: FunctionComponent<{
   cents?: boolean
   wee?: boolean
   isEditingEvenIfBlurred?: boolean
+  disabled?: boolean
+  adornWithDollar?: boolean
   onFocus?: () => void
   onBlur?: () => void
   onChange?: (value: string) => void
@@ -41,16 +46,24 @@ const TextFieldLikeLabel: FunctionComponent<{
   helperText,
   className,
   editable,
-  wee,
   cents,
+  wee,
+  isEditingEvenIfBlurred,
+  disabled,
+  adornWithDollar,
   onFocus,
   onBlur,
   onChange,
-  isEditingEvenIfBlurred,
 }) => {
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
-  const centsFieldClass = cents ? (wee ? classes.centsTextFieldWee : classes.centsTextField) : ""
+  const centsFieldClass = cents
+    ? wee
+      ? adornWithDollar
+        ? classes.centsTextFieldWeeAdorned
+        : classes.centsTextFieldWee
+      : classes.centsTextField
+    : ""
   const weeInputClass = wee ? classes.smallText : ""
   const hideBorderClass = !isFocused && !isEditingEvenIfBlurred ? CommonCss.hideTextFieldBorder : ""
   const setFocus = (isFocusedNow: boolean) => {
@@ -77,7 +90,11 @@ const TextFieldLikeLabel: FunctionComponent<{
       }}
       InputProps={{
         readOnly: !editable,
+        startAdornment: adornWithDollar ? (
+          <InputAdornment position="start">$</InputAdornment>
+        ) : undefined,
       }}
+      disabled={disabled}
       label={label}
       value={value}
       onFocus={() => setFocus(true)}

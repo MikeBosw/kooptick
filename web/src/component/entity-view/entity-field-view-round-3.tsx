@@ -1,5 +1,5 @@
 import { Entity, EntityField, FieldMeta } from "../../entity/entity"
-import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
+import { CURRENCY_TEXT, joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import { InputAdornment, TextField, Theme } from "@material-ui/core"
 import React, { MutableRefObject, ReactElement } from "react"
 import { makeStyles } from "@material-ui/core/styles"
@@ -104,7 +104,7 @@ export function DollarEntityFieldView<
         }
         const newValueRendered = e.target.value
         const newValue = dollarsToCents(Number(newValueRendered))
-        if (!newValueRendered.match(/^-?[0-9]*[.]?[0-9]?[0-9]?$/)) {
+        if (!newValueRendered.match(CURRENCY_TEXT)) {
           // no error, just block this change. for example, z5abc or 0.0.3
           return
         }

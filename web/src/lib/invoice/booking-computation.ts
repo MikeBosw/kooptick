@@ -244,6 +244,20 @@ class BookingValuationImpl implements BookingValuation {
     }
   }
 
+  withFeeOverride(fee: BookingNamedFee, update: { cents: number | undefined }): BookingValuation {
+    return bookingValuationCopy(this, {
+      netIncome: { expression: this.netIncome.expression },
+      namedFees: this.namedFees
+        .map((f) =>
+          createBookingFee({
+            ...f,
+            overrideCents: f.getId() === fee.getId() ? update.cents : f.overrideCents,
+          })
+        )
+        .map((f) => createBookingFee({ ...f })),
+    })
+  }
+
   withRevisedFee(
     fee: KooptianFee,
     update: { amount: string; displayName: string }

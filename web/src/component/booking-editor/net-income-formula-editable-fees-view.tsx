@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
-import { toSentenceCase } from "../../lib/text/text"
+import { CURRENCY_TEXT, toSentenceCase } from "../../lib/text/text"
 import {
   Table,
   TableBody,
@@ -23,7 +23,7 @@ import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import BookingComposite from "../../entity/booking-composite"
-import { centsToDollarString } from "../../lib/money/money"
+import { centsToDollarString, centsToDollarStringUnadorned } from "../../lib/money/money"
 import TextFieldLikeLabel from "../text-field-like-label"
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -72,6 +72,8 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const [, setValuationAttention] = useState<"focus" | "blur">("blur")
   const [isEditingIncome, setIsEditingIncome] = useState(false)
   const [feeBeingEdited, setFeeBeingEdited] = useState<string | undefined>()
+  const [valueOfFeeBeingEdited, setValueOfFeeBeingEdited] = useState<string>("")
+  const [isUpdating, setIsUpdating] = useState(false)
   const valuationTextFieldRef = useRef(null)
   const updateValuation = useUpdateBookingValuation()
   const { alerter } = useAlerts()
@@ -83,10 +85,44 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     if (!isEditingIncome) {
       return " "
     }
-    return "You can use the terms below, as well as numbers."
+    return "You can use the terms above, as well as numbers."
   }
   const editNetIncome = () => {
     (valuationTextFieldRef.current as Focusable | null)?.focus()
+  }
+  const onFeeValueChange = (value: string) => {
+    if (!value.match(CURRENCY_TEXT)) {
+      return
+    }
+    console.log(`changed fee "${feeBeingEdited}" to ${value}`)
+    setValueOfFeeBeingEdited(value)
+  }
+  const onSaveFee = () => {
+    const fee = valuation.namedFees.find((f) => f.getId() === feeBeingEdited)
+    if (!fee) {
+      return
+    }
+    const cents = Number(valueOfFeeBeingEdited)
+    if (isNaN(cents)) {
+      throw new AlertError(
+        "Fee adjustments must be numeric values.",
+        `Fee was: ${fee.getId()}, value was: ${valueOfFeeBeingEdited}`
+      )
+    }
+    const newValuation = valuation.withFeeOverride(fee, { cents })
+    setIsUpdating(true)
+    updateValuation(newValuation)
+      .then(() => {
+        setFeeBeingEdited(undefined)
+      })
+      .catch((e) => {
+        alerter.tellKooptian(
+          e instanceof AlertError
+            ? toSentenceCase(e.message)
+            : "Oh no! An error occurred.\nPlease try again in a minute."
+        )
+      })
+      .finally(() => setIsUpdating(false))
   }
   const saveRevenue = (expression: string) => {
     const invalidChar = expression.match(FORBIDDEN_FORMULA_CHAR)
@@ -137,6 +173,17 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       setIsEditingIncome(true)
     }
   }
+
+  function beginToEditFee(feeId: string) {
+    if (feeBeingEdited === feeId) {
+      return
+    }
+    setValueOfFeeBeingEdited(
+      centsToDollarStringUnadorned(valuation.computeFeeCents(feeId, booking) || 0)
+    )
+    setFeeBeingEdited(feeId)
+  }
+
   return (
     <Gv>
       <div />
@@ -144,7 +191,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
         underBorder={false}
       >
-        Client Income and Fees
+        Net Client Income
       </CardDescription>
       <div />
       <Gh>
@@ -164,7 +211,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
             onBlur: () => onValuationAttention("blur"),
             onFocus: () => onValuationAttention("focus"),
           }}
-          label={"Owed to Client"}
+          label={"Amount Owed to Client"}
           value={isEditingIncome ? editText : valuation.netIncome.expression}
           variant={"outlined"}
           className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
@@ -176,9 +223,11 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           helperText={valuationHelperTextFn()}
           FormHelperTextProps={{}}
           error={!!formulaError}
+          disabled={isUpdating}
         />
         <div className={classes.netIncomeActions}>
           <DatumActionWidget
+            disabled={isUpdating}
             isEditing={isEditingIncome}
             erroneous={!!formulaError}
             onBeginToEdit={editNetIncome}
@@ -190,20 +239,28 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           />
         </div>
       </Gh>
+      <div />
+      <CardDescription
+        style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
+        underBorder={false}
+      >
+        Revenue and Fees
+      </CardDescription>
+      <div />
       <Gv>
         <Table size={"small"} cellSpacing={0}>
           <TableHead>
             <TableRow>
-              <TableCell>Term</TableCell>
+              <TableCell>Name</TableCell>
               <TableCell>Original Amount</TableCell>
-              <TableCell>Actual Amount</TableCell>
+              <TableCell>Adjusted Amount</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {!advanced && (
               <TableRow>
                 <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                  {PAYOUT}
+                  {PAYOUT} (revenue)
                 </TableCell>
                 <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                   {centsToDollarString(valuation.computeFeeCentsNoOverride(PAYOUT, booking) || 0)}
@@ -217,14 +274,26 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                       wee
                       editable
                       cents
+                      adornWithDollar
+                      disabled={isUpdating}
+                      value={
+                        feeBeingEdited === PAYOUT
+                          ? valueOfFeeBeingEdited
+                          : centsToDollarStringUnadorned(
+                            valuation.computeFeeCents(PAYOUT, booking) || 0
+                          )
+                      }
                       isEditingEvenIfBlurred={feeBeingEdited === PAYOUT}
-                      onFocus={() => setFeeBeingEdited(PAYOUT)}
-                      value={centsToDollarString(valuation.computeFeeCents(PAYOUT, booking) || 0)}
+                      onFocus={() => beginToEditFee(PAYOUT)}
+                      onChange={onFeeValueChange}
                     />
                     <DatumActionWidget
+                      disabled={isUpdating}
                       isEditing={feeBeingEdited === PAYOUT}
-                      onBeginToEdit={() => setFeeBeingEdited(PAYOUT)}
-                      onSave={() => undefined}
+                      onBeginToEdit={() => {
+                        beginToEditFee(PAYOUT)
+                      }}
+                      onSave={onSaveFee}
                       onCancel={() => setFeeBeingEdited(undefined)}
                     />
                   </Gh>
@@ -249,17 +318,25 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                 return a_i < b_i ? -1 : 1
               })
               .map((f: BookingNamedFee) => {
+                const uneditedValue =
+                  advanced && f.kind === "fee-kooptian"
+                    ? f.expression
+                    : centsToDollarString(
+                      valuation.computeFeeCentsNoOverride(f.getId(), booking) || 0
+                    )
+                const editedValue =
+                  f.getId() === feeBeingEdited
+                    ? valueOfFeeBeingEdited
+                    : centsToDollarStringUnadorned(
+                      valuation.computeFeeCents(f.getId(), booking) || 0
+                    )
                 return (
                   <TableRow key={f.getId()}>
                     <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                       {f.getId()}
                     </TableCell>
                     <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                      {advanced && f.kind === "fee-kooptian"
-                        ? f.expression
-                        : centsToDollarString(
-                          valuation.computeFeeCentsNoOverride(f.getId(), booking) || 0
-                        )}
+                      {uneditedValue}
                     </TableCell>
                     <TableCell
                       align={"right"}
@@ -270,16 +347,18 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                           wee
                           editable
                           cents
+                          adornWithDollar
+                          disabled={isUpdating}
+                          value={editedValue}
                           isEditingEvenIfBlurred={feeBeingEdited === f.getId()}
-                          onFocus={() => setFeeBeingEdited(f.getId())}
-                          value={centsToDollarString(
-                            valuation.computeFeeCents(f.getId(), booking) || 0
-                          )}
+                          onFocus={() => beginToEditFee(f.getId())}
+                          onChange={onFeeValueChange}
                         />
                         <DatumActionWidget
+                          disabled={isUpdating}
                           isEditing={feeBeingEdited === f.getId()}
-                          onBeginToEdit={() => setFeeBeingEdited(f.getId())}
-                          onSave={() => undefined}
+                          onBeginToEdit={() => beginToEditFee(f.getId())}
+                          onSave={onSaveFee}
                           onCancel={() => setFeeBeingEdited(undefined)}
                         />
                       </Gh>

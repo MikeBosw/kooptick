@@ -51,6 +51,10 @@ export default interface BookingValuation {
     feeToEdit: KooptianFee,
     update: { amount: string; displayName: string }
   ): BookingValuation
+  withFeeOverride(
+    feeToEdit: BookingNamedFee,
+    update: { cents: number | undefined }
+  ): BookingValuation
 }
 
 export type BookingFeeInit =
