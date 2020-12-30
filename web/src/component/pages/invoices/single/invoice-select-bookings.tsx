@@ -52,7 +52,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     return <span />
   }
 
-  // TODO: make the realty selectable.
   const realty = realtyStream.data?.realties
     .filter((r) => r.client?.id === invoiceMaybe?.client.id)
     .first()
@@ -75,6 +74,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
+        <span>TD: make the realty selectable for multi-realty clients</span>
         <EntitySelectByDate
           meta={BookingRenderMeta.builder()
             .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""))
