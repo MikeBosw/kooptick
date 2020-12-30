@@ -29,6 +29,7 @@ import { bookingValuationCopy } from "../../../../lib/invoice/booking-computatio
 import ContainedIconButton from "../../../contained-icon-button"
 import { be } from "../../../../lib/nulls"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
+import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
 
 Arrays.extend()
 
@@ -115,16 +116,12 @@ const InvoicePage: React.FunctionComponent = () => {
         <CardHeader subheader={"Editing Invoice"} />
         <CardContent>
           <Gv>
-            <EntityViewSingle<InvoiceComposite, KooptianInvoices>
+            <WithEntity
+              meta={InvoiceCompositeRenderMeta.create()}
               useStream={useInvoices}
               getEntity={getInvoice}
-              fields={["client", "name"]}
-              focus={everDidAnything ? undefined : "name"}
-              meta={InvoiceCompositeRenderMeta.create()}
-              update={async (prev, next) => {
-                updateInvoice(prev, next).then()
-              }}
-              embed
+              component={InvoiceAttributeEditor}
+              componentProps={{}}
             />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}

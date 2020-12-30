@@ -11,6 +11,7 @@ import {
 } from "../entity-view/entity-field-view-round-3"
 import { EntityField, EntityRendered } from "../../entity/entity"
 import { centsToDollarStringUnadorned } from "../../lib/money/money"
+import { be } from "../../lib/nulls"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -57,7 +58,7 @@ const ActivityEditor: React.FunctionComponent<{
         // we ban double quotation marks because we're using them to refer to this value in the
         // activity selector, which reads: Adding "Name of Activity"
         setValue={(name) => setActivity({ ...activity, name: name.replaceAll("\"", "") })}
-        valueRendered={activityRendered.name}
+        valueRendered={be(activityRendered.name)}
         setValueRendered={(name) =>
           setActivityRendered({ ...activityRendered, name: name.replaceAll("\"", "") })
         }
@@ -66,7 +67,7 @@ const ActivityEditor: React.FunctionComponent<{
       <DollarEntityFieldView
         meta={meta.fields.costCents}
         value={activity.costCents}
-        valueRendered={activityRendered.costCents}
+        valueRendered={be(activityRendered.costCents)}
         setValue={(costCents) => setActivity({ ...activity, costCents })}
         setValueRendered={(costCents) => setActivityRendered({ ...activityRendered, costCents })}
       />

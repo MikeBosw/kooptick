@@ -85,7 +85,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     if (!isEditingIncome) {
       return " "
     }
-    return "You can use the terms above, as well as numbers."
+    return "You can use the terms below, as well as numbers."
   }
   const editNetIncome = () => {
     (valuationTextFieldRef.current as Focusable | null)?.focus()

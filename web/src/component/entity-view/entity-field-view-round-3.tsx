@@ -24,6 +24,27 @@ const useStyles = makeStyles((theme: Theme) => ({
   root: {
     background: "pink",
   },
+  noBorderBottom: {
+    borderBottom: "none",
+    "&&&:before": {
+      borderBottom: "none",
+    },
+    "&&:before": {
+      borderBottom: "none",
+    },
+    "&:before": {
+      borderBottom: "none",
+    },
+    "&&&::before": {
+      borderBottom: "none",
+    },
+    "&&::before": {
+      borderBottom: "none",
+    },
+    "&::before": {
+      borderBottom: "none",
+    },
+  },
 }))
 
 export function TextEntityFieldView<
@@ -37,8 +58,18 @@ export function TextEntityFieldView<
   setValueRendered: (v: string) => void
   disabled?: boolean
   inputRef?: MutableRefObject<HTMLInputElement | undefined>
+  onBlur?: () => void
 }): ReactElement {
-  const { meta, disabled, value, setValue, valueRendered, setValueRendered, inputRef } = props
+  const {
+    meta,
+    disabled,
+    value,
+    setValue,
+    valueRendered,
+    setValueRendered,
+    inputRef,
+    onBlur,
+  } = props
   const classes = useStyles()
   return (
     <TextField
@@ -51,6 +82,7 @@ export function TextEntityFieldView<
       value={valueRendered}
       placeholder={meta.suggestedValue ? `${meta.suggestedValue}` : ""}
       inputRef={inputRef}
+      onBlur={onBlur}
       onChange={(e) => {
         if (disabled) {
           return
@@ -129,8 +161,9 @@ export function DateEntityFieldView<
   meta: FieldMeta<T, K>
   value: T[K] & number
   setValue: (v: number) => void
+  disabled?: boolean
 }): ReactElement {
-  const { meta, setValue, value } = props
+  const { meta, setValue, value, disabled } = props
   const classes = useStyles()
   return (
     <MuiPickersUtilsProvider utils={DateFnsUtils}>
@@ -157,7 +190,89 @@ export function DateEntityFieldView<
           }
           setValue(d.getTime())
         }}
+        disabled={disabled}
       />
     </MuiPickersUtilsProvider>
   )
+}
+
+export function ImmutableEntityFieldView<T extends Entity<T>, K extends keyof T & EntityField<T>>({
+  meta,
+  value,
+}: {
+  meta: FieldMeta<T, K>
+  value: string
+}): ReactElement {
+  const classes = useStyles()
+  return (
+    <TextField
+      size={"small"}
+      inputProps={{
+        classes: { underline: classes.noBorderBottom },
+        className: joinTheTruthy([classes.textFieldReadOnly, classes.textFieldSmallerText]),
+      }}
+      value={value}
+      label={meta.name}
+      variant={"standard"}
+      className={joinTheTruthy(["no-border-at-all"])}
+      disabled
+    />
+  )
+}
+
+export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & EntityField<T>>({
+  meta,
+  value,
+  setValue,
+  valueRendered,
+  setValueRendered,
+  disabled,
+}: {
+  meta: FieldMeta<T, K>
+  value: unknown
+  setValue: (v: T[K]) => void
+  valueRendered: string
+  setValueRendered: (v: string) => void
+  disabled?: boolean
+}): ReactElement {
+  if (!meta.modifiable || meta.contentType === "complex") {
+    return <ImmutableEntityFieldView meta={meta} value={valueRendered} />
+  }
+  const contentType = meta.contentType || "text"
+  if (contentType === "text") {
+    return (
+      <TextEntityFieldView
+        meta={meta}
+        value={(value as unknown) as string}
+        setValue={(value) => setValue((value as unknown) as T[K])}
+        valueRendered={valueRendered}
+        setValueRendered={setValueRendered}
+        disabled={disabled}
+      />
+    )
+  } else if (contentType === "cents") {
+    return (
+      <DollarEntityFieldView
+        meta={meta}
+        value={(value as unknown) as number}
+        setValue={(value) => setValue((value as unknown) as T[K])}
+        valueRendered={valueRendered}
+        setValueRendered={setValueRendered}
+        disabled={disabled}
+      />
+    )
+  } else if (contentType === "timestamp") {
+    return (
+      <DateEntityFieldView
+        meta={meta}
+        value={(value as unknown) as number & T[K]}
+        setValue={(value) => setValue((value as unknown) as T[K])}
+        disabled={disabled}
+      />
+    )
+  }
+  if (contentType === "numeric") {
+    console.error(`editable ${contentType} fields are unsupported; field was: ${meta.name}`)
+  }
+  return <ImmutableEntityFieldView meta={meta} value={valueRendered} />
 }

@@ -31,7 +31,7 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly header?: () => string | undefined
   readonly modifiable?: boolean
   readonly comparator?: (value1: T[K], value2: T[K]) => number
-  readonly contentType?: "numeric" | "cents" | "text" | "timestamp"
+  readonly contentType?: "numeric" | "cents" | "text" | "timestamp" | "complex"
   readonly suggestedValue?: T[K]
   // readonly field: K
 }
@@ -43,7 +43,7 @@ export type EntityFields<T extends EntityBase> = {
 // sometimes the entity updates and the rendering of entity updates should be out of sync because
 // the user types letters in one at a time rather than entering whole complete values.
 export type EntityRendered<T extends EntityBase> = {
-  readonly [key in EntityField<T>]: string
+  readonly [key in EntityField<T>]?: string
 }
 
 export type EntityMeta<T extends EntityBase> = {

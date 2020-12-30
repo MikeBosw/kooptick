@@ -1,12 +1,13 @@
-import React, { ReactElement, useState } from "react"
+import React, { ReactElement, useEffect, useState } from "react"
 import { Card, CardContent } from "@material-ui/core"
 import { asEntity, Entity, EntityField, EntityMeta, MapToEntity } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
 import Wrap from "../wrap"
-import EntityFieldView from "./entity-field-view"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
+import { EntityFieldViewV3 } from "./entity-field-view-round-3"
+import { be } from "../../lib/nulls"
 
 export default function EntityViewSingle<T extends Entity<T>, Data, P extends Entity<P> = T>({
   useStream,
@@ -14,8 +15,6 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   fields,
   embed,
   squish,
-  update,
-  focus,
   meta,
   key,
   horizontal,
@@ -33,12 +32,22 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
 }): ReactElement {
   const { data, loading } = useStream()
   const [isUpdating, setIsUpdating] = useState(false)
-  const [fieldThatShouldGetFocusAfterSave, setFieldThatShouldGetFocusAfterSave] = useState<
-    EntityField<T>
-  >()
+  const [entity, setEntity] = useState<T>()
+  const [entityRendered, setEntityRendered] = useState<readonly string[]>()
   useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, loading, [loading])
-
-  const entity = data && asEntity(getEntity(data))
+  useEffect(() => {
+    if (!data || entity || entityRendered) {
+      return
+    }
+    const value = be(asEntity(getEntity(data)))
+    setEntity(value)
+    setEntityRendered(
+      fields.map((f) => {
+        const render = meta.fields[f].render
+        return `${(render && render(value[f], value)) || value[f]}`
+      })
+    )
+  }, [entity, entityRendered, data])
 
   return (
     <Wrap
@@ -60,28 +69,28 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
           )
         }
       >
-        {fields.map((field: EntityField<T>) => {
-          if (!entity) {
+        {fields.map((field: EntityField<T>, index) => {
+          if (!entity || !entityRendered) {
             return undefined
           }
+          const rendered = be(entityRendered[index])
           return (
             <Gh key={`${field}`}>
-              <EntityFieldView
+              <EntityFieldViewV3
                 disabled={isUpdating}
-                entity={entity}
-                field={field}
-                squish={horizontal || squish}
-                onUpdate={(prev, next) => {
-                  setFieldThatShouldGetFocusAfterSave(field)
-                  setIsUpdating(true)
-                  update(prev, next).finally(() => {
-                    setIsUpdating(false)
-                  })
+                meta={meta.fields[field]}
+                value={rendered}
+                setValue={(value) => {
+                  const copy = { ...entity }
+                  copy[field] = value
+                  setEntity(entity)
                 }}
-                onBlur={() => {
-                  if (fieldThatShouldGetFocusAfterSave === field) {
-                    setFieldThatShouldGetFocusAfterSave(undefined)
+                valueRendered={`${rendered}`}
+                setValueRendered={(value) => {
+                  if (!entityRendered) {
+                    return
                   }
+                  setEntityRendered(entityRendered.map((old, i) => (i === index ? value : old)))
                 }}
               />
             </Gh>
