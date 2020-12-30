@@ -1,19 +1,70 @@
 import React from "react"
 import Layout from "../../layout"
-import { Grid } from "@material-ui/core"
+import { Grid, TextField } from "@material-ui/core"
 import EntityView from "../../entity-view/entity-view"
 import { KooptianRealties, useRealtyStream } from "../../../lib/data/realty-ops"
 import { getRealties } from "../../../lib/ktg/ktg-realty"
 import RealtyCompositeRenderMeta from "../../entity-render/realty-render"
 import RealtyComposite from "../../../entity/realty-composite"
+import { Autocomplete } from "@material-ui/lab"
+import { useClientStream } from "../../../lib/data/client-ops"
+import Client from "../../../entity/client"
+
+import { makeStyles } from "@material-ui/core/styles"
+import { Theme } from "@material-ui/core"
+import { useCramped } from "../../../lib/screen"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  clientSelectBox: {
+    width: theme.spacing() * 40,
+  },
+  clientSelectBoxCramped: {
+    width: theme.spacing() * 30,
+  },
+  clientSelectFont: {
+    fontSize: theme.typography.body2.fontSize,
+  },
+  clientSelectFontCramped: {
+    fontSize: theme.typography.caption.fontSize,
+  },
+}))
+
+const ClientSelectBox: React.FunctionComponent<{ defaultValue?: Client }> = ({ defaultValue }) => {
+  const { data } = useClientStream()
+  const classes = useStyles()
+  const cramped = useCramped()
+  if (!data) {
+    return <span />
+  }
+  return (
+    <Autocomplete
+      className={cramped ? classes.clientSelectBoxCramped : classes.clientSelectBox}
+      classes={{
+        input: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
+        listbox: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
+      }}
+      options={[...data.clients]}
+      getOptionLabel={(c) => `${c.firstName} ${c.lastName} (${c.email})`}
+      disableClearable
+      defaultValue={defaultValue}
+      size={"small"}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          multiline
+          placeholder={"Not Specified"}
+          variant="standard"
+          size={"small"}
+        />
+      )}
+    />
+  )
+}
 
 const RealtiesPage: React.FunctionComponent = () => {
   const meta = RealtyCompositeRenderMeta.builder()
     .withRender("client", (client) => {
-      if (!client) {
-        return <b>Unspecified [TD: dropdown!]</b>
-      }
-      return `${client.firstName} ${client.lastName}`
+      return <ClientSelectBox defaultValue={client} />
     })
     .build()
   return (
@@ -33,6 +84,7 @@ const RealtiesPage: React.FunctionComponent = () => {
             getEntities={getRealties}
             fields={["name", "client"]}
             meta={meta}
+            onRowClick={() => undefined}
           />
         </Grid>
       </Grid>
