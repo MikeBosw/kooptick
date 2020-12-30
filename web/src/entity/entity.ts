@@ -60,6 +60,7 @@ export type EntityMeta<T extends EntityBase> = {
 export type EntityType =
   | "invoiceComposite"
   | "realty"
+  | "realtyComposite"
   | "booking"
   | "activityBase"
   | "activityComposite"
@@ -73,6 +74,7 @@ export const EntityWords: {
 } = {
   invoiceComposite: { singular: "invoice", plural: "invoices", path: "invoices" },
   realty: { singular: "property", plural: "properties", path: "realties" },
+  realtyComposite: { singular: "property", plural: "properties", path: "realties" },
   booking: { singular: "booking", plural: "bookings", path: "bookings" },
   client: { singular: "client", plural: "clients", path: "clients" },
   activityBase: { singular: "activity", plural: "activities", path: "activities" },

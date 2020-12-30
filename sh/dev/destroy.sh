@@ -19,7 +19,7 @@ if [ "${1:-}" != "LEAVE_IMAGES" ]; then
   docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env down --rmi all
 else
   echo "killing docker processes"
-  docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env down all
+  docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env down 
 fi
 
 set +eu

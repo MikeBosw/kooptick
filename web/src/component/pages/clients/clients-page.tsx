@@ -22,7 +22,7 @@ const ClientsPage: React.FunctionComponent = () => {
           <EntityView<Client, KooptianClients>
             useStream={useClientStream}
             getEntities={getClients}
-            fields={["firstName", "lastName"]}
+            fields={["firstName", "lastName", "email"]}
             meta={ClientRenderMeta.create()}
           />
         </Grid>

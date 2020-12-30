@@ -13,6 +13,7 @@ import {
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import { useRealtyStream } from "../../lib/data/realty-ops"
 
 export const IntegrationVerifyView: React.FunctionComponent = () => {
   const { data, loading: loadingImports } = useImportStream()
@@ -21,6 +22,7 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
   const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
+  const { data: realtyData } = useRealtyStream()
   const loading =
     loadingImports ||
     !defaultBookingValuation ||
@@ -33,6 +35,20 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     defaultChargebackValuation,
   ])
   const unstarted = !loading && !data?.id
+  const realtiesMissingClients = realtyData?.realties.filter((r) => !r.client) || []
+  let statementAboutMissingOwners: string
+  let questionAboutMissingOwners: string
+  const numMissing = realtiesMissingClients.length
+  if (numMissing === 0) {
+    statementAboutMissingOwners = "Here are your properties and their owners."
+    questionAboutMissingOwners = "Do you want to make any corrections?"
+  } else if (numMissing === 1) {
+    statementAboutMissingOwners = "There is one property missing an owner."
+    questionAboutMissingOwners = "Which client owns this property?"
+  } else {
+    statementAboutMissingOwners = `There are ${numMissing} properties missing an owner.`
+    questionAboutMissingOwners = "Which clients own these properties?"
+  }
   return (
     <Card>
       <CardHeader title={"Verify Integration"} subheader={"Step 2 out of 3"} />
@@ -47,9 +63,9 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
           <div>
             <Typography>Your Hostfully import has completed.</Typography>
             <p />
-            <Typography>There [is|are] [number] [property|properties] missing a client.</Typography>
+            <Typography>{statementAboutMissingOwners}</Typography>
             <p />
-            <Typography>Which client owns [this|these] [property|properties]?</Typography>
+            <Typography>{questionAboutMissingOwners}</Typography>
             <p />
             <Typography>[ignore] | [choose] | [choose OTHER (create client)]</Typography>
           </div>

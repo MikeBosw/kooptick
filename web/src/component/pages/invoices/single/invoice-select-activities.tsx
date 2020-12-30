@@ -93,7 +93,6 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const activityBases = activityBasesUnfiltered?.filter(
     (b) => !invoice.activities.find((a) => a.id === b.id)
   )
-  console.log("activity bases:", activityBasesUnfiltered)
 
   const cancel = () => onCancel()
   const add = () => {

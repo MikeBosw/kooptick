@@ -259,9 +259,11 @@ const NamedFeesView: React.FunctionComponent<{
                     <Typography variant={"overline"}>Amount</Typography>
                   </TableCell>
                   <TableCell className={classes.tightTableCell} align={"right"}>
-                    <ContainedIconButton onClick={() => onAdd()} color={"secondary"}>
-                      <Add />
-                    </ContainedIconButton>
+                    <Gh right>
+                      <ContainedIconButton onClick={() => onAdd()} color={"secondary"}>
+                        <Add />
+                      </ContainedIconButton>
+                    </Gh>
                   </TableCell>
                 </TableRow>
               </TableHead>

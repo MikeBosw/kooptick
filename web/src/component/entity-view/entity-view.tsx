@@ -213,7 +213,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   useLoadingEffect(`entity-view-${meta.kind}-${key}`, loading, [loading])
 
   const parent = data && getParent && getParent(data)
-  const entities = data && getEntities(data)
+  const entities = data && getEntities(data)?.map((e) => ({ ...e, meta }))
 
   return (
     <span className={className}>

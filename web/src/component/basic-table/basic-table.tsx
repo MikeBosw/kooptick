@@ -118,7 +118,10 @@ function descendingComparator<T extends Entity<T>>(
   if (b[orderBy] > a[orderBy]) {
     return 1
   }
-  return 0
+  if (b[orderBy] === a[orderBy]) {
+    return 0
+  }
+  return `${b[orderBy]}`.localeCompare(`${a[orderBy]}`, undefined, { numeric: true })
 }
 
 type Ordering = "asc" | "desc"
