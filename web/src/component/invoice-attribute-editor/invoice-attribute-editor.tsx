@@ -12,6 +12,7 @@ import Gv from "../grid/gv"
 import { be } from "../../lib/nulls"
 import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
+import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -48,6 +49,9 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const [isUpdating, setIsUpdating] = useState(false)
   const [invoice, setInvoice] = useState(entity)
   const [invoiceRendered, setInvoiceRendered] = useState(renderInvoice(entity))
+  const valuationStore = useValuationStore()
+  const { data: disbursement } = valuationStore.getOrCreateDisbursementDefault()
+  const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   useEffect(() => {
     const interval = setInterval(() => {
       updateInvoiceIfNecessary()

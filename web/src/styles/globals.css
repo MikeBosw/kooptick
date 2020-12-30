@@ -27,6 +27,18 @@ a {
   border: none !important;
 }
 
+.invisible-border * {
+  border-color: rgba(0, 0, 0, 0);
+}
+
+.invisible-border *:before {
+  border-color: rgba(0, 0, 0, 0) !important;
+}
+
+.invisible-border *:after {
+  border-color: rgba(0, 0, 0, 0) !important;
+}
+
 .translucent, .translucent * {
   opacity: .9
 }

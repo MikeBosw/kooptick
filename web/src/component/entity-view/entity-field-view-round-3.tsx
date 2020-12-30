@@ -21,6 +21,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   textFieldSmallerText: {
     fontSize: theme.typography.body2.fontSize,
   },
+  textFieldImmutable: {
+    left: theme.spacing() * 1.5,
+  },
   root: {
     background: "pink",
   },
@@ -214,7 +217,7 @@ export function ImmutableEntityFieldView<T extends Entity<T>, K extends keyof T 
       value={value}
       label={meta.name}
       variant={"standard"}
-      className={joinTheTruthy(["no-border-at-all"])}
+      className={joinTheTruthy(["no-border-at-all", classes.textFieldImmutable])}
       disabled
     />
   )
