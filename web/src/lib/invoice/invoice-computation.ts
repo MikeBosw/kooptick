@@ -1,5 +1,4 @@
-import { HasBookingFields, SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
-import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
+import { BookingNamedFee } from "../../entity/booking-valuation"
 import {
   InvoiceValuation,
   InvoiceValuationDefaults,
@@ -42,22 +41,6 @@ export const createInvoiceValuationDefaults = (): InvoiceValuationDefaults => {
       direction: "chargeback",
     }),
   }
-}
-
-export const computeBookingCostCents = (booking: HasBookingFields): number => {
-  return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
-}
-
-export const computePayoutCents = (
-  booking: HasBookingFields,
-  valuation: BookingValuation
-): number => valuation.computeFeeCents(PAYOUT, booking) || 0
-
-export const computeNetFeeCents = (
-  booking: HasBookingFields,
-  valuation: BookingValuation
-): number => {
-  return computePayoutCents(booking, valuation) - valuation.computeIncomeCents(booking)
 }
 
 function getNamedFeesInKindaOrder(invoice: InvoiceComposite) {

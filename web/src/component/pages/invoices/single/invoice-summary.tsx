@@ -1,5 +1,4 @@
 import React from "react"
-import Gh from "../../../grid/gh"
 import Gv from "../../../grid/gv"
 import {
   computeInvoiceAmountCents,
@@ -7,11 +6,9 @@ import {
   computeNamedFees,
 } from "../../../../lib/invoice/invoice-computation"
 import { centsToDollarString } from "../../../../lib/money/money"
-import { PAYOUT } from "../../../../lib/invoice/booking-computation"
-import { be } from "../../../../lib/nulls"
 import { pluralizeFee } from "../../../../entity/booking-valuation"
 import InvoiceComposite from "../../../../entity/invoice-composite"
-import { Table, TableBody, TableCell, TableHead, TableRow } from "@material-ui/core"
+import { Table, TableBody, TableCell, TableRow } from "@material-ui/core"
 
 const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity: invoice,

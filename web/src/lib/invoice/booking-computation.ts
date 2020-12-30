@@ -1,4 +1,8 @@
-import { AIRBNB_HOST_SERVICE_FEE, HasBookingFields } from "../../entity/booking"
+import {
+  AIRBNB_HOST_SERVICE_FEE,
+  HasBookingFields,
+  SYNTHETIC_MYSTERY_FEE,
+} from "../../entity/booking"
 import BookingValuation, {
   BookingFeeInit,
   BookingNamedFee,
@@ -10,7 +14,6 @@ import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be, beOrElse } from "../nulls"
-import { computeBookingCostCents } from "./invoice-computation"
 import { toSentenceCase } from "../text/text"
 
 export const BOOKING_COST = "booking_cost"
@@ -50,6 +53,22 @@ export const bookingValuationCopy = (
     getArg("namedFees").map((f) => ({ ...f })),
     !!skipValidation
   )
+}
+
+export const computeBookingCostCents = (booking: HasBookingFields): number => {
+  return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+}
+
+export const computePayoutCents = (
+  booking: HasBookingFields,
+  valuation: BookingValuation
+): number => valuation.computeFeeCents(PAYOUT, booking) || 0
+
+export const computeNetFeeCents = (
+  booking: HasBookingFields,
+  valuation: BookingValuation
+): number => {
+  return computePayoutCents(booking, valuation) - valuation.computeIncomeCents(booking)
 }
 
 class BookingValuationImpl implements BookingValuation {

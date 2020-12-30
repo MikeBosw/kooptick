@@ -5,7 +5,6 @@ import { useRouter } from "next/router"
 import { KooptianInvoices, useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
-import EntityViewSingle from "../../../entity-view/entity-view-single"
 import { Add, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
@@ -121,7 +120,6 @@ const InvoicePage: React.FunctionComponent = () => {
               useStream={useInvoices}
               getEntity={getInvoice}
               component={InvoiceAttributeEditor}
-              componentProps={{}}
             />
             <WithEntity
               meta={InvoiceCompositeRenderMeta.create()}

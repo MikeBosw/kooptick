@@ -2,7 +2,7 @@ import { entityMetaFactory } from "../../entity/entity"
 import { timeRangeToDateStr, tsToDateStr } from "../../lib/time/time"
 import { BookingCompositeMeta } from "../../entity/booking-composite"
 import { centsToDollarString } from "../../lib/money/money"
-import { computeNetFeeCents, computePayoutCents } from "../../lib/invoice/invoice-computation"
+import { computeNetFeeCents, computePayoutCents } from "../../lib/invoice/booking-computation"
 
 const BookingCompositeRenderMeta = entityMetaFactory(() =>
   BookingCompositeMeta.builder()
