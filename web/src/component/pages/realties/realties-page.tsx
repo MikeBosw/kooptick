@@ -36,6 +36,13 @@ const ClientSelectBox: React.FunctionComponent<{ defaultValue?: Client }> = ({ d
   if (!data) {
     return <span />
   }
+  const countByName = new Map<string, number>()
+  data.clients.forEach((c) =>
+    countByName.set(
+      `${c.firstName} ${c.lastName}`,
+      (countByName.get(`${c.firstName} ${c.lastName}`) || 0) + 1
+    )
+  )
   return (
     <Autocomplete
       className={cramped ? classes.clientSelectBoxCramped : classes.clientSelectBox}
@@ -44,7 +51,13 @@ const ClientSelectBox: React.FunctionComponent<{ defaultValue?: Client }> = ({ d
         listbox: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
       }}
       options={[...data.clients]}
-      getOptionLabel={(c) => `${c.firstName} ${c.lastName} (${c.email})`}
+      getOptionLabel={(c) => {
+        if ((countByName.get(`${c.firstName} ${c.lastName}`) || 1) > 1) {
+          return `${c.firstName} ${c.lastName} (${c.email})`
+        } else {
+          return `${c.firstName} ${c.lastName}`
+        }
+      }}
       disableClearable
       defaultValue={defaultValue}
       size={"small"}
