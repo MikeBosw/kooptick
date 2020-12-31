@@ -101,7 +101,7 @@ const ClientSelectBox: React.FunctionComponent<{
         <TextField
           {...params}
           multiline
-          placeholder={"Not Specified"}
+          placeholder={disabled ? "Not Applicable" : "Select Owner"}
           variant="standard"
           size={"small"}
         />
@@ -145,24 +145,22 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       return [r.realty.id, { visibility, setVisibility }]
     })
   )
-  const isHidden = (realty: RealtyComposite): boolean => {
-    return visibilityByRealtyId.get(realty.id)?.visibility === "hide"
-  }
+
   const metaBasic = RealtyCompositeRenderMeta.create()
   const meta = RealtyCompositeRenderMeta.builder()
-    .withRender("name", (name, realty) => {
-      const disabled = isHidden(realty) || undefined
+    .withRender("name", (name, realty, state) => {
+      const disabled = (state as HideShowState).visibility === "hide" || undefined
       return (
         <span className={disabled && classes.hiddenRealty}>
           {be(metaBasic.fields.name.render)(name, realty)}
         </span>
       )
     })
-    .withRender("client", (client, realty) => {
-      const disabled = isHidden(realty) || undefined
+    .withRender("client", (client, realty, state) => {
       if (client) {
         return <span />
       }
+      const disabled = (state as HideShowState).visibility === "hide" || undefined
       return (
         <ClientSelectBox
           disabled={disabled}
@@ -188,12 +186,20 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       meta={meta}
       onRowClick={() => undefined}
       tableProps={{
-        actionsComponent: function RealtyActionsWrapper(row: RealtyComposite) {
+        createRowState: (r) => {
+          console.log(`creating state for realty "${r.name}"`)
+          const [visibility, setVisibility] = useState<HideShow>("show")
+          return { visibility, setVisibility }
+        },
+        actionsComponent: function RealtyActionsWrapper(
+          row: RealtyComposite,
+          state?: HideShowState
+        ) {
           return (
             <RealtyActions
               realty={row}
               onHideShow={onVisibilityChange}
-              visibilityState={be(visibilityByRealtyId.get(row.id))}
+              visibilityState={be(state)}
             />
           )
         },

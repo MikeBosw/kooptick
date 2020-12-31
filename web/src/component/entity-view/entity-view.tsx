@@ -39,7 +39,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
+export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>({
   entities,
   fields,
   meta,
@@ -52,7 +52,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
   selectionState,
   noLabels,
   tableProps: tablePropsProp,
-}: EntityTableProps<T, P>): ReactElement {
+}: EntityTableProps<T, P, C>): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity()
   const router = useRouter()
@@ -73,13 +73,17 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
     tableBodyClass: tablePropsProp?.tableBodyClass || (create ? classes.shortTableBody : undefined),
   }
 
-  const columns: BasicColumn<T>[] = fields.map((field) => {
+  const columns: BasicColumn<T, C>[] = fields.map((field) => {
     const render = meta.fields[field]?.render
     return {
       field: field,
       hidden: false,
       label: (meta.fields[field]?.header || (() => undefined))(),
-      render: render ? (row) => render(row[field], row) : undefined,
+      render: render
+        ? (row, rowState) => {
+          return render(row[field], row, rowState || row)
+        }
+        : undefined,
       kind: meta.fields[field]?.contentType || "text",
     }
   })
@@ -166,7 +170,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T>({
 
 type MapToEntity<T extends Entity<T>, D> = (data: D) => Entity<T> | MissingEntity<T>
 
-type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T> = {
+type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = {
   fields: ReadonlyArray<EntityField<T>>
   meta: EntityMeta<T>
   embed?: boolean
@@ -174,17 +178,25 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T> = {
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   noLabels?: boolean
-  tableProps?: BasicTableProps<T>
+  tableProps?: BasicTableProps<T, C>
   untitled?: boolean
   onRowClick?: (row: T) => void
 }
 
-type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T> = EntityCommonProps<T, P> & {
+type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = EntityCommonProps<
+  T,
+  P,
+  C
+> & {
   entities?: ReadonlyArray<T>
   parent: Entity<P> | MissingEntity<P> | false
 }
 
-type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = EntityCommonProps<T, P> & {
+type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>, C = T> = EntityCommonProps<
+  T,
+  P,
+  C
+> & {
   useStream: () => KtgResult<Data>
   getEntities: MapToEntities<T, Data>
   getParent?: MapToEntity<P, Data>
@@ -192,7 +204,7 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>> = EntityCom
   key?: unknown
 }
 
-export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T>({
+export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T, C = T>({
   useStream,
   getEntities,
   getParent,
@@ -208,7 +220,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   tableProps,
   className,
   key,
-}: EntityViewProps<T, Data, P>): ReactElement {
+}: EntityViewProps<T, Data, P, C>): ReactElement {
   const { data, loading } = useStream()
   useLoadingEffect(`entity-view-${meta.kind}-${key}`, loading, [loading])
 

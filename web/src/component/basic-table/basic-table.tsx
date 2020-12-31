@@ -136,24 +136,24 @@ function getComparator<T extends Entity<T>>(
     : (a, b) => -descendingComparator(a, b, orderBy, columnSorters)
 }
 
-export interface BasicColumn<RowData extends Entity<RowData>> {
+export interface BasicColumn<RowData extends Entity<RowData>, C = RowData> {
   key?: string
   field?: EntityField<RowData>
   disablePadding?: boolean
   label?: string
   kind?: FieldMeta<never, never>["contentType"] | "action"
-  render?: (row: RowData) => JSX.Element | string
+  render?: (row: RowData, rowState?: C) => JSX.Element | string
   disableSorting?: boolean
   hidden?: boolean
 }
 
-function getColumnAlignment<T extends Entity<T>>(column: BasicColumn<T>): "right" | "left" {
+function getColumnAlignment<T extends Entity<T>, C>(column: BasicColumn<T, C>): "right" | "left" {
   return column.kind === "numeric" || column.kind === "cents" || column.kind === "action"
     ? "right"
     : "left"
 }
 
-interface EnhancedTableProps<RowData extends Entity<RowData>> {
+interface EnhancedTableProps<RowData extends Entity<RowData>, C = RowData> {
   classes: ReturnType<typeof useStyles>
   numSelected: number
   onRequestSort: (event: React.MouseEvent<unknown>, property: keyof RowData) => void
@@ -162,12 +162,14 @@ interface EnhancedTableProps<RowData extends Entity<RowData>> {
   orderBy: string
   orderLocked?: boolean
   rowCount: number
-  headCells: readonly BasicColumn<RowData>[]
+  headCells: readonly BasicColumn<RowData, C>[]
   selectableRows?: boolean
   entityMeta: EntityMeta<RowData>
 }
 
-function EnhancedTableHead<RowData extends Entity<RowData>>(props: EnhancedTableProps<RowData>) {
+function EnhancedTableHead<RowData extends Entity<RowData>, C = RowData>(
+  props: EnhancedTableProps<RowData, C>
+) {
   const {
     classes,
     onSelectAllClick,
@@ -309,7 +311,7 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   )
 }
 
-export type BasicTableProps<T extends Entity<T>> = {
+export type BasicTableProps<T extends Entity<T>, C = T> = {
   dense?: boolean
   tableBodyClass?: string
   disabled?: boolean
@@ -317,14 +319,15 @@ export type BasicTableProps<T extends Entity<T>> = {
   lockSort?: boolean
   actionsDisabled?: boolean
   selectableRows?: boolean
+  createRowState?: (r: T) => C
   onRowClick?: (row: T, index: number) => void
   onEditClick?: (row: T) => void
   onDeleteClick?: (row: T) => void
-  actionsComponent?: (row: T) => JSX.Element
+  actionsComponent?: (row: T, state?: C) => JSX.Element
 }
 
-type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
-  columns: BasicColumn<T>[]
+type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> & {
+  columns: BasicColumn<T, C>[]
   title?: string
   subtitle?: string
   rows: ReadonlyArray<T>
@@ -379,7 +382,81 @@ const ActionButtons: React.FunctionComponent<{
   )
 }
 
-export const BasicTable = <RowData extends Entity<RowData>>({
+function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
+  row: RowData
+  className: string
+  disabled?: boolean
+  onClick: (event: React.MouseEvent) => void
+  ariaChecked: boolean
+  selectableRows?: boolean
+  labelId: string
+  columns: readonly BasicColumn<RowData, C>[]
+  predicate: (column: BasicColumn<RowData, C>) => boolean
+  dense?: boolean
+  createRowState?: (r: RowData) => C
+}) {
+  const classes = useStyles()
+  const state = props.createRowState && props.createRowState(props.row)
+
+  const render = (column: BasicColumn<RowData, C>) => {
+    if (column.render) {
+      return column.render(props.row, state)
+    }
+    if (!column.field) {
+      return ""
+    }
+    if (column.kind === "cents") {
+      return `${centsToDollarString(Number(props.row[column.field] || 0))}`
+    }
+    if (column.kind === "timestamp") {
+      return `${new Date(Number(props.row[column.field])).toLocaleDateString()}`
+    }
+    return props.row[column.field]
+  }
+
+  return (
+    <TableRow
+      className={props.className}
+      hover={!props.disabled}
+      onClick={props.onClick}
+      role="checkbox"
+      aria-checked={props.ariaChecked}
+      tabIndex={-1}
+      selected={props.ariaChecked}
+    >
+      {props.selectableRows && (
+        <TableCell padding="checkbox">
+          <Checkbox
+            checked={props.ariaChecked}
+            inputProps={{ "aria-labelledby": props.labelId }}
+            disabled={props.disabled}
+          />
+        </TableCell>
+      )}
+      {props.columns.filter(props.predicate).map((column, index) => {
+        const cellId = `${props.row.id}-${column.key || column.field}`
+        const cellClass = props.dense ? classes.cellForSmallScreen : classes.cell
+        const value = render(column)
+        return index === 0 ? (
+          <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
+            {value}
+          </TableCell>
+        ) : (
+          <TableCell
+            className={cellClass}
+            key={cellId}
+            id={cellId}
+            align={getColumnAlignment(column)}
+          >
+            {value}
+          </TableCell>
+        )
+      })}
+    </TableRow>
+  )
+}
+
+export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   dense: denseProp,
   columns: dataColumns,
   title,
@@ -392,6 +469,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   columnSorters,
   selectableRows,
   selectionState,
+  createRowState,
   rowClass,
   onRowClick,
   onEditClick,
@@ -401,7 +479,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   disabled,
   actionsDisabled,
   actionsComponent,
-}: BasicTableDefaultProps<RowData>): ReactElement => {
+}: BasicTableDefaultProps<RowData, C>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
   }
@@ -435,15 +513,15 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   rows.forEach((row, index) => rowById.set(row.id, { row, index }))
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
-  const columns: readonly BasicColumn<RowData>[] = [
+  const columns: readonly BasicColumn<RowData, C>[] = [
     ...dataColumns,
     {
       key: "actions",
       kind: "action",
       disableSorting: true,
-      render(row) {
+      render(row, state) {
         return actionsComponent ? (
-          actionsComponent(row)
+          actionsComponent(row, state)
         ) : (
           <ActionButtons
             row={row}
@@ -589,55 +667,20 @@ export const BasicTable = <RowData extends Entity<RowData>>({
                       [onRowClick && !disabled && classes.clickableRow] || undefined
                     const rowClasses = [rowClassCustom, rowClassCursor].filter((r) => !!r).join(" ")
                     return (
-                      <TableRow
-                        className={rowClasses}
-                        hover={!disabled}
-                        onClick={(event) => handleClick(event, String(row.id))}
-                        role="checkbox"
-                        aria-checked={isItemSelected}
-                        tabIndex={-1}
+                      <BasicTableRow<RowData, C>
                         key={row.id}
-                        selected={isItemSelected}
-                      >
-                        {selectableRows && (
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              checked={isItemSelected}
-                              inputProps={{ "aria-labelledby": labelId }}
-                              disabled={disabled}
-                            />
-                          </TableCell>
-                        )}
-                        {columns
-                          .filter((column) => !column.hidden)
-                          .map((column, index) => {
-                            const cellId = `${row.id}-${column.key || column.field}`
-                            const cellClass = dense ? classes.cellForSmallScreen : classes.cell
-                            const value = column.render
-                              ? column.render(row)
-                              : !column.field
-                                ? ""
-                                : column.kind === "cents"
-                                  ? `${centsToDollarString(Number(row[column.field] || 0))}`
-                                  : column.kind === "timestamp"
-                                    ? `${new Date(Number(row[column.field])).toLocaleDateString()}`
-                                    : row[column.field]
-                            return index === 0 ? (
-                              <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
-                                {value}
-                              </TableCell>
-                            ) : (
-                              <TableCell
-                                className={cellClass}
-                                key={cellId}
-                                id={cellId}
-                                align={getColumnAlignment(column)}
-                              >
-                                {value}
-                              </TableCell>
-                            )
-                          })}
-                      </TableRow>
+                        row={row}
+                        className={rowClasses}
+                        disabled={disabled}
+                        onClick={(event) => handleClick(event, String(row.id))}
+                        ariaChecked={isItemSelected}
+                        selectableRows={selectableRows}
+                        labelId={labelId}
+                        columns={columns}
+                        predicate={(column) => !column.hidden}
+                        dense={dense}
+                        createRowState={createRowState}
+                      />
                     )
                   })}
                 {emptyRows > 0 && (
