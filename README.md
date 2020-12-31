@@ -5,7 +5,9 @@
 ### Questions for Mike
 
 * Some clients are duplicated but with different emails. Can we treat them as separate for invoicing
-  purposes? Must we be able somehow to merge them? 
+  purposes? Must we be able somehow to merge them?
+* Some properties have no clients associated with them. Are any clients missing? (If so, we have to
+  be able to create custom clients.)
 
 ### Summary of major missing pieces
 * Kooptian assistance with data, e.g., assignment of clients to realties (/onboard/verify) 
