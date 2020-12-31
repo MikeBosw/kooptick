@@ -274,7 +274,7 @@ const RealtiesView: React.FunctionComponent = () => {
   return (
     <EntityView<RealtyComposite, KooptianRealties>
       useStream={useRealtyStream}
-      getEntities={getRealties}
+      getEntities={(d) => getRealties(d)?.filter((r) => !r.archived)}
       fields={["name", "client"]}
       meta={meta}
       onRowClick={() => undefined}

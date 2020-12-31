@@ -29,7 +29,6 @@ const useStyles = makeStyles(() => ({
   },
   selectClientTable: {
     height: "57vh",
-    width: "40vw",
   },
 }))
 

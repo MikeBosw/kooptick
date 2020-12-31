@@ -24,6 +24,16 @@ const STREAM_ALL = gql`
       last_name
       phone_number
       prefs
+      realtiesByCustomClientId_aggregate {
+        aggregate {
+          count
+        }
+      }
+      realties_aggregate {
+        aggregate {
+          count
+        }
+      }
     }
   }
 `
@@ -50,7 +60,8 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
   }
 
   const clients: ReadonlyArray<Client> = be(info)
-    .client.map(clientFromKtg)
+    .client.map((c) => clientFromKtg(c))
+    .filter((c) => c.realtyCount)
     .sortStable((a, b) => {
       return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
     })

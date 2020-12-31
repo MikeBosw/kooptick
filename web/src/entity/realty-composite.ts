@@ -20,6 +20,7 @@ export const RealtyCompositeMeta = entityMetaFactory<RealtyComposite>(() => ({
   fields: {
     address: { name: "Address" },
     name: { name: "Property" },
+    archived: { name: "Archived" },
     client: {
       name: "Owner",
       contentType: "complex",
@@ -40,12 +41,26 @@ export const RealtyCompositeMeta = entityMetaFactory<RealtyComposite>(() => ({
 }))
 
 export const toRealty = (realty: RealtyComposite, meta?: EntityMeta<Realty>): Realty => {
-  const { id, name, address } = realty
+  const { id, name, address, archived } = realty
   return {
     kind: "realty",
     meta: meta || RealtyMeta.create(),
     id,
     name,
     address,
+    archived,
+  }
+}
+
+export const toRealtyComposite = (
+  realty: Realty,
+  client: Client | undefined,
+  meta?: EntityMeta<RealtyComposite>
+): RealtyComposite => {
+  return {
+    ...realty,
+    kind: "realtyComposite",
+    meta: meta || RealtyCompositeMeta.create(),
+    client,
   }
 }
