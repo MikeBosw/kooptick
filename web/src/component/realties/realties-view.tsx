@@ -71,12 +71,17 @@ const ClientSelectBox: React.FunctionComponent<{
   clients: readonly Client[]
   renderingById: ReadonlyMap<string, string>
   onCreateClient?: (r: RealtyComposite) => Promise<Client>
+  onSelect: (r: RealtyComposite, c: Client | undefined) => void
   disabled?: boolean
-}> = ({ realty, clients, renderingById, onCreateClient, disabled }) => {
+}> = ({ realty, clients, renderingById, onCreateClient, onSelect, disabled }) => {
   const classes = useStyles()
   const cramped = useCramped()
   const [value, setValue] = useState<Client | null>(realty.client || null)
 
+  const select = (value: Client | null) => {
+    setValue(value)
+    onSelect(realty, value || undefined)
+  }
   return (
     <Autocomplete
       disabled={disabled}
@@ -87,6 +92,15 @@ const ClientSelectBox: React.FunctionComponent<{
       }}
       options={onCreateClient ? ["[Create Client]", ...clients] : (clients as (string | Client)[])}
       getOptionLabel={(c) => (typeof c === "string" ? c : be(renderingById.get(c.id)))}
+      getOptionSelected={(a, b) => {
+        if (typeof a === "string" && typeof b === "string") {
+          return true
+        }
+        if (typeof a === "string" || typeof b === "string") {
+          return false
+        }
+        return a.id === b.id
+      }}
       renderOption={(c) =>
         typeof c === "string" ? (
           <span>
@@ -110,10 +124,10 @@ const ClientSelectBox: React.FunctionComponent<{
       onChange={(_, v) => {
         if (typeof v === "string") {
           if (onCreateClient) {
-            onCreateClient(realty).then((client) => setValue(client))
+            onCreateClient(realty).then((client) => select(client))
           }
         } else {
-          setValue(v)
+          select(v)
         }
       }}
     />
@@ -144,7 +158,16 @@ const RealtyActions: FunctionComponent<{
   )
 }
 
-export const UnownedRealtiesView: React.FunctionComponent = () => {
+export type RealtyModificationState = {
+  readonly archived: boolean
+  readonly client: Client | undefined
+}
+
+export const NO_MODIFICATION: RealtyModificationState = { archived: false, client: undefined }
+
+export const UnownedRealtiesView: React.FunctionComponent<{
+  onUpdate: (realty: RealtyComposite, state: RealtyModificationState) => void
+}> = ({ onUpdate }) => {
   const classes = useStyles()
   const { data: dataClients } = useClientStream()
   const { data: dataRealties } = useRealtyStream()
@@ -158,7 +181,25 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       return [r.realty.id, "show"]
     })
   )
-
+  const clientSelectionByRealtyId = new Map<string, Client | undefined>(
+    realties.map((r) => {
+      return [r.realty.id, undefined]
+    })
+  )
+  const fireUpdate = (realty: RealtyComposite) => {
+    onUpdate(realty, {
+      archived: visibilityByRealtyId.get(realty.id) === "hide",
+      client: clientSelectionByRealtyId.get(realty.id),
+    })
+  }
+  const onVisibilityChange = (realty: RealtyComposite, visibility: HideShow) => {
+    visibilityByRealtyId.set(realty.id, visibility)
+    fireUpdate(realty)
+  }
+  const onClientChange = (realty: RealtyComposite, client: Client | undefined) => {
+    clientSelectionByRealtyId.set(realty.id, client)
+    fireUpdate(realty)
+  }
   const metaBasic = RealtyCompositeRenderMeta.create()
   const meta = RealtyCompositeRenderMeta.builder()
     .withRender("name", (name, realty, state) => {
@@ -180,14 +221,11 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
           realty={realty}
           clients={clients}
           renderingById={renderingByClientId}
+          onSelect={onClientChange}
         />
       )
     })
     .build()
-
-  const onVisibilityChange = (realty: RealtyComposite, visibility: HideShow) => {
-    visibilityByRealtyId.set(realty.id, visibility)
-  }
 
   return (
     <EntityView<RealtyComposite, KooptianRealties, RealtyComposite, HideShowState>

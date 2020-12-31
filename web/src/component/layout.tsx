@@ -87,11 +87,11 @@ const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }
   )
 }
 
-const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }> = ({
-  restricted,
-  center,
-  children,
-}) => {
+const Layout: React.FunctionComponent<{
+  restricted: boolean
+  center?: boolean
+  noControls?: boolean
+}> = ({ restricted, center, noControls, children }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { kooptian, loading: loadingAuth, signingIn } = useAuth()
@@ -111,6 +111,7 @@ const Layout: React.FunctionComponent<{ restricted: boolean; center?: boolean }>
       signOutButton={showLoggedInFrame}
       footerText={authIsMissing && loadingAuth ? " " : undefined}
       center={!!center}
+      noControls={noControls}
     >
       <WhenReady loading={loadingOther || (authIsMissing && loadingAuth)}>
         <span className={classes.layout}>
@@ -126,16 +127,19 @@ const Main: React.FunctionComponent<{
   header: boolean
   signOutButton: boolean
   footerText?: string
+  noControls?: boolean
   center: boolean
-}> = ({ header, signOutButton, footerText, center, children }) => {
+}> = ({ header, signOutButton, footerText, center, noControls, children }) => {
   const classes = useStyles()
   return (
     <div className={stylez.container}>
       {header && (
         <header className={stylez.header}>
-          <NavButtonsLeft className={classes.floatingLeft} />
+          {!noControls && <NavButtonsLeft className={classes.floatingLeft} />}
           <Logo />
-          <NavButtonsRight className={`${classes.floatingRight} ${classes.captionAdjusted}`} />
+          {!noControls && (
+            <NavButtonsRight className={`${classes.floatingRight} ${classes.captionAdjusted}`} />
+          )}
         </header>
       )}
       <main>

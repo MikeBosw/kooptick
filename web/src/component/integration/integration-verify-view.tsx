@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useState } from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
 import { useRouter } from "next/router"
 import {
@@ -14,9 +14,14 @@ import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useRealtyStream } from "../../lib/data/realty-ops"
-import { UnownedRealtiesView } from "../realties/realties-view"
+import {
+  NO_MODIFICATION,
+  RealtyModificationState,
+  UnownedRealtiesView,
+} from "../realties/realties-view"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
+import RealtyComposite from "../../entity/realty-composite"
 
 export const IntegrationVerifyView: React.FunctionComponent = () => {
   const { data, loading: loadingImports } = useImportStream()
@@ -26,6 +31,12 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
   const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
   const { data: realtyData } = useRealtyStream()
+  const realtiesMissingClients = realtyData?.realties.filter((r) => !r.client) || []
+  const [complete, setComplete] = useState(!!realtiesMissingClients.length)
+  const [stateByRealty] = useState(
+    new Map(realtiesMissingClients.map((r) => [r.realty.id, NO_MODIFICATION]))
+  )
+
   const loading =
     loadingImports ||
     !defaultBookingValuation ||
@@ -41,8 +52,8 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
   if (loading || !realtyData) {
     return <span />
   }
+
   const unstarted = !loading && !data?.id
-  const realtiesMissingClients = realtyData?.realties.filter((r) => !r.client) || []
   let statementAboutMissingOwners: string
   let questionAboutMissingOwners: string
   const numMissing = realtiesMissingClients.length
@@ -56,6 +67,14 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     statementAboutMissingOwners = `${numMissing} properties are missing an owner.`
     questionAboutMissingOwners = "Which client owns which properties?"
   }
+  const onRealtyStateChange = (realty: RealtyComposite, state: RealtyModificationState) => {
+    stateByRealty.set(realty.id, state)
+    const completed = Array.from(stateByRealty.entries()).every(
+      ([, { archived, client }]) => archived || !!client
+    )
+    setComplete(completed)
+  }
+
   return (
     <Card>
       <CardHeader title={"Verify Integration"} subheader={"Step 2 out of 3"} />
@@ -77,7 +96,7 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
             <Gh>
               <Typography>{questionAboutMissingOwners}</Typography>
             </Gh>
-            <UnownedRealtiesView />
+            <UnownedRealtiesView onUpdate={onRealtyStateChange} />
           </Gv>
         )}
       </CardContent>
@@ -86,6 +105,7 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
           <Grid container justify={"center"}>
             <Grid item>
               <Button
+                disabled={!complete}
                 onClick={() => router.push("/onboard/accounting")}
                 color={"secondary"}
                 variant={"contained"}
