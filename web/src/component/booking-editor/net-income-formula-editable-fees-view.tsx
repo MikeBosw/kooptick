@@ -4,6 +4,9 @@ import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/bo
 import { AlertError } from "../../lib/alerts/alerts"
 import { CURRENCY_TEXT, toSentenceCase } from "../../lib/text/text"
 import {
+  Collapse,
+  FormControlLabel,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -25,9 +28,13 @@ import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import BookingComposite from "../../entity/booking-composite"
 import { centsToDollarString, centsToDollarStringUnadorned } from "../../lib/money/money"
 import TextFieldLikeLabel from "../text-field-like-label"
+import { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
+    fontSize: theme.typography.body2.fontSize,
+  },
+  weeText: {
     fontSize: theme.typography.caption.fontSize,
   },
   valuationEditorCardContent: {
@@ -59,6 +66,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     // for buttons to align with text field
     marginBottom: theme.spacing() * 2,
   },
+  feeTable: {
+    maxWidth: theme.spacing() * 65,
+  },
 }))
 
 const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
@@ -74,6 +84,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const [feeBeingEdited, setFeeBeingEdited] = useState<string | undefined>()
   const [valueOfFeeBeingEdited, setValueOfFeeBeingEdited] = useState<string>("")
   const [isUpdating, setIsUpdating] = useState(false)
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const valuationTextFieldRef = useRef(null)
   const updateValuation = useUpdateBookingValuation()
   const { alerter } = useAlerts()
@@ -173,8 +184,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       setIsEditingIncome(true)
     }
   }
-
-  function beginToEditFee(feeId: string) {
+  const beginToEditFee = (feeId: string) => {
     if (feeBeingEdited === feeId) {
       return
     }
@@ -182,6 +192,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       centsToDollarStringUnadorned(valuation.computeFeeCents(feeId, booking) || 0)
     )
     setFeeBeingEdited(feeId)
+  }
+  const toggleShowAdvanced = () => {
+    setShowAdvanced(!showAdvanced)
   }
 
   return (
@@ -248,137 +261,193 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       </CardDescription>
       <div />
       <Gv>
-        <Table size={"small"} cellSpacing={0}>
+        <Gh>
+          <Table size={"small"} cellSpacing={0} className={classes.feeTable}>
+            <TableHead>
+              <TableRow>
+                <TableCell>Revenue/Fee</TableCell>
+                <TableCell>Original Amount</TableCell>
+                <TableCell>Adjusted Amount</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {!advanced && (
+                <TableRow>
+                  <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                    {PAYOUT}
+                  </TableCell>
+                  <TableCell className={`${stylez.noBorderBottom} ${classes.weeText}`}>
+                    {centsToDollarString(valuation.computeFeeCentsNoOverride(PAYOUT, booking) || 0)}
+                  </TableCell>
+                  <TableCell
+                    align={"right"}
+                    className={`${stylez.noBorderBottom} ${classes.smallText}`}
+                  >
+                    <Gh left>
+                      <TextFieldLikeLabel
+                        wee
+                        editable
+                        cents
+                        adornWithDollar
+                        disabled={isUpdating}
+                        value={
+                          feeBeingEdited === PAYOUT
+                            ? valueOfFeeBeingEdited
+                            : centsToDollarStringUnadorned(
+                              valuation.computeFeeCents(PAYOUT, booking) || 0
+                            )
+                        }
+                        isEditingEvenIfBlurred={feeBeingEdited === PAYOUT}
+                        onFocus={() => beginToEditFee(PAYOUT)}
+                        onChange={onFeeValueChange}
+                      />
+                      <DatumActionWidget
+                        disabled={isUpdating}
+                        isEditing={feeBeingEdited === PAYOUT}
+                        onBeginToEdit={() => {
+                          beginToEditFee(PAYOUT)
+                        }}
+                        onSave={onSaveFee}
+                        onCancel={() => setFeeBeingEdited(undefined)}
+                      />
+                    </Gh>
+                  </TableCell>
+                </TableRow>
+              )}
+              {[...valuation.namedFees]
+                .filter((f) => advanced || !f.advanced)
+                .filter((f) => !f.omitFromIncomeExplanation)
+                .sortStable((a, b) => {
+                  const a_i = valuation.netIncome.expression.indexOf(a.getId())
+                  const b_i = valuation.netIncome.expression.indexOf(b.getId())
+                  if (a_i === b_i) {
+                    if (a.kind !== b.kind) {
+                      return a.kind.localeCompare(b.kind)
+                    }
+                    return a.getId().localeCompare(b.getId())
+                  }
+                  if (a_i === -1 || b_i === -1) {
+                    return a_i >= 0 ? -1 : 1
+                  }
+                  return a_i < b_i ? -1 : 1
+                })
+                .map((f: BookingNamedFee) => {
+                  const uneditedValue =
+                    advanced && f.kind === "fee-kooptian"
+                      ? f.expression
+                      : centsToDollarString(
+                        valuation.computeFeeCentsNoOverride(f.getId(), booking) || 0
+                      )
+                  const editedValue =
+                    f.getId() === feeBeingEdited
+                      ? valueOfFeeBeingEdited
+                      : centsToDollarStringUnadorned(
+                        valuation.computeFeeCents(f.getId(), booking) || 0
+                      )
+                  return (
+                    <TableRow key={f.getId()}>
+                      <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                        {f.getId()}
+                      </TableCell>
+                      <TableCell className={`${stylez.noBorderBottom} ${classes.weeText}`}>
+                        {uneditedValue}
+                      </TableCell>
+                      <TableCell
+                        align={"right"}
+                        className={`${stylez.noBorderBottom} ${classes.smallText}`}
+                      >
+                        <Gh left>
+                          <TextFieldLikeLabel
+                            wee
+                            editable
+                            cents
+                            adornWithDollar
+                            disabled={isUpdating}
+                            value={editedValue}
+                            isEditingEvenIfBlurred={feeBeingEdited === f.getId()}
+                            onFocus={() => beginToEditFee(f.getId())}
+                            onChange={onFeeValueChange}
+                          />
+                          <DatumActionWidget
+                            disabled={isUpdating}
+                            isEditing={feeBeingEdited === f.getId()}
+                            onBeginToEdit={() => beginToEditFee(f.getId())}
+                            onSave={onSaveFee}
+                            onCancel={() => setFeeBeingEdited(undefined)}
+                          />
+                        </Gh>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              {advanced && (
+                <TableRow>
+                  <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                    {BOOKING_COST}
+                  </TableCell>
+                  <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
+                    cost of reservation <i>before</i> fees
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Gh>
+      </Gv>
+      <Gh right>
+        <FormControlLabel
+          control={<Switch checked={showAdvanced} onChange={toggleShowAdvanced} name="Advanced" />}
+          label="Advanced"
+        />
+      </Gh>
+      <Collapse in={showAdvanced}>
+        <CardDescription
+          style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
+          underBorder={false}
+        >
+          Additional Details
+        </CardDescription>
+        <div />
+        <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Original Amount</TableCell>
-              <TableCell>Adjusted Amount</TableCell>
+              <TableCell>Data from Hostfully</TableCell>
+              <TableCell>Value</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {!advanced && (
-              <TableRow>
-                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                  {PAYOUT} (revenue)
-                </TableCell>
-                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                  {centsToDollarString(valuation.computeFeeCentsNoOverride(PAYOUT, booking) || 0)}
-                </TableCell>
-                <TableCell
-                  align={"right"}
-                  className={`${stylez.noBorderBottom} ${classes.smallText}`}
-                >
-                  <Gh right>
-                    <TextFieldLikeLabel
-                      wee
-                      editable
-                      cents
-                      adornWithDollar
-                      disabled={isUpdating}
-                      value={
-                        feeBeingEdited === PAYOUT
-                          ? valueOfFeeBeingEdited
-                          : centsToDollarStringUnadorned(
-                            valuation.computeFeeCents(PAYOUT, booking) || 0
-                          )
-                      }
-                      isEditingEvenIfBlurred={feeBeingEdited === PAYOUT}
-                      onFocus={() => beginToEditFee(PAYOUT)}
-                      onChange={onFeeValueChange}
-                    />
-                    <DatumActionWidget
-                      disabled={isUpdating}
-                      isEditing={feeBeingEdited === PAYOUT}
-                      onBeginToEdit={() => {
-                        beginToEditFee(PAYOUT)
-                      }}
-                      onSave={onSaveFee}
-                      onCancel={() => setFeeBeingEdited(undefined)}
-                    />
-                  </Gh>
-                </TableCell>
-              </TableRow>
-            )}
-            {[...valuation.namedFees]
-              .filter((f) => advanced || !f.advanced)
-              .filter((f) => !f.omitFromIncomeExplanation)
-              .sortStable((a, b) => {
-                const a_i = valuation.netIncome.expression.indexOf(a.getId())
-                const b_i = valuation.netIncome.expression.indexOf(b.getId())
-                if (a_i === b_i) {
-                  if (a.kind !== b.kind) {
-                    return a.kind.localeCompare(b.kind)
-                  }
-                  return a.getId().localeCompare(b.getId())
-                }
-                if (a_i === -1 || b_i === -1) {
-                  return a_i >= 0 ? -1 : 1
-                }
-                return a_i < b_i ? -1 : 1
-              })
-              .map((f: BookingNamedFee) => {
-                const uneditedValue =
-                  advanced && f.kind === "fee-kooptian"
-                    ? f.expression
-                    : centsToDollarString(
-                      valuation.computeFeeCentsNoOverride(f.getId(), booking) || 0
-                    )
-                const editedValue =
-                  f.getId() === feeBeingEdited
-                    ? valueOfFeeBeingEdited
-                    : centsToDollarStringUnadorned(
-                      valuation.computeFeeCents(f.getId(), booking) || 0
-                    )
+            <TableRow>
+              <TableCell>Total</TableCell>
+              <TableCell>
+                {centsToDollarString(
+                  booking.bookingCostCents +
+                    (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+                )}
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Sub-total</TableCell>
+              <TableCell>
+                {centsToDollarString(
+                  booking.bookingCostCents -
+                    (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+                )}
+              </TableCell>
+            </TableRow>
+            {Array.from(booking.feeCentsByName.entries())
+              .filter(([a, b]) => a !== SYNTHETIC_MYSTERY_FEE && b !== 0)
+              .sortStable(([a], [b]) => a.localeCompare(b))
+              .map(([a, b]) => {
                 return (
-                  <TableRow key={f.getId()}>
-                    <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                      {f.getId()}
-                    </TableCell>
-                    <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                      {uneditedValue}
-                    </TableCell>
-                    <TableCell
-                      align={"right"}
-                      className={`${stylez.noBorderBottom} ${classes.smallText}`}
-                    >
-                      <Gh right>
-                        <TextFieldLikeLabel
-                          wee
-                          editable
-                          cents
-                          adornWithDollar
-                          disabled={isUpdating}
-                          value={editedValue}
-                          isEditingEvenIfBlurred={feeBeingEdited === f.getId()}
-                          onFocus={() => beginToEditFee(f.getId())}
-                          onChange={onFeeValueChange}
-                        />
-                        <DatumActionWidget
-                          disabled={isUpdating}
-                          isEditing={feeBeingEdited === f.getId()}
-                          onBeginToEdit={() => beginToEditFee(f.getId())}
-                          onSave={onSaveFee}
-                          onCancel={() => setFeeBeingEdited(undefined)}
-                        />
-                      </Gh>
-                    </TableCell>
+                  <TableRow key={a}>
+                    <TableCell>{a}</TableCell>
+                    <TableCell>{centsToDollarString(b)}</TableCell>
                   </TableRow>
                 )
               })}
-            {advanced && (
-              <TableRow>
-                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                  {BOOKING_COST}
-                </TableCell>
-                <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                  cost of reservation <i>before</i> fees
-                </TableCell>
-              </TableRow>
-            )}
           </TableBody>
         </Table>
-      </Gv>
+      </Collapse>
     </Gv>
   )
 }

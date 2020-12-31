@@ -37,6 +37,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     minHeight: theme.spacing() * 10,
   },
   noHeight: {},
+  invoicePageContentContainer: {
+    maxWidth: theme.spacing() * 80,
+  },
 }))
 
 const InvoicePage: React.FunctionComponent = () => {
@@ -114,156 +117,165 @@ const InvoicePage: React.FunctionComponent = () => {
       <Card>
         <CardHeader subheader={"Editing Invoice"} />
         <CardContent>
-          <Gv>
-            <WithEntity
-              meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoices}
-              getEntity={getInvoice}
-              component={InvoiceAttributeEditor}
-            />
-            <WithEntity
-              meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoices}
-              getEntity={getInvoice}
-              component={InvoiceSummary}
-            />
-            <span />
-            <span />
-            <Gh left>
-              <ContainedIconButton
-                wee
-                color={"secondary"}
-                onClick={() => {
-                  setEverDidAnything(true)
-                  const showSelectBookingsNow = !showSelectBookings
-                  setShowSelectBookings(showSelectBookingsNow)
-                  if (showSelectBookingsNow) {
-                    setShowSelectAdjustments(false)
-                  }
+          <div className={classes.invoicePageContentContainer}>
+            <Gv>
+              <Gh>
+                <WithEntity
+                  meta={InvoiceCompositeRenderMeta.create()}
+                  useStream={useInvoices}
+                  getEntity={getInvoice}
+                  component={InvoiceAttributeEditor}
+                />
+                <div />
+                <div />
+                <div />
+                <WithEntity
+                  meta={InvoiceCompositeRenderMeta.create()}
+                  useStream={useInvoices}
+                  getEntity={getInvoice}
+                  component={InvoiceSummary}
+                />
+              </Gh>
+              <span />
+              <span />
+              <span />
+              <Gh left>
+                <ContainedIconButton
+                  wee
+                  color={"secondary"}
+                  onClick={() => {
+                    setEverDidAnything(true)
+                    const showSelectBookingsNow = !showSelectBookings
+                    setShowSelectBookings(showSelectBookingsNow)
+                    if (showSelectBookingsNow) {
+                      setShowSelectAdjustments(false)
+                    }
+                  }}
+                  disabled={!!bookingToEdit}
+                >
+                  {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
+                </ContainedIconButton>
+                <Typography variant={"h5"}>Bookings</Typography>
+              </Gh>
+              <InvoiceSelectBookings
+                invoiceId={`${id}`}
+                show={showSelectBookings}
+                onSave={() => setShowSelectBookings(false)}
+                onCancel={() => setShowSelectBookings(false)}
+              />
+              <Collapse
+                onEntering={() => setExitedBookingEditor(false)}
+                onExited={() => {
+                  setExitedBookingEditor(true)
+                  setBookingToEditInView(bookingToEdit)
                 }}
-                disabled={!!bookingToEdit}
+                timeout={{ enter: 500, exit: 500 }}
+                in={!!bookingToEdit}
               >
-                {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
-              </ContainedIconButton>
-              <Typography variant={"h5"}>Bookings</Typography>
-            </Gh>
-            <InvoiceSelectBookings
-              invoiceId={`${id}`}
-              show={showSelectBookings}
-              onSave={() => setShowSelectBookings(false)}
-              onCancel={() => setShowSelectBookings(false)}
-            />
-            <Collapse
-              onEntering={() => setExitedBookingEditor(false)}
-              onExited={() => {
-                setExitedBookingEditor(true)
-                setBookingToEditInView(bookingToEdit)
-              }}
-              timeout={{ enter: 500, exit: 500 }}
-              in={!!bookingToEdit}
-            >
-              <Card variant={"outlined"}>
-                <CardContent>
-                  <Gv>
-                    <Gh spread>
-                      <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-                        Edit Booking
-                      </Typography>
-                      <Gh>
-                        <ContainedTextButton
-                          disabled={true}
-                          color={"secondary"}
-                          onClick={() => console.log("pretending to reset")}
-                        >
-                          Reset
-                        </ContainedTextButton>
-                        <ContainedTextButton onClick={() => selectBookingToEdit(undefined)}>
-                          Close
-                        </ContainedTextButton>
+                <Card variant={"outlined"}>
+                  <CardContent>
+                    <Gv>
+                      <Gh spread>
+                        <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                          Edit Booking
+                        </Typography>
+                        <Gh>
+                          <ContainedTextButton
+                            disabled={true}
+                            color={"secondary"}
+                            onClick={() => console.log("pretending to reset")}
+                          >
+                            Reset
+                          </ContainedTextButton>
+                          <ContainedTextButton onClick={() => selectBookingToEdit(undefined)}>
+                            Close
+                          </ContainedTextButton>
+                        </Gh>
                       </Gh>
-                    </Gh>
-                    <WithEntity
-                      meta={BookingCompositeMeta.create()}
-                      useStream={useInvoices}
-                      getEntity={(data) => {
-                        const entity = data.invoices
-                          .find((i) => i.id === id)
-                          ?.bookings.find((b) => b.booking.id === bookingToEditInView)
-                        if (!entity) {
-                          return BookingCompositeMeta.missing()
-                        }
-                        return asBookingComposite(entity, BookingCompositeRenderMeta.create())
-                      }}
-                      component={BookingEditor}
-                    />
-                  </Gv>
-                </CardContent>
-              </Card>
-            </Collapse>
-            <div
-              style={
-                bookingToEdit || !exitedBookingEditor || bookingUpdateInProgress
-                  ? {
-                    opacity: 0.5,
-                    pointerEvents: "none",
-                  }
-                  : {}
-              }
-            >
+                      <WithEntity
+                        meta={BookingCompositeMeta.create()}
+                        useStream={useInvoices}
+                        getEntity={(data) => {
+                          const entity = data.invoices
+                            .find((i) => i.id === id)
+                            ?.bookings.find((b) => b.booking.id === bookingToEditInView)
+                          if (!entity) {
+                            return BookingCompositeMeta.missing()
+                          }
+                          return asBookingComposite(entity, BookingCompositeRenderMeta.create())
+                        }}
+                        component={BookingEditor}
+                      />
+                    </Gv>
+                  </CardContent>
+                </Card>
+              </Collapse>
+              <div
+                style={
+                  bookingToEdit || !exitedBookingEditor || bookingUpdateInProgress
+                    ? {
+                      opacity: 0.5,
+                      pointerEvents: "none",
+                    }
+                    : {}
+                }
+              >
+                <WithEntity
+                  meta={InvoiceCompositeRenderMeta.create()}
+                  useStream={useInvoices}
+                  getEntity={getInvoice}
+                  component={InvoiceViewBookings}
+                  componentProps={{
+                    onEdit: (b) => selectBookingToEdit(b),
+                    actionsDisabled: showSelectBookings || !!bookingToEdit,
+                  }}
+                />
+              </div>
+              <div />
+              <span />
+              <Gh left>
+                <ContainedIconButton
+                  wee
+                  color={"secondary"}
+                  disabled={isUpdatingActivities}
+                  onClick={() => {
+                    setEverDidAnything(true)
+                    const showSelectAdjustmentsNow = !showSelectAdjustments
+                    setShowSelectAdjustments(showSelectAdjustmentsNow)
+                    if (showSelectAdjustmentsNow) {
+                      setShowSelectBookings(false)
+                    }
+                  }}
+                >
+                  {showSelectAdjustments ? <KeyboardArrowUp /> : <Add />}
+                </ContainedIconButton>
+                <Typography variant={"h5"}>Other Items</Typography>
+              </Gh>
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
                 useStream={useInvoices}
                 getEntity={getInvoice}
-                component={InvoiceViewBookings}
+                component={InvoiceSelectActivities}
                 componentProps={{
-                  onEdit: (b) => selectBookingToEdit(b),
-                  actionsDisabled: showSelectBookings || !!bookingToEdit,
+                  show: showSelectAdjustments,
+                  onCancel: () => setShowSelectAdjustments(false),
                 }}
               />
-            </div>
-            <div />
-            <Gh left>
-              <ContainedIconButton
-                wee
-                color={"secondary"}
-                disabled={isUpdatingActivities}
-                onClick={() => {
-                  setEverDidAnything(true)
-                  const showSelectAdjustmentsNow = !showSelectAdjustments
-                  setShowSelectAdjustments(showSelectAdjustmentsNow)
-                  if (showSelectAdjustmentsNow) {
-                    setShowSelectBookings(false)
-                  }
+              <WithEntity
+                meta={InvoiceCompositeRenderMeta.create()}
+                useStream={useInvoices}
+                getEntity={getInvoice}
+                component={InvoiceViewActivities}
+                componentProps={{
+                  disabled: showSelectAdjustments,
+                  setIsUpdating: (isUpdating) => {
+                    setEverDidAnything(true)
+                    setIsUpdatingActivities(isUpdating)
+                  },
                 }}
-              >
-                {showSelectAdjustments ? <KeyboardArrowUp /> : <Add />}
-              </ContainedIconButton>
-              <Typography variant={"h5"}>Other Items</Typography>
-            </Gh>
-            <WithEntity
-              meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoices}
-              getEntity={getInvoice}
-              component={InvoiceSelectActivities}
-              componentProps={{
-                show: showSelectAdjustments,
-                onCancel: () => setShowSelectAdjustments(false),
-              }}
-            />
-            <WithEntity
-              meta={InvoiceCompositeRenderMeta.create()}
-              useStream={useInvoices}
-              getEntity={getInvoice}
-              component={InvoiceViewActivities}
-              componentProps={{
-                disabled: showSelectAdjustments,
-                setIsUpdating: (isUpdating) => {
-                  setEverDidAnything(true)
-                  setIsUpdatingActivities(isUpdating)
-                },
-              }}
-            />
-          </Gv>
+              />
+            </Gv>
+          </div>
         </CardContent>
       </Card>
       <div

@@ -4,12 +4,17 @@ import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import { Typography } from "@material-ui/core"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
-import { makeStyles } from "@material-ui/core/styles"
+import { makeStyles, Theme } from "@material-ui/core/styles"
 import BookingComposite, { asBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
+import Gh from "../../../grid/gh"
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
+  bookingTableContainer: {
+    maxWidth: theme.spacing() * 70,
+    minWidth: theme.spacing() * 65,
+  },
 }))
 
 const InvoiceViewBookings: React.FunctionComponent<{
@@ -37,26 +42,30 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const meta = BookingCompositeRenderMeta.create()
   return (
     <Gv>
-      <EntityView<BookingComposite, InvoiceComposite>
-        useStream={() => {
-          return { data: invoice, loading: false }
-        }}
-        fields={["range", "bookingCostCents", "feeCentsByName", "status"]}
-        meta={meta}
-        getEntities={() => invoice.bookings.map((b) => asBookingComposite(b, meta))}
-        embed
-        onRowClick={() => {
-          // do nothing here
-        }}
-        tableProps={{
-          tableBodyClass: classes.noHeight,
-          dense: true,
-          disabled: waiting,
-          actionsDisabled,
-          onEditClick,
-          onDeleteClick,
-        }}
-      />
+      <Gh>
+        <div className={classes.bookingTableContainer}>
+          <EntityView<BookingComposite, InvoiceComposite>
+            useStream={() => {
+              return { data: invoice, loading: false }
+            }}
+            fields={["range", "bookingCostCents", "feeCentsByName", "status"]}
+            meta={meta}
+            getEntities={() => invoice.bookings.map((b) => asBookingComposite(b, meta))}
+            embed
+            onRowClick={() => {
+              // do nothing here
+            }}
+            tableProps={{
+              tableBodyClass: classes.noHeight,
+              dense: true,
+              disabled: waiting,
+              actionsDisabled,
+              onEditClick,
+              onDeleteClick,
+            }}
+          />
+        </div>
+      </Gh>
     </Gv>
   )
 }

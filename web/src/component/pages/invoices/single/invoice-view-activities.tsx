@@ -5,12 +5,17 @@ import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
 import ActivityComposite, { ActivityCompositeMeta } from "../../../../entity/activity-composite"
 
-import { makeStyles } from "@material-ui/core/styles"
+import { makeStyles, Theme } from "@material-ui/core/styles"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+import Gh from "../../../grid/gh"
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((theme: Theme) => ({
   heightOmitted: {},
   fullWidth: { width: "100%" },
+  bookingTableContainer: {
+    maxWidth: theme.spacing() * 70,
+    minWidth: theme.spacing() * 65,
+  },
 }))
 
 export const InvoiceViewActivities: React.FunctionComponent<{
@@ -34,37 +39,39 @@ export const InvoiceViewActivities: React.FunctionComponent<{
     })
   }
   return (
-    <Gv left>
+    <Gv>
       {invoice.activities.length === 0 ? (
         <Typography>No other items.</Typography>
       ) : (
-        <div
-          className={classes.fullWidth}
-          style={
-            disabled && invoice.activities.length
-              ? {
-                opacity: 0.5,
-                pointerEvents: "none",
-              }
-              : {}
-          }
-        >
-          <EntityView
-            className={classes.fullWidth}
-            embed
-            untitled
-            fields={["name", "costCents", "happenedTs"]}
-            meta={ActivityCompositeMeta.create()}
-            useStream={() => ({ data: { invoice }, loading: false })}
-            getEntities={(data) => data.invoice.activities}
-            tableProps={{
-              tableBodyClass: classes.heightOmitted,
-              dense: true,
-              onDeleteClick,
-              actionsDisabled: isUpdating,
-            }}
-          />
-        </div>
+        <Gh>
+          <div
+            className={classes.bookingTableContainer}
+            style={
+              disabled && invoice.activities.length
+                ? {
+                  opacity: 0.5,
+                  pointerEvents: "none",
+                }
+                : {}
+            }
+          >
+            <EntityView
+              className={classes.fullWidth}
+              embed
+              untitled
+              fields={["name", "costCents", "happenedTs"]}
+              meta={ActivityCompositeMeta.create()}
+              useStream={() => ({ data: { invoice }, loading: false })}
+              getEntities={(data) => data.invoice.activities}
+              tableProps={{
+                tableBodyClass: classes.heightOmitted,
+                dense: true,
+                onDeleteClick,
+                actionsDisabled: isUpdating,
+              }}
+            />
+          </div>
+        </Gh>
       )}
       <Typography variant={"caption"}>
         This is where you can add one-off adjustments like laundry, repairs, etc.
