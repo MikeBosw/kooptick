@@ -13,7 +13,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../../lib/screen"
 import { be } from "../../lib/nulls"
 import ContainedIconButton from "../contained-icon-button"
-import { Delete, RestoreFromTrash, Visibility, VisibilityOff } from "@material-ui/icons"
+import { Delete, RestoreFromTrash } from "@material-ui/icons"
 
 type HideShow = "hide" | "show"
 
@@ -70,14 +70,12 @@ const ClientSelectBox: React.FunctionComponent<{
   realty: RealtyComposite
   clients: readonly Client[]
   renderingById: ReadonlyMap<string, string>
+  onCreateClient?: (r: RealtyComposite) => Promise<Client>
   disabled?: boolean
-}> = ({ realty, clients, renderingById, disabled }) => {
+}> = ({ realty, clients, renderingById, onCreateClient, disabled }) => {
   const classes = useStyles()
   const cramped = useCramped()
-
-  const onAdd = () => {
-    console.log("pretending to activate client creation view")
-  }
+  const [value, setValue] = useState<Client | null>(realty.client || null)
 
   return (
     <Autocomplete
@@ -87,7 +85,7 @@ const ClientSelectBox: React.FunctionComponent<{
         input: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
         listbox: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
       }}
-      options={["[Create Client]", ...clients]}
+      options={onCreateClient ? ["[Create Client]", ...clients] : (clients as (string | Client)[])}
       getOptionLabel={(c) => (typeof c === "string" ? c : be(renderingById.get(c.id)))}
       renderOption={(c) =>
         typeof c === "string" ? (
@@ -98,7 +96,7 @@ const ClientSelectBox: React.FunctionComponent<{
           be(renderingById.get(c.id))
         )
       }
-      defaultValue={realty.client}
+      value={value}
       size={"small"}
       renderInput={(params) => (
         <TextField
@@ -109,6 +107,15 @@ const ClientSelectBox: React.FunctionComponent<{
           size={"small"}
         />
       )}
+      onChange={(_, v) => {
+        if (typeof v === "string") {
+          if (onCreateClient) {
+            onCreateClient(realty).then((client) => setValue(client))
+          }
+        } else {
+          setValue(v)
+        }
+      }}
     />
   )
 }

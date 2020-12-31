@@ -50,11 +50,11 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     statementAboutMissingOwners = "Here are your properties and their owners."
     questionAboutMissingOwners = "Do you want to make any corrections?"
   } else if (numMissing === 1) {
-    statementAboutMissingOwners = "There is one property missing an owner."
+    statementAboutMissingOwners = "One property is missing an owner."
     questionAboutMissingOwners = "Which client owns this property?"
   } else {
-    statementAboutMissingOwners = `There are ${numMissing} properties missing an owner.`
-    questionAboutMissingOwners = "Which clients own these properties?"
+    statementAboutMissingOwners = `${numMissing} properties are missing an owner.`
+    questionAboutMissingOwners = "Which client owns which properties?"
   }
   return (
     <Card>
