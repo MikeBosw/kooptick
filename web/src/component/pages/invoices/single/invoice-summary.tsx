@@ -27,8 +27,20 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity: invoice,
 }) => {
   const classes = useStyles()
-  const clientGets = invoice && invoice.valuation.formula.direction === "chargeback" ? "-" : ""
-  const kooptianGets = invoice && invoice.valuation.formula.direction === "chargeback" ? "" : "-"
+  const clientGets = (n: number) => {
+    if (n === 0) {
+      return n
+    }
+    const char = invoice && invoice.valuation.formula.direction === "disbursement" ? "-" : ""
+    return `${char}${centsToDollarString(n)}`
+  }
+  const kooptianGets = (n: number) => {
+    if (n === 0) {
+      return n
+    }
+    const char = invoice && invoice.valuation.formula.direction === "disbursement" ? "" : "-"
+    return `${char}${centsToDollarString(n)}`
+  }
   return (
     <Gv>
       {invoice && (
@@ -38,10 +50,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
               <TableBody>
                 <TableRow>
                   <TableCell>Check-Ins</TableCell>
-                  <TableCell>
-                    {clientGets}
-                    {centsToDollarString(computeInvoicePayoutCents(invoice))}
-                  </TableCell>
+                  <TableCell>{clientGets(computeInvoicePayoutCents(invoice))}</TableCell>
                 </TableRow>
                 {computeNamedFees(invoice)
                   .filter(({ fee }) => {
@@ -53,16 +62,23 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                         <TableCell>
                           {invoice.bookings.length > 1 ? pluralizeFee(fee) : fee.displayName}
                         </TableCell>
-                        <TableCell>
-                          {kooptianGets}
-                          {centsToDollarString(cents)}
-                        </TableCell>
+                        <TableCell>{kooptianGets(cents)}</TableCell>
                       </TableRow>
                     )
                   })}
+                {invoice.activities.map((a) => {
+                  return (
+                    <TableRow key={a.id}>
+                      <TableCell>{a.name}</TableCell>
+                      <TableCell>
+                        {(a.costCents > 0 ? kooptianGets : clientGets)(a.costCents)}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
                 <TableRow>
                   <TableCell>Subtotal</TableCell>
-                  <TableCell>{centsToDollarString(computeInvoiceAmountCents(invoice))}</TableCell>
+                  <TableCell>{clientGets(computeInvoiceAmountCents(invoice))}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
