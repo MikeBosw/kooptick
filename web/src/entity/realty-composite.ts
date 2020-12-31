@@ -10,7 +10,7 @@ export default interface RealtyComposite
 }
 
 export const RealtyCompositeMeta = entityMetaFactory<RealtyComposite>(() => ({
-  sort: ["name", "client", "address"],
+  sort: ["client", "name", "address"],
   kind: "realtyComposite",
   path: "realties",
   words: {
@@ -19,7 +19,7 @@ export const RealtyCompositeMeta = entityMetaFactory<RealtyComposite>(() => ({
   },
   fields: {
     address: { name: "Address" },
-    name: { name: "Name" },
+    name: { name: "Property" },
     client: {
       name: "Owner",
       contentType: "complex",

@@ -14,6 +14,9 @@ import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useRealtyStream } from "../../lib/data/realty-ops"
+import { UnownedRealtiesView } from "../realties/realties-view"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
 
 export const IntegrationVerifyView: React.FunctionComponent = () => {
   const { data, loading: loadingImports } = useImportStream()
@@ -60,15 +63,18 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
             </Typography>
           </div>
         ) : (
-          <div>
-            <Typography>Your Hostfully import has completed.</Typography>
-            <p />
-            <Typography>{statementAboutMissingOwners}</Typography>
-            <p />
-            <Typography>{questionAboutMissingOwners}</Typography>
-            <p />
-            <Typography>[ignore] | [choose] | [choose OTHER (create client)]</Typography>
-          </div>
+          <Gv spacious>
+            <Gh>
+              <Typography>Your Hostfully import has completed.</Typography>
+            </Gh>
+            <Gh>
+              <Typography>{statementAboutMissingOwners}</Typography>
+            </Gh>
+            <Gh>
+              <Typography>{questionAboutMissingOwners}</Typography>
+            </Gh>
+            <UnownedRealtiesView />
+          </Gv>
         )}
       </CardContent>
       {!unstarted && (

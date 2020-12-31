@@ -1,6 +1,6 @@
 import React from "react"
 import Layout from "../../layout"
-import { Grid, TextField } from "@material-ui/core"
+import { Grid, TextField, Theme } from "@material-ui/core"
 import EntityView from "../../entity-view/entity-view"
 import { KooptianRealties, useRealtyStream } from "../../../lib/data/realty-ops"
 import { getRealties } from "../../../lib/ktg/ktg-realty"
@@ -11,8 +11,9 @@ import { useClientStream } from "../../../lib/data/client-ops"
 import Client from "../../../entity/client"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 import { useCramped } from "../../../lib/screen"
+import { be } from "../../../lib/nulls"
+import RealtiesView from "../../realties/realties-view"
 
 const useStyles = makeStyles((theme: Theme) => ({
   clientSelectBox: {
@@ -29,20 +30,14 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const ClientSelectBox: React.FunctionComponent<{ defaultValue?: Client }> = ({ defaultValue }) => {
-  const { data } = useClientStream()
+const ClientSelectBox: React.FunctionComponent<{
+  realty: RealtyComposite
+  clients: readonly Client[]
+  renderingById: ReadonlyMap<string, string>
+}> = ({ realty, clients, renderingById }) => {
   const classes = useStyles()
   const cramped = useCramped()
-  if (!data) {
-    return <span />
-  }
-  const countByName = new Map<string, number>()
-  data.clients.forEach((c) =>
-    countByName.set(
-      `${c.firstName} ${c.lastName}`,
-      (countByName.get(`${c.firstName} ${c.lastName}`) || 0) + 1
-    )
-  )
+
   return (
     <Autocomplete
       className={cramped ? classes.clientSelectBoxCramped : classes.clientSelectBox}
@@ -50,16 +45,10 @@ const ClientSelectBox: React.FunctionComponent<{ defaultValue?: Client }> = ({ d
         input: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
         listbox: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
       }}
-      options={[...data.clients]}
-      getOptionLabel={(c) => {
-        if ((countByName.get(`${c.firstName} ${c.lastName}`) || 1) > 1) {
-          return `${c.firstName} ${c.lastName} (${c.email})`
-        } else {
-          return `${c.firstName} ${c.lastName}`
-        }
-      }}
+      options={[...clients]}
+      getOptionLabel={(c) => be(renderingById.get(c.id))}
       disableClearable
-      defaultValue={defaultValue}
+      defaultValue={realty.client}
       size={"small"}
       renderInput={(params) => (
         <TextField
@@ -75,11 +64,6 @@ const ClientSelectBox: React.FunctionComponent<{ defaultValue?: Client }> = ({ d
 }
 
 const RealtiesPage: React.FunctionComponent = () => {
-  const meta = RealtyCompositeRenderMeta.builder()
-    .withRender("client", (client) => {
-      return <ClientSelectBox defaultValue={client} />
-    })
-    .build()
   return (
     <Layout restricted={true}>
       <Grid
@@ -92,13 +76,7 @@ const RealtiesPage: React.FunctionComponent = () => {
         className={"hello_me_a_class"}
       >
         <Grid item>
-          <EntityView<RealtyComposite, KooptianRealties>
-            useStream={useRealtyStream}
-            getEntities={getRealties}
-            fields={["name", "client"]}
-            meta={meta}
-            onRowClick={() => undefined}
-          />
+          <RealtiesView onlyFillInBlanks={true} showUnowned={false} />
         </Grid>
       </Grid>
     </Layout>
