@@ -139,10 +139,9 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
     return <span />
   }
   const realties = dataRealties?.realties || []
-  const visibilityByRealtyId = new Map(
+  const visibilityByRealtyId = new Map<string, HideShow>(
     realties.map((r) => {
-      const [visibility, setVisibility] = useState<HideShow>("show")
-      return [r.realty.id, { visibility, setVisibility }]
+      return [r.realty.id, "show"]
     })
   )
 
@@ -173,7 +172,7 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
     .build()
 
   const onVisibilityChange = (realty: RealtyComposite, visibility: HideShow) => {
-    visibilityByRealtyId.get(realty.id)?.setVisibility(visibility)
+    visibilityByRealtyId.set(realty.id, visibility)
   }
 
   return (
@@ -186,8 +185,7 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       meta={meta}
       onRowClick={() => undefined}
       tableProps={{
-        createRowState: (r) => {
-          console.log(`creating state for realty "${r.name}"`)
+        createRowState: () => {
           const [visibility, setVisibility] = useState<HideShow>("show")
           return { visibility, setVisibility }
         },
