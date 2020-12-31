@@ -320,6 +320,7 @@ export type BasicTableProps<T extends Entity<T>> = {
   onRowClick?: (row: T, index: number) => void
   onEditClick?: (row: T) => void
   onDeleteClick?: (row: T) => void
+  actionsComponent?: (row: T) => JSX.Element
 }
 
 type BasicTableDefaultProps<T extends Entity<T>> = BasicTableProps<T> & {
@@ -399,6 +400,7 @@ export const BasicTable = <RowData extends Entity<RowData>>({
   tableBodyClass,
   disabled,
   actionsDisabled,
+  actionsComponent,
 }: BasicTableDefaultProps<RowData>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
@@ -440,7 +442,9 @@ export const BasicTable = <RowData extends Entity<RowData>>({
       kind: "action",
       disableSorting: true,
       render(row) {
-        return (
+        return actionsComponent ? (
+          actionsComponent(row)
+        ) : (
           <ActionButtons
             row={row}
             onEditClick={onEditClick as (row: unknown) => void}
