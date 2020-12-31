@@ -37,6 +37,10 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     defaultDisbursementValuation,
     defaultChargebackValuation,
   ])
+
+  if (loading || !realtyData) {
+    return <span />
+  }
   const unstarted = !loading && !data?.id
   const realtiesMissingClients = realtyData?.realties.filter((r) => !r.client) || []
   let statementAboutMissingOwners: string

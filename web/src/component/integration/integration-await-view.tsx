@@ -40,8 +40,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"
   const failed = apiKeyDenied
   const success =
-    terminated &&
-    data?.import_state?.blob.successness === "SUCCESS" &&
+    ((terminated && data?.import_state?.blob.successness === "SUCCESS") ||
+      data?.import_state?.succeeded_ever) &&
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
@@ -49,6 +49,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   console.log({
     terminated,
     successness: data?.import_state?.blob.successness,
+    succeeded_ever: data?.import_state?.succeeded_ever,
     defaultValuationBooking,
     defaultValuationDisbursement,
     defaultValuationChargeback,

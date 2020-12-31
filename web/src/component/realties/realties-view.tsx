@@ -17,6 +17,11 @@ import { Visibility, VisibilityOff } from "@material-ui/icons"
 
 type HideShow = "hide" | "show"
 
+type HideShowState = {
+  visibility: HideShow
+  setVisibility: (visibility: HideShow) => void
+}
+
 const useStyles = makeStyles((theme: Theme) => ({
   clientSelectBox: {
     width: theme.spacing() * 40,
@@ -36,10 +41,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const getInitialState = (
-  clientData: KooptianClients | undefined,
-  realtyData: KooptianRealties | undefined
-) => {
+const getInitialState = (clientData: KooptianClients | undefined) => {
   const countByName = new Map<string, number>()
   const clients = clientData?.clients || []
   clients.forEach((c) =>
@@ -58,9 +60,7 @@ const getInitialState = (
     }
     renderingByClientId.set(c.id, value)
   })
-  const realties = realtyData?.realties || []
-  const visibilityByRealtyId = new Map<string, HideShow>(realties.map((r) => [r.realty.id, "show"]))
-  return { renderingByClientId, visibilityByRealtyId, clients }
+  return { renderingByClientId, clients }
 }
 
 const ClientSelectBox: React.FunctionComponent<{
@@ -111,15 +111,16 @@ const ClientSelectBox: React.FunctionComponent<{
 }
 
 const RealtyActions: FunctionComponent<{
-  row: RealtyComposite
+  realty: RealtyComposite
   onHideShow: (r: RealtyComposite, visibility: HideShow) => void
-}> = ({ row, onHideShow }) => {
-  const [visibility, setVisibility] = useState<HideShow>("show")
+  visibilityState: HideShowState
+}> = ({ realty, onHideShow, visibilityState }) => {
+  const { visibility, setVisibility } = visibilityState
   const caption = visibility === "show" ? "Hide" : "Show"
   const action = () => {
     const next = visibility === "show" ? "hide" : "show"
     setVisibility(next)
-    onHideShow(row, next)
+    onHideShow(realty, next)
   }
   const Icon = visibility === "show" ? VisibilityOff : Visibility
   return (
@@ -133,16 +134,24 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
   const classes = useStyles()
   const { data: dataClients } = useClientStream()
   const { data: dataRealties } = useRealtyStream()
-  const {
-    renderingByClientId,
-    visibilityByRealtyId: visibilityByRealtyIdInitial,
-    clients,
-  } = getInitialState(dataClients, dataRealties)
-  const [visibilityByRealtyId, setVisibilityByRealtyId] = useState(visibilityByRealtyIdInitial)
+  const { renderingByClientId, clients } = getInitialState(dataClients)
+  if (!dataRealties) {
+    return <span />
+  }
+  const realties = dataRealties?.realties || []
+  const visibilityByRealtyId = new Map(
+    realties.map((r) => {
+      const [visibility, setVisibility] = useState<HideShow>("show")
+      return [r.realty.id, { visibility, setVisibility }]
+    })
+  )
+  const isHidden = (realty: RealtyComposite): boolean => {
+    return visibilityByRealtyId.get(realty.id)?.visibility === "hide"
+  }
   const metaBasic = RealtyCompositeRenderMeta.create()
   const meta = RealtyCompositeRenderMeta.builder()
     .withRender("name", (name, realty) => {
-      const disabled = visibilityByRealtyId.get(realty.id) === "hide" || undefined
+      const disabled = isHidden(realty) || undefined
       return (
         <span className={disabled && classes.hiddenRealty}>
           {be(metaBasic.fields.name.render)(name, realty)}
@@ -150,7 +159,7 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       )
     })
     .withRender("client", (client, realty) => {
-      const disabled = visibilityByRealtyId.get(realty.id) === "hide" || undefined
+      const disabled = isHidden(realty) || undefined
       if (client) {
         return <span />
       }
@@ -166,13 +175,11 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
     .build()
 
   const onVisibilityChange = (realty: RealtyComposite, visibility: HideShow) => {
-    console.log(`pretending to update visibility of ${realty.name} to "${visibility}"`)
-    visibilityByRealtyId.set(realty.id, visibility)
-    setVisibilityByRealtyId(new Map(visibilityByRealtyId))
+    visibilityByRealtyId.get(realty.id)?.setVisibility(visibility)
   }
 
   return (
-    <EntityView<RealtyComposite, KooptianRealties>
+    <EntityView<RealtyComposite, KooptianRealties, RealtyComposite, HideShowState>
       untitled
       embed
       useStream={useRealtyStream}
@@ -182,23 +189,22 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       onRowClick={() => undefined}
       tableProps={{
         actionsComponent: function RealtyActionsWrapper(row: RealtyComposite) {
-          return <RealtyActions row={row} onHideShow={onVisibilityChange} />
+          return (
+            <RealtyActions
+              realty={row}
+              onHideShow={onVisibilityChange}
+              visibilityState={be(visibilityByRealtyId.get(row.id))}
+            />
+          )
         },
       }}
     />
   )
 }
 
-const ClientRendering: React.FunctionComponent<{ rendering?: string; className?: string }> = ({
-  rendering,
-  className,
-}) => <span className={className}>{rendering ? rendering : <b>Not Specified</b>}</span>
-
 const RealtiesView: React.FunctionComponent = () => {
-  const classes = useStyles()
   const { data: clients } = useClientStream()
-  const { data: realties } = useRealtyStream()
-  const { renderingByClientId } = getInitialState(clients, realties)
+  const { renderingByClientId } = getInitialState(clients)
   const meta = RealtyCompositeRenderMeta.builder()
     .withRender("client", (client) => {
       if (client) {
