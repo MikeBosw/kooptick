@@ -13,7 +13,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../../lib/screen"
 import { be } from "../../lib/nulls"
 import ContainedIconButton from "../contained-icon-button"
-import { Visibility, VisibilityOff } from "@material-ui/icons"
+import { Delete, RestoreFromTrash, Visibility, VisibilityOff } from "@material-ui/icons"
 
 type HideShow = "hide" | "show"
 
@@ -30,7 +30,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: theme.spacing() * 30,
   },
   clientSelectFont: {
-    fontSize: theme.typography.body2.fontSize,
+    fontSize: theme.typography.caption.fontSize,
   },
   clientSelectFontCramped: {
     fontSize: theme.typography.caption.fontSize,
@@ -38,6 +38,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   hiddenRealty: {
     opacity: 0.5,
     pointerEvents: "none",
+  },
+  slightlyWideButton: {
+    width: theme.spacing() * 6,
   },
 }))
 
@@ -101,7 +104,7 @@ const ClientSelectBox: React.FunctionComponent<{
         <TextField
           {...params}
           multiline
-          placeholder={disabled ? "Not Applicable" : "Select Owner"}
+          placeholder={disabled ? "Archived" : "Select Owner"}
           variant="standard"
           size={"small"}
         />
@@ -115,18 +118,22 @@ const RealtyActions: FunctionComponent<{
   onHideShow: (r: RealtyComposite, visibility: HideShow) => void
   visibilityState: HideShowState
 }> = ({ realty, onHideShow, visibilityState }) => {
+  const classes = useStyles()
   const { visibility, setVisibility } = visibilityState
-  const caption = visibility === "show" ? "Hide" : "Show"
+  const caption = visibility === "show" ? "Archive" : "Restore"
   const action = () => {
     const next = visibility === "show" ? "hide" : "show"
     setVisibility(next)
     onHideShow(realty, next)
   }
-  const Icon = visibility === "show" ? VisibilityOff : Visibility
+  const Icon = visibility === "show" ? Delete : RestoreFromTrash
+  const color = visibility === "show" ? "primary" : "secondary"
   return (
-    <ContainedIconButton caption={caption} onClick={action}>
-      <Icon />
-    </ContainedIconButton>
+    <div className={classes.slightlyWideButton}>
+      <ContainedIconButton wee color={color} caption={caption} onClick={action}>
+        <Icon />
+      </ContainedIconButton>
+    </div>
   )
 }
 
@@ -185,6 +192,7 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
       meta={meta}
       onRowClick={() => undefined}
       tableProps={{
+        dense: true,
         createRowState: () => {
           const [visibility, setVisibility] = useState<HideShow>("show")
           return { visibility, setVisibility }

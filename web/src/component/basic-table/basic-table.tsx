@@ -397,7 +397,6 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
 }) {
   const classes = useStyles()
   const state = props.createRowState && props.createRowState(props.row)
-  console.log("rendering row", props.row.id)
 
   const render = (column: BasicColumn<RowData, C>) => {
     if (column.render) {
