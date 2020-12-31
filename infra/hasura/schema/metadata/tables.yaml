@@ -292,6 +292,7 @@
         kooptian:
           username:
             _eq: X-Hasura-User-Id
+      allow_aggregations: true
   update_permissions:
   - role: kooptian
     permission:
@@ -1091,14 +1092,20 @@
           username:
             _eq: X-Hasura-User-Id
       columns:
+      - address
+      - archived
       - custom_client_id
       - id
+      - kooptian_id
+      - name
+      - time_zone_id
       backend_only: false
   select_permissions:
   - role: kooptian
     permission:
       columns:
       - address
+      - archived
       - client_id
       - custom_client_id
       - id
@@ -1109,10 +1116,12 @@
         kooptian:
           username:
             _eq: X-Hasura-User-Id
+      allow_aggregations: true
   update_permissions:
   - role: kooptian
     permission:
       columns:
+      - archived
       - custom_client_id
       filter:
         kooptian:
