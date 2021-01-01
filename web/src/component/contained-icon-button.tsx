@@ -1,5 +1,5 @@
 import { Button, Theme, Typography } from "@material-ui/core"
-import React, { MouseEventHandler } from "react"
+import React, { CSSProperties, MouseEventHandler } from "react"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { joinTheTruthy } from "../lib/text/text"
@@ -45,6 +45,7 @@ const ContainedIconButton: React.FunctionComponent<{
   hidden?: boolean
   wee?: boolean
   caption?: string
+  style?: CSSProperties
 }> = ({
   onClick,
   className,
@@ -55,12 +56,13 @@ const ContainedIconButton: React.FunctionComponent<{
   hidden,
   wee,
   caption,
+  style,
 }) => {
   const classes = useStyles()
   const buttonClass = wee ? classes.squareButtonWee : classes.squareButton
   const cursorClass = disabled ? classes.cursorDisabled : classes.cursorEnabled
   return (
-    <div className={joinTheTruthy([classes.container, cursorClass])}>
+    <div style={style} className={joinTheTruthy([classes.container, cursorClass])}>
       <Button
         size={"small"}
         variant={"contained"}

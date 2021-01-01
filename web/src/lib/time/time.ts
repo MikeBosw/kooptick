@@ -16,7 +16,8 @@ export const timeRangeToDateStr = (r: TimeRange): string => {
   }
   const withoutYear = longString.replaceAll(`/${year}`, "")
   const now = new Date()
-  if (year === now.getFullYear()) {
+  const oneMonthAgo = new Date(now.getTime() - 1000 * 60 * 60 * 24 * 31)
+  if (year === oneMonthAgo.getFullYear()) {
     return withoutYear
   }
   return `[${year}] ${withoutYear}`

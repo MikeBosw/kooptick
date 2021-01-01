@@ -22,6 +22,7 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     plural: "invoices",
   },
   fields: {
+    date: { name: "Date", modifiable: true },
     name: { name: "Title", order: "desc", modifiable: true },
     archived: { name: "Archived", modifiable: true },
     activities: { name: "Activities", contentType: "complex" },

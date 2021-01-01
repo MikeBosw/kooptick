@@ -11,7 +11,7 @@ export const toSentenceCase = (value: string): string => {
 
 export const joinTheTruthy = (strings: readonly (string | undefined | false | null)[]): string => {
   const filtered = strings.filter((s) => !!s) as readonly string[]
-  return filtered.reduce((a, b) => `${a} ${b}`, "")
+  return filtered.reduce((a, b) => `${a} ${b}`, "").trim()
 }
 
 export const CURRENCY_TEXT = /^-?[0-9]*[.]?[0-9]?[0-9]?$/

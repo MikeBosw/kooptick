@@ -30,6 +30,7 @@ const INIT_INVOICES = gql`
       name
       archived
       id
+      date
       client {
         email
         first_name
@@ -107,6 +108,7 @@ const STREAM_INVOICES = gql`
       archived
       name
       id
+      date
       client {
         email
         first_name
@@ -184,6 +186,7 @@ const QUERY_ONE = gql`
       archived
       name
       id
+      date
       client {
         email
         first_name
@@ -264,6 +267,7 @@ const CREATE_ONE = gql`
         archived
         name
         id
+        date
         client {
           email
           first_name
