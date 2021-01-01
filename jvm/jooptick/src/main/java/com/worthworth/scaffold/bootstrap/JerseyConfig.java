@@ -1,10 +1,11 @@
 package com.worthworth.scaffold.bootstrap;
 
+import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
-import com.kooptick.jooptick.entity.Kooptian;
 import javax.inject.Inject;
 import org.glassfish.hk2.api.ServiceLocator;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
@@ -30,6 +31,7 @@ import org.jvnet.hk2.guice.bridge.api.GuiceIntoHK2Bridge;
  */
 @Singleton
 final class JerseyConfig extends ResourceConfig {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @Inject
   JerseyConfig(

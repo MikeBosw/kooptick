@@ -1,9 +1,10 @@
 package com.worthworth.scaffold.endpoint;
 
 import com.google.common.collect.ImmutableList;
-import com.worthworth.scaffold.entity.Echo;
+import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.service.echo.EchoService;
+import com.worthworth.scaffold.entity.Echo;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -20,10 +21,12 @@ import javax.ws.rs.core.MediaType;
 @Path("echo")
 public final class EchoHttp {
 
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final EchoService echoService;
 
   @Inject
   EchoHttp(EchoService echoService) {
+    logger.atInfo().log("echo service constructed (not necessarily serving it though)");
     this.echoService = echoService;
   }
 

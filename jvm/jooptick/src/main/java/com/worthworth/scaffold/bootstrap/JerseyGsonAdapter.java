@@ -1,5 +1,7 @@
 package com.worthworth.scaffold.bootstrap;
 
+import com.google.common.flogger.FluentLogger;
+import com.google.common.io.CharStreams;
 import com.google.gson.Gson;
 import com.google.inject.Singleton;
 import java.io.IOException;
@@ -24,6 +26,7 @@ import javax.ws.rs.ext.MessageBodyWriter;
 @Singleton
 final class JerseyGsonAdapter implements MessageBodyWriter<Object>, MessageBodyReader<Object> {
 
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Gson gson;
 
   @Inject
@@ -48,17 +51,24 @@ final class JerseyGsonAdapter implements MessageBodyWriter<Object>, MessageBodyR
       MediaType mediaType,
       MultivaluedMap<String, String> httpHeaders,
       InputStream entityStream) {
+    String json;
     try (InputStreamReader streamReader =
         new InputStreamReader(entityStream, StandardCharsets.UTF_8)) {
+      json = CharStreams.toString(streamReader);
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
+    try {
       Type jsonType;
       if (type.equals(genericType)) {
         jsonType = type;
       } else {
         jsonType = genericType;
       }
-      return gson.fromJson(streamReader, jsonType);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+      return gson.fromJson(json, jsonType);
+    } catch (RuntimeException e) {
+      logger.atSevere().log("could not parse JSON input: %s", json);
+      throw e;
     }
   }
 
