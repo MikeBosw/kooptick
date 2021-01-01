@@ -12,8 +12,8 @@ import Gh from "../../../grid/gh"
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
   bookingTableContainer: {
+    width: "100%",
     maxWidth: theme.spacing() * 70,
-    minWidth: theme.spacing() * 65,
   },
 }))
 

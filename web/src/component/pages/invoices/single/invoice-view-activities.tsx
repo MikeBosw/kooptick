@@ -12,9 +12,9 @@ import Gh from "../../../grid/gh"
 const useStyles = makeStyles((theme: Theme) => ({
   heightOmitted: {},
   fullWidth: { width: "100%" },
-  bookingTableContainer: {
+  activityTableContainer: {
+    width: "100%",
     maxWidth: theme.spacing() * 70,
-    minWidth: theme.spacing() * 65,
   },
 }))
 
@@ -45,7 +45,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
       ) : (
         <Gh>
           <div
-            className={classes.bookingTableContainer}
+            className={classes.activityTableContainer}
             style={
               disabled && invoice.activities.length
                 ? {

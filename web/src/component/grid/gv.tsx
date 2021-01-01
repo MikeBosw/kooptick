@@ -1,6 +1,7 @@
 import React from "react"
 import { Grid } from "@material-ui/core"
 import { LeftOrRight } from "./left-or-right"
+import { toGridItems } from "./gi"
 
 type SquishOrSpacious =
   | { squish?: undefined; spacious: true }
@@ -25,24 +26,7 @@ const Gv: React.FunctionComponent<LeftOrRight & SquishOrSpacious & { className?:
       spacing={squish ? 0 : spacious ? 2 : 1}
       className={className}
     >
-      {!Array.isArray(children) ? (
-        <Grid item className={(children as { props?: { className?: string } })?.props?.className}>
-          {children}
-        </Grid>
-      ) : (
-        React.Children.map(
-          children.filter((c) => !!c),
-          (c, i) => (
-            <Grid
-              item
-              key={i}
-              className={(c as { props?: { className?: string } } | undefined)?.props?.className}
-            >
-              {c}
-            </Grid>
-          )
-        )
-      )}
+      {toGridItems(children)}
     </Grid>
   )
 }

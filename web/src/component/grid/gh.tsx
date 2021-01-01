@@ -1,6 +1,7 @@
 import React from "react"
 import { Grid } from "@material-ui/core"
 import { LeftOrRightOrSpread } from "./left-or-right"
+import { toGridItems } from "./gi"
 
 const Gh: React.FunctionComponent<LeftOrRightOrSpread & { squish?: boolean }> = ({
   left,
@@ -18,15 +19,7 @@ const Gh: React.FunctionComponent<LeftOrRightOrSpread & { squish?: boolean }> = 
       alignContent={"center"}
       spacing={squish ? 0 : 1}
     >
-      {!Array.isArray(children) ? (
-        <Grid item>{children}</Grid>
-      ) : (
-        children.map((c, i) => (
-          <Grid item key={i}>
-            {c}
-          </Grid>
-        ))
-      )}
+      {toGridItems(children)}
     </Grid>
   )
 }
