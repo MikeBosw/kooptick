@@ -584,24 +584,26 @@
             username:
               _eq: X-Hasura-User-Id
       columns:
-      - id
-      - client_id
-      - name
       - archived
+      - client_id
+      - date
       - default_booking_valuation_id
+      - id
       - invoice_valuation_id
       - invoice_valuation_revision
+      - name
       backend_only: false
   select_permissions:
   - role: kooptian
     permission:
       columns:
       - archived
-      - invoice_valuation_revision
       - client_id
+      - date
       - default_booking_valuation_id
       - id
       - invoice_valuation_id
+      - invoice_valuation_revision
       - name
       filter:
         client:
@@ -613,6 +615,7 @@
     permission:
       columns:
       - archived
+      - date
       - default_booking_valuation_id
       - invoice_valuation_id
       - invoice_valuation_revision
