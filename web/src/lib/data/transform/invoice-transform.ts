@@ -19,12 +19,7 @@ export const invoiceFromKtg = (
   validation: "validate" | "skipValidation"
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
-  const client = clientFromKtg(
-    i.client,
-    i.client.realtiesByCustomClientId_aggregate?.aggregate?.count ||
-      i.client.realties_aggregate?.aggregate?.count ||
-      0
-  )
+  const client = clientFromKtg(i.client)
   const valuation = invoiceValuationFromKtg(i.invoice_valuation)
   const bookings: BookingBookingValuation[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)

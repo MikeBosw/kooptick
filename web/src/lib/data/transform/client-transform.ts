@@ -2,8 +2,7 @@ import { Client as ClientKtg } from "../../../generated/graphql"
 import Client, { ClientMeta } from "../../../entity/client"
 
 export const clientFromKtg = (
-  c: Pick<ClientKtg, "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs">,
-  realtyCount: number
+  c: Pick<ClientKtg, "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs">
 ): Client => ({
   id: `${c.id}`,
   email: c.email,
@@ -12,6 +11,5 @@ export const clientFromKtg = (
   phoneNumber: c.phone_number,
   kind: "client",
   name: `${c.first_name} ${c.last_name}`,
-  realtyCount,
   meta: ClientMeta.create(),
 })

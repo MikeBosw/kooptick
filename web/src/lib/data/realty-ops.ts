@@ -169,16 +169,6 @@ export const useRealtyStream = (): KtgResult<KooptianRealties> => {
     return { loading: true }
   }
 
-  const realtyCountByClientId = new Map<string, number>()
-  ;(info?.realty || []).forEach((r) => {
-    const client = r.clientByCustomClientId || r.client
-    if (!client) {
-      return
-    }
-    const clientId = client.id
-    realtyCountByClientId.set(clientId, (realtyCountByClientId.get(clientId) || 0) + 1)
-  })
-
   const realties = (info?.realty || []).map((r) => {
     const bookings: Booking[] = r.bookings
       // all their bookings have date/time/status info, but not all have financial info
@@ -187,7 +177,7 @@ export const useRealtyStream = (): KtgResult<KooptianRealties> => {
     const realty: RealtyBookings = { realty: realtyFromKtg(r), bookings }
     const c = r.clientByCustomClientId || r.client
     return {
-      client: (c && clientFromKtg(c, be(realtyCountByClientId.get(c.id)))) || undefined,
+      client: (c && clientFromKtg(c)) || undefined,
       realty,
     }
   })
