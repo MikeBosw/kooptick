@@ -40,6 +40,16 @@ const INIT_INVOICES = gql`
           blob
         }
         id
+        realtiesByCustomClientId_aggregate {
+          aggregate {
+            count
+          }
+        }
+        realties_aggregate {
+          aggregate {
+            count
+          }
+        }
       }
       invoice_activities {
         activity {
@@ -117,6 +127,16 @@ const STREAM_INVOICES = gql`
           blob
         }
         id
+        realtiesByCustomClientId_aggregate {
+          aggregate {
+            count
+          }
+        }
+        realties_aggregate {
+          aggregate {
+            count
+          }
+        }
       }
       invoice_activities {
         activity {

@@ -1,7 +1,10 @@
-import { StreamClientsSubscription } from "../../../generated/graphql"
+import { Client as ClientKtg } from "../../../generated/graphql"
 import Client, { ClientMeta } from "../../../entity/client"
 
-export const clientFromKtg = (c: StreamClientsSubscription["client"][0]): Client => ({
+export const clientFromKtg = (
+  c: Pick<ClientKtg, "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs">,
+  realtyCount: number
+): Client => ({
   id: `${c.id}`,
   email: c.email,
   firstName: c.first_name,
@@ -9,9 +12,6 @@ export const clientFromKtg = (c: StreamClientsSubscription["client"][0]): Client
   phoneNumber: c.phone_number,
   kind: "client",
   name: `${c.first_name} ${c.last_name}`,
-  realtyCount:
-    c.realtiesByCustomClientId_aggregate?.aggregate?.count ||
-    c.realties_aggregate?.aggregate?.count ||
-    0,
+  realtyCount,
   meta: ClientMeta.create(),
 })

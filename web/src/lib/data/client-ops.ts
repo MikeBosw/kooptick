@@ -60,7 +60,14 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
   }
 
   const clients: ReadonlyArray<Client> = be(info)
-    .client.map((c) => clientFromKtg(c))
+    .client.map((c) =>
+      clientFromKtg(
+        c,
+        c.realtiesByCustomClientId_aggregate?.aggregate?.count ||
+          c.realties_aggregate?.aggregate?.count ||
+          0
+      )
+    )
     .filter((c) => c.realtyCount)
     .sortStable((a, b) => {
       return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
