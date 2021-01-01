@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "start": "next start",
     "postbuild": "next-on-netlify",
     "format": "prettier --write '{__mocks__,src,test}/**/*.{ts,tsx}' '*.js' && eslint --fix '{__mocks__,src,test}/**/*.{ts,tsx}'",
     "format-one": "prettier --write",

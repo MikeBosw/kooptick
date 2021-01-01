@@ -69,11 +69,11 @@ export const useCreateInvoiceValuation = (): ((
     InsertInvoiceValuationMutation,
     InsertInvoiceValuationMutationVariables
   >(INSERT_INVOICE_VALUATION)
-  if (!kooptian) {
-    throw new Error("Kooptian somehow was invited to create a invoice without being logged in")
-  }
-  const kooptianId = kooptian.id
   return async (valuation: InvoiceValuation) => {
+    if (!kooptian) {
+      throw new Error("Kooptian somehow was invited to create a invoice without being logged in")
+    }
+    const kooptianId = kooptian.id
     const id = valuation.id || uuid4()
     const { data, errors } = await update({
       variables: {

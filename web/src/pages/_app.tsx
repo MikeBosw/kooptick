@@ -14,8 +14,11 @@ import "react-dates/lib/css/_datepicker.css"
 import "../styles/react-dates-overrides.css"
 import { LoadingProvider, LoadingState } from "../lib/loading/loading-context"
 import { LoadingGate } from "../lib/loading/loading"
-import { ValuationStore } from "../lib/data/store/valuation-store"
 import { ValuationStoreProvider } from "../lib/data/store/valuation-store-context"
+import { KtgClient } from "../lib/ktg/ktg"
+
+// for NextJS to build pages server-side.
+const FAKE_APOLLO: KtgClient = {} as KtgClient
 
 class Kooptick extends React.Component<
   AppProps,
@@ -57,6 +60,7 @@ class Kooptick extends React.Component<
 
   render(): JSX.Element {
     const { Component, pageProps } = this.props
+    const ktg: KtgClient | undefined = process.browser ? this.state.authState.ktg : FAKE_APOLLO
     return (
       <React.Fragment>
         <Head>
@@ -67,8 +71,8 @@ class Kooptick extends React.Component<
             <AuthProvider value={this.state.authState}>
               <LoadingProvider value={this.state.loadingState}>
                 <ValuationStoreProvider>
-                  {this.state.authState.ktg ? (
-                    <ApolloProvider client={this.state.authState.ktg}>
+                  {ktg ? (
+                    <ApolloProvider client={ktg}>
                       <Component {...pageProps} />
                     </ApolloProvider>
                   ) : (

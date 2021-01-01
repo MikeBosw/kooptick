@@ -214,6 +214,16 @@ const QUERY_ONE = gql`
           blob
         }
         id
+        realtiesByCustomClientId_aggregate {
+          aggregate {
+            count
+          }
+        }
+        realties_aggregate {
+          aggregate {
+            count
+          }
+        }
       }
       invoice_activities {
         activity {
@@ -294,6 +304,16 @@ const CREATE_ONE = gql`
             blob
           }
           id
+          realtiesByCustomClientId_aggregate {
+            aggregate {
+              count
+            }
+          }
+          realties_aggregate {
+            aggregate {
+              count
+            }
+          }
         }
         invoice_activities {
           activity {

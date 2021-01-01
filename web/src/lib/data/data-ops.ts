@@ -79,13 +79,13 @@ export const useUpdate = <T, Update>(
   variablesToUse?: { [k in keyof Omit<UpdateVars<T>, "value">]: boolean }
 ): ((value: T) => Promise<T>) => {
   const { kooptian } = useAuth()
-  if (!kooptian) {
-    throw new Error(`non-logged-in Kooptian was somehow invited to update a ${name}`)
-  }
   const [doUpdate] = useMutation<Update, UpdateVars<T>>(update, {
     optimisticResponse,
   })
   return async (value: T) => {
+    if (!kooptian) {
+      throw new Error(`non-logged-in Kooptian was somehow invited to update a ${name}`)
+    }
     const variables: UpdateVars<T> = { value }
     if (!variablesToUse || variablesToUse?.kooptian_id) {
       variables.kooptian_id = kooptian.id

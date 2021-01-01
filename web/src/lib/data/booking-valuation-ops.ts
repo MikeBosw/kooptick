@@ -165,11 +165,11 @@ export const useCreateBookingValuation = (): ((
     InsertBookingValuationMutation,
     InsertBookingValuationMutationVariables
   >(INSERT_BOOKING_VALUATION)
-  if (!kooptian) {
-    throw new Error("Kooptian somehow was invited to create a booking without being logged in")
-  }
-  const kooptianId = kooptian.id
   return async (valuation: BookingValuation) => {
+    if (!kooptian) {
+      throw new Error("Kooptian somehow was invited to create a booking without being logged in")
+    }
+    const kooptianId = kooptian.id
     const { data, errors } = await update({
       variables: {
         kooptianId,
@@ -194,10 +194,6 @@ export const useCreateBookingValuation = (): ((
 export const useUpdateBookingValuation = (): ((
   valuation: BookingValuation
 ) => Promise<BookingValuation>) => {
-  const { kooptian } = useAuth()
-  if (!kooptian) {
-    throw new Error("non-logged-in Kooptian was somehow invited to update a booking valuation")
-  }
   const [update] = useMutation<
     UpdateBookingValuationMutation,
     UpdateBookingValuationMutationVariables
