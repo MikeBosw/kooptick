@@ -1,23 +1,16 @@
 package com.kooptick.jooptick.service.pdf;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
-import com.google.common.io.ByteStreams;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.entity.pdf.InvoicePdfJsonizable;
-import com.worthworth.scaffold.bootstrap.Modules;
-import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.Env;
 import java.io.ByteArrayInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.Optional;
 import javax.inject.Inject;
 
 public final class PdfService {
@@ -53,19 +46,5 @@ public final class PdfService {
     } catch (IOException | InterruptedException e) {
       throw new RuntimeException("could not generate invoice %s".formatted(invoice), e);
     }
-  }
-
-  public static void main(String[] args) throws IOException {
-    ByteStreams.copy(
-        Modules.injector(Env.DEV, App.CLI_TOOL)
-            .getInstance(PdfService.class)
-            .generate(
-                new InvoicePdf(
-                    "foo",
-                    "bar",
-                    "lol",
-                    Optional.empty(),
-                    ImmutableList.of(new InvoicePdf.LineItem("fun", 1, 25)))),
-        new FileOutputStream("/tmp/foo.pdf"));
   }
 }

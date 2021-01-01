@@ -2,7 +2,7 @@ package com.worthworth.scaffold.endpoint;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.common.io.ByteStreams;
-import com.kooptick.jooptick.entity.pdf.InvoicePdfJsonizable;
+import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.service.pdf.PdfService;
 import java.io.InputStream;
 import javax.inject.Inject;
@@ -31,10 +31,10 @@ public final class PdfHttp {
   @POST
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces({"application/pdf"})
-  public StreamingOutput generate(InvoicePdfJsonizable invoice) {
+  public StreamingOutput generate(InvoicePdf invoice) {
     logger.atInfo().log("generating PDF: %s", invoice);
     return output -> {
-      InputStream result = pdfService.generate(invoice.toCanonical());
+      InputStream result = pdfService.generate(invoice);
       ByteStreams.copy(result, output);
     };
   }

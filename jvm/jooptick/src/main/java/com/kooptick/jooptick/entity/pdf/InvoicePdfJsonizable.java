@@ -5,7 +5,6 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import com.google.common.collect.ImmutableList;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Optional;
 import javax.annotation.Nullable;
 
 public record InvoicePdfJsonizable(
@@ -19,8 +18,8 @@ public record InvoicePdfJsonizable(
       this(
           item.name(),
           item.quantity(),
-          new BigDecimal(item.unitCostCents())
-              .divide(new BigDecimal(100), RoundingMode.HALF_UP)
+          BigDecimal.valueOf(item.unitCostCents())
+              .divide(new BigDecimal(100), 2, RoundingMode.HALF_UP)
               .doubleValue());
     }
   }
@@ -30,25 +29,7 @@ public record InvoicePdfJsonizable(
         pdf.from(),
         pdf.to(),
         pdf.date(),
-        pdf.logo().orElse(null),
+        pdf.logo(),
         pdf.items().stream().map(LineItemJsonizable::new).collect(toImmutableList()));
-  }
-
-  public InvoicePdf toCanonical() {
-    return new InvoicePdf(
-        from,
-        to,
-        date,
-        Optional.ofNullable(logo),
-        items.stream()
-            .map(
-                i ->
-                    new InvoicePdf.LineItem(
-                        i.name,
-                        i.quantity,
-                        BigDecimal.valueOf(i.unit_cost)
-                            .multiply(BigDecimal.valueOf(100))
-                            .intValue()))
-            .collect(toImmutableList()));
   }
 }
