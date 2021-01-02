@@ -5,7 +5,7 @@ import EntityViewSingle from "../../../entity-view/entity-view-single"
 import ClientRenderMeta from "../../../entity-render/client-render"
 import { getClients } from "../../../../lib/ktg/ktg-client"
 import { useClientStream } from "../../../../lib/data/client-ops"
-import { Card, CardContent, CardHeader } from "@material-ui/core"
+import { Card, CardContent, CardHeader, Typography } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
@@ -21,7 +21,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: "60vw",
   },
   realtyTable: {
-    height: "20vh",
+    height: "14vh",
   },
 }))
 
@@ -36,7 +36,7 @@ const ClientPage: React.FunctionComponent = () => {
         <CardHeader title={"Client Details"} />
         <CardContent>
           <div className={classes.clientInfoContainer}>
-            <Gv>
+            <Gv spacious>
               <Gh left>
                 <EntityViewSingle
                   meta={ClientRenderMeta.create()}
@@ -47,8 +47,11 @@ const ClientPage: React.FunctionComponent = () => {
                   embed
                 />
               </Gh>
+              <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                Properties Owned
+              </Typography>
               <EntityView
-                tableProps={{ tableBodyClass: classes.realtyTable }}
+                tableProps={{ tableBodyClass: classes.realtyTable, dense: true }}
                 embed
                 fields={["name", "address"]}
                 getParent={(data) =>

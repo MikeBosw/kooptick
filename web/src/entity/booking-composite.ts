@@ -5,14 +5,6 @@ import Booking, { HasBookingFields } from "./booking"
 
 export default interface BookingComposite extends HasBookingFields, Entity<BookingComposite> {
   readonly kind: "bookingComposite"
-  readonly id: string
-  readonly startTs: number
-  readonly endTs: number
-  readonly range: TimeRange
-  readonly status: string
-  readonly bookingCostCents: number
-  readonly feeCentsByName: ReadonlyMap<string, number>
-  readonly guest: string
   readonly valuation: BookingValuation
 }
 

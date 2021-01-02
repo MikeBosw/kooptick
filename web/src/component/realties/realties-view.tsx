@@ -274,7 +274,6 @@ const RealtiesView: React.FunctionComponent = () => {
       getEntities={(d) => getRealties(d)?.filter((r) => !r.archived)}
       fields={["name", "client"]}
       meta={meta}
-      onRowClick={() => undefined}
     />
   )
 }
