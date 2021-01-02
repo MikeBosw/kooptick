@@ -32,13 +32,17 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
+  const defaultRealtyBookings = realtyStream.data?.realties
+    .filter((r) => r.client?.id === invoiceMaybe?.client.id)
+    .first()
+  const realtySelection = realtyBookings || defaultRealtyBookings
   useEffect(() => {
     if (!shouldSave || !defaultValuation) {
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
     const bookings = invoice.bookings.concat(
-      be(realtyBookings)
+      be(realtySelection)
         .bookings.filter((b) => newBookingIds.has(b.id))
         .map((b) => ({ booking: b, valuation: defaultValuation }))
     )
@@ -51,15 +55,13 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     })
   }, [shouldSave, defaultValuation])
 
-  const defaultRealtyBookings = realtyStream.data?.realties
-    .filter((r) => r.client?.id === invoiceMaybe?.client.id)
-    .first()
   if (
     !isReady(realtyStream) ||
     !isReady(invoiceStream) ||
     !invoiceMaybe ||
     !defaultRealtyBookings ||
-    !defaultValuation
+    !defaultValuation ||
+    !realtySelection
   ) {
     console.log("not ready:", {
       realtyStream,
@@ -67,6 +69,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       invoiceMaybe,
       defaultRealtyBookings,
       defaultValuation,
+      realtySelection,
     })
     return <span />
   }
@@ -78,7 +81,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const onCancelClick = () => {
     onCancel()
   }
-  const realtySelection = realtyBookings || defaultRealtyBookings
   const bookings = realtySelection.bookings.filter((b) => {
     // this view is for selecting new bookings to add, not toggling existing ones
     return persistedSelection.map((b) => b.id).indexOf(b.id) < 0

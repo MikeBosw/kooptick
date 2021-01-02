@@ -29,6 +29,7 @@ import ContainedIconButton from "../../../contained-icon-button"
 import { be } from "../../../../lib/nulls"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
+import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 
 Arrays.extend()
 
@@ -60,6 +61,8 @@ const InvoiceView: React.FunctionComponent = () => {
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data } = useInvoices()
+  useLoadingEffect("invoice-page-single", !data, [!data])
+
   const cloneBookingValuation = async (
     oldInvoice: InvoiceComposite,
     b: BookingComposite
