@@ -32,8 +32,38 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const { data, loading } = useImportStream()
   const valuationStore = useValuationStore()
   const { data: defaultValuationBooking } = valuationStore.getOrCreateBookingDefault()
-  const { data: defaultValuationDisbursement } = valuationStore.getOrCreateDisbursementDefault()
-  const { data: defaultValuationChargeback } = valuationStore.getOrCreateChargebackDefault()
+  const {
+    data: defaultValuationDisbursement,
+    error: disbursementError,
+    loading: disbursementLoading,
+  } = valuationStore.getOrCreateDisbursementDefault()
+  const {
+    data: defaultValuationChargeback,
+    error: chargebackError,
+    loading: chargebackLoading,
+  } = valuationStore.getOrCreateChargebackDefault()
+  useEffect(() => {
+    if (disbursementLoading) {
+      return
+    }
+    if (chargebackLoading) {
+      return
+    }
+  }, [
+    defaultValuationDisbursement,
+    defaultValuationChargeback,
+    disbursementError,
+    chargebackError,
+    disbursementLoading,
+    chargebackLoading,
+  ])
+
+  if (disbursementError) {
+    console.log("failed to create disbursement valuation:", disbursementError)
+  }
+  if (chargebackError) {
+    console.log("failed to create disbursement valuation:", chargebackError)
+  }
   const unstarted = !loading && !data?.id && !beganImport
   const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
   const blobFromHostfully = data?.import_state?.blob.blobFromHostfully
@@ -45,7 +75,6 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
-
   console.log({
     terminated,
     successness: data?.import_state?.blob.successness,

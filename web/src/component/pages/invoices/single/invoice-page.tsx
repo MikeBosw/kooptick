@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const InvoicePage: React.FunctionComponent = () => {
+const InvoiceView: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
   const { id } = router.query
@@ -113,7 +113,7 @@ const InvoicePage: React.FunctionComponent = () => {
       .finally(() => setBookingUpdateInProgress(false))
   }
   return (
-    <Layout restricted={true}>
+    <span>
       <Card>
         <CardHeader subheader={"Editing Invoice"} />
         <CardContent>
@@ -284,7 +284,16 @@ const InvoicePage: React.FunctionComponent = () => {
         }
       />
       <div style={{ height: "35vh" }} />
+    </span>
+  )
+}
+
+const InvoicePage: React.FunctionComponent = () => {
+  return (
+    <Layout restricted={true}>
+      <InvoiceView />
     </Layout>
   )
 }
+
 export default InvoicePage

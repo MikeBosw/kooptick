@@ -18,7 +18,18 @@ export const createValuationState = (): ValuationState => {
   return { mutating: false, created: false }
 }
 
-const MUTATION_STATE = { invoice: createValuationState(), booking: createValuationState() }
+const MUTATION_STATE: {
+  invoice: { disbursement: ValuationState; chargeback: ValuationState }
+  booking: { default: ValuationState }
+} = {
+  invoice: {
+    disbursement: createValuationState(),
+    chargeback: createValuationState(),
+  },
+  booking: {
+    default: createValuationState(),
+  },
+}
 
 /**
  * ValuationStore exists simply to prevent valuation double-insertions of the default booking.
@@ -28,20 +39,32 @@ const MUTATION_STATE = { invoice: createValuationState(), booking: createValuati
 export class ValuationStore {
   useEnsureUniqueExists<T extends InvoiceValuation | BookingValuation>(
     kind: T extends InvoiceValuation ? "invoice" : "booking",
+    tag: typeof kind extends "invoice" ? "disbursement" | "chargeback" : "default",
     createTheOne: () => T,
     useValuationStream: () => KtgResult<Valuations<T>>,
     useInsertValuation: () => (valuation: T) => Promise<T>,
     isTheOne: (v: T) => boolean
   ): KtgResult<T> {
+    const valuationStateParent = MUTATION_STATE[kind]
+    let valuationState: ValuationState
+    if (kind === "invoice") {
+      valuationState = (valuationStateParent as {
+        disbursement: ValuationState
+        chargeback: ValuationState
+      })[tag as "disbursement" | "chargeback"]
+    } else {
+      valuationState = (valuationStateParent as { default: ValuationState })["default"]
+    }
     return useEnsureUniqueExists(
       kind,
+      tag,
       createTheOne,
       useValuationStream,
       useInsertValuation,
-      MUTATION_STATE[kind].mutating,
-      (v) => (MUTATION_STATE[kind].mutating = v),
-      MUTATION_STATE[kind].created,
-      (v) => (MUTATION_STATE[kind].created = v),
+      valuationState.mutating,
+      (v) => (valuationState.mutating = v),
+      valuationState.created,
+      (v) => (valuationState.created = v),
       isTheOne
     )
   }
@@ -49,6 +72,7 @@ export class ValuationStore {
   getOrCreateBookingDefault(): KtgResult<BookingValuation> {
     return this.useEnsureUniqueExists(
       "booking",
+      "default",
       createBookingValuationDefault,
       useBookingValuationStream,
       useCreateBookingValuation,
@@ -59,6 +83,7 @@ export class ValuationStore {
   getOrCreateDisbursementDefault(): KtgResult<InvoiceValuation> {
     return this.useEnsureUniqueExists(
       "invoice",
+      "disbursement",
       () => createInvoiceValuationDefaults().disbursement,
       useInvoiceValuationStream,
       useCreateInvoiceValuation,
@@ -69,6 +94,7 @@ export class ValuationStore {
   getOrCreateChargebackDefault(): KtgResult<InvoiceValuation> {
     return this.useEnsureUniqueExists(
       "invoice",
+      "chargeback",
       () => createInvoiceValuationDefaults().chargeback,
       useInvoiceValuationStream,
       useCreateInvoiceValuation,
@@ -97,6 +123,7 @@ const isEqual = <T extends InvoiceValuation | BookingValuation>(
 
 const useEnsureUniqueExists = <T extends InvoiceValuation | BookingValuation>(
   kind: T extends InvoiceValuation ? "invoice" : "booking",
+  name: string,
   createTheOne: () => T,
   useValuationStream: () => KtgResult<Valuations<T>>,
   useInsertValuation: () => (valuation: T) => Promise<T>,
@@ -119,35 +146,35 @@ const useEnsureUniqueExists = <T extends InvoiceValuation | BookingValuation>(
       data.valuations === null ||
       data.valuations === undefined
     ) {
-      debug && console.log(`not creating default ${kind} valuation because data is pending`)
+      debug && console.log(`not creating default ${name} valuation because data is pending`)
       return
     }
     const currentDefault = data.valuations.find(isDefault)
     if (currentDefault) {
-      debug && console.log(`found default ${kind} valuation:`, currentDefault)
+      debug && console.log(`found default ${name} valuation:`, currentDefault)
       if (!isEqual(currentDefault, defaultValuation)) {
         setDefaultValuation(currentDefault)
       }
       return
     }
     if (mutating) {
-      debug && console.log(`not creating default ${kind} valuation because that is underway`)
+      debug && console.log(`not creating default ${name} valuation because that is underway`)
       return
     }
     if (created) {
-      debug && console.log(`not creating default ${kind} valuation because it was done already`)
+      debug && console.log(`not creating default ${name} valuation because it was done already`)
       return
     }
-    debug && console.log(`will create default ${kind} valuation`)
+    debug && console.log(`will create default ${name} valuation`)
     setMutating(true)
     insertValuation(createTheOne())
       .then((valuation) => {
-        console.log(`created default ${kind} valuation:`, valuation)
+        console.log(`created default ${name} valuation:`, valuation)
         setDefaultValuation(valuation)
         setCreated(true)
       })
       .catch((e) => {
-        console.error(`could not create default ${kind} valuation`, e)
+        console.error(`could not create default ${name} valuation`, e)
         setWriteError(e)
       })
       .finally(() => setMutating(false))
