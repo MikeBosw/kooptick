@@ -3,6 +3,7 @@ import Gh from "./grid/gh"
 import { Theme } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
+import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   cardHeaderContrasting: {
@@ -27,14 +28,16 @@ const useStyles = makeStyles((theme: Theme) => ({
 const CardDescription: React.FunctionComponent<{
   underBorder?: boolean
   style?: CSSProperties
-}> = ({ underBorder, children, style }) => {
+  className?: string
+}> = ({ underBorder, children, style, className }) => {
   const classes = useStyles()
   return (
     <div
       style={style}
-      className={
-        underBorder === false ? classes.cardHeaderBorderless : classes.cardHeaderContrasting
-      }
+      className={joinTheTruthy([
+        underBorder === false ? classes.cardHeaderBorderless : classes.cardHeaderContrasting,
+        className,
+      ])}
     >
       <Gh>
         <span className={classes.cardHeaderContrastingText}>{children}</span>

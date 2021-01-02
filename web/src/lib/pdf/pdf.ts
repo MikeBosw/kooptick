@@ -23,15 +23,9 @@ type InvoicePdf = {
 
 const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite): InvoicePdf => {
   const clientGets = (n: number): number => {
-    if (n === 0) {
-      return n
-    }
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1) * n
   }
   const kooptianGets = (n: number): number => {
-    if (n === 0) {
-      return n
-    }
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1) * n
   }
   const lineItemsNameCents: [string, number][] = computeNamedFees(invoice)

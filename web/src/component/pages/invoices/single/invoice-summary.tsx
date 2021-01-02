@@ -8,15 +8,15 @@ import {
 import { centsToDollarString } from "../../../../lib/money/money"
 import { pluralizeFee } from "../../../../entity/booking-valuation"
 import InvoiceComposite from "../../../../entity/invoice-composite"
-import { Table, TableBody, TableCell, TableRow } from "@material-ui/core"
+import { Table, TableBody, TableCell, TableRow, Theme } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 import Gh from "../../../grid/gh"
 import ContainedIconButton from "../../../contained-icon-button"
 import { downloadPdf } from "../../../../lib/pdf/pdf"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { PictureAsPdf } from "@material-ui/icons"
+import CardDescription from "../../../card-description"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -24,7 +24,13 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   summaryContainer: {
     border: "solid 1px rgba(0, 0, 0, 0.85)",
-    padding: theme.spacing(),
+    padding: theme.spacing() * 2,
+  },
+  summaryTitle: {
+    background: "rgb(0,0,0,0.06)",
+    width: "100%",
+    paddingLeft: theme.spacing(),
+    paddingRight: theme.spacing(),
   },
 }))
 
@@ -34,28 +40,28 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const classes = useStyles()
   const kooptian = useKooptian()
   const clientGets = (n: number) => {
-    if (n === 0) {
-      return n
-    }
-    const char = invoice && invoice.valuation.formula.direction === "disbursement" ? "-" : ""
-    return `${char}${centsToDollarString(n)}`
+    const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1
+    return `${centsToDollarString(sign * n)}`
   }
   const kooptianGets = (n: number) => {
-    if (n === 0) {
-      return n
-    }
-    const char = invoice && invoice.valuation.formula.direction === "disbursement" ? "" : "-"
-    return `${char}${centsToDollarString(n)}`
+    const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1
+    return `${centsToDollarString(sign * n)}`
   }
   const invoiceAmountCents = computeInvoiceAmountCents(invoice)
   return (
     <Gv>
       {invoice && (
         <Gh>
-          <span>
+          <div>
             <div className={classes.summaryContainer}>
               <Gv spacious>
-                <span />
+                <span>
+                  <Gh>
+                    <CardDescription className={classes.summaryTitle} underBorder={false}>
+                      Summary
+                    </CardDescription>
+                  </Gh>
+                </span>
                 <Table size={"small"} cellSpacing={0} className={classes.summaryTable}>
                   <TableBody>
                     <TableRow>
@@ -101,7 +107,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                 </ContainedIconButton>
               </Gv>
             </div>
-          </span>
+          </div>
         </Gh>
       )}
     </Gv>
