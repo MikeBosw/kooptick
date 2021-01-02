@@ -98,7 +98,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
     if (metaOfPresentParent) {
       title = `${toSentenceCase(meta.words.plural)} for this ${metaOfPresentParent.words.singular}`
     } else {
-      title = `Showing all ${meta.words.plural}.`
+      title = `${toSentenceCase(meta.words.plural)}`
     }
   } else {
     title = `You have no ${meta.words.plural} yet.`
@@ -199,6 +199,7 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>, C = T> = En
 > & {
   useStream: () => KtgResult<Data>
   getEntities: MapToEntities<T, Data>
+  filter?: (entity: T) => boolean
   getParent?: MapToEntity<P, Data>
   className?: string
   key?: unknown
@@ -208,6 +209,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   useStream,
   getEntities,
   getParent,
+  filter,
   fields,
   meta,
   create,
@@ -226,13 +228,14 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
 
   const parent = data && getParent && getParent(data)
   const entities = data && getEntities(data)?.map((e) => ({ ...e, meta }))
+  const filtered = filter ? entities?.filter(filter) : entities
 
   return (
     <span className={className}>
       <EntityTable
         create={create === true}
         parent={parent || false}
-        entities={entities}
+        entities={filtered}
         fields={fields}
         meta={meta}
         embed={embed === true}

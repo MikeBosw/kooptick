@@ -25,6 +25,7 @@ import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { EditOutlined, RemoveCircleOutlined } from "@material-ui/icons"
+import Gi from "../grid/gi"
 
 Arrays.extend()
 
@@ -249,9 +250,7 @@ const useToolbarStyles = makeStyles((theme: Theme) =>
           color: theme.palette.text.primary,
           backgroundColor: theme.palette.secondary.dark,
         },
-    title: {
-      flex: "1 1 100%",
-    },
+    title: {},
     subtitle: {
       flex: "1 1 100%",
       color: theme.palette.text.secondary,
@@ -264,11 +263,12 @@ interface EnhancedTableToolbarProps {
   title: string
   subtitle?: string
   search?: boolean
+  filterComponent?: React.FunctionComponent
 }
 
 const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   const classes = useToolbarStyles()
-  const { numSelected, title, subtitle } = props
+  const { numSelected, title, subtitle, filterComponent: FilterComponent } = props
 
   if (!title) {
     return <span />
@@ -280,20 +280,19 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
         [classes.highlight]: numSelected > 0,
       })}
     >
-      <Grid container direction={"column"} spacing={0}>
-        <Grid item>
-          {!!subtitle && (
-            <Typography className={classes.subtitle} variant="body1" id="tableSubtitle">
-              {subtitle}
-            </Typography>
-          )}
-        </Grid>
-        <Grid item>
+      <Gv>
+        {!!subtitle && (
+          <Typography className={classes.subtitle} variant="body1" id="tableSubtitle">
+            {subtitle}
+          </Typography>
+        )}
+        <Gh spread>
           <Typography className={classes.title} variant="h6" id="tableTitle">
             {title}
           </Typography>
-        </Grid>
-      </Grid>
+          {FilterComponent ? <FilterComponent /> : <span />}
+        </Gh>
+      </Gv>
       {numSelected > 0 ? (
         <Tooltip title="Delete">
           <IconButton aria-label="delete">
@@ -311,7 +310,7 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   )
 }
 
-export type BasicTableProps<T extends Entity<T>, C = T> = {
+export type BasicTableProps<T extends Entity<T>, RowState = T> = {
   dense?: boolean
   tableBodyClass?: string
   disabled?: boolean
@@ -319,11 +318,12 @@ export type BasicTableProps<T extends Entity<T>, C = T> = {
   lockSort?: boolean
   actionsDisabled?: boolean
   selectableRows?: boolean
-  createRowState?: (r: T) => C
+  createRowState?: (r: T) => RowState
   onRowClick?: (row: T, index: number) => void
   onEditClick?: (row: T) => void
   onDeleteClick?: (row: T) => void
-  actionsComponent?: (row: T, state?: C) => JSX.Element
+  actionsComponent?: React.FunctionComponent<{ entity: T; state?: RowState }>
+  filterComponent?: React.FunctionComponent
 }
 
 type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> & {
@@ -478,7 +478,8 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   tableBodyClass,
   disabled,
   actionsDisabled,
-  actionsComponent,
+  actionsComponent: ActionsComponent,
+  filterComponent,
 }: BasicTableDefaultProps<RowData, C>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
@@ -520,8 +521,8 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
       kind: "action",
       disableSorting: true,
       render(row, state) {
-        return actionsComponent ? (
-          actionsComponent(row, state)
+        return ActionsComponent ? (
+          <ActionsComponent entity={row} state={state} />
         ) : (
           <ActionButtons
             row={row}
@@ -622,6 +623,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
         numSelected={selected.length}
         title={title || ""}
         subtitle={subtitle || ""}
+        filterComponent={filterComponent}
       />
       {(rows.length || undefined) && (
         <Card variant={"outlined"} className={bodyClass} onMouseEnter={showScrollBarOnce}>

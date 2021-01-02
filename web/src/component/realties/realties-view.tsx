@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState } from "react"
+import React, { FunctionComponent, MouseEventHandler, useState } from "react"
 import { TextField, Theme } from "@material-ui/core"
 import EntityView from "../entity-view/entity-view"
 import { KooptianRealties, useRealtyStream } from "../../lib/data/realty-ops"
@@ -13,7 +13,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../../lib/screen"
 import { be } from "../../lib/nulls"
 import ContainedIconButton from "../contained-icon-button"
-import { Delete, RestoreFromTrash } from "@material-ui/icons"
+import { Archive, Delete, RestoreFromTrash } from "@material-ui/icons"
 
 type HideShow = "hide" | "show"
 
@@ -135,19 +135,20 @@ const ClientSelectBox: React.FunctionComponent<{
 }
 
 const RealtyActions: FunctionComponent<{
-  realty: RealtyComposite
+  entity: RealtyComposite
   onHideShow: (r: RealtyComposite, visibility: HideShow) => void
-  visibilityState: HideShowState
-}> = ({ realty, onHideShow, visibilityState }) => {
+  state: HideShowState
+}> = ({ entity: realty, onHideShow, state: visibilityState }) => {
   const classes = useStyles()
   const { visibility, setVisibility } = visibilityState
   const caption = visibility === "show" ? "Archive" : "Restore"
-  const action = () => {
+  const action: MouseEventHandler = (e) => {
+    e.stopPropagation()
     const next = visibility === "show" ? "hide" : "show"
     setVisibility(next)
     onHideShow(realty, next)
   }
-  const Icon = visibility === "show" ? Delete : RestoreFromTrash
+  const Icon = visibility === "show" ? Archive : RestoreFromTrash
   const color = visibility === "show" ? "primary" : "secondary"
   return (
     <div className={classes.slightlyWideButton}>
@@ -235,24 +236,20 @@ export const UnownedRealtiesView: React.FunctionComponent<{
       getEntities={(d) => getRealties(d)?.filter((r) => !r.client)}
       fields={["name", "client"]}
       meta={meta}
-      onRowClick={() => undefined}
       tableProps={{
         dense: true,
         createRowState: () => {
           const [visibility, setVisibility] = useState<HideShow>("show")
           return { visibility, setVisibility }
         },
-        actionsComponent: function RealtyActionsWrapper(
-          row: RealtyComposite,
+        actionsComponent: function RealtyActionsWrapper({
+          entity,
+          state,
+        }: {
+          entity: RealtyComposite
           state?: HideShowState
-        ) {
-          return (
-            <RealtyActions
-              realty={row}
-              onHideShow={onVisibilityChange}
-              visibilityState={be(state)}
-            />
-          )
+        }) {
+          return <RealtyActions entity={entity} onHideShow={onVisibilityChange} state={be(state)} />
         },
       }}
     />
