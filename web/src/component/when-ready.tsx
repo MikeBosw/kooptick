@@ -1,6 +1,8 @@
 import React, { ReactElement } from "react"
 import ErrorText from "./error-text"
 import { Box, CircularProgress, Typography } from "@material-ui/core"
+import Gv from "./grid/gv"
+import Gh from "./grid/gh"
 
 const WhenReady: React.FunctionComponent<{
   error?: Error
@@ -22,12 +24,16 @@ const WhenReady: React.FunctionComponent<{
   return (
     <span className={className}>
       {loadingText && (
-        <div>
-          <CircularProgress variant="indeterminate" />
-          <Typography variant="h6" component="div" color="textSecondary">
-            {loadingText}
-          </Typography>
-        </div>
+        <Gv>
+          <Gh>
+            <CircularProgress variant="indeterminate" />
+          </Gh>
+          <Gh>
+            <Typography variant="h6" component="div" color="secondary">
+              {loadingText}
+            </Typography>
+          </Gh>
+        </Gv>
       )}
       <div style={loading ? { display: "none" } : {}}>{children}</div>
     </span>
