@@ -21,6 +21,8 @@ import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
 import { useRouter } from "next/router"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   entityView: {
@@ -101,7 +103,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
       title = `${toSentenceCase(meta.words.plural)}`
     }
   } else {
-    title = `You have no ${meta.words.plural} yet.`
+    title = `You have no ${meta.words.plural}.`
   }
   const subtitle = (parent && asEntity(parent)?.name) || undefined
   return (
@@ -114,21 +116,17 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
           </Card>
         )}
       >
-        <Grid container direction={"column"}>
+        <Gv>
           {create && !!entities?.length && (
-            <Grid item>
-              <Grid container direction={"column"} alignItems={"center"} alignContent={"center"}>
-                <Grid item>
-                  <Button
-                    onClick={() => router.push(getCreateRoute(meta)).then()}
-                    color={"primary"}
-                    variant={"contained"}
-                  >
-                    Create {toSentenceCase(meta.words.singular)}
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
+            <Gh right>
+              <Button
+                onClick={() => router.push(getCreateRoute(meta)).then()}
+                variant={"contained"}
+                color={"secondary"}
+              >
+                New
+              </Button>
+            </Gh>
           )}
           <Grid item>
             <BasicTable
@@ -162,7 +160,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
               </span>
             </Grid>
           )}
-        </Grid>
+        </Gv>
       </Wrap>
     </div>
   )
@@ -199,7 +197,6 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>, C = T> = En
 > & {
   useStream: () => KtgResult<Data>
   getEntities: MapToEntities<T, Data>
-  filter?: (entity: T) => boolean
   getParent?: MapToEntity<P, Data>
   className?: string
   key?: unknown
@@ -209,7 +206,6 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   useStream,
   getEntities,
   getParent,
-  filter,
   fields,
   meta,
   create,
@@ -228,14 +224,13 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
 
   const parent = data && getParent && getParent(data)
   const entities = data && getEntities(data)?.map((e) => ({ ...e, meta }))
-  const filtered = filter ? entities?.filter(filter) : entities
 
   return (
     <span className={className}>
       <EntityTable
         create={create === true}
         parent={parent || false}
-        entities={filtered}
+        entities={entities}
         fields={fields}
         meta={meta}
         embed={embed === true}

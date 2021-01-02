@@ -25,7 +25,6 @@ import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { EditOutlined, RemoveCircleOutlined } from "@material-ui/icons"
-import Gi from "../grid/gi"
 
 Arrays.extend()
 
@@ -323,6 +322,7 @@ export type BasicTableProps<T extends Entity<T>, RowState = T> = {
   onEditClick?: (row: T) => void
   onDeleteClick?: (row: T) => void
   actionsComponent?: React.FunctionComponent<{ entity: T; state?: RowState }>
+  filter?: (entity: T) => boolean
   filterComponent?: React.FunctionComponent
 }
 
@@ -461,7 +461,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   columns: dataColumns,
   title,
   subtitle,
-  rows,
+  rows: rowsUnfiltered,
   noHeader,
   lockSort,
   columnToSortBy,
@@ -479,6 +479,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   disabled,
   actionsDisabled,
   actionsComponent: ActionsComponent,
+  filter,
   filterComponent,
 }: BasicTableDefaultProps<RowData, C>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
@@ -511,6 +512,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   }, [scrollBarState])
 
   const rowById = new Map<string | number, { row: RowData; index: number }>()
+  const rows = filter ? rowsUnfiltered.filter(filter) : rowsUnfiltered
   rows.forEach((row, index) => rowById.set(row.id, { row, index }))
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
@@ -623,7 +625,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
         numSelected={selected.length}
         title={title || ""}
         subtitle={subtitle || ""}
-        filterComponent={filterComponent}
+        filterComponent={rowsUnfiltered.length ? filterComponent : undefined}
       />
       {(rows.length || undefined) && (
         <Card variant={"outlined"} className={bodyClass} onMouseEnter={showScrollBarOnce}>

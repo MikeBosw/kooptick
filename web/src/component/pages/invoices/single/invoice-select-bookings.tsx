@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useRealtyStream } from "../../../../lib/data/realty-ops"
+import { RealtyBookings, useRealtyStream } from "../../../../lib/data/realty-ops"
 import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
@@ -31,9 +31,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
-  const [realtyBookings, setRealtyBookings] = useState(
-    realtyStream.data?.realties.filter((r) => r.client?.id === invoiceMaybe?.client.id).first()
-  )
+  const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
   useEffect(() => {
     if (!shouldSave || !defaultValuation) {
       return
@@ -53,10 +51,23 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     })
   }, [shouldSave, defaultValuation])
 
-  if (!defaultValuation) {
-    return <span />
-  }
-  if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe || !realtyBookings) {
+  const defaultRealtyBookings = realtyStream.data?.realties
+    .filter((r) => r.client?.id === invoiceMaybe?.client.id)
+    .first()
+  if (
+    !isReady(realtyStream) ||
+    !isReady(invoiceStream) ||
+    !invoiceMaybe ||
+    !defaultRealtyBookings ||
+    !defaultValuation
+  ) {
+    console.log("not ready:", {
+      realtyStream,
+      invoiceStream,
+      invoiceMaybe,
+      defaultRealtyBookings,
+      defaultValuation,
+    })
     return <span />
   }
   const invoice = be(invoiceMaybe)
@@ -67,27 +78,29 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const onCancelClick = () => {
     onCancel()
   }
-  const bookings = realtyBookings.bookings.filter((b) => {
+  const realtySelection = realtyBookings || defaultRealtyBookings
+  const bookings = realtySelection.bookings.filter((b) => {
     // this view is for selecting new bookings to add, not toggling existing ones
     return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
   })
+  const realtiesBelonging = realtyStream.data.realties.filter(
+    (r) => r.client?.id === invoice.client.id
+  )
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
         <Gv>
-          {realtyStream.data.realties.length > 1 && (
+          {realtiesBelonging.length > 1 && (
             <Autocomplete
               renderInput={(props) => (
                 <TextField {...props} label={"Property"} variant={"outlined"} />
               )}
-              options={[
-                ...realtyStream.data.realties.filter((r) => r.client?.id === invoice.client.id),
-              ]}
+              options={[...realtiesBelonging]}
               getOptionLabel={(r) => r.realty.name}
-              getOptionSelected={(r) => r.realty.id === realtyBookings.realty.id}
+              getOptionSelected={(r) => r.realty.id === realtySelection.realty.id}
               blurOnSelect
-              value={realtyBookings}
+              value={realtySelection}
               onChange={(_, value) => setRealtyBookings(value)}
               disableClearable
             />

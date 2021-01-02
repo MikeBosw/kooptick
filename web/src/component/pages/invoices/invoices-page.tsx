@@ -5,7 +5,7 @@ import { useInvoices, useUpdateInvoice } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import InvoiceCompositeRenderMeta from "../../entity-render/invoice-composite-render"
 import Gv from "../../grid/gv"
-import { Archive, Delete, RestoreFromTrash } from "@material-ui/icons"
+import { Archive, RestoreFromTrash } from "@material-ui/icons"
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
@@ -57,10 +57,10 @@ const InvoicesPage: React.FunctionComponent = () => {
           getEntities={getInvoices}
           fields={["name", "client"]}
           meta={InvoiceCompositeRenderMeta.create()}
-          filter={(i) => showArchived || !i.archived}
           create
           tableProps={{
             actionsComponent: InvoiceActions,
+            filter: (i) => showArchived || !i.archived,
             filterComponent: function InvoiceFilter() {
               return (
                 <FormControlLabel

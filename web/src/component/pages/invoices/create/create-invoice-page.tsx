@@ -78,7 +78,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Card className={classes.createInvoiceCard}>
-        <CardHeader title={"Who is the client?"} subheader={"Creating an invoice."} />
+        <CardHeader title={"New Invoice"} subheader={"Who is the client?"} />
         <CardContent className={classes.selectClientView}>
           <Gh>
             <EntityView<Client, KooptianClients>
