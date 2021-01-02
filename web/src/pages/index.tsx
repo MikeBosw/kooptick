@@ -11,7 +11,7 @@ import { Fade } from "@material-ui/core"
 
 function Home(): JSX.Element {
   return (
-    <Layout restricted={false} center>
+    <Layout restricted={false}>
       <HomeElement />
     </Layout>
   )

@@ -5,6 +5,7 @@ import { Assignment, Home, PeopleAlt } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import { MIDPOINT_COLOR } from "../lib/theme"
 import { useGoTo } from "../lib/route/route"
+import Gv from "../component/grid/gv"
 
 const styles = () => ({
   midColorIconButton: {
@@ -23,27 +24,21 @@ const DashboardPage: React.FunctionComponent = () => {
   const goToRealties = useGoTo("/realties")
   const goToClients = useGoTo("/clients")
   return (
-    <Layout restricted={true} center>
-      <Grid container direction="column">
-        <Grid>
-          <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
-            <Assignment />
-            &nbsp;Invoices
-          </IconButton>
-        </Grid>
-        <Grid>
-          <IconButton onClick={goToClients} className={classes.blackIconButton}>
-            <PeopleAlt />
-            &nbsp;Clients
-          </IconButton>
-        </Grid>
-        <Grid item>
-          <IconButton onClick={goToRealties} className={classes.blackIconButton}>
-            <Home />
-            &nbsp;Properties
-          </IconButton>
-        </Grid>
-      </Grid>
+    <Layout restricted={true}>
+      <Gv>
+        <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
+          <Assignment />
+          &nbsp;Invoices
+        </IconButton>
+        <IconButton onClick={goToClients} className={classes.blackIconButton}>
+          <PeopleAlt />
+          &nbsp;Clients
+        </IconButton>
+        <IconButton onClick={goToRealties} className={classes.blackIconButton}>
+          <Home />
+          &nbsp;Properties
+        </IconButton>
+      </Gv>
     </Layout>
   )
 }

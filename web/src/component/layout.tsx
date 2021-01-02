@@ -89,9 +89,8 @@ const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }
 
 const Layout: React.FunctionComponent<{
   restricted: boolean
-  center?: boolean
   noControls?: boolean
-}> = ({ restricted, center, noControls, children }) => {
+}> = ({ restricted, noControls, children }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { kooptian, ktg, loading: loadingAuth, signingIn } = useAuth()
@@ -111,7 +110,6 @@ const Layout: React.FunctionComponent<{
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
       footerText={authIsMissing && loadingAuth ? " " : undefined}
-      center={!!center}
       noControls={noControls}
     >
       <WhenReady loading={loadingOther || (authIsMissing && loadingAuth)}>
@@ -129,8 +127,7 @@ const Main: React.FunctionComponent<{
   signOutButton: boolean
   footerText?: string
   noControls?: boolean
-  center: boolean
-}> = ({ header, signOutButton, footerText, center, noControls, children }) => {
+}> = ({ header, signOutButton, footerText, noControls, children }) => {
   const classes = useStyles()
   return (
     <div className={stylez.container}>
@@ -161,10 +158,10 @@ const Main: React.FunctionComponent<{
               spacing={0}
               justify={"center"}
               alignContent={"stretch"}
-              alignItems={center ? "center" : "stretch"}
+              alignItems={"center"}
             >
               <Grid item>
-                <Grid container direction={"column"} spacing={0} className={"lolol"}>
+                <Grid container direction={"column"} spacing={0}>
                   <Grid item>{children}</Grid>
                 </Grid>
               </Grid>

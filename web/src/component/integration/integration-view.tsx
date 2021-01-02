@@ -6,6 +6,7 @@ import { IntegrationAwaitView } from "./integration-await-view"
 import { IntegrationVerifyView } from "./integration-verify-view"
 import { IntegrationAccountingView } from "./integration-accounting-view"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
+import Gv from "../grid/gv"
 
 const makeFakeKey = (length: number): string => {
   let result = ""
@@ -28,7 +29,7 @@ const IntegrationView: React.FunctionComponent = () => {
   const { pid } = router.query
   useLoadingEffect("integration-view", loading || !pid, [loading, pid])
   return (
-    <div>
+    <Gv>
       {pid === "start" && (
         <IntegrationStartView
           fakeKey={fakeKey}
@@ -40,7 +41,7 @@ const IntegrationView: React.FunctionComponent = () => {
       {pid === "await" && <IntegrationAwaitView beganImport={startedImport} />}
       {pid === "verify" && <IntegrationVerifyView />}
       {pid === "accounting" && <IntegrationAccountingView firstTime />}
-    </div>
+    </Gv>
   )
 }
 

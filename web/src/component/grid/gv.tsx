@@ -8,21 +8,16 @@ type SquishOrSpacious =
   | { squish: true; spacious?: undefined }
   | { squish?: undefined; spacious?: undefined }
 
-const Gv: React.FunctionComponent<LeftOrRight & SquishOrSpacious & { className?: string }> = ({
-  left,
-  right,
-  squish,
-  spacious,
-  children,
-  className,
-}) => {
+const Gv: React.FunctionComponent<
+  LeftOrRight & SquishOrSpacious & { className?: string; noStretch?: boolean }
+> = ({ left, right, noStretch, squish, spacious, children, className }) => {
   return (
     <Grid
       container
       direction={"column"}
       justify={left ? "flex-start" : right ? "flex-end" : "center"}
-      alignItems={"stretch"}
-      alignContent={left ? "flex-start" : right ? "flex-end" : "stretch"}
+      alignItems={noStretch ? "center" : "stretch"}
+      alignContent={left ? "flex-start" : right ? "flex-end" : noStretch ? "center" : "stretch"}
       spacing={squish ? 0 : spacious ? 2 : 1}
       className={className}
     >
