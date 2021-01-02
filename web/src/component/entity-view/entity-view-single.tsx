@@ -8,6 +8,9 @@ import Gh from "../grid/gh"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { EntityFieldViewV3 } from "./entity-field-view-round-3"
 import { be } from "../../lib/nulls"
+import Arrays from "../../lib/arrays"
+
+Arrays.extend()
 
 export default function EntityViewSingle<T extends Entity<T>, Data, P extends Entity<P> = T>({
   useStream,
@@ -70,7 +73,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
         }
       >
         {fields.map((field: EntityField<T>, index) => {
-          if (!entity || !entityRendered) {
+          if (!entity || !entityRendered || !entityRendered[index]) {
             return undefined
           }
           const rendered = be(entityRendered[index])

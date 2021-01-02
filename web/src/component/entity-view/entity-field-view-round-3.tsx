@@ -23,6 +23,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   textFieldImmutable: {
     left: theme.spacing() * 1.5,
+    width: `calc(100% + ${theme.spacing() * 1.5}px)`,
   },
   root: {
     background: "pink",

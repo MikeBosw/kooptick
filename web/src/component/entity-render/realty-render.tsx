@@ -16,6 +16,7 @@ const RealtyCompositeRenderMeta = entityMetaFactory(() =>
       }
       return `${client.firstName} ${client.lastName}`
     })
+    .withRender("address", (address) => address.concise)
     .build()
 )
 

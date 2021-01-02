@@ -16,7 +16,7 @@ import {
   MissingEntity,
 } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
-import { toSentenceCase } from "../../lib/text/text"
+import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
 import { useRouter } from "next/router"
@@ -53,6 +53,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   isRowClickUnderway,
   selectionState,
   noLabels,
+  className,
   tableProps: tablePropsProp,
 }: EntityTableProps<T, P, C>): ReactElement {
   const classes = useStyles()
@@ -107,7 +108,12 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   }
   const subtitle = (parent && asEntity(parent)?.name) || undefined
   return (
-    <div className={embed ? classes.entityViewEmbedded : classes.entityView}>
+    <div
+      className={joinTheTruthy([
+        embed ? classes.entityViewEmbedded : classes.entityView,
+        className,
+      ])}
+    >
       <Wrap
         when={!embed}
         wrapper={({ children }) => (
@@ -179,6 +185,7 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = {
   tableProps?: BasicTableProps<T, C>
   untitled?: boolean
   onRowClick?: (row: T) => void
+  className?: string
 }
 
 type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = EntityCommonProps<
@@ -226,21 +233,20 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   const entities = data && getEntities(data)?.map((e) => ({ ...e, meta }))
 
   return (
-    <span className={className}>
-      <EntityTable
-        create={create === true}
-        parent={parent || false}
-        entities={entities}
-        fields={fields}
-        meta={meta}
-        embed={embed === true}
-        untitled={untitled === undefined ? !!embed : untitled}
-        onRowClick={onRowClick}
-        isRowClickUnderway={isRowClickUnderway}
-        selectionState={selectionState}
-        noLabels={noLabels}
-        tableProps={tableProps}
-      />
-    </span>
+    <EntityTable
+      className={className}
+      create={create === true}
+      parent={parent || false}
+      entities={entities}
+      fields={fields}
+      meta={meta}
+      embed={embed === true}
+      untitled={untitled === undefined ? !!embed : untitled}
+      onRowClick={onRowClick}
+      isRowClickUnderway={isRowClickUnderway}
+      selectionState={selectionState}
+      noLabels={noLabels}
+      tableProps={tableProps}
+    />
   )
 }
