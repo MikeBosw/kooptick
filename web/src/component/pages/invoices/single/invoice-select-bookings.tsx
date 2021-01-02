@@ -5,12 +5,14 @@ import Booking from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Accordion from "@material-ui/core/Accordion"
-import { AccordionDetails, AccordionSummary } from "@material-ui/core"
+import { AccordionDetails, AccordionSummary, TextField } from "@material-ui/core"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
+import Gv from "../../../grid/gv"
+import { Autocomplete } from "@material-ui/lab"
 
 Arrays.extend()
 
@@ -29,13 +31,16 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
+  const [realtyBookings, setRealtyBookings] = useState(
+    realtyStream.data?.realties.filter((r) => r.client?.id === invoiceMaybe?.client.id).first()
+  )
   useEffect(() => {
     if (!shouldSave || !defaultValuation) {
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
     const bookings = invoice.bookings.concat(
-      be(realty)
+      be(realtyBookings)
         .bookings.filter((b) => newBookingIds.has(b.id))
         .map((b) => ({ booking: b, valuation: defaultValuation }))
     )
@@ -51,11 +56,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   if (!defaultValuation) {
     return <span />
   }
-
-  const realty = realtyStream.data?.realties
-    .filter((r) => r.client?.id === invoiceMaybe?.client.id)
-    .first()
-  if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe || !realty) {
+  if (!isReady(realtyStream) || !isReady(invoiceStream) || !invoiceMaybe || !realtyBookings) {
     return <span />
   }
   const invoice = be(invoiceMaybe)
@@ -66,7 +67,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const onCancelClick = () => {
     onCancel()
   }
-  const bookings = realty.bookings.filter((b) => {
+  const bookings = realtyBookings.bookings.filter((b) => {
     // this view is for selecting new bookings to add, not toggling existing ones
     return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
   })
@@ -74,20 +75,39 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
-        <span>TD: make the realty selectable for multi-realty clients</span>
-        <EntitySelectByDate
-          meta={BookingRenderMeta.builder()
-            .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""))
-            .withHeader("status", () => " ")
-            .build()}
-          fields={["range", "guest", "status"]}
-          entities={bookings}
-          onSave={onSaveClick}
-          onCancel={onCancelClick}
-          isSaving={shouldSave}
-          verb={persistedSelection.length ? "add" : "include"}
-          obscured={!show}
-        />
+        <Gv>
+          {realtyStream.data.realties.length > 1 && (
+            <Autocomplete
+              renderInput={(props) => (
+                <TextField {...props} label={"Property"} variant={"outlined"} />
+              )}
+              options={[
+                ...realtyStream.data.realties.filter((r) => r.client?.id === invoice.client.id),
+              ]}
+              getOptionLabel={(r) => r.realty.name}
+              getOptionSelected={(r) => r.realty.id === realtyBookings.realty.id}
+              blurOnSelect
+              value={realtyBookings}
+              onChange={(_, value) => setRealtyBookings(value)}
+              disableClearable
+            />
+          )}
+          <EntitySelectByDate
+            meta={BookingRenderMeta.builder()
+              .withRender("status", (s) =>
+                s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""
+              )
+              .withHeader("status", () => " ")
+              .build()}
+            fields={["range", "guest", "status"]}
+            entities={bookings}
+            onSave={onSaveClick}
+            onCancel={onCancelClick}
+            isSaving={shouldSave}
+            verb={persistedSelection.length ? "add" : "include"}
+            obscured={!show}
+          />
+        </Gv>
       </AccordionDetails>
     </Accordion>
   )

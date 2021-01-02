@@ -59,7 +59,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
     createInvoice(name, client, valuation)
       .then((v) => {
         setResult(v)
-        router.push(getEditRoute(v)).then()
+        router.replace(getEditRoute(v)).then()
       })
       .catch((e) => setError(e))
       .finally(() => setLoading(false))
