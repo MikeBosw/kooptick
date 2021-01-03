@@ -13,7 +13,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../../lib/screen"
 import { be } from "../../lib/nulls"
 import ContainedIconButton from "../contained-icon-button"
-import { Archive, Delete, RestoreFromTrash } from "@material-ui/icons"
+import { Archive, RestoreFromTrash } from "@material-ui/icons"
 
 type HideShow = "hide" | "show"
 
@@ -251,6 +251,7 @@ export const UnownedRealtiesView: React.FunctionComponent<{
         }) {
           return <RealtyActions entity={entity} onHideShow={onVisibilityChange} state={be(state)} />
         },
+        onRowClick: () => undefined,
       }}
     />
   )

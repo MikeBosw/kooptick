@@ -24,6 +24,10 @@ const STREAM_ALL = gql`
       last_name
       phone_number
       prefs
+      management_rate
+      hostfully_client {
+        blob
+      }
       realtiesByCustomClientId_aggregate {
         aggregate {
           count

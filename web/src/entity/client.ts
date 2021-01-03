@@ -7,6 +7,7 @@ export default interface Client extends Entity<Client> {
   readonly lastName: string
   readonly phoneNumber: string
   readonly email: string
+  readonly managementRate?: number
 }
 
 export const ClientMeta = entityMetaFactory<Client>(() => ({
@@ -22,5 +23,11 @@ export const ClientMeta = entityMetaFactory<Client>(() => ({
     firstName: { name: "First" },
     lastName: { name: "Last" },
     email: { name: "Email" },
+    managementRate: {
+      name: "Management Rate",
+      contentType: "numeric",
+      modifiable: true,
+      contentFormat: "percentage",
+    },
   },
 }))

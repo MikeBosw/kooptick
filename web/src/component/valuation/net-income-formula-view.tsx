@@ -81,6 +81,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     if (!highlight || !unhighlightReady) {
       return
     }
+    valuationTextFieldRef.current?.scrollIntoView()
     const timer = setTimeout(() => {
       setHighlight(false)
     }, 10000)

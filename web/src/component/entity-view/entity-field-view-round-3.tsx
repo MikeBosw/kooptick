@@ -1,7 +1,7 @@
 import { Entity, EntityField, FieldMeta } from "../../entity/entity"
-import { CURRENCY_TEXT, joinTheTruthy, toSentenceCase } from "../../lib/text/text"
+import { NUMBER_WITH_HUNDREDTHS, joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import { InputAdornment, TextField, Theme } from "@material-ui/core"
-import React, { MutableRefObject, ReactElement } from "react"
+import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
 import DateFnsUtils from "@date-io/date-fns"
@@ -105,7 +105,7 @@ export function TextEntityFieldView<
   )
 }
 
-export function DollarEntityFieldView<
+export function NumericEntityFieldView<
   T extends Entity<T>,
   K extends keyof T & EntityField<T>
 >(props: {
@@ -114,9 +114,24 @@ export function DollarEntityFieldView<
   setValue: (v: number) => void
   valueRendered: string
   setValueRendered: (v: string) => void
+  scaleFromRendering: (v: number) => number
   disabled?: boolean
+  startAdornment?: ReactNode
+  endAdornment?: ReactNode
+  className?: string
 }): ReactElement {
-  const { meta, disabled, value, setValue, valueRendered, setValueRendered } = props
+  const {
+    meta,
+    disabled,
+    value,
+    setValue,
+    valueRendered,
+    setValueRendered,
+    startAdornment,
+    endAdornment,
+    scaleFromRendering,
+    className,
+  } = props
   const classes = useStyles()
   return (
     <TextField
@@ -126,12 +141,13 @@ export function DollarEntityFieldView<
         className: joinTheTruthy([
           classes.textFieldMutable,
           classes.textFieldSmallerText,
-          classes.textFieldCents,
+          className,
         ]),
       }}
       variant={"outlined"}
       InputProps={{
-        startAdornment: <InputAdornment position="start">$</InputAdornment>,
+        startAdornment,
+        endAdornment,
       }}
       value={valueRendered}
       onChange={(e) => {
@@ -139,8 +155,8 @@ export function DollarEntityFieldView<
           return
         }
         const newValueRendered = e.target.value
-        const newValue = dollarsToCents(Number(newValueRendered))
-        if (!newValueRendered.match(CURRENCY_TEXT)) {
+        const newValue = scaleFromRendering(Number(newValueRendered))
+        if (!newValueRendered.match(NUMBER_WITH_HUNDREDTHS)) {
           // no error, just block this change. for example, z5abc or 0.0.3
           return
         }
@@ -154,6 +170,48 @@ export function DollarEntityFieldView<
           setValue(newValue)
         }
       }}
+    />
+  )
+}
+
+export function DollarEntityFieldView<
+  T extends Entity<T>,
+  K extends keyof T & EntityField<T>
+>(props: {
+  meta: FieldMeta<T, K>
+  value: number
+  setValue: (v: number) => void
+  valueRendered: string
+  setValueRendered: (v: string) => void
+  disabled?: boolean
+}): ReactElement {
+  const classes = useStyles()
+  return (
+    <NumericEntityFieldView
+      {...props}
+      scaleFromRendering={dollarsToCents}
+      className={classes.textFieldCents}
+      startAdornment={<InputAdornment position={"start"}>$</InputAdornment>}
+    />
+  )
+}
+
+export function PercentEntityFieldView<
+  T extends Entity<T>,
+  K extends keyof T & EntityField<T>
+>(props: {
+  meta: FieldMeta<T, K>
+  value: number
+  setValue: (v: number) => void
+  valueRendered: string
+  setValueRendered: (v: string) => void
+  disabled?: boolean
+}): ReactElement {
+  return (
+    <NumericEntityFieldView
+      {...props}
+      scaleFromRendering={dollarsToCents /* same scale as percent, works; hacky; oh well */}
+      endAdornment={<InputAdornment position={"end"}>%</InputAdornment>}
     />
   )
 }
@@ -274,9 +332,31 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
         disabled={disabled}
       />
     )
-  }
-  if (contentType === "numeric") {
-    console.error(`editable ${contentType} fields are unsupported; field was: ${meta.name}`)
+  } else if (contentType === "numeric") {
+    if (meta.contentFormat === "percentage") {
+      return (
+        <PercentEntityFieldView
+          meta={meta}
+          value={(value as unknown) as number}
+          setValue={(value) => setValue((value as unknown) as T[K])}
+          valueRendered={valueRendered}
+          setValueRendered={setValueRendered}
+          disabled={disabled}
+        />
+      )
+    } else {
+      return (
+        <NumericEntityFieldView
+          meta={meta}
+          value={(value as unknown) as number}
+          setValue={(value) => setValue((value as unknown) as T[K])}
+          valueRendered={valueRendered}
+          setValueRendered={setValueRendered}
+          disabled={disabled}
+          scaleFromRendering={(v) => v}
+        />
+      )
+    }
   }
   return <ImmutableEntityFieldView meta={meta} value={valueRendered} />
 }

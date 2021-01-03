@@ -37,6 +37,7 @@ const INIT_INVOICES = gql`
         last_name
         mailing_address
         phone_number
+        management_rate
         hostfully_client {
           blob
         }
@@ -115,6 +116,7 @@ const STREAM_INVOICES = gql`
         last_name
         mailing_address
         phone_number
+        management_rate
         hostfully_client {
           blob
         }
@@ -193,6 +195,7 @@ const QUERY_ONE = gql`
         last_name
         mailing_address
         phone_number
+        management_rate
         hostfully_client {
           blob
         }
@@ -274,6 +277,7 @@ const CREATE_ONE = gql`
           last_name
           mailing_address
           phone_number
+          management_rate
           hostfully_client {
             blob
           }

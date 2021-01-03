@@ -32,6 +32,7 @@ export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly modifiable?: boolean
   readonly comparator?: (value1: T[K], value2: T[K]) => number
   readonly contentType?: "numeric" | "cents" | "text" | "timestamp" | "complex"
+  readonly contentFormat?: "plain" | "percentage"
   readonly suggestedValue?: T[K]
   // readonly field: K
 }

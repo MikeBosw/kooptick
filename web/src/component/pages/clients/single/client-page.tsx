@@ -3,16 +3,14 @@ import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import ClientRenderMeta from "../../../entity-render/client-render"
-import { getClients } from "../../../../lib/ktg/ktg-client"
 import { useClientStream } from "../../../../lib/data/client-ops"
-import { Card, CardContent, CardHeader, Typography } from "@material-ui/core"
+import { Card, CardContent, CardHeader, Theme, Typography } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import RealtyCompositeRenderMeta from "../../../entity-render/realty-render"
-import { getRealties, getRealty } from "../../../../lib/ktg/ktg-realty"
+import { getRealties } from "../../../../lib/ktg/ktg-realty"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import Gh from "../../../grid/gh"
 
@@ -48,7 +46,13 @@ const ClientPage: React.FunctionComponent = () => {
                 />
               </Gh>
 
-              <span style={{ display: "none" }}>TD: client-specific invoice settings</span>
+              <span />
+
+              <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                Management Rate
+              </Typography>
+
+              <span>TD: set management rate</span>
 
               <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
                 Properties Owned

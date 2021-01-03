@@ -14,4 +14,4 @@ export const joinTheTruthy = (strings: readonly (string | undefined | false | nu
   return filtered.reduce((a, b) => `${a} ${b}`, "").trim()
 }
 
-export const CURRENCY_TEXT = /^-?[0-9]*[.]?[0-9]?[0-9]?$/
+export const NUMBER_WITH_HUNDREDTHS = /^-?[0-9]*[.]?[0-9]?[0-9]?$/

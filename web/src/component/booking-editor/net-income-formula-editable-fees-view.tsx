@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
-import { CURRENCY_TEXT, toSentenceCase } from "../../lib/text/text"
+import { NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib/text/text"
 import {
   Collapse,
   FormControlLabel,
@@ -102,7 +102,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     (valuationTextFieldRef.current as Focusable | null)?.focus()
   }
   const onFeeValueChange = (value: string) => {
-    if (!value.match(CURRENCY_TEXT)) {
+    if (!value.match(NUMBER_WITH_HUNDREDTHS)) {
       return
     }
     console.log(`changed fee "${feeBeingEdited}" to ${value}`)

@@ -122,6 +122,7 @@ const InvoiceView: React.FunctionComponent = () => {
         <CardContent>
           <div className={classes.invoicePageContentContainer}>
             <Gv>
+              TD: link to change the management rate for this client
               <Gh>
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
@@ -142,9 +143,7 @@ const InvoiceView: React.FunctionComponent = () => {
               <span />
               <span />
               <span />
-
               <span style={{ display: "none" }}>TD: link to client-specific invoice settings</span>
-
               <Gh left>
                 <ContainedIconButton
                   wee

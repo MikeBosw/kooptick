@@ -73,12 +73,17 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
         }
       >
         {fields.map((field: EntityField<T>, index) => {
-          if (!entity || !entityRendered || !entityRendered[index]) {
+          if (
+            !entity ||
+            entityRendered === undefined ||
+            entityRendered[index] === undefined ||
+            entityRendered[index] === ""
+          ) {
             return undefined
           }
           const rendered = be(entityRendered[index])
           return (
-            <Gh key={`${field}`}>
+            <Gh left key={`${field}`}>
               <EntityFieldViewV3
                 disabled={isUpdating}
                 meta={meta.fields[field]}

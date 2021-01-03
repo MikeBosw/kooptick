@@ -37,6 +37,10 @@ const STREAM_ALL = gql`
         first_name
         last_name
         phone_number
+        management_rate
+        hostfully_client {
+          blob
+        }
       }
       clientByCustomClientId {
         id
@@ -44,6 +48,10 @@ const STREAM_ALL = gql`
         first_name
         last_name
         phone_number
+        management_rate
+        hostfully_client {
+          blob
+        }
       }
       bookings(
         where: {
@@ -91,6 +99,10 @@ const UPSERT_REALTY_CLIENTS = gql`
           first_name
           last_name
           phone_number
+          management_rate
+          hostfully_client {
+            blob
+          }
         }
         clientByCustomClientId {
           id
@@ -98,6 +110,10 @@ const UPSERT_REALTY_CLIENTS = gql`
           first_name
           last_name
           phone_number
+          management_rate
+          hostfully_client {
+            blob
+          }
         }
         bookings(
           where: {
