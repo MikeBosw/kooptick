@@ -116,14 +116,16 @@ const NamedFeesView: React.FunctionComponent<{
   // TODO: (do not commit) when this text changes, the income formula should change; need callback
   const [feeNameText, setFeeNameText] = useState(feeToEdit?.displayName)
   const [feeNameError, setFeeNameError] = useState(false)
-  const [errorMsg, setErrorMsg] = useState("")
+  const [flashMsg, setFlashMsg] = useState("")
+  const [isFlashMsgError, setIsFlashMsgError] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => {
       setFeeNameError(false)
-      setErrorMsg("")
+      setFlashMsg("")
+      setIsFlashMsgError(false)
     }, 10000)
     return () => clearTimeout(timer)
-  }, [errorMsg])
+  }, [flashMsg])
   useEffect(() => {
     if (!needsFocus) {
       return
@@ -146,7 +148,15 @@ const NamedFeesView: React.FunctionComponent<{
     setFeeToEdit(undefined)
   }, [closing])
 
-  const persist = (getValuation: () => BookingValuation, msgIfFailed: string) => {
+  const setErrorMsg = (error: string) => {
+    setFlashMsg(error)
+    setIsFlashMsgError(true)
+  }
+  const persist = (
+    getValuation: () => BookingValuation,
+    msgIfFailed: string,
+    msgIfSuccess?: string
+  ) => {
     let newValuation: BookingValuation
     try {
       newValuation = getValuation()
@@ -156,6 +166,11 @@ const NamedFeesView: React.FunctionComponent<{
     }
     setAwaitingUpdate(newValuation)
     updateValuation(newValuation)
+      .then(() => {
+        if (msgIfSuccess) {
+          setFlashMsg(msgIfSuccess)
+        }
+      })
       .catch((e) => {
         alerter.tellKooptian(e instanceof AlertError ? toSentenceCase(e.message) : msgIfFailed)
         console.log("failed to update valuation:", e)
@@ -195,6 +210,8 @@ const NamedFeesView: React.FunctionComponent<{
       () => newValuation,
       "Sorry! Could not add a new fee.\nPlease wait a minute and try again."
     )
+    setFlashMsg("Update your Booking Income formula to include the new fee.")
+    onNetIncomeConflict()
   }
   const toAmountText = (fee: KooptianFee): string => {
     if (fee.valueFormat === "percentage" && !isNaN(Number(fee.expression))) {
@@ -258,10 +275,11 @@ const NamedFeesView: React.FunctionComponent<{
       "Sorry! Could not delete fee.\nPlease wait a minute and try again."
     )
   }
+  const helperMessage = flashMsg || "One-off fees, like repairs and lawn care, do not go here."
   return (
     <Card variant={"outlined"}>
       <Gv>
-        <CardDescription>Would you like to change or add any standard fees?</CardDescription>
+        <CardDescription>Would you like to change or add anything?</CardDescription>
         <CardContent className={classes.valuationEditorCardContent}>
           <Gv>
             <Table size={"small"} cellSpacing={0}>
@@ -387,13 +405,17 @@ const NamedFeesView: React.FunctionComponent<{
             </Table>
             <Gv squish>
               <Gh>
-                <FormHelperText error={!!errorMsg}>
-                  {errorMsg || "These are the routine fees that apply to most bookings."}
-                </FormHelperText>
-              </Gh>
-              <Gh>
-                <FormHelperText error={!!errorMsg}>
-                  {errorMsg ? " " : "One-off fees, like repair and lawn care, go elsewhere."}
+                <FormHelperText
+                  style={
+                    !!flashMsg && !isFlashMsgError
+                      ? {
+                        color: "green",
+                      }
+                      : {}
+                  }
+                  error={!!flashMsg && isFlashMsgError}
+                >
+                  {helperMessage}
                 </FormHelperText>
               </Gh>
             </Gv>

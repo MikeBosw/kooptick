@@ -104,7 +104,18 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         const msg = "You can edit your Booking Income formula here.            "
         return msg.substring(0, Math.round(msg.length * secondHalf)) || " "
       }
-      return " "
+      const missingCustomFee = valuation.namedFees.find((f) => {
+        if (f.kind === "fee-vendor" || f.omitFromIncomeExplanation || f.indelible || f.advanced) {
+          return false
+        }
+        if (valuation.netIncome.expression.indexOf(f.getId()) < 0) {
+          return true
+        }
+      })
+      if (missingCustomFee) {
+        return `Should you include "${missingCustomFee.getId()}" here?`
+      }
+      return "You don't have to change this. (But you can.)"
     }
     return "You can use the terms below, as well as numbers."
   }

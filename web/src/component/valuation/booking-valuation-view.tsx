@@ -7,6 +7,7 @@ import { Typography } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
+import Banner from "../banner/banner"
 
 const useStyles = makeStyles((theme: Theme) => ({
   explanation: {
@@ -25,14 +26,16 @@ const BookingValuationView: React.FunctionComponent<{
   const [active, setActive] = useState<"named-fees" | "net-income-formula">()
   return (
     <Gv spacious>
-      <Typography className={classes.explanation}>
-        Your <b>management rate</b> is the percentage you earn of each booking&apos;s income.
-      </Typography>
-      <span />
-      <Typography className={classes.explanation}>
-        The <b>cleaning fee</b> is what you charge for a standard cleaning.
-      </Typography>
-      <span />
+      <Banner value={"Define Standard Fees"} />
+      <Gv>
+        <Typography variant={"body2"} className={classes.explanation}>
+          <b>Cleaning Fee</b> is what you charge for a standard cleaning.
+        </Typography>
+        <span />
+        <Typography variant={"body2"} className={classes.explanation}>
+          <b>Management Rate</b> is the percentage you earn of booking income.
+        </Typography>
+      </Gv>
       <NamedFeesView
         closing={closing || active === "net-income-formula"}
         valuation={valuation}
@@ -46,11 +49,7 @@ const BookingValuationView: React.FunctionComponent<{
         onBeginEdit={() => setActive("named-fees")}
       />
       <span />
-      <Typography className={classes.explanation}>
-        <b>Client booking income</b> is what the client earns. Most likely, you don&apos;t need to
-        change this formula.
-      </Typography>
-      <span />
+      <Banner value={"Define Booking Income"} />
       <NetIncomeFormulaView
         closing={closing || active === "named-fees"}
         valuation={valuation}
@@ -58,6 +57,11 @@ const BookingValuationView: React.FunctionComponent<{
         setHighlight={setHighlightNetIncome}
         onBeginEdit={() => setActive("net-income-formula")}
       />
+      <Gv>
+        <Typography variant={"body2"} className={classes.explanation}>
+          <b>Booking Income</b> is what the client earns from each payout.
+        </Typography>
+      </Gv>
     </Gv>
   )
 }
