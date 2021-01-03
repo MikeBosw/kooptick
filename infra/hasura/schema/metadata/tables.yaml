@@ -286,6 +286,7 @@
       - kooptian_id
       - last_name
       - mailing_address
+      - management_rate
       - phone_number
       - prefs
       filter:
@@ -297,6 +298,7 @@
   - role: kooptian
     permission:
       columns:
+      - management_rate
       - prefs
       filter:
         kooptian:
