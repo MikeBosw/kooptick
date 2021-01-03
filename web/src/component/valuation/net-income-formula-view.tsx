@@ -115,7 +115,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       if (missingCustomFee) {
         return `Should you include "${missingCustomFee.getId()}" here?`
       }
-      return "You don't have to change this. (But you can.)"
+      return "You probably don't need to change this."
     }
     return "You can use the terms below, as well as numbers."
   }
@@ -192,7 +192,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{
           }}
         >
           <Gv>
-            <CardDescription>What does the client earn for a typical booking?</CardDescription>
+            <CardDescription>
+              What does the <b>client</b> earn for a typical booking?
+            </CardDescription>
             <CardContent className={classes.valuationEditorCardContent}>
               <Gv>
                 <Gh>
