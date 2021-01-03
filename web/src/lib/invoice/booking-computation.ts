@@ -342,6 +342,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         expression: "125",
         description: "cleaning fee paid by guest",
         indelible: true,
+        valueFormat: "dollar",
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -350,6 +351,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         description: "the rate you charge clients",
         indelible: true,
         omitFromIncomeExplanation: true,
+        valueFormat: "percentage",
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -357,6 +359,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         expression: `${BOOKING_COST} - airbnb_fee + ${CLEANING_FEE}`,
         description: "the payout amount from Airbnb",
         advanced: true,
+        valueFormat: "dollar",
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -364,6 +367,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         expression: `(${PAYOUT} - ${CLEANING_FEE}) * management_rate`,
         description: `(${PAYOUT} - ${CLEANING_FEE}) * management_rate`,
         uneditable: true,
+        valueFormat: "dollar",
       }),
       {
         ...createBookingFee({
@@ -372,6 +376,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
           description: "Airbnb's service fee, if any",
           advanced: true,
+          valueFormat: "dollar",
         }),
       },
     ],

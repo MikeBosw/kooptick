@@ -4,6 +4,7 @@ import {
   Card,
   CardContent,
   FormHelperText,
+  InputAdornment,
   Table,
   TableBody,
   TableCell,
@@ -43,7 +44,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginBottom: theme.spacing() * 2,
   },
   textFieldShort: {
-    width: theme.spacing() * 8,
+    width: theme.spacing() * 9,
   },
   textFieldLong: {
     width: theme.spacing() * 30,
@@ -59,7 +60,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     fontSize: "0.875rem",
     textAlign: "center",
     marginTop: theme.spacing() * 0.5,
-    paddingTop: theme.spacing() * 0.875,
+    paddingTop: theme.spacing() * 0.625,
     paddingBottom: theme.spacing(),
     color: theme.palette.text.primary,
   },
@@ -168,7 +169,7 @@ const NamedFeesView: React.FunctionComponent<{
     }
     setFeeToEdit(f)
     if (feeToEdit !== f) {
-      setAmountText(f.expression)
+      setAmountText(toAmountText(f))
       setFeeNameText(f.displayName)
     }
     if (field === undefined) {
@@ -188,15 +189,28 @@ const NamedFeesView: React.FunctionComponent<{
       displayName: newFeeName,
       expression: "0",
       description: "",
+      valueFormat: "dollar",
     })
     persist(
       () => newValuation,
       "Sorry! Could not add a new fee.\nPlease wait a minute and try again."
     )
   }
+  const toAmountText = (fee: KooptianFee): string => {
+    if (fee.valueFormat === "percentage" && !isNaN(Number(fee.expression))) {
+      return `${Number(fee.expression) * 100}`
+    }
+    return fee.expression
+  }
+  const fromAmountText = (fee: KooptianFee, amount: string): string => {
+    if (fee.valueFormat === "percentage" && !isNaN(Number(amount))) {
+      return `${Number(amount) / 100}`
+    }
+    return amount
+  }
   const onSave = () => {
     const displayName = be(feeNameText).trim() || ""
-    const amount = be(amountText)
+    const amount = fromAmountText(be(feeToEdit), be(amountText))
     if (!displayName.length) {
       setFeeNameError(true)
       setErrorMsg("A fee's name cannot be blank.")
@@ -208,6 +222,7 @@ const NamedFeesView: React.FunctionComponent<{
         expression: amount,
         displayName,
         description: "",
+        valueFormat: be(feeToEdit).valueFormat,
       }).getId()
       const conflict = valuation.namedFees.find((f) => f.getId() === newId && f !== feeToEdit)
       if (conflict) {
@@ -315,13 +330,15 @@ const NamedFeesView: React.FunctionComponent<{
                           <TextField
                             size={"small"}
                             variant={"outlined"}
-                            value={isEditingThis ? amountText : f.expression}
+                            value={isEditingThis ? amountText : toAmountText(f)}
                             className={`${classes.textFieldShort}${
                               hideBorder ? " " + CommonCss.hideTextFieldBorder : ""
                             }`}
                             inputProps={{
                               className: classes.textInputLikeTypography,
-
+                              style: {
+                                textAlign: f.valueFormat === "dollar" ? "right" : "left",
+                              },
                               onKeyPress: (e) => {
                                 if (e.key !== "Enter") {
                                   return
@@ -330,7 +347,14 @@ const NamedFeesView: React.FunctionComponent<{
                                 onSave()
                               },
                             }}
-                            InputProps={{}}
+                            InputProps={{
+                              startAdornment: f.valueFormat === "dollar" && (
+                                <InputAdornment position="start">$</InputAdornment>
+                              ),
+                              endAdornment: f.valueFormat === "percentage" && (
+                                <InputAdornment position="end">%</InputAdornment>
+                              ),
+                            }}
                             inputRef={isEditingThis ? amountTextFieldRef : undefined}
                             onFocus={() => {
                               startEditing(f)
@@ -361,11 +385,18 @@ const NamedFeesView: React.FunctionComponent<{
                   })}
               </TableBody>
             </Table>
-            <Gh>
-              <FormHelperText error={!!errorMsg}>
-                {errorMsg || "These are the routine fees that apply to most bookings."}
-              </FormHelperText>
-            </Gh>
+            <Gv squish>
+              <Gh>
+                <FormHelperText error={!!errorMsg}>
+                  {errorMsg || "These are the routine fees that apply to most bookings."}
+                </FormHelperText>
+              </Gh>
+              <Gh>
+                <FormHelperText error={!!errorMsg}>
+                  {errorMsg ? " " : "One-off fees, like repair and lawn care, go elsewhere."}
+                </FormHelperText>
+              </Gh>
+            </Gv>
           </Gv>
         </CardContent>
       </Gv>

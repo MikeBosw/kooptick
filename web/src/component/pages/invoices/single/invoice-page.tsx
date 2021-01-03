@@ -142,6 +142,9 @@ const InvoiceView: React.FunctionComponent = () => {
               <span />
               <span />
               <span />
+
+              <span style={{ display: "none" }}>TD: link to client-specific invoice settings</span>
+
               <Gh left>
                 <ContainedIconButton
                   wee

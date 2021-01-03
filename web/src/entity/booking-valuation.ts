@@ -12,6 +12,7 @@ export type KooptianFee = {
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
   overrideCents?: number
+  valueFormat: "percentage" | "dollar"
 }
 
 export type VendorFee = {
@@ -27,6 +28,7 @@ export type VendorFee = {
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
   overrideCents?: number
+  valueFormat: "percentage" | "dollar"
 }
 
 export type BookingValuationFormula = {

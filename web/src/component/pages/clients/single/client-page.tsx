@@ -47,6 +47,9 @@ const ClientPage: React.FunctionComponent = () => {
                   embed
                 />
               </Gh>
+
+              <span style={{ display: "none" }}>TD: client-specific invoice settings</span>
+
               <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
                 Properties Owned
               </Typography>

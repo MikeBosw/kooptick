@@ -65,8 +65,8 @@ const InvoicesPage: React.FunctionComponent = () => {
               return (
                 <FormControlLabel
                   labelPlacement={"start"}
-                  control={<Switch checked={showArchived} onChange={toggleShowArchived} />}
-                  label="Archived"
+                  control={<Switch checked={!showArchived} onChange={toggleShowArchived} />}
+                  label="Hide Archived"
                 />
               )
             },
