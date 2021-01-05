@@ -27,7 +27,7 @@ const styles = (theme: Theme) => ({
     fontSize: theme.typography.body2.fontSize,
   },
   directionFormControl: {
-    left: theme.spacing() * 1.5,
+    left: theme.spacing() * 2,
   },
   menuItem: {
     fontSize: theme.typography.body2.fontSize,
@@ -64,6 +64,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const { data: disbursement } = valuationStore.getOrCreateDisbursementDefault()
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   const [valuation, setValuation] = useState(entity.valuation)
+  const [bookingValuation, setBookingValuation] = useState(entity.defaultBookingValuation)
   const [triggerUpdate, setTriggerUpdate] = useState(false)
   useEffect(() => {
     const interval = setInterval(() => {
@@ -87,20 +88,34 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     if (!entity || !invoice) {
       return
     }
-    const entityDirection = entity.valuation.formula.direction
-    const valuationDirection = valuation.formula.direction
-    if (entity.name === invoice.name && entityDirection === valuationDirection) {
+    const oldDirection = entity.valuation.formula.direction
+    const newDirection = valuation.formula.direction
+    const oldBookingValuationId = entity.defaultBookingValuation.id
+    const newBookingValuationId = bookingValuation.id
+    if (
+      entity.name === invoice.name &&
+      oldDirection === newDirection &&
+      oldBookingValuationId === newBookingValuationId
+    ) {
       return
     }
     if (entity.name !== invoice.name) {
-      console.log(`updating invoice name from ${entity.name} to ${invoice.name}`)
+      console.log(`invoice name: ${entity.name} -> ${invoice.name}`)
     }
-    if (entityDirection !== valuationDirection) {
-      console.log(`updating invoice direction from ${entityDirection} to ${valuationDirection}`)
+    if (oldBookingValuationId !== newBookingValuationId) {
+      console.log(`invoice booking valuation: ${oldBookingValuationId} -> ${newBookingValuationId}`)
+    }
+    if (oldDirection !== newDirection) {
+      console.log(`invoice direction: ${oldDirection} -> ${newDirection}`)
       setIsUpdatingDirection(true)
     }
     setIsUpdating(true)
-    updateInvoice(entity, { ...entity, name: invoice.name, valuation }).finally(() => {
+    updateInvoice(entity, {
+      ...entity,
+      name: invoice.name,
+      valuation,
+      defaultBookingValuation: bookingValuation,
+    }).finally(() => {
       setIsUpdating(false)
       setIsUpdatingDirection(false)
     })
