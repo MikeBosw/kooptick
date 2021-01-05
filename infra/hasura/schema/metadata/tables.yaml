@@ -229,6 +229,9 @@
     schema: public
     name: client
   object_relationships:
+  - name: booking_valuation
+    using:
+      foreign_key_constraint_on: default_booking_valuation_id
   - name: hostfully_client
     using:
       manual_configuration:
@@ -280,15 +283,16 @@
   - role: kooptian
     permission:
       columns:
-      - email
-      - first_name
       - id
       - kooptian_id
+      - first_name
       - last_name
+      - email
       - mailing_address
-      - management_rate
       - phone_number
       - prefs
+      - management_rate
+      - default_booking_valuation_id
       filter:
         kooptian:
           username:
@@ -298,6 +302,7 @@
   - role: kooptian
     permission:
       columns:
+      - default_booking_valuation_id
       - management_rate
       - prefs
       filter:
