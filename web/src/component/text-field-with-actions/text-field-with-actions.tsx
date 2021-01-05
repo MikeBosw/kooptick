@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Gh from "../grid/gh"
 import TextFieldLikeLabel, { Adornable } from "../text-field-like-label"
 import DatumActionWidget from "../datum-action-widget"
@@ -16,6 +16,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 }))
 
 const TextFieldWithActions: React.FunctionComponent<{
+  startInEditModeAndGrabFocus?: boolean
   defaultValue: string
   disabled?: boolean
   onSave: (value: string) => Promise<void>
@@ -30,6 +31,7 @@ const TextFieldWithActions: React.FunctionComponent<{
   textFieldProps?: { className?: string; numeric?: boolean } & Adornable
   helperMessage?: string | false
 }> = ({
+  startInEditModeAndGrabFocus,
   defaultValue,
   disabled,
   onSave: onSaveProp,
@@ -50,7 +52,23 @@ const TextFieldWithActions: React.FunctionComponent<{
   const [errorMsg, setErrorMsg] = useState("")
   const [value, setValue] = useState(valueToRendering(defaultValue))
   const inputRef = useRef()
+  const [grabbedFocusOnInit, setGrabbedFocusOnInit] = useState(false)
   const classes = useStyles()
+  useEffect(() => {
+    if (!startInEditModeAndGrabFocus) {
+      return
+    }
+    if (grabbedFocusOnInit) {
+      return
+    }
+    const input = inputRef.current
+    if (!input) {
+      return
+    }
+    setIsEditing(true)
+    onBeginToEdit()
+    setGrabbedFocusOnInit(true)
+  }, [startInEditModeAndGrabFocus, inputRef.current, grabbedFocusOnInit])
 
   const onBeginToEdit = () => {
     const input = inputRef.current

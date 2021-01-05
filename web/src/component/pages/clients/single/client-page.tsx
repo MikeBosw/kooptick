@@ -36,6 +36,7 @@ const ClientManagementRateEditor: React.FunctionComponent<{
   defaultValuation: BookingValuation
   clientValuation: BookingValuation | undefined
 }> = ({ entity: client, defaultValuation, clientValuation }) => {
+  const router = useRouter()
   const updateClient = useUpdateClient()
   const valuationStore = useValuationStore()
   const { data: valuation } = valuationStore.getOrCreateBookingValuationForClient(
@@ -48,8 +49,15 @@ const ClientManagementRateEditor: React.FunctionComponent<{
   }
   const applyUpdate = async (newValuation: BookingValuation) =>
     await updateClient({ ...client }, newValuation)
+  const startInEditModeAndGrabFocus = !!window && window.location.hash === "managementRate"
 
-  return <ManagementRateEditor onValuationUpdated={applyUpdate} valuation={valuation} />
+  return (
+    <ManagementRateEditor
+      onValuationUpdated={applyUpdate}
+      valuation={valuation}
+      startInEditModeAndGrabFocus={startInEditModeAndGrabFocus}
+    />
+  )
 }
 
 const ClientPage: React.FunctionComponent = () => {

@@ -9,13 +9,15 @@ import { NUMBER_WITH_HUNDREDTHS } from "../../lib/text/text"
 const ManagementRateEditor: React.FunctionComponent<{
   valuation: BookingValuation
   onValuationUpdated: (v: BookingValuation) => Promise<unknown>
-}> = ({ valuation, onValuationUpdated }) => {
+  startInEditModeAndGrabFocus?: boolean
+}> = ({ valuation, onValuationUpdated, startInEditModeAndGrabFocus }) => {
   const updateValuation = useUpdateBookingValuation()
   const managementRateAsFee = be(
     valuation.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)
   ) as KooptianFee
   return (
     <TextFieldWithActions
+      startInEditModeAndGrabFocus={startInEditModeAndGrabFocus}
       weeButtons={true}
       label={"Management Rate"}
       defaultValue={`${managementRateAsFee.expression}`}

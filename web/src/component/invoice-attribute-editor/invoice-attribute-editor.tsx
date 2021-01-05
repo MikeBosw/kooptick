@@ -14,12 +14,12 @@ import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import ContainedIconButton from "../contained-icon-button"
-import { ZoomIn } from "@material-ui/icons"
+import { Edit } from "@material-ui/icons"
 import { useRouter } from "next/router"
-import TextFieldLikeLabel from "../text-field-like-label"
 import { MANAGEMENT_RATE } from "../../lib/invoice/booking-computation"
 import { KooptianFee } from "../../entity/booking-valuation"
 import TextFieldAsLabel from "../text-field-as-label"
+import Confirm from "../confirm/confirm"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -73,6 +73,9 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   const [valuation, setValuation] = useState(entity.valuation)
   const [triggerUpdate, setTriggerUpdate] = useState(false)
+  const [showEditManagementRateConfirmation, setShowEditManagementRateConfirmation] = useState(
+    false
+  )
   useEffect(() => {
     const interval = setInterval(() => {
       updateInvoiceIfNecessary()
@@ -142,19 +145,31 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
 
   return (
     <Gh>
+      <Confirm
+        open={showEditManagementRateConfirmation}
+        onConfirm={() => {
+          router.push(`/clients/${invoice.client.id}#managementRate`).then()
+        }}
+        onCancel={() => setShowEditManagementRateConfirmation(false)}
+        title={"Edit Management Rate"}
+      >
+        {`To edit the management rate for ${invoice.client.name}, you will now be taken to the
+           Client Details page.`}
+      </Confirm>
       <Gv>
         <Gh left>
-          <ImmutableEntityFieldView meta={meta.fields.client} value={be(invoiceRendered.client)} />
+          <TextFieldAsLabel value={managementRate} label={"Management Rate"} />
           <ContainedIconButton
-            color={"primary"}
+            color={"secondary"}
             onClick={() => {
-              router.push(`/clients/${invoice.client.id}`).then()
+              setShowEditManagementRateConfirmation(true)
             }}
             wee
           >
-            <ZoomIn fontSize={"small"} />
+            <Edit fontSize={"small"} />
           </ContainedIconButton>
         </Gh>
+        <ImmutableEntityFieldView meta={meta.fields.client} value={be(invoiceRendered.client)} />
         <TextEntityFieldView
           meta={meta.fields.name}
           value={invoice.name}
@@ -191,7 +206,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
               : "The client owes me profits."}
           </FormHelperText>
         </FormControl>
-        <TextFieldAsLabel value={managementRate} label={"Management Rate"} />
       </Gv>
     </Gh>
   )
