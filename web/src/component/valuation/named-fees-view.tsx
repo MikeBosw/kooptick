@@ -286,7 +286,7 @@ const NamedFeesView: React.FunctionComponent<{
               <TableHead>
                 <TableRow>
                   <TableCell className={classes.tightTableHeadCell} align={"center"}>
-                    <Typography variant={"overline"}>Name</Typography>
+                    <Typography variant={"overline"}>Standard Fee</Typography>
                   </TableCell>
                   <TableCell className={classes.tightTableHeadCell} align={"center"}>
                     <Typography variant={"overline"}>Amount</Typography>

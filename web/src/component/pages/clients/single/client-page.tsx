@@ -3,7 +3,7 @@ import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import ClientRenderMeta from "../../../entity-render/client-render"
-import { useClientStream } from "../../../../lib/data/client-ops"
+import { useClientStream, useUpdateClient } from "../../../../lib/data/client-ops"
 import { Card, CardContent, CardHeader, Theme, Typography } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
@@ -13,6 +13,11 @@ import RealtyCompositeRenderMeta from "../../../entity-render/realty-render"
 import { getRealties } from "../../../../lib/ktg/ktg-realty"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import Gh from "../../../grid/gh"
+import TextFieldWithActions from "../../../text-field-with-actions/text-field-with-actions"
+import WithEntity from "../../../entity-view/with-entity"
+import { getClient } from "../../../../lib/ktg/ktg-client"
+import Client from "../../../../entity/client"
+import { NUMBER_WITH_HUNDREDTHS } from "../../../../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   clientInfoContainer: {
@@ -22,6 +27,30 @@ const useStyles = makeStyles((theme: Theme) => ({
     height: "14vh",
   },
 }))
+
+const ManagementRateEditor: React.FunctionComponent<{ entity: Client }> = ({ entity: client }) => {
+  const updateClient = useUpdateClient()
+  return (
+    <TextFieldWithActions
+      defaultValue={`${client.managementRate}`}
+      onSave={async (r) => {
+        if (isNaN(Number(r))) {
+          throw new Error("Must be numeric.")
+        }
+        await updateClient({ ...client, managementRate: isNaN(Number(r)) ? undefined : Number(r) })
+      }}
+      render={{
+        allowInput: (s) => !!s.match(NUMBER_WITH_HUNDREDTHS),
+        valueToRendering: (s) => `${Math.round(Number(s) * 10000) / 100}`,
+        renderingToValue: (s) => `${Number(s) / 100}`,
+      }}
+      textFieldProps={{
+        adornWithPercent: true,
+        numeric: true,
+      }}
+    />
+  )
+}
 
 const ClientPage: React.FunctionComponent = () => {
   const classes = useStyles()
@@ -52,7 +81,16 @@ const ClientPage: React.FunctionComponent = () => {
                 Management Rate
               </Typography>
 
-              <span>TD: set management rate</span>
+              <Gh left>
+                <WithEntity
+                  meta={ClientRenderMeta.create()}
+                  useStream={useClientStream}
+                  getEntity={(data) => getClient(data, `${id}`)}
+                  component={ManagementRateEditor}
+                />
+              </Gh>
+
+              <span />
 
               <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
                 Properties Owned

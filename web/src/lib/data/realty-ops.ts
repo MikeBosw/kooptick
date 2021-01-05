@@ -2,9 +2,7 @@ import { gql, useMutation, useSubscription } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import {
-  CreateActivityMutation,
   StreamRealtiesSubscription,
-  Realty as RealtyFromKtg,
   UpsertRealtyClientsMutation,
   UpsertRealtyClientsMutationVariables,
 } from "../../generated/graphql"
@@ -17,9 +15,6 @@ import { clientFromKtg } from "./transform/client-transform"
 import { bookingFromKtg } from "./transform/booking-transform"
 import { realtyFromKtg } from "./transform/realty-transform"
 import RealtyComposite from "../../entity/realty-composite"
-import { useUpdate } from "./data-ops"
-
-import { be } from "../nulls"
 
 let cached: KooptianRealties | undefined
 

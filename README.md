@@ -10,8 +10,7 @@
   be able to create custom clients.)
 
 ### Summary of major missing pieces
-* Kooptian assistance with data, e.g., assignment of clients to realties (/onboard/verify) 
-* Creation of invoice PDFs
+* Make the client commission rate editable
 * Scouring of the data
 * Productionization: test multiple non-admin users, test Jooptick stability > 48h, make the launch
   and termination super easy.

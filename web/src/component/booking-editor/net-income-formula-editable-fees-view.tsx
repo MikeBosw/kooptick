@@ -287,7 +287,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                       <TextFieldLikeLabel
                         wee
                         editable
-                        cents
+                        numeric
                         adornWithDollar
                         disabled={isUpdating}
                         value={
@@ -360,7 +360,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                           <TextFieldLikeLabel
                             wee
                             editable
-                            cents
+                            numeric
                             adornWithDollar
                             disabled={isUpdating}
                             value={editedValue}

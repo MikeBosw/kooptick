@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState } from "react"
+import React, { FunctionComponent, MutableRefObject, useState } from "react"
 import { InputAdornment, TextField, Theme } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import CommonCss from "../styles/Common.module.css"
@@ -15,56 +15,75 @@ const useStyles = makeStyles((theme: Theme) => ({
   textInputReadOnly: {
     color: theme.palette.text.primary,
   },
-  centsTextField: {
+  numericTextField: {
     width: theme.spacing() * 15,
   },
-  centsTextFieldWee: {
+  numericTextFieldWee: {
     width: theme.spacing() * 10,
   },
-  centsTextFieldWeeAdorned: {
+  numericTextFieldWeeAdorned: {
     width: theme.spacing() * 12,
   },
+  alignPercent: {},
 }))
 
-const TextFieldLikeLabel: FunctionComponent<{
-  label?: string
-  value: string
-  helperText?: string
-  className?: string
-  editable?: boolean
-  cents?: boolean
-  wee?: boolean
-  isEditingEvenIfBlurred?: boolean
-  disabled?: boolean
-  adornWithDollar?: boolean
-  onFocus?: () => void
-  onBlur?: () => void
-  onChange?: (value: string) => void
-}> = ({
+export type Adornable =
+  | {
+      adornWithDollar?: true
+      adornWithPercent?: undefined
+    }
+  | {
+      adornWithDollar?: undefined
+      adornWithPercent?: true
+    }
+const TextFieldLikeLabel: FunctionComponent<
+  {
+    label?: string
+    value: string
+    helperText?: string
+    className?: string
+    editable?: boolean
+    numeric?: boolean
+    wee?: boolean
+    isEditingEvenIfBlurred?: boolean
+    disabled?: boolean
+    onFocus?: () => void
+    onBlur?: () => void
+    onSubmit?: () => void
+    onChange?: (value: string) => void
+    inputRef?: MutableRefObject<unknown>
+    error?: boolean
+  } & Adornable
+> = ({
   label,
   value,
   helperText,
   className,
   editable,
-  cents,
+  numeric,
   wee,
   isEditingEvenIfBlurred,
   disabled,
   adornWithDollar,
+  adornWithPercent,
   onFocus,
   onBlur,
   onChange,
+  onSubmit,
+  inputRef,
+  error,
 }) => {
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
-  const centsFieldClass = cents
+  const numericFieldClass = numeric
     ? wee
-      ? adornWithDollar
-        ? classes.centsTextFieldWeeAdorned
-        : classes.centsTextFieldWee
-      : classes.centsTextField
+      ? adornWithDollar || adornWithPercent
+        ? classes.numericTextFieldWeeAdorned
+        : classes.numericTextFieldWee
+      : classes.numericTextField
     : ""
   const weeInputClass = wee ? classes.smallText : ""
+  const textAlignClass = numeric && adornWithPercent ? classes.alignPercent : undefined
   const hideBorderClass = !isFocused && !isEditingEvenIfBlurred ? CommonCss.hideTextFieldBorder : ""
   const setFocus = (isFocusedNow: boolean) => {
     const wasFocused = isFocused
@@ -86,12 +105,15 @@ const TextFieldLikeLabel: FunctionComponent<{
       size={"small"}
       focused={!editable ? false : undefined}
       inputProps={{
-        className: `${joinTheTruthy([classes.textInputReadOnly, weeInputClass])}`,
+        className: `${joinTheTruthy([classes.textInputReadOnly, weeInputClass, textAlignClass])}`,
       }}
       InputProps={{
         readOnly: !editable,
         startAdornment: adornWithDollar ? (
           <InputAdornment position="start">$</InputAdornment>
+        ) : undefined,
+        endAdornment: adornWithPercent ? (
+          <InputAdornment position="end">%</InputAdornment>
         ) : undefined,
       }}
       disabled={disabled}
@@ -100,15 +122,23 @@ const TextFieldLikeLabel: FunctionComponent<{
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
       onChange={(e) => emitChange(e.target.value)}
+      onSubmit={onSubmit}
+      onKeyPress={(e) => {
+        if (onSubmit && e.key === "Enter") {
+          onSubmit()
+        }
+      }}
       variant={"outlined"}
       className={`${joinTheTruthy([
         classes.textField,
         className,
-        centsFieldClass,
+        numericFieldClass,
         hideBorderClass,
       ])}`}
       helperText={helperText}
+      inputRef={inputRef}
       FormHelperTextProps={{}}
+      error={error}
     />
   )
 }
