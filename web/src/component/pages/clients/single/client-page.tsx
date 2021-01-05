@@ -49,7 +49,7 @@ const ClientManagementRateEditor: React.FunctionComponent<{
   }
   const applyUpdate = async (newValuation: BookingValuation) =>
     await updateClient({ ...client }, newValuation)
-  const startInEditModeAndGrabFocus = !!window && window.location.hash === "managementRate"
+  const startInEditModeAndGrabFocus = !!window && window.location.hash === "#managementRate"
 
   return (
     <ManagementRateEditor

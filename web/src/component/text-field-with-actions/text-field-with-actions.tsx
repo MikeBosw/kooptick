@@ -66,8 +66,15 @@ const TextFieldWithActions: React.FunctionComponent<{
       return
     }
     setIsEditing(true)
-    onBeginToEdit()
-    setGrabbedFocusOnInit(true)
+    const timeout = setTimeout(() => {
+      const current = inputRef.current
+      if (!current) {
+        return
+      }
+      (current as Focusable).focus()
+      setGrabbedFocusOnInit(true)
+    })
+    return () => clearTimeout(timeout)
   }, [startInEditModeAndGrabFocus, inputRef.current, grabbedFocusOnInit])
 
   const onBeginToEdit = () => {
