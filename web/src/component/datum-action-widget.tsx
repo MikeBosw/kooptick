@@ -22,10 +22,10 @@ const useStyles = makeStyles((theme: Theme) => ({
   deleteButton: {},
 }))
 
-const DeleteButtonSpacer: React.FunctionComponent = () => {
+const DeleteButtonSpacer: React.FunctionComponent<{ wee: boolean }> = ({ wee }) => {
   const classes = useStyles()
   return (
-    <ContainedIconButton disabled={true} className={classes.deleteButton} hidden>
+    <ContainedIconButton wee={wee} disabled={true} className={classes.deleteButton} hidden>
       <Delete fontSize={"small"} />
     </ContainedIconButton>
   )
@@ -40,6 +40,7 @@ const DatumActionWidget: React.FunctionComponent<{
   onCancel: () => void
   onDelete?: () => void
   alwaysFullSize?: boolean
+  wee?: boolean
 }> = ({
   isEditing,
   disabled,
@@ -49,15 +50,17 @@ const DatumActionWidget: React.FunctionComponent<{
   onCancel,
   onDelete,
   alwaysFullSize,
+  wee,
 }) => {
   const classes = useStyles()
   return (
     <Gh right squish>
       {alwaysFullSize && !onDelete && <span>&nbsp;</span>}
-      {alwaysFullSize && !onDelete && <DeleteButtonSpacer />}
+      {alwaysFullSize && !onDelete && <DeleteButtonSpacer wee={!!wee} />}
       <Fade in={isEditing}>
         <div>
           <ContainedIconButton
+            wee={wee}
             color={"default"}
             className={classes.undoButton}
             disabled={disabled || !isEditing}
@@ -69,6 +72,7 @@ const DatumActionWidget: React.FunctionComponent<{
       </Fade>
       &nbsp;
       <ContainedIconButton
+        wee={wee}
         color={"secondary"}
         disabled={disabled || (isEditing && erroneous)}
         onClick={isEditing ? onSave : onBeginToEdit}
@@ -78,6 +82,7 @@ const DatumActionWidget: React.FunctionComponent<{
       {onDelete && <span>&nbsp;</span>}
       {onDelete && (
         <ContainedIconButton
+          wee={wee}
           disabled={disabled}
           color={"secondary"}
           className={classes.deleteButton}

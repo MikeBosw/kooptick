@@ -16,6 +16,7 @@ const ManagementRateEditor: React.FunctionComponent<{
   ) as KooptianFee
   return (
     <TextFieldWithActions
+      weeButtons={true}
       label={"Management Rate"}
       defaultValue={`${managementRateAsFee.expression}`}
       onSave={async (r) => {

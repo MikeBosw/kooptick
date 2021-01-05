@@ -13,6 +13,13 @@ import { be } from "../../lib/nulls"
 import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import ContainedIconButton from "../contained-icon-button"
+import { ZoomIn } from "@material-ui/icons"
+import { useRouter } from "next/router"
+import TextFieldLikeLabel from "../text-field-like-label"
+import { MANAGEMENT_RATE } from "../../lib/invoice/booking-computation"
+import { KooptianFee } from "../../entity/booking-valuation"
+import TextFieldAsLabel from "../text-field-as-label"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -56,6 +63,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const classes = useStyles()
   const meta = InvoiceCompositeRenderMeta.create()
   const updateInvoice = useUpdateInvoice()
+  const router = useRouter()
   const [isUpdating, setIsUpdating] = useState(false)
   const [isUpdatingDirection, setIsUpdatingDirection] = useState(false)
   const [invoice, setInvoice] = useState(entity)
@@ -64,7 +72,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const { data: disbursement } = valuationStore.getOrCreateDisbursementDefault()
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   const [valuation, setValuation] = useState(entity.valuation)
-  const [bookingValuation, setBookingValuation] = useState(entity.defaultBookingValuation)
   const [triggerUpdate, setTriggerUpdate] = useState(false)
   useEffect(() => {
     const interval = setInterval(() => {
@@ -91,7 +98,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     const oldDirection = entity.valuation.formula.direction
     const newDirection = valuation.formula.direction
     const oldBookingValuationId = entity.defaultBookingValuation.id
-    const newBookingValuationId = bookingValuation.id
+    const newBookingValuationId = invoice.defaultBookingValuation.id
     if (
       entity.name === invoice.name &&
       oldDirection === newDirection &&
@@ -114,7 +121,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
       ...entity,
       name: invoice.name,
       valuation,
-      defaultBookingValuation: bookingValuation,
     }).finally(() => {
       setIsUpdating(false)
       setIsUpdatingDirection(false)
@@ -130,11 +136,25 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     setValuation(value === "disbursement" ? disbursement : chargeback)
     setTriggerUpdate(true)
   }
+  const managementRate = (be(
+    entity.defaultBookingValuation.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)
+  ) as KooptianFee).expression
 
   return (
     <Gh>
       <Gv>
-        <ImmutableEntityFieldView meta={meta.fields.client} value={be(invoiceRendered.client)} />
+        <Gh left>
+          <ImmutableEntityFieldView meta={meta.fields.client} value={be(invoiceRendered.client)} />
+          <ContainedIconButton
+            color={"primary"}
+            onClick={() => {
+              router.push(`/clients/${invoice.client.id}`).then()
+            }}
+            wee
+          >
+            <ZoomIn fontSize={"small"} />
+          </ContainedIconButton>
+        </Gh>
         <TextEntityFieldView
           meta={meta.fields.name}
           value={invoice.name}
@@ -171,6 +191,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
               : "The client owes me profits."}
           </FormHelperText>
         </FormControl>
+        <TextFieldAsLabel value={managementRate} label={"Management Rate"} />
       </Gv>
     </Gh>
   )

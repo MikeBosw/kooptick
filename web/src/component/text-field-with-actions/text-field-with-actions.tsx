@@ -20,6 +20,7 @@ const TextFieldWithActions: React.FunctionComponent<{
   disabled?: boolean
   onSave: (value: string) => Promise<void>
   onCancel?: () => void
+  weeButtons?: boolean
   label?: string
   render?: {
     valueToRendering: (s: string) => string
@@ -37,6 +38,7 @@ const TextFieldWithActions: React.FunctionComponent<{
   helperMessage,
   render,
   label,
+  weeButtons,
 }) => {
   const { renderingToValue, valueToRendering, allowInput } = render || {
     renderingToValue: (s) => s,
@@ -118,6 +120,7 @@ const TextFieldWithActions: React.FunctionComponent<{
             onBeginToEdit={onBeginToEdit}
             onSave={onSave}
             onCancel={onCancel}
+            wee={weeButtons}
           />
           {helperMessage !== false && <FormHelperText> </FormHelperText>}
         </Gv>
