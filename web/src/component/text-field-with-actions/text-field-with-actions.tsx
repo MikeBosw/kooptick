@@ -5,26 +5,38 @@ import DatumActionWidget from "../datum-action-widget"
 import Focusable from "../focusable"
 import { FormControl, FormHelperText, FormLabel } from "@material-ui/core"
 
+import { makeStyles } from "@material-ui/core/styles"
+import { Theme } from "@material-ui/core"
+import Gv from "../grid/gv"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  label: {
+    fontSize: theme.typography.overline.fontSize,
+  },
+}))
+
 const TextFieldWithActions: React.FunctionComponent<{
   defaultValue: string
   disabled?: boolean
   onSave: (value: string) => Promise<void>
   onCancel?: () => void
+  label?: string
   render?: {
     valueToRendering: (s: string) => string
     renderingToValue: (s: string) => string
     allowInput: (rendered: string) => boolean
   }
-  textFieldProps?: { className?: string; label?: string; numeric?: boolean } & Adornable
-  defaultHelperMessage?: string
+  textFieldProps?: { className?: string; numeric?: boolean } & Adornable
+  helperMessage?: string | false
 }> = ({
   defaultValue,
   disabled,
   onSave: onSaveProp,
   onCancel: onCancelProp,
   textFieldProps,
-  defaultHelperMessage,
+  helperMessage,
   render,
+  label,
 }) => {
   const { renderingToValue, valueToRendering, allowInput } = render || {
     renderingToValue: (s) => s,
@@ -36,6 +48,7 @@ const TextFieldWithActions: React.FunctionComponent<{
   const [errorMsg, setErrorMsg] = useState("")
   const [value, setValue] = useState(valueToRendering(defaultValue))
   const inputRef = useRef()
+  const classes = useStyles()
 
   const onBeginToEdit = () => {
     const input = inputRef.current
@@ -80,31 +93,36 @@ const TextFieldWithActions: React.FunctionComponent<{
   }
 
   return (
-    <Gh>
-      <TextFieldLikeLabel
-        {...textFieldProps}
-        onFocus={() => setIsEditing(true)}
-        editable={true}
-        isEditingEvenIfBlurred={isEditing}
-        inputRef={inputRef}
-        disabled={disabled}
-        value={value}
-        onChange={onChange}
-        helperText={errorMsg || defaultHelperMessage || " "}
-        error={!!errorMsg}
-        onSubmit={onSave}
-      />
-      <FormControl>
-        <DatumActionWidget
-          disabled={disabled || isSaving}
-          isEditing={isEditing}
-          onBeginToEdit={onBeginToEdit}
-          onSave={onSave}
+    <FormControl>
+      <FormLabel className={classes.label}>{label}</FormLabel>
+      <Gh>
+        <TextFieldLikeLabel
+          {...textFieldProps}
+          onFocus={() => setIsEditing(true)}
+          editable={true}
+          isEditingEvenIfBlurred={isEditing}
+          inputRef={inputRef}
+          disabled={disabled}
+          value={value}
+          onChange={onChange}
+          error={!!errorMsg}
+          onSubmit={onSave}
           onCancel={onCancel}
+          helperText={errorMsg || helperMessage || " "}
         />
-        <FormHelperText> </FormHelperText>
-      </FormControl>
-    </Gh>
+        <span />
+        <Gv squish>
+          <DatumActionWidget
+            disabled={disabled || isSaving}
+            isEditing={isEditing}
+            onBeginToEdit={onBeginToEdit}
+            onSave={onSave}
+            onCancel={onCancel}
+          />
+          {helperMessage !== false && <FormHelperText> </FormHelperText>}
+        </Gv>
+      </Gh>
+    </FormControl>
   )
 }
 export default TextFieldWithActions

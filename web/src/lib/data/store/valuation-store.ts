@@ -5,7 +5,14 @@ import { useBookingValuationStream, useCreateBookingValuation } from "../booking
 import { useCreateInvoiceValuation, useInvoiceValuationStream } from "../invoice-valuation-ops"
 import { useEffect, useState } from "react"
 import { createInvoiceValuationDefaults } from "../../invoice/invoice-computation"
-import { createBookingValuationDefault } from "../../invoice/booking-computation"
+import {
+  bookingValuationCopy,
+  createBookingValuationDefault,
+} from "../../invoice/booking-computation"
+import Client from "../../../entity/client"
+import { useClientStream, useUpdateClient } from "../client-ops"
+import { be } from "../../nulls"
+import uuid4 from "../../uuid4"
 
 const DEBUG = { invoice: false, booking: false }
 
@@ -21,6 +28,7 @@ export const createValuationState = (): ValuationState => {
 const MUTATION_STATE: {
   invoice: { disbursement: ValuationState; chargeback: ValuationState }
   booking: { default: ValuationState }
+  byClientId: Map<string, ValuationState>
 } = {
   invoice: {
     disbursement: createValuationState(),
@@ -29,6 +37,7 @@ const MUTATION_STATE: {
   booking: {
     default: createValuationState(),
   },
+  byClientId: new Map(),
 }
 
 /**
@@ -39,7 +48,7 @@ const MUTATION_STATE: {
 export class ValuationStore {
   useEnsureUniqueExists<T extends InvoiceValuation | BookingValuation>(
     kind: T extends InvoiceValuation ? "invoice" : "booking",
-    tag: typeof kind extends "invoice" ? "disbursement" | "chargeback" : "default",
+    tag: typeof kind extends "invoice" ? "disbursement" | "chargeback" : "booking",
     createTheOne: () => T,
     useValuationStream: () => KtgResult<Valuations<T>>,
     useInsertValuation: () => (valuation: T) => Promise<T>,
@@ -72,11 +81,55 @@ export class ValuationStore {
   getOrCreateBookingDefault(): KtgResult<BookingValuation> {
     return this.useEnsureUniqueExists(
       "booking",
-      "default",
+      "booking",
       createBookingValuationDefault,
       useBookingValuationStream,
       useCreateBookingValuation,
       (b) => b.isDefault
+    )
+  }
+
+  getOrCreateBookingValuationForClient(
+    client: Client,
+    ifNotPresent: BookingValuation
+  ): KtgResult<BookingValuation> {
+    if (!MUTATION_STATE.byClientId.has(client.id)) {
+      MUTATION_STATE.byClientId.set(client.id, createValuationState())
+    }
+    const valuationState = be(MUTATION_STATE.byClientId.get(client.id))
+    const useValuationStream = (): KtgResult<Valuations<BookingValuation>> => {
+      const { data, error, loading } = useClientStream()
+      if (!data || loading) {
+        return { loading: true }
+      }
+      if (error) {
+        return { error, loading }
+      }
+      const valuation = data.bookingValuationByClientId.get(client.id)
+      return { data: { valuations: valuation ? [valuation] : [] }, loading: false }
+    }
+    const useCreateValuation = () => {
+      const createValuation = useCreateBookingValuation()
+      const updateClient = useUpdateClient()
+      return async (toCreate: BookingValuation) => {
+        const valuation = await createValuation(
+          bookingValuationCopy(toCreate, { id: uuid4(), isDefault: false })
+        )
+        await updateClient(client, valuation)
+        return valuation
+      }
+    }
+    return useEnsureUniqueExists(
+      "booking",
+      `booking-valuation-for-client-${client.id}`,
+      () => ifNotPresent,
+      useValuationStream,
+      useCreateValuation,
+      valuationState.mutating,
+      (v) => (valuationState.mutating = v),
+      valuationState.created,
+      (v) => (valuationState.created = v),
+      () => true
     )
   }
 

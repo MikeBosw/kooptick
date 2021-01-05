@@ -5,19 +5,19 @@ import { KtgResult } from "../ktg/ktg"
 import {
   InitClientsQuery,
   UpdateClientMutation,
-  Client as ClientFromKtg,
-  UpdatePrefsMutation,
   UpdateClientMutationVariables,
 } from "../../generated/graphql"
 import { clientFromKtg } from "./transform/client-transform"
-import { useStream, useUpdate } from "./data-ops"
-import { KooptianPrefs } from "../../entity/kooptian-prefs"
-import { useAuth } from "../auth/auth-context"
+import { useStream } from "./data-ops"
 import JsonSafe from "../json-safe"
+import BookingValuation from "../../entity/booking-valuation"
+import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
+import { be } from "../nulls"
 
 export type KooptianClients = {
   readonly kooptian: Kooptian
   readonly clients: ReadonlyArray<Client>
+  readonly bookingValuationByClientId: ReadonlyMap<string, BookingValuation>
 }
 
 const INIT_CLIENTS = gql`
@@ -42,6 +42,13 @@ const INIT_CLIENTS = gql`
         aggregate {
           count
         }
+      }
+      booking_valuation {
+        id
+        named_fee_formulas
+        net_income_formula
+        is_default
+        field_names
       }
     }
   }
@@ -70,19 +77,36 @@ const STREAM_CLIENTS = gql`
           count
         }
       }
+      booking_valuation {
+        id
+        named_fee_formulas
+        net_income_formula
+        is_default
+        field_names
+      }
     }
   }
 `
 
 const UPDATE_CLIENT = gql`
-  mutation UpdateClient($id: uuid!, $prefs: jsonb, $management_rate: numeric) {
+  mutation UpdateClient(
+    $id: uuid!
+    $prefs: jsonb
+    $management_rate: numeric
+    $default_booking_valuation_id: uuid
+  ) {
     update_client(
       where: { id: { _eq: $id } }
-      _set: { management_rate: $management_rate, prefs: $prefs }
+      _set: {
+        management_rate: $management_rate
+        prefs: $prefs
+        default_booking_valuation_id: $default_booking_valuation_id
+      }
     ) {
       returning {
         prefs
         management_rate
+        default_booking_valuation_id
       }
     }
   }
@@ -93,24 +117,34 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
     "clients",
     INIT_CLIENTS,
     STREAM_CLIENTS,
-    (data, kooptian) => ({
-      clients: data.client
-        .filter(
-          (c) =>
-            c.realtiesByCustomClientId_aggregate?.aggregate?.count ||
-            c.realties_aggregate?.aggregate?.count ||
-            0
-        )
-        .map((c) => clientFromKtg(c))
-        .sortStable((a, b) => {
-          return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
-        }),
-      kooptian,
-    })
+    (data, kooptian) => {
+      const clients = data.client.filter(
+        (c) =>
+          c.realtiesByCustomClientId_aggregate?.aggregate?.count ||
+          c.realties_aggregate?.aggregate?.count ||
+          0
+      )
+      return {
+        clients: clients
+          .map((c) => clientFromKtg(c))
+          .sortStable((a, b) => {
+            return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+          }),
+        kooptian,
+        bookingValuationByClientId: new Map(
+          clients
+            .filter((c) => !!c.booking_valuation)
+            .map((c) => [c.id, bookingValuationFromKtg(be(c.booking_valuation), "validate")])
+        ),
+      }
+    }
   )
 }
 
-export const useUpdateClient = (): ((value: Client) => Promise<Client>) => {
+export const useUpdateClient = (): ((
+  value: Client,
+  bookingValuation: BookingValuation
+) => Promise<Client>) => {
   const [doUpdate] = useMutation<UpdateClientMutation, UpdateClientMutationVariables>(
     UPDATE_CLIENT,
     {
@@ -131,13 +165,15 @@ export const useUpdateClient = (): ((value: Client) => Promise<Client>) => {
       },
     }
   )
-  return async (value) => {
+  return async (value, bookingValuation) => {
     const { managementRate } = value
+    console.log(`updating client ${value.name}`)
     const { data, errors } = await doUpdate({
       variables: {
         id: value.id,
         prefs: undefined,
         management_rate: managementRate,
+        default_booking_valuation_id: bookingValuation?.id,
       },
     })
     const result = data?.update_client?.returning[0]

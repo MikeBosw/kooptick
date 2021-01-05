@@ -24,6 +24,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   numericTextFieldWeeAdorned: {
     width: theme.spacing() * 12,
   },
+  percentTextField: {
+    width: theme.spacing() * 12,
+  },
   alignPercent: {},
 }))
 
@@ -36,6 +39,7 @@ export type Adornable =
       adornWithDollar?: undefined
       adornWithPercent?: true
     }
+
 const TextFieldLikeLabel: FunctionComponent<
   {
     label?: string
@@ -50,6 +54,7 @@ const TextFieldLikeLabel: FunctionComponent<
     onFocus?: () => void
     onBlur?: () => void
     onSubmit?: () => void
+    onCancel?: () => void
     onChange?: (value: string) => void
     inputRef?: MutableRefObject<unknown>
     error?: boolean
@@ -70,6 +75,7 @@ const TextFieldLikeLabel: FunctionComponent<
   onBlur,
   onChange,
   onSubmit,
+  onCancel,
   inputRef,
   error,
 }) => {
@@ -77,10 +83,12 @@ const TextFieldLikeLabel: FunctionComponent<
   const [isFocused, setIsFocused] = useState(false)
   const numericFieldClass = numeric
     ? wee
-      ? adornWithDollar || adornWithPercent
+      ? adornWithDollar
         ? classes.numericTextFieldWeeAdorned
         : classes.numericTextFieldWee
-      : classes.numericTextField
+      : adornWithPercent
+        ? classes.percentTextField
+        : classes.numericTextField
     : ""
   const weeInputClass = wee ? classes.smallText : ""
   const textAlignClass = numeric && adornWithPercent ? classes.alignPercent : undefined
@@ -126,6 +134,9 @@ const TextFieldLikeLabel: FunctionComponent<
       onKeyPress={(e) => {
         if (onSubmit && e.key === "Enter") {
           onSubmit()
+        }
+        if (onCancel && e.key === "Escape") {
+          onCancel()
         }
       }}
       variant={"outlined"}

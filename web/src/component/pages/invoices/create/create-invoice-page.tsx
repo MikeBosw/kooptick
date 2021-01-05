@@ -18,6 +18,7 @@ import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { be } from "../../../../lib/nulls"
+import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -44,19 +45,38 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const [result, setResult] = useState<InvoiceComposite>()
   const valuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
+  const clients = useClientStream()
+  const valuationStore = useValuationStore()
+  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   useLoadingEffect("create-invoice-page", invoices.loading || valuations.loading || prefs.loading, [
     invoices.loading,
     valuations.loading,
     prefs.loading,
   ])
   useEffect(() => {
-    if (result || !client || !invoices.data || !valuations.data || !prefs.data) {
+    if (
+      result ||
+      !client ||
+      !clients.data ||
+      !invoices.data ||
+      !valuations.data ||
+      !prefs.data ||
+      !defaultBookingValuation
+    ) {
       return
     }
     const direction = prefs.data.invoices.directions.disbursement ? "disbursement" : "chargeback"
     const name = `Invoice ${(invoices.data.invoices.length || 0) + 1}`
-    const valuation = be(valuations.data.valuations.find((v) => v.formula.direction === direction))
-    createInvoice(name, client, valuation)
+    const invoiceValuation = be(
+      valuations.data.valuations.find((v) => v.formula.direction === direction)
+    )
+    const bookingValuation =
+      be(clients.data).bookingValuationByClientId.get(client.id) || defaultBookingValuation
+    console.log(
+      "client's default booking valuation:",
+      clients.data?.bookingValuationByClientId.get(client.id)
+    )
+    createInvoice(name, client, invoiceValuation, bookingValuation)
       .then((v) => {
         setResult(v)
         router.replace(getEditRoute(v)).then()

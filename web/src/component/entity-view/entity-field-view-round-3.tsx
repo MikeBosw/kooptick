@@ -6,6 +6,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
 import DateFnsUtils from "@date-io/date-fns"
 import { dollarsToCents } from "../../lib/money/money"
+import styles from "../../styles/Common.module.css"
 
 const useStyles = makeStyles((theme: Theme) => ({
   textFieldReadOnly: {
@@ -24,6 +25,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   textFieldImmutable: {
     left: theme.spacing() * 1.5,
     width: `calc(100% + ${theme.spacing() * 1.5}px)`,
+  },
+  textLabelEnabled: {
+    color: "rgba(0, 0, 0, 0.54)",
   },
   root: {
     background: "pink",
@@ -272,6 +276,9 @@ export function ImmutableEntityFieldView<T extends Entity<T>, K extends keyof T 
       inputProps={{
         classes: { underline: classes.noBorderBottom },
         className: joinTheTruthy([classes.textFieldReadOnly, classes.textFieldSmallerText]),
+      }}
+      InputLabelProps={{
+        className: styles.textLabelEnabled,
       }}
       value={value}
       label={meta.name}

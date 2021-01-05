@@ -19,3 +19,7 @@
 .hideTextFieldBorder:hover fieldset {
   border-color: black !important;
 }
+
+.textLabelEnabled {
+  color: rgba(0, 0, 0, 0.54) !important;
+}

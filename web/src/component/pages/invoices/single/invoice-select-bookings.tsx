@@ -10,7 +10,6 @@ import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import Gv from "../../../grid/gv"
 import { Autocomplete } from "@material-ui/lab"
 
@@ -25,8 +24,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const realtyStream = useRealtyStream()
   const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
-  const valuationStore = useValuationStore()
-  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
   const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
@@ -37,14 +34,14 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     .first()
   const realtySelection = realtyBookings || defaultRealtyBookings
   useEffect(() => {
-    if (!shouldSave || !defaultValuation) {
+    if (!shouldSave) {
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
     const bookings = invoice.bookings.concat(
       be(realtySelection)
         .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) => ({ booking: b, valuation: defaultValuation }))
+        .map((b) => ({ booking: b, valuation: invoice.defaultBookingValuation }))
     )
     updateInvoice(invoice, {
       ...invoice,
@@ -53,14 +50,13 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       setShouldSave(false)
       onSave()
     })
-  }, [shouldSave, defaultValuation])
+  }, [shouldSave])
 
   if (
     !isReady(realtyStream) ||
     !isReady(invoiceStream) ||
     !invoiceMaybe ||
     !defaultRealtyBookings ||
-    !defaultValuation ||
     !realtySelection
   ) {
     console.log("not ready:", {
@@ -68,7 +64,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       invoiceStream,
       invoiceMaybe,
       defaultRealtyBookings,
-      defaultValuation,
       realtySelection,
     })
     return <span />

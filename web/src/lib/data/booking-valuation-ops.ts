@@ -161,6 +161,11 @@ export const useCreateBookingValuation = (): ((
   valuation: BookingValuation
 ) => Promise<BookingValuation>) => {
   const { kooptian } = useAuth()
+  if (!kooptian) {
+    return async () => {
+      throw new Error("not logged in")
+    }
+  }
   const [update] = useMutation<
     InsertBookingValuationMutation,
     InsertBookingValuationMutationVariables

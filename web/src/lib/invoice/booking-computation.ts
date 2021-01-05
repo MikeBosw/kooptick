@@ -19,6 +19,7 @@ import { toSentenceCase } from "../text/text"
 export const BOOKING_COST = "booking_cost"
 export const CLEANING_FEE = "cleaning_fee"
 export const PAYOUT = "payout"
+export const MANAGEMENT_RATE = "management_rate"
 
 type BookingNamedFees = readonly BookingNamedFee[]
 
@@ -364,8 +365,8 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       createBookingFee({
         kind: "fee-kooptian",
         displayName: "Management Fee",
-        expression: `(${PAYOUT} - ${CLEANING_FEE}) * management_rate`,
-        description: `(${PAYOUT} - ${CLEANING_FEE}) * management_rate`,
+        expression: `(${PAYOUT} - ${CLEANING_FEE}) * ${MANAGEMENT_RATE}`,
+        description: `(${PAYOUT} - ${CLEANING_FEE}) * ${MANAGEMENT_RATE}`,
         uneditable: true,
         valueFormat: "dollar",
       }),

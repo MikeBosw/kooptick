@@ -262,9 +262,19 @@ const QUERY_ONE = gql`
 `
 
 const CREATE_ONE = gql`
-  mutation CreateInvoice($clientId: uuid!, $name: String!, $invoice_valuation_id: uuid!) {
+  mutation CreateInvoice(
+    $clientId: uuid!
+    $name: String!
+    $invoice_valuation_id: uuid!
+    $default_booking_valuation_id: uuid!
+  ) {
     insert_invoice(
-      objects: { client_id: $clientId, name: $name, invoice_valuation_id: $invoice_valuation_id }
+      objects: {
+        client_id: $clientId
+        name: $name
+        invoice_valuation_id: $invoice_valuation_id
+        default_booking_valuation_id: $default_booking_valuation_id
+      }
     ) {
       returning {
         archived
@@ -531,23 +541,30 @@ export const useUpdateInvoice = (): ((
 export const useCreateInvoice = (): ((
   name: string,
   client: Client,
-  valuation: InvoiceValuation
+  valuation: InvoiceValuation,
+  defaultBookingValuation: BookingValuation
 ) => Promise<InvoiceComposite>) => {
   const { ktg } = useAuth()
   const { alerter } = useAlerts()
-  return async (name, client, valuation) => {
+  return async (name, client, valuation, defaultBookingValuation) => {
     if (!ktg) {
       throw new Error(
         "Kooptian, having not been fully signed in, was prematurely invited to create invoice"
       )
     }
-    console.log(`creating invoice ${name} for client ${client.name}`)
+    const variables = {
+      name,
+      clientId: client.id,
+      invoice_valuation_id: valuation.id,
+      default_booking_valuation_id: defaultBookingValuation.id,
+    }
+    console.log(`creating invoice ${name} for client ${client.name}, variables`, variables)
     const { data, errors } = await ktg.mutate<
       CreateInvoiceMutation,
       CreateInvoiceMutationVariables
     >({
       mutation: CREATE_ONE,
-      variables: { name, clientId: client.id, invoice_valuation_id: valuation.id },
+      variables,
     })
     if (errors && errors.length) {
       errors.forEach((error) => {
