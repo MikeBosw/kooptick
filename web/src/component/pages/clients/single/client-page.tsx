@@ -18,8 +18,6 @@ import { getClient } from "../../../../lib/ktg/ktg-client"
 import Client from "../../../../entity/client"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import BookingValuation from "../../../../entity/booking-valuation"
-import uuid4 from "../../../../lib/uuid4"
-import { bookingValuationCopy } from "../../../../lib/invoice/booking-computation"
 import ManagementRateEditor from "../../../booking-valuation/management-rate-editor"
 
 const useStyles = makeStyles(() => ({
@@ -33,19 +31,17 @@ const useStyles = makeStyles(() => ({
 
 const ClientManagementRateEditor: React.FunctionComponent<{
   entity: Client
-  defaultValuation: BookingValuation
-  clientValuation: BookingValuation | undefined
-}> = ({ entity: client, defaultValuation, clientValuation }) => {
+}> = ({ entity: client }) => {
   const updateClient = useUpdateClient()
   const valuationStore = useValuationStore()
   const { data: valuation } = valuationStore.getOrCreateBookingValuationForClient(client)
 
-  console.log(client)
   if (!valuation) {
     return <span />
   }
-  const applyUpdate = async (newValuation: BookingValuation) =>
+  const applyUpdate = async (newValuation: BookingValuation) => {
     await updateClient({ ...client }, newValuation)
+  }
   const startInEditModeAndGrabFocus = !!window && window.location.hash === "#managementRate"
 
   return (

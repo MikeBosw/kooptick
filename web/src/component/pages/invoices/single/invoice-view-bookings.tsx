@@ -8,6 +8,7 @@ import { makeStyles, Theme } from "@material-ui/core/styles"
 import BookingComposite, { asBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
+import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},

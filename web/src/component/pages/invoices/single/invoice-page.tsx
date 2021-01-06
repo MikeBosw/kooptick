@@ -122,7 +122,10 @@ const InvoiceView: React.FunctionComponent = () => {
   return (
     <span>
       <Card>
-        <CardHeader subheader={"Editing Invoice"} />
+        <CardHeader
+          title={"Editing Invoice"}
+          subheader={data?.invoices.find((i) => i.id === id)?.client.name}
+        />
         <CardContent>
           <div className={classes.invoicePageContentContainer}>
             <Gv>
@@ -146,7 +149,6 @@ const InvoiceView: React.FunctionComponent = () => {
               <span />
               <span />
               <span />
-              <span style={{ display: "none" }}>TD: link to client-specific invoice settings</span>
               <Gh left>
                 <ContainedIconButton
                   wee
@@ -175,7 +177,7 @@ const InvoiceView: React.FunctionComponent = () => {
                 onEntering={() => setExitedBookingEditor(false)}
                 onExited={() => {
                   setExitedBookingEditor(true)
-                  setBookingToEditInView(bookingToEdit)
+                  setBookingToEditInView(undefined)
                 }}
                 timeout={{ enter: 500, exit: 500 }}
                 in={!!bookingToEdit}

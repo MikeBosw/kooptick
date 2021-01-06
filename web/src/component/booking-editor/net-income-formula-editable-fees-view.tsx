@@ -114,14 +114,18 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     if (!fee) {
       return
     }
-    const cents = Number(valueOfFeeBeingEdited)
-    if (isNaN(cents)) {
+    const dollars = Number(valueOfFeeBeingEdited)
+    if (isNaN(dollars)) {
       throw new AlertError(
         "Fee adjustments must be numeric values.",
         `Fee was: ${fee.getId()}, value was: ${valueOfFeeBeingEdited}`
       )
     }
-    const newValuation = valuation.withFeeOverride(fee, { cents })
+    if (valuation.computeFeeCentsNoOverride(fee.getId(), booking) === Math.round(dollars * 100)) {
+      setFeeBeingEdited(undefined)
+      return
+    }
+    const newValuation = valuation.withFeeOverride(fee, { cents: dollars })
     setIsUpdating(true)
     updateValuation(newValuation)
       .then(() => {

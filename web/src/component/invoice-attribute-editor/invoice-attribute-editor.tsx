@@ -157,19 +157,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
            Client Details page.`}
       </Confirm>
       <Gv>
-        <Gh left>
-          <TextFieldAsLabel value={managementRate} label={"Management Rate"} />
-          <ContainedIconButton
-            color={"secondary"}
-            onClick={() => {
-              setShowEditManagementRateConfirmation(true)
-            }}
-            wee
-          >
-            <Edit fontSize={"small"} />
-          </ContainedIconButton>
-        </Gh>
-        <ImmutableEntityFieldView meta={meta.fields.client} value={be(invoiceRendered.client)} />
         <TextEntityFieldView
           meta={meta.fields.name}
           value={invoice.name}
@@ -183,6 +170,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
           inputRef={nameRef}
           onBlur={updateInvoiceIfNecessary}
         />
+        <span />
         <FormControl className={classes.directionFormControl}>
           <InputLabel>Direction</InputLabel>
           <Select
@@ -206,6 +194,19 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
               : "The client owes me profits."}
           </FormHelperText>
         </FormControl>
+        <span />
+        <Gh left>
+          <TextFieldAsLabel value={managementRate} label={"Management Rate"} />
+          <ContainedIconButton
+            color={"secondary"}
+            onClick={() => {
+              setShowEditManagementRateConfirmation(true)
+            }}
+            wee
+          >
+            <Edit fontSize={"small"} />
+          </ContainedIconButton>
+        </Gh>
       </Gv>
     </Gh>
   )

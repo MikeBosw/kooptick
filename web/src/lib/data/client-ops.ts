@@ -96,10 +96,13 @@ const STREAM_CLIENTS = gql`
 
 const UPDATE_CLIENT = gql`
   mutation UpdateClient(
+    $username: String!
     $id: uuid!
     $prefs: jsonb
     $management_rate: numeric
     $default_booking_valuation_id: uuid
+    $named_fee_formulas: jsonb!
+    $net_income_formula: jsonb!
   ) {
     update_client(
       where: { id: { _eq: $id } }
@@ -113,6 +116,14 @@ const UPDATE_CLIENT = gql`
         prefs
         management_rate
         default_booking_valuation_id
+      }
+    }
+    update_booking_valuation(
+      where: { isPlaceholder: { _eq: true }, kooptian: { username: { _eq: $username } } }
+      _set: { named_fee_formulas: $named_fee_formulas, net_income_formula: $net_income_formula }
+    ) {
+      returning {
+        id
       }
     }
   }
@@ -151,6 +162,7 @@ export const useUpdateClient = (): ((
   value: Client,
   bookingValuation: BookingValuation
 ) => Promise<Client>) => {
+  const { kooptian } = useAuth()
   const [doUpdate] = useMutation<UpdateClientMutation, UpdateClientMutationVariables>(
     UPDATE_CLIENT,
     {
@@ -172,6 +184,9 @@ export const useUpdateClient = (): ((
     }
   )
   return async (value, bookingValuation) => {
+    if (!kooptian) {
+      throw new Error("non-logged-in kooptian was invited to update a client")
+    }
     console.log(`updating client ${value.name}`)
     const { data, errors } = await doUpdate({
       variables: {
@@ -179,6 +194,9 @@ export const useUpdateClient = (): ((
         prefs: undefined,
         management_rate: getManagementRate(bookingValuation),
         default_booking_valuation_id: bookingValuation.id,
+        username: kooptian.username,
+        named_fee_formulas: bookingValuation.namedFees,
+        net_income_formula: bookingValuation.netIncome,
       },
     })
     const result = data?.update_client?.returning[0]

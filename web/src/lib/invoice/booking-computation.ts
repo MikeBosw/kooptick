@@ -45,7 +45,7 @@ const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
 
 type BookingValuationParam = keyof Pick<
   BookingValuation,
-  "id" | "isDefault" | "netIncome" | "namedFees" | "isPlaceholder"
+  "id" | "isDefault" | "netIncome" | "namedFees"
 >
 
 type BookingValuationArgs = { [K in BookingValuationParam]?: BookingValuation[K] }
@@ -83,7 +83,8 @@ export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValu
 export const bookingValuationCopy = (
   valuation: BookingValuation,
   args: BookingValuationArgs,
-  skipValidation?: boolean
+  skipValidation?: boolean,
+  placeholder?: "placeholder"
 ): BookingValuation => {
   function getArg<K extends BookingValuationParam>(k: K): BookingValuation[K] {
     return beOrElse(args[k] as BookingValuation[K] | undefined, valuation[k])
@@ -94,7 +95,7 @@ export const bookingValuationCopy = (
     { ...getArg("netIncome") },
     getArg("namedFees").map((f) => ({ ...f })),
     !!skipValidation,
-    getArg("isPlaceholder") ? "placeholder" : "non-placeholder"
+    placeholder ? "placeholder" : "non-placeholder"
   )
 }
 

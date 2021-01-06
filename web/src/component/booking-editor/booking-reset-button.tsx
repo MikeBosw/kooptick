@@ -24,12 +24,16 @@ const BookingResetButton: React.FunctionComponent<{ entity: BookingComposite; cl
   const reset = () => {
     setIsUpdating(true)
     updateBookingValuation(
-      bookingValuationCopy(booking.valuation, {
-        ...clientValuation,
-        id: booking.valuation.id,
-        isDefault: false,
-        isPlaceholder: true,
-      })
+      bookingValuationCopy(
+        booking.valuation,
+        {
+          ...clientValuation,
+          id: booking.valuation.id,
+          isDefault: false,
+        },
+        true,
+        "placeholder"
+      )
     ).finally(() => {
       setIsUpdating(false)
     })
