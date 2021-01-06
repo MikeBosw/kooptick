@@ -31,6 +31,7 @@ import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-at
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import { getBooking } from "../../../../lib/ktg/ktg-invoice"
+import uuid4 from "../../../../lib/uuid4"
 
 Arrays.extend()
 
@@ -69,7 +70,7 @@ const InvoiceView: React.FunctionComponent = () => {
     b: BookingComposite
   ): Promise<BookingComposite> => {
     const newValuation = await createBookingValuation(
-      bookingValuationCopy(b.valuation, { isDefault: false })
+      bookingValuationCopy(b.valuation, { id: uuid4(), isDefault: false })
     )
     const newInvoice: InvoiceComposite = {
       ...oldInvoice,
@@ -90,14 +91,15 @@ const InvoiceView: React.FunctionComponent = () => {
       // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
       return
     }
-    if (!b.valuation.isDefault) {
-      setBookingToEdit(b.id)
-      setBookingToEditInView(b.id)
-      return
-    }
     const invoice = data?.invoices.find((i) => i.id === id)
     if (!invoice) {
       // this is some sort of weird intermediate data loading state, sigh; hopefully never happens
+      return
+    }
+    if (b.valuation.id !== invoice.defaultBookingValuation.id) {
+      // we already created a custom valuation for this booking
+      setBookingToEdit(b.id)
+      setBookingToEditInView(b.id)
       return
     }
     setBookingUpdateInProgress(true)

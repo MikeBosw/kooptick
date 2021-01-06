@@ -15,6 +15,9 @@ import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be, beOrElse } from "../nulls"
 import { toSentenceCase } from "../text/text"
+import Arrays from "../arrays"
+
+Arrays.extend()
 
 export const BOOKING_COST = "booking_cost"
 export const CLEANING_FEE = "cleaning_fee"
@@ -46,6 +49,36 @@ type BookingValuationParam = keyof Pick<
 >
 
 type BookingValuationArgs = { [K in BookingValuationParam]?: BookingValuation[K] }
+
+export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValuation): boolean => {
+  if (a.netIncome.expression !== b.netIncome.expression) {
+    return false
+  }
+  const feesA = [...a.namedFees].sortStable((x, y) => x.getId().localeCompare(y.getId()))
+  const feesB = [...b.namedFees].sortStable((x, y) => x.getId().localeCompare(y.getId()))
+  if (feesA.length !== feesB.length) {
+    return false
+  }
+  return feesA
+    .map((x, index) => [x, feesB[index]])
+    .every(([x, y]) => {
+      if (x.overrideCents !== y.overrideCents) {
+        return false
+      }
+      if (x.kind !== y.kind) {
+        return false
+      }
+      if (x.description !== y.description) {
+        return false
+      }
+      if (x.kind === "fee-kooptian" && y.kind === "fee-kooptian") {
+        if (x.expression !== y.expression) {
+          return false
+        }
+      }
+      return true
+    })
+}
 
 export const bookingValuationCopy = (
   valuation: BookingValuation,
