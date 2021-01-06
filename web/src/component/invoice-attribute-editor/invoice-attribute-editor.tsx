@@ -196,7 +196,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         </FormControl>
         <span />
         <Gh left>
-          <TextFieldAsLabel value={managementRate} label={"Management Rate"} />
+          <TextFieldAsLabel value={`${Number(managementRate) * 100}`} label={"Management Rate"} />
           <ContainedIconButton
             color={"secondary"}
             onClick={() => {
