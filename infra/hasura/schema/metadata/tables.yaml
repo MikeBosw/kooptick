@@ -154,6 +154,10 @@
 - table:
     schema: public
     name: booking_valuation
+  configuration:
+    custom_root_fields: {}
+    custom_column_names:
+      is_placeholder: isPlaceholder
   object_relationships:
   - name: kooptian
     using:
@@ -184,6 +188,7 @@
       - field_names
       - id
       - is_default
+      - is_placeholder
       - kooptian_id
       - named_fee_formulas
       - net_income_formula
@@ -196,6 +201,7 @@
       - field_names
       - id
       - is_default
+      - is_placeholder
       - kooptian_id
       - named_fee_formulas
       - net_income_formula
@@ -210,6 +216,7 @@
       columns:
       - field_names
       - is_default
+      - is_placeholder
       - named_fee_formulas
       - net_income_formula
       - vendor
@@ -221,6 +228,10 @@
 - table:
     schema: public
     name: booking_valuation_revision
+  configuration:
+    custom_root_fields: {}
+    custom_column_names:
+      is_placeholder: isPlaceholder
   object_relationships:
   - name: booking_valuation
     using:
