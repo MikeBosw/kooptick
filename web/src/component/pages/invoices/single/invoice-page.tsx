@@ -27,9 +27,10 @@ import { useCreateBookingValuation } from "../../../../lib/data/booking-valuatio
 import { bookingValuationCopy } from "../../../../lib/invoice/booking-computation"
 import ContainedIconButton from "../../../contained-icon-button"
 import { be } from "../../../../lib/nulls"
-import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
+import BookingResetButton from "../../../booking-editor/booking-reset-button"
+import { getBooking } from "../../../../lib/ktg/ktg-invoice"
 
 Arrays.extend()
 
@@ -115,6 +116,7 @@ const InvoiceView: React.FunctionComponent = () => {
       })
       .finally(() => setBookingUpdateInProgress(false))
   }
+
   return (
     <span>
       <Card>
@@ -184,13 +186,19 @@ const InvoiceView: React.FunctionComponent = () => {
                           Edit Booking
                         </Typography>
                         <Gh>
-                          <ContainedTextButton
-                            disabled={true}
-                            color={"secondary"}
-                            onClick={() => console.log("pretending to reset")}
-                          >
-                            Reset
-                          </ContainedTextButton>
+                          <WithEntity
+                            meta={BookingCompositeMeta.create()}
+                            useStream={useInvoices}
+                            getEntity={(data) => {
+                              return getBooking(data, `${id}`, bookingToEditInView)
+                            }}
+                            component={BookingResetButton}
+                            toComponentProps={(data) => {
+                              return {
+                                client: be(data.invoices.find((i) => i.id === id)).client,
+                              }
+                            }}
+                          />
                           <ContainedTextButton onClick={() => selectBookingToEdit(undefined)}>
                             Close
                           </ContainedTextButton>
@@ -200,13 +208,7 @@ const InvoiceView: React.FunctionComponent = () => {
                         meta={BookingCompositeMeta.create()}
                         useStream={useInvoices}
                         getEntity={(data) => {
-                          const entity = data.invoices
-                            .find((i) => i.id === id)
-                            ?.bookings.find((b) => b.booking.id === bookingToEditInView)
-                          if (!entity) {
-                            return BookingCompositeMeta.missing()
-                          }
-                          return asBookingComposite(entity, BookingCompositeRenderMeta.create())
+                          return getBooking(data, `${id}`, bookingToEditInView)
                         }}
                         component={BookingEditor}
                       />

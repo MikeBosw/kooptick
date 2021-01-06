@@ -65,6 +65,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   netIncomeActions: {
     // for buttons to align with text field
     marginBottom: theme.spacing() * 0.75,
+    marginLeft: theme.spacing() * 0.75,
   },
   feeTable: {
     maxWidth: theme.spacing() * 65,

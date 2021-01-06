@@ -33,6 +33,7 @@ export const INIT_BOOKING_VALUATIONS = gql`
       net_income_formula
       is_default
       field_names
+      isPlaceholder
     }
   }
 `
@@ -45,6 +46,7 @@ export const STREAM_BOOKING_VALUATIONS = gql`
       net_income_formula
       is_default
       field_names
+      isPlaceholder
     }
   }
 `
@@ -55,6 +57,7 @@ const INSERT_BOOKING_VALUATION = gql`
     $namedFeeFormulas: jsonb!
     $kooptianId: uuid!
     $isDefault: Boolean!
+    $isPlaceholder: Boolean!
   ) {
     insert_booking_valuation_one(
       object: {
@@ -63,6 +66,7 @@ const INSERT_BOOKING_VALUATION = gql`
         is_default: $isDefault
         kooptian_id: $kooptianId
         field_names: "{''}"
+        isPlaceholder: $isPlaceholder
       }
     ) {
       id
@@ -76,12 +80,14 @@ const UPDATE_BOOKING_VALUATION = gql`
     $namedFeeFormulas: jsonb!
     $isDefault: Boolean!
     $id: uuid = ""
+    $isPlaceholder: Boolean!
   ) {
     update_booking_valuation(
       _set: {
         named_fee_formulas: $namedFeeFormulas
         net_income_formula: $netIncomeFormula
         field_names: "{''}"
+        isPlaceholder: $isPlaceholder
       }
       where: { id: { _eq: $id }, is_default: { _in: [false, true, $isDefault] } }
     ) {
@@ -90,6 +96,7 @@ const UPDATE_BOOKING_VALUATION = gql`
         net_income_formula
         id
         is_default
+        isPlaceholder
       }
     }
   }
@@ -181,6 +188,7 @@ export const useCreateBookingValuation = (): ((
         namedFeeFormulas: valuation.namedFees,
         netIncomeFormula: valuation.netIncome,
         isDefault: valuation.isDefault,
+        isPlaceholder: valuation.isPlaceholder,
       },
     })
     if (errors) {
@@ -203,7 +211,7 @@ export const useUpdateBookingValuation = (): ((
     UpdateBookingValuationMutation,
     UpdateBookingValuationMutationVariables
   >(UPDATE_BOOKING_VALUATION, {
-    optimisticResponse: ({ id, isDefault, namedFeeFormulas, netIncomeFormula }) => {
+    optimisticResponse: ({ id, isDefault, namedFeeFormulas, netIncomeFormula, isPlaceholder }) => {
       return {
         __typename: "mutation_root",
         update_booking_valuation: {
@@ -215,6 +223,7 @@ export const useUpdateBookingValuation = (): ((
               is_default: isDefault,
               named_fee_formulas: namedFeeFormulas,
               net_income_formula: netIncomeFormula,
+              isPlaceholder,
             },
           ],
         },
@@ -228,6 +237,7 @@ export const useUpdateBookingValuation = (): ((
         namedFeeFormulas: valuation.namedFees,
         netIncomeFormula: valuation.netIncome,
         isDefault: valuation.isDefault,
+        isPlaceholder: valuation.isPlaceholder,
       },
     })
     if (errors) {

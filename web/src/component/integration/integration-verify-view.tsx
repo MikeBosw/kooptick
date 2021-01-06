@@ -82,13 +82,16 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
 
   const saveChanges = () => {
     setSaving(true)
-    upsertRealtyClients(
-      kooptian,
-      realtiesMissingClients.map((r) => {
-        const { client, archived } = be(stateByRealty.get(r.id))
-        return { ...r, client, archived }
-      })
-    ).catch((e) => {
+    const doSave = async () => {
+      await upsertRealtyClients(
+        kooptian,
+        realtiesMissingClients.map((r) => {
+          const { client, archived } = be(stateByRealty.get(r.id))
+          return { ...r, client, archived }
+        })
+      )
+    }
+    doSave().catch((e) => {
       setSaving(false)
       console.log(e)
     })

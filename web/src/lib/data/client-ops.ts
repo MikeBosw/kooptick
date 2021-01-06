@@ -13,6 +13,10 @@ import JsonSafe from "../json-safe"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import { be } from "../nulls"
+import { getManagementRate } from "../invoice/booking-computation"
+import { useCreateBookingValuation } from "./booking-valuation-ops"
+import { createDefaultClientBookingValuation } from "../invoice/client-computation"
+import { useAuth } from "../auth/auth-context"
 
 export type KooptianClients = {
   readonly kooptian: Kooptian
@@ -49,6 +53,7 @@ const INIT_CLIENTS = gql`
         net_income_formula
         is_default
         field_names
+        isPlaceholder
       }
     }
   }
@@ -83,6 +88,7 @@ const STREAM_CLIENTS = gql`
         net_income_formula
         is_default
         field_names
+        isPlaceholder
       }
     }
   }
@@ -166,14 +172,13 @@ export const useUpdateClient = (): ((
     }
   )
   return async (value, bookingValuation) => {
-    const { managementRate } = value
     console.log(`updating client ${value.name}`)
     const { data, errors } = await doUpdate({
       variables: {
         id: value.id,
         prefs: undefined,
-        management_rate: managementRate,
-        default_booking_valuation_id: bookingValuation?.id,
+        management_rate: getManagementRate(bookingValuation),
+        default_booking_valuation_id: bookingValuation.id,
       },
     })
     const result = data?.update_client?.returning[0]
@@ -181,5 +186,26 @@ export const useUpdateClient = (): ((
       throw new Error(`error updating client: ${JsonSafe.stringify(errors)}`)
     }
     return { ...value, managementRate: result.management_rate }
+  }
+}
+
+export const useCreateClientBookingValuation = (): ((
+  client: Client,
+  valuation: BookingValuation
+) => Promise<BookingValuation>) => {
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return async () => {
+      throw new Error("not logged in")
+    }
+  }
+  // this is racy and will eventually bite me in the ass. should be a multi-statement gql mutation.
+  const createValuation = useCreateBookingValuation()
+  const updateClient = useUpdateClient()
+
+  return async (client, toCreate) => {
+    const valuation = await createValuation(toCreate)
+    await updateClient(client, valuation)
+    return valuation
   }
 }

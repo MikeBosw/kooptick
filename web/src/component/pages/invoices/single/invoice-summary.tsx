@@ -39,6 +39,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
 }) => {
   const classes = useStyles()
   const kooptian = useKooptian()
+
   const clientGets = (n: number) => {
     const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1
     return `${centsToDollarString(sign * n)}`
@@ -48,6 +49,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
     return `${centsToDollarString(sign * n)}`
   }
   const invoiceAmountCents = computeInvoiceAmountCents(invoice)
+
   return (
     <Gv>
       {invoice && (

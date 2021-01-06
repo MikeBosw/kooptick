@@ -8,6 +8,7 @@ export type KooptianFee = {
   expression: string
   description: string
   uneditable?: boolean
+  cannotRename?: boolean
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
@@ -41,6 +42,7 @@ export type BookingNamedFee = VendorFee | KooptianFee
 export default interface BookingValuation {
   readonly id: string
   readonly isDefault: boolean
+  readonly isPlaceholder: boolean
   readonly computeIncomeCents: (booking: HasBookingFields) => number
   readonly computeFeeCents: (feeId: string, b: HasBookingFields) => number | undefined
   readonly computeFeeCentsNoOverride: (feeId: string, b: HasBookingFields) => number | undefined

@@ -36,14 +36,11 @@ const ClientManagementRateEditor: React.FunctionComponent<{
   defaultValuation: BookingValuation
   clientValuation: BookingValuation | undefined
 }> = ({ entity: client, defaultValuation, clientValuation }) => {
-  const router = useRouter()
   const updateClient = useUpdateClient()
   const valuationStore = useValuationStore()
-  const { data: valuation } = valuationStore.getOrCreateBookingValuationForClient(
-    client,
-    clientValuation || bookingValuationCopy(defaultValuation, { id: uuid4(), isDefault: false })
-  )
+  const { data: valuation } = valuationStore.getOrCreateBookingValuationForClient(client)
 
+  console.log(client)
   if (!valuation) {
     return <span />
   }
@@ -101,9 +98,6 @@ const ClientPage: React.FunctionComponent = () => {
                   />
                 </div>
               </Gh>
-
-              <span />
-
               <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
                 Properties Owned
               </Typography>

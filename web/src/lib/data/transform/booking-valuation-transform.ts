@@ -7,7 +7,12 @@ import { createBookingValuation } from "../../invoice/booking-computation"
 
 type BookingValuationFromKtg = Pick<
   BookingValuationKtg,
-  "id" | "is_default" | "field_names" | "named_fee_formulas" | "net_income_formula"
+  | "id"
+  | "is_default"
+  | "field_names"
+  | "named_fee_formulas"
+  | "net_income_formula"
+  | "isPlaceholder"
 >
 
 export const bookingValuationFromKtg = (
@@ -19,6 +24,7 @@ export const bookingValuationFromKtg = (
     b.id,
     b.net_income_formula,
     b.named_fee_formulas.map((f: BookingFeeInit) => createBookingFee(f)),
-    validation
+    validation,
+    b.isPlaceholder ? "placeholder" : "non-placeholder"
   )
 }

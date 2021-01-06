@@ -118,7 +118,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         }
       })
       if (missingCustomFee) {
-        return `Should you include "${missingCustomFee.getId()}" here?`
+        return `Consider including "${missingCustomFee.getId()}" here.`
       }
       return "You probably don't need to change this."
     }

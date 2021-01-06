@@ -21,6 +21,14 @@ export const CLEANING_FEE = "cleaning_fee"
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
 
+export const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
+  return be(v.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)) as KooptianFee
+}
+
+export const getManagementRate = (v: BookingValuation): number => {
+  return Number(getManagementRateAsFee(v).expression)
+}
+
 type BookingNamedFees = readonly BookingNamedFee[]
 
 const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
@@ -34,7 +42,7 @@ const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
 
 type BookingValuationParam = keyof Pick<
   BookingValuation,
-  "id" | "isDefault" | "netIncome" | "namedFees"
+  "id" | "isDefault" | "netIncome" | "namedFees" | "isPlaceholder"
 >
 
 type BookingValuationArgs = { [K in BookingValuationParam]?: BookingValuation[K] }
@@ -52,7 +60,8 @@ export const bookingValuationCopy = (
     getArg("id"),
     { ...getArg("netIncome") },
     getArg("namedFees").map((f) => ({ ...f })),
-    !!skipValidation
+    !!skipValidation,
+    getArg("isPlaceholder") ? "placeholder" : "non-placeholder"
   )
 }
 
@@ -80,13 +89,15 @@ class BookingValuationImpl implements BookingValuation {
   public readonly netIncome: BookingValuationFormula
   public readonly namedFees: BookingNamedFees
   public readonly isDefault: boolean
+  public readonly isPlaceholder: boolean
 
   constructor(
     isDefault: boolean,
     id: string,
     netIncome: BookingValuationFormula,
     namedFees: BookingNamedFees,
-    skipValidation: boolean
+    skipValidation: boolean,
+    placeholding: "placeholder" | "non-placeholder"
   ) {
     if (!skipValidation) {
       const validationKey = JSON.stringify([netIncome, namedFees])
@@ -101,6 +112,7 @@ class BookingValuationImpl implements BookingValuation {
     this.netIncome = { expression: netIncome.expression.trim().toLowerCase() }
     this.namedFees = namedFees.map((f) => ({ ...f }))
     this.isDefault = isDefault
+    this.isPlaceholder = placeholding === "placeholder"
   }
 
   private static validateNamedFields(description: string, namedFees: BookingNamedFees) {
@@ -320,14 +332,16 @@ export const createBookingValuation = (
   id: string,
   netIncomeFormula: BookingValuationFormula,
   namedFeeFormulas: BookingNamedFees,
-  validation: "validate" | "skipValidation"
+  validation: "validate" | "skipValidation",
+  placeholding: "placeholder" | "non-placeholder"
 ): BookingValuation => {
   return new BookingValuationImpl(
     isDefault,
     id,
     netIncomeFormula,
     namedFeeFormulas,
-    validation === "skipValidation"
+    validation === "skipValidation",
+    placeholding
   )
 }
 
@@ -344,6 +358,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         description: "cleaning fee paid by guest",
         indelible: true,
         valueFormat: "dollar",
+        cannotRename: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -353,6 +368,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         indelible: true,
         omitFromIncomeExplanation: true,
         valueFormat: "percentage",
+        cannotRename: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -381,5 +397,6 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         }),
       },
     ],
-    true
+    true,
+    "non-placeholder"
   )

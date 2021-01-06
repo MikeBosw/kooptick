@@ -55,7 +55,7 @@ const BookingPage: React.FunctionComponent = () => {
                     return asBookingComposite({ booking, valuation }, meta)
                   }}
                   useStream={useRealtyStream}
-                  fields={["range", "guest", "bookingCostCents", "feeCentsByName"]}
+                  fields={["range", "guest", "bookingCostCents"]}
                   update={async () => undefined}
                   embed
                 />

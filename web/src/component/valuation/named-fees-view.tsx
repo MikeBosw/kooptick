@@ -117,7 +117,19 @@ const NamedFeesView: React.FunctionComponent<{
   const [feeNameText, setFeeNameText] = useState(feeToEdit?.displayName)
   const [feeNameError, setFeeNameError] = useState(false)
   const [flashMsg, setFlashMsg] = useState("")
+  const [shouldHighlightIncome, setShouldHighlightIncome] = useState(false)
   const [isFlashMsgError, setIsFlashMsgError] = useState(false)
+  useEffect(() => {
+    if (!shouldHighlightIncome) {
+      return
+    }
+    console.log("will highlight income")
+    const t = setTimeout(() => {
+      setShouldHighlightIncome(false)
+      onNetIncomeConflict()
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [shouldHighlightIncome])
   useEffect(() => {
     const timer = setTimeout(() => {
       setFeeNameError(false)
@@ -211,7 +223,7 @@ const NamedFeesView: React.FunctionComponent<{
       "Sorry! Could not add a new fee.\nPlease wait a minute and try again."
     )
     setFlashMsg("Update your Booking Income formula to include the new fee.")
-    onNetIncomeConflict()
+    setShouldHighlightIncome(true)
   }
   const toAmountText = (fee: KooptianFee): string => {
     if (fee.valueFormat === "percentage" && !isNaN(Number(fee.expression))) {
@@ -309,12 +321,20 @@ const NamedFeesView: React.FunctionComponent<{
                     }
                     const isEditingThis = feeToEdit === f
                     const hideBorder = !isEditingThis || !!awaitingUpdate
+                    const hideBorderAlways = !!f.cannotRename
                     return (
                       <TableRow key={f.getId()}>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
-                            className={hideBorder ? CommonCss.hideTextFieldBorder : ""}
+                            className={
+                              hideBorderAlways
+                                ? CommonCss.hideTextFieldBorderAlways
+                                : hideBorder
+                                  ? CommonCss.hideTextFieldBorder
+                                  : ""
+                            }
                             size={"small"}
+                            disabled={f.cannotRename}
                             variant={"outlined"}
                             value={isEditingThis ? feeNameText : f.displayName}
                             inputProps={{

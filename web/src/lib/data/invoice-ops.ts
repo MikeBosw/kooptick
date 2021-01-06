@@ -85,6 +85,7 @@ const INIT_INVOICES = gql`
           named_fee_formulas
           net_income_formula
           is_default
+          isPlaceholder
         }
       }
       invoice_valuation {
@@ -98,6 +99,7 @@ const INIT_INVOICES = gql`
         is_default
         named_fee_formulas
         net_income_formula
+        isPlaceholder
       }
     }
   }
@@ -164,6 +166,7 @@ const STREAM_INVOICES = gql`
           named_fee_formulas
           net_income_formula
           is_default
+          isPlaceholder
         }
       }
       invoice_valuation {
@@ -177,6 +180,7 @@ const STREAM_INVOICES = gql`
         is_default
         named_fee_formulas
         net_income_formula
+        isPlaceholder
       }
     }
   }
@@ -243,6 +247,7 @@ const QUERY_ONE = gql`
           named_fee_formulas
           net_income_formula
           is_default
+          isPlaceholder
         }
       }
       invoice_valuation {
@@ -256,6 +261,7 @@ const QUERY_ONE = gql`
         is_default
         named_fee_formulas
         net_income_formula
+        isPlaceholder
       }
     }
   }
@@ -335,6 +341,7 @@ const CREATE_ONE = gql`
             named_fee_formulas
             net_income_formula
             is_default
+            isPlaceholder
           }
         }
         invoice_valuation {
@@ -348,6 +355,7 @@ const CREATE_ONE = gql`
           is_default
           named_fee_formulas
           net_income_formula
+          isPlaceholder
         }
       }
     }

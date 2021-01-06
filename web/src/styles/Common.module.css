@@ -20,6 +20,14 @@
   border-color: black !important;
 }
 
+.hideTextFieldBorderAlways fieldset {
+  border-color: white !important;
+}
+
+.hideTextFieldBorderAlways:hover fieldset {
+  border-color: white !important;
+}
+
 .textLabelEnabled {
   color: rgba(0, 0, 0, 0.54) !important;
 }
