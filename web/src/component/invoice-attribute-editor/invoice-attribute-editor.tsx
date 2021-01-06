@@ -3,10 +3,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { FormControl, FormHelperText, InputLabel, MenuItem, Select, Theme } from "@material-ui/core"
 import InvoiceCompositeRenderMeta from "../entity-render/invoice-composite-render"
-import {
-  ImmutableEntityFieldView,
-  TextEntityFieldView,
-} from "../entity-view/entity-field-view-round-3"
+import { TextEntityFieldView } from "../entity-view/entity-field-view-round-3"
 import { EntityField, EntityRendered } from "../../entity/entity"
 import Gv from "../grid/gv"
 import { be } from "../../lib/nulls"
@@ -20,6 +17,7 @@ import { MANAGEMENT_RATE } from "../../lib/invoice/booking-computation"
 import { KooptianFee } from "../../entity/booking-valuation"
 import TextFieldAsLabel from "../text-field-as-label"
 import Confirm from "../confirm/confirm"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -73,6 +71,8 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   const [valuation, setValuation] = useState(entity.valuation)
   const [triggerUpdate, setTriggerUpdate] = useState(false)
+  const { data: prefs } = useKooptianPrefs()
+  const updatePrefs = useUpdateKooptianPrefs()
   const [showEditManagementRateConfirmation, setShowEditManagementRateConfirmation] = useState(
     false
   )
@@ -149,6 +149,16 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         open={showEditManagementRateConfirmation}
         onConfirm={() => {
           router.push(`/clients/${invoice.client.id}#managementRate`).then()
+          if (!prefs) {
+            return
+          }
+          const newPrefs = { ...prefs }
+          if (!newPrefs.views) {
+            newPrefs.views = { invoiceEditor: { hasEverEditedManagementFee: true } }
+          } else {
+            newPrefs.views.invoiceEditor.hasEverEditedManagementFee = true
+          }
+          updatePrefs(newPrefs).then()
         }}
         onCancel={() => setShowEditManagementRateConfirmation(false)}
         title={"Edit Management Rate"}
@@ -200,7 +210,11 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
           <ContainedIconButton
             color={"secondary"}
             onClick={() => {
-              setShowEditManagementRateConfirmation(true)
+              if (prefs?.views?.invoiceEditor.hasEverEditedManagementFee) {
+                router.push(`/clients/${invoice.client.id}#managementRate`).then()
+              } else {
+                setShowEditManagementRateConfirmation(true)
+              }
             }}
             wee
           >
