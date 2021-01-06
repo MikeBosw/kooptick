@@ -1,6 +1,8 @@
 # Kooptick
 
 ## TODO
+  - finish implementing cleaning fee override (and booking valuation ctx)
+  - add a warning icon for cancellations in the invoice editor, with a pop-up explanation
 
 ### Questions for Mike
 
@@ -16,6 +18,7 @@
   and termination super easy.
 
 ### Details
+* port management rate stuff to the new valuation context approach
 * Scour the filthy, filthy data. What is this booking? 78fed9d4-391f-4f1b-a3c3-12d3fae42fd2
 * Rename BookingNamedFee to BookingNamedField (because of entities like "payout") and make 
   appropriate related changes
