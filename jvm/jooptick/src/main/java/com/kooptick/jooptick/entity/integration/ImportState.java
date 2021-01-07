@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
+import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
 import java.util.Optional;
 
 public record ImportState(
@@ -14,13 +15,33 @@ public record ImportState(
     ImportStatus status,
     ImmutableList<String> failures,
     ImportSuccess successness,
-    Optional<HostfullyImportBlob> blobFromHostfully) {
+    Optional<HostfullyImportBlob> blobFromHostfully,
+    HostfullySummary hostfullySummary) {
 
   private static final ImmutableList<String> NO_FAILURES = ImmutableList.of();
 
   public ImportState {
     checkArgument(blobFromHostfully.isEmpty() || vendor == Vendor.HOSTFULLY);
     checkArgument(status == ImportStatus.TERMINATED || successness != ImportSuccess.SUCCESS);
+  }
+
+  public ImportState(
+      ImportRequestId requestId,
+      Long version,
+      Vendor vendor,
+      ImportStatus status,
+      ImmutableList<String> failures,
+      ImportSuccess successness,
+      Optional<HostfullyImportBlob> blobFromHostfully) {
+    this(
+        requestId,
+        version,
+        vendor,
+        status,
+        failures,
+        successness,
+        blobFromHostfully,
+        new HostfullySummary(blobFromHostfully));
   }
 
   public static ImportState blank(ImportRequestId requestId, Vendor vendor) {

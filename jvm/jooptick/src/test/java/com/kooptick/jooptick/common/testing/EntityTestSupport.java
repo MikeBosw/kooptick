@@ -21,6 +21,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -81,7 +82,8 @@ public final class EntityTestSupport {
                                     .formatted(UUID))
                             .getAsJsonObject())),
                 Optional.empty(),
-                Optional.empty())));
+                Optional.empty())),
+        new HostfullySummary(0, null, 0));
   }
 
   public static ImportRequest createRequest(UUID id) {
