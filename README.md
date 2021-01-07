@@ -1,7 +1,7 @@
 # Kooptick
 
 ## TODO
-  - finish implementing cleaning fee override (and booking valuation ctx)
+  - finish implementing per-realty cleaning fee override (and booking valuation ctx)
   - add a warning icon for cancellations in the invoice editor, with a pop-up explanation
 
 ### Questions for Mike
