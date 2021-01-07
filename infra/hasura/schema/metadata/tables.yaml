@@ -1065,6 +1065,10 @@
 - table:
     schema: public
     name: realty
+  configuration:
+    custom_root_fields: {}
+    custom_column_names:
+      custom_cleaning_fee_cents: customCleaningFeeCents
   object_relationships:
   - name: client
     using:
@@ -1128,6 +1132,7 @@
       - address
       - archived
       - client_id
+      - custom_cleaning_fee_cents
       - custom_client_id
       - id
       - kooptian_id
