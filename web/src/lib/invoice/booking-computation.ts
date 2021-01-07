@@ -6,6 +6,7 @@ import {
 import BookingValuation, {
   BookingFeeInit,
   BookingNamedFee,
+  BookingValuationContext,
   BookingValuationFormula,
   createBookingFee,
   KooptianFee,
@@ -30,6 +31,17 @@ export const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
 
 export const getManagementRate = (v: BookingValuation): number => {
   return Number(getManagementRateAsFee(v).expression)
+}
+
+export const getCleaningFeeAsFee = (v: BookingValuation): KooptianFee => {
+  return be(v.namedFees.find((f) => f.getId() === CLEANING_FEE)) as KooptianFee
+}
+
+/**
+ * Use this when cleaning fee was not specified. We resort to the default fee the Kooptian defined.
+ */
+export const getFallbackCleaningFeeCents = (v: BookingValuation): number => {
+  return Number(getCleaningFeeAsFee(v).expression) * 100
 }
 
 type BookingNamedFees = readonly BookingNamedFee[]
@@ -105,14 +117,16 @@ export const computeBookingCostCents = (booking: HasBookingFields): number => {
 
 export const computePayoutCents = (
   booking: HasBookingFields,
-  valuation: BookingValuation
-): number => valuation.computeFeeCents(PAYOUT, booking) || 0
+  valuation: BookingValuation,
+  ctx: BookingValuationContext
+): number => valuation.computeFeeCents(PAYOUT, booking, ctx) || 0
 
 export const computeNetFeeCents = (
   booking: HasBookingFields,
-  valuation: BookingValuation
+  valuation: BookingValuation,
+  ctx: BookingValuationContext
 ): number => {
-  return computePayoutCents(booking, valuation) - valuation.computeIncomeCents(booking)
+  return computePayoutCents(booking, valuation, ctx) - valuation.computeIncomeCents(booking, ctx)
 }
 
 class BookingValuationImpl implements BookingValuation {
@@ -215,32 +229,41 @@ class BookingValuationImpl implements BookingValuation {
     }
   }
 
-  computeIncomeCents(booking: HasBookingFields): number {
-    const scope = this.computeFieldScope("apply-overrides", booking)
+  computeIncomeCents(booking: HasBookingFields, ctx: BookingValuationContext): number {
+    const scope = this.computeFieldScope("apply-overrides", booking, ctx)
     return evaluateOrZero(this.netIncome.expression, scope) * 100
   }
 
-  computeFeeCents(feeId: string, booking: HasBookingFields): number | undefined {
+  computeFeeCents(
+    feeId: string,
+    booking: HasBookingFields,
+    ctx: BookingValuationContext
+  ): number | undefined {
     const fee = this.namedFees.find((f) => f.getId() === feeId)
     if (!fee) {
       return undefined
     }
-    const scope = this.computeFieldScope("apply-overrides", booking)
+    const scope = this.computeFieldScope("apply-overrides", booking, ctx)
     return evaluateOrZero(feeId, scope) * 100
   }
 
-  computeFeeCentsNoOverride(feeId: string, booking: HasBookingFields): number | undefined {
+  computeFeeCentsNoOverride(
+    feeId: string,
+    booking: HasBookingFields,
+    ctx: BookingValuationContext
+  ): number | undefined {
     const fee = this.namedFees.find((f) => f.getId() === feeId)
     if (!fee) {
       return undefined
     }
-    const scope = this.computeFieldScope("ignore-overrides", booking)
+    const scope = this.computeFieldScope("ignore-overrides", booking, ctx)
     return evaluateOrZero(feeId, scope) * 100
   }
 
   computeFieldScope(
     overrides: "apply-overrides" | "ignore-overrides",
-    booking?: HasBookingFields
+    booking?: HasBookingFields,
+    context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
     scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
@@ -262,6 +285,10 @@ class BookingValuationImpl implements BookingValuation {
     }
     this.namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian" || (f.overrideCents !== undefined && applyOverrides)) {
+        return
+      }
+      if (f.getId() === CLEANING_FEE && context?.cleaningFeeCents) {
+        scope[f.getId()] = context.cleaningFeeCents / 100
         return
       }
       scope[f.getId()] = compute(f)

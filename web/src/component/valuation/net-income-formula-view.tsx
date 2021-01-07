@@ -14,6 +14,7 @@ import {
   TableRow,
   TextField,
   Theme,
+  Typography,
 } from "@material-ui/core"
 import Gv from "../grid/gv"
 import CardDescription from "../card-description"
@@ -58,6 +59,14 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginBottom: theme.spacing() * 0.75,
     marginLeft: theme.spacing(),
   },
+  largeHelperTextDefault: {
+    color: theme.palette.success.dark,
+  },
+  largeHelperTextWarning: {
+    color: theme.palette.warning.dark,
+    fontWeight: "bold",
+  },
+  largeHelperTextContainer: {},
 }))
 
 const NetIncomeFormulaView: React.FunctionComponent<{
@@ -69,6 +78,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   advanced?: boolean
 }> = ({ valuation, closing, highlight, setHighlight, onBeginEdit, advanced }) => {
   const classes = useStyles()
+  const [everDidAnything, setEverDidAnything] = useState(false)
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
   const [valuationAttention, setValuationAttention] = useState<"focus" | "blur">("blur")
@@ -99,6 +109,14 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     setEditText(valuation.netIncome.expression)
   }, [closing])
 
+  const missingCustomFee = valuation.namedFees.find((f) => {
+    if (f.kind === "fee-vendor" || f.omitFromIncomeExplanation || f.indelible || f.advanced) {
+      return false
+    }
+    if (valuation.netIncome.expression.indexOf(f.getId()) < 0) {
+      return true
+    }
+  })
   const valuationHelperTextFn = (highlightAnimationAmt: number) => {
     if (formulaError) {
       return formulaError
@@ -109,18 +127,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         const msg = "You can edit your Booking Income formula here.            "
         return msg.substring(0, Math.round(msg.length * secondHalf)) || " "
       }
-      const missingCustomFee = valuation.namedFees.find((f) => {
-        if (f.kind === "fee-vendor" || f.omitFromIncomeExplanation || f.indelible || f.advanced) {
-          return false
-        }
-        if (valuation.netIncome.expression.indexOf(f.getId()) < 0) {
-          return true
-        }
-      })
-      if (missingCustomFee) {
-        return `Consider including "${missingCustomFee.getId()}" here.`
-      }
-      return "You probably don't need to change this."
+      return " "
     }
     return "You can use the terms below, as well as numbers."
   }
@@ -128,6 +135,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     (valuationTextFieldRef.current as Focusable | null)?.focus()
   }
   const saveRevenue = (expression: string) => {
+    setEverDidAnything(true)
     const invalidChar = expression.match(FORBIDDEN_FORMULA_CHAR)
     const textFieldRef = valuationTextFieldRef.current as Focusable | null
     if (invalidChar) {
@@ -188,134 +196,159 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         setUnhighlightReady(true)
       }}
     >
-      {(s) => (
-        <Card
-          variant={s.h > 0 ? "elevation" : "outlined"}
-          elevation={Math.max(Math.round(s.h * 10), 0)}
-          style={{
-            border: `1px solid rgba(${Math.max(0, s.h) * 255}, 0, 0, ${Math.max(0.12, s.h)})`,
-          }}
-        >
-          <Gv>
-            <CardDescription>
-              What does the <b>client</b> earn for a typical booking?
-            </CardDescription>
-            <CardContent className={classes.valuationEditorCardContent}>
-              <Gv>
-                <Gh>
-                  <TextField
-                    size={"small"}
-                    inputProps={{
-                      className: classes.textInput,
-                      onKeyPress: (e) => {
-                        if (e.key !== "Enter") {
-                          return
-                        }
-                        e.preventDefault()
-                        saveRevenue(editText)
-                      },
-                    }}
-                    InputProps={{
-                      onBlur: () => onValuationAttention("blur"),
-                      onFocus: () => onValuationAttention("focus"),
-                    }}
-                    label={"Booking Income (Client)"}
-                    value={isEditing ? editText : valuation.netIncome.expression}
-                    variant={"outlined"}
-                    className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
-                    inputRef={valuationTextFieldRef}
-                    onChange={(e) => {
-                      reviseEditText(e.target.value)
-                    }}
-                    multiline={true}
-                    helperText={valuationHelperTextFn(s.h)}
-                    FormHelperTextProps={{}}
-                    error={!!formulaError}
-                  />
-                  <div className={classes.netIncomeActions}>
-                    <DatumActionWidget
-                      isEditing={isEditing}
-                      erroneous={!!formulaError}
-                      onBeginToEdit={editNetIncome}
-                      onSave={() => saveRevenue(editText)}
-                      onCancel={() => {
-                        reviseEditText(valuation.netIncome.expression)
-                        setIsEditing(false)
-                      }}
-                    />
+      {(s) => {
+        const largeHelperText = !isEditing
+          ? ""
+          : missingCustomFee
+            ? `Consider including "${missingCustomFee.getId()}" in the formula.`
+            : everDidAnything
+              ? ""
+              : "Most likely, you don't need to change this part."
+        const largeHelperTextClass = missingCustomFee
+          ? classes.largeHelperTextWarning
+          : classes.largeHelperTextDefault
+        return (
+          <Card
+            variant={s.h > 0 ? "elevation" : "outlined"}
+            elevation={Math.max(Math.round(s.h * 10), 0)}
+            style={{
+              border: `1px solid rgba(${Math.max(0, s.h) * 255}, 0, 0, ${Math.max(0.12, s.h)})`,
+            }}
+          >
+            <Gv>
+              <CardDescription>
+                What does the <b>client</b> earn for a typical booking?
+              </CardDescription>
+              <CardContent className={classes.valuationEditorCardContent}>
+                <Gv>
+                  <div className={classes.largeHelperTextContainer}>
+                    <Gh>
+                      <Typography variant={"body2"} className={largeHelperTextClass}>
+                        {largeHelperText || <span>&nbsp;</span>}
+                      </Typography>
+                    </Gh>
                   </div>
-                </Gh>
-                {/* TODO: this should be a popover overlay widget just like the date selection widget */}
-                <Collapse in={isEditing}>
-                  <Gv>
-                    <Table size={"small"} cellSpacing={0}>
-                      <TableHead>
-                        <TableRow>
-                          <TableCell>Term</TableCell>
-                          <TableCell>Definition</TableCell>
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {!advanced && (
+                  <span />
+                  <Gh>
+                    <TextField
+                      size={"small"}
+                      inputProps={{
+                        className: classes.textInput,
+                        onKeyPress: (e) => {
+                          if (e.key !== "Enter") {
+                            return
+                          }
+                          e.preventDefault()
+                          saveRevenue(editText)
+                        },
+                      }}
+                      InputProps={{
+                        onBlur: () => onValuationAttention("blur"),
+                        onFocus: () => onValuationAttention("focus"),
+                      }}
+                      label={"Booking Income (Client)"}
+                      value={isEditing ? editText : valuation.netIncome.expression}
+                      variant={"outlined"}
+                      className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
+                      inputRef={valuationTextFieldRef}
+                      onChange={(e) => {
+                        reviseEditText(e.target.value)
+                      }}
+                      multiline={true}
+                      helperText={valuationHelperTextFn(s.h)}
+                      FormHelperTextProps={{}}
+                      error={!!formulaError}
+                    />
+                    <div className={classes.netIncomeActions}>
+                      <DatumActionWidget
+                        isEditing={isEditing}
+                        erroneous={!!formulaError}
+                        onBeginToEdit={editNetIncome}
+                        onSave={() => saveRevenue(editText)}
+                        onCancel={() => {
+                          reviseEditText(valuation.netIncome.expression)
+                          setIsEditing(false)
+                        }}
+                      />
+                    </div>
+                  </Gh>
+                  {/* TODO: this should be a popover overlay widget just like the date selection widget */}
+                  <Collapse in={isEditing}>
+                    <Gv>
+                      <Table size={"small"} cellSpacing={0}>
+                        <TableHead>
                           <TableRow>
-                            <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
-                            <TableCell className={stylez.noBorderBottom}>
-                              the payout amount from Airbnb
-                            </TableCell>
+                            <TableCell>Term</TableCell>
+                            <TableCell>Definition</TableCell>
                           </TableRow>
-                        )}
-                        {[...valuation.namedFees]
-                          .filter((f) => advanced || !f.advanced)
-                          .filter((f) => !f.omitFromIncomeExplanation)
-                          .sortStable((a, b) => {
-                            const a_i = valuation.netIncome.expression.indexOf(a.getId())
-                            const b_i = valuation.netIncome.expression.indexOf(b.getId())
-                            if (a_i === b_i) {
-                              if (a.kind !== b.kind) {
-                                return a.kind.localeCompare(b.kind)
+                        </TableHead>
+                        <TableBody>
+                          {!advanced && (
+                            <TableRow>
+                              <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
+                              <TableCell className={stylez.noBorderBottom}>
+                                the payout amount from Airbnb
+                              </TableCell>
+                            </TableRow>
+                          )}
+                          {[...valuation.namedFees]
+                            .filter((f) => advanced || !f.advanced)
+                            .filter((f) => !f.omitFromIncomeExplanation)
+                            .sortStable((a, b) => {
+                              const a_i = valuation.netIncome.expression.indexOf(a.getId())
+                              const b_i = valuation.netIncome.expression.indexOf(b.getId())
+                              if (a_i === b_i) {
+                                if (a.kind !== b.kind) {
+                                  return a.kind.localeCompare(b.kind)
+                                }
+                                return a.getId().localeCompare(b.getId())
                               }
-                              return a.getId().localeCompare(b.getId())
-                            }
-                            if (a_i === -1 || b_i === -1) {
-                              return a_i >= 0 ? -1 : 1
-                            }
-                            return a_i < b_i ? -1 : 1
-                          })
-                          .map((f: BookingNamedFee) => {
-                            return (
-                              <TableRow key={f.getId()}>
-                                <TableCell className={stylez.noBorderBottom}>{f.getId()}</TableCell>
-                                <TableCell className={stylez.noBorderBottom}>
-                                  {advanced && f.kind === "fee-kooptian"
-                                    ? f.expression
-                                    : f.description || f.displayName}
-                                </TableCell>
-                              </TableRow>
-                            )
-                          })}
-                        {advanced && (
+                              if (a_i === -1 || b_i === -1) {
+                                return a_i >= 0 ? -1 : 1
+                              }
+                              return a_i < b_i ? -1 : 1
+                            })
+                            .map((f: BookingNamedFee) => {
+                              return (
+                                <TableRow key={f.getId()}>
+                                  <TableCell className={stylez.noBorderBottom}>
+                                    {f.getId()}
+                                  </TableCell>
+                                  <TableCell className={stylez.noBorderBottom}>
+                                    {advanced && f.kind === "fee-kooptian"
+                                      ? f.expression
+                                      : f.description || f.displayName}
+                                  </TableCell>
+                                </TableRow>
+                              )
+                            })}
+                          {advanced && (
+                            <TableRow>
+                              <TableCell className={stylez.noBorderBottom}>
+                                {BOOKING_COST}
+                              </TableCell>
+                              <TableCell className={stylez.noBorderBottom}>
+                                cost of reservation <i>before</i> fees
+                              </TableCell>
+                            </TableRow>
+                          )}
                           <TableRow>
-                            <TableCell className={stylez.noBorderBottom}>{BOOKING_COST}</TableCell>
+                            <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
                             <TableCell className={stylez.noBorderBottom}>
-                              cost of reservation <i>before</i> fees
+                              multiply, divide, add, or subtract
                             </TableCell>
                           </TableRow>
-                        )}
-                        <TableRow>
-                          <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
-                          <TableCell className={stylez.noBorderBottom}>
-                            multiply, divide, add, or subtract
-                          </TableCell>
-                        </TableRow>
-                      </TableBody>
-                    </Table>
-                  </Gv>
-                </Collapse>
-              </Gv>
-            </CardContent>
-          </Gv>
-        </Card>
-      )}
+                        </TableBody>
+                      </Table>
+                    </Gv>
+                  </Collapse>
+                  <span />
+                </Gv>
+              </CardContent>
+            </Gv>
+          </Card>
+        )
+      }}
     </Motion>
   )
 }

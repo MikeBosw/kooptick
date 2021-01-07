@@ -7,14 +7,13 @@ import BookingCompositeRenderMeta from "../../../entity-render/booking-composite
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import Gh from "../../../grid/gh"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
-import ClientRenderMeta from "../../../entity-render/client-render"
-import { useClientStream } from "../../../../lib/data/client-ops"
 import Gv from "../../../grid/gv"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { asBookingComposite } from "../../../../entity/booking-composite"
+import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
     width: "60vw",
   },
@@ -45,14 +44,25 @@ const BookingPage: React.FunctionComponent = () => {
                 <EntityViewSingle
                   meta={meta}
                   getEntity={(data) => {
-                    const booking = data.realties
+                    const realty = data.realties
                       ?.filter((r) => r.bookings.find((b) => b.id === id))
                       .first()
-                      ?.bookings.find((b) => b.id === id)
-                    if (!booking) {
+                    const booking = realty?.bookings.find((b) => b.id === id)
+                    if (!booking || !realty || !valuation) {
                       return missing
                     }
-                    return asBookingComposite({ booking, valuation }, meta)
+                    const cleaningFeeCents =
+                      realty.realty.customCleaningFeeCents || getFallbackCleaningFeeCents(valuation)
+                    return asBookingComposite(
+                      {
+                        booking,
+                        valuation,
+                        context: {
+                          cleaningFeeCents,
+                        },
+                      },
+                      meta
+                    )
                   }}
                   useStream={useRealtyStream}
                   fields={["range", "guest", "bookingCostCents"]}

@@ -65,7 +65,7 @@ export const computeNamedFees = (
   return namedFees.map((fee) => {
     const cents = invoice.bookings
       .map((b) => {
-        return b.valuation.computeFeeCents(fee.getId(), b.booking) || 0
+        return b.valuation.computeFeeCents(fee.getId(), b.booking, b.context) || 0
       })
       .reduce((a, b) => a + b)
     return { fee, cents }
@@ -78,7 +78,7 @@ export const computeInvoicePayoutCents = (invoice: InvoiceComposite): number => 
 
 export const computeInvoiceAmountCents = (invoice: InvoiceComposite): number => {
   const bookingIncome = invoice.bookings
-    .map((b) => b.valuation.computeIncomeCents(b.booking))
+    .map((b) => b.valuation.computeIncomeCents(b.booking, b.context))
     .reduce((a, b) => a + b, 0)
   const activityAdjustments = invoice.activities.map((a) => a.costCents).reduce((a, b) => a + b, 0)
   const owedToClient = bookingIncome - activityAdjustments

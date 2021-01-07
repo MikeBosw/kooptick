@@ -12,9 +12,11 @@ const BookingCompositeRenderMeta = entityMetaFactory(() =>
     .withRender("guest", (g) => g?.split(" ").first() || "unknown")
     .withRender("status", (s) => s.replaceAll("_", " ").toLowerCase().split(" ")[0])
     .withRender("bookingCostCents", (r, b) =>
-      centsToDollarString(computePayoutCents(b, b.valuation))
+      centsToDollarString(computePayoutCents(b, b.valuation, b.context))
     )
-    .withRender("feeCentsByName", (f, b) => centsToDollarString(computeNetFeeCents(b, b.valuation)))
+    .withRender("feeCentsByName", (f, b) =>
+      centsToDollarString(computeNetFeeCents(b, b.valuation, b.context))
+    )
     .build()
 )
 

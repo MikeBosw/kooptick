@@ -12,7 +12,7 @@ import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
 import Booking from "../../entity/booking"
-import BookingValuation from "../../entity/booking-valuation"
+import BookingValuation, { BookingValuationContext } from "../../entity/booking-valuation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import Client from "../../entity/client"
 import Arrays from "../arrays"
@@ -54,6 +54,7 @@ const INIT_INVOICES = gql`
             id
             name
             time_zone_id
+            customCleaningFeeCents
           }
         }
         deleted_from_invoice
@@ -70,6 +71,7 @@ const INIT_INVOICES = gql`
             name
             time_zone_id
             id
+            customCleaningFeeCents
           }
           hostfully_booking_lead {
             blob
@@ -135,6 +137,7 @@ const STREAM_INVOICES = gql`
             id
             name
             time_zone_id
+            customCleaningFeeCents
           }
         }
         deleted_from_invoice
@@ -151,6 +154,7 @@ const STREAM_INVOICES = gql`
             name
             time_zone_id
             id
+            customCleaningFeeCents
           }
           hostfully_booking_lead {
             blob
@@ -216,6 +220,7 @@ const QUERY_ONE = gql`
             id
             name
             time_zone_id
+            customCleaningFeeCents
           }
         }
         deleted_from_invoice
@@ -232,6 +237,7 @@ const QUERY_ONE = gql`
             name
             time_zone_id
             id
+            customCleaningFeeCents
           }
           hostfully_booking_lead {
             blob
@@ -310,6 +316,7 @@ const CREATE_ONE = gql`
               id
               name
               time_zone_id
+              customCleaningFeeCents
             }
           }
           deleted_from_invoice
@@ -326,6 +333,7 @@ const CREATE_ONE = gql`
               name
               time_zone_id
               id
+              customCleaningFeeCents
             }
             hostfully_booking_lead {
               blob
@@ -407,6 +415,7 @@ const UPDATE_INVOICE = gql`
 export type BookingBookingValuation = {
   readonly booking: Booking
   readonly valuation: BookingValuation
+  readonly context: BookingValuationContext
 }
 
 export type KooptianInvoices = {

@@ -78,7 +78,7 @@ const InvoiceView: React.FunctionComponent = () => {
         if (bc.booking.id !== b.id) {
           return bc
         }
-        return { booking: bc.booking, valuation: newValuation }
+        return { booking: bc.booking, context: bc.context, valuation: newValuation }
       }),
     }
     await updateInvoice(oldInvoice, newInvoice)

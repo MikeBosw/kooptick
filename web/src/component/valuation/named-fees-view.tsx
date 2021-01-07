@@ -135,7 +135,7 @@ const NamedFeesView: React.FunctionComponent<{
       setFeeNameError(false)
       setFlashMsg("")
       setIsFlashMsgError(false)
-    }, 10000)
+    }, 12000)
     return () => clearTimeout(timer)
   }, [flashMsg])
   useEffect(() => {
@@ -286,6 +286,9 @@ const NamedFeesView: React.FunctionComponent<{
       () => valuation.withoutFee(f),
       "Sorry! Could not delete fee.\nPlease wait a minute and try again."
     )
+    if (valuation.netIncome.expression.indexOf(f.getId()) < 0) {
+      setFlashMsg("")
+    }
   }
   const helperMessage = flashMsg || "One-off fees, like repairs and lawn care, do not go here."
   return (
@@ -429,7 +432,7 @@ const NamedFeesView: React.FunctionComponent<{
                   style={
                     !!flashMsg && !isFlashMsgError
                       ? {
-                        color: "green",
+                        fontWeight: "bold",
                       }
                       : {}
                   }

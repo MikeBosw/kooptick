@@ -12,6 +12,7 @@ import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
 import Gv from "../../../grid/gv"
 import { Autocomplete } from "@material-ui/lab"
+import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
 
 Arrays.extend()
 
@@ -41,7 +42,15 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     const bookings = invoice.bookings.concat(
       be(realtySelection)
         .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) => ({ booking: b, valuation: invoice.defaultBookingValuation }))
+        .map((b) => ({
+          booking: b,
+          valuation: invoice.defaultBookingValuation,
+          context: {
+            cleaningFeeCents:
+              be(realtySelection).realty.customCleaningFeeCents ||
+              getFallbackCleaningFeeCents(invoice.defaultBookingValuation),
+          },
+        }))
     )
     updateInvoice(invoice, {
       ...invoice,
@@ -104,9 +113,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
           )}
           <EntitySelectByDate
             meta={BookingRenderMeta.builder()
-              .withRender("status", (s) =>
-                s.toLowerCase().startsWith("cancel") ? "(Canceled)" : ""
-              )
+              .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "Canceled" : ""))
               .withHeader("status", () => " ")
               .build()}
             fields={["range", "guest", "status"]}

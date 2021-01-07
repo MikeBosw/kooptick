@@ -44,8 +44,11 @@ const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite): InvoicePdf
       ])
     )
     .concat(
-      invoice.bookings.map(({ booking, valuation }) => {
-        return ["Check-In", clientGets(computePayoutCents(booking, valuation))] as [string, number]
+      invoice.bookings.map(({ booking, valuation, context }) => {
+        return ["Check-In", clientGets(computePayoutCents(booking, valuation, context))] as [
+          string,
+          number
+        ]
       })
     )
   return {

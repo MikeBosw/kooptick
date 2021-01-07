@@ -9,6 +9,7 @@ import BookingComposite, { asBookingComposite } from "../../../../entity/booking
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
+import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -53,8 +54,9 @@ const InvoiceViewBookings: React.FunctionComponent<{
             meta={meta}
             getEntities={() => invoice.bookings.map((b) => asBookingComposite(b, meta))}
             embed
-            onRowClick={() => {
-              // do nothing here
+            onRowClick={(b) => {
+              console.log(b)
+              console.log(b.valuation.computeFeeCents(CLEANING_FEE, b, b.context))
             }}
             tableProps={{
               tableBodyClass: classes.noHeight,

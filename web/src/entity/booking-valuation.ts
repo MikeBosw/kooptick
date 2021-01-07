@@ -32,6 +32,10 @@ export type VendorFee = {
   valueFormat: "percentage" | "dollar"
 }
 
+export type BookingValuationContext = {
+  cleaningFeeCents: number
+}
+
 export type BookingValuationFormula = {
   expression: string
 }
@@ -43,9 +47,17 @@ export default interface BookingValuation {
   readonly id: string
   readonly isDefault: boolean
   readonly isPlaceholder: boolean
-  readonly computeIncomeCents: (booking: HasBookingFields) => number
-  readonly computeFeeCents: (feeId: string, b: HasBookingFields) => number | undefined
-  readonly computeFeeCentsNoOverride: (feeId: string, b: HasBookingFields) => number | undefined
+  readonly computeIncomeCents: (booking: HasBookingFields, ctx: BookingValuationContext) => number
+  readonly computeFeeCents: (
+    feeId: string,
+    booking: HasBookingFields,
+    ctx: BookingValuationContext
+  ) => number | undefined
+  readonly computeFeeCentsNoOverride: (
+    feeId: string,
+    booking: HasBookingFields,
+    ctx: BookingValuationContext
+  ) => number | undefined
   readonly namedFees: readonly BookingNamedFee[]
   readonly netIncome: BookingValuationFormula
 

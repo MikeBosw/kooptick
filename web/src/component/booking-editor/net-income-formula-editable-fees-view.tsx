@@ -77,7 +77,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   advanced?: boolean
 }> = ({ booking, advanced }) => {
   const classes = useStyles()
-  const { valuation } = booking
+  const { valuation, context } = booking
   const [editText, setEditText] = useState(valuation.netIncome.expression)
   const [formulaError, setFormulaError] = useState("")
   const [, setValuationAttention] = useState<"focus" | "blur">("blur")
@@ -121,7 +121,10 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         `Fee was: ${fee.getId()}, value was: ${valueOfFeeBeingEdited}`
       )
     }
-    if (valuation.computeFeeCentsNoOverride(fee.getId(), booking) === Math.round(dollars * 100)) {
+    if (
+      valuation.computeFeeCentsNoOverride(fee.getId(), booking, context) ===
+      Math.round(dollars * 100)
+    ) {
       setFeeBeingEdited(undefined)
       return
     }
@@ -194,7 +197,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       return
     }
     setValueOfFeeBeingEdited(
-      centsToDollarStringUnadorned(valuation.computeFeeCents(feeId, booking) || 0)
+      centsToDollarStringUnadorned(valuation.computeFeeCents(feeId, booking, context) || 0)
     )
     setFeeBeingEdited(feeId)
   }
@@ -282,7 +285,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     {PAYOUT}
                   </TableCell>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.weeText}`}>
-                    {centsToDollarString(valuation.computeFeeCentsNoOverride(PAYOUT, booking) || 0)}
+                    {centsToDollarString(
+                      valuation.computeFeeCentsNoOverride(PAYOUT, booking, context) || 0
+                    )}
                   </TableCell>
                   <TableCell
                     align={"right"}
@@ -299,7 +304,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                           feeBeingEdited === PAYOUT
                             ? valueOfFeeBeingEdited
                             : centsToDollarStringUnadorned(
-                              valuation.computeFeeCents(PAYOUT, booking) || 0
+                              valuation.computeFeeCents(PAYOUT, booking, context) || 0
                             )
                         }
                         isEditingEvenIfBlurred={feeBeingEdited === PAYOUT}
@@ -341,13 +346,13 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     advanced && f.kind === "fee-kooptian"
                       ? f.expression
                       : centsToDollarString(
-                        valuation.computeFeeCentsNoOverride(f.getId(), booking) || 0
+                        valuation.computeFeeCentsNoOverride(f.getId(), booking, context) || 0
                       )
                   const editedValue =
                     f.getId() === feeBeingEdited
                       ? valueOfFeeBeingEdited
                       : centsToDollarStringUnadorned(
-                        valuation.computeFeeCents(f.getId(), booking) || 0
+                        valuation.computeFeeCents(f.getId(), booking, context) || 0
                       )
                   return (
                     <TableRow key={f.getId()}>

@@ -26,6 +26,7 @@ const STREAM_ALL = gql`
       name
       time_zone_id
       archived
+      customCleaningFeeCents
       client {
         id
         email
@@ -88,6 +89,7 @@ const UPSERT_REALTY_CLIENTS = gql`
         name
         time_zone_id
         archived
+        customCleaningFeeCents
         client {
           id
           email
