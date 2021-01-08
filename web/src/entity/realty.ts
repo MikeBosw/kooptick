@@ -7,6 +7,7 @@ export default interface Realty extends Entity<Realty> {
   readonly name: string
   readonly address: Address
   readonly archived: boolean
+  readonly vendorCleaningFeeCents: number | undefined
   readonly customCleaningFeeCents: number | undefined
 }
 
@@ -23,5 +24,6 @@ export const RealtyMeta = entityMetaFactory<Realty>(() => ({
     name: { name: "Name" },
     archived: { name: "Archived" },
     customCleaningFeeCents: { name: "Cleaning Fee", contentType: "cents" },
+    vendorCleaningFeeCents: { name: "Cleaning Fee", contentType: "cents" },
   },
 }))

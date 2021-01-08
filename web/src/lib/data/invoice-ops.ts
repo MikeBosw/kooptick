@@ -54,6 +54,7 @@ const INIT_INVOICES = gql`
             id
             name
             time_zone_id
+            cleaningFeeCents
             customCleaningFeeCents
           }
         }
@@ -71,6 +72,7 @@ const INIT_INVOICES = gql`
             name
             time_zone_id
             id
+            cleaningFeeCents
             customCleaningFeeCents
           }
           hostfully_booking_lead {
@@ -137,6 +139,7 @@ const STREAM_INVOICES = gql`
             id
             name
             time_zone_id
+            cleaningFeeCents
             customCleaningFeeCents
           }
         }
@@ -154,6 +157,7 @@ const STREAM_INVOICES = gql`
             name
             time_zone_id
             id
+            cleaningFeeCents
             customCleaningFeeCents
           }
           hostfully_booking_lead {
@@ -220,6 +224,7 @@ const QUERY_ONE = gql`
             id
             name
             time_zone_id
+            cleaningFeeCents
             customCleaningFeeCents
           }
         }
@@ -237,6 +242,7 @@ const QUERY_ONE = gql`
             name
             time_zone_id
             id
+            cleaningFeeCents
             customCleaningFeeCents
           }
           hostfully_booking_lead {
@@ -316,6 +322,7 @@ const CREATE_ONE = gql`
               id
               name
               time_zone_id
+              cleaningFeeCents
               customCleaningFeeCents
             }
           }
@@ -333,6 +340,7 @@ const CREATE_ONE = gql`
               name
               time_zone_id
               id
+              cleaningFeeCents
               customCleaningFeeCents
             }
             hostfully_booking_lead {

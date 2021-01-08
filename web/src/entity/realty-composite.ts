@@ -1,6 +1,7 @@
 import { Entity, EntityMeta, entityMetaFactory } from "./entity"
 import Realty, { RealtyMeta } from "./realty"
 import Client from "./client"
+import { beOrElse } from "../lib/nulls"
 
 export default interface RealtyComposite
   extends Omit<Realty, "kind" | "meta">,
@@ -21,6 +22,8 @@ export const RealtyCompositeMeta = entityMetaFactory<RealtyComposite>(() => ({
     address: { name: "Address" },
     name: { name: "Property" },
     archived: { name: "Archived" },
+    customCleaningFeeCents: { name: "Cleaning Fee", contentType: "cents" },
+    vendorCleaningFeeCents: { name: "Cleaning Fee", contentType: "cents" },
     client: {
       name: "Owner",
       contentType: "complex",
@@ -41,7 +44,7 @@ export const RealtyCompositeMeta = entityMetaFactory<RealtyComposite>(() => ({
 }))
 
 export const toRealty = (realty: RealtyComposite, meta?: EntityMeta<Realty>): Realty => {
-  const { id, name, address, archived } = realty
+  const { id, name, address, archived, customCleaningFeeCents, vendorCleaningFeeCents } = realty
   return {
     kind: "realty",
     meta: meta || RealtyMeta.create(),
@@ -49,6 +52,8 @@ export const toRealty = (realty: RealtyComposite, meta?: EntityMeta<Realty>): Re
     name,
     address,
     archived,
+    customCleaningFeeCents,
+    vendorCleaningFeeCents,
   }
 }
 
@@ -63,4 +68,8 @@ export const toRealtyComposite = (
     meta: meta || RealtyCompositeMeta.create(),
     client,
   }
+}
+
+export const getCleaningFeeCents = (r: Realty | RealtyComposite): number | undefined => {
+  return beOrElse(r.customCleaningFeeCents, r.vendorCleaningFeeCents)
 }

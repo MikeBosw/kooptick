@@ -2,7 +2,7 @@ import React from "react"
 import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import { makeStyles } from "@material-ui/core/styles"
-import { Card, CardContent, CardHeader, Theme } from "@material-ui/core"
+import { Card, CardContent, CardHeader } from "@material-ui/core"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import Gh from "../../../grid/gh"
@@ -12,6 +12,7 @@ import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { asBookingComposite } from "../../../../entity/booking-composite"
 import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
+import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -52,7 +53,7 @@ const BookingPage: React.FunctionComponent = () => {
                       return missing
                     }
                     const cleaningFeeCents =
-                      realty.realty.customCleaningFeeCents || getFallbackCleaningFeeCents(valuation)
+                      getCleaningFeeCents(realty.realty) || getFallbackCleaningFeeCents(valuation)
                     return asBookingComposite(
                       {
                         booking,

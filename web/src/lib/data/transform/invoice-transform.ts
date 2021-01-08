@@ -9,6 +9,7 @@ import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice
 import { BookingBookingValuation } from "../invoice-ops"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
 import { getFallbackCleaningFeeCents } from "../../invoice/booking-computation"
+import { beOrElse } from "../../nulls"
 
 const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
@@ -26,8 +27,12 @@ export const invoiceFromKtg = (
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(b.booking_valuation, validation)
-      const cleaningFeeCents =
-        b.booking.realty.customCleaningFeeCents || getFallbackCleaningFeeCents(bookingValuation)
+      const customCleaningFeeCents = b.booking.realty.customCleaningFeeCents
+      const vendorCleaningFeeCents = b.booking.realty.cleaningFeeCents
+      const cleaningFeeCents = beOrElse(
+        customCleaningFeeCents,
+        beOrElse(vendorCleaningFeeCents, getFallbackCleaningFeeCents(bookingValuation))
+      )
       return {
         booking: bookingFromKtg(b.booking),
         valuation: bookingValuation,

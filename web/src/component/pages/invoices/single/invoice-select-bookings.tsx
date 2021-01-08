@@ -13,6 +13,7 @@ import Arrays from "../../../../lib/arrays"
 import Gv from "../../../grid/gv"
 import { Autocomplete } from "@material-ui/lab"
 import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
+import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 
 Arrays.extend()
 
@@ -47,7 +48,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
           valuation: invoice.defaultBookingValuation,
           context: {
             cleaningFeeCents:
-              be(realtySelection).realty.customCleaningFeeCents ||
+              getCleaningFeeCents(be(realtySelection).realty) ||
               getFallbackCleaningFeeCents(invoice.defaultBookingValuation),
           },
         }))
