@@ -66,7 +66,7 @@ const ClientPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Card>
-        <CardHeader title={"Client Details"} />
+        <CardHeader title={"Client Settings"} />
         <CardContent>
           <div className={classes.clientInfoContainer}>
             <Gv spacious>

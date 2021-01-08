@@ -47,7 +47,7 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
             <FormHelperText>Hostfully does not report refunds.</FormHelperText>
           </Gh>
           <Gh right>
-            <FormHelperText>You may need to update the net income.</FormHelperText>
+            <FormHelperText>You may need to edit the fees or income.</FormHelperText>
           </Gh>
         </Gv>
       )

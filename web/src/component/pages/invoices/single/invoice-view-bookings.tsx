@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import { Typography } from "@material-ui/core"
+import { FormHelperText, Typography } from "@material-ui/core"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import { makeStyles, Theme } from "@material-ui/core/styles"
@@ -10,6 +10,7 @@ import BookingCompositeRenderMeta from "../../../entity-render/booking-composite
 import Gh from "../../../grid/gh"
 import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
 import { Warning } from "@material-ui/icons"
+import Announce from "../../../announce/announce"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -17,6 +18,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: "100%",
     maxWidth: theme.spacing() * 70,
   },
+  cancelWarningIcon: { paddingTop: theme.spacing() * 0.5, color: theme.palette.warning.dark },
 }))
 
 const InvoiceViewBookings: React.FunctionComponent<{
@@ -27,6 +29,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const classes = useStyles()
   const [waiting, setWaiting] = useState(false)
   const updateInvoice = useUpdateInvoice()
+  const [showCancelWarning, setShowCancelWarning] = useState(false)
 
   if (!invoice.bookings.length) {
     return <Typography>No bookings selected yet.</Typography>
@@ -48,13 +51,27 @@ const InvoiceViewBookings: React.FunctionComponent<{
       }
       return (
         <Gh>
-          Canceled <Warning />
+          Canceled{" "}
+          <Warning
+            onClick={() => setShowCancelWarning(true)}
+            className={classes.cancelWarningIcon}
+          />
         </Gh>
       )
     })
     .build()
   return (
     <Gv>
+      <Announce
+        warning
+        open={showCancelWarning}
+        title={"Review Cancellations"}
+        onClose={() => setShowCancelWarning(false)}
+      >
+        {"This booking appears to be a cancellation."}
+        {"Hostfully does not report refunds."}
+        {"You may need to edit the booking."}
+      </Announce>
       <Gh>
         <div className={classes.bookingTableContainer}>
           <EntityView<BookingComposite, InvoiceComposite>

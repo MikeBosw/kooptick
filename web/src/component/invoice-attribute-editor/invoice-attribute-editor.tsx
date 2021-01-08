@@ -164,7 +164,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         title={"Edit Management Rate"}
       >
         {`To edit the management rate for ${invoice.client.name}, you will now be taken to the
-           Client Details page.`}
+           Client Settings page.`}
       </Confirm>
       <Gv>
         <TextEntityFieldView
@@ -180,6 +180,25 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
           inputRef={nameRef}
           onBlur={updateInvoiceIfNecessary}
         />
+        <span />
+        <span />
+        <Gh squish left>
+          <TextFieldAsLabel value={`${Number(managementRate) * 100}%`} label={"Management Rate"} />
+          <ContainedIconButton
+            color={"secondary"}
+            onClick={() => {
+              if (prefs?.views?.invoiceEditor.hasEverEditedManagementFee) {
+                router.push(`/clients/${invoice.client.id}#managementRate`).then()
+              } else {
+                setShowEditManagementRateConfirmation(true)
+              }
+            }}
+            wee
+          >
+            <Edit fontSize={"small"} />
+          </ContainedIconButton>
+        </Gh>
+        <span />
         <span />
         <FormControl className={classes.directionFormControl}>
           <InputLabel>Direction</InputLabel>
@@ -204,23 +223,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
               : "The client owes me profits."}
           </FormHelperText>
         </FormControl>
-        <span />
-        <Gh left>
-          <TextFieldAsLabel value={`${Number(managementRate) * 100}`} label={"Management Rate"} />
-          <ContainedIconButton
-            color={"secondary"}
-            onClick={() => {
-              if (prefs?.views?.invoiceEditor.hasEverEditedManagementFee) {
-                router.push(`/clients/${invoice.client.id}#managementRate`).then()
-              } else {
-                setShowEditManagementRateConfirmation(true)
-              }
-            }}
-            wee
-          >
-            <Edit fontSize={"small"} />
-          </ContainedIconButton>
-        </Gh>
       </Gv>
     </Gh>
   )
