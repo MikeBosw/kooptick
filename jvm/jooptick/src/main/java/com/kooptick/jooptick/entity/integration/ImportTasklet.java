@@ -41,11 +41,6 @@ public record ImportTasklet(
     return Objects.hashCode(id);
   }
 
-  public enum TaskletAvailability {
-    CLAIMED,
-    AVAILABLE,
-  }
-
   public record TaskletOwner(String id) {}
 
   public interface IntegrationStep {

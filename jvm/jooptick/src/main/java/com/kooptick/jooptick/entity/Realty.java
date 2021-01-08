@@ -9,13 +9,14 @@ public record Realty(
     String name,
     StreetAddress address,
     Optional<Client> client,
-    Optional<ZoneId> timeZoneId) {
+    Optional<ZoneId> timeZoneId,
+    Optional<Integer> cleaningFeeCents) {
   @Override
   public String toString() {
     return "%s[%s]".formatted(getClass().getSimpleName(), id);
   }
 
   public Realty withName(String name) {
-    return new Realty(id, name, address, client, timeZoneId);
+    return new Realty(id, name, address, client, timeZoneId, cleaningFeeCents);
   }
 }

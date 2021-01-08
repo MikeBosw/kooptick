@@ -385,8 +385,8 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                                   "creating realty %s for property %s", realty.id(), property);
                               ht.createUpdate(
                                       """
-INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id)
-VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id)
+INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id, cleaning_fee_cents)
+VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id, :cleaning_fee_cents)
 """)
                                   .bind("id", realty.id())
                                   .bind("kooptian_id", kooptian.id())
@@ -394,6 +394,7 @@ VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id)
                                   .bind("address", gson.toJson(realty.address()))
                                   .bind("client_id", realty.client().map(Client::id))
                                   .bind("time_zone_id", realty.timeZoneId())
+                                  .bind("cleaning_fee_cents", realty.cleaningFeeCents())
                                   .execute();
                             } else if ((existing.get().realty().client().isEmpty()
                                     && realty.client().isPresent())
@@ -402,13 +403,18 @@ VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id)
                                     && realty.timeZoneId().isPresent()) {
                               ht.createUpdate(
                                       """
-UPDATE realty SET client_id = :client_id, name = :name, time_zone_id = :time_zone_id
+UPDATE realty
+SET client_id = :client_id,
+    name = :name,
+    time_zone_id = :time_zone_id,
+    cleaning_fee_cents = :cleaning_fee_cents
 WHERE id = :realty_id
 """)
                                   .bind("client_id", realty.client().get().id())
                                   .bind("name", realty.name())
                                   .bind("realty_id", realty.id())
                                   .bind("time_zone_id", realty.timeZoneId())
+                                  .bind("cleaning_fee_cents", realty.cleaningFeeCents())
                                   .execute();
                             }
                             ht.createUpdate(
@@ -563,13 +569,17 @@ FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
                 Optional<Client> client =
                     Optional.ofNullable(r.getObject("client_id", UUID.class))
                         .flatMap(id -> getClient(ht, id));
+                int cleaningFeeOrZero = r.getInt("cleaning_fee_cents");
+                Optional<Integer> cleaningFee =
+                    Optional.ofNullable(r.wasNull() ? null : cleaningFeeOrZero);
                 return new RealtyHostfully(
                     new Realty(
                         r.getObject("id", UUID.class),
                         r.getString("name"),
                         gson.fromJson(r.getString("address"), StreetAddress.class),
                         client,
-                        Optional.ofNullable(r.getString("time_zone_id")).map(ZoneId::of)),
+                        Optional.ofNullable(r.getString("time_zone_id")).map(ZoneId::of),
+                        cleaningFee),
                     new HostfullyPropertyId(r.getString("hostfully_id")),
                     JsonParser.parseString(r.getString("blob")).getAsJsonObject());
               })

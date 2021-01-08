@@ -32,6 +32,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.json.Json;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -51,6 +52,7 @@ final class HostfullyBlobNormalizer {
   private static final String NO_MAILING_ADDRESS = "";
   private static final ImmutableSet<String> SOFT_BOOKING_STATUSES =
       ImmutableSet.of(
+          "ARCHIVED",
           "CLOSED_HOLD",
           "CANCELLED_BY_TRAVELER",
           "CANCELLED",
@@ -214,7 +216,10 @@ final class HostfullyBlobNormalizer {
         Json.from(property.blob().orElseThrow()).getString("name").orElse(""),
         getStreetAddress(property),
         property.owner().flatMap(o -> o.owner().map(clientByOwner::get)),
-        property.timeZone().orElseThrow().value());
+        property.timeZone().orElseThrow().value(),
+        Json.from(property.blob().orElseThrow())
+            .getProperty("cleaningFeeAmount")
+            .map(p -> p.getAsBigDecimal().multiply(new BigDecimal("100")).intValue()));
   }
 
   private ImmutableMap<HostfullyOwner, Client> toClients(

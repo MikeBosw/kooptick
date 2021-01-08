@@ -55,7 +55,8 @@ public final class EntityTestSupport {
               "some street address",
               JsonParser.parseString("{}").getAsJsonObject()),
           Optional.of(CLIENT),
-          Optional.of(TIME_ZONE));
+          Optional.of(TIME_ZONE),
+          Optional.of(125));
 
   public static final Booking BOOKING =
       new Booking(
@@ -83,7 +84,7 @@ public final class EntityTestSupport {
                             .getAsJsonObject())),
                 Optional.empty(),
                 Optional.empty())),
-        new HostfullySummary(0, null, 0));
+        new HostfullySummary(0, null, 0, null));
   }
 
   public static ImportRequest createRequest(UUID id) {
