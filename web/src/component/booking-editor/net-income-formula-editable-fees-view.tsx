@@ -426,12 +426,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           <TableBody>
             <TableRow>
               <TableCell>Total</TableCell>
-              <TableCell>
-                {centsToDollarString(
-                  booking.bookingCostCents +
-                    (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
-                )}
-              </TableCell>
+              <TableCell>{centsToDollarString(booking.bookingCostCents)}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell>Sub-total</TableCell>

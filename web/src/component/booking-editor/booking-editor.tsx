@@ -71,7 +71,7 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
     return (
       <Typography
         variant={"body2"}
-      >{`Hostfully reports this booking as "${booking.status
+      >{`Current booking status: "${booking.status
           .toLowerCase()
           .replaceAll("_", " ")}."`}</Typography>
     )
