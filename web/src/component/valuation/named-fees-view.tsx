@@ -25,7 +25,7 @@ import Focusable from "../focusable"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { AlertError } from "../../lib/alerts/alerts"
 import { useAlerts } from "../../lib/alerts/alerts-context"
-import { toSentenceCase } from "../../lib/text/text"
+import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
 import { BOOKING_COST } from "../../lib/invoice/booking-computation"
@@ -290,7 +290,7 @@ const NamedFeesView: React.FunctionComponent<{
       setFlashMsg("")
     }
   }
-  const helperMessage = flashMsg || "One-off fees, like repairs and lawn care, do not go here."
+  const helperMessage = flashMsg || " "
   return (
     <Card variant={"outlined"}>
       <Gv>
@@ -325,6 +325,9 @@ const NamedFeesView: React.FunctionComponent<{
                     const isEditingThis = feeToEdit === f
                     const hideBorder = !isEditingThis || !!awaitingUpdate
                     const hideBorderAlways = !!f.cannotRename
+                    const hideBorderAlwaysForValue = !!f.uneditable
+                    const isDollarFormat = f.valueFormat === "dollar"
+                    const isPercentFormat = f.valueFormat === "percentage"
                     return (
                       <TableRow key={f.getId()}>
                         <TableCell className={classes.tightTableCell} align={"center"}>
@@ -370,15 +373,21 @@ const NamedFeesView: React.FunctionComponent<{
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
                             size={"small"}
+                            disabled={f.kind !== "fee-kooptian" || f.uneditable}
                             variant={"outlined"}
                             value={isEditingThis ? amountText : toAmountText(f)}
-                            className={`${classes.textFieldShort}${
-                              hideBorder ? " " + CommonCss.hideTextFieldBorder : ""
-                            }`}
+                            className={joinTheTruthy([
+                              classes.textFieldShort,
+                              hideBorderAlwaysForValue
+                                ? CommonCss.hideTextFieldBorderAlways
+                                : hideBorder
+                                  ? CommonCss.hideTextFieldBorder
+                                  : "",
+                            ])}
                             inputProps={{
                               className: classes.textInputLikeTypography,
                               style: {
-                                textAlign: f.valueFormat === "dollar" ? "right" : "left",
+                                textAlign: isDollarFormat ? "right" : "left",
                               },
                               onKeyPress: (e) => {
                                 if (e.key !== "Enter") {
@@ -389,15 +398,18 @@ const NamedFeesView: React.FunctionComponent<{
                               },
                             }}
                             InputProps={{
-                              startAdornment: f.valueFormat === "dollar" && (
+                              startAdornment: isDollarFormat && (
                                 <InputAdornment position="start">$</InputAdornment>
                               ),
-                              endAdornment: f.valueFormat === "percentage" && (
+                              endAdornment: isPercentFormat && (
                                 <InputAdornment position="end">%</InputAdornment>
                               ),
                             }}
                             inputRef={isEditingThis ? amountTextFieldRef : undefined}
                             onFocus={() => {
+                              if (f.kind !== "fee-kooptian" || f.uneditable) {
+                                return
+                              }
                               startEditing(f)
                             }}
                             onChange={(e) => {
@@ -411,14 +423,16 @@ const NamedFeesView: React.FunctionComponent<{
                         </TableCell>
                         <TableCell className={classes.tightTableCell} align={"right"}>
                           <div style={{ verticalAlign: "center" }}>
-                            <DatumActionWidget
-                              isEditing={isEditingThis}
-                              onBeginToEdit={() => startEditing(f, "amount")}
-                              onSave={onSave}
-                              onCancel={onCancel}
-                              onDelete={f.indelible ? undefined : () => onDelete(f)}
-                              alwaysFullSize
-                            />
+                            {f.kind === "fee-kooptian" && !f.uneditable && (
+                              <DatumActionWidget
+                                isEditing={isEditingThis}
+                                onBeginToEdit={() => startEditing(f, "amount")}
+                                onSave={onSave}
+                                onCancel={onCancel}
+                                onDelete={f.indelible ? undefined : () => onDelete(f)}
+                                alwaysFullSize
+                              />
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>

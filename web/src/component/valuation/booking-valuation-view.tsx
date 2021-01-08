@@ -26,15 +26,28 @@ const BookingValuationView: React.FunctionComponent<{
   const [active, setActive] = useState<"named-fees" | "net-income-formula">()
   return (
     <Gv spacious>
-      <Banner value={"Standard Fees"} />
+      <Banner value={"Default Fees"} />
       <Gv>
         <Typography variant={"body2"} className={classes.explanation}>
-          <b>Cleaning Fee</b> is what you charge for a standard cleaning.
+          <b>Cleaning Fee</b> is what you normally charge for a single cleaning.
         </Typography>
+        <Typography variant={"body2"} className={classes.explanation}>
+          This may depend on the property, but you can set a default here.
+        </Typography>
+        <span />
         <span />
         <Typography variant={"body2"} className={classes.explanation}>
           <b>Management Rate</b> is the percentage of booking income you earn.
         </Typography>
+        <Typography variant={"body2"} className={classes.explanation}>
+          This too may vary, but you can set a default.
+        </Typography>
+        <span />
+        <span />
+        <Typography variant={"body2"} className={classes.explanation}>
+          {"Don't worry about one-off fees like laundry. That comes later."}
+        </Typography>
+        <span />
       </Gv>
       <NamedFeesView
         closing={closing || active === "net-income-formula"}
