@@ -1069,6 +1069,7 @@
   configuration:
     custom_root_fields: {}
     custom_column_names:
+      cleaning_fee_cents: cleaningFeeCents
       custom_cleaning_fee_cents: customCleaningFeeCents
   object_relationships:
   - name: client
@@ -1159,6 +1160,10 @@
 - table:
     schema: public
     name: realty_revision
+  configuration:
+    custom_root_fields: {}
+    custom_column_names:
+      cleaning_fee_cents: cleaningFeeCents
   object_relationships:
   - name: realty
     using:
