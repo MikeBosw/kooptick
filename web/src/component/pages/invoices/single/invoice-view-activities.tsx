@@ -68,6 +68,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                 dense: true,
                 onDeleteClick,
                 actionsDisabled: isUpdating,
+                onRowClick: () => undefined,
               }}
             />
           </div>
