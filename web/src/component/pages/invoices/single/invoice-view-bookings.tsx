@@ -8,8 +8,8 @@ import { makeStyles, Theme } from "@material-ui/core/styles"
 import BookingComposite, { asBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
+import { Warning } from "@material-ui/icons"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -41,7 +41,18 @@ const InvoiceViewBookings: React.FunctionComponent<{
     updateInvoice(invoice, next).finally(() => setWaiting(false))
   }
 
-  const meta = BookingCompositeRenderMeta.create()
+  const meta = BookingCompositeRenderMeta.builder()
+    .withRender("status", (s) => {
+      if (`${s}`.toLowerCase().indexOf("cancel") < 0) {
+        return s.replaceAll("_", " ").toLowerCase().split(" ")[0]
+      }
+      return (
+        <Gh>
+          Canceled <Warning />
+        </Gh>
+      )
+    })
+    .build()
   return (
     <Gv>
       <Gh>
