@@ -540,7 +540,7 @@ FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
       Query query =
           ht.createQuery(
                   """
-              SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id, hr.blob::text
+              SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id, hr.blob::text, cleaning_fee_cents
               FROM realty INNER JOIN hostfully_realty hr on realty.id = hr.kooptick_id
               WHERE realty.kooptian_id = :kooptian_id
               """)
@@ -553,7 +553,7 @@ FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
       Query query =
           ht.createQuery(
                   """
-              SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id, hr.blob::text
+              SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id, hr.blob::text, cleaning_fee_cents
               FROM realty INNER JOIN hostfully_realty hr on realty.id = hr.kooptick_id
               WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
               """)
