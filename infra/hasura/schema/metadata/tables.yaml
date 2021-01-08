@@ -1121,6 +1121,7 @@
       columns:
       - address
       - archived
+      - custom_cleaning_fee_cents
       - custom_client_id
       - id
       - kooptian_id
@@ -1151,6 +1152,7 @@
     permission:
       columns:
       - archived
+      - custom_cleaning_fee_cents
       - custom_client_id
       filter:
         kooptian:
