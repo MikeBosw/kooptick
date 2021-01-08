@@ -82,7 +82,10 @@ const UPSERT_REALTY_CLIENTS = gql`
   mutation UpsertRealtyClients($objects: [realty_insert_input!]!) {
     insert_realty(
       objects: $objects
-      on_conflict: { constraint: realty_pkey, update_columns: [custom_client_id, archived] }
+      on_conflict: {
+        constraint: realty_pkey
+        update_columns: [custom_client_id, customCleaningFeeCents, archived]
+      }
     ) {
       returning {
         id
@@ -242,6 +245,7 @@ export const useUpsertRealtyClients = (): ((
           address: r.address,
           time_zone_id: "dummy_value",
           kooptian_id: kooptian.id,
+          customCleaningFeeCents: r.customCleaningFeeCents,
         })),
       },
     })

@@ -10,8 +10,14 @@ import RealtyComposite, {
 
 Arrays.extend()
 
-export const getRealty = (data: KooptianRealties, id: string): Realty | MissingEntity<Realty> => {
-  return data.realties.map((r) => r.realty).find((r) => r.id === id) || RealtyMeta.missing()
+export const getRealty = (
+  data: KooptianRealties,
+  id: string
+): RealtyComposite | MissingEntity<RealtyComposite> => {
+  return (
+    data.realties.map((r) => toRealtyComposite(r.realty, r.client)).find((r) => r.id === id) ||
+    RealtyCompositeMeta.missing()
+  )
 }
 
 export const getBookings = (

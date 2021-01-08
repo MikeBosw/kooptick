@@ -19,7 +19,7 @@ const TextFieldWithActions: React.FunctionComponent<{
   startInEditModeAndGrabFocus?: boolean
   defaultValue: string
   disabled?: boolean
-  onSave: (value: string) => Promise<void>
+  onSave: (valueUnrendered: string) => Promise<void>
   onCancel?: () => void
   weeButtons?: boolean
   label?: string

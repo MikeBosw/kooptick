@@ -264,7 +264,10 @@ const RealtiesView: React.FunctionComponent = () => {
   const meta = RealtyCompositeRenderMeta.builder()
     .withRender("client", (client) => {
       if (client) {
-        return be(renderingByClientId.get(client.id))
+        const rendering = renderingByClientId.get(client.id)
+        if (rendering) {
+          return rendering
+        }
       }
       return <b>Not Specified</b>
     })
