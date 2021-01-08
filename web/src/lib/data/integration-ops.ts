@@ -1,9 +1,10 @@
 import { gql, useMutation, useSubscription } from "@apollo/client"
 import {
   BookingValuation,
-  StreamImportStateSubscription,
   ImportState,
   InsertImportRequestMutation,
+  StreamBookingCountSubscription,
+  StreamImportStateSubscription,
 } from "../../generated/graphql"
 import { KtgResult } from "../ktg/ktg"
 import Arrays from "../arrays"
@@ -15,6 +16,18 @@ import { NOT_SIGNED_IN } from "../error/error"
 Arrays.extend()
 
 let cached: Import | undefined
+
+const STREAM_BOOKING_COUNT = gql`
+  subscription StreamBookingCount($username: String!) {
+    hostfully_booking_order_aggregate(
+      where: { booking: { realty: { kooptian: { username: { _eq: $username } } } } }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
 
 const STREAM_IMPORT_STATE = gql`
   subscription StreamImportState($username: String!) {
@@ -55,6 +68,7 @@ export type Import = {
     "import_state_blob_revisions_aggregate"
   > | null
   booking_valuations?: Pick<BookingValuation, "is_default">[]
+  bookingCount?: number
 }
 
 export type HostfullyRequest = { apiKey: string }
@@ -67,25 +81,36 @@ export const useImportStream = (): KtgResult<Import> => {
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
-  const { data: info, error, loading } = useSubscription<StreamImportStateSubscription>(
-    STREAM_IMPORT_STATE,
-    { variables: { username: kooptian.username } }
-  )
+  const { data: importData, error: importError, loading: importLoading } = useSubscription<
+    StreamImportStateSubscription
+  >(STREAM_IMPORT_STATE, { variables: { username: kooptian.username } })
+  const { data: bookingData, error: bookingError, loading: bookingLoading } = useSubscription<
+    StreamBookingCountSubscription
+  >(STREAM_BOOKING_COUNT, { variables: { username: kooptian.username } })
+  const loading = importLoading || bookingLoading
+  const error = importError || bookingError
   if (cached && loading) {
     return { data: cached, loading: false }
   }
   if (error) {
-    return { error, loading: false }
+    return { error: error, loading: false }
   }
   if (loading) {
-    return { error, loading }
+    return { error: error, loading: loading }
   }
-  if (info?.kooptian.length !== 1) {
-    return { error: new Error("failed to load request state - probably an auth issue"), loading }
+  if (importData?.kooptian.length !== 1) {
+    return {
+      error: new Error("failed to load request state - probably an auth issue"),
+      loading: loading,
+    }
   }
-  const data: Import = info.kooptian[0].import_requests.first() || {}
+  const importResult: Import = importData.kooptian[0].import_requests.first() || {}
+  const data = {
+    ...importResult,
+    bookingCount: bookingData?.hostfully_booking_order_aggregate.aggregate?.count || 0,
+  }
   cached = data
-  return { data, error, loading }
+  return { data, error: error, loading: loading }
 }
 
 export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promise<void>) => {

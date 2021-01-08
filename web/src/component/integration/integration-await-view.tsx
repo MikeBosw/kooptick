@@ -103,7 +103,32 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   } else if (!blobFromHostfully) {
     status = "Verifying API key..."
   } else {
-    status = "Importing bookings, properties, and clients..."
+    const summary = data?.import_state?.blob.hostfullySummary as
+      | {
+          ownersLoaded?: number
+          bookingsToCreate?: number
+          propertiesFetched: number
+          propertiesToFetch?: number
+        }
+      | undefined
+    if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
+      const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
+      if (!propertiesToFetch) {
+        status = "Looking up properties..."
+      } else if (propertiesToFetch !== propertiesFetched) {
+        status = `Fetching ${propertiesToFetch} properties...`
+      } else if (bookingsToCreate) {
+        if (data?.bookingCount) {
+          status = `Created ${data?.bookingCount} out of ${bookingsToCreate} bookings...`
+        } else {
+          status = `Preparing to create ${bookingsToCreate} bookings...`
+        }
+      } else {
+        status = "Preparing to create bookings"
+      }
+    } else {
+      status = "Beginning import..."
+    }
   }
   return (
     <Card>
