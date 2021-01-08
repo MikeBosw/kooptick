@@ -12,7 +12,6 @@ import { Warning } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
 import Gh from "../grid/gh"
-import Gv from "../grid/gv"
 
 const useStyles = makeStyles((theme: Theme) => ({
   warning: {
@@ -45,7 +44,7 @@ const Announce: React.FunctionComponent<{
           </Gh>
         </DialogTitle>
         <DialogContent>
-          {(children?.map && typeof children !== "string" ? children : [children]).map((c, i) => {
+          {(Array.isArray(children) ? children : [children]).map((c, i) => {
             return <DialogContentText key={i}>{c}</DialogContentText>
           })}
         </DialogContent>
