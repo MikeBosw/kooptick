@@ -101,6 +101,7 @@ const ClientSelectBox: React.FunctionComponent<{
         }
         return a.id === b.id
       }}
+      autoHighlight
       renderOption={(c) =>
         typeof c === "string" ? (
           <span>
@@ -233,7 +234,7 @@ export const UnownedRealtiesView: React.FunctionComponent<{
       untitled
       embed
       useStream={useRealtyStream}
-      getEntities={(d) => getRealties(d)?.filter((r) => !r.client)}
+      getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !r.client)}
       fields={["name", "client"]}
       meta={meta}
       tableProps={{

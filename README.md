@@ -11,10 +11,14 @@
 * Some properties have no clients associated with them. Are any clients missing? (If so, we have to
   be able to create custom clients.)
 
-### Summary of major missing pieces
+### Summary of major missing pieces for Mike
 * Scouring of the data
 * Productionization: test multiple non-admin users, test Jooptick stability > 48h, make the launch
   and termination super easy.
+
+### Summary of major missing pieces for launch
+* How are new realties handled when they have no client?
+* How are new clients handled?
 
 ### Details
 * during first-time setup, have the Kooptian define cleaning fee for each realty that lacks one

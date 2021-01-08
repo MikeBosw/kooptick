@@ -78,6 +78,13 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
   }
   return (
     <Gv>
+      <span />
+      <Gh>
+        <Typography variant={"body2"} style={{ fontWeight: "normal" }}>
+          Changes made to this booking do not affect the others.
+        </Typography>
+      </Gh>
+      <span />
       <Gh spread>
         <EntityViewSingle
           embed

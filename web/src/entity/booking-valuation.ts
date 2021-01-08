@@ -12,7 +12,7 @@ export type KooptianFee = {
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
-  overrideCents?: number
+  overrideValue?: number
   valueFormat: "percentage" | "dollar"
 }
 
@@ -28,7 +28,7 @@ export type VendorFee = {
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
-  overrideCents?: number
+  overrideValue?: number
   valueFormat: "percentage" | "dollar"
 }
 
@@ -69,7 +69,7 @@ export default interface BookingValuation {
   ): BookingValuation
   withFeeOverride(
     feeToEdit: BookingNamedFee,
-    update: { cents: number | undefined }
+    update: { value: number | undefined }
   ): BookingValuation
 }
 

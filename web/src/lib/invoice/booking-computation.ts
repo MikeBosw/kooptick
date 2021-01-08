@@ -74,7 +74,7 @@ export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValu
   return feesA
     .map((x, index) => [x, feesB[index]])
     .every(([x, y]) => {
-      if (x.overrideCents !== y.overrideCents) {
+      if (x.overrideValue !== y.overrideValue) {
         return false
       }
       if (x.kind !== y.kind) {
@@ -269,13 +269,13 @@ class BookingValuationImpl implements BookingValuation {
     scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
-      if (f.overrideCents === undefined || !applyOverrides) {
+      if (f.overrideValue === undefined || !applyOverrides) {
         return
       }
-      scope[f.getId()] = f.overrideCents
+      scope[f.getId()] = f.overrideValue
     })
     this.namedFees.forEach((f) => {
-      if (f.kind !== "fee-vendor" || (f.overrideCents !== undefined && applyOverrides)) {
+      if (f.kind !== "fee-vendor" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
       scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
@@ -284,7 +284,7 @@ class BookingValuationImpl implements BookingValuation {
       return evaluateOrZero(formula.expression, scope)
     }
     this.namedFees.forEach((f) => {
-      if (f.kind !== "fee-kooptian" || (f.overrideCents !== undefined && applyOverrides)) {
+      if (f.kind !== "fee-kooptian" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
       if (f.getId() === CLEANING_FEE && context?.cleaningFeeCents) {
@@ -337,14 +337,14 @@ class BookingValuationImpl implements BookingValuation {
     }
   }
 
-  withFeeOverride(fee: BookingNamedFee, update: { cents: number | undefined }): BookingValuation {
+  withFeeOverride(fee: BookingNamedFee, update: { value: number | undefined }): BookingValuation {
     return bookingValuationCopy(this, {
       netIncome: { expression: this.netIncome.expression },
       namedFees: this.namedFees
         .map((f) =>
           createBookingFee({
             ...f,
-            overrideCents: f.getId() === fee.getId() ? update.cents : f.overrideCents,
+            overrideValue: f.getId() === fee.getId() ? update.value : f.overrideValue,
           })
         )
         .map((f) => createBookingFee({ ...f })),

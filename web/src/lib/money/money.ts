@@ -3,15 +3,17 @@ export const stringToCents: (s: string) => number = (s) => {
   if (sDigitsOnly.indexOf(".") < 0) {
     return Number(sDigitsOnly) * 100
   }
-  const beforeDecimal = sDigitsOnly.substring(0, sDigitsOnly.indexOf("."))
+  const beforeDecimalSigned = sDigitsOnly.substring(0, sDigitsOnly.indexOf("."))
   const afterDecimal = sDigitsOnly.substring(sDigitsOnly.indexOf(".") + 1)
-  if (!beforeDecimal.match(/^-?[0-9]+$/)) {
+  if (!beforeDecimalSigned.match(/^-?[0-9]+$/)) {
     throw new Error("not a valid currency amount: " + s)
   }
   if (!afterDecimal.match(/^[0-9]?[0-9]?$/)) {
     throw new Error("not a valid currency amount: " + s)
   }
-  return Number.parseInt(beforeDecimal) * 100 + Number.parseInt(afterDecimal.padEnd(2, "0"))
+  const sign = beforeDecimalSigned.startsWith("-") ? -1 : 1
+  const beforeDot = sign === -1 ? beforeDecimalSigned.substring(1) : beforeDecimalSigned
+  return sign * (Number.parseInt(beforeDot) * 100 + Number.parseInt(afterDecimal.padEnd(2, "0")))
 }
 
 export const centsToDollarString: (cents: number) => string = (s) => `${toDollarFormat(s / 100)}`

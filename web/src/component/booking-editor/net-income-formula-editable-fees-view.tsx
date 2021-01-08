@@ -112,6 +112,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const onSaveFee = () => {
     const fee = valuation.namedFees.find((f) => f.getId() === feeBeingEdited)
     if (!fee) {
+      console.log(`cannot save fee ${feeBeingEdited} because it does not exist`)
       return
     }
     const dollars = Number(valueOfFeeBeingEdited)
@@ -121,14 +122,11 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         `Fee was: ${fee.getId()}, value was: ${valueOfFeeBeingEdited}`
       )
     }
-    if (
-      valuation.computeFeeCentsNoOverride(fee.getId(), booking, context) ===
-      Math.round(dollars * 100)
-    ) {
+    if (valuation.computeFeeCents(fee.getId(), booking, context) === Math.round(dollars * 100)) {
       setFeeBeingEdited(undefined)
       return
     }
-    const newValuation = valuation.withFeeOverride(fee, { cents: dollars })
+    const newValuation = valuation.withFeeOverride(fee, { value: dollars })
     setIsUpdating(true)
     updateValuation(newValuation)
       .then(() => {
