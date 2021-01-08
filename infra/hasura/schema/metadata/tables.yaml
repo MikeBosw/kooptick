@@ -405,6 +405,7 @@
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_booking_order_revision
@@ -1129,15 +1130,16 @@
   - role: kooptian
     permission:
       columns:
-      - address
-      - archived
-      - client_id
-      - custom_cleaning_fee_cents
-      - custom_client_id
       - id
       - kooptian_id
       - name
+      - client_id
+      - address
       - time_zone_id
+      - custom_client_id
+      - archived
+      - custom_cleaning_fee_cents
+      - cleaning_fee_cents
       filter:
         kooptian:
           username:
