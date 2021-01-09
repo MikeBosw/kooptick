@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.util.Optional;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
@@ -32,6 +33,7 @@ public final class TimeZoneService {
   private static final Flag<String> HARD_CODED_TIME_ZONE_ID = Flagz.valueOf("");
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private static final AtomicInteger lookups = new AtomicInteger(0);
 
   private final Ktdb ktdb;
   private final Keychain keychain;
@@ -80,6 +82,7 @@ public final class TimeZoneService {
 
   private TimeZone getTimeZoneFromGoogle(double lat, double lng)
       throws ApiException, InterruptedException, IOException {
+    logger.atInfo().log("Google Maps timezone lookups: %s", lookups.incrementAndGet());
     return TimeZoneApi.getTimeZone(
             new GeoApiContext.Builder()
                 .apiKey(keychain.getKey(KeyUsage.GOOGLE_TIME_ZONE_API).toString())
