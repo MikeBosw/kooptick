@@ -48,3 +48,4 @@ services:
       ENV: ${ENV}
       DB_HOST: ${DB_HOST}
       DB_PASS: ${DB_PASS}
+      GOOGLE_TIME_ZONE_API_KEY: ${GOOGLE_TIME_ZONE_API_KEY}
