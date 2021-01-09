@@ -79,6 +79,10 @@ least until Apollo gets their subscriptions to work with caching.
 
 4. For each machine, fill in the blanks in the prod.env file for docker-compose.
 
+5. For each machine, sudo as rootless and clone kooptick into its home directory.
+
+6. Make sure postgres has a kooptick database.
+
 ## Assumptions / Know-How
 
 - Whenever creating a new table, generate and execute `_revision` SQL using

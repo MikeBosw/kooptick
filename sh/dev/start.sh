@@ -13,7 +13,7 @@ sh_import common/run/run_svc
 
 # start the database and Hasura
 docker-compose -p kt-dev -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/dev.env" \
-  up -d hasura
+  up -d ktdb hasura
 
 # this is for hasura_console
 export "$(cat "${REPO}/infra/dev.env" | grep ADMIN)"
