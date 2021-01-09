@@ -105,7 +105,7 @@ least until Apollo gets their subscriptions to work with caching.
     ```
     --key=THE_HOSTFULLY_API_KEY \
     --env=DEV \
-    --hostfully_recording_dir=$ProjectFileDir$/jvm/jooptick/build/docker/app/cache/hostfully \
+    --hostfully_recording_dir=$ProjectFileDir$/jvm/jooptick/docker/build/app/cache/hostfully \
     --fall_back_to_real_http \
     --use_simulated_hostfully \
     --fake_time_zone_service_response=America/Chicago

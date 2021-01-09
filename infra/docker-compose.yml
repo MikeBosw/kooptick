@@ -34,10 +34,17 @@ services:
       STAGING: ${KTLB_STAGING}
   jooptick-build:
     build:
-      context: ../jvm/jooptick/build/docker
+      context: ../jvm/jooptick/docker/build
     environment:
       ENV: test
       KTDB_PORT: ${KTDB_PORT}
     volumes:
       - ~/.m2:/root/.m2
-      - ../jvm/jooptick/build/docker/app:/usr/src/app
+      - ../jvm/jooptick/docker/build/app:/usr/src/app
+  jooptick:
+    build:
+      context: ../jvm/jooptick/docker/run
+    environment:
+      ENV: ${ENV}
+      DB_HOST: ${DB_HOST}
+      DB_PASS: ${DB_PASS}

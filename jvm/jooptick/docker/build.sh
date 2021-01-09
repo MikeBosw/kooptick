@@ -19,10 +19,10 @@ fi
 
 HERE=$(dirname "$0")
 SRC="${HERE}/.."
-DST="${HERE}/docker/app/"
+DST="${HERE}/build/app/"
 APP="jooptick-build"
 rm -rf "${DST}/src" "${DST}/lib" "${DST}/pom.xml"
-cp -R "${HERE}/docker/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
+cp -R "${HERE}/build/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
 if [ "${RESET}" = "true" ]; then
   docker_compose build jooptick-build
   docker_compose kill jooptick-build
@@ -33,5 +33,7 @@ if [ "${RESET}" = "true" ]; then
   docker_compose up -d jooptick-build
 fi
 docker_compose exec "${APP}" "$@"
+
+cp "${HERE}/build/app/target/jooptick.jar" "${HERE}/run/" || echo ""
 
 set +eux
