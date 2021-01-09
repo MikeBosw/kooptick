@@ -200,7 +200,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         const largeHelperText = !isEditing
           ? ""
           : missingCustomFee
-            ? `Consider including "${missingCustomFee.getId()}" in the formula.`
+            ? `Consider including "${missingCustomFee.getId()}" in this formula.`
             : everDidAnything
               ? ""
               : "Most likely, you don't need to change this part."

@@ -223,7 +223,6 @@ const NamedFeesView: React.FunctionComponent<{
       "Sorry! Could not add a new fee.\nPlease wait a minute and try again."
     )
     setFlashMsg("Update your Booking Income formula to include the new fee.")
-    setShouldHighlightIncome(true)
   }
   const toAmountText = (fee: KooptianFee): string => {
     if (fee.valueFormat === "percentage" && !isNaN(Number(fee.expression))) {

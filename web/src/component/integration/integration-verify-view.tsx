@@ -7,6 +7,7 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  FormHelperText,
   Grid,
   Typography,
 } from "@material-ui/core"
@@ -28,7 +29,9 @@ import RealtyComposite, {
 import { be } from "../../lib/nulls"
 import { useKooptian } from "../../lib/auth/auth-context"
 
-export const IntegrationVerifyView: React.FunctionComponent = () => {
+export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boolean }> = ({
+  asSettings,
+}) => {
   const { data, loading: loadingImports } = useImportStream()
   const router = useRouter()
   const valuationStore = useValuationStore()
@@ -43,6 +46,7 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     return toRealtyComposite(r.realty, r.client, meta)
   })
   const [complete, setComplete] = useState(!!realtyData && !realtiesMissingClients.length)
+  const [numChosen, setNumChosen] = useState(0)
   const [stateByRealty] = useState(
     new Map(realtiesMissingClients.map((r) => [r.id, NO_MODIFICATION]))
   )
@@ -65,9 +69,6 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     if (!saving) {
       return
     }
-    if (realtiesMissingClients.length) {
-      return
-    }
     if (transitionStarted) {
       return
     }
@@ -76,10 +77,13 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     router.push("/onboard/accounting").then()
   }, [saving, realtiesMissingClients, transitionStarted])
 
+  const numMissing = realtiesMissingClients.length
   if (loading || !realtyData || !kooptian) {
     return <span />
   }
-
+  if (asSettings && numMissing === 0) {
+    return <span />
+  }
   const saveChanges = () => {
     setSaving(true)
     const doSave = async () => {
@@ -99,7 +103,6 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
   const unstarted = !loading && !data?.id
   let statementAboutMissingOwners: string
   let questionAboutMissingOwners: string
-  const numMissing = realtiesMissingClients.length
   if (numMissing === 0) {
     statementAboutMissingOwners = "Here are your properties and their owners."
     questionAboutMissingOwners = ""
@@ -110,17 +113,24 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
     statementAboutMissingOwners = `${numMissing} properties are missing an owner.`
     questionAboutMissingOwners = "Which client owns each property?"
   }
+  const finalCommentAboutMissingOwners = numMissing
+    ? "Or, you can update this later on the Hostfully side."
+    : ""
   const onRealtyStateChange = (realty: RealtyComposite, state: RealtyModificationState) => {
     stateByRealty.set(realty.id, state)
-    const completed =
-      Array.from(stateByRealty.entries()).filter(([, { archived, client }]) => archived || !!client)
-        .length === numMissing
+    const newNumChosen = Array.from(stateByRealty.entries()).filter(
+      ([, { archived, client }]) => archived || !!client
+    ).length
+    const completed = newNumChosen === numMissing
     setComplete(completed)
+    setNumChosen(newNumChosen)
   }
+  const title = asSettings ? "Manage Unowned Properties" : "Verify Integration"
+  const subheader = asSettings ? "" : "Step 2 out of 3"
 
   return (
     <Card>
-      <CardHeader title={"Verify Integration"} subheader={"Step 2 out of 3"} />
+      <CardHeader title={title} subheader={subheader} />
       <CardContent>
         {unstarted ? (
           <div>
@@ -131,34 +141,39 @@ export const IntegrationVerifyView: React.FunctionComponent = () => {
         ) : (
           <Gv spacious>
             <Gh>
-              <Typography>Your Hostfully import has completed.</Typography>
-            </Gh>
-            <Gh>
               <Typography>{statementAboutMissingOwners}</Typography>
             </Gh>
             <Gh>
               <Typography>{questionAboutMissingOwners}</Typography>
             </Gh>
+            <Gh>
+              <Typography>{finalCommentAboutMissingOwners}</Typography>
+            </Gh>
             <UnownedRealtiesView onUpdate={onRealtyStateChange} />
+            <Gh>
+              <Button
+                disabled={saving || (asSettings && numChosen === 0)}
+                onClick={saveChanges}
+                color={!complete ? "primary" : "secondary"}
+                variant={"contained"}
+              >
+                {asSettings ? "Save" : complete ? "Complete" : "Continue"}
+              </Button>
+            </Gh>
+            <Gh>
+              {asSettings && (
+                <Typography variant={"overline"}>
+                  {numChosen > 0 ? (
+                    `${numChosen} unsaved change${numChosen !== 1 ? "s" : ""}`
+                  ) : (
+                    <span>&nbsp;</span>
+                  )}
+                </Typography>
+              )}
+            </Gh>
           </Gv>
         )}
       </CardContent>
-      {!unstarted && (
-        <CardActions>
-          <Grid container justify={"center"}>
-            <Grid item>
-              <Button
-                disabled={!complete || saving}
-                onClick={saveChanges}
-                color={"secondary"}
-                variant={"contained"}
-              >
-                Continue
-              </Button>
-            </Grid>
-          </Grid>
-        </CardActions>
-      )}
     </Card>
   )
 }

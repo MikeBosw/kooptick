@@ -32,7 +32,7 @@ const BookingValuationView: React.FunctionComponent<{
           <b>Cleaning Fee</b> is what you normally charge for a single cleaning.
         </Typography>
         <Typography variant={"body2"} className={classes.explanation}>
-          This may depend on the property, but you can set a default here.
+          This may depend on the property, but here you can set a default.
         </Typography>
         <span />
         <span />
@@ -40,7 +40,7 @@ const BookingValuationView: React.FunctionComponent<{
           <b>Management Rate</b> is the percentage of booking income you earn.
         </Typography>
         <Typography variant={"body2"} className={classes.explanation}>
-          This too may vary, but you can set a default.
+          This too may vary, but again, you can set a default.
         </Typography>
         <span />
         <span />
