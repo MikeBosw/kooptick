@@ -17,6 +17,10 @@
   and termination super easy.
 
 ### Summary of major missing pieces for launch
+* Payment methods!
+* Explanatory landing page!
+* Admin notifier (Jooptick)
+* Kooptian notifier (Jooptick)
 * How are new realties handled when they have no client?
 * How are new clients handled?
 
