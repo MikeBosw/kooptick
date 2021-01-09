@@ -6,6 +6,8 @@ services:
       context: ./dev/ktdb/docker
     ports:
       - ${EXPOSED_KTDB_PORT}:5432
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
   hasura:
     build:
       context: ./hasura/docker
