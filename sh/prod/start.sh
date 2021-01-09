@@ -12,7 +12,9 @@ set -eu
 sh_import common/run/run_svc
 
 # start Hasura
-docker-compose -p kt-dev -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/dev.env" \
+docker-compose -p kt-prod -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/prod.env" \
   up --build -d hasura
 
 # start Jooptick
+docker-compose -p kt-prod -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/prod.env" \
+  up --build -d jooptick
