@@ -76,7 +76,9 @@ least until Apollo gets their subscriptions to work with caching.
 3. For each machine created, run the following.
 
    `./sh/tool/machine/deploy.sh each-ssh-alias ~/.ssh/some_local_key_with_git_access`
-  
+
+4. For each machine, fill in the blanks in the prod.env file for docker-compose.
+
 ## Assumptions / Know-How
 
 - Whenever creating a new table, generate and execute `_revision` SQL using

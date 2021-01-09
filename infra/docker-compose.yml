@@ -11,14 +11,12 @@ services:
       context: ./hasura/docker
     ports:
       - ${EXPOSED_HASURA_PORT}:8080
-    depends_on:
-      - "ktdb"
     restart: always
     volumes:
       - ./hasura/schema/migrations:/hasura-migrations
       - ./hasura/schema/metadata:/hasura-metadata
     environment:
-      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:@ktdb:5432/kooptick
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:${DB_PASS}@${DB_HOST}:5432/kooptick
       HASURA_GRAPHQL_ENABLE_CONSOLE: ${HASURA_GRAPHQL_ENABLE_CONSOLE}
       HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
       HASURA_GRAPHQL_JWT_SECRET: ${HASURA_GRAPHQL_JWT_SECRET}
