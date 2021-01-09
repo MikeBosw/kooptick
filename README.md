@@ -71,7 +71,7 @@ least until Apollo gets their subscriptions to work with caching.
 
    `infra/terraform/terraform-credentials.json.secret`
 
-2. Run `terraform apply` and set up an SSH alias to each IP address it eventually prints out.
+2. Run `cd infra/terraform; terraform apply -auto-approve` and set up an SSH alias to each IP address it eventually prints out.
 
 3. For each machine created, run the following.
 

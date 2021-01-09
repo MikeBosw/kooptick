@@ -30,7 +30,7 @@ resource "google_compute_network" "vpc_network" {
 
 resource "google_compute_instance" "vm_instance" {
   name         = "ktlb-001"
-  machine_type = "f1-micro"
+  machine_type = "g1-small"
   tags = ["ssh","http","https"]
 
   boot_disk {
@@ -43,6 +43,7 @@ resource "google_compute_instance" "vm_instance" {
   network_interface {
     network = google_compute_network.vpc_network.name
     access_config {
+      nat_ip = "35.223.213.113"
     }
   }
 
