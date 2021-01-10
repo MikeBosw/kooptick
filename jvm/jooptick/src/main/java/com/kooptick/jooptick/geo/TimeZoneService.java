@@ -92,7 +92,10 @@ public final class TimeZoneService {
     }
     try {
       var timeZoneFromGoogle = getTimeZoneFromGoogle(lat, lng);
-      cache.put(coordinates, timeZoneFromGoogle);
+      TimeZone previous = cache.putIfAbsent(coordinates, timeZoneFromGoogle);
+      if (previous != null) {
+        return Optional.of(previous);
+      }
       ktdb.storeTimeZoneId(timeZoneFromGoogle.toZoneId(), lat, lng);
       return Optional.of(timeZoneFromGoogle);
     } catch (ApiException | InterruptedException | IOException e) {
