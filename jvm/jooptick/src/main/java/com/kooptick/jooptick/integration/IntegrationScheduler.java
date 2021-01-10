@@ -145,11 +145,7 @@ public final class IntegrationScheduler {
                       Thread.sleep(100);
                       continue;
                     }
-                    // TD: remove this log statement once it's all working
                     ImportTask unpruned = taskMaybe.get();
-                    logger.atInfo().log(
-                        "%s claiming task %s",
-                        Thread.currentThread().getName(), unpruned.request().id());
 
                     // this is a terrible hack to get past some race condition where tasklets are
                     // resurrecting other, already terminated tasklets.
@@ -157,13 +153,8 @@ public final class IntegrationScheduler {
                         unpruned.tasklets().stream()
                             .filter(t -> taskletTerminatedById.getOrDefault(t.id(), false))
                             .collect(toImmutableSet());
-                    // TD: remove this log statement once it's all working
                     ImportTask task = unpruned.withoutTasklets(toDrop);
-                    logger.atInfo().log(
-                        "%s will drop: %s", Thread.currentThread().getName(), toDrop);
                     ImportTask replaced = taskByRequest.replace(unpruned.request(), task);
-                    // TD: remove this log statement once it's all working
-                    logger.atInfo().log("%s dropped: %s", Thread.currentThread().getName(), toDrop);
                     if (replaced != unpruned) {
                       logger.atSevere().log(
                           "%s pruned tasklets of task %s, but overwrote something;"
@@ -172,13 +163,8 @@ public final class IntegrationScheduler {
                       continue;
                     }
 
-                    // TD: remove this log statement once it's all working
-                    logger.atInfo().log(
-                        "%s: returned from pruning", Thread.currentThread().getName());
-
                     if (!task.tasklets().equals(unpruned.tasklets())) {
-                      // TD: remove this log statement once it's all working
-                      logger.atInfo().log(
+                      logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
                           "%s: pruned a terminated tasklet; had %s, now: %s",
                           Thread.currentThread().getName(), task.tasklets(), unpruned.tasklets());
                     }
@@ -206,8 +192,7 @@ public final class IntegrationScheduler {
                               (r, t) -> {
                                 if (t != null) {
                                   if (!t.tasklets().isEmpty()) {
-                                    // TD: remove this log statement once it's all working
-                                    logger.atInfo().log(
+                                    logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
                                         "%s expected empty tasklets, found: %s",
                                         Thread.currentThread().getName(), t.tasklets());
                                     return t;
@@ -223,19 +208,13 @@ public final class IntegrationScheduler {
                             "%s failed to update next steps; task instead is: %s",
                             Thread.currentThread().getName(), taskWithNextSteps);
                       }
-                      // TD: remove this log statement once it's all working
-                      logger.atInfo().log(
-                          "%s: sleeping 10 ms, then resuming", Thread.currentThread().getName());
                       Thread.sleep(10);
-                      // TD: remove this log statement once it's all working
-                      logger.atInfo().log(
-                          "%s: slept 10 ms, now resuming", Thread.currentThread().getName());
                       continue;
                     }
                     var taskletMaybe =
                         task.tasklets().stream().filter(t -> t.owner().isEmpty()).findAny();
                     if (taskletMaybe.isEmpty()) {
-                      logger.atInfo().log(
+                      logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
                           "waiting for task %s to have tasklets available; tasklet owners are: %s",
                           task.importState().requestId(),
                           task.tasklets().stream()
@@ -249,9 +228,6 @@ public final class IntegrationScheduler {
                     }
 
                     var tasklet = taskletMaybe.get();
-                    // TD: remove this log statement once it's all working
-                    logger.atInfo().log(
-                        "%s: will run tasklet %s", Thread.currentThread().getName(), tasklet);
                     runImport(task, tasklet);
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
@@ -532,24 +508,14 @@ public final class IntegrationScheduler {
   }
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
-    // TD: remove this log statement once it's all working
-    logger.atInfo().log(
-        "%s: looking for available task to claim", Thread.currentThread().getName());
     final var tasksAvailableMaybe =
         taskByRequest.values().stream()
             .filter(e -> e.availability() == TaskAvailability.AVAILABLE)
             .filter(e -> e.importState().status() != ImportStatus.TERMINATED)
             .filter(e -> e.waitUntil().map(t -> clock.rightNow().compareTo(t) > 0).orElse(true))
             .collect(toImmutableSet());
-    // TD: remove this log statement once it's all working
-    logger.atInfo().log(
-        "%s: initial result of search for available task: %s",
-        Thread.currentThread().getName(), tasksAvailableMaybe);
     Optional<ImportTask> result = Optional.empty();
     for (ImportTask taskAvailable : tasksAvailableMaybe) {
-      // TD: remove this log statement once it's all working
-      logger.atInfo().log(
-          "%s: attempting to claim: %s", Thread.currentThread().getName(), taskAvailable);
       var taskClaimAttempted = taskAvailable.withAvailability(TaskAvailability.CLAIMED);
       final var taskClaimResult =
           taskByRequest.computeIfPresent(
@@ -560,12 +526,6 @@ public final class IntegrationScheduler {
                 }
                 return t;
               });
-      // TD: remove this log statement once it's all working
-      logger.atInfo().log(
-          "%s: result of claim attempt: %s: %s",
-          Thread.currentThread().getName(),
-          (taskClaimResult == taskClaimAttempted ? "I got it" : "someone else got it"),
-          taskClaimResult);
       if (taskClaimResult == taskClaimAttempted) {
         // we got it
         ImportTask task =
@@ -583,8 +543,6 @@ public final class IntegrationScheduler {
         break;
       }
     }
-    // TD: remove this log statement once it's all working
-    logger.atInfo().log("%s: returning result %s", Thread.currentThread().getName(), result);
     return result;
   }
 
