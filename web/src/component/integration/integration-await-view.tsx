@@ -14,6 +14,8 @@ import { KtLink } from "../kt-link"
 import { HELP } from "../../lib/alerts/help"
 import { makeStyles } from "@material-ui/core/styles"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   errorMessage: {
@@ -21,6 +23,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   hidden: {
     visibility: "hidden",
+  },
+  awaitContainer: {
+    width: theme.spacing() * 50,
   },
 }))
 
@@ -116,7 +121,32 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       if (!propertiesToFetch) {
         status = "Looking up properties..."
       } else if (propertiesToFetch !== propertiesFetched) {
-        status = `Fetching ${propertiesToFetch} properties...`
+        const propertyStates = data?.import_state?.blob?.blobFromHostfully?.value?.properties?.value
+        const countWithOwner = propertyStates.filter(
+          (p: { owner?: { value?: unknown } }) => !!p.owner?.value
+        ).length
+        const countWithBlob = propertyStates.filter(
+          (p: { blob?: { value?: unknown } }) => !!p.blob?.value
+        ).length
+        if (countWithOwner < propertyStates.length) {
+          status = `Loaded owners for ${countWithOwner} out of ${propertiesToFetch} properties...`
+        } else if (countWithBlob < propertyStates.length) {
+          status = `Loaded addresses for ${countWithBlob} out of ${propertiesToFetch} properties...`
+        } else {
+          const countWithLeads = propertyStates.filter(
+            (p: { leads?: { value?: unknown } }) => !!p.leads?.value
+          ).length
+          const countWithOrders = propertyStates.filter(
+            (p: { orders?: { value?: unknown } }) => !!p.orders?.value
+          ).length
+          if (propertiesFetched === 0 && countWithLeads < propertyStates.length) {
+            status = `Loaded booking dates for ${countWithLeads} out of ${propertiesToFetch} properties...`
+          } else if (propertiesFetched === 0 && countWithOrders < propertyStates.length) {
+            status = `Loaded booking payments for ${countWithOrders} out of ${propertiesToFetch} properties...`
+          } else {
+            status = `Loaded bookings for ${propertiesFetched} out of ${propertiesToFetch} properties...`
+          }
+        }
       } else if (bookingsToCreate) {
         if (data?.bookingCount) {
           status = `Created ${data?.bookingCount} out of ${bookingsToCreate} bookings...`
@@ -138,13 +168,13 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       />
       <CardContent>
         {unstarted ? (
-          <div>
+          <div className={classes.awaitContainer}>
             <Typography>
               First, <KtLink href={"/onboard/start"}>import bookings</KtLink> from Hostfully.
             </Typography>
           </div>
         ) : (
-          <div>
+          <div className={classes.awaitContainer}>
             <Typography>You requested a Hostfully import.</Typography>
             <p />
             <Typography className={failed ? classes.errorMessage : ""}>
@@ -169,19 +199,13 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <span />
           </Grid>
           <Grid item>
-            <Grid
-              direction={"column"}
-              container
-              alignContent={"flex-start"}
-              alignItems={"flex-start"}
-              spacing={2}
-            >
-              <Grid item>
+            <Gv>
+              <Gh>
                 <Typography variant={"body2"}>
                   {failed ? <span>For help, contact {HELP}.</span> : status}
                 </Typography>
-              </Grid>
-            </Grid>
+              </Gh>
+            </Gv>
           </Grid>
         </Grid>
       </CardContent>
