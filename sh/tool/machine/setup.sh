@@ -73,7 +73,7 @@ install_docker() {
   # force a re-update
   sudo apt-get update
   # this gets us vanilla Docker
-  sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+  sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose
 }
 
 prepare_docker_rootless() {
@@ -103,6 +103,8 @@ prepare_docker_rootless() {
   sudo loginctl enable-linger rootless
   # because I can't figure out how to interact with rootless docker non-interactively
   sudo apt-get install -y expect
+  # to allow ports < 1024 (in particular, 443 and 80)
+  sudo setcap cap_net_bind_service=ep /home/rootless/bin/rootlesskit
 }
 
 
