@@ -1,7 +1,6 @@
 package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -55,7 +54,7 @@ import javax.inject.Singleton;
 public final class IntegrationScheduler {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private static final int IMPORT_RUNNER_COUNT = 8;
+  private static final int IMPORT_RUNNER_COUNT = 1;
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
@@ -146,30 +145,42 @@ public final class IntegrationScheduler {
                       Thread.sleep(100);
                       continue;
                     }
+                    // TD: remove this log statement once it's all working
+                    ImportTask unpruned = taskMaybe.get();
+                    logger.atInfo().log(
+                        "%s claiming task %s",
+                        Thread.currentThread().getName(), unpruned.request().id());
 
                     // this is a terrible hack to get past some race condition where tasklets are
                     // resurrecting other, already terminated tasklets.
-                    var task =
-                        taskByRequest.compute(
-                            taskMaybe.get().request(),
-                            (r, t) -> {
-                              ImportTask theTask = t == null ? taskMaybe.get() : t;
-                              return theTask.withTasklets(
-                                  theTask.tasklets().stream()
-                                      .filter(
-                                          baby -> {
-                                            boolean terminated =
-                                                taskletTerminatedById.getOrDefault(
-                                                    baby.id(), false);
-                                            return !terminated;
-                                          })
-                                      .collect(toImmutableList()));
-                            });
+                    ImmutableSet<ImportTasklet> toDrop =
+                        unpruned.tasklets().stream()
+                            .filter(t -> taskletTerminatedById.getOrDefault(t.id(), false))
+                            .collect(toImmutableSet());
+                    // TD: remove this log statement once it's all working
+                    ImportTask task = unpruned.withoutTasklets(toDrop);
+                    logger.atInfo().log(
+                        "%s will drop: %s", Thread.currentThread().getName(), toDrop);
+                    ImportTask replaced = taskByRequest.replace(unpruned.request(), task);
+                    // TD: remove this log statement once it's all working
+                    logger.atInfo().log("%s dropped: %s", Thread.currentThread().getName(), toDrop);
+                    if (replaced != unpruned) {
+                      logger.atSevere().log(
+                          "%s pruned tasklets of task %s, but overwrote something;"
+                              + " should not have happened",
+                          Thread.currentThread().getName(), task.request().id());
+                      continue;
+                    }
 
-                    if (!task.tasklets().equals(taskMaybe.get().tasklets())) {
-                      logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
-                          "pruned a terminated tasklet; had %s, now: %s",
-                          task.tasklets(), taskMaybe.get().tasklets());
+                    // TD: remove this log statement once it's all working
+                    logger.atInfo().log(
+                        "%s: returned from pruning", Thread.currentThread().getName());
+
+                    if (!task.tasklets().equals(unpruned.tasklets())) {
+                      // TD: remove this log statement once it's all working
+                      logger.atInfo().log(
+                          "%s: pruned a terminated tasklet; had %s, now: %s",
+                          Thread.currentThread().getName(), task.tasklets(), unpruned.tasklets());
                     }
 
                     if (task.tasklets().isEmpty()) {
@@ -184,26 +195,47 @@ public final class IntegrationScheduler {
                             "could not determine next steps for task %s", task);
                       }
                       ImmutableList<ImportTasklet> nextSteps = nextStepsBuilder.build();
-                      taskByRequest.compute(
-                          task.request(),
-                          (r, t) -> {
-                            if (t != null) {
-                              if (!t.tasklets().isEmpty()) {
-                                return t;
-                              }
-                              return t.withTasklets(nextSteps)
-                                  .withAvailability(TaskAvailability.AVAILABLE);
-                            }
-                            return task.withTasklets(nextSteps)
-                                .withAvailability(TaskAvailability.AVAILABLE);
-                          });
+                      logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
+                          "%s computed next steps for task %s: %s",
+                          Thread.currentThread().getName(),
+                          task.importState().requestId(),
+                          nextSteps);
+                      ImportTask taskWithNextSteps =
+                          taskByRequest.compute(
+                              task.request(),
+                              (r, t) -> {
+                                if (t != null) {
+                                  if (!t.tasklets().isEmpty()) {
+                                    // TD: remove this log statement once it's all working
+                                    logger.atInfo().log(
+                                        "%s expected empty tasklets, found: %s",
+                                        Thread.currentThread().getName(), t.tasklets());
+                                    return t;
+                                  }
+                                  return t.withTasklets(nextSteps)
+                                      .withAvailability(TaskAvailability.AVAILABLE);
+                                }
+                                return task.withTasklets(nextSteps)
+                                    .withAvailability(TaskAvailability.AVAILABLE);
+                              });
+                      if (!taskWithNextSteps.tasklets().equals(nextSteps)) {
+                        logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
+                            "%s failed to update next steps; task instead is: %s",
+                            Thread.currentThread().getName(), taskWithNextSteps);
+                      }
+                      // TD: remove this log statement once it's all working
+                      logger.atInfo().log(
+                          "%s: sleeping 10 ms, then resuming", Thread.currentThread().getName());
                       Thread.sleep(10);
+                      // TD: remove this log statement once it's all working
+                      logger.atInfo().log(
+                          "%s: slept 10 ms, now resuming", Thread.currentThread().getName());
                       continue;
                     }
                     var taskletMaybe =
                         task.tasklets().stream().filter(t -> t.owner().isEmpty()).findAny();
                     if (taskletMaybe.isEmpty()) {
-                      logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log(
+                      logger.atInfo().log(
                           "waiting for task %s to have tasklets available; tasklet owners are: %s",
                           task.importState().requestId(),
                           task.tasklets().stream()
@@ -215,7 +247,11 @@ public final class IntegrationScheduler {
                       Thread.sleep(10);
                       continue;
                     }
+
                     var tasklet = taskletMaybe.get();
+                    // TD: remove this log statement once it's all working
+                    logger.atInfo().log(
+                        "%s: will run tasklet %s", Thread.currentThread().getName(), tasklet);
                     runImport(task, tasklet);
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
@@ -223,6 +259,10 @@ public final class IntegrationScheduler {
                     logger.atInfo().log(
                         "terminating import worker %s because thread was interrupted", workerId);
                     break;
+                  } catch (Exception e) {
+                    logger.atSevere().withCause(e).log(
+                        "CRITICAL FAILURE; an exception has terminated task worker %s",
+                        Thread.currentThread());
                   }
                 }
               });
@@ -492,14 +532,24 @@ public final class IntegrationScheduler {
   }
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
+    // TD: remove this log statement once it's all working
+    logger.atInfo().log(
+        "%s: looking for available task to claim", Thread.currentThread().getName());
     final var tasksAvailableMaybe =
         taskByRequest.values().stream()
             .filter(e -> e.availability() == TaskAvailability.AVAILABLE)
             .filter(e -> e.importState().status() != ImportStatus.TERMINATED)
             .filter(e -> e.waitUntil().map(t -> clock.rightNow().compareTo(t) > 0).orElse(true))
             .collect(toImmutableSet());
+    // TD: remove this log statement once it's all working
+    logger.atInfo().log(
+        "%s: initial result of search for available task: %s",
+        Thread.currentThread().getName(), tasksAvailableMaybe);
     Optional<ImportTask> result = Optional.empty();
     for (ImportTask taskAvailable : tasksAvailableMaybe) {
+      // TD: remove this log statement once it's all working
+      logger.atInfo().log(
+          "%s: attempting to claim: %s", Thread.currentThread().getName(), taskAvailable);
       var taskClaimAttempted = taskAvailable.withAvailability(TaskAvailability.CLAIMED);
       final var taskClaimResult =
           taskByRequest.computeIfPresent(
@@ -510,17 +560,31 @@ public final class IntegrationScheduler {
                 }
                 return t;
               });
+      // TD: remove this log statement once it's all working
+      logger.atInfo().log(
+          "%s: result of claim attempt: %s: %s",
+          Thread.currentThread().getName(),
+          (taskClaimResult == taskClaimAttempted ? "I got it" : "someone else got it"),
+          taskClaimResult);
       if (taskClaimResult == taskClaimAttempted) {
         // we got it
-        result =
-            Optional.of(
-                taskClaimAttempted.withImportState(
-                    taskClaimAttempted
-                        .importState()
-                        .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS)));
+        ImportTask task =
+            taskClaimAttempted.withImportState(
+                taskClaimAttempted
+                    .importState()
+                    .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
+        ImportTask replaced = taskByRequest.replace(task.request(), task);
+        if (replaced != taskClaimAttempted) {
+          logger.atSevere().log(
+              "%s updated task %s to in-progress, but overwrote something; shouldn't have happened",
+              Thread.currentThread().getName(), task.request().id());
+        }
+        result = Optional.of(task);
         break;
       }
     }
+    // TD: remove this log statement once it's all working
+    logger.atInfo().log("%s: returning result %s", Thread.currentThread().getName(), result);
     return result;
   }
 

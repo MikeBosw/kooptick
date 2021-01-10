@@ -5,6 +5,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -35,6 +36,15 @@ public record ImportTask(
   public ImportTask withTasklets(ImmutableList<ImportTasklet> tasklets) {
     checkState(this.tasklets.isEmpty());
     return new ImportTask(availability, request, importState, waitUntil, tasklets);
+  }
+
+  public ImportTask withoutTasklets(ImmutableSet<ImportTasklet> tasklets) {
+    return new ImportTask(
+        availability,
+        request,
+        importState,
+        waitUntil,
+        this.tasklets.stream().filter(t -> !tasklets.contains(t)).collect(toImmutableList()));
   }
 
   public ImportTask withTaskletUpdated(ImportTasklet tasklet) {
