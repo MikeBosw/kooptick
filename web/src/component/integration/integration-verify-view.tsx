@@ -157,7 +157,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
                 color={!complete ? "primary" : "secondary"}
                 variant={"contained"}
               >
-                {asSettings ? "Save" : complete ? "Complete" : "Continue"}
+                {asSettings ? "Save" : complete ? "Complete" : "Not Now"}
               </Button>
             </Gh>
             <Gh>
