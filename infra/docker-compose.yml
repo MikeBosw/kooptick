@@ -32,7 +32,6 @@ services:
       - "443:443"
     restart: unless-stopped
     volumes:
-      - ./config/nginx:/etc/nginx/conf.d
       - /etc/letsencrypt:/etc/letsencrypt
       - /var/www/certbot:/var/www/certbot
   jooptick-build:
