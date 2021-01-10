@@ -6,6 +6,8 @@ import { getOrCreateKtgClient, KtgClient } from "../ktg/ktg"
 import gql from "graphql-tag"
 import { InsertOrGetKooptianMutation } from "../../generated/graphql"
 
+const AUTH0_AUDIENCE = `${process.env.NEXT_PUBLIC_AUTH0_AUDIENCE}`
+
 const CREATE_OR_GET_KOOPTIAN = gql`
   mutation InsertOrGetKooptian($username: String!) {
     insert_kooptian(
@@ -112,7 +114,7 @@ class AuthImpl implements Auth {
         client_id: be(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
         useRefreshTokens: true,
         cacheLocation: "localstorage",
-        audience: "ktg",
+        audience: AUTH0_AUDIENCE,
       })
       await this.loadExistingKooptian()
     } finally {
