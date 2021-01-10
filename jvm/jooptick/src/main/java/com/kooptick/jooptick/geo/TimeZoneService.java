@@ -3,6 +3,7 @@ package com.kooptick.jooptick.geo;
 import static com.google.common.base.Preconditions.checkState;
 
 import com.google.common.collect.Maps;
+import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.maps.GeoApiContext;
 import com.google.maps.TimeZoneApi;
@@ -86,9 +87,23 @@ public final class TimeZoneService {
       return timeZoneFromDb;
     }
     if (!rateLimit.acquirePermission()) {
+      Optional<Coordinates> nearest =
+          cache.keySet().stream()
+              .min(
+                  (a, b) -> {
+                    var distScoreA = Math.pow(a.lat - lat, 2) + Math.pow(a.lng - lng, 2);
+                    var distScoreB = Math.pow(b.lat - lat, 2) + Math.pow(b.lng - lng, 2);
+                    return Ordering.natural().compare(distScoreA, distScoreB);
+                  });
       logger.atWarning().atMostEvery(3, TimeUnit.MINUTES).log(
-          "not looking up time zone because rate limit was reached");
-      return Optional.empty();
+          "not looking up tz for %s, %s because rate limit was reached; nearest found: %s",
+          lat, lng, nearest);
+      return Optional.of(
+          cache.get(
+              nearest.orElseThrow(
+                  () ->
+                      new RuntimeException(
+                          "failed to look up time zone for %s, %s".formatted(lat, lng)))));
     }
     try {
       var timeZoneFromGoogle = getTimeZoneFromGoogle(lat, lng);
