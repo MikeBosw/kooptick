@@ -11014,7 +11014,8 @@ export type MutationRootDeleteTimeZoneArgs = {
 
 /** mutation root */
 export type MutationRootDeleteTimeZoneByPkArgs = {
-  time_zone_id: Scalars["String"]
+  latitude: Scalars["numeric"]
+  longitude: Scalars["numeric"]
 }
 
 /** mutation root */
@@ -13013,7 +13014,8 @@ export type QueryRootTimeZoneAggregateArgs = {
 
 /** query root */
 export type QueryRootTimeZoneByPkArgs = {
-  time_zone_id: Scalars["String"]
+  latitude: Scalars["numeric"]
+  longitude: Scalars["numeric"]
 }
 
 /**
@@ -14936,7 +14938,8 @@ export type SubscriptionRootTimeZoneAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootTimeZoneByPkArgs = {
-  time_zone_id: Scalars["String"]
+  latitude: Scalars["numeric"]
+  longitude: Scalars["numeric"]
 }
 
 /**
@@ -15107,7 +15110,8 @@ export type TimeZoneOrderBy = {
 
 /** primary key columns input for table: "time_zone" */
 export type TimeZonePkColumnsInput = {
-  readonly time_zone_id: Scalars["String"]
+  readonly latitude: Scalars["numeric"]
+  readonly longitude: Scalars["numeric"]
 }
 
 /** select columns of table "time_zone" */
