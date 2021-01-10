@@ -114,4 +114,12 @@ public final class TimeZoneService {
             new LatLng(lat, lng))
         .await();
   }
+
+  public void init() {
+    double lat = 29.998074;
+    double lng = -90.056396;
+    var tz1 = getTimeZone(lat, lng).map(TimeZone::toZoneId);
+    var tz2 = getTimeZone(lat, lng).map(TimeZone::toZoneId);
+    logger.atInfo().log("time zone at %s, %s was first %s, then %s", lat, lng, tz1, tz2);
+  }
 }
