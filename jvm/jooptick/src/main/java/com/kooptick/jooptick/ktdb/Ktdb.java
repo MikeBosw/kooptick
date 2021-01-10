@@ -41,6 +41,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.jdbi.v3.core.Handle;
@@ -212,12 +213,15 @@ WHERE import_request_id = :request_id
   }
 
   public Optional<ZoneId> getTimeZoneId(double lat, double lng) {
+    logger.atInfo().atMostEvery(1, TimeUnit.DAYS).log(
+        "querying for a time zone id at %s, %s", lat, lng);
     return jdbi.withHandle(
             h ->
                 h
                     .createQuery(
-                        "SELECT time_zone_id FROM time_zone WHERE latitude = :lat AND longitude ="
-                            + " :lng")
+                        "SELECT time_zone_id FROM time_zone "
+                            + "WHERE ABS(latitude - :lat) < 0.0000001 "
+                            + "AND ABS(longitude - :lng) < 0.0000001")
                     .bind("lat", lat)
                     .bind("lng", lng)
                     .mapTo(String.class)
