@@ -105,6 +105,7 @@ prepare_docker_rootless() {
   sudo apt-get install -y expect
 }
 
+
 install_cron() {
   install_if_missing crontab cron
   cat "${REPO}/infra/cron/rootless.cron" | sudo -u rootless crontab
@@ -114,10 +115,28 @@ upgrade_everything() {
   sudo apt-get upgrade -y
 }
 
+install_cerbot() {
+  sudo -u rootless mkdir -p /home/rootless/var/certbot/conf
+  sudo snap install core; sudo snap refresh core
+  sudo snap install --classic certbot
+  sudo ln -s /snap/bin/certbot /usr/bin/certbot
+  sudo mkdir -p /var/www/certbot
+  sudo certbot certonly -n \
+        --webroot \
+        -w /var/www/certbot \
+        --staging \
+        --email mb@scaffold.com \
+        -d api.scaffold.com \
+        --rsa-key-size 4096 \
+        --agree-tos \
+        --force-renewal
+}
+
 install_dev_tools
 install_docker
 prepare_docker_rootless
 install_cron
 upgrade_everything
+install_cerbot
 
 set +eux

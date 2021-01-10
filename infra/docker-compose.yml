@@ -28,10 +28,13 @@ services:
     build:
       context: ./ktlb/docker
     ports:
-      - "8081:80"
-      - "8082:443"
-    environment:
-      STAGING: ${KTLB_STAGING}
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    volumes:
+      - ./config/nginx:/etc/nginx/conf.d
+      - /etc/letsencrypt:/etc/letsencrypt
+      - /var/certbot/www:/var/www/certbot
   jooptick-build:
     build:
       context: ../jvm/jooptick/docker/build
