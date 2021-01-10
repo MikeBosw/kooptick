@@ -123,15 +123,20 @@ install_cerbot() {
   sudo snap install --classic certbot
   sudo ln -s /snap/bin/certbot /usr/bin/certbot
   sudo mkdir -p /var/www/certbot
-  sudo certbot certonly -n \
-        --webroot \
-        -w /var/www/certbot \
-        --staging \
-        --email mb@scaffold.com \
-        -d api.scaffold.com \
-        --rsa-key-size 4096 \
-        --agree-tos \
-        --force-renewal
+  sudo mkdir -p /etc/letsencrypt/archive /etc/letsencrypt/live
+  sudo chmod -R g+rx /etc/letsencrypt
+  sudo chown -R root:rootless /etc/letsencrypt/live /etc/letsencrypt/archive
+  if [ "no" = "yes" ] ; then
+    sudo certbot certonly -n \
+          --standalone \
+          -w /var/www/certbot \
+          --staging \
+          --email root@worthworth.com \
+          -d api.scaffold.com \
+          --rsa-key-size 4096 \
+          --agree-tos \
+          --force-renewal
+  fi
 }
 
 install_dev_tools
