@@ -92,8 +92,8 @@ public final class TimeZoneService {
     }
     try {
       var timeZoneFromGoogle = getTimeZoneFromGoogle(lat, lng);
-      ktdb.storeTimeZoneId(timeZoneFromGoogle.toZoneId(), lat, lng);
       cache.put(coordinates, timeZoneFromGoogle);
+      ktdb.storeTimeZoneId(timeZoneFromGoogle.toZoneId(), lat, lng);
       return Optional.of(timeZoneFromGoogle);
     } catch (ApiException | InterruptedException | IOException e) {
       logger.atSevere().withCause(e).log(

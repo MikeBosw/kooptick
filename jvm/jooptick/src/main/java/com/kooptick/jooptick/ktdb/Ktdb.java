@@ -213,7 +213,7 @@ WHERE import_request_id = :request_id
   }
 
   public Optional<ZoneId> getTimeZoneId(double lat, double lng) {
-    logger.atInfo().atMostEvery(1, TimeUnit.DAYS).log(
+    logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log(
         "querying for a time zone id at %s, %s", lat, lng);
     return jdbi.withHandle(
             h ->
