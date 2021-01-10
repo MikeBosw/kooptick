@@ -78,7 +78,12 @@ class AuthImpl implements Auth {
     }
     if (process.env.NEXT_PUBLIC_AUTH0_POP_UP === "true") {
       await auth0.loginWithPopup()
-      await this.loadExistingKooptian()
+      try {
+        await this.loadExistingKooptian()
+      } catch (e) {
+        console.error(e)
+        this.signOut(true)
+      }
     } else {
       console.info("logging in with redirect URI", getLoginHandlerUrl())
       await auth0.loginWithRedirect({
@@ -87,14 +92,14 @@ class AuthImpl implements Auth {
     }
   }
 
-  signOut(): void {
-    if (!this._state.kooptian) {
+  signOut(force?: boolean): void {
+    if (!this._state.kooptian && !force) {
       console.log("not signed in")
       return
     }
-    console.log("signing out", this._state.kooptian.username)
+    console.log("signing out", this._state.kooptian?.username || "due to error")
     Router.push("/").finally(() => {
-      this.auth0?.logout({ localOnly: true })
+      this.auth0?.logout({ localOnly: !force })
       this.setState({ loading: false, auth: this, signingIn: false })
       // this last step causes a redirect
       this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
@@ -116,7 +121,12 @@ class AuthImpl implements Auth {
         cacheLocation: "localstorage",
         audience: AUTH0_AUDIENCE,
       })
-      await this.loadExistingKooptian()
+      try {
+        await this.loadExistingKooptian()
+      } catch (e) {
+        console.error(e)
+        this.signOut(true)
+      }
     } finally {
       if (this._state.loading) {
         this.setState({ ...this._state, loading: false })
