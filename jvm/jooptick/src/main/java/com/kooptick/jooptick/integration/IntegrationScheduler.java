@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -36,6 +37,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentSkipListMap;
@@ -67,6 +69,10 @@ public final class IntegrationScheduler {
   private final WallClock clock;
   private final ConcurrentLinkedQueue<Future<?>> loops;
   private final EventBus bus;
+
+  // this is to address some race condition I haven't yet sorted out where dead tasklets are
+  // resurrected by other tasklets.
+  private final ConcurrentMap<UUID, Boolean> taskletTerminatedById = Maps.newConcurrentMap();
 
   @Inject
   IntegrationScheduler(
@@ -140,33 +146,72 @@ public final class IntegrationScheduler {
                       Thread.sleep(100);
                       continue;
                     }
-                    var task = taskMaybe.get();
+
+                    // this is a terrible hack to get past some race condition where tasklets are
+                    // resurrecting other, already terminated tasklets.
+                    var task =
+                        taskByRequest.compute(
+                            taskMaybe.get().request(),
+                            (r, t) -> {
+                              ImportTask theTask = t == null ? taskMaybe.get() : t;
+                              return theTask.withTasklets(
+                                  theTask.tasklets().stream()
+                                      .filter(
+                                          baby -> {
+                                            boolean terminated =
+                                                taskletTerminatedById.getOrDefault(
+                                                    baby.id(), false);
+                                            return !terminated;
+                                          })
+                                      .collect(toImmutableList()));
+                            });
+
+                    if (!task.tasklets().equals(taskMaybe.get().tasklets())) {
+                      logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
+                          "pruned a terminated tasklet; had %s, now: %s",
+                          task.tasklets(), taskMaybe.get().tasklets());
+                    }
+
                     if (task.tasklets().isEmpty()) {
                       // This import is waiting for us to give it its next batch of tasklets.
-                      ImmutableList<ImportTasklet> nextSteps;
+                      ImmutableList.Builder<ImportTasklet> nextStepsBuilder =
+                          ImmutableList.builder();
                       try {
-                        nextSteps =
-                            getIntegrationStepper(task.request().vendor()).getNextSteps(task);
+                        nextStepsBuilder.addAll(
+                            getIntegrationStepper(task.request().vendor()).getNextSteps(task));
                       } catch (RuntimeException e) {
                         logger.atSevere().withCause(e).log(
                             "could not determine next steps for task %s", task);
-                        nextSteps = ImmutableList.of();
                       }
-                      // replace is safe because nobody else will operate on an OWNED task
-                      taskByRequest.replace(
+                      ImmutableList<ImportTasklet> nextSteps = nextStepsBuilder.build();
+                      taskByRequest.compute(
                           task.request(),
-                          task.withTasklets(nextSteps)
-                              .withAvailability(TaskAvailability.AVAILABLE));
+                          (r, t) -> {
+                            if (t != null) {
+                              if (!t.tasklets().isEmpty()) {
+                                return t;
+                              }
+                              return t.withTasklets(nextSteps)
+                                  .withAvailability(TaskAvailability.AVAILABLE);
+                            }
+                            return task.withTasklets(nextSteps)
+                                .withAvailability(TaskAvailability.AVAILABLE);
+                          });
                       Thread.sleep(10);
                       continue;
                     }
                     var taskletMaybe =
                         task.tasklets().stream().filter(t -> t.owner().isEmpty()).findAny();
                     if (taskletMaybe.isEmpty()) {
+                      logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log(
+                          "waiting for task %s to have tasklets available; tasklet owners are: %s",
+                          task.importState().requestId(),
+                          task.tasklets().stream()
+                              .map(t -> "%s (%s): %s".formatted(t.id(), t.name(), t.owner()))
+                              .collect(toImmutableSet()));
                       // This import is waiting for its remaining tasklet(s) to complete.
-                      // A replace is safe because nobody else will operate on an OWNED task.
-                      taskByRequest.replace(
-                          task.request(), task.withAvailability(TaskAvailability.AVAILABLE));
+                      taskByRequest.computeIfPresent(
+                          task.request(), (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
                       Thread.sleep(10);
                       continue;
                     }
@@ -254,11 +299,17 @@ public final class IntegrationScheduler {
       var ourStateUpdate = ourTaskUpdate.importState();
       stateToPersistByRequest.compute(
           request,
-          (r, pos) -> {
-            ImportState otherState = pos != null ? pos.state() : null;
-            return (otherState == null || ourStateUpdate.version() > otherState.version())
-                ? new PersistableImportState(ourStateUpdate, false)
-                : pos;
+          (ignored, latestState) -> {
+            ImportState otherState;
+            if (latestState == null) {
+              otherState = null;
+            } else {
+              otherState = latestState.state();
+            }
+            if (otherState == null || ourStateUpdate.version() > otherState.version()) {
+              return new PersistableImportState(ourStateUpdate, false);
+            }
+            return latestState;
           });
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
         logger.atInfo().log("import terminated: %s", ourTaskUpdate.importState());
@@ -291,6 +342,7 @@ public final class IntegrationScheduler {
     ImportTasklet.ImportStateTransformer transformer;
     try {
       transformer = tasklet.step().prepareTransformation();
+      taskletTerminatedById.put(tasklet.id(), true);
     } catch (Exception e) {
       if (e instanceof MichaelException me) {
         adminNotifier.tell(me.getKey(), me.getDetail());
@@ -320,6 +372,7 @@ public final class IntegrationScheduler {
           adminNotifier.tell(
               createFailureNotificationKey(request),
               "%s failure: %s".formatted(request.toString(), errorDetail));
+          taskletTerminatedById.put(tasklet.id(), true);
           return t.withImportState(
                   importState.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
               .withTaskletRemoved(tasklet);
@@ -330,15 +383,15 @@ public final class IntegrationScheduler {
         }
       };
     }
-    return t -> {
-      if (t.importState().status() == ImportStatus.TERMINATED) {
+    return task -> {
+      if (task.importState().status() == ImportStatus.TERMINATED) {
         logger.atFine().log(
             "import request %s is terminated; dropping tasklet %s", request, tasklet);
-        return t;
+        return task;
       }
       ImportState newImportState;
       try {
-        newImportState = transformer.transform(t);
+        newImportState = transformer.transform(task);
       } catch (Exception e) {
         // an exception here is indicative of a bug. abort.
         logger.atSevere().withCause(e).log("%s: %s failed to update task state", request, tasklet);
@@ -354,13 +407,16 @@ public final class IntegrationScheduler {
                 "import tasklet for %s failed to transform task state"
                     .formatted(request.kooptian().username())),
             errorDetail);
-        return t.withImportState(
-                t.importState()
+        taskletTerminatedById.put(tasklet.id(), true);
+        return task.withImportState(
+                task.importState()
                     .withFailure(errorDetail)
                     .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
             .withTaskletRemoved(tasklet);
       }
-      return t.withImportState(newImportState).withTaskletRemoved(tasklet);
+      logger.atInfo().log("return task with tasklet %s removed");
+      taskletTerminatedById.put(tasklet.id(), true);
+      return task.withImportState(newImportState).withTaskletRemoved(tasklet);
     };
   }
 
