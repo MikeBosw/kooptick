@@ -101,6 +101,10 @@ sqlchanges=$(git diff --cached --name-only --diff-filter=ACM | grep '.sql$' || t
 if [ -n "${sqlchanges}" ]; then
   echo "running schema check"
   ./sh/tool/schema_check.sh
+
+  echo "generating latest graphql schema"
+  yarn --cwd web generate
+  git add -f web/src/generated/graphql.tsx
 fi
 
 ### JS code clean-up
