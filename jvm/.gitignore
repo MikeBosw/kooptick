@@ -25,4 +25,5 @@ hs_err_pid*
 # maven output
 jooptick/target
 dependency-reduced-pom.xml
+jooptick/build/docker/app/cache
 

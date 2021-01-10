@@ -54,7 +54,7 @@ import javax.inject.Singleton;
 public final class IntegrationScheduler {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private static final int IMPORT_RUNNER_COUNT = 1;
+  private static final int IMPORT_RUNNER_COUNT = 8;
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;

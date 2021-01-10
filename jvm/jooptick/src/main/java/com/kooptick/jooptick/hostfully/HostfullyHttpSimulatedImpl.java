@@ -22,11 +22,11 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   private final HostfullyHttpImpl realHttp;
   private final ReentrantLock recordingByUriLock = new ReentrantLock();
   private final HostfullyHttpRecorder recorder;
-  private volatile ImmutableMap<Pair<HostfullyCredentials, String>, JsonElement> recordingByAuthUri = null;
+  private volatile ImmutableMap<Pair<HostfullyCredentials, String>, JsonElement>
+      recordingByAuthUri = null;
 
   @Inject
-  HostfullyHttpSimulatedImpl(Env env, HostfullyHttpImpl realHttp,
-      HostfullyHttpRecorder recorder) {
+  HostfullyHttpSimulatedImpl(Env env, HostfullyHttpImpl realHttp, HostfullyHttpRecorder recorder) {
     checkState(env != Env.PROD, "simulated Hostfully is not available in %s".formatted(env));
     checkState(
         !HostfullyFlagz.HOSTFULLY_RECORDING_DIR.get().isBlank(),
@@ -64,6 +64,12 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
         throw new IllegalStateException("this URI fetch has not been recorded: %s".formatted(uri));
       }
       return realHttp.get(uri, credentials);
+    }
+    try {
+      Thread.sleep(500);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new RuntimeException(e);
     }
     logger.atInfo().log("cached Hostfully HTTP GET: %s", uri);
     return recordingByAuthUri.get(authUri);
