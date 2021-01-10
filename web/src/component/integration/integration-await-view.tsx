@@ -144,7 +144,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           } else if (propertiesFetched === 0 && countWithOrders < propertyStates.length) {
             status = `Loaded booking payments for ${countWithOrders} out of ${propertiesToFetch} properties...`
           } else {
-            status = `Loaded bookings for ${propertiesFetched} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking payments for ${propertiesFetched} out of ${propertiesToFetch} properties...`
           }
         }
       } else if (bookingsToCreate) {
