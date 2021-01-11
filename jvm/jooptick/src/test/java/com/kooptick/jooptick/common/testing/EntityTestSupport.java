@@ -39,7 +39,7 @@ public final class EntityTestSupport {
 
   public static final UUID UUID = new UUID(0, 0);
 
-  public static final Kooptian SOMEBODY = new Kooptian(UUID, "somebody");
+  public static final Kooptian SOMEBODY = new Kooptian(UUID, "somebody", "kooptian");
 
   public static final Client CLIENT =
       new Client(UUID, "Client", "Clientson", "client.clientson@kooptick.com", "", "");

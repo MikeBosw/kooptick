@@ -587,6 +587,11 @@ public final class IntegrationScheduler {
         continue;
       }
       boolean isRerun = importFromDb.succeededEver();
+      if (isRerun && importFromDb.request().kooptian().role().trim().equalsIgnoreCase("admin")) {
+        // for testing purposes, let's allow admins to reuse other people's keys. but let's NOT run
+        // side-by-side integrations for the same API key. otherwise we will fail b/c of rate limit.
+        continue;
+      }
       PersistableImportState persistableState =
           stateToPersistByRequest.compute(
               importFromDb.request(),

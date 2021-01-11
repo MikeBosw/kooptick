@@ -78,6 +78,7 @@ public final class Ktdb {
                     SELECT
                       kooptian_id,
                       kooptian.username,
+                      kooptian.role,
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.blob as details,
@@ -102,7 +103,7 @@ public final class Ktdb {
                     new ImportRequest(
                         new ImportRequestId(row.requestId),
                         row.created,
-                        new Kooptian(row.kooptianId, row.username),
+                        new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.details.apiKey))),
                     row.state
@@ -124,6 +125,7 @@ public final class Ktdb {
                     SELECT
                       kooptian_id,
                       kooptian.username,
+                      kooptian.role,
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.blob as details,
@@ -147,7 +149,7 @@ public final class Ktdb {
                     new ImportRequest(
                         new ImportRequestId(row.requestId),
                         row.created,
-                        new Kooptian(row.kooptianId, row.username),
+                        new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.details.apiKey))),
                     row.state.orElse(
@@ -160,6 +162,7 @@ public final class Ktdb {
     return new ImportStateRow(
         row.getColumn("kooptian_id", UUID.class),
         row.getColumn("username", String.class),
+        row.getColumn("role", String.class),
         row.getColumn("request_id", UUID.class),
         row.getColumn("created", Instant.class),
         gson.fromJson(row.getColumn("details", String.class), HostfullyRequestDetails.class),
@@ -247,12 +250,14 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
     return jdbi.withHandle(
         h ->
             h
-                .createQuery("SELECT id, username FROM kooptian WHERE username = :username")
+                .createQuery("SELECT id, username, role FROM kooptian WHERE username = :username")
                 .bind("username", username)
                 .map(
                     (r, k) ->
                         new Kooptian(
-                            r.getObject("id", UUID.class), r.getObject("username", String.class)))
+                            r.getObject("id", UUID.class),
+                            r.getObject("username", String.class),
+                            r.getObject("role", String.class)))
                 .stream()
                 .findFirst());
   }
@@ -697,6 +702,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
   private record ImportStateRow(
       UUID kooptianId,
       String username,
+      String role,
       UUID requestId,
       Instant created,
       HostfullyRequestDetails details,
