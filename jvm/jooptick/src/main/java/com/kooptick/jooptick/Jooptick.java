@@ -41,12 +41,16 @@ public class Jooptick extends ServerMain {
   @Override
   protected void initBeforeServerStart() {
     try {
+      timeZoneService.init();
+    } catch (RuntimeException e) {
+      logger.atSevere().log("could not start time zone service");
+      throw e;
+    }
+    try {
       integrationScheduler.start();
     } catch (RuntimeException e) {
       logger.atSevere().log("could not start integration scheduler.");
       throw e;
     }
-
-    timeZoneService.init();
   }
 }
