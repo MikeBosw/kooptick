@@ -154,7 +154,9 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
           }
           const newPrefs = { ...prefs }
           if (!newPrefs.views) {
-            newPrefs.views = { invoiceEditor: { hasEverEditedManagementFee: true } }
+            newPrefs.views = {
+              invoiceEditor: { hasEverEditedManagementFee: true, hasEverEditedLogo: false },
+            }
           } else {
             newPrefs.views.invoiceEditor.hasEverEditedManagementFee = true
           }
@@ -163,8 +165,8 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         onCancel={() => setShowEditManagementRateConfirmation(false)}
         title={"Edit Management Rate"}
       >
-        {`To edit the management rate for ${invoice.client.name}, you will now be taken to the
-           Client Settings page.`}
+        {`To edit the management rate for ${invoice.client.name}, you will be taken to the Manage
+        Client page.`}
       </Confirm>
       <Gv>
         <TextEntityFieldView

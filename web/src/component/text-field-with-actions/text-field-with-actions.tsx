@@ -28,7 +28,7 @@ const TextFieldWithActions: React.FunctionComponent<{
     renderingToValue: (s: string) => string
     allowInput: (rendered: string) => boolean
   }
-  textFieldProps?: { className?: string; numeric?: boolean } & Adornable
+  textFieldProps?: { className?: string; numeric?: boolean; placeholder?: string } & Adornable
   helperMessage?: string | false
 }> = ({
   startInEditModeAndGrabFocus,
@@ -71,9 +71,10 @@ const TextFieldWithActions: React.FunctionComponent<{
       if (!current) {
         return
       }
-      (current as Focusable).focus()
+      const focusable = current as Focusable
+      focusable.focus()
       setGrabbedFocusOnInit(true)
-    })
+    }, 500)
     return () => clearTimeout(timeout)
   }, [startInEditModeAndGrabFocus, inputRef.current, grabbedFocusOnInit])
 

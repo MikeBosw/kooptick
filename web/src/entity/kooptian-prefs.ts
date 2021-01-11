@@ -4,10 +4,12 @@ export type KooptianPrefs = {
       chargeback: boolean
       disbursement: boolean
     }
+    logo?: string
   }
   views?: {
     invoiceEditor: {
       hasEverEditedManagementFee: boolean
+      hasEverEditedLogo: boolean
     }
   }
 }
@@ -23,6 +25,7 @@ export const createEmptyKooptianPrefs = (): KooptianPrefs => {
     views: {
       invoiceEditor: {
         hasEverEditedManagementFee: false,
+        hasEverEditedLogo: false,
       },
     },
   }

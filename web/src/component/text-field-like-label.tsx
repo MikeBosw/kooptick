@@ -44,6 +44,7 @@ const TextFieldLikeLabel: FunctionComponent<
   {
     label?: string
     value: string
+    placeholder?: string
     helperText?: string
     className?: string
     editable?: boolean
@@ -78,6 +79,7 @@ const TextFieldLikeLabel: FunctionComponent<
   onCancel,
   inputRef,
   error,
+  placeholder,
 }) => {
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
@@ -150,6 +152,7 @@ const TextFieldLikeLabel: FunctionComponent<
       inputRef={inputRef}
       FormHelperTextProps={{}}
       error={error}
+      placeholder={placeholder}
     />
   )
 }

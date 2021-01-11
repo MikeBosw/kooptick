@@ -117,7 +117,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   return (
     <Card>
       <CardHeader
-        title={firstTime ? "Set Up Invoicing" : "Invoice Default Settings"}
+        title={firstTime ? "Set Up Invoicing" : "Accounting Default Settings"}
         subheader={firstTime ? "Step 3 out of 3" : ""}
       />
       <CardContent>

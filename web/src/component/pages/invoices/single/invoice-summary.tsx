@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useState } from "react"
 import Gv from "../../../grid/gv"
 import {
   computeInvoiceAmountCents,
@@ -12,11 +12,14 @@ import { Table, TableBody, TableCell, TableRow, Theme } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
 import Gh from "../../../grid/gh"
-import ContainedIconButton from "../../../contained-icon-button"
 import { downloadPdf } from "../../../../lib/pdf/pdf"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { PictureAsPdf } from "@material-ui/icons"
 import CardDescription from "../../../card-description"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import ContainedTextButton from "../../../contained-text-button"
+import Confirm from "../../../confirm/confirm"
+import { useRouter } from "next/router"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -39,7 +42,15 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
 }) => {
   const classes = useStyles()
   const kooptian = useKooptian()
+  const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
+  const { data: prefs } = useKooptianPrefs()
+  const router = useRouter()
+  const updatePrefs = useUpdateKooptianPrefs()
 
+  if (!prefs || !kooptian) {
+    return <span />
+  }
+  const logo = prefs.invoices.logo
   const clientGets = (n: number) => {
     const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1
     return `${centsToDollarString(sign * n)}`
@@ -52,6 +63,28 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
 
   return (
     <Gv>
+      <Confirm
+        open={showEditLogoConfirmation}
+        onConfirm={() => {
+          router.push("/settings#logo").then()
+          if (!prefs) {
+            return
+          }
+          const newPrefs = { ...prefs }
+          if (!newPrefs.views) {
+            newPrefs.views = {
+              invoiceEditor: { hasEverEditedManagementFee: false, hasEverEditedLogo: true },
+            }
+          } else {
+            newPrefs.views.invoiceEditor.hasEverEditedLogo = true
+          }
+          updatePrefs(newPrefs).then()
+        }}
+        onCancel={() => setShowEditLogoConfirmation(false)}
+        title={"Edit Logo"}
+      >
+        To edit your invoice logo, you will be taken to the Settings page.
+      </Confirm>
       {invoice && (
         <Gh>
           <div>
@@ -100,13 +133,21 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                     </TableRow>
                   </TableBody>
                 </Table>
-                <ContainedIconButton
-                  style={invoiceAmountCents ? {} : { visibility: "hidden" }}
-                  onClick={() => downloadPdf(kooptian, invoice)}
-                  color={"secondary"}
-                >
-                  <PictureAsPdf />
-                </ContainedIconButton>
+                <Gh>
+                  <ContainedTextButton
+                    hidden={!invoiceAmountCents}
+                    onClick={() => downloadPdf(kooptian, invoice, logo)}
+                    color={"secondary"}
+                  >
+                    Download &nbsp; <PictureAsPdf />
+                  </ContainedTextButton>
+                  <ContainedTextButton
+                    hidden={!invoiceAmountCents}
+                    onClick={() => setShowEditLogoConfirmation(true)}
+                  >
+                    Edit Logo
+                  </ContainedTextButton>
+                </Gh>
               </Gv>
             </div>
           </div>

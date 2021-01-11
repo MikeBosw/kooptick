@@ -21,7 +21,7 @@ type InvoicePdf = {
   readonly items: readonly InvoicePdfLineItem[]
 }
 
-const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite): InvoicePdf => {
+const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: string): InvoicePdf => {
   const clientGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1) * n
   }
@@ -60,12 +60,16 @@ const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite): InvoicePdf
       unitCostCents: cents,
     })),
     date: new Date().toLocaleDateString(),
-    logo: "",
+    logo: logo || "",
   }
 }
 
-export const downloadPdf = async (kooptian: Kooptian, invoice: InvoiceComposite): Promise<void> => {
-  const body = JSON.stringify(toInvoicePdf(kooptian, invoice))
+export const downloadPdf = async (
+  kooptian: Kooptian,
+  invoice: InvoiceComposite,
+  logo: string | undefined
+): Promise<void> => {
+  const body = JSON.stringify(toInvoicePdf(kooptian, invoice, logo))
   const params = {
     method: "POST",
     body,

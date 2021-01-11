@@ -82,7 +82,9 @@ class AuthImpl implements Auth {
         await this.loadExistingKooptian()
       } catch (e) {
         console.error(e)
-        this.signOut(true)
+        if (process.env.NEXT_PUBLIC_ENV !== "dev") {
+          this.signOut(true)
+        }
       }
     } else {
       console.info("logging in with redirect URI", getLoginHandlerUrl())
@@ -125,7 +127,9 @@ class AuthImpl implements Auth {
         await this.loadExistingKooptian()
       } catch (e) {
         console.error(e)
-        this.signOut(true)
+        if (process.env.NEXT_PUBLIC_ENV !== "dev") {
+          this.signOut(true)
+        }
       }
     } finally {
       if (this._state.loading) {

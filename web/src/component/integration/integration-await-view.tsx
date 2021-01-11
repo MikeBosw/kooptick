@@ -80,14 +80,6 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
-  console.log({
-    terminated,
-    successness: data?.import_state?.blob.successness,
-    succeeded_ever: data?.import_state?.succeeded_ever,
-    defaultValuationBooking,
-    defaultValuationDisbursement,
-    defaultValuationChargeback,
-  })
 
   useEffect(() => {
     if (!success) {
