@@ -20,6 +20,8 @@ import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/k
 import ContainedTextButton from "../../../contained-text-button"
 import Confirm from "../../../confirm/confirm"
 import { useRouter } from "next/router"
+import { createEmptyKooptianPrefs } from "../../../../entity/kooptian-prefs"
+import { be } from "../../../../lib/nulls"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -70,15 +72,14 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
           if (!prefs) {
             return
           }
-          const newPrefs = { ...prefs }
-          if (!newPrefs.views) {
-            newPrefs.views = {
-              invoiceEditor: { hasEverEditedManagementFee: false, hasEverEditedLogo: true },
-            }
-          } else {
-            newPrefs.views.invoiceEditor.hasEverEditedLogo = true
-          }
-          updatePrefs(newPrefs).then()
+          const viewPrefs = prefs.views || be(createEmptyKooptianPrefs().views)
+          updatePrefs({
+            ...prefs,
+            views: {
+              ...viewPrefs,
+              invoiceEditor: { ...viewPrefs.invoiceEditor, hasEverEditedLogo: true },
+            },
+          }).then()
         }}
         onCancel={() => setShowEditLogoConfirmation(false)}
         title={"Edit Logo"}
@@ -143,7 +144,13 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                   </ContainedTextButton>
                   <ContainedTextButton
                     hidden={!invoiceAmountCents}
-                    onClick={() => setShowEditLogoConfirmation(true)}
+                    onClick={() => {
+                      if (prefs.views?.invoiceEditor?.hasEverEditedLogo) {
+                        router.push("/settings#logo").then()
+                      } else {
+                        setShowEditLogoConfirmation(true)
+                      }
+                    }}
                   >
                     Edit Logo
                   </ContainedTextButton>

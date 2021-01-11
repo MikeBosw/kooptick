@@ -1,3 +1,12 @@
+export type InvoiceEditorViewPrefs = {
+  hasEverEditedManagementFee: boolean
+  hasEverEditedLogo: boolean
+}
+
+export type ViewPrefs = {
+  invoiceEditor: InvoiceEditorViewPrefs
+}
+
 export type KooptianPrefs = {
   invoices: {
     directions: {
@@ -6,12 +15,7 @@ export type KooptianPrefs = {
     }
     logo?: string
   }
-  views?: {
-    invoiceEditor: {
-      hasEverEditedManagementFee: boolean
-      hasEverEditedLogo: boolean
-    }
-  }
+  views?: ViewPrefs
 }
 
 export const createEmptyKooptianPrefs = (): KooptianPrefs => {
