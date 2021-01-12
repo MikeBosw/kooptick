@@ -4,6 +4,13 @@
   - finish implementing per-realty cleaning fee override (and booking valuation ctx)
   - add a warning icon for cancellations in the invoice editor, with a pop-up explanation
 
+### Implicit Feedback from Mike
+  - API keys are confusing. Help them understand where to find the API key. Help them understand 
+    when they have entered an agency id by mistake.
+  - "Why do I have to link up these owners to these properties?" Make it clear. Mention how many 
+    owners were linked to properties.
+  - "What does archive do?" Differentiate archiving from skipping.
+
 ### Questions for Mike
 
 * Some clients are duplicated but with different emails. Can we treat them as separate for invoicing

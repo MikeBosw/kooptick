@@ -523,7 +523,9 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
                       """
 SELECT id, hostfully_id, first_name, last_name, email, mailing_address, phone_number, blob::text
 FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
+WHERE client.kooptian_id = :kooptian_id
 """)
+                  .bind("kooptian_id", this.kooptian.id())
                   .map(
                       (r, k) ->
                           new ClientWithHostfullyOwner(

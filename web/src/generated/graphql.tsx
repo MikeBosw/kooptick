@@ -4481,7 +4481,7 @@ export type HostfullyClientBoolExp = {
 /** unique or primary key constraints on table "hostfully_client" */
 export enum HostfullyClientConstraint {
   /** unique or primary key constraint */
-  HostfullyClientHostfullyIdKey = "hostfully_client_hostfully_id_key",
+  HostfullyClientHostfullyIdKooptickIdKey = "hostfully_client_hostfully_id_kooptick_id_key",
   /** unique or primary key constraint */
   HostfullyClientPkey = "hostfully_client_pkey",
 }

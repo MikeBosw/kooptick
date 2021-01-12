@@ -27,7 +27,7 @@ export const SignInUpLink: FunctionComponent<
 export const SignOutLink: FunctionComponent = () => {
   const { auth, kooptian } = useAuth()
   if (!kooptian) {
-    return <span />
+    return <div>&nbsp;</div>
   }
   return (
     <KtLink href={"#"} onClick={auth.signOut.bind(auth)} loading={status === "pending"}>
