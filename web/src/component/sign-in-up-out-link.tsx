@@ -3,6 +3,8 @@ import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
 import { KtLink } from "./kt-link"
+import Gh from "./grid/gh"
+import { Typography } from "@material-ui/core"
 
 export const SignInUpLink: FunctionComponent<
   { up: true; in?: undefined | false } | { in: true; up?: undefined | false }
@@ -30,8 +32,13 @@ export const SignOutLink: FunctionComponent = () => {
     return <div>&nbsp;</div>
   }
   return (
-    <KtLink href={"#"} onClick={auth.signOut.bind(auth)} loading={status === "pending"}>
-      Sign Out
-    </KtLink>
+    <div>
+      <KtLink href={"#"} onClick={auth.signOut.bind(auth)} loading={status === "pending"}>
+        Sign Out
+      </KtLink>
+      <div>
+        <Typography variant={"caption"}>{kooptian.email}</Typography>
+      </div>
+    </div>
   )
 }

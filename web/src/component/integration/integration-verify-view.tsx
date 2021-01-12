@@ -1,16 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
 import { useRouter } from "next/router"
-import {
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  FormHelperText,
-  Grid,
-  Typography,
-} from "@material-ui/core"
+import { Button, Card, CardContent, CardHeader, Typography } from "@material-ui/core"
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
@@ -89,15 +80,17 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
     const doSave = async () => {
       await upsertRealtyClients(
         kooptian,
-        realtiesMissingClients.map((r) => {
-          const { client, archived } = be(stateByRealty.get(r.id))
-          return { ...r, client, archived }
-        })
+        realtiesMissingClients
+          .filter((r) => stateByRealty.get(r.id))
+          .map((r) => {
+            const { client, archived } = be(stateByRealty.get(r.id))
+            return { ...r, client, archived }
+          })
       )
     }
     doSave().catch((e) => {
       setSaving(false)
-      console.log(e)
+      throw e
     })
   }
   const unstarted = !loading && !data?.id
