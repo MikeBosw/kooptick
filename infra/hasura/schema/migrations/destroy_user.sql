@@ -120,12 +120,6 @@ delete from hostfully_booking_lead where kooptick_id in (
              inner join kooptian k on r.kooptian_id = k.id
     where username = 'mb@kooptick.com'
 );
-delete from booking_valuation_revision where kooptian_id in (
-    select id from kooptian where username = 'mb@kooptick.com'
-);
-delete from booking_valuation where kooptian_id in (
-    select id from kooptian where username = 'mb@kooptick.com'
-);
 delete from booking_revision where id in (
     select b.id
     from booking b
@@ -150,6 +144,12 @@ delete from client_revision where kooptian_id in (
     select id from kooptian where username = 'mb@kooptick.com'
 );
 delete from client where kooptian_id in (
+    select id from kooptian where username = 'mb@kooptick.com'
+);
+delete from booking_valuation_revision where kooptian_id in (
+    select id from kooptian where username = 'mb@kooptick.com'
+);
+delete from booking_valuation where kooptian_id in (
     select id from kooptian where username = 'mb@kooptick.com'
 );
 COMMIT;
