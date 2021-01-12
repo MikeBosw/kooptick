@@ -29,8 +29,16 @@ public interface ImmutableJsonElement {
     throw new UnsupportedOperationException("Not a JSON primitive.");
   }
 
+  default boolean isPrimitive() {
+    return false;
+  }
+
   default String getAsString() {
     return getAsPrimitive().getAsString();
+  }
+
+  default Boolean getAsBoolean() {
+    return getAsPrimitive().getAsBoolean();
   }
 
   default boolean isJsonNull() {

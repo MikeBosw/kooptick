@@ -21,6 +21,11 @@ public class ImmutableJsonPrimitive implements ImmutableJsonElement {
   }
 
   @Override
+  public boolean isPrimitive() {
+    return true;
+  }
+
+  @Override
   public ImmutableJsonPrimitive getAsPrimitive() {
     return this;
   }
@@ -28,6 +33,11 @@ public class ImmutableJsonPrimitive implements ImmutableJsonElement {
   @Override
   public String getAsString() {
     return this.primitive.getAsString();
+  }
+
+  @Override
+  public Boolean getAsBoolean() {
+    return this.primitive.getAsBoolean();
   }
 
   @Override

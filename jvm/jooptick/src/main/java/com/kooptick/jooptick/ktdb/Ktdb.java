@@ -394,8 +394,8 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                                   "creating realty %s for property %s", realty.id(), property);
                               ht.createUpdate(
                                       """
-INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id, cleaning_fee_cents)
-VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id, :cleaning_fee_cents)
+INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id, cleaning_fee_cents, archived, disabled_by_vendor)
+VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id, :cleaning_fee_cents, :archived, :disabled_by_vendor)
 """)
                                   .bind("id", realty.id())
                                   .bind("kooptian_id", kooptian.id())
@@ -404,6 +404,8 @@ VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id, :c
                                   .bind("client_id", realty.client().map(Client::id))
                                   .bind("time_zone_id", realty.timeZoneId())
                                   .bind("cleaning_fee_cents", realty.cleaningFeeCents())
+                                  .bind("archived", !property.isActive())
+                                  .bind("disabled_by_vendor", !property.isActive())
                                   .execute();
                             } else if ((existing.get().realty().client().isEmpty()
                                     && realty.client().isPresent())
@@ -416,7 +418,8 @@ UPDATE realty
 SET client_id = :client_id,
     name = :name,
     time_zone_id = :time_zone_id,
-    cleaning_fee_cents = :cleaning_fee_cents
+    cleaning_fee_cents = :cleaning_fee_cents,
+    disabled_by_vendor = :disabled_by_vendor
 WHERE id = :realty_id
 """)
                                   .bind("client_id", realty.client().get().id())
@@ -424,6 +427,7 @@ WHERE id = :realty_id
                                   .bind("realty_id", realty.id())
                                   .bind("time_zone_id", realty.timeZoneId())
                                   .bind("cleaning_fee_cents", realty.cleaningFeeCents())
+                                  .bind("disabled_by_vendor", !property.isActive())
                                   .execute();
                             }
                             ht.createUpdate(

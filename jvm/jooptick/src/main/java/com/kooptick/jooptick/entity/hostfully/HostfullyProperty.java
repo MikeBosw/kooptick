@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.TimeZoneResult;
+import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
@@ -59,5 +60,30 @@ public record HostfullyProperty(
   @Override
   public String toString() {
     return "%s[%s]".formatted(getClass().getSimpleName(), id.value());
+  }
+
+  public boolean isActive() {
+    return this.blob()
+        .map(
+            b -> {
+              if (!b.containsKey("isActive")) {
+                return true;
+              }
+              ImmutableJsonElement isActiveObj = b.get("isActive");
+              if (isActiveObj.isJsonNull()) {
+                return true;
+              }
+              if (!isActiveObj.isPrimitive()) {
+                return true;
+              }
+              boolean isActive;
+              try {
+                isActive = isActiveObj.getAsBoolean();
+              } catch (RuntimeException e) {
+                isActive = true;
+              }
+              return isActive;
+            })
+        .orElse(false);
   }
 }
