@@ -430,7 +430,7 @@ public final class IntegrationScheduler {
                     .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
             .withTaskletRemoved(tasklet);
       }
-      logger.atInfo().log("return task with tasklet %s removed");
+      logger.atInfo().log("return task with tasklet %s removed", tasklet.id());
       taskletTerminatedById.put(tasklet.id(), true);
       return task.withImportState(newImportState).withTaskletRemoved(tasklet);
     };

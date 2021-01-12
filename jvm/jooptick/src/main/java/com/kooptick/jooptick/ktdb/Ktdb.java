@@ -620,8 +620,10 @@ LEFT OUTER JOIN hostfully_booking_order o ON b.id = o.kooptick_id
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE l.hostfully_id = :lead_id
+AND r.kooptian_id = :kooptian_id
 """)
           .bind("lead_id", leadId.value())
+          .bind("kooptian_id", kooptian.id())
           .map(
               (row, ctx) -> {
                 UUID id = row.getObject("id", UUID.class);
