@@ -36,4 +36,3 @@ yarn-error.log*
 
 # typescript generated code for gql
 graphql.schema.json
-src/generated/
