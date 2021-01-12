@@ -13072,6 +13072,7 @@ export type Realty = {
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor: Scalars["Boolean"]
   /** An object relationship */
   readonly hostfully_realty?: Maybe<HostfullyRealty>
   readonly id: Scalars["uuid"]
@@ -13263,6 +13264,7 @@ export type RealtyBoolExp = {
   readonly client_id?: Maybe<UuidComparisonExp>
   readonly customCleaningFeeCents?: Maybe<IntComparisonExp>
   readonly custom_client_id?: Maybe<UuidComparisonExp>
+  readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
   readonly hostfully_realty?: Maybe<HostfullyRealtyBoolExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
@@ -13311,6 +13313,7 @@ export type RealtyInsertInput = {
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly hostfully_realty?: Maybe<HostfullyRealtyObjRelInsertInput>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
@@ -13404,6 +13407,7 @@ export type RealtyOrderBy = {
   readonly client_id?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
+  readonly disabled_by_vendor?: Maybe<OrderBy>
   readonly hostfully_realty?: Maybe<HostfullyRealtyOrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
@@ -13432,6 +13436,7 @@ export type RealtyRevision = {
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   readonly kooptian_id: Scalars["uuid"]
   readonly name: Scalars["String"]
@@ -13528,6 +13533,7 @@ export type RealtyRevisionBoolExp = {
   readonly client_id?: Maybe<UuidComparisonExp>
   readonly custom_cleaning_fee_cents?: Maybe<IntComparisonExp>
   readonly custom_client_id?: Maybe<UuidComparisonExp>
+  readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly name?: Maybe<StringComparisonExp>
@@ -13573,6 +13579,7 @@ export type RealtyRevisionInsertInput = {
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13670,6 +13677,7 @@ export type RealtyRevisionOrderBy = {
   readonly client_id?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
+  readonly disabled_by_vendor?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -13705,6 +13713,8 @@ export enum RealtyRevisionSelectColumn {
   /** column name */
   CustomClientId = "custom_client_id",
   /** column name */
+  DisabledByVendor = "disabled_by_vendor",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -13726,6 +13736,7 @@ export type RealtyRevisionSetInput = {
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13809,6 +13820,8 @@ export enum RealtyRevisionUpdateColumn {
   /** column name */
   CustomClientId = "custom_client_id",
   /** column name */
+  DisabledByVendor = "disabled_by_vendor",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -13882,6 +13895,8 @@ export enum RealtySelectColumn {
   /** column name */
   CustomClientId = "custom_client_id",
   /** column name */
+  DisabledByVendor = "disabled_by_vendor",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -13899,6 +13914,7 @@ export type RealtySetInput = {
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13971,6 +13987,8 @@ export enum RealtyUpdateColumn {
   CustomCleaningFeeCents = "customCleaningFeeCents",
   /** column name */
   CustomClientId = "custom_client_id",
+  /** column name */
+  DisabledByVendor = "disabled_by_vendor",
   /** column name */
   Id = "id",
   /** column name */
