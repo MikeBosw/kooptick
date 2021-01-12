@@ -1,0 +1,4 @@
+alter table hostfully_client_revision drop constraint hostfully_client_revision_pkey cascade;
+alter table hostfully_realty_revision drop constraint hostfully_realty_revision_pkey cascade;
+alter table hostfully_booking_lead_revision drop constraint hostfully_booking_lead_revision_pkey cascade;
+alter table hostfully_booking_order_revision drop constraint hostfully_booking_order_revision_pkey cascade;

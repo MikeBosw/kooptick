@@ -1,0 +1,3 @@
+alter table hostfully_realty drop constraint hostfully_realty_pkey cascade;
+alter table hostfully_booking_lead drop constraint hostfully_booking_lead_pkey cascade;
+alter table hostfully_booking_order drop constraint hostfully_booking_order_pkey cascade;
