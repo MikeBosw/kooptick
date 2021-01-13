@@ -56,7 +56,8 @@ public final class EntityTestSupport {
               JsonParser.parseString("{}").getAsJsonObject()),
           Optional.of(CLIENT),
           Optional.of(TIME_ZONE),
-          Optional.of(125));
+          Optional.of(125),
+          false);
 
   public static final Booking BOOKING =
       new Booking(

@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 
 public final class KtdbTestSupport {
 
-  public static final ImmutableList<String> TABLES =
+  public static final ImmutableList<String> TABLES_TO_NUKE =
       ImmutableList.of(
           "hostfully_booking_lead_revision",
           "hostfully_booking_lead",

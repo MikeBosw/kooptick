@@ -219,7 +219,8 @@ final class HostfullyBlobNormalizer {
         property.timeZone().orElseThrow().value(),
         Json.from(property.blob().orElseThrow())
             .getProperty("cleaningFeeAmount")
-            .map(p -> p.getAsBigDecimal().multiply(new BigDecimal("100")).intValue()));
+            .map(p -> p.getAsBigDecimal().multiply(new BigDecimal("100")).intValue()),
+        !property.isActive());
   }
 
   private ImmutableMap<HostfullyOwner, Client> toClients(

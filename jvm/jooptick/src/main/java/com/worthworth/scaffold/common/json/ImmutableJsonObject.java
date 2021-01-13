@@ -1,6 +1,6 @@
 package com.worthworth.scaffold.common.json;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSortedMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
@@ -13,16 +13,23 @@ import javax.validation.constraints.NotNull;
 public final class ImmutableJsonObject
     implements ImmutableJsonElement, DefaultMap<String, ImmutableJsonElement> {
 
-  private final ImmutableMap<String, ImmutableJsonElement> elements;
+  private final ImmutableSortedMap<String, ImmutableJsonElement> elements;
   private final JsonObject object;
 
   ImmutableJsonObject(JsonObject object) {
-    this.object = object.deepCopy();
-    this.elements = deepImmutableCopy(this.object);
+    this.elements = deepImmutableCopy(object.deepCopy());
+    this.object = mapToObject(this.elements);
   }
 
-  private ImmutableMap<String, ImmutableJsonElement> deepImmutableCopy(JsonObject object) {
-    ImmutableMap.Builder<String, ImmutableJsonElement> result = ImmutableMap.builder();
+  private static JsonObject mapToObject(ImmutableSortedMap<String, ImmutableJsonElement> elements) {
+    JsonObject object = new JsonObject();
+    elements.forEach((k, v) -> object.add(k, v.deepCopy()));
+    return object;
+  }
+
+  private ImmutableSortedMap<String, ImmutableJsonElement> deepImmutableCopy(JsonObject object) {
+    ImmutableSortedMap.Builder<String, ImmutableJsonElement> result =
+        ImmutableSortedMap.naturalOrder();
     for (Entry<String, JsonElement> entry : object.entrySet()) {
       result.put(entry.getKey(), Json.toImmutable(entry.getValue()));
     }

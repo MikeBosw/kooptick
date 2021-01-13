@@ -13,9 +13,16 @@ import java.io.IOException;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
 
 @Singleton
 final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
+  @FlagInfo(
+      name = "fake_http_inject_latency",
+      help = "whether to inject latency when using fake HTTP")
+  private static final Flag<Boolean> INJECT_LATENCY = Flagz.valueOf(false);
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
@@ -65,11 +72,13 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
       }
       return realHttp.get(uri, credentials);
     }
-    try {
-      Thread.sleep(500);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new RuntimeException(e);
+    if (INJECT_LATENCY.get()) {
+      try {
+        Thread.sleep(500);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new RuntimeException(e);
+      }
     }
     logger.atInfo().log("cached Hostfully HTTP GET: %s", uri);
     return recordingByAuthUri.get(authUri);

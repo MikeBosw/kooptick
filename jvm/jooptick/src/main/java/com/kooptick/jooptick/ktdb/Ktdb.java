@@ -319,18 +319,23 @@ VALUES (:id, :vendor, :blob::jsonb, :kooptian_id)
                   (owner, client) ->
                       z.useTransaction(
                           ht -> {
+                            ht.createUpdate(
+                                    """
+INSERT INTO hostfully_client (hostfully_id, blob)
+VALUES (:hostfully_id, :blob::jsonb)
+ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb;\
+""")
+                                .bind("hostfully_id", owner.id().value())
+                                .bind("blob", owner.blob().toString())
+                                .execute();
                             var existing =
                                 ht
                                     .createQuery(
                                         """
 SELECT COUNT(*) FROM hostfully_client
-INNER JOIN client c on hostfully_client.kooptick_id = c.id
+INNER JOIN client c on hostfully_client.hostfully_id = c.hostfully_id
 INNER JOIN kooptian k on c.kooptian_id = k.id
-WHERE (
-hostfully_id = :owner_id OR (
-    c.first_name = :first_name AND c.last_name = :last_name AND c.email = :email
-)
-) AND kooptian_id = :kooptian_id
+WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
 """)
                                     .bind("owner_id", owner.id().value())
                                     .bind("kooptian_id", kooptian.id())
@@ -345,9 +350,17 @@ hostfully_id = :owner_id OR (
                             }
                             ht.createUpdate(
                                     """
-INSERT INTO client (id, kooptian_id, first_name, last_name, email, mailing_address, phone_number)
-VALUES (
-:id::uuid, :kooptian_id, :first_name, :last_name, :email, :mailing_address, :phone_number
+INSERT INTO client (
+  id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, hostfully_id
+) VALUES (
+  :id::uuid,
+  :kooptian_id,
+  :first_name,
+  :last_name,
+  :email,
+  :mailing_address,
+  :phone_number,
+  :hostfully_id
 );\
 """)
                                 .bind("kooptian_id", kooptian.id())
@@ -357,15 +370,7 @@ VALUES (
                                 .bind("email", client.email())
                                 .bind("mailing_address", client.mailingAddress())
                                 .bind("phone_number", client.phoneNumber())
-                                .execute();
-                            ht.createUpdate(
-                                    """
-INSERT INTO hostfully_client (kooptick_id, hostfully_id, blob)
-VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
-""")
-                                .bind("kooptick_id", client.id())
                                 .bind("hostfully_id", owner.id().value())
-                                .bind("blob", owner.blob().toString())
                                 .execute();
                           })));
     }
@@ -380,22 +385,46 @@ VALUES (:kooptick_id, :hostfully_id::uuid, :blob::jsonb);\
                           ht -> {
                             Optional<RealtyHostfully> existing =
                                 getRealtyHostfully(ht, property.id());
-                            if (existing.isPresent()
-                                && existing.get().blob().equals(property.blob().orElseThrow())) {
-                              if (!existing.get().realty().id().equals(realty.id())) {
-                                logger.atFine().log(
-                                    "not upserting realty %s because a dupe already exists as %s",
-                                    realty.id(), existing.get().realty().id());
-                              }
-                              return;
+                            if (existing.isEmpty()
+                                || !existing.get().blob().equals(property.blob().orElseThrow())) {
+                              ht.createUpdate(
+                                      """
+INSERT INTO hostfully_realty (hostfully_id, blob)
+VALUES (:hostfully_id, :blob::jsonb)
+ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
+""")
+                                  .bind("hostfully_id", property.id().value())
+                                  .bind("blob", property.blob().orElseThrow().toString())
+                                  .execute();
                             }
                             if (existing.isEmpty()) {
                               logger.atInfo().log(
                                   "creating realty %s for property %s", realty.id(), property);
                               ht.createUpdate(
                                       """
-INSERT INTO realty (id, kooptian_id, name, address, client_id, time_zone_id, cleaning_fee_cents, archived, disabled_by_vendor)
-VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id, :cleaning_fee_cents, :archived, :disabled_by_vendor)
+INSERT INTO realty (
+  id,
+  kooptian_id,
+  name,
+  address,
+  client_id,
+  time_zone_id,
+  cleaning_fee_cents,
+  archived,
+  disabled_by_vendor,
+  hostfully_id
+) VALUES (
+  :id,
+  :kooptian_id,
+  :name,
+  :address::jsonb,
+  :client_id,
+  :time_zone_id,
+  :cleaning_fee_cents,
+  :archived,
+  :disabled_by_vendor,
+  :hostfully_id
+)
 """)
                                   .bind("id", realty.id())
                                   .bind("kooptian_id", kooptian.id())
@@ -406,12 +435,9 @@ VALUES (:id, :kooptian_id, :name, :address::jsonb, :client_id, :time_zone_id, :c
                                   .bind("cleaning_fee_cents", realty.cleaningFeeCents())
                                   .bind("archived", !property.isActive())
                                   .bind("disabled_by_vendor", !property.isActive())
+                                  .bind("hostfully_id", property.id().value())
                                   .execute();
-                            } else if ((existing.get().realty().client().isEmpty()
-                                    && realty.client().isPresent())
-                                || !existing.get().realty().name().equals(realty.name())
-                                || existing.get().realty().timeZoneId().isEmpty()
-                                    && realty.timeZoneId().isPresent()) {
+                            } else if (wasSomethingAdded(realty, existing.get())) {
                               ht.createUpdate(
                                       """
 UPDATE realty
@@ -422,7 +448,7 @@ SET client_id = :client_id,
     disabled_by_vendor = :disabled_by_vendor
 WHERE id = :realty_id
 """)
-                                  .bind("client_id", realty.client().get().id())
+                                  .bind("client_id", realty.client().map(Client::id).orElse(null))
                                   .bind("name", realty.name())
                                   .bind("realty_id", realty.id())
                                   .bind("time_zone_id", realty.timeZoneId())
@@ -430,17 +456,14 @@ WHERE id = :realty_id
                                   .bind("disabled_by_vendor", !property.isActive())
                                   .execute();
                             }
-                            ht.createUpdate(
-                                    """
-INSERT INTO hostfully_realty (kooptick_id, hostfully_id, blob)
-VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
-ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
-""")
-                                .bind("kooptick_id", realty.id())
-                                .bind("hostfully_id", property.id().value())
-                                .bind("blob", property.blob().orElseThrow().toString())
-                                .execute();
                           })));
+    }
+
+    private boolean wasSomethingAdded(Realty newRealty, RealtyHostfully oldRealty) {
+      return (oldRealty.realty().client().isEmpty() && newRealty.client().isPresent())
+          || !oldRealty.realty().name().equals(newRealty.name())
+          || oldRealty.realty().timeZoneId().isEmpty() && newRealty.timeZoneId().isPresent()
+          || oldRealty.realty().disabledByVendor() != newRealty.disabledByVendor();
     }
 
     public void createOrUpdateBookings(
@@ -458,66 +481,78 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
                             var current =
                                 new FromDb.BookingHostfully(
                                     booking, leadAndOrder.lead(), leadAndOrder.order());
-                            if (existing.isPresent() && !isChanged(existing.get(), current)) {
+                            if (existing.isPresent()
+                                && !isBookingChanged(existing.get(), current)) {
                               return;
+                            }
+                            if (leadsDiffer(existing, current)) {
+                              ht.createUpdate(
+                                      """
+INSERT INTO hostfully_booking_lead (hostfully_id, blob)
+VALUES (:hostfully_id, :blob::jsonb)
+ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
+""")
+                                  .bind("hostfully_id", leadAndOrder.lead().id().value())
+                                  .bind("blob", leadAndOrder.lead().blob().toString())
+                                  .execute();
+                            }
+                            if (leadAndOrder.order().isPresent()) {
+                              var order = leadAndOrder.order().get();
+                              if (didOrderChange(existing, leadAndOrder)) {
+                                try {
+                                  ht.createUpdate(
+                                          """
+INSERT INTO hostfully_booking_order (hostfully_id, blob, hostfully_lead_id)
+VALUES (:hostfully_id, :blob::jsonb, :hostfully_lead_id)
+ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb
+""")
+                                      .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
+                                      .bind("blob", order.blob().toString())
+                                      .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
+                                      .execute();
+                                } catch (Exception e) {
+                                  logger.atSevere().withCause(e).log(
+                                      "failed to upsert into hostfully_booking_order, blob: %s",
+                                      order.blob());
+                                  throw new RuntimeException(e);
+                                }
+                              }
                             }
                             if (existing.isEmpty()) {
                               ht.createUpdate(
                                       """
-INSERT INTO booking (id, start_ts, end_ts, realty_id)
-VALUES (:id, :start_ts, :end_ts, :realty_id)
+INSERT INTO booking (id, start_ts, end_ts, realty_id, hostfully_lead_id, hostfully_order_id)
+VALUES (:id, :start_ts, :end_ts, :realty_id, :hostfully_lead_id, :hostfully_order_id);
 """)
                                   .bind("id", booking.id())
                                   .bind("start_ts", booking.start())
                                   .bind("end_ts", booking.end())
                                   .bind("realty_id", realty.id())
+                                  .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
+                                  .bind(
+                                      "hostfully_order_id",
+                                      leadAndOrder
+                                          .order()
+                                          .flatMap(o -> o.id().map(HostfullyOrderId::value)))
                                   .execute();
-                            }
-                            if (existing
-                                .map(e -> !(e.lead().blob()).equals((current.lead().blob())))
-                                .orElse(true)) {
-                              ht.createUpdate(
-                                      """
-INSERT INTO hostfully_booking_lead (kooptick_id, hostfully_id, blob)
-VALUES (:kooptick_id, :hostfully_id, :blob::jsonb)
-ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
-""")
-                                  .bind("kooptick_id", booking.id())
-                                  .bind("hostfully_id", leadAndOrder.lead().id().value())
-                                  .bind("blob", leadAndOrder.lead().blob().toString())
-                                  .execute();
-                            }
-                            if (leadAndOrder.order().isEmpty()) {
-                              return;
-                            }
-                            var order = leadAndOrder.order().get();
-                            if (existing
-                                .map(
-                                    e ->
-                                        e.order()
-                                            .map(eo -> !(eo.blob()).equals((order.blob())))
-                                            .orElse(true))
-                                .orElse(true)) {
-                              try {
-                                ht.createUpdate(
-                                        """
-    INSERT INTO hostfully_booking_order (kooptick_id, hostfully_id, blob, hostfully_lead_id)
-    VALUES (:kooptick_id, :hostfully_id, :blob::jsonb, :hostfully_lead_id)
-    ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb
-    """)
-                                    .bind("kooptick_id", booking.id())
-                                    .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
-                                    .bind("blob", order.blob().toString())
-                                    .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
-                                    .execute();
-                              } catch (Exception e) {
-                                logger.atSevere().withCause(e).log(
-                                    "failed to upsert into hostfully_booking_order, blob: %s",
-                                    order.blob());
-                                throw new RuntimeException(e);
-                              }
                             }
                           })));
+    }
+
+    private Boolean didOrderChange(
+        Optional<FromDb.BookingHostfully> old, HostfullyLeadAndOrder newLeadOrder) {
+      return newLeadOrder.order().isPresent()
+          && old.map(
+                  e ->
+                      e.order()
+                          .map(eo -> !(eo.blob()).equals((newLeadOrder.order().get().blob())))
+                          .orElse(true))
+              .orElse(true);
+    }
+
+    private Boolean leadsDiffer(
+        Optional<FromDb.BookingHostfully> existing, FromDb.BookingHostfully current) {
+      return existing.map(e -> !(e.lead().blob()).equals((current.lead().blob()))).orElse(true);
     }
 
     public ImmutableMap<HostfullyOwner, Client> getClientsHostfully() {
@@ -525,8 +560,8 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
           h ->
               h.createQuery(
                       """
-SELECT id, hostfully_id, first_name, last_name, email, mailing_address, phone_number, blob::text
-FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
+SELECT id, hc.hostfully_id, first_name, last_name, email, mailing_address, phone_number, blob::text
+FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE client.kooptian_id = :kooptian_id
 """)
                   .bind("kooptian_id", this.kooptian.id())
@@ -555,9 +590,18 @@ WHERE client.kooptian_id = :kooptian_id
       Query query =
           ht.createQuery(
                   """
-              SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id, hr.blob::text, cleaning_fee_cents
-              FROM realty INNER JOIN hostfully_realty hr on realty.id = hr.kooptick_id
-              WHERE realty.kooptian_id = :kooptian_id
+SELECT
+  realty.id,
+  name,
+  client_id,
+  address::text,
+  time_zone_id,
+  hr.hostfully_id,
+  hr.blob::text,
+  cleaning_fee_cents,
+  disabled_by_vendor
+FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
+WHERE realty.kooptian_id = :kooptian_id
               """)
               .bind("kooptian_id", kooptian.id());
       return getRealtiesHostfully(ht, query);
@@ -568,9 +612,18 @@ WHERE client.kooptian_id = :kooptian_id
       Query query =
           ht.createQuery(
                   """
-              SELECT realty.id, name, client_id, address::text, time_zone_id, hr.hostfully_id, hr.blob::text, cleaning_fee_cents
-              FROM realty INNER JOIN hostfully_realty hr on realty.id = hr.kooptick_id
-              WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
+SELECT
+  realty.id,
+  name,
+  client_id,
+  address::text,
+  time_zone_id,
+  hr.hostfully_id,
+  hr.blob::text,
+  cleaning_fee_cents,
+  disabled_by_vendor
+FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
+WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
               """)
               .bind("kooptian_id", kooptian.id())
               .bind("property_id", propertyId.value());
@@ -594,7 +647,8 @@ WHERE client.kooptian_id = :kooptian_id
                         gson.fromJson(r.getString("address"), StreetAddress.class),
                         client,
                         Optional.ofNullable(r.getString("time_zone_id")).map(ZoneId::of),
-                        cleaningFee),
+                        cleaningFee,
+                        r.getBoolean("disabled_by_vendor")),
                     new HostfullyPropertyId(r.getString("hostfully_id")),
                     JsonParser.parseString(r.getString("blob")).getAsJsonObject());
               })
@@ -619,8 +673,8 @@ SELECT b.id AS id,
   l.hostfully_id as lead_id,
   l.blob::text AS lead_blob
 FROM hostfully_booking_lead l
-INNER JOIN booking b ON b.id = l.kooptick_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.id = o.kooptick_id
+INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE l.hostfully_id = :lead_id
@@ -650,7 +704,7 @@ AND r.kooptian_id = :kooptian_id
       return h.createQuery(
               """
 SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number
-FROM client INNER JOIN hostfully_client hc on client.id = hc.kooptick_id
+FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE kooptian_id = :kooptian_id AND id = :client_id
 """)
           .bind("kooptian_id", kooptian.id())
@@ -694,15 +748,15 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
         .orElse(Optional.empty());
   }
 
-  private static boolean isChanged(
+  private static boolean isBookingChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
-    if (!(existing.lead().blob()).equals((current.lead().blob()))) {
-      return true;
-    }
-    return !existing
-        .order()
-        .map(HostfullyOrder::blob)
-        .equals(current.order().map(HostfullyOrder::blob));
+    boolean isLeadChanged = !(existing.lead().blob()).equals((current.lead().blob()));
+    boolean isOrderChanged =
+        !existing
+            .order()
+            .map(HostfullyOrder::blob)
+            .equals(current.order().map(HostfullyOrder::blob));
+    return isLeadChanged || isOrderChanged;
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}

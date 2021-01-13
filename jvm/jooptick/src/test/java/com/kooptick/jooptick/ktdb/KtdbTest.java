@@ -334,7 +334,7 @@ SELECT succeeded_ever FROM import_state WHERE import_request_id = :request_id
         handle ->
             handle.useTransaction(
                 h ->
-                    KtdbTestSupport.TABLES.forEach(
+                    KtdbTestSupport.TABLES_TO_NUKE.forEach(
                         table ->
                             h.createUpdate("DELETE FROM %s WHERE true".formatted(table))
                                 .execute())));
