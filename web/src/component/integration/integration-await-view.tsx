@@ -75,8 +75,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"
   const failed = apiKeyDenied
   const success =
-    ((terminated && data?.import_state?.blob.successness === "SUCCESS") ||
-      data?.import_state?.succeeded_ever) &&
+    data?.succeeded_ever &&
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
@@ -84,11 +83,15 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   console.log("import successness:", {
     terminated,
     successness: data?.import_state?.blob.successness,
-    succeeded_ever: data?.import_state?.succeeded_ever,
+    succeeded_ever: data?.succeeded_ever,
     defaultValuationBooking,
     defaultValuationDisbursement,
     defaultValuationChargeback,
   })
+
+  if (window) {
+    window.blob = data?.import_state?.blob
+  }
 
   useEffect(() => {
     if (!success) {

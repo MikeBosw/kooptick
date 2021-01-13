@@ -3,6 +3,7 @@ import {
   BookingValuation,
   ImportState,
   InsertImportRequestMutation,
+  InsertImportRequestMutationVariables,
   StreamBookingCountSubscription,
   StreamImportStateSubscription,
 } from "../../generated/graphql"
@@ -34,13 +35,12 @@ const STREAM_IMPORT_STATE = gql`
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
-        blob
+        vendor_key
         id
+        succeeded_ever
         import_state {
-          succeeded_ever
           terminated
           most_recent_attempt_ts
-          import_request_id
           blob
         }
       }
@@ -52,8 +52,8 @@ const STREAM_IMPORT_STATE = gql`
 `
 
 const INSERT_IMPORT_REQUEST = gql`
-  mutation InsertImportRequest($blob: jsonb!, $kooptianId: uuid!, $id: uuid!) {
-    insert_import_request(objects: { id: $id, blob: $blob, kooptian_id: $kooptianId }) {
+  mutation InsertImportRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
+    insert_import_request(objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
       returning {
         id
       }
@@ -63,10 +63,8 @@ const INSERT_IMPORT_REQUEST = gql`
 
 export type Import = {
   id?: string
-  import_state?: Omit<
-    Omit<Omit<ImportState, "import_request">, "import_state_blob_revisions">,
-    "import_state_blob_revisions_aggregate"
-  > | null
+  succeeded_ever?: boolean
+  import_state?: Pick<ImportState, "blob" | "terminated"> | null
   booking_valuations?: Pick<BookingValuation, "is_default">[]
   bookingCount?: number
 }
@@ -115,11 +113,13 @@ export const useImportStream = (): KtgResult<Import> => {
 
 export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promise<void>) => {
   const id = uuid4()
-  const [update] = useMutation<InsertImportRequestMutation>(INSERT_IMPORT_REQUEST)
+  const [update] = useMutation<InsertImportRequestMutation, InsertImportRequestMutationVariables>(
+    INSERT_IMPORT_REQUEST
+  )
   const kooptianId = useKooptian().id
-  return async (blob: HostfullyRequest) => {
+  return async ({ apiKey: vendorKey }: HostfullyRequest) => {
     const { errors } = await update({
-      variables: { kooptianId, id, blob },
+      variables: { kooptianId, id, vendorKey },
       optimisticResponse: {
         __typename: "mutation_root",
         insert_import_request: {

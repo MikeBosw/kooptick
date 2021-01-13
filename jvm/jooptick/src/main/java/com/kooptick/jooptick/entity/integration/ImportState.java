@@ -12,6 +12,7 @@ public record ImportState(
     ImportRequestId requestId,
     Long version,
     Vendor vendor,
+    String vendorKey,
     ImportStatus status,
     ImmutableList<String> failures,
     ImportSuccess successness,
@@ -29,6 +30,7 @@ public record ImportState(
       ImportRequestId requestId,
       Long version,
       Vendor vendor,
+      String vendorKey,
       ImportStatus status,
       ImmutableList<String> failures,
       ImportSuccess successness,
@@ -37,6 +39,7 @@ public record ImportState(
         requestId,
         version,
         vendor,
+        vendorKey,
         status,
         failures,
         successness,
@@ -44,11 +47,12 @@ public record ImportState(
         new HostfullySummary(blobFromHostfully));
   }
 
-  public static ImportState blank(ImportRequestId requestId, Vendor vendor) {
+  public static ImportState blank(ImportRequestId requestId, Vendor vendor, String vendorKey) {
     return new ImportState(
         requestId,
         0L,
         vendor,
+        vendorKey,
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,
         ImportSuccess.NON_SUCCESS,
@@ -64,6 +68,7 @@ public record ImportState(
         requestId,
         version + 1,
         vendor,
+        vendorKey,
         status,
         ImmutableList.<String>builder().addAll(failures).add(failure).build(),
         successness,
@@ -72,7 +77,14 @@ public record ImportState(
 
   public ImportState withStatus(ImportSuccess successness, ImportStatus status) {
     return new ImportState(
-        requestId, version + 1, vendor, status, failures, successness, blobFromHostfully);
+        requestId,
+        version + 1,
+        vendor,
+        vendorKey,
+        status,
+        failures,
+        successness,
+        blobFromHostfully);
   }
 
   public ImportState withBlobFromHostfully(HostfullyImportBlob blobFromHostfully) {
@@ -80,6 +92,7 @@ public record ImportState(
         requestId,
         version + 1,
         vendor,
+        vendorKey,
         status,
         failures,
         successness,
@@ -92,6 +105,7 @@ public record ImportState(
         requestId,
         version + 1,
         vendor,
+        vendorKey,
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,
         ImportSuccess.NON_SUCCESS,

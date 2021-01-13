@@ -91,7 +91,9 @@ final class HostfullySingleImportTool {
   private ImportTask runSingleThreaded(ImportRequest request) throws RateLimitException {
     var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     var stepper = injector.getInstance(HostfullyIntegrationStepper.class);
-    var state = ImportState.blank(request.id(), Vendor.HOSTFULLY);
+    var state =
+        ImportState.blank(
+            request.id(), Vendor.HOSTFULLY, request.credentialsHostfully().orElseThrow().apiKey());
     var task =
         new ImportTask(request, state)
             .withAvailability(ImportTask.TaskAvailability.CLAIMED)

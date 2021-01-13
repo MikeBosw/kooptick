@@ -81,12 +81,15 @@ public final class Ktdb {
                       kooptian.role,
                       import_request.id as request_id,
                       import_request.created_ts as created,
-                      import_request.blob as details,
-                      import_state.blob as state,
-                      import_state.succeeded_ever
+                      import_request.vendor_key,
+                      import_request.succeeded_ever,
+                      import_state.blob as state
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-                    LEFT JOIN import_state ON import_request.id = import_state.import_request_id
+                    LEFT JOIN import_state ON (
+                      import_request.vendor = import_state.vendor
+                      AND import_request.vendor_key = import_state.vendor_key
+                    )
                     WHERE import_request.vendor = 'hostfully'
                       AND import_state.terminated = TRUE
                       AND import_state.most_recent_attempt_ts < :time
@@ -105,12 +108,16 @@ public final class Ktdb {
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
-                        Optional.of(new HostfullyCredentials(row.details.apiKey))),
+                        Optional.of(
+                            new com.kooptick.jooptick.entity.hostfully.HostfullyCredentials(
+                                row.credentials().apiKey()))),
                     row.state
                         .map(ImportState::withRerunReadiness)
                         .orElse(
                             ImportState.blank(
-                                new ImportRequestId(row.requestId), Vendor.HOSTFULLY)),
+                                new ImportRequestId(row.requestId),
+                                Vendor.HOSTFULLY,
+                                row.credentials().apiKey())),
                     row.succeededEver))
         .collect(toImmutableList());
   }
@@ -128,12 +135,15 @@ public final class Ktdb {
                       kooptian.role,
                       import_request.id as request_id,
                       import_request.created_ts as created,
-                      import_request.blob as details,
-                      import_state.blob as state,
-                      import_state.succeeded_ever
+                      import_request.succeeded_ever,
+                      import_request.vendor_key,
+                      import_state.blob as state
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-                    LEFT JOIN import_state ON import_request.id = import_state.import_request_id
+                    LEFT JOIN import_state ON (
+                      import_request.vendor = import_state.vendor
+                      AND import_request.vendor_key = import_state.vendor_key
+                    )
                     WHERE import_request.vendor = 'hostfully' AND (
                       import_state.terminated IS NULL or import_state.terminated <> true
                     )
@@ -151,9 +161,12 @@ public final class Ktdb {
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
-                        Optional.of(new HostfullyCredentials(row.details.apiKey))),
+                        Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state.orElse(
-                        ImportState.blank(new ImportRequestId(row.requestId), Vendor.HOSTFULLY)),
+                        ImportState.blank(
+                            new ImportRequestId(row.requestId),
+                            Vendor.HOSTFULLY,
+                            row.credentials().apiKey())),
                     row.succeededEver))
         .collect(toImmutableList());
   }
@@ -165,7 +178,7 @@ public final class Ktdb {
         row.getColumn("role", String.class),
         row.getColumn("request_id", UUID.class),
         row.getColumn("created", Instant.class),
-        gson.fromJson(row.getColumn("details", String.class), HostfullyRequestDetails.class),
+        new HostfullyCredentials(row.getColumn("vendor_key", String.class)),
         Optional.ofNullable(row.getColumn("state", String.class))
             .map(s -> gson.fromJson(s, ImportState.class)),
         Optional.ofNullable(row.getColumn("succeeded_ever", Boolean.class)).orElse(false));
@@ -188,15 +201,15 @@ public final class Ktdb {
                           });
                   ht.createUpdate(
                           """
-  INSERT INTO import_state (import_request_id, blob, terminated, most_recent_attempt_ts)
+  INSERT INTO import_state (vendor, vendor_key, blob, terminated, most_recent_attempt_ts)
   VALUES (
-  :request_id::uuid, :blob, :terminated, :now
+  :vendor, :vendor_key, :blob, :terminated, :now
   )
-  ON CONFLICT (import_request_id)
-  DO UPDATE SET
-  blob = :blob, terminated = :terminated, most_recent_attempt_ts = :now
+  ON CONFLICT (vendor, vendor_key)
+  DO UPDATE SET blob = :blob, terminated = :terminated, most_recent_attempt_ts = :now
   """)
-                      .bind("request_id", state.requestId().value())
+                      .bind("vendor", state.vendor().toString().toLowerCase())
+                      .bind("vendor_key", state.vendorKey())
                       .bindByType(
                           "blob", state, QualifiedType.of(ImportState.class).with(Json.class))
                       .bind("terminated", state.status() == ImportStatus.TERMINATED)
@@ -207,8 +220,8 @@ public final class Ktdb {
                   }
                   ht.createUpdate(
                           """
-UPDATE import_state SET succeeded_ever = true
-WHERE import_request_id = :request_id
+UPDATE import_request SET succeeded_ever = true
+WHERE id = :request_id
 """)
                       .bind("request_id", state.requestId().value())
                       .execute();
@@ -267,8 +280,6 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
     return new WithAdmin();
   }
 
-  private static record HostfullyRequestDetails(String apiKey) {}
-
   public WithKooptian of(Kooptian kooptian) {
     return new WithKooptian(kooptian);
   }
@@ -279,8 +290,19 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
           z ->
               z.useTransaction(
                   ht -> {
-                    ht.createUpdate("DELETE FROM import_state WHERE import_request_id = :id")
-                        .bind("id", request.id().value())
+                    ht.createUpdate(
+                            """
+DELETE FROM import_state_blob_revision WHERE vendor = :vendor AND vendor_key = :vendor_key
+""")
+                        .bind("vendor", request.vendor())
+                        .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
+                        .execute();
+                    ht.createUpdate(
+                            """
+DELETE FROM import_state WHERE vendor = :vendor AND vendor_key = :vendor_key
+""")
+                        .bind("vendor", request.vendor())
+                        .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
                         .execute();
                     ht.createUpdate("DELETE FROM import_request WHERE id = :id")
                         .bind("id", request.id().value())
@@ -293,12 +315,12 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
           h ->
               h.createUpdate(
                       """
-INSERT INTO import_request (id, vendor, blob, kooptian_id)
-VALUES (:id, :vendor, :blob::jsonb, :kooptian_id)
+INSERT INTO import_request (id, vendor, vendor_key, kooptian_id)
+VALUES (:id, :vendor, :vendor_key, :kooptian_id)
 """)
                   .bind("id", request.id().value())
                   .bind("vendor", request.vendor().toString().toLowerCase())
-                  .bind("blob", gson.toJson(request.credentialsHostfully().orElseThrow()))
+                  .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
                   .bind("kooptian_id", request.kooptian().id())
                   .execute());
     }
@@ -734,10 +756,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
               import_state.blob as state
             FROM import_request
             INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-            LEFT JOIN import_state ON import_request.id = import_state.import_request_id
+            LEFT JOIN import_state ON (
+              import_request.vendor = import_state.vendor AND
+              import_request.vendor_key = import_state.vendor_key
+            )
             WHERE import_request.vendor = 'hostfully' AND (
               import_state.terminated IS NULL or import_state.terminated <> true
-            ) AND import_request_id = :import_request_id
+            ) AND import_request.id = :import_request_id
             """)
         .bind("import_request_id", requestId.value())
         .map(
@@ -767,7 +792,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       String role,
       UUID requestId,
       Instant created,
-      HostfullyRequestDetails details,
+      HostfullyCredentials credentials,
       Optional<ImportState> state,
       boolean succeededEver) {}
 }

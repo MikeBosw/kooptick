@@ -212,6 +212,7 @@ class IntegrationSchedulerTest {
                   task.request().id(),
                   s.version() + 1,
                   Vendor.HOSTFULLY,
+                  task.request().credentialsHostfully().orElseThrow().apiKey(),
                   s.status(),
                   s.failures(),
                   s.successness(),

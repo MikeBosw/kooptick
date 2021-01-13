@@ -70,6 +70,7 @@ public final class EntityTestSupport {
         new ImportRequestId(requestId),
         0L,
         Vendor.HOSTFULLY,
+        "",
         ImportStatus.IN_PROGRESS,
         ImmutableList.of("because I failed this one time"),
         ImportSuccess.NON_SUCCESS,

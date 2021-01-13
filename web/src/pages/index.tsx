@@ -29,14 +29,14 @@ const SignedInElement: React.FunctionComponent = () => {
     if (error || loading) {
       return
     }
-    if (data?.import_state?.succeeded_ever) {
+    if (data?.succeeded_ever) {
       router.push("/dashboard").then()
     } else {
-      if (data?.id && !data.import_state?.succeeded_ever && !data.import_state?.terminated) {
+      if (data?.id && !data.succeeded_ever && !data.import_state?.terminated) {
         router.push("/onboard/await").then()
         return
       }
-      if (data?.id && !!data.import_state?.succeeded_ever) {
+      if (data?.id && !!data.succeeded_ever) {
         router.push("/onboard/success").then()
         return
       }

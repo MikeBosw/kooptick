@@ -7,3 +7,4 @@ var/
 *.tfstate
 *.tfstate.*
 jvm/out
+scrap.sql

@@ -173,8 +173,8 @@ final class HostfullyBlobNormalizer {
             .collect(toImmutableMap(HostfullyOrder::leadId, o -> o));
     var leadsWithoutOrders =
         property.leads().orElseThrow().stream()
-            .filter(l -> orderByLeadId.get(l.id()) == null)
             .map(HostfullyLead::id)
+            .filter(id -> orderByLeadId.get(id) == null)
             .map(HostfullyLeadId::value)
             .collect(toImmutableSet());
     if (!leadsWithoutOrders.isEmpty()) {
