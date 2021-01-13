@@ -14,12 +14,12 @@ public record ImportState(
     Vendor vendor,
     String vendorKey,
     ImportStatus status,
-    ImmutableList<String> failures,
+    ImportHistory history,
     ImportSuccess successness,
     Optional<HostfullyImportBlob> blobFromHostfully,
     HostfullySummary hostfullySummary) {
 
-  private static final ImmutableList<String> NO_FAILURES = ImmutableList.of();
+  private static final ImportHistory NO_FAILURES = new ImportHistory(ImmutableList.of());
 
   public ImportState {
     checkArgument(blobFromHostfully.isEmpty() || vendor == Vendor.HOSTFULLY);
@@ -32,7 +32,7 @@ public record ImportState(
       Vendor vendor,
       String vendorKey,
       ImportStatus status,
-      ImmutableList<String> failures,
+      ImportHistory history,
       ImportSuccess successness,
       Optional<HostfullyImportBlob> blobFromHostfully) {
     this(
@@ -41,7 +41,7 @@ public record ImportState(
         vendor,
         vendorKey,
         status,
-        failures,
+        history,
         successness,
         blobFromHostfully,
         new HostfullySummary(blobFromHostfully));
@@ -70,21 +70,14 @@ public record ImportState(
         vendor,
         vendorKey,
         status,
-        ImmutableList.<String>builder().addAll(failures).add(failure).build(),
+        history.withFailure(failure),
         successness,
         blobFromHostfully);
   }
 
   public ImportState withStatus(ImportSuccess successness, ImportStatus status) {
     return new ImportState(
-        requestId,
-        version + 1,
-        vendor,
-        vendorKey,
-        status,
-        failures,
-        successness,
-        blobFromHostfully);
+        requestId, version + 1, vendor, vendorKey, status, history, successness, blobFromHostfully);
   }
 
   public ImportState withBlobFromHostfully(HostfullyImportBlob blobFromHostfully) {
@@ -94,7 +87,7 @@ public record ImportState(
         vendor,
         vendorKey,
         status,
-        failures,
+        history,
         successness,
         Optional.of(blobFromHostfully));
   }
@@ -117,6 +110,6 @@ public record ImportState(
 
   public ImportState withoutBlobFromHostfully() {
     return new ImportState(
-        requestId, version, vendor, vendorKey, status, failures, successness, Optional.empty());
+        requestId, version, vendor, vendorKey, status, history, successness, Optional.empty());
   }
 }

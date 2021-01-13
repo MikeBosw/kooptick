@@ -84,7 +84,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     setLoadedDirection(true)
   }, [prefs])
 
-  const unstarted = !loading && !data?.id
+  const unstarted = !loading && !data?.import?.state
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
       setInvoiceExpanded(expanded)

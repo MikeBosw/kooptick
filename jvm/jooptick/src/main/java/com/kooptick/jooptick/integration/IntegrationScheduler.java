@@ -15,6 +15,7 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
+import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -596,7 +597,8 @@ public final class IntegrationScheduler {
     final List<ImportRequestState> incomplete = db.getLiveImports();
     final List<ImportRequestState> stale =
         db.getImportsTerminatedBefore(
-            clock.ago(Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get())));
+            clock.ago(
+                Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get() + 1)));
     assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
     assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
     Iterable<ImportRequestState> allRunnableImports = Iterables.concat(incomplete, stale);
@@ -609,8 +611,23 @@ public final class IntegrationScheduler {
       boolean isRerun = importFromDb.succeededEver();
       if (isRerun && importFromDb.request().kooptian().role().trim().equalsIgnoreCase("admin")) {
         // for testing purposes, let's allow admins to reuse other people's keys. but let's NOT run
-        // side-by-side integrations for the same API key. otherwise we will fail b/c of rate limit.
+        // side-by-side integrations for the same API key. no need to bury ourselves in logging.
         continue;
+      }
+      if (importFromDb.lastImportAttempt().isPresent()
+          && importFromDb.lastVendorFetch().isPresent()) {
+        Instant lastImport = importFromDb.lastImportAttempt().get();
+        Instant lastFetch = importFromDb.lastVendorFetch().get();
+        boolean tooSoonToFetch =
+            !vendorScheduler.hasPermissionToFetch(
+                importFromDb.request().credentialsHostfully().orElseThrow());
+        if (tooSoonToFetch) {
+          if (lastImport.isAfter(lastFetch)) {
+            // we are not going to fetch new vendor data and we already incorporated the latest data
+            // successfully. skip this import until it's time to fetch from the vendor again.
+            continue;
+          }
+        }
       }
       PersistableImportState persistableState =
           stateToPersistByRequest.compute(
@@ -618,6 +635,7 @@ public final class IntegrationScheduler {
               (ignored, stateInMem) -> {
                 if (stateInMem == null
                     || stateInMem.state().version() <= importFromDb.state().version()) {
+                  // the database knows more than we do; mark what we know as persisted already.
                   return new PersistableImportState(importFromDb.state(), true);
                 }
                 if (!isRerun) {
@@ -625,10 +643,15 @@ public final class IntegrationScheduler {
                   // to be a no-op.
                   return stateInMem;
                 }
-                logger.atInfo().log(
-                    "in-mem state of rerunnable import was ahead of db; in-mem was: %s, db was: %s",
-                    stateInMem, importFromDb.state());
-                return new PersistableImportState(stateInMem.state().withRerunReadiness());
+                if (!stateInMem.persisted()) {
+                  // let's not get into a loop where our task execution depends on the database
+                  // having persisted the latest task, whilst we keep creating new states for the
+                  // database to persist. otherwise the database will be persisting something old
+                  // and by the time it's persisted we're already asking it to persist something
+                  // else, and we'll never end up running the task.
+                  return stateInMem;
+                }
+                return new PersistableImportState(stateInMem.state().withRerunReadiness(), false);
               });
       if (isRerun) {
         if (!persistableState.persisted()) {
@@ -663,7 +686,9 @@ public final class IntegrationScheduler {
     // level means Jooptick can't scale horizontally. something to change if we need horizontal
     // scaling. or, we could avoid changing it if we sharded by request id.
     ImportState stateToUse;
-    if (!vendorScheduler.getPermissionToFetch(request.credentialsHostfully().orElseThrow())) {
+    HostfullyCredentials credentials = request.credentialsHostfully().orElseThrow();
+    Duration untilNextFetch = vendorScheduler.untilNextFetch(credentials);
+    if (vendorScheduler.acquirePermissionToFetch(credentials)) {
       // removing the Hostfully blob will cause the Hostfully integration stepper to re-fetch.
       stateToUse = state.withoutBlobFromHostfully();
     } else {
@@ -679,7 +704,8 @@ public final class IntegrationScheduler {
         logger.atInfo().log("enqueued an import rerun for %s: %s", request.kooptian(), stateToUse);
         if (stateToUse.blobFromHostfully().isPresent()) {
           logger.atInfo().log(
-              "vendor re-fetch denied for %s; will update Kooptian info only", request.kooptian());
+              "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
+              request.kooptian(), untilNextFetch);
         } else {
           logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
         }
@@ -702,10 +728,6 @@ public final class IntegrationScheduler {
   }
 
   private record PersistableImportState(ImportState state, boolean persisted) {
-    public PersistableImportState(ImportState state) {
-      this(state, false);
-    }
-
     public PersistableImportState withPersisted() {
       return new PersistableImportState(state, true);
     }

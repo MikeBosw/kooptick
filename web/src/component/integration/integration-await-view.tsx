@@ -117,6 +117,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
         }
       | undefined
       | null
+
     if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
       const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
       if (!propertiesToFetch) {

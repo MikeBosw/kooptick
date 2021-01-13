@@ -17,6 +17,7 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
@@ -26,6 +27,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.entity.integration.ImportHistory;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
@@ -46,10 +48,8 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
-import org.jdbi.v3.core.qualifier.QualifiedType;
 import org.jdbi.v3.core.result.RowView;
 import org.jdbi.v3.core.statement.Query;
-import org.jdbi.v3.json.Json;
 
 @Singleton
 public final class Ktdb {
@@ -81,18 +81,24 @@ public final class Ktdb {
                       kooptian.role,
                       import_request.id as request_id,
                       import_request.created_ts as created,
+                      import_request.vendor,
                       import_request.vendor_key,
-                      import_request.succeeded_ever,
-                      import_state.blob as state,
-                      import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+                      import_request.ever_succeeded,
+                      import_request.version,
+                      import_request.most_recent_succeeded,
+                      import_request.most_recent_terminated,
+                      import_request.most_recent_attempt_ts as last_import_attempt_ts,
+                      import_request.past_failures::text,
+                      vendor_import_state.blob::text as hostfully_blob,
+                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-                    LEFT JOIN import_state ON (
-                      import_request.vendor = import_state.vendor
-                      AND import_request.vendor_key = import_state.vendor_key
+                    LEFT JOIN vendor_import_state ON (
+                      import_request.vendor = vendor_import_state.vendor
+                      AND import_request.vendor_key = vendor_import_state.vendor_key
                     )
                     WHERE import_request.vendor = 'hostfully'
-                      AND import_state.terminated = TRUE
+                      AND import_request.most_recent_terminated = TRUE
                       AND import_request.most_recent_attempt_ts < :time
                     ORDER BY import_request.created_ts DESC
                     """)
@@ -112,15 +118,10 @@ public final class Ktdb {
                         Optional.of(
                             new com.kooptick.jooptick.entity.hostfully.HostfullyCredentials(
                                 row.credentials().apiKey()))),
-                    row.state
-                        .map(ImportState::withRerunReadiness)
-                        .orElse(
-                            ImportState.blank(
-                                new ImportRequestId(row.requestId),
-                                Vendor.HOSTFULLY,
-                                row.credentials().apiKey())),
+                    row.state.withRerunReadiness(),
                     row.succeededEver,
-                    row.lastVendorFetch))
+                    row.lastVendorFetch,
+                    row.lastImportAttempt))
         .collect(toImmutableList());
   }
 
@@ -137,18 +138,25 @@ public final class Ktdb {
                       kooptian.role,
                       import_request.id as request_id,
                       import_request.created_ts as created,
-                      import_request.succeeded_ever,
+                      import_request.vendor,
                       import_request.vendor_key,
-                      import_state.blob as state,
-                      import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+                      import_request.ever_succeeded,
+                      import_request.version,
+                      import_request.most_recent_succeeded,
+                      import_request.most_recent_terminated,
+                      import_request.most_recent_attempt_ts as last_import_attempt_ts,
+                      import_request.past_failures::text,
+                      vendor_import_state.blob::text as hostfully_blob,
+                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-                    LEFT JOIN import_state ON (
-                      import_request.vendor = import_state.vendor
-                      AND import_request.vendor_key = import_state.vendor_key
+                    LEFT JOIN vendor_import_state ON (
+                      import_request.vendor = vendor_import_state.vendor
+                      AND import_request.vendor_key = vendor_import_state.vendor_key
                     )
                     WHERE import_request.vendor = 'hostfully' AND (
-                      import_state.terminated IS NULL or import_state.terminated <> true
+                      import_request.most_recent_terminated IS NULL OR
+                      import_request.most_recent_terminated <> true
                     )
                     ORDER BY import_request.created_ts DESC
                     """)
@@ -165,78 +173,132 @@ public final class Ktdb {
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
-                    row.state.orElse(
-                        ImportState.blank(
-                            new ImportRequestId(row.requestId),
-                            Vendor.HOSTFULLY,
-                            row.credentials().apiKey())),
+                    row.state,
                     row.succeededEver,
-                    row.lastVendorFetch))
+                    row.lastVendorFetch,
+                    row.lastImportAttempt))
         .collect(toImmutableList());
   }
 
   private ImportStateRow toImportStateRow(RowView row) {
+    UUID requestId = row.getColumn("request_id", UUID.class);
+    String role = row.getColumn("role", String.class);
+    String username = row.getColumn("username", String.class);
+    UUID kooptianId = row.getColumn("kooptian_id", UUID.class);
+    Instant created = row.getColumn("created", Instant.class);
+    HostfullyCredentials credentials =
+        new HostfullyCredentials(row.getColumn("vendor_key", String.class));
+    boolean everSucceeded =
+        Optional.ofNullable(row.getColumn("ever_succeeded", Boolean.class)).orElse(false);
+    Long version = row.getColumn("version", Long.class);
+    Optional<Instant> lastFetchAttempted =
+        Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class));
+    Optional<Instant> lastImportAttempted =
+        Optional.ofNullable(row.getColumn("last_import_attempt_ts", Instant.class));
+    boolean lastImportSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
+    boolean lastImportTerminated = row.getColumn("most_recent_terminated", Boolean.class);
+    ImportStatus status =
+        lastFetchAttempted.isEmpty()
+            ? ImportStatus.NOT_YET_STARTED
+            : lastImportTerminated ? ImportStatus.TERMINATED : ImportStatus.IN_PROGRESS;
+    ImportHistory history =
+        gson.fromJson(row.getColumn("past_failures", String.class), ImportHistory.class);
+    Optional<HostfullyImportBlob> blobFromHostfully =
+        Optional.ofNullable(row.getColumn("hostfully_blob", String.class))
+            .map(s -> gson.fromJson(s, HostfullyImportBlob.class));
     return new ImportStateRow(
-        row.getColumn("kooptian_id", UUID.class),
-        row.getColumn("username", String.class),
-        row.getColumn("role", String.class),
-        row.getColumn("request_id", UUID.class),
-        row.getColumn("created", Instant.class),
-        new HostfullyCredentials(row.getColumn("vendor_key", String.class)),
-        Optional.ofNullable(row.getColumn("state", String.class))
-            .map(s -> gson.fromJson(s, ImportState.class)),
-        Optional.ofNullable(row.getColumn("succeeded_ever", Boolean.class)).orElse(false),
-        Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class)));
+        kooptianId,
+        username,
+        role,
+        requestId,
+        created,
+        credentials,
+        new ImportState(
+            new ImportRequestId(requestId),
+            version,
+            Vendor.HOSTFULLY,
+            credentials.apiKey(),
+            status,
+            history,
+            lastImportSucceeded ? ImportSuccess.SUCCESS : ImportSuccess.NON_SUCCESS,
+            blobFromHostfully),
+        everSucceeded,
+        lastFetchAttempted,
+        lastImportAttempted);
   }
 
-  public void updateImport(ImportState state) {
-    logger.atInfo().log("import state update: %s", state);
+  public void updateImport(ImportState newState) {
+    logger.atInfo().log("import state update: %s", newState);
     jdbi.useHandle(
         z ->
             z.useTransaction(
                 ht -> {
-                  Optional<ImportState> oldState = getRequestState(ht, state.requestId());
+                  Optional<ImportStateRow> oldState = getImportState(ht, newState.requestId());
                   oldState.ifPresent(
                       existing -> {
-                        if (existing.version() > state.version()) {
+                        if (existing.state.version() > newState.version()) {
                           throw new MichaelException(
                               new NotificationKey("tried to decrement import state version"),
-                              "existing: %s, attempted: %s".formatted(existing, state));
+                              "existing: %s, attempted: %s".formatted(existing, newState));
                         }
                       });
-                  boolean didChange = didVendorStateChange(state, oldState);
-                  if (didChange) {
+                  boolean didVendorStateChange =
+                      didVendorStateChange(newState, oldState.map(ImportStateRow::state));
+                  if (newState.blobFromHostfully().isPresent()) {
+                    try {
+                      gson.toJson(newState.blobFromHostfully().get());
+                    } catch (Exception e) {
+                      logger.atSevere().withCause(e).log("fawk");
+                    }
+                  }
+                  boolean succeeded = newState.successness() == ImportSuccess.SUCCESS;
+                  if (didVendorStateChange) {
                     ht.createUpdate(
                             """
-    INSERT INTO import_state (vendor, vendor_key, blob, terminated, most_recent_attempt_ts)
-    VALUES (
-    :vendor, :vendor_key, :blob, :terminated, :now
-    )
-    ON CONFLICT (vendor, vendor_key)
-    DO UPDATE SET blob = :blob, terminated = :terminated, most_recent_attempt_ts = :now
-    """)
-                        .bind("vendor", state.vendor().toString().toLowerCase())
-                        .bind("vendor_key", state.vendorKey())
-                        .bindByType(
-                            "blob", state, QualifiedType.of(ImportState.class).with(Json.class))
-                        .bind("terminated", state.status() == ImportStatus.TERMINATED)
+INSERT INTO vendor_import_state (
+  vendor, vendor_key, blob, most_recent_attempt_ts, most_recent_terminated, most_recent_succeeded
+)
+VALUES (
+:vendor, :vendor_key, :blob::jsonb, :now, :terminated, :succeeded
+)
+ON CONFLICT (vendor, vendor_key)
+DO UPDATE SET
+  blob = :blob::jsonb,
+  most_recent_attempt_ts = :now,
+  most_recent_terminated = :terminated,
+  most_recent_succeeded = :succeeded
+""")
+                        .bind("vendor", newState.vendor().toString().toLowerCase())
+                        .bind("vendor_key", newState.vendorKey())
+                        .bind("blob", newState.blobFromHostfully().map(gson::toJson))
+                        .bind("terminated", newState.status() == ImportStatus.TERMINATED)
+                        .bind("succeeded", succeeded)
                         .bind("now", clock.rightNow())
                         .execute();
                   } else {
                     logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
                         "not recording vendor data because blob and status didn't change: %s",
-                        state.requestId());
-                  }
-                  if (state.successness() != ImportSuccess.SUCCESS) {
-                    return;
+                        newState.requestId());
                   }
                   ht.createUpdate(
                           """
-UPDATE import_request SET succeeded_ever = true, most_recent_attempt_ts = :now
+UPDATE import_request
+  SET most_recent_attempt_ts = :now,
+      most_recent_terminated = :terminated,
+      most_recent_succeeded = :succeeded,
+      most_recent_summary = :summary::jsonb,
+      past_failures = :past_failures::jsonb,
+      version = :version,
+      ever_succeeded = ever_succeeded or :succeeded
 WHERE id = :request_id
 """)
-                      .bind("request_id", state.requestId().value())
+                      .bind("request_id", newState.requestId().value())
                       .bind("now", clock.rightNow())
+                      .bind("terminated", newState.status() == ImportStatus.TERMINATED)
+                      .bind("succeeded", succeeded)
+                      .bind("summary", gson.toJson(newState.hostfullySummary()))
+                      .bind("past_failures", gson.toJson(newState.history()))
+                      .bind("version", newState.version())
                       .execute();
                 }));
   }
@@ -314,14 +376,14 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
                   ht -> {
                     ht.createUpdate(
                             """
-DELETE FROM import_state_blob_revision WHERE vendor = :vendor AND vendor_key = :vendor_key
+DELETE FROM vendor_import_state_blob_revision WHERE vendor = :vendor AND vendor_key = :vendor_key
 """)
                         .bind("vendor", request.vendor())
                         .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
                         .execute();
                     ht.createUpdate(
                             """
-DELETE FROM import_state WHERE vendor = :vendor AND vendor_key = :vendor_key
+DELETE FROM vendor_import_state WHERE vendor = :vendor AND vendor_key = :vendor_key
 """)
                         .bind("vendor", request.vendor())
                         .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
@@ -772,29 +834,37 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     }
   }
 
-  private Optional<ImportState> getRequestState(Handle h, ImportRequestId requestId) {
+  private Optional<ImportStateRow> getImportState(Handle h, ImportRequestId requestId) {
     return h.createQuery(
             """
+
             SELECT
+              kooptian_id,
+              kooptian.username,
+              kooptian.role,
               import_request.id as request_id,
-              import_state.blob as state
+              import_request.created_ts as created,
+              import_request.vendor,
+              import_request.vendor_key,
+              import_request.ever_succeeded,
+              import_request.version,
+              import_request.most_recent_succeeded,
+              import_request.most_recent_terminated,
+              import_request.most_recent_attempt_ts as last_import_attempt_ts,
+              import_request.past_failures::text,
+              vendor_import_state.blob::text as hostfully_blob,
+              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
             FROM import_request
             INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-            LEFT JOIN import_state ON (
-              import_request.vendor = import_state.vendor AND
-              import_request.vendor_key = import_state.vendor_key
+            LEFT JOIN vendor_import_state ON (
+              import_request.vendor = vendor_import_state.vendor
+              AND import_request.vendor_key = vendor_import_state.vendor_key
             )
-            WHERE import_request.vendor = 'hostfully' AND (
-              import_state.terminated IS NULL or import_state.terminated <> true
-            ) AND import_request.id = :import_request_id
+            WHERE import_request.id = :import_request_id
             """)
         .bind("import_request_id", requestId.value())
-        .map(
-            row ->
-                Optional.ofNullable(row.getColumn("state", String.class))
-                    .map(s -> gson.fromJson(s, ImportState.class)))
-        .findOne()
-        .orElse(Optional.empty());
+        .map(this::toImportStateRow)
+        .findOne();
   }
 
   private static boolean isBookingChanged(
@@ -817,7 +887,8 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       UUID requestId,
       Instant created,
       HostfullyCredentials credentials,
-      Optional<ImportState> state,
+      ImportState state,
       boolean succeededEver,
-      Optional<Instant> lastVendorFetch) {}
+      Optional<Instant> lastVendorFetch,
+      Optional<Instant> lastImportAttempt) {}
 }

@@ -93,7 +93,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
       throw e
     })
   }
-  const unstarted = !loading && !data?.id
+  const unstarted = !loading && !data?.import?.state
   let statementAboutMissingOwners: string
   let questionAboutMissingOwners: string
   if (numMissing === 0) {

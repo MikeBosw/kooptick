@@ -20,10 +20,26 @@ final class VendorFetchScheduler {
     this.clock = clock;
   }
 
-  public boolean getPermissionToFetch(HostfullyCredentials credentials) {
+  public Duration untilNextFetch(HostfullyCredentials credentials) {
+    Instant lastFetch = lastHostfullyFetchByKey.get(credentials);
+    if (lastFetch == null) {
+      return Duration.ZERO;
+    }
     Instant now = clock.rightNow();
-    Instant refreshDueTime =
-        now.minus(Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get()));
+    Instant due = getRefreshDue(lastFetch);
+    if (now.isAfter(due)) {
+      return Duration.ZERO;
+    }
+    return Duration.between(now, due);
+  }
+
+  public boolean hasPermissionToFetch(HostfullyCredentials credentials) {
+    Duration theWait = untilNextFetch(credentials);
+    return theWait.isNegative() || theWait.isZero();
+  }
+
+  public boolean acquirePermissionToFetch(HostfullyCredentials credentials) {
+    Instant now = clock.rightNow();
     Instant result =
         lastHostfullyFetchByKey.compute(
             credentials,
@@ -31,11 +47,17 @@ final class VendorFetchScheduler {
               if (lastFetch == null) {
                 return now;
               }
-              if (lastFetch.isBefore(refreshDueTime)) {
+              Instant due = getRefreshDue(lastFetch);
+              if (now.isAfter(due)) {
                 return now;
               }
               return lastFetch;
             });
     return now == result;
+  }
+
+  private Instant getRefreshDue(Instant lastFetch) {
+    return lastFetch.plus(
+        Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get()));
   }
 }

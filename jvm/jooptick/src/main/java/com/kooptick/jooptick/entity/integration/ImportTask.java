@@ -68,7 +68,7 @@ public record ImportTask(
   }
 
   public ImmutableList<String> failures() {
-    return importState.failures();
+    return importState.history().failures();
   }
 
   @Override

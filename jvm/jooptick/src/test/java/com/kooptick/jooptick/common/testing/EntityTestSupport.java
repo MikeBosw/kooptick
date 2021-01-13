@@ -22,6 +22,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
+import com.kooptick.jooptick.entity.integration.ImportHistory;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -72,7 +73,7 @@ public final class EntityTestSupport {
         Vendor.HOSTFULLY,
         "",
         ImportStatus.IN_PROGRESS,
-        ImmutableList.of("because I failed this one time"),
+        new ImportHistory(ImmutableList.of("because I failed this one time")),
         ImportSuccess.NON_SUCCESS,
         Optional.of(
             new HostfullyImportBlob(
