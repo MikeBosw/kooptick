@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
+import com.kooptick.jooptick.entity.HasId;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
@@ -16,10 +17,13 @@ public record HostfullyProperty(
     Optional<HostfullyOwnerOrNobody> owner,
     Optional<ImmutableList<HostfullyLead>> leads,
     Optional<ImmutableList<HostfullyOrder>> orders,
-    Optional<TimeZoneResult> timeZone) {
+    Optional<TimeZoneResult> timeZone)
+    implements HasId<HostfullyPropertyId> {
 
   public HostfullyProperty {
     checkArgument(blob.isEmpty() || blob.get().containsKey("name"));
+    this.leads = leads.map(l -> ImmutableList.sortedCopyOf(HasId::compare, l));
+    this.orders = orders.map(o -> ImmutableList.sortedCopyOf(HasId::compare, o));
   }
 
   public HostfullyProperty(HostfullyPropertyId id) {

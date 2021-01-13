@@ -28,6 +28,7 @@ import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
 import com.worthworth.scaffold.common.logging.Logging;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -54,6 +55,7 @@ class IntegrationSchedulerTest {
   private FakeIntegrationStepper stepper;
   private IntegrationScheduler scheduler;
   private EventBus bus;
+  private VendorFetchScheduler vendorScheduler;
 
   @BeforeAll
   static void beforeAll() {
@@ -68,18 +70,27 @@ class IntegrationSchedulerTest {
     kooptianNotifier = Mockito.mock(KooptianNotifier.class);
     adminNotifier = Mockito.mock(AdminNotifier.class);
     bus = Mockito.mock(EventBus.class);
+    vendorScheduler = new VendorFetchScheduler(clock);
   }
 
   private IntegrationScheduler createScheduler(FakeIntegrationStepper stepper) {
     return new IntegrationScheduler(
-        ktdb, ImmutableSet.of(stepper), kooptianNotifier, adminNotifier, clock, bus);
+        ktdb,
+        ImmutableSet.of(stepper),
+        kooptianNotifier,
+        adminNotifier,
+        clock,
+        bus,
+        vendorScheduler);
   }
 
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__success() throws InterruptedException {
     when(ktdb.getLiveImports())
-        .thenReturn(ImmutableList.of(new ImportRequestState(REQUEST, BLANK_IMPORT_STATE, false)))
+        .thenReturn(
+            ImmutableList.of(
+                new ImportRequestState(REQUEST, BLANK_IMPORT_STATE, false, Optional.empty())))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), DO_NOT_FAIL);
     scheduler = createScheduler(stepper);
@@ -102,7 +113,8 @@ class IntegrationSchedulerTest {
                 new ImportRequestState(
                     EntityTestSupport.createRequest(new UUID(0, 0)),
                     EntityTestSupport.createImportState(new UUID(0, 0)),
-                    false)))
+                    false,
+                    Optional.empty())))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), FAIL_AT_FIRST);
     scheduler = createScheduler(stepper);
@@ -126,7 +138,8 @@ class IntegrationSchedulerTest {
                 new ImportRequestState(
                     EntityTestSupport.createRequest(new UUID(0, 0)),
                     EntityTestSupport.createImportState(new UUID(0, 0)),
-                    false)))
+                    false,
+                    Optional.empty())))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(4), FAIL_AT_FIRST);
     scheduler = createScheduler(stepper);

@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.entity.integration;
 
 import com.google.common.base.Objects;
+import com.kooptick.jooptick.entity.HasId;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,7 +11,8 @@ public record ImportTasklet(
     String name,
     Optional<TaskletOwner> owner,
     IntegrationStep step,
-    Optional<ImportStateTransformer> result) {
+    Optional<ImportStateTransformer> result)
+    implements HasId<UUID> {
 
   public ImportTasklet withNoOwner() {
     return new ImportTasklet(id, name, Optional.empty(), step, result);

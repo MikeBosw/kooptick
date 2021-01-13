@@ -99,7 +99,10 @@ public record ImportState(
         Optional.of(blobFromHostfully));
   }
 
-  /** Returns the same thing as {@link #blank}, but with version incremented instead of 0. */
+  /**
+   * Returns the same thing as {@link #blank}, but with version incremented instead of 0 and with
+   * the blob from Hostfully preserved.
+   */
   public ImportState withRerunReadiness() {
     return new ImportState(
         requestId,
@@ -109,6 +112,11 @@ public record ImportState(
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,
         ImportSuccess.NON_SUCCESS,
-        noHostfullyBlob());
+        blobFromHostfully);
+  }
+
+  public ImportState withoutBlobFromHostfully() {
+    return new ImportState(
+        requestId, version, vendor, vendorKey, status, failures, successness, Optional.empty());
   }
 }

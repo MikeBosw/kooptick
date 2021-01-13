@@ -5,8 +5,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.common.base.Objects;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonObject;
+import com.kooptick.jooptick.entity.HasId;
 
-public record HostfullyOwner(HostfullyOwnerId id, JsonObject blob) {
+public record HostfullyOwner(HostfullyOwnerId id, JsonObject blob)
+    implements HasId<HostfullyOwnerId> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   public HostfullyOwner {

@@ -68,6 +68,7 @@ public final class IntegrationScheduler {
   private final WallClock clock;
   private final ConcurrentLinkedQueue<Future<?>> loops;
   private final EventBus bus;
+  private final VendorFetchScheduler vendorScheduler;
 
   // this is to address some race condition I haven't yet sorted out where dead tasklets are
   // resurrected by other tasklets.
@@ -82,7 +83,8 @@ public final class IntegrationScheduler {
       KooptianNotifier kooptianNotifier,
       AdminNotifier adminNotifier,
       WallClock clock,
-      EventBus bus) {
+      EventBus bus,
+      VendorFetchScheduler vendorScheduler) {
     this.db = ktdb;
     this.stepperByVendor =
         ImmutableMap.copyOf(
@@ -91,6 +93,7 @@ public final class IntegrationScheduler {
     this.adminNotifier = adminNotifier;
     this.clock = clock;
     this.bus = bus;
+    this.vendorScheduler = vendorScheduler;
     this.taskByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
@@ -592,7 +595,8 @@ public final class IntegrationScheduler {
   private void pollRequests() {
     final List<ImportRequestState> incomplete = db.getLiveImports();
     final List<ImportRequestState> stale =
-        db.getImportsTerminatedBefore(clock.ago(Duration.ofMinutes(20)));
+        db.getImportsTerminatedBefore(
+            clock.ago(Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get())));
     assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
     assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
     Iterable<ImportRequestState> allRunnableImports = Iterables.concat(incomplete, stale);
@@ -624,8 +628,7 @@ public final class IntegrationScheduler {
                 logger.atInfo().log(
                     "in-mem state of rerunnable import was ahead of db; in-mem was: %s, db was: %s",
                     stateInMem, importFromDb.state());
-                ImportState stateToUse = stateInMem.state().withRerunReadiness();
-                return new PersistableImportState(stateToUse);
+                return new PersistableImportState(stateInMem.state().withRerunReadiness());
               });
       if (isRerun) {
         if (!persistableState.persisted()) {
@@ -655,11 +658,31 @@ public final class IntegrationScheduler {
 
   private void enqueue(ImportRequest request, ImportState state, boolean isRerun) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
-    ImportTask result = this.taskByRequest.putIfAbsent(request, new ImportTask(request, state));
+
+    // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
+    // level means Jooptick can't scale horizontally. something to change if we need horizontal
+    // scaling. or, we could avoid changing it if we sharded by request id.
+    ImportState stateToUse;
+    if (!vendorScheduler.getPermissionToFetch(request.credentialsHostfully().orElseThrow())) {
+      // removing the Hostfully blob will cause the Hostfully integration stepper to re-fetch.
+      stateToUse = state.withoutBlobFromHostfully();
+    } else {
+      stateToUse = state;
+    }
+
+    ImportTask result =
+        this.taskByRequest.putIfAbsent(request, new ImportTask(request, stateToUse));
     if (result == null) {
-      // we just enqueued this task for the first time since the scheduler started
+      // we just enqueued this task for the first time since the scheduler started, or, the task was
+      // removed because it was due for a re-run.
       if (isRerun) {
-        logger.atInfo().log("enqueued an import rerun for %s: %s", request.kooptian(), state);
+        logger.atInfo().log("enqueued an import rerun for %s: %s", request.kooptian(), stateToUse);
+        if (stateToUse.blobFromHostfully().isPresent()) {
+          logger.atInfo().log(
+              "vendor re-fetch denied for %s; will update Kooptian info only", request.kooptian());
+        } else {
+          logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
+        }
       } else {
         logger.atInfo().log("enqueued an import for %s", request.kooptian());
       }

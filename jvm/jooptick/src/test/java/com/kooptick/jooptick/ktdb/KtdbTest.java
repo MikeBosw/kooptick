@@ -151,7 +151,7 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
     HostfullyOrder modified =
         new HostfullyOrder(
-            ORDER.id(), LEAD.id(), ORDER.blob().withProperty("extraInfo", "something added"));
+            ORDER.orderId(), LEAD.id(), ORDER.blob().withProperty("extraInfo", "something added"));
 
     ktdb.createOrUpdateBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(modified)), BOOKING));

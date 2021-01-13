@@ -83,7 +83,8 @@ public final class Ktdb {
                       import_request.created_ts as created,
                       import_request.vendor_key,
                       import_request.succeeded_ever,
-                      import_state.blob as state
+                      import_state.blob as state,
+                      import_state.most_recent_attempt_ts as last_fetch_attempt_ts
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN import_state ON (
@@ -92,7 +93,7 @@ public final class Ktdb {
                     )
                     WHERE import_request.vendor = 'hostfully'
                       AND import_state.terminated = TRUE
-                      AND import_state.most_recent_attempt_ts < :time
+                      AND import_request.most_recent_attempt_ts < :time
                     ORDER BY import_request.created_ts DESC
                     """)
                     .bind("time", time)
@@ -118,7 +119,8 @@ public final class Ktdb {
                                 new ImportRequestId(row.requestId),
                                 Vendor.HOSTFULLY,
                                 row.credentials().apiKey())),
-                    row.succeededEver))
+                    row.succeededEver,
+                    row.lastVendorFetch))
         .collect(toImmutableList());
   }
 
@@ -137,7 +139,8 @@ public final class Ktdb {
                       import_request.created_ts as created,
                       import_request.succeeded_ever,
                       import_request.vendor_key,
-                      import_state.blob as state
+                      import_state.blob as state,
+                      import_state.most_recent_attempt_ts as last_fetch_attempt_ts
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN import_state ON (
@@ -167,7 +170,8 @@ public final class Ktdb {
                             new ImportRequestId(row.requestId),
                             Vendor.HOSTFULLY,
                             row.credentials().apiKey())),
-                    row.succeededEver))
+                    row.succeededEver,
+                    row.lastVendorFetch))
         .collect(toImmutableList());
   }
 
@@ -181,7 +185,8 @@ public final class Ktdb {
         new HostfullyCredentials(row.getColumn("vendor_key", String.class)),
         Optional.ofNullable(row.getColumn("state", String.class))
             .map(s -> gson.fromJson(s, ImportState.class)),
-        Optional.ofNullable(row.getColumn("succeeded_ever", Boolean.class)).orElse(false));
+        Optional.ofNullable(row.getColumn("succeeded_ever", Boolean.class)).orElse(false),
+        Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class)));
   }
 
   public void updateImport(ImportState state) {
@@ -190,31 +195,38 @@ public final class Ktdb {
         z ->
             z.useTransaction(
                 ht -> {
-                  getRequestState(ht, state.requestId())
-                      .ifPresent(
-                          existing -> {
-                            if (existing.version() > state.version()) {
-                              throw new MichaelException(
-                                  new NotificationKey("tried to decrement import state version"),
-                                  "existing: %s, attempted: %s".formatted(existing, state));
-                            }
-                          });
-                  ht.createUpdate(
-                          """
-  INSERT INTO import_state (vendor, vendor_key, blob, terminated, most_recent_attempt_ts)
-  VALUES (
-  :vendor, :vendor_key, :blob, :terminated, :now
-  )
-  ON CONFLICT (vendor, vendor_key)
-  DO UPDATE SET blob = :blob, terminated = :terminated, most_recent_attempt_ts = :now
-  """)
-                      .bind("vendor", state.vendor().toString().toLowerCase())
-                      .bind("vendor_key", state.vendorKey())
-                      .bindByType(
-                          "blob", state, QualifiedType.of(ImportState.class).with(Json.class))
-                      .bind("terminated", state.status() == ImportStatus.TERMINATED)
-                      .bind("now", clock.rightNow())
-                      .execute();
+                  Optional<ImportState> oldState = getRequestState(ht, state.requestId());
+                  oldState.ifPresent(
+                      existing -> {
+                        if (existing.version() > state.version()) {
+                          throw new MichaelException(
+                              new NotificationKey("tried to decrement import state version"),
+                              "existing: %s, attempted: %s".formatted(existing, state));
+                        }
+                      });
+                  boolean didChange = didVendorStateChange(state, oldState);
+                  if (didChange) {
+                    ht.createUpdate(
+                            """
+    INSERT INTO import_state (vendor, vendor_key, blob, terminated, most_recent_attempt_ts)
+    VALUES (
+    :vendor, :vendor_key, :blob, :terminated, :now
+    )
+    ON CONFLICT (vendor, vendor_key)
+    DO UPDATE SET blob = :blob, terminated = :terminated, most_recent_attempt_ts = :now
+    """)
+                        .bind("vendor", state.vendor().toString().toLowerCase())
+                        .bind("vendor_key", state.vendorKey())
+                        .bindByType(
+                            "blob", state, QualifiedType.of(ImportState.class).with(Json.class))
+                        .bind("terminated", state.status() == ImportStatus.TERMINATED)
+                        .bind("now", clock.rightNow())
+                        .execute();
+                  } else {
+                    logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
+                        "not recording vendor data because blob and status didn't change: %s",
+                        state.requestId());
+                  }
                   if (state.successness() != ImportSuccess.SUCCESS) {
                     return;
                   }
@@ -227,6 +239,15 @@ WHERE id = :request_id
                       .bind("now", clock.rightNow())
                       .execute();
                 }));
+  }
+
+  private Boolean didVendorStateChange(ImportState state, Optional<ImportState> oldState) {
+    return oldState
+        .map(
+            s ->
+                !s.blobFromHostfully().equals(state.blobFromHostfully())
+                    || s.status() != state.status())
+        .orElse(true);
   }
 
   public Optional<ZoneId> getTimeZoneId(double lat, double lng) {
@@ -523,13 +544,15 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
                               var order = leadAndOrder.order().get();
                               if (didOrderChange(existing, leadAndOrder)) {
                                 try {
+                                  Optional<String> orderId =
+                                      order.orderId().map(HostfullyOrderId::value);
                                   ht.createUpdate(
                                           """
 INSERT INTO hostfully_booking_order (hostfully_id, blob, hostfully_lead_id)
 VALUES (:hostfully_id, :blob::jsonb, :hostfully_lead_id)
 ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb
 """)
-                                      .bind("hostfully_id", order.id().map(HostfullyOrderId::value))
+                                      .bind("hostfully_id", orderId)
                                       .bind("blob", order.blob().toString())
                                       .bind("hostfully_lead_id", leadAndOrder.lead().id().value())
                                       .execute();
@@ -556,7 +579,7 @@ VALUES (:id, :start_ts, :end_ts, :realty_id, :hostfully_lead_id, :hostfully_orde
                                       "hostfully_order_id",
                                       leadAndOrder
                                           .order()
-                                          .flatMap(o -> o.id().map(HostfullyOrderId::value)))
+                                          .flatMap(o -> o.orderId().map(HostfullyOrderId::value)))
                                   .execute();
                             }
                           })));
@@ -795,5 +818,6 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       Instant created,
       HostfullyCredentials credentials,
       Optional<ImportState> state,
-      boolean succeededEver) {}
+      boolean succeededEver,
+      Optional<Instant> lastVendorFetch) {}
 }
