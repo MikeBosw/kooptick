@@ -9,7 +9,8 @@ public record ImportRequestState(
     ImportRequest request,
     ImportState state,
     boolean succeededEver,
-    Optional<Instant> lastVendorFetch)
+    Optional<Instant> lastVendorFetch,
+    Optional<Instant> lastImportAttempt)
     implements Comparable<ImportRequestState> {
   @Override
   public int compareTo(ImportRequestState o) {

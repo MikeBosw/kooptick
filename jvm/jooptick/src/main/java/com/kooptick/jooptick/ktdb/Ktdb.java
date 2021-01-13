@@ -87,6 +87,7 @@ public final class Ktdb {
                       import_request.version,
                       import_request.most_recent_succeeded,
                       import_request.most_recent_terminated,
+                      import_request.most_recent_attempt_ts as last_import_attempt_ts,
                       import_request.past_failures::text,
                       vendor_import_state.blob::text as hostfully_blob,
                       vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
@@ -119,7 +120,8 @@ public final class Ktdb {
                                 row.credentials().apiKey()))),
                     row.state.withRerunReadiness(),
                     row.succeededEver,
-                    row.lastVendorFetch))
+                    row.lastVendorFetch,
+                    row.lastImportAttempt))
         .collect(toImmutableList());
   }
 
@@ -142,6 +144,7 @@ public final class Ktdb {
                       import_request.version,
                       import_request.most_recent_succeeded,
                       import_request.most_recent_terminated,
+                      import_request.most_recent_attempt_ts as last_import_attempt_ts,
                       import_request.past_failures::text,
                       vendor_import_state.blob::text as hostfully_blob,
                       vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
@@ -172,7 +175,8 @@ public final class Ktdb {
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state,
                     row.succeededEver,
-                    row.lastVendorFetch))
+                    row.lastVendorFetch,
+                    row.lastImportAttempt))
         .collect(toImmutableList());
   }
 
@@ -189,6 +193,8 @@ public final class Ktdb {
     Long version = row.getColumn("version", Long.class);
     Optional<Instant> lastFetchAttempted =
         Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class));
+    Optional<Instant> lastImportAttempted =
+        Optional.ofNullable(row.getColumn("last_import_attempt_ts", Instant.class));
     boolean lastImportSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
     boolean lastImportTerminated = row.getColumn("most_recent_terminated", Boolean.class);
     ImportStatus status =
@@ -217,7 +223,8 @@ public final class Ktdb {
             lastImportSucceeded ? ImportSuccess.SUCCESS : ImportSuccess.NON_SUCCESS,
             blobFromHostfully),
         everSucceeded,
-        lastFetchAttempted);
+        lastFetchAttempted,
+        lastImportAttempted);
   }
 
   public void updateImport(ImportState newState) {
@@ -244,6 +251,7 @@ public final class Ktdb {
                       logger.atSevere().withCause(e).log("fawk");
                     }
                   }
+                  boolean succeeded = newState.successness() == ImportSuccess.SUCCESS;
                   if (didVendorStateChange) {
                     ht.createUpdate(
                             """
@@ -264,7 +272,7 @@ DO UPDATE SET
                         .bind("vendor_key", newState.vendorKey())
                         .bind("blob", newState.blobFromHostfully().map(gson::toJson))
                         .bind("terminated", newState.status() == ImportStatus.TERMINATED)
-                        .bind("succeeded", newState.successness() == ImportSuccess.SUCCESS)
+                        .bind("succeeded", succeeded)
                         .bind("now", clock.rightNow())
                         .execute();
                   } else {
@@ -287,7 +295,7 @@ WHERE id = :request_id
                       .bind("request_id", newState.requestId().value())
                       .bind("now", clock.rightNow())
                       .bind("terminated", newState.status() == ImportStatus.TERMINATED)
-                      .bind("succeeded", newState.successness() == ImportSuccess.SUCCESS)
+                      .bind("succeeded", succeeded)
                       .bind("summary", gson.toJson(newState.hostfullySummary()))
                       .bind("past_failures", gson.toJson(newState.history()))
                       .bind("version", newState.version())
@@ -842,6 +850,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
               import_request.version,
               import_request.most_recent_succeeded,
               import_request.most_recent_terminated,
+              import_request.most_recent_attempt_ts as last_import_attempt_ts,
               import_request.past_failures::text,
               vendor_import_state.blob::text as hostfully_blob,
               vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
@@ -880,5 +889,6 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       HostfullyCredentials credentials,
       ImportState state,
       boolean succeededEver,
-      Optional<Instant> lastVendorFetch) {}
+      Optional<Instant> lastVendorFetch,
+      Optional<Instant> lastImportAttempt) {}
 }
