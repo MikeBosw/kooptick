@@ -469,8 +469,12 @@
   - role: kooptian
     permission:
       columns:
+      - created_ts
       - id
+      - kooptian_id
+      - most_recent_attempt_ts
       - succeeded_ever
+      - vendor
       - vendor_key
       filter:
         kooptian:
