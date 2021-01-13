@@ -69,21 +69,21 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   if (chargebackError) {
     console.log("failed to create disbursement valuation:", chargebackError)
   }
-  const unstarted = !loading && !data?.id && !beganImport
-  const terminated = !!data?.import_state?.blob && !!data?.import_state.terminated
-  const blobFromHostfully = data?.import_state?.blob.blobFromHostfully
+  const unstarted = !loading && !data?.import && !beganImport
+  const terminated = !!data?.import && !!data?.import.state.most_recent_terminated
+  const blobFromHostfully = data?.import?.state.vendor_import_state?.blob
   const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"
   const failed = apiKeyDenied
   const success =
-    data?.succeeded_ever &&
+    data?.import?.state.ever_succeeded &&
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
 
   console.log("import successness:", {
     terminated,
-    successness: data?.import_state?.blob.successness,
-    succeeded_ever: data?.succeeded_ever,
+    most_recent_succeeded: data?.import?.state.most_recent_succeeded,
+    ever_succeeded: data?.import?.state.ever_succeeded,
     defaultValuationBooking,
     defaultValuationDisbursement,
     defaultValuationChargeback,
@@ -108,7 +108,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   } else if (!blobFromHostfully) {
     status = "Verifying API key..."
   } else {
-    const summary = data?.import_state?.blob.hostfullySummary as
+    const summary = data?.import?.state.most_recent_summary as
       | {
           ownersLoaded?: number
           bookingsToCreate?: number
@@ -116,12 +116,13 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           propertiesToFetch?: number
         }
       | undefined
+      | null
     if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
       const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
       if (!propertiesToFetch) {
         status = "Looking up properties..."
       } else if (propertiesToFetch !== propertiesFetched) {
-        const propertyStates = data?.import_state?.blob?.blobFromHostfully?.value?.properties?.value
+        const propertyStates = blobFromHostfully.value?.properties?.value
         const countWithOwner = propertyStates.filter(
           (p: { owner?: { value?: unknown } }) => !!p.owner?.value
         ).length
@@ -148,8 +149,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           }
         }
       } else if (bookingsToCreate) {
-        if (data?.bookingCount) {
-          status = `Created ${data?.bookingCount} out of ${bookingsToCreate} bookings...`
+        if (data?.import?.bookingCount) {
+          status = `Created ${data?.import?.bookingCount} out of ${bookingsToCreate} bookings...`
         } else {
           status = `Preparing to create ${bookingsToCreate} bookings...`
         }

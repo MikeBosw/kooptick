@@ -1,11 +1,12 @@
 import { gql, useMutation, useSubscription } from "@apollo/client"
 import {
   BookingValuation,
-  ImportState,
+  ImportRequest,
   InsertImportRequestMutation,
   InsertImportRequestMutationVariables,
   StreamBookingCountSubscription,
   StreamImportStateSubscription,
+  VendorImportState,
 } from "../../generated/graphql"
 import { KtgResult } from "../ktg/ktg"
 import Arrays from "../arrays"
@@ -16,7 +17,7 @@ import { NOT_SIGNED_IN } from "../error/error"
 
 Arrays.extend()
 
-let cached: Import | undefined
+let cached: ImportOrNot | undefined
 
 const STREAM_BOOKING_COUNT = gql`
   subscription StreamBookingCount($username: String!) {
@@ -36,10 +37,11 @@ const STREAM_IMPORT_STATE = gql`
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
         id
-        succeeded_ever
-        import_state {
-          terminated
-          most_recent_attempt_ts
+        ever_succeeded
+        most_recent_terminated
+        most_recent_succeeded
+        most_recent_summary
+        vendor_import_state {
           blob
         }
       }
@@ -60,17 +62,25 @@ const INSERT_IMPORT_REQUEST = gql`
   }
 `
 
-export type Import = {
-  id?: string
-  succeeded_ever?: boolean
-  import_state?: Pick<ImportState, "blob" | "terminated"> | null
-  booking_valuations?: Pick<BookingValuation, "is_default">[]
-  bookingCount?: number
+export type ImportOrNot = {
+  import?: {
+    state: Pick<
+      ImportRequest,
+      | "created_ts"
+      | "id"
+      | "ever_succeeded"
+      | "most_recent_terminated"
+      | "most_recent_succeeded"
+      | "most_recent_summary"
+    > & { vendor_import_state?: Pick<VendorImportState, "blob"> | null }
+    bookingValuations?: Pick<BookingValuation, "is_default">[]
+    bookingCount?: number
+  }
 }
 
 export type HostfullyRequest = { apiKey: string }
 
-export const useImportStream = (): KtgResult<Import> => {
+export const useImportStream = (): KtgResult<ImportOrNot> => {
   if (!process.browser) {
     return { loading: true }
   }
@@ -101,10 +111,15 @@ export const useImportStream = (): KtgResult<Import> => {
       loading: loading,
     }
   }
-  const importResult: Import = importData.kooptian[0].import_requests.first() || {}
-  const data = {
-    ...importResult,
-    bookingCount: bookingData?.hostfully_booking_order_aggregate.aggregate?.count || 0,
+  const importState = importData.kooptian[0].import_requests.first()
+  if (!importState) {
+    return { data: {}, loading: false }
+  }
+  const data: ImportOrNot = {
+    import: {
+      state: importState,
+      bookingCount: bookingData?.hostfully_booking_order_aggregate.aggregate?.count || 0,
+    },
   }
   cached = data
   return { data, error: error, loading: loading }

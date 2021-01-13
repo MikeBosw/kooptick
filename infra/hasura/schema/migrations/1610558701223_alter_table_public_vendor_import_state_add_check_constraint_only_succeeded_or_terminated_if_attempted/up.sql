@@ -1,0 +1,1 @@
+alter table "public"."vendor_import_state" add constraint "only_succeeded_or_terminated_if_attempted" check ((most_recent_attempt_ts IS NOT NULL) or (not most_recent_terminated and not most_recent_succeeded and not ever_succeeded));

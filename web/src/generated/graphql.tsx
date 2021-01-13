@@ -5472,17 +5472,42 @@ export enum HostfullyRealtyUpdateColumn {
 export type ImportRequest = {
   readonly __typename?: "import_request"
   readonly created_ts: Scalars["timestamptz"]
+  readonly ever_succeeded: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
-  /** An object relationship */
-  readonly import_state?: Maybe<ImportState>
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
-  /** The most recent attempt at importing data for *this user*. Different from import_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
+  /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly succeeded_ever: Scalars["Boolean"]
+  readonly most_recent_succeeded: Scalars["Boolean"]
+  readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
+  readonly most_recent_terminated: Scalars["Boolean"]
+  readonly past_failures: Scalars["jsonb"]
   readonly vendor: Scalars["String"]
+  /** An object relationship */
+  readonly vendor_import_state?: Maybe<VendorImportState>
   readonly vendor_key: Scalars["String"]
+  readonly version: Scalars["Int"]
+}
+
+/**
+ * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
+ *
+ *
+ * columns and relationships of "import_request"
+ */
+export type ImportRequestMostRecentSummaryArgs = {
+  path?: Maybe<Scalars["String"]>
+}
+
+/**
+ * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
+ *
+ *
+ * columns and relationships of "import_request"
+ */
+export type ImportRequestPastFailuresArgs = {
+  path?: Maybe<Scalars["String"]>
 }
 
 /** aggregated selection of "import_request" */
@@ -5495,9 +5520,17 @@ export type ImportRequestAggregate = {
 /** aggregate fields of "import_request" */
 export type ImportRequestAggregateFields = {
   readonly __typename?: "import_request_aggregate_fields"
+  readonly avg?: Maybe<ImportRequestAvgFields>
   readonly count?: Maybe<Scalars["Int"]>
   readonly max?: Maybe<ImportRequestMaxFields>
   readonly min?: Maybe<ImportRequestMinFields>
+  readonly stddev?: Maybe<ImportRequestStddevFields>
+  readonly stddev_pop?: Maybe<ImportRequestStddevPopFields>
+  readonly stddev_samp?: Maybe<ImportRequestStddevSampFields>
+  readonly sum?: Maybe<ImportRequestSumFields>
+  readonly var_pop?: Maybe<ImportRequestVarPopFields>
+  readonly var_samp?: Maybe<ImportRequestVarSampFields>
+  readonly variance?: Maybe<ImportRequestVarianceFields>
 }
 
 /** aggregate fields of "import_request" */
@@ -5508,9 +5541,23 @@ export type ImportRequestAggregateFieldsCountArgs = {
 
 /** order by aggregate values of table "import_request" */
 export type ImportRequestAggregateOrderBy = {
+  readonly avg?: Maybe<ImportRequestAvgOrderBy>
   readonly count?: Maybe<OrderBy>
   readonly max?: Maybe<ImportRequestMaxOrderBy>
   readonly min?: Maybe<ImportRequestMinOrderBy>
+  readonly stddev?: Maybe<ImportRequestStddevOrderBy>
+  readonly stddev_pop?: Maybe<ImportRequestStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<ImportRequestStddevSampOrderBy>
+  readonly sum?: Maybe<ImportRequestSumOrderBy>
+  readonly var_pop?: Maybe<ImportRequestVarPopOrderBy>
+  readonly var_samp?: Maybe<ImportRequestVarSampOrderBy>
+  readonly variance?: Maybe<ImportRequestVarianceOrderBy>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type ImportRequestAppendInput = {
+  readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
+  readonly past_failures?: Maybe<Scalars["jsonb"]>
 }
 
 /** input type for inserting array relation for remote table "import_request" */
@@ -5519,20 +5566,36 @@ export type ImportRequestArrRelInsertInput = {
   readonly on_conflict?: Maybe<ImportRequestOnConflict>
 }
 
+/** aggregate avg on columns */
+export type ImportRequestAvgFields = {
+  readonly __typename?: "import_request_avg_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "import_request" */
+export type ImportRequestAvgOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
 /** Boolean expression to filter rows from the table "import_request". All fields are combined with a logical 'AND'. */
 export type ImportRequestBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<Maybe<ImportRequestBoolExp>>>
   readonly _not?: Maybe<ImportRequestBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRequestBoolExp>>>
   readonly created_ts?: Maybe<TimestamptzComparisonExp>
+  readonly ever_succeeded?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
-  readonly import_state?: Maybe<ImportStateBoolExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly most_recent_attempt_ts?: Maybe<TimestamptzComparisonExp>
-  readonly succeeded_ever?: Maybe<BooleanComparisonExp>
+  readonly most_recent_succeeded?: Maybe<BooleanComparisonExp>
+  readonly most_recent_summary?: Maybe<JsonbComparisonExp>
+  readonly most_recent_terminated?: Maybe<BooleanComparisonExp>
+  readonly past_failures?: Maybe<JsonbComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_import_state?: Maybe<VendorImportStateBoolExp>
   readonly vendor_key?: Maybe<StringComparisonExp>
+  readonly version?: Maybe<IntComparisonExp>
 }
 
 /** unique or primary key constraints on table "import_request" */
@@ -5541,17 +5604,45 @@ export enum ImportRequestConstraint {
   ImportRequestPkey = "import_request_pkey",
 }
 
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type ImportRequestDeleteAtPathInput = {
+  readonly most_recent_summary?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+  readonly past_failures?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type ImportRequestDeleteElemInput = {
+  readonly most_recent_summary?: Maybe<Scalars["Int"]>
+  readonly past_failures?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type ImportRequestDeleteKeyInput = {
+  readonly most_recent_summary?: Maybe<Scalars["String"]>
+  readonly past_failures?: Maybe<Scalars["String"]>
+}
+
+/** input type for incrementing integer column in table "import_request" */
+export type ImportRequestIncInput = {
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
 /** input type for inserting data into table "import_request" */
 export type ImportRequestInsertInput = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly ever_succeeded?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  readonly import_state?: Maybe<ImportStateObjRelInsertInput>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
+  readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly past_failures?: Maybe<Scalars["jsonb"]>
   readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_import_state?: Maybe<VendorImportStateObjRelInsertInput>
   readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
 }
 
 /** aggregate max on columns */
@@ -5563,6 +5654,7 @@ export type ImportRequestMaxFields = {
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
 }
 
 /** order by max() on columns of table "import_request" */
@@ -5573,6 +5665,7 @@ export type ImportRequestMaxOrderBy = {
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
+  readonly version?: Maybe<OrderBy>
 }
 
 /** aggregate min on columns */
@@ -5584,6 +5677,7 @@ export type ImportRequestMinFields = {
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
 }
 
 /** order by min() on columns of table "import_request" */
@@ -5594,6 +5688,7 @@ export type ImportRequestMinOrderBy = {
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
+  readonly version?: Maybe<OrderBy>
 }
 
 /** response of any mutation on the table "import_request" */
@@ -5621,14 +5716,19 @@ export type ImportRequestOnConflict = {
 /** ordering options when selecting data from "import_request" */
 export type ImportRequestOrderBy = {
   readonly created_ts?: Maybe<OrderBy>
+  readonly ever_succeeded?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
-  readonly import_state?: Maybe<ImportStateOrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
-  readonly succeeded_ever?: Maybe<OrderBy>
+  readonly most_recent_succeeded?: Maybe<OrderBy>
+  readonly most_recent_summary?: Maybe<OrderBy>
+  readonly most_recent_terminated?: Maybe<OrderBy>
+  readonly past_failures?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
+  readonly vendor_import_state?: Maybe<VendorImportStateOrderBy>
   readonly vendor_key?: Maybe<OrderBy>
+  readonly version?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: "import_request" */
@@ -5636,10 +5736,18 @@ export type ImportRequestPkColumnsInput = {
   readonly id: Scalars["uuid"]
 }
 
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type ImportRequestPrependInput = {
+  readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
+  readonly past_failures?: Maybe<Scalars["jsonb"]>
+}
+
 /** select columns of table "import_request" */
 export enum ImportRequestSelectColumn {
   /** column name */
   CreatedTs = "created_ts",
+  /** column name */
+  EverSucceeded = "ever_succeeded",
   /** column name */
   Id = "id",
   /** column name */
@@ -5647,22 +5755,79 @@ export enum ImportRequestSelectColumn {
   /** column name */
   MostRecentAttemptTs = "most_recent_attempt_ts",
   /** column name */
-  SucceededEver = "succeeded_ever",
+  MostRecentSucceeded = "most_recent_succeeded",
+  /** column name */
+  MostRecentSummary = "most_recent_summary",
+  /** column name */
+  MostRecentTerminated = "most_recent_terminated",
+  /** column name */
+  PastFailures = "past_failures",
   /** column name */
   Vendor = "vendor",
   /** column name */
   VendorKey = "vendor_key",
+  /** column name */
+  Version = "version",
 }
 
 /** input type for updating data in table "import_request" */
 export type ImportRequestSetInput = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly ever_succeeded?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
+  readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly past_failures?: Maybe<Scalars["jsonb"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate stddev on columns */
+export type ImportRequestStddevFields = {
+  readonly __typename?: "import_request_stddev_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "import_request" */
+export type ImportRequestStddevOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type ImportRequestStddevPopFields = {
+  readonly __typename?: "import_request_stddev_pop_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "import_request" */
+export type ImportRequestStddevPopOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type ImportRequestStddevSampFields = {
+  readonly __typename?: "import_request_stddev_samp_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "import_request" */
+export type ImportRequestStddevSampOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type ImportRequestSumFields = {
+  readonly __typename?: "import_request_sum_fields"
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "import_request" */
+export type ImportRequestSumOrderBy = {
+  readonly version?: Maybe<OrderBy>
 }
 
 /** update columns of table "import_request" */
@@ -5670,552 +5835,60 @@ export enum ImportRequestUpdateColumn {
   /** column name */
   CreatedTs = "created_ts",
   /** column name */
+  EverSucceeded = "ever_succeeded",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
   MostRecentAttemptTs = "most_recent_attempt_ts",
   /** column name */
-  SucceededEver = "succeeded_ever",
+  MostRecentSucceeded = "most_recent_succeeded",
+  /** column name */
+  MostRecentSummary = "most_recent_summary",
+  /** column name */
+  MostRecentTerminated = "most_recent_terminated",
+  /** column name */
+  PastFailures = "past_failures",
   /** column name */
   Vendor = "vendor",
   /** column name */
   VendorKey = "vendor_key",
-}
-
-/**
- * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
- *
- *
- * columns and relationships of "import_state"
- */
-export type ImportState = {
-  readonly __typename?: "import_state"
-  readonly blob: Scalars["jsonb"]
-  /** An array relationship */
-  readonly import_requests: ReadonlyArray<ImportRequest>
-  /** An aggregated array relationship */
-  readonly import_requests_aggregate: ImportRequestAggregate
-  readonly most_recent_attempt_ts: Scalars["timestamptz"]
-  readonly terminated: Scalars["Boolean"]
-  readonly vendor: Scalars["String"]
-  /** an API key, or some other credential for loading date from the vendor */
-  readonly vendor_key: Scalars["String"]
-}
-
-/**
- * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
- *
- *
- * columns and relationships of "import_state"
- */
-export type ImportStateBlobArgs = {
-  path?: Maybe<Scalars["String"]>
-}
-
-/**
- * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
- *
- *
- * columns and relationships of "import_state"
- */
-export type ImportStateImportRequestsArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportRequestOrderBy>>
-  where?: Maybe<ImportRequestBoolExp>
-}
-
-/**
- * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
- *
- *
- * columns and relationships of "import_state"
- */
-export type ImportStateImportRequestsAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportRequestOrderBy>>
-  where?: Maybe<ImportRequestBoolExp>
-}
-
-/** aggregated selection of "import_state" */
-export type ImportStateAggregate = {
-  readonly __typename?: "import_state_aggregate"
-  readonly aggregate?: Maybe<ImportStateAggregateFields>
-  readonly nodes: ReadonlyArray<ImportState>
-}
-
-/** aggregate fields of "import_state" */
-export type ImportStateAggregateFields = {
-  readonly __typename?: "import_state_aggregate_fields"
-  readonly count?: Maybe<Scalars["Int"]>
-  readonly max?: Maybe<ImportStateMaxFields>
-  readonly min?: Maybe<ImportStateMinFields>
-}
-
-/** aggregate fields of "import_state" */
-export type ImportStateAggregateFieldsCountArgs = {
-  columns?: Maybe<ReadonlyArray<ImportStateSelectColumn>>
-  distinct?: Maybe<Scalars["Boolean"]>
-}
-
-/** order by aggregate values of table "import_state" */
-export type ImportStateAggregateOrderBy = {
-  readonly count?: Maybe<OrderBy>
-  readonly max?: Maybe<ImportStateMaxOrderBy>
-  readonly min?: Maybe<ImportStateMinOrderBy>
-}
-
-/** append existing jsonb value of filtered columns with new jsonb value */
-export type ImportStateAppendInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-}
-
-/** input type for inserting array relation for remote table "import_state" */
-export type ImportStateArrRelInsertInput = {
-  readonly data: ReadonlyArray<ImportStateInsertInput>
-  readonly on_conflict?: Maybe<ImportStateOnConflict>
-}
-
-/** columns and relationships of "import_state_blob_revision" */
-export type ImportStateBlobRevision = {
-  readonly __typename?: "import_state_blob_revision"
-  readonly blob: Scalars["jsonb"]
-  readonly revision: Scalars["Int"]
-  readonly revision_ts: Scalars["timestamptz"]
-  readonly vendor: Scalars["String"]
-  readonly vendor_key: Scalars["String"]
-}
-
-/** columns and relationships of "import_state_blob_revision" */
-export type ImportStateBlobRevisionBlobArgs = {
-  path?: Maybe<Scalars["String"]>
-}
-
-/** aggregated selection of "import_state_blob_revision" */
-export type ImportStateBlobRevisionAggregate = {
-  readonly __typename?: "import_state_blob_revision_aggregate"
-  readonly aggregate?: Maybe<ImportStateBlobRevisionAggregateFields>
-  readonly nodes: ReadonlyArray<ImportStateBlobRevision>
-}
-
-/** aggregate fields of "import_state_blob_revision" */
-export type ImportStateBlobRevisionAggregateFields = {
-  readonly __typename?: "import_state_blob_revision_aggregate_fields"
-  readonly avg?: Maybe<ImportStateBlobRevisionAvgFields>
-  readonly count?: Maybe<Scalars["Int"]>
-  readonly max?: Maybe<ImportStateBlobRevisionMaxFields>
-  readonly min?: Maybe<ImportStateBlobRevisionMinFields>
-  readonly stddev?: Maybe<ImportStateBlobRevisionStddevFields>
-  readonly stddev_pop?: Maybe<ImportStateBlobRevisionStddevPopFields>
-  readonly stddev_samp?: Maybe<ImportStateBlobRevisionStddevSampFields>
-  readonly sum?: Maybe<ImportStateBlobRevisionSumFields>
-  readonly var_pop?: Maybe<ImportStateBlobRevisionVarPopFields>
-  readonly var_samp?: Maybe<ImportStateBlobRevisionVarSampFields>
-  readonly variance?: Maybe<ImportStateBlobRevisionVarianceFields>
-}
-
-/** aggregate fields of "import_state_blob_revision" */
-export type ImportStateBlobRevisionAggregateFieldsCountArgs = {
-  columns?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
-  distinct?: Maybe<Scalars["Boolean"]>
-}
-
-/** order by aggregate values of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionAggregateOrderBy = {
-  readonly avg?: Maybe<ImportStateBlobRevisionAvgOrderBy>
-  readonly count?: Maybe<OrderBy>
-  readonly max?: Maybe<ImportStateBlobRevisionMaxOrderBy>
-  readonly min?: Maybe<ImportStateBlobRevisionMinOrderBy>
-  readonly stddev?: Maybe<ImportStateBlobRevisionStddevOrderBy>
-  readonly stddev_pop?: Maybe<ImportStateBlobRevisionStddevPopOrderBy>
-  readonly stddev_samp?: Maybe<ImportStateBlobRevisionStddevSampOrderBy>
-  readonly sum?: Maybe<ImportStateBlobRevisionSumOrderBy>
-  readonly var_pop?: Maybe<ImportStateBlobRevisionVarPopOrderBy>
-  readonly var_samp?: Maybe<ImportStateBlobRevisionVarSampOrderBy>
-  readonly variance?: Maybe<ImportStateBlobRevisionVarianceOrderBy>
-}
-
-/** append existing jsonb value of filtered columns with new jsonb value */
-export type ImportStateBlobRevisionAppendInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-}
-
-/** input type for inserting array relation for remote table "import_state_blob_revision" */
-export type ImportStateBlobRevisionArrRelInsertInput = {
-  readonly data: ReadonlyArray<ImportStateBlobRevisionInsertInput>
-}
-
-/** aggregate avg on columns */
-export type ImportStateBlobRevisionAvgFields = {
-  readonly __typename?: "import_state_blob_revision_avg_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
-}
-
-/** order by avg() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionAvgOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-}
-
-/** Boolean expression to filter rows from the table "import_state_blob_revision". All fields are combined with a logical 'AND'. */
-export type ImportStateBlobRevisionBoolExp = {
-  readonly _and?: Maybe<ReadonlyArray<Maybe<ImportStateBlobRevisionBoolExp>>>
-  readonly _not?: Maybe<ImportStateBlobRevisionBoolExp>
-  readonly _or?: Maybe<ReadonlyArray<Maybe<ImportStateBlobRevisionBoolExp>>>
-  readonly blob?: Maybe<JsonbComparisonExp>
-  readonly revision?: Maybe<IntComparisonExp>
-  readonly revision_ts?: Maybe<TimestamptzComparisonExp>
-  readonly vendor?: Maybe<StringComparisonExp>
-  readonly vendor_key?: Maybe<StringComparisonExp>
-}
-
-/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-export type ImportStateBlobRevisionDeleteAtPathInput = {
-  readonly blob?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
-}
-
-/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-export type ImportStateBlobRevisionDeleteElemInput = {
-  readonly blob?: Maybe<Scalars["Int"]>
-}
-
-/** delete key/value pair or string element. key/value pairs are matched based on their key value */
-export type ImportStateBlobRevisionDeleteKeyInput = {
-  readonly blob?: Maybe<Scalars["String"]>
-}
-
-/** input type for incrementing integer column in table "import_state_blob_revision" */
-export type ImportStateBlobRevisionIncInput = {
-  readonly revision?: Maybe<Scalars["Int"]>
-}
-
-/** input type for inserting data into table "import_state_blob_revision" */
-export type ImportStateBlobRevisionInsertInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly revision?: Maybe<Scalars["Int"]>
-  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** aggregate max on columns */
-export type ImportStateBlobRevisionMaxFields = {
-  readonly __typename?: "import_state_blob_revision_max_fields"
-  readonly revision?: Maybe<Scalars["Int"]>
-  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** order by max() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionMaxOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-  readonly revision_ts?: Maybe<OrderBy>
-  readonly vendor?: Maybe<OrderBy>
-  readonly vendor_key?: Maybe<OrderBy>
-}
-
-/** aggregate min on columns */
-export type ImportStateBlobRevisionMinFields = {
-  readonly __typename?: "import_state_blob_revision_min_fields"
-  readonly revision?: Maybe<Scalars["Int"]>
-  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** order by min() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionMinOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-  readonly revision_ts?: Maybe<OrderBy>
-  readonly vendor?: Maybe<OrderBy>
-  readonly vendor_key?: Maybe<OrderBy>
-}
-
-/** response of any mutation on the table "import_state_blob_revision" */
-export type ImportStateBlobRevisionMutationResponse = {
-  readonly __typename?: "import_state_blob_revision_mutation_response"
-  /** number of affected rows by the mutation */
-  readonly affected_rows: Scalars["Int"]
-  /** data of the affected rows by the mutation */
-  readonly returning: ReadonlyArray<ImportStateBlobRevision>
-}
-
-/** input type for inserting object relation for remote table "import_state_blob_revision" */
-export type ImportStateBlobRevisionObjRelInsertInput = {
-  readonly data: ImportStateBlobRevisionInsertInput
-}
-
-/** ordering options when selecting data from "import_state_blob_revision" */
-export type ImportStateBlobRevisionOrderBy = {
-  readonly blob?: Maybe<OrderBy>
-  readonly revision?: Maybe<OrderBy>
-  readonly revision_ts?: Maybe<OrderBy>
-  readonly vendor?: Maybe<OrderBy>
-  readonly vendor_key?: Maybe<OrderBy>
-}
-
-/** prepend existing jsonb value of filtered columns with new jsonb value */
-export type ImportStateBlobRevisionPrependInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-}
-
-/** select columns of table "import_state_blob_revision" */
-export enum ImportStateBlobRevisionSelectColumn {
   /** column name */
-  Blob = "blob",
-  /** column name */
-  Revision = "revision",
-  /** column name */
-  RevisionTs = "revision_ts",
-  /** column name */
-  Vendor = "vendor",
-  /** column name */
-  VendorKey = "vendor_key",
-}
-
-/** input type for updating data in table "import_state_blob_revision" */
-export type ImportStateBlobRevisionSetInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly revision?: Maybe<Scalars["Int"]>
-  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** aggregate stddev on columns */
-export type ImportStateBlobRevisionStddevFields = {
-  readonly __typename?: "import_state_blob_revision_stddev_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
-}
-
-/** order by stddev() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionStddevOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-}
-
-/** aggregate stddev_pop on columns */
-export type ImportStateBlobRevisionStddevPopFields = {
-  readonly __typename?: "import_state_blob_revision_stddev_pop_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
-}
-
-/** order by stddev_pop() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionStddevPopOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-}
-
-/** aggregate stddev_samp on columns */
-export type ImportStateBlobRevisionStddevSampFields = {
-  readonly __typename?: "import_state_blob_revision_stddev_samp_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
-}
-
-/** order by stddev_samp() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionStddevSampOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-}
-
-/** aggregate sum on columns */
-export type ImportStateBlobRevisionSumFields = {
-  readonly __typename?: "import_state_blob_revision_sum_fields"
-  readonly revision?: Maybe<Scalars["Int"]>
-}
-
-/** order by sum() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionSumOrderBy = {
-  readonly revision?: Maybe<OrderBy>
+  Version = "version",
 }
 
 /** aggregate var_pop on columns */
-export type ImportStateBlobRevisionVarPopFields = {
-  readonly __typename?: "import_state_blob_revision_var_pop_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
+export type ImportRequestVarPopFields = {
+  readonly __typename?: "import_request_var_pop_fields"
+  readonly version?: Maybe<Scalars["Float"]>
 }
 
-/** order by var_pop() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionVarPopOrderBy = {
-  readonly revision?: Maybe<OrderBy>
+/** order by var_pop() on columns of table "import_request" */
+export type ImportRequestVarPopOrderBy = {
+  readonly version?: Maybe<OrderBy>
 }
 
 /** aggregate var_samp on columns */
-export type ImportStateBlobRevisionVarSampFields = {
-  readonly __typename?: "import_state_blob_revision_var_samp_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
+export type ImportRequestVarSampFields = {
+  readonly __typename?: "import_request_var_samp_fields"
+  readonly version?: Maybe<Scalars["Float"]>
 }
 
-/** order by var_samp() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionVarSampOrderBy = {
-  readonly revision?: Maybe<OrderBy>
+/** order by var_samp() on columns of table "import_request" */
+export type ImportRequestVarSampOrderBy = {
+  readonly version?: Maybe<OrderBy>
 }
 
 /** aggregate variance on columns */
-export type ImportStateBlobRevisionVarianceFields = {
-  readonly __typename?: "import_state_blob_revision_variance_fields"
-  readonly revision?: Maybe<Scalars["Float"]>
+export type ImportRequestVarianceFields = {
+  readonly __typename?: "import_request_variance_fields"
+  readonly version?: Maybe<Scalars["Float"]>
 }
 
-/** order by variance() on columns of table "import_state_blob_revision" */
-export type ImportStateBlobRevisionVarianceOrderBy = {
-  readonly revision?: Maybe<OrderBy>
-}
-
-/** Boolean expression to filter rows from the table "import_state". All fields are combined with a logical 'AND'. */
-export type ImportStateBoolExp = {
-  readonly _and?: Maybe<ReadonlyArray<Maybe<ImportStateBoolExp>>>
-  readonly _not?: Maybe<ImportStateBoolExp>
-  readonly _or?: Maybe<ReadonlyArray<Maybe<ImportStateBoolExp>>>
-  readonly blob?: Maybe<JsonbComparisonExp>
-  readonly import_requests?: Maybe<ImportRequestBoolExp>
-  readonly most_recent_attempt_ts?: Maybe<TimestamptzComparisonExp>
-  readonly terminated?: Maybe<BooleanComparisonExp>
-  readonly vendor?: Maybe<StringComparisonExp>
-  readonly vendor_key?: Maybe<StringComparisonExp>
-}
-
-/** unique or primary key constraints on table "import_state" */
-export enum ImportStateConstraint {
-  /** unique or primary key constraint */
-  ImportStatePkey = "import_state_pkey",
-}
-
-/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-export type ImportStateDeleteAtPathInput = {
-  readonly blob?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
-}
-
-/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-export type ImportStateDeleteElemInput = {
-  readonly blob?: Maybe<Scalars["Int"]>
-}
-
-/** delete key/value pair or string element. key/value pairs are matched based on their key value */
-export type ImportStateDeleteKeyInput = {
-  readonly blob?: Maybe<Scalars["String"]>
-}
-
-/** input type for inserting data into table "import_state" */
-export type ImportStateInsertInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly import_requests?: Maybe<ImportRequestArrRelInsertInput>
-  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly terminated?: Maybe<Scalars["Boolean"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** aggregate max on columns */
-export type ImportStateMaxFields = {
-  readonly __typename?: "import_state_max_fields"
-  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** order by max() on columns of table "import_state" */
-export type ImportStateMaxOrderBy = {
-  readonly most_recent_attempt_ts?: Maybe<OrderBy>
-  readonly vendor?: Maybe<OrderBy>
-  readonly vendor_key?: Maybe<OrderBy>
-}
-
-/** aggregate min on columns */
-export type ImportStateMinFields = {
-  readonly __typename?: "import_state_min_fields"
-  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** order by min() on columns of table "import_state" */
-export type ImportStateMinOrderBy = {
-  readonly most_recent_attempt_ts?: Maybe<OrderBy>
-  readonly vendor?: Maybe<OrderBy>
-  readonly vendor_key?: Maybe<OrderBy>
-}
-
-/** response of any mutation on the table "import_state" */
-export type ImportStateMutationResponse = {
-  readonly __typename?: "import_state_mutation_response"
-  /** number of affected rows by the mutation */
-  readonly affected_rows: Scalars["Int"]
-  /** data of the affected rows by the mutation */
-  readonly returning: ReadonlyArray<ImportState>
-}
-
-/** input type for inserting object relation for remote table "import_state" */
-export type ImportStateObjRelInsertInput = {
-  readonly data: ImportStateInsertInput
-  readonly on_conflict?: Maybe<ImportStateOnConflict>
-}
-
-/** on conflict condition type for table "import_state" */
-export type ImportStateOnConflict = {
-  readonly constraint: ImportStateConstraint
-  readonly update_columns: ReadonlyArray<ImportStateUpdateColumn>
-  readonly where?: Maybe<ImportStateBoolExp>
-}
-
-/** ordering options when selecting data from "import_state" */
-export type ImportStateOrderBy = {
-  readonly blob?: Maybe<OrderBy>
-  readonly import_requests_aggregate?: Maybe<ImportRequestAggregateOrderBy>
-  readonly most_recent_attempt_ts?: Maybe<OrderBy>
-  readonly terminated?: Maybe<OrderBy>
-  readonly vendor?: Maybe<OrderBy>
-  readonly vendor_key?: Maybe<OrderBy>
-}
-
-/** primary key columns input for table: "import_state" */
-export type ImportStatePkColumnsInput = {
-  readonly vendor: Scalars["String"]
-  /** an API key, or some other credential for loading date from the vendor */
-  readonly vendor_key: Scalars["String"]
-}
-
-/** prepend existing jsonb value of filtered columns with new jsonb value */
-export type ImportStatePrependInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-}
-
-/** select columns of table "import_state" */
-export enum ImportStateSelectColumn {
-  /** column name */
-  Blob = "blob",
-  /** column name */
-  MostRecentAttemptTs = "most_recent_attempt_ts",
-  /** column name */
-  Terminated = "terminated",
-  /** column name */
-  Vendor = "vendor",
-  /** column name */
-  VendorKey = "vendor_key",
-}
-
-/** input type for updating data in table "import_state" */
-export type ImportStateSetInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly terminated?: Maybe<Scalars["Boolean"]>
-  readonly vendor?: Maybe<Scalars["String"]>
-  readonly vendor_key?: Maybe<Scalars["String"]>
-}
-
-/** update columns of table "import_state" */
-export enum ImportStateUpdateColumn {
-  /** column name */
-  Blob = "blob",
-  /** column name */
-  MostRecentAttemptTs = "most_recent_attempt_ts",
-  /** column name */
-  Terminated = "terminated",
-  /** column name */
-  Vendor = "vendor",
-  /** column name */
-  VendorKey = "vendor_key",
+/** order by variance() on columns of table "import_request" */
+export type ImportRequestVarianceOrderBy = {
+  readonly version?: Maybe<OrderBy>
 }
 
 /**
@@ -10279,12 +9952,6 @@ export type MutationRoot = {
   readonly delete_import_request?: Maybe<ImportRequestMutationResponse>
   /** delete single row from the table: "import_request" */
   readonly delete_import_request_by_pk?: Maybe<ImportRequest>
-  /** delete data from the table: "import_state" */
-  readonly delete_import_state?: Maybe<ImportStateMutationResponse>
-  /** delete data from the table: "import_state_blob_revision" */
-  readonly delete_import_state_blob_revision?: Maybe<ImportStateBlobRevisionMutationResponse>
-  /** delete single row from the table: "import_state" */
-  readonly delete_import_state_by_pk?: Maybe<ImportState>
   /** delete data from the table: "invoice" */
   readonly delete_invoice?: Maybe<InvoiceMutationResponse>
   /** delete data from the table: "invoice_activity" */
@@ -10337,6 +10004,14 @@ export type MutationRoot = {
   readonly delete_time_zone?: Maybe<TimeZoneMutationResponse>
   /** delete single row from the table: "time_zone" */
   readonly delete_time_zone_by_pk?: Maybe<TimeZone>
+  /** delete data from the table: "vendor_import_state" */
+  readonly delete_vendor_import_state?: Maybe<VendorImportStateMutationResponse>
+  /** delete data from the table: "vendor_import_state_blob_revision" */
+  readonly delete_vendor_import_state_blob_revision?: Maybe<
+    VendorImportStateBlobRevisionMutationResponse
+  >
+  /** delete single row from the table: "vendor_import_state" */
+  readonly delete_vendor_import_state_by_pk?: Maybe<VendorImportState>
   /** insert data into the table: "activity" */
   readonly insert_activity?: Maybe<ActivityMutationResponse>
   /** insert a single row into the table: "activity" */
@@ -10409,14 +10084,6 @@ export type MutationRoot = {
   readonly insert_import_request?: Maybe<ImportRequestMutationResponse>
   /** insert a single row into the table: "import_request" */
   readonly insert_import_request_one?: Maybe<ImportRequest>
-  /** insert data into the table: "import_state" */
-  readonly insert_import_state?: Maybe<ImportStateMutationResponse>
-  /** insert data into the table: "import_state_blob_revision" */
-  readonly insert_import_state_blob_revision?: Maybe<ImportStateBlobRevisionMutationResponse>
-  /** insert a single row into the table: "import_state_blob_revision" */
-  readonly insert_import_state_blob_revision_one?: Maybe<ImportStateBlobRevision>
-  /** insert a single row into the table: "import_state" */
-  readonly insert_import_state_one?: Maybe<ImportState>
   /** insert data into the table: "invoice" */
   readonly insert_invoice?: Maybe<InvoiceMutationResponse>
   /** insert data into the table: "invoice_activity" */
@@ -10469,6 +10136,16 @@ export type MutationRoot = {
   readonly insert_time_zone?: Maybe<TimeZoneMutationResponse>
   /** insert a single row into the table: "time_zone" */
   readonly insert_time_zone_one?: Maybe<TimeZone>
+  /** insert data into the table: "vendor_import_state" */
+  readonly insert_vendor_import_state?: Maybe<VendorImportStateMutationResponse>
+  /** insert data into the table: "vendor_import_state_blob_revision" */
+  readonly insert_vendor_import_state_blob_revision?: Maybe<
+    VendorImportStateBlobRevisionMutationResponse
+  >
+  /** insert a single row into the table: "vendor_import_state_blob_revision" */
+  readonly insert_vendor_import_state_blob_revision_one?: Maybe<VendorImportStateBlobRevision>
+  /** insert a single row into the table: "vendor_import_state" */
+  readonly insert_vendor_import_state_one?: Maybe<VendorImportState>
   /** update data of the table: "activity" */
   readonly update_activity?: Maybe<ActivityMutationResponse>
   /** update single row of the table: "activity" */
@@ -10541,12 +10218,6 @@ export type MutationRoot = {
   readonly update_import_request?: Maybe<ImportRequestMutationResponse>
   /** update single row of the table: "import_request" */
   readonly update_import_request_by_pk?: Maybe<ImportRequest>
-  /** update data of the table: "import_state" */
-  readonly update_import_state?: Maybe<ImportStateMutationResponse>
-  /** update data of the table: "import_state_blob_revision" */
-  readonly update_import_state_blob_revision?: Maybe<ImportStateBlobRevisionMutationResponse>
-  /** update single row of the table: "import_state" */
-  readonly update_import_state_by_pk?: Maybe<ImportState>
   /** update data of the table: "invoice" */
   readonly update_invoice?: Maybe<InvoiceMutationResponse>
   /** update data of the table: "invoice_activity" */
@@ -10599,6 +10270,14 @@ export type MutationRoot = {
   readonly update_time_zone?: Maybe<TimeZoneMutationResponse>
   /** update single row of the table: "time_zone" */
   readonly update_time_zone_by_pk?: Maybe<TimeZone>
+  /** update data of the table: "vendor_import_state" */
+  readonly update_vendor_import_state?: Maybe<VendorImportStateMutationResponse>
+  /** update data of the table: "vendor_import_state_blob_revision" */
+  readonly update_vendor_import_state_blob_revision?: Maybe<
+    VendorImportStateBlobRevisionMutationResponse
+  >
+  /** update single row of the table: "vendor_import_state" */
+  readonly update_vendor_import_state_by_pk?: Maybe<VendorImportState>
 }
 
 /** mutation root */
@@ -10780,22 +10459,6 @@ export type MutationRootDeleteImportRequestByPkArgs = {
 }
 
 /** mutation root */
-export type MutationRootDeleteImportStateArgs = {
-  where: ImportStateBoolExp
-}
-
-/** mutation root */
-export type MutationRootDeleteImportStateBlobRevisionArgs = {
-  where: ImportStateBlobRevisionBoolExp
-}
-
-/** mutation root */
-export type MutationRootDeleteImportStateByPkArgs = {
-  vendor: Scalars["String"]
-  vendor_key: Scalars["String"]
-}
-
-/** mutation root */
 export type MutationRootDeleteInvoiceArgs = {
   where: InvoiceBoolExp
 }
@@ -10930,6 +10593,22 @@ export type MutationRootDeleteTimeZoneArgs = {
 export type MutationRootDeleteTimeZoneByPkArgs = {
   latitude: Scalars["numeric"]
   longitude: Scalars["numeric"]
+}
+
+/** mutation root */
+export type MutationRootDeleteVendorImportStateArgs = {
+  where: VendorImportStateBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteVendorImportStateBlobRevisionArgs = {
+  where: VendorImportStateBlobRevisionBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteVendorImportStateByPkArgs = {
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
 }
 
 /** mutation root */
@@ -11137,28 +10816,6 @@ export type MutationRootInsertImportRequestOneArgs = {
 }
 
 /** mutation root */
-export type MutationRootInsertImportStateArgs = {
-  objects: ReadonlyArray<ImportStateInsertInput>
-  on_conflict?: Maybe<ImportStateOnConflict>
-}
-
-/** mutation root */
-export type MutationRootInsertImportStateBlobRevisionArgs = {
-  objects: ReadonlyArray<ImportStateBlobRevisionInsertInput>
-}
-
-/** mutation root */
-export type MutationRootInsertImportStateBlobRevisionOneArgs = {
-  object: ImportStateBlobRevisionInsertInput
-}
-
-/** mutation root */
-export type MutationRootInsertImportStateOneArgs = {
-  object: ImportStateInsertInput
-  on_conflict?: Maybe<ImportStateOnConflict>
-}
-
-/** mutation root */
 export type MutationRootInsertInvoiceArgs = {
   objects: ReadonlyArray<InvoiceInsertInput>
   on_conflict?: Maybe<InvoiceOnConflict>
@@ -11312,6 +10969,28 @@ export type MutationRootInsertTimeZoneArgs = {
 export type MutationRootInsertTimeZoneOneArgs = {
   object: TimeZoneInsertInput
   on_conflict?: Maybe<TimeZoneOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertVendorImportStateArgs = {
+  objects: ReadonlyArray<VendorImportStateInsertInput>
+  on_conflict?: Maybe<VendorImportStateOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertVendorImportStateBlobRevisionArgs = {
+  objects: ReadonlyArray<VendorImportStateBlobRevisionInsertInput>
+}
+
+/** mutation root */
+export type MutationRootInsertVendorImportStateBlobRevisionOneArgs = {
+  object: VendorImportStateBlobRevisionInsertInput
+}
+
+/** mutation root */
+export type MutationRootInsertVendorImportStateOneArgs = {
+  object: VendorImportStateInsertInput
+  on_conflict?: Maybe<VendorImportStateOnConflict>
 }
 
 /** mutation root */
@@ -11648,48 +11327,26 @@ export type MutationRootUpdateHostfullyRealtyRevisionByPkArgs = {
 
 /** mutation root */
 export type MutationRootUpdateImportRequestArgs = {
+  _append?: Maybe<ImportRequestAppendInput>
+  _delete_at_path?: Maybe<ImportRequestDeleteAtPathInput>
+  _delete_elem?: Maybe<ImportRequestDeleteElemInput>
+  _delete_key?: Maybe<ImportRequestDeleteKeyInput>
+  _inc?: Maybe<ImportRequestIncInput>
+  _prepend?: Maybe<ImportRequestPrependInput>
   _set?: Maybe<ImportRequestSetInput>
   where: ImportRequestBoolExp
 }
 
 /** mutation root */
 export type MutationRootUpdateImportRequestByPkArgs = {
+  _append?: Maybe<ImportRequestAppendInput>
+  _delete_at_path?: Maybe<ImportRequestDeleteAtPathInput>
+  _delete_elem?: Maybe<ImportRequestDeleteElemInput>
+  _delete_key?: Maybe<ImportRequestDeleteKeyInput>
+  _inc?: Maybe<ImportRequestIncInput>
+  _prepend?: Maybe<ImportRequestPrependInput>
   _set?: Maybe<ImportRequestSetInput>
   pk_columns: ImportRequestPkColumnsInput
-}
-
-/** mutation root */
-export type MutationRootUpdateImportStateArgs = {
-  _append?: Maybe<ImportStateAppendInput>
-  _delete_at_path?: Maybe<ImportStateDeleteAtPathInput>
-  _delete_elem?: Maybe<ImportStateDeleteElemInput>
-  _delete_key?: Maybe<ImportStateDeleteKeyInput>
-  _prepend?: Maybe<ImportStatePrependInput>
-  _set?: Maybe<ImportStateSetInput>
-  where: ImportStateBoolExp
-}
-
-/** mutation root */
-export type MutationRootUpdateImportStateBlobRevisionArgs = {
-  _append?: Maybe<ImportStateBlobRevisionAppendInput>
-  _delete_at_path?: Maybe<ImportStateBlobRevisionDeleteAtPathInput>
-  _delete_elem?: Maybe<ImportStateBlobRevisionDeleteElemInput>
-  _delete_key?: Maybe<ImportStateBlobRevisionDeleteKeyInput>
-  _inc?: Maybe<ImportStateBlobRevisionIncInput>
-  _prepend?: Maybe<ImportStateBlobRevisionPrependInput>
-  _set?: Maybe<ImportStateBlobRevisionSetInput>
-  where: ImportStateBlobRevisionBoolExp
-}
-
-/** mutation root */
-export type MutationRootUpdateImportStateByPkArgs = {
-  _append?: Maybe<ImportStateAppendInput>
-  _delete_at_path?: Maybe<ImportStateDeleteAtPathInput>
-  _delete_elem?: Maybe<ImportStateDeleteElemInput>
-  _delete_key?: Maybe<ImportStateDeleteKeyInput>
-  _prepend?: Maybe<ImportStatePrependInput>
-  _set?: Maybe<ImportStateSetInput>
-  pk_columns: ImportStatePkColumnsInput
 }
 
 /** mutation root */
@@ -11930,6 +11587,42 @@ export type MutationRootUpdateTimeZoneByPkArgs = {
   pk_columns: TimeZonePkColumnsInput
 }
 
+/** mutation root */
+export type MutationRootUpdateVendorImportStateArgs = {
+  _append?: Maybe<VendorImportStateAppendInput>
+  _delete_at_path?: Maybe<VendorImportStateDeleteAtPathInput>
+  _delete_elem?: Maybe<VendorImportStateDeleteElemInput>
+  _delete_key?: Maybe<VendorImportStateDeleteKeyInput>
+  _inc?: Maybe<VendorImportStateIncInput>
+  _prepend?: Maybe<VendorImportStatePrependInput>
+  _set?: Maybe<VendorImportStateSetInput>
+  where: VendorImportStateBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateVendorImportStateBlobRevisionArgs = {
+  _append?: Maybe<VendorImportStateBlobRevisionAppendInput>
+  _delete_at_path?: Maybe<VendorImportStateBlobRevisionDeleteAtPathInput>
+  _delete_elem?: Maybe<VendorImportStateBlobRevisionDeleteElemInput>
+  _delete_key?: Maybe<VendorImportStateBlobRevisionDeleteKeyInput>
+  _inc?: Maybe<VendorImportStateBlobRevisionIncInput>
+  _prepend?: Maybe<VendorImportStateBlobRevisionPrependInput>
+  _set?: Maybe<VendorImportStateBlobRevisionSetInput>
+  where: VendorImportStateBlobRevisionBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateVendorImportStateByPkArgs = {
+  _append?: Maybe<VendorImportStateAppendInput>
+  _delete_at_path?: Maybe<VendorImportStateDeleteAtPathInput>
+  _delete_elem?: Maybe<VendorImportStateDeleteElemInput>
+  _delete_key?: Maybe<VendorImportStateDeleteKeyInput>
+  _inc?: Maybe<VendorImportStateIncInput>
+  _prepend?: Maybe<VendorImportStatePrependInput>
+  _set?: Maybe<VendorImportStateSetInput>
+  pk_columns: VendorImportStatePkColumnsInput
+}
+
 /** expression to compare columns of type numeric. All fields are combined with logical 'AND'. */
 export type NumericComparisonExp = {
   readonly _eq?: Maybe<Scalars["numeric"]>
@@ -12064,16 +11757,6 @@ export type QueryRoot = {
   readonly import_request_aggregate: ImportRequestAggregate
   /** fetch data from the table: "import_request" using primary key columns */
   readonly import_request_by_pk?: Maybe<ImportRequest>
-  /** fetch data from the table: "import_state" */
-  readonly import_state: ReadonlyArray<ImportState>
-  /** fetch aggregated fields from the table: "import_state" */
-  readonly import_state_aggregate: ImportStateAggregate
-  /** fetch data from the table: "import_state_blob_revision" */
-  readonly import_state_blob_revision: ReadonlyArray<ImportStateBlobRevision>
-  /** fetch aggregated fields from the table: "import_state_blob_revision" */
-  readonly import_state_blob_revision_aggregate: ImportStateBlobRevisionAggregate
-  /** fetch data from the table: "import_state" using primary key columns */
-  readonly import_state_by_pk?: Maybe<ImportState>
   /** fetch data from the table: "invoice" */
   readonly invoice: ReadonlyArray<Invoice>
   /** fetch data from the table: "invoice_activity" */
@@ -12152,6 +11835,16 @@ export type QueryRoot = {
   readonly time_zone_aggregate: TimeZoneAggregate
   /** fetch data from the table: "time_zone" using primary key columns */
   readonly time_zone_by_pk?: Maybe<TimeZone>
+  /** fetch data from the table: "vendor_import_state" */
+  readonly vendor_import_state: ReadonlyArray<VendorImportState>
+  /** fetch aggregated fields from the table: "vendor_import_state" */
+  readonly vendor_import_state_aggregate: VendorImportStateAggregate
+  /** fetch data from the table: "vendor_import_state_blob_revision" */
+  readonly vendor_import_state_blob_revision: ReadonlyArray<VendorImportStateBlobRevision>
+  /** fetch aggregated fields from the table: "vendor_import_state_blob_revision" */
+  readonly vendor_import_state_blob_revision_aggregate: VendorImportStateBlobRevisionAggregate
+  /** fetch data from the table: "vendor_import_state" using primary key columns */
+  readonly vendor_import_state_by_pk?: Maybe<VendorImportState>
 }
 
 /** query root */
@@ -12554,48 +12247,6 @@ export type QueryRootImportRequestByPkArgs = {
 }
 
 /** query root */
-export type QueryRootImportStateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateOrderBy>>
-  where?: Maybe<ImportStateBoolExp>
-}
-
-/** query root */
-export type QueryRootImportStateAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateOrderBy>>
-  where?: Maybe<ImportStateBoolExp>
-}
-
-/** query root */
-export type QueryRootImportStateBlobRevisionArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateBlobRevisionOrderBy>>
-  where?: Maybe<ImportStateBlobRevisionBoolExp>
-}
-
-/** query root */
-export type QueryRootImportStateBlobRevisionAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateBlobRevisionOrderBy>>
-  where?: Maybe<ImportStateBlobRevisionBoolExp>
-}
-
-/** query root */
-export type QueryRootImportStateByPkArgs = {
-  vendor: Scalars["String"]
-  vendor_key: Scalars["String"]
-}
-
-/** query root */
 export type QueryRootInvoiceArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -12899,6 +12550,48 @@ export type QueryRootTimeZoneAggregateArgs = {
 export type QueryRootTimeZoneByPkArgs = {
   latitude: Scalars["numeric"]
   longitude: Scalars["numeric"]
+}
+
+/** query root */
+export type QueryRootVendorImportStateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateOrderBy>>
+  where?: Maybe<VendorImportStateBoolExp>
+}
+
+/** query root */
+export type QueryRootVendorImportStateAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateOrderBy>>
+  where?: Maybe<VendorImportStateBoolExp>
+}
+
+/** query root */
+export type QueryRootVendorImportStateBlobRevisionArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionOrderBy>>
+  where?: Maybe<VendorImportStateBlobRevisionBoolExp>
+}
+
+/** query root */
+export type QueryRootVendorImportStateBlobRevisionAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionOrderBy>>
+  where?: Maybe<VendorImportStateBlobRevisionBoolExp>
+}
+
+/** query root */
+export type QueryRootVendorImportStateByPkArgs = {
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
 }
 
 /**
@@ -14025,16 +13718,6 @@ export type SubscriptionRoot = {
   readonly import_request_aggregate: ImportRequestAggregate
   /** fetch data from the table: "import_request" using primary key columns */
   readonly import_request_by_pk?: Maybe<ImportRequest>
-  /** fetch data from the table: "import_state" */
-  readonly import_state: ReadonlyArray<ImportState>
-  /** fetch aggregated fields from the table: "import_state" */
-  readonly import_state_aggregate: ImportStateAggregate
-  /** fetch data from the table: "import_state_blob_revision" */
-  readonly import_state_blob_revision: ReadonlyArray<ImportStateBlobRevision>
-  /** fetch aggregated fields from the table: "import_state_blob_revision" */
-  readonly import_state_blob_revision_aggregate: ImportStateBlobRevisionAggregate
-  /** fetch data from the table: "import_state" using primary key columns */
-  readonly import_state_by_pk?: Maybe<ImportState>
   /** fetch data from the table: "invoice" */
   readonly invoice: ReadonlyArray<Invoice>
   /** fetch data from the table: "invoice_activity" */
@@ -14113,6 +13796,16 @@ export type SubscriptionRoot = {
   readonly time_zone_aggregate: TimeZoneAggregate
   /** fetch data from the table: "time_zone" using primary key columns */
   readonly time_zone_by_pk?: Maybe<TimeZone>
+  /** fetch data from the table: "vendor_import_state" */
+  readonly vendor_import_state: ReadonlyArray<VendorImportState>
+  /** fetch aggregated fields from the table: "vendor_import_state" */
+  readonly vendor_import_state_aggregate: VendorImportStateAggregate
+  /** fetch data from the table: "vendor_import_state_blob_revision" */
+  readonly vendor_import_state_blob_revision: ReadonlyArray<VendorImportStateBlobRevision>
+  /** fetch aggregated fields from the table: "vendor_import_state_blob_revision" */
+  readonly vendor_import_state_blob_revision_aggregate: VendorImportStateBlobRevisionAggregate
+  /** fetch data from the table: "vendor_import_state" using primary key columns */
+  readonly vendor_import_state_by_pk?: Maybe<VendorImportState>
 }
 
 /** subscription root */
@@ -14515,48 +14208,6 @@ export type SubscriptionRootImportRequestByPkArgs = {
 }
 
 /** subscription root */
-export type SubscriptionRootImportStateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateOrderBy>>
-  where?: Maybe<ImportStateBoolExp>
-}
-
-/** subscription root */
-export type SubscriptionRootImportStateAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateOrderBy>>
-  where?: Maybe<ImportStateBoolExp>
-}
-
-/** subscription root */
-export type SubscriptionRootImportStateBlobRevisionArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateBlobRevisionOrderBy>>
-  where?: Maybe<ImportStateBlobRevisionBoolExp>
-}
-
-/** subscription root */
-export type SubscriptionRootImportStateBlobRevisionAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
-  limit?: Maybe<Scalars["Int"]>
-  offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateBlobRevisionOrderBy>>
-  where?: Maybe<ImportStateBlobRevisionBoolExp>
-}
-
-/** subscription root */
-export type SubscriptionRootImportStateByPkArgs = {
-  vendor: Scalars["String"]
-  vendor_key: Scalars["String"]
-}
-
-/** subscription root */
 export type SubscriptionRootInvoiceArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -14860,6 +14511,48 @@ export type SubscriptionRootTimeZoneAggregateArgs = {
 export type SubscriptionRootTimeZoneByPkArgs = {
   latitude: Scalars["numeric"]
   longitude: Scalars["numeric"]
+}
+
+/** subscription root */
+export type SubscriptionRootVendorImportStateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateOrderBy>>
+  where?: Maybe<VendorImportStateBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootVendorImportStateAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateOrderBy>>
+  where?: Maybe<VendorImportStateBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootVendorImportStateBlobRevisionArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionOrderBy>>
+  where?: Maybe<VendorImportStateBlobRevisionBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootVendorImportStateBlobRevisionAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionOrderBy>>
+  where?: Maybe<VendorImportStateBlobRevisionBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootVendorImportStateByPkArgs = {
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
 }
 
 /**
@@ -15178,6 +14871,679 @@ export type UuidComparisonExp = {
   readonly _nin?: Maybe<ReadonlyArray<Scalars["uuid"]>>
 }
 
+/**
+ * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
+ *
+ *
+ * columns and relationships of "vendor_import_state"
+ */
+export type VendorImportState = {
+  readonly __typename?: "vendor_import_state"
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly ever_succeeded: Scalars["Boolean"]
+  /** An array relationship */
+  readonly import_requests: ReadonlyArray<ImportRequest>
+  /** An aggregated array relationship */
+  readonly import_requests_aggregate: ImportRequestAggregate
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_succeeded: Scalars["Boolean"]
+  readonly most_recent_terminated: Scalars["Boolean"]
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
+  readonly version: Scalars["Int"]
+}
+
+/**
+ * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
+ *
+ *
+ * columns and relationships of "vendor_import_state"
+ */
+export type VendorImportStateBlobArgs = {
+  path?: Maybe<Scalars["String"]>
+}
+
+/**
+ * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
+ *
+ *
+ * columns and relationships of "vendor_import_state"
+ */
+export type VendorImportStateImportRequestsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRequestOrderBy>>
+  where?: Maybe<ImportRequestBoolExp>
+}
+
+/**
+ * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
+ *
+ *
+ * columns and relationships of "vendor_import_state"
+ */
+export type VendorImportStateImportRequestsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRequestOrderBy>>
+  where?: Maybe<ImportRequestBoolExp>
+}
+
+/** aggregated selection of "vendor_import_state" */
+export type VendorImportStateAggregate = {
+  readonly __typename?: "vendor_import_state_aggregate"
+  readonly aggregate?: Maybe<VendorImportStateAggregateFields>
+  readonly nodes: ReadonlyArray<VendorImportState>
+}
+
+/** aggregate fields of "vendor_import_state" */
+export type VendorImportStateAggregateFields = {
+  readonly __typename?: "vendor_import_state_aggregate_fields"
+  readonly avg?: Maybe<VendorImportStateAvgFields>
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<VendorImportStateMaxFields>
+  readonly min?: Maybe<VendorImportStateMinFields>
+  readonly stddev?: Maybe<VendorImportStateStddevFields>
+  readonly stddev_pop?: Maybe<VendorImportStateStddevPopFields>
+  readonly stddev_samp?: Maybe<VendorImportStateStddevSampFields>
+  readonly sum?: Maybe<VendorImportStateSumFields>
+  readonly var_pop?: Maybe<VendorImportStateVarPopFields>
+  readonly var_samp?: Maybe<VendorImportStateVarSampFields>
+  readonly variance?: Maybe<VendorImportStateVarianceFields>
+}
+
+/** aggregate fields of "vendor_import_state" */
+export type VendorImportStateAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<VendorImportStateSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "vendor_import_state" */
+export type VendorImportStateAggregateOrderBy = {
+  readonly avg?: Maybe<VendorImportStateAvgOrderBy>
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<VendorImportStateMaxOrderBy>
+  readonly min?: Maybe<VendorImportStateMinOrderBy>
+  readonly stddev?: Maybe<VendorImportStateStddevOrderBy>
+  readonly stddev_pop?: Maybe<VendorImportStateStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<VendorImportStateStddevSampOrderBy>
+  readonly sum?: Maybe<VendorImportStateSumOrderBy>
+  readonly var_pop?: Maybe<VendorImportStateVarPopOrderBy>
+  readonly var_samp?: Maybe<VendorImportStateVarSampOrderBy>
+  readonly variance?: Maybe<VendorImportStateVarianceOrderBy>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type VendorImportStateAppendInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+}
+
+/** input type for inserting array relation for remote table "vendor_import_state" */
+export type VendorImportStateArrRelInsertInput = {
+  readonly data: ReadonlyArray<VendorImportStateInsertInput>
+  readonly on_conflict?: Maybe<VendorImportStateOnConflict>
+}
+
+/** aggregate avg on columns */
+export type VendorImportStateAvgFields = {
+  readonly __typename?: "vendor_import_state_avg_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "vendor_import_state" */
+export type VendorImportStateAvgOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** columns and relationships of "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevision = {
+  readonly __typename?: "vendor_import_state_blob_revision"
+  readonly blob: Scalars["jsonb"]
+  readonly revision: Scalars["Int"]
+  readonly revision_ts: Scalars["timestamptz"]
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
+}
+
+/** columns and relationships of "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionBlobArgs = {
+  path?: Maybe<Scalars["String"]>
+}
+
+/** aggregated selection of "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionAggregate = {
+  readonly __typename?: "vendor_import_state_blob_revision_aggregate"
+  readonly aggregate?: Maybe<VendorImportStateBlobRevisionAggregateFields>
+  readonly nodes: ReadonlyArray<VendorImportStateBlobRevision>
+}
+
+/** aggregate fields of "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionAggregateFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_aggregate_fields"
+  readonly avg?: Maybe<VendorImportStateBlobRevisionAvgFields>
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<VendorImportStateBlobRevisionMaxFields>
+  readonly min?: Maybe<VendorImportStateBlobRevisionMinFields>
+  readonly stddev?: Maybe<VendorImportStateBlobRevisionStddevFields>
+  readonly stddev_pop?: Maybe<VendorImportStateBlobRevisionStddevPopFields>
+  readonly stddev_samp?: Maybe<VendorImportStateBlobRevisionStddevSampFields>
+  readonly sum?: Maybe<VendorImportStateBlobRevisionSumFields>
+  readonly var_pop?: Maybe<VendorImportStateBlobRevisionVarPopFields>
+  readonly var_samp?: Maybe<VendorImportStateBlobRevisionVarSampFields>
+  readonly variance?: Maybe<VendorImportStateBlobRevisionVarianceFields>
+}
+
+/** aggregate fields of "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<VendorImportStateBlobRevisionSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionAggregateOrderBy = {
+  readonly avg?: Maybe<VendorImportStateBlobRevisionAvgOrderBy>
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<VendorImportStateBlobRevisionMaxOrderBy>
+  readonly min?: Maybe<VendorImportStateBlobRevisionMinOrderBy>
+  readonly stddev?: Maybe<VendorImportStateBlobRevisionStddevOrderBy>
+  readonly stddev_pop?: Maybe<VendorImportStateBlobRevisionStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<VendorImportStateBlobRevisionStddevSampOrderBy>
+  readonly sum?: Maybe<VendorImportStateBlobRevisionSumOrderBy>
+  readonly var_pop?: Maybe<VendorImportStateBlobRevisionVarPopOrderBy>
+  readonly var_samp?: Maybe<VendorImportStateBlobRevisionVarSampOrderBy>
+  readonly variance?: Maybe<VendorImportStateBlobRevisionVarianceOrderBy>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type VendorImportStateBlobRevisionAppendInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+}
+
+/** input type for inserting array relation for remote table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionArrRelInsertInput = {
+  readonly data: ReadonlyArray<VendorImportStateBlobRevisionInsertInput>
+}
+
+/** aggregate avg on columns */
+export type VendorImportStateBlobRevisionAvgFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_avg_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionAvgOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** Boolean expression to filter rows from the table "vendor_import_state_blob_revision". All fields are combined with a logical 'AND'. */
+export type VendorImportStateBlobRevisionBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<VendorImportStateBlobRevisionBoolExp>>>
+  readonly _not?: Maybe<VendorImportStateBlobRevisionBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<VendorImportStateBlobRevisionBoolExp>>>
+  readonly blob?: Maybe<JsonbComparisonExp>
+  readonly revision?: Maybe<IntComparisonExp>
+  readonly revision_ts?: Maybe<TimestamptzComparisonExp>
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type VendorImportStateBlobRevisionDeleteAtPathInput = {
+  readonly blob?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type VendorImportStateBlobRevisionDeleteElemInput = {
+  readonly blob?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type VendorImportStateBlobRevisionDeleteKeyInput = {
+  readonly blob?: Maybe<Scalars["String"]>
+}
+
+/** input type for incrementing integer column in table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionIncInput = {
+  readonly revision?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionInsertInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
+/** aggregate max on columns */
+export type VendorImportStateBlobRevisionMaxFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_max_fields"
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
+/** order by max() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionMaxOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+  readonly revision_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type VendorImportStateBlobRevisionMinFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_min_fields"
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
+/** order by min() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionMinOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+  readonly revision_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionMutationResponse = {
+  readonly __typename?: "vendor_import_state_blob_revision_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<VendorImportStateBlobRevision>
+}
+
+/** input type for inserting object relation for remote table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionObjRelInsertInput = {
+  readonly data: VendorImportStateBlobRevisionInsertInput
+}
+
+/** ordering options when selecting data from "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionOrderBy = {
+  readonly blob?: Maybe<OrderBy>
+  readonly revision?: Maybe<OrderBy>
+  readonly revision_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type VendorImportStateBlobRevisionPrependInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "vendor_import_state_blob_revision" */
+export enum VendorImportStateBlobRevisionSelectColumn {
+  /** column name */
+  Blob = "blob",
+  /** column name */
+  Revision = "revision",
+  /** column name */
+  RevisionTs = "revision_ts",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+}
+
+/** input type for updating data in table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionSetInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
+/** aggregate stddev on columns */
+export type VendorImportStateBlobRevisionStddevFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_stddev_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionStddevOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type VendorImportStateBlobRevisionStddevPopFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_stddev_pop_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionStddevPopOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type VendorImportStateBlobRevisionStddevSampFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_stddev_samp_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionStddevSampOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type VendorImportStateBlobRevisionSumFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_sum_fields"
+  readonly revision?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionSumOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** aggregate var_pop on columns */
+export type VendorImportStateBlobRevisionVarPopFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_var_pop_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_pop() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionVarPopOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** aggregate var_samp on columns */
+export type VendorImportStateBlobRevisionVarSampFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_var_samp_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_samp() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionVarSampOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** aggregate variance on columns */
+export type VendorImportStateBlobRevisionVarianceFields = {
+  readonly __typename?: "vendor_import_state_blob_revision_variance_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by variance() on columns of table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionVarianceOrderBy = {
+  readonly revision?: Maybe<OrderBy>
+}
+
+/** Boolean expression to filter rows from the table "vendor_import_state". All fields are combined with a logical 'AND'. */
+export type VendorImportStateBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<VendorImportStateBoolExp>>>
+  readonly _not?: Maybe<VendorImportStateBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<VendorImportStateBoolExp>>>
+  readonly blob?: Maybe<JsonbComparisonExp>
+  readonly ever_succeeded?: Maybe<BooleanComparisonExp>
+  readonly import_requests?: Maybe<ImportRequestBoolExp>
+  readonly most_recent_attempt_ts?: Maybe<TimestamptzComparisonExp>
+  readonly most_recent_succeeded?: Maybe<BooleanComparisonExp>
+  readonly most_recent_terminated?: Maybe<BooleanComparisonExp>
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
+  readonly version?: Maybe<IntComparisonExp>
+}
+
+/** unique or primary key constraints on table "vendor_import_state" */
+export enum VendorImportStateConstraint {
+  /** unique or primary key constraint */
+  VendorBlobPkey = "vendor_blob_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type VendorImportStateDeleteAtPathInput = {
+  readonly blob?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type VendorImportStateDeleteElemInput = {
+  readonly blob?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type VendorImportStateDeleteKeyInput = {
+  readonly blob?: Maybe<Scalars["String"]>
+}
+
+/** input type for incrementing integer column in table "vendor_import_state" */
+export type VendorImportStateIncInput = {
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "vendor_import_state" */
+export type VendorImportStateInsertInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly ever_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly import_requests?: Maybe<ImportRequestArrRelInsertInput>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate max on columns */
+export type VendorImportStateMaxFields = {
+  readonly __typename?: "vendor_import_state_max_fields"
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** order by max() on columns of table "vendor_import_state" */
+export type VendorImportStateMaxOrderBy = {
+  readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type VendorImportStateMinFields = {
+  readonly __typename?: "vendor_import_state_min_fields"
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** order by min() on columns of table "vendor_import_state" */
+export type VendorImportStateMinOrderBy = {
+  readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly version?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "vendor_import_state" */
+export type VendorImportStateMutationResponse = {
+  readonly __typename?: "vendor_import_state_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<VendorImportState>
+}
+
+/** input type for inserting object relation for remote table "vendor_import_state" */
+export type VendorImportStateObjRelInsertInput = {
+  readonly data: VendorImportStateInsertInput
+  readonly on_conflict?: Maybe<VendorImportStateOnConflict>
+}
+
+/** on conflict condition type for table "vendor_import_state" */
+export type VendorImportStateOnConflict = {
+  readonly constraint: VendorImportStateConstraint
+  readonly update_columns: ReadonlyArray<VendorImportStateUpdateColumn>
+  readonly where?: Maybe<VendorImportStateBoolExp>
+}
+
+/** ordering options when selecting data from "vendor_import_state" */
+export type VendorImportStateOrderBy = {
+  readonly blob?: Maybe<OrderBy>
+  readonly ever_succeeded?: Maybe<OrderBy>
+  readonly import_requests_aggregate?: Maybe<ImportRequestAggregateOrderBy>
+  readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly most_recent_succeeded?: Maybe<OrderBy>
+  readonly most_recent_terminated?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly version?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "vendor_import_state" */
+export type VendorImportStatePkColumnsInput = {
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type VendorImportStatePrependInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "vendor_import_state" */
+export enum VendorImportStateSelectColumn {
+  /** column name */
+  Blob = "blob",
+  /** column name */
+  EverSucceeded = "ever_succeeded",
+  /** column name */
+  MostRecentAttemptTs = "most_recent_attempt_ts",
+  /** column name */
+  MostRecentSucceeded = "most_recent_succeeded",
+  /** column name */
+  MostRecentTerminated = "most_recent_terminated",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+  /** column name */
+  Version = "version",
+}
+
+/** input type for updating data in table "vendor_import_state" */
+export type VendorImportStateSetInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly ever_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate stddev on columns */
+export type VendorImportStateStddevFields = {
+  readonly __typename?: "vendor_import_state_stddev_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "vendor_import_state" */
+export type VendorImportStateStddevOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type VendorImportStateStddevPopFields = {
+  readonly __typename?: "vendor_import_state_stddev_pop_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "vendor_import_state" */
+export type VendorImportStateStddevPopOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type VendorImportStateStddevSampFields = {
+  readonly __typename?: "vendor_import_state_stddev_samp_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "vendor_import_state" */
+export type VendorImportStateStddevSampOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type VendorImportStateSumFields = {
+  readonly __typename?: "vendor_import_state_sum_fields"
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "vendor_import_state" */
+export type VendorImportStateSumOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** update columns of table "vendor_import_state" */
+export enum VendorImportStateUpdateColumn {
+  /** column name */
+  Blob = "blob",
+  /** column name */
+  EverSucceeded = "ever_succeeded",
+  /** column name */
+  MostRecentAttemptTs = "most_recent_attempt_ts",
+  /** column name */
+  MostRecentSucceeded = "most_recent_succeeded",
+  /** column name */
+  MostRecentTerminated = "most_recent_terminated",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+  /** column name */
+  Version = "version",
+}
+
+/** aggregate var_pop on columns */
+export type VendorImportStateVarPopFields = {
+  readonly __typename?: "vendor_import_state_var_pop_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_pop() on columns of table "vendor_import_state" */
+export type VendorImportStateVarPopOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate var_samp on columns */
+export type VendorImportStateVarSampFields = {
+  readonly __typename?: "vendor_import_state_var_samp_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_samp() on columns of table "vendor_import_state" */
+export type VendorImportStateVarSampOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
+/** aggregate variance on columns */
+export type VendorImportStateVarianceFields = {
+  readonly __typename?: "vendor_import_state_variance_fields"
+  readonly version?: Maybe<Scalars["Float"]>
+}
+
+/** order by variance() on columns of table "vendor_import_state" */
+export type VendorImportStateVarianceOrderBy = {
+  readonly version?: Maybe<OrderBy>
+}
+
 export type InsertOrGetKooptianMutationVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -15445,13 +15811,15 @@ export type StreamImportStateSubscription = { readonly __typename?: "subscriptio
       readonly import_requests: ReadonlyArray<
         { readonly __typename?: "import_request" } & Pick<
           ImportRequest,
-          "created_ts" | "id" | "succeeded_ever"
+          | "created_ts"
+          | "id"
+          | "ever_succeeded"
+          | "most_recent_terminated"
+          | "most_recent_succeeded"
+          | "most_recent_summary"
         > & {
-            readonly import_state?: Maybe<
-              { readonly __typename?: "import_state" } & Pick<
-                ImportState,
-                "terminated" | "most_recent_attempt_ts" | "blob"
-              >
+            readonly vendor_import_state?: Maybe<
+              { readonly __typename?: "vendor_import_state" } & Pick<VendorImportState, "blob">
             >
           }
       >
@@ -16807,10 +17175,11 @@ export const StreamImportStateDocument = gql`
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
         id
-        succeeded_ever
-        import_state {
-          terminated
-          most_recent_attempt_ts
+        ever_succeeded
+        most_recent_terminated
+        most_recent_succeeded
+        most_recent_summary
+        vendor_import_state {
           blob
         }
       }
