@@ -385,71 +385,27 @@
           schema: public
           name: import_state
         column_mapping:
-          id: import_request_id
+          vendor: vendor
+          vendor_key: vendor_key
   - name: kooptian
     using:
       foreign_key_constraint_on: kooptian_id
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - blob
-      - id
-      - kooptian_id
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - blob
-      - created_ts
-      - id
-      - kooptian_id
-      - vendor
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: import_state
-  object_relationships:
-  - name: import_request
-    using:
-      foreign_key_constraint_on: import_request_id
   array_relationships:
-  - name: import_state_blob_revisions
+  - name: import_requests
     using:
-      foreign_key_constraint_on:
-        column: import_request_id
-        table:
+      manual_configuration:
+        remote_table:
           schema: public
-          name: import_state_blob_revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - blob
-      - import_request_id
-      - most_recent_attempt_ts
-      - succeeded_ever
-      - terminated
-      filter:
-        import_request:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
+          name: import_request
+        column_mapping:
+          vendor: vendor
+          vendor_key: vendor_key
 - table:
     schema: public
     name: import_state_blob_revision
-  object_relationships:
-  - name: import_state
-    using:
-      foreign_key_constraint_on: import_request_id
 - table:
     schema: public
     name: invoice

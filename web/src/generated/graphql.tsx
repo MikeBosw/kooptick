@@ -5429,14 +5429,13 @@ export enum HostfullyRealtyUpdateColumn {
 }
 
 /**
- * a data import request made by a Kooptian. There is no revision history for this table because requests should never change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is housed in a separate table.
+ * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
  *
  *
  * columns and relationships of "import_request"
  */
 export type ImportRequest = {
   readonly __typename?: "import_request"
-  readonly blob: Scalars["jsonb"]
   readonly created_ts: Scalars["timestamptz"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
@@ -5444,17 +5443,9 @@ export type ImportRequest = {
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
+  readonly succeeded_ever: Scalars["Boolean"]
   readonly vendor: Scalars["String"]
-}
-
-/**
- * a data import request made by a Kooptian. There is no revision history for this table because requests should never change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is housed in a separate table.
- *
- *
- * columns and relationships of "import_request"
- */
-export type ImportRequestBlobArgs = {
-  path?: Maybe<Scalars["String"]>
+  readonly vendor_key: Scalars["String"]
 }
 
 /** aggregated selection of "import_request" */
@@ -5485,11 +5476,6 @@ export type ImportRequestAggregateOrderBy = {
   readonly min?: Maybe<ImportRequestMinOrderBy>
 }
 
-/** append existing jsonb value of filtered columns with new jsonb value */
-export type ImportRequestAppendInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-}
-
 /** input type for inserting array relation for remote table "import_request" */
 export type ImportRequestArrRelInsertInput = {
   readonly data: ReadonlyArray<ImportRequestInsertInput>
@@ -5501,13 +5487,14 @@ export type ImportRequestBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<Maybe<ImportRequestBoolExp>>>
   readonly _not?: Maybe<ImportRequestBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRequestBoolExp>>>
-  readonly blob?: Maybe<JsonbComparisonExp>
   readonly created_ts?: Maybe<TimestamptzComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly import_state?: Maybe<ImportStateBoolExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly succeeded_ever?: Maybe<BooleanComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
 }
 
 /** unique or primary key constraints on table "import_request" */
@@ -5516,30 +5503,16 @@ export enum ImportRequestConstraint {
   ImportRequestPkey = "import_request_pkey",
 }
 
-/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-export type ImportRequestDeleteAtPathInput = {
-  readonly blob?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
-}
-
-/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-export type ImportRequestDeleteElemInput = {
-  readonly blob?: Maybe<Scalars["Int"]>
-}
-
-/** delete key/value pair or string element. key/value pairs are matched based on their key value */
-export type ImportRequestDeleteKeyInput = {
-  readonly blob?: Maybe<Scalars["String"]>
-}
-
 /** input type for inserting data into table "import_request" */
 export type ImportRequestInsertInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly import_state?: Maybe<ImportStateObjRelInsertInput>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** aggregate max on columns */
@@ -5549,6 +5522,7 @@ export type ImportRequestMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** order by max() on columns of table "import_request" */
@@ -5557,6 +5531,7 @@ export type ImportRequestMaxOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** aggregate min on columns */
@@ -5566,6 +5541,7 @@ export type ImportRequestMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** order by min() on columns of table "import_request" */
@@ -5574,6 +5550,7 @@ export type ImportRequestMinOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** response of any mutation on the table "import_request" */
@@ -5600,13 +5577,14 @@ export type ImportRequestOnConflict = {
 
 /** ordering options when selecting data from "import_request" */
 export type ImportRequestOrderBy = {
-  readonly blob?: Maybe<OrderBy>
   readonly created_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly import_state?: Maybe<ImportStateOrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
+  readonly succeeded_ever?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: "import_request" */
@@ -5614,15 +5592,8 @@ export type ImportRequestPkColumnsInput = {
   readonly id: Scalars["uuid"]
 }
 
-/** prepend existing jsonb value of filtered columns with new jsonb value */
-export type ImportRequestPrependInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
-}
-
 /** select columns of table "import_request" */
 export enum ImportRequestSelectColumn {
-  /** column name */
-  Blob = "blob",
   /** column name */
   CreatedTs = "created_ts",
   /** column name */
@@ -5630,34 +5601,41 @@ export enum ImportRequestSelectColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
+  SucceededEver = "succeeded_ever",
+  /** column name */
   Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
 }
 
 /** input type for updating data in table "import_request" */
 export type ImportRequestSetInput = {
-  readonly blob?: Maybe<Scalars["jsonb"]>
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** update columns of table "import_request" */
 export enum ImportRequestUpdateColumn {
   /** column name */
-  Blob = "blob",
-  /** column name */
   CreatedTs = "created_ts",
   /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
+  SucceededEver = "succeeded_ever",
+  /** column name */
   Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
 }
 
 /**
- * the current state of a Kooptian's import request. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
+ * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
  *
  *
  * columns and relationships of "import_state"
@@ -5665,20 +5643,19 @@ export enum ImportRequestUpdateColumn {
 export type ImportState = {
   readonly __typename?: "import_state"
   readonly blob: Scalars["jsonb"]
-  /** An object relationship */
-  readonly import_request: ImportRequest
-  readonly import_request_id: Scalars["uuid"]
   /** An array relationship */
-  readonly import_state_blob_revisions: ReadonlyArray<ImportStateBlobRevision>
+  readonly import_requests: ReadonlyArray<ImportRequest>
   /** An aggregated array relationship */
-  readonly import_state_blob_revisions_aggregate: ImportStateBlobRevisionAggregate
+  readonly import_requests_aggregate: ImportRequestAggregate
   readonly most_recent_attempt_ts: Scalars["timestamptz"]
-  readonly succeeded_ever: Scalars["Boolean"]
   readonly terminated: Scalars["Boolean"]
+  readonly vendor: Scalars["String"]
+  /** an API key, or some other credential for loading date from the vendor */
+  readonly vendor_key: Scalars["String"]
 }
 
 /**
- * the current state of a Kooptian's import request. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
+ * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
  *
  *
  * columns and relationships of "import_state"
@@ -5688,31 +5665,31 @@ export type ImportStateBlobArgs = {
 }
 
 /**
- * the current state of a Kooptian's import request. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
+ * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
  *
  *
  * columns and relationships of "import_state"
  */
-export type ImportStateImportStateBlobRevisionsArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
+export type ImportStateImportRequestsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateBlobRevisionOrderBy>>
-  where?: Maybe<ImportStateBlobRevisionBoolExp>
+  order_by?: Maybe<ReadonlyArray<ImportRequestOrderBy>>
+  where?: Maybe<ImportRequestBoolExp>
 }
 
 /**
- * the current state of a Kooptian's import request. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
+ * this table's name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.
  *
  *
  * columns and relationships of "import_state"
  */
-export type ImportStateImportStateBlobRevisionsAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<ImportStateBlobRevisionSelectColumn>>
+export type ImportStateImportRequestsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<ImportStateBlobRevisionOrderBy>>
-  where?: Maybe<ImportStateBlobRevisionBoolExp>
+  order_by?: Maybe<ReadonlyArray<ImportRequestOrderBy>>
+  where?: Maybe<ImportRequestBoolExp>
 }
 
 /** aggregated selection of "import_state" */
@@ -5758,11 +5735,10 @@ export type ImportStateArrRelInsertInput = {
 export type ImportStateBlobRevision = {
   readonly __typename?: "import_state_blob_revision"
   readonly blob: Scalars["jsonb"]
-  readonly import_request_id: Scalars["uuid"]
-  /** An object relationship */
-  readonly import_state: ImportState
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
 }
 
 /** columns and relationships of "import_state_blob_revision" */
@@ -5822,7 +5798,6 @@ export type ImportStateBlobRevisionAppendInput = {
 /** input type for inserting array relation for remote table "import_state_blob_revision" */
 export type ImportStateBlobRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<ImportStateBlobRevisionInsertInput>
-  readonly on_conflict?: Maybe<ImportStateBlobRevisionOnConflict>
 }
 
 /** aggregate avg on columns */
@@ -5842,16 +5817,10 @@ export type ImportStateBlobRevisionBoolExp = {
   readonly _not?: Maybe<ImportStateBlobRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportStateBlobRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly import_request_id?: Maybe<UuidComparisonExp>
-  readonly import_state?: Maybe<ImportStateBoolExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
-}
-
-/** unique or primary key constraints on table "import_state_blob_revision" */
-export enum ImportStateBlobRevisionConstraint {
-  /** unique or primary key constraint */
-  ImportStateBlobRevisionPkey = "import_state_blob_revision_pkey",
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
 }
 
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
@@ -5877,40 +5846,44 @@ export type ImportStateBlobRevisionIncInput = {
 /** input type for inserting data into table "import_state_blob_revision" */
 export type ImportStateBlobRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
-  readonly import_state?: Maybe<ImportStateObjRelInsertInput>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** aggregate max on columns */
 export type ImportStateBlobRevisionMaxFields = {
   readonly __typename?: "import_state_blob_revision_max_fields"
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** order by max() on columns of table "import_state_blob_revision" */
 export type ImportStateBlobRevisionMaxOrderBy = {
-  readonly import_request_id?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** aggregate min on columns */
 export type ImportStateBlobRevisionMinFields = {
   readonly __typename?: "import_state_blob_revision_min_fields"
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** order by min() on columns of table "import_state_blob_revision" */
 export type ImportStateBlobRevisionMinOrderBy = {
-  readonly import_request_id?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** response of any mutation on the table "import_state_blob_revision" */
@@ -5925,29 +5898,15 @@ export type ImportStateBlobRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "import_state_blob_revision" */
 export type ImportStateBlobRevisionObjRelInsertInput = {
   readonly data: ImportStateBlobRevisionInsertInput
-  readonly on_conflict?: Maybe<ImportStateBlobRevisionOnConflict>
-}
-
-/** on conflict condition type for table "import_state_blob_revision" */
-export type ImportStateBlobRevisionOnConflict = {
-  readonly constraint: ImportStateBlobRevisionConstraint
-  readonly update_columns: ReadonlyArray<ImportStateBlobRevisionUpdateColumn>
-  readonly where?: Maybe<ImportStateBlobRevisionBoolExp>
 }
 
 /** ordering options when selecting data from "import_state_blob_revision" */
 export type ImportStateBlobRevisionOrderBy = {
   readonly blob?: Maybe<OrderBy>
-  readonly import_request_id?: Maybe<OrderBy>
-  readonly import_state?: Maybe<ImportStateOrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
-}
-
-/** primary key columns input for table: "import_state_blob_revision" */
-export type ImportStateBlobRevisionPkColumnsInput = {
-  readonly import_request_id: Scalars["uuid"]
-  readonly revision: Scalars["Int"]
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
@@ -5960,19 +5919,22 @@ export enum ImportStateBlobRevisionSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
-  ImportRequestId = "import_request_id",
-  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
 }
 
 /** input type for updating data in table "import_state_blob_revision" */
 export type ImportStateBlobRevisionSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** aggregate stddev on columns */
@@ -6019,18 +5981,6 @@ export type ImportStateBlobRevisionSumOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
-/** update columns of table "import_state_blob_revision" */
-export enum ImportStateBlobRevisionUpdateColumn {
-  /** column name */
-  Blob = "blob",
-  /** column name */
-  ImportRequestId = "import_request_id",
-  /** column name */
-  Revision = "revision",
-  /** column name */
-  RevisionTs = "revision_ts",
-}
-
 /** aggregate var_pop on columns */
 export type ImportStateBlobRevisionVarPopFields = {
   readonly __typename?: "import_state_blob_revision_var_pop_fields"
@@ -6070,12 +6020,11 @@ export type ImportStateBoolExp = {
   readonly _not?: Maybe<ImportStateBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportStateBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly import_request?: Maybe<ImportRequestBoolExp>
-  readonly import_request_id?: Maybe<UuidComparisonExp>
-  readonly import_state_blob_revisions?: Maybe<ImportStateBlobRevisionBoolExp>
+  readonly import_requests?: Maybe<ImportRequestBoolExp>
   readonly most_recent_attempt_ts?: Maybe<TimestamptzComparisonExp>
-  readonly succeeded_ever?: Maybe<BooleanComparisonExp>
   readonly terminated?: Maybe<BooleanComparisonExp>
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
 }
 
 /** unique or primary key constraints on table "import_state" */
@@ -6102,38 +6051,41 @@ export type ImportStateDeleteKeyInput = {
 /** input type for inserting data into table "import_state" */
 export type ImportStateInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly import_request?: Maybe<ImportRequestObjRelInsertInput>
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
-  readonly import_state_blob_revisions?: Maybe<ImportStateBlobRevisionArrRelInsertInput>
+  readonly import_requests?: Maybe<ImportRequestArrRelInsertInput>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
   readonly terminated?: Maybe<Scalars["Boolean"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** aggregate max on columns */
 export type ImportStateMaxFields = {
   readonly __typename?: "import_state_max_fields"
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** order by max() on columns of table "import_state" */
 export type ImportStateMaxOrderBy = {
-  readonly import_request_id?: Maybe<OrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** aggregate min on columns */
 export type ImportStateMinFields = {
   readonly __typename?: "import_state_min_fields"
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** order by min() on columns of table "import_state" */
 export type ImportStateMinOrderBy = {
-  readonly import_request_id?: Maybe<OrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** response of any mutation on the table "import_state" */
@@ -6161,17 +6113,18 @@ export type ImportStateOnConflict = {
 /** ordering options when selecting data from "import_state" */
 export type ImportStateOrderBy = {
   readonly blob?: Maybe<OrderBy>
-  readonly import_request?: Maybe<ImportRequestOrderBy>
-  readonly import_request_id?: Maybe<OrderBy>
-  readonly import_state_blob_revisions_aggregate?: Maybe<ImportStateBlobRevisionAggregateOrderBy>
+  readonly import_requests_aggregate?: Maybe<ImportRequestAggregateOrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
-  readonly succeeded_ever?: Maybe<OrderBy>
   readonly terminated?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: "import_state" */
 export type ImportStatePkColumnsInput = {
-  readonly import_request_id: Scalars["uuid"]
+  readonly vendor: Scalars["String"]
+  /** an API key, or some other credential for loading date from the vendor */
+  readonly vendor_key: Scalars["String"]
 }
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
@@ -6184,22 +6137,22 @@ export enum ImportStateSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
-  ImportRequestId = "import_request_id",
-  /** column name */
   MostRecentAttemptTs = "most_recent_attempt_ts",
   /** column name */
-  SucceededEver = "succeeded_ever",
-  /** column name */
   Terminated = "terminated",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
 }
 
 /** input type for updating data in table "import_state" */
 export type ImportStateSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly import_request_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
-  readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
   readonly terminated?: Maybe<Scalars["Boolean"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
 }
 
 /** update columns of table "import_state" */
@@ -6207,13 +6160,13 @@ export enum ImportStateUpdateColumn {
   /** column name */
   Blob = "blob",
   /** column name */
-  ImportRequestId = "import_request_id",
-  /** column name */
   MostRecentAttemptTs = "most_recent_attempt_ts",
   /** column name */
-  SucceededEver = "succeeded_ever",
-  /** column name */
   Terminated = "terminated",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
 }
 
 /**
@@ -10281,8 +10234,6 @@ export type MutationRoot = {
   readonly delete_import_state?: Maybe<ImportStateMutationResponse>
   /** delete data from the table: "import_state_blob_revision" */
   readonly delete_import_state_blob_revision?: Maybe<ImportStateBlobRevisionMutationResponse>
-  /** delete single row from the table: "import_state_blob_revision" */
-  readonly delete_import_state_blob_revision_by_pk?: Maybe<ImportStateBlobRevision>
   /** delete single row from the table: "import_state" */
   readonly delete_import_state_by_pk?: Maybe<ImportState>
   /** delete data from the table: "invoice" */
@@ -10545,8 +10496,6 @@ export type MutationRoot = {
   readonly update_import_state?: Maybe<ImportStateMutationResponse>
   /** update data of the table: "import_state_blob_revision" */
   readonly update_import_state_blob_revision?: Maybe<ImportStateBlobRevisionMutationResponse>
-  /** update single row of the table: "import_state_blob_revision" */
-  readonly update_import_state_blob_revision_by_pk?: Maybe<ImportStateBlobRevision>
   /** update single row of the table: "import_state" */
   readonly update_import_state_by_pk?: Maybe<ImportState>
   /** update data of the table: "invoice" */
@@ -10792,14 +10741,9 @@ export type MutationRootDeleteImportStateBlobRevisionArgs = {
 }
 
 /** mutation root */
-export type MutationRootDeleteImportStateBlobRevisionByPkArgs = {
-  import_request_id: Scalars["uuid"]
-  revision: Scalars["Int"]
-}
-
-/** mutation root */
 export type MutationRootDeleteImportStateByPkArgs = {
-  import_request_id: Scalars["uuid"]
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
 }
 
 /** mutation root */
@@ -11152,13 +11096,11 @@ export type MutationRootInsertImportStateArgs = {
 /** mutation root */
 export type MutationRootInsertImportStateBlobRevisionArgs = {
   objects: ReadonlyArray<ImportStateBlobRevisionInsertInput>
-  on_conflict?: Maybe<ImportStateBlobRevisionOnConflict>
 }
 
 /** mutation root */
 export type MutationRootInsertImportStateBlobRevisionOneArgs = {
   object: ImportStateBlobRevisionInsertInput
-  on_conflict?: Maybe<ImportStateBlobRevisionOnConflict>
 }
 
 /** mutation root */
@@ -11657,22 +11599,12 @@ export type MutationRootUpdateHostfullyRealtyRevisionByPkArgs = {
 
 /** mutation root */
 export type MutationRootUpdateImportRequestArgs = {
-  _append?: Maybe<ImportRequestAppendInput>
-  _delete_at_path?: Maybe<ImportRequestDeleteAtPathInput>
-  _delete_elem?: Maybe<ImportRequestDeleteElemInput>
-  _delete_key?: Maybe<ImportRequestDeleteKeyInput>
-  _prepend?: Maybe<ImportRequestPrependInput>
   _set?: Maybe<ImportRequestSetInput>
   where: ImportRequestBoolExp
 }
 
 /** mutation root */
 export type MutationRootUpdateImportRequestByPkArgs = {
-  _append?: Maybe<ImportRequestAppendInput>
-  _delete_at_path?: Maybe<ImportRequestDeleteAtPathInput>
-  _delete_elem?: Maybe<ImportRequestDeleteElemInput>
-  _delete_key?: Maybe<ImportRequestDeleteKeyInput>
-  _prepend?: Maybe<ImportRequestPrependInput>
   _set?: Maybe<ImportRequestSetInput>
   pk_columns: ImportRequestPkColumnsInput
 }
@@ -11698,18 +11630,6 @@ export type MutationRootUpdateImportStateBlobRevisionArgs = {
   _prepend?: Maybe<ImportStateBlobRevisionPrependInput>
   _set?: Maybe<ImportStateBlobRevisionSetInput>
   where: ImportStateBlobRevisionBoolExp
-}
-
-/** mutation root */
-export type MutationRootUpdateImportStateBlobRevisionByPkArgs = {
-  _append?: Maybe<ImportStateBlobRevisionAppendInput>
-  _delete_at_path?: Maybe<ImportStateBlobRevisionDeleteAtPathInput>
-  _delete_elem?: Maybe<ImportStateBlobRevisionDeleteElemInput>
-  _delete_key?: Maybe<ImportStateBlobRevisionDeleteKeyInput>
-  _inc?: Maybe<ImportStateBlobRevisionIncInput>
-  _prepend?: Maybe<ImportStateBlobRevisionPrependInput>
-  _set?: Maybe<ImportStateBlobRevisionSetInput>
-  pk_columns: ImportStateBlobRevisionPkColumnsInput
 }
 
 /** mutation root */
@@ -12103,8 +12023,6 @@ export type QueryRoot = {
   readonly import_state_blob_revision: ReadonlyArray<ImportStateBlobRevision>
   /** fetch aggregated fields from the table: "import_state_blob_revision" */
   readonly import_state_blob_revision_aggregate: ImportStateBlobRevisionAggregate
-  /** fetch data from the table: "import_state_blob_revision" using primary key columns */
-  readonly import_state_blob_revision_by_pk?: Maybe<ImportStateBlobRevision>
   /** fetch data from the table: "import_state" using primary key columns */
   readonly import_state_by_pk?: Maybe<ImportState>
   /** fetch data from the table: "invoice" */
@@ -12623,14 +12541,9 @@ export type QueryRootImportStateBlobRevisionAggregateArgs = {
 }
 
 /** query root */
-export type QueryRootImportStateBlobRevisionByPkArgs = {
-  import_request_id: Scalars["uuid"]
-  revision: Scalars["Int"]
-}
-
-/** query root */
 export type QueryRootImportStateByPkArgs = {
-  import_request_id: Scalars["uuid"]
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
 }
 
 /** query root */
@@ -14071,8 +13984,6 @@ export type SubscriptionRoot = {
   readonly import_state_blob_revision: ReadonlyArray<ImportStateBlobRevision>
   /** fetch aggregated fields from the table: "import_state_blob_revision" */
   readonly import_state_blob_revision_aggregate: ImportStateBlobRevisionAggregate
-  /** fetch data from the table: "import_state_blob_revision" using primary key columns */
-  readonly import_state_blob_revision_by_pk?: Maybe<ImportStateBlobRevision>
   /** fetch data from the table: "import_state" using primary key columns */
   readonly import_state_by_pk?: Maybe<ImportState>
   /** fetch data from the table: "invoice" */
@@ -14591,14 +14502,9 @@ export type SubscriptionRootImportStateBlobRevisionAggregateArgs = {
 }
 
 /** subscription root */
-export type SubscriptionRootImportStateBlobRevisionByPkArgs = {
-  import_request_id: Scalars["uuid"]
-  revision: Scalars["Int"]
-}
-
-/** subscription root */
 export type SubscriptionRootImportStateByPkArgs = {
-  import_request_id: Scalars["uuid"]
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
 }
 
 /** subscription root */
@@ -15490,16 +15396,12 @@ export type StreamImportStateSubscription = { readonly __typename?: "subscriptio
       readonly import_requests: ReadonlyArray<
         { readonly __typename?: "import_request" } & Pick<
           ImportRequest,
-          "created_ts" | "blob" | "id"
+          "created_ts" | "vendor_key" | "id" | "succeeded_ever"
         > & {
             readonly import_state?: Maybe<
               { readonly __typename?: "import_state" } & Pick<
                 ImportState,
-                | "succeeded_ever"
-                | "terminated"
-                | "most_recent_attempt_ts"
-                | "import_request_id"
-                | "blob"
+                "terminated" | "most_recent_attempt_ts" | "blob"
               >
             >
           }
@@ -15512,7 +15414,7 @@ export type StreamImportStateSubscription = { readonly __typename?: "subscriptio
 }
 
 export type InsertImportRequestMutationVariables = Exact<{
-  blob: Scalars["jsonb"]
+  vendorKey: Scalars["String"]
   kooptianId: Scalars["uuid"]
   id: Scalars["uuid"]
 }>
@@ -16855,13 +16757,12 @@ export const StreamImportStateDocument = gql`
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
-        blob
+        vendor_key
         id
+        succeeded_ever
         import_state {
-          succeeded_ever
           terminated
           most_recent_attempt_ts
-          import_request_id
           blob
         }
       }
@@ -16906,8 +16807,8 @@ export type StreamImportStateSubscriptionResult = Apollo.SubscriptionResult<
   StreamImportStateSubscription
 >
 export const InsertImportRequestDocument = gql`
-  mutation InsertImportRequest($blob: jsonb!, $kooptianId: uuid!, $id: uuid!) {
-    insert_import_request(objects: { id: $id, blob: $blob, kooptian_id: $kooptianId }) {
+  mutation InsertImportRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
+    insert_import_request(objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
       returning {
         id
       }
@@ -16932,7 +16833,7 @@ export type InsertImportRequestMutationFn = Apollo.MutationFunction<
  * @example
  * const [insertImportRequestMutation, { data, loading, error }] = useInsertImportRequestMutation({
  *   variables: {
- *      blob: // value for 'blob'
+ *      vendorKey: // value for 'vendorKey'
  *      kooptianId: // value for 'kooptianId'
  *      id: // value for 'id'
  *   },

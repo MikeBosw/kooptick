@@ -1,0 +1,1 @@
+COMMENT ON TABLE "public"."import_request" IS E'a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request\'s status. A request\'s status is the only part of this table that updates.';

@@ -1,0 +1,1 @@
+COMMENT ON TABLE "public"."import_state" IS E'this table\'s name no longer makes sense. It should really be vendor_import_state, or some such. Houses the current vendor data for a given vendor key. This table is intentionally mutable and UNTRACKED. It exists solely for the purpose of Jooptick recovery.';
