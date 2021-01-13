@@ -35,7 +35,6 @@ const STREAM_IMPORT_STATE = gql`
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
-        vendor_key
         id
         succeeded_ever
         import_state {

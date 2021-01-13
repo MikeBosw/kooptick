@@ -15445,7 +15445,7 @@ export type StreamImportStateSubscription = { readonly __typename?: "subscriptio
       readonly import_requests: ReadonlyArray<
         { readonly __typename?: "import_request" } & Pick<
           ImportRequest,
-          "created_ts" | "vendor_key" | "id" | "succeeded_ever"
+          "created_ts" | "id" | "succeeded_ever"
         > & {
             readonly import_state?: Maybe<
               { readonly __typename?: "import_state" } & Pick<
@@ -16806,7 +16806,6 @@ export const StreamImportStateDocument = gql`
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
-        vendor_key
         id
         succeeded_ever
         import_state {
