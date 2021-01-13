@@ -123,7 +123,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       if (!propertiesToFetch) {
         status = "Looking up properties..."
       } else if (propertiesToFetch !== propertiesFetched) {
-        const propertyStates = blobFromHostfully.value?.properties?.value
+        const propertyStates = blobFromHostfully?.properties?.value
         const countWithOwner = propertyStates.filter(
           (p: { owner?: { value?: unknown } }) => !!p.owner?.value
         ).length
