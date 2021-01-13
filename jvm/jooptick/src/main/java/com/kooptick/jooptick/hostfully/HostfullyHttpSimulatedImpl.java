@@ -22,7 +22,7 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   @FlagInfo(
       name = "fake_http_inject_latency",
       help = "whether to inject latency when using fake HTTP")
-  private static final Flag<Boolean> INJECT_LATENCY = Flagz.valueOf(false);
+  private static final Flag<Boolean> INJECT_LATENCY = Flagz.valueOf(true);
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
