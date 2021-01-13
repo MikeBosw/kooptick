@@ -4380,6 +4380,10 @@ export enum HostfullyBookingOrderUpdateColumn {
 export type HostfullyClient = {
   readonly __typename?: "hostfully_client"
   readonly blob: Scalars["jsonb"]
+  /** An array relationship */
+  readonly clients: ReadonlyArray<Client>
+  /** An aggregated array relationship */
+  readonly clients_aggregate: ClientAggregate
   readonly hostfully_id: Scalars["String"]
   readonly import_ts: Scalars["timestamptz"]
 }
@@ -4392,6 +4396,34 @@ export type HostfullyClient = {
  */
 export type HostfullyClientBlobArgs = {
   path?: Maybe<Scalars["String"]>
+}
+
+/**
+ * client info imported from hostfully
+ *
+ *
+ * columns and relationships of "hostfully_client"
+ */
+export type HostfullyClientClientsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ClientOrderBy>>
+  where?: Maybe<ClientBoolExp>
+}
+
+/**
+ * client info imported from hostfully
+ *
+ *
+ * columns and relationships of "hostfully_client"
+ */
+export type HostfullyClientClientsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ClientOrderBy>>
+  where?: Maybe<ClientBoolExp>
 }
 
 /** aggregated selection of "hostfully_client" */
@@ -4439,6 +4471,7 @@ export type HostfullyClientBoolExp = {
   readonly _not?: Maybe<HostfullyClientBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyClientBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
+  readonly clients?: Maybe<ClientBoolExp>
   readonly hostfully_id?: Maybe<StringComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
 }
@@ -4467,6 +4500,7 @@ export type HostfullyClientDeleteKeyInput = {
 /** input type for inserting data into table "hostfully_client" */
 export type HostfullyClientInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly clients?: Maybe<ClientArrRelInsertInput>
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
@@ -4522,6 +4556,7 @@ export type HostfullyClientOnConflict = {
 /** ordering options when selecting data from "hostfully_client" */
 export type HostfullyClientOrderBy = {
   readonly blob?: Maybe<OrderBy>
+  readonly clients_aggregate?: Maybe<ClientAggregateOrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
   readonly import_ts?: Maybe<OrderBy>
 }

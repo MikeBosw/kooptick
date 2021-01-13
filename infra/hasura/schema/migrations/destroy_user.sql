@@ -53,18 +53,6 @@ delete from activity_revision where kooptian_id in (
 delete from activity where kooptian_id in (
     select id from kooptian where username = 'mb@kooptick.com'
 );
-delete from import_state_blob_revision where import_request_id in (
-    select ir.id
-    from import_request ir
-             inner join kooptian k on ir.kooptian_id = k.id
-    where username = 'mb@kooptick.com'
-);
-delete from import_state where import_request_id in (
-    select ir.id
-    from import_request ir
-             inner join kooptian k on ir.kooptian_id = k.id
-    where username = 'mb@kooptick.com'
-);
 delete from import_request where kooptian_id in (
     select id from kooptian where username = 'mb@kooptick.com'
 );
@@ -159,18 +147,6 @@ delete from hostfully_booking_lead where hostfully_id in (
              inner join hostfully_booking_lead h on b.hostfully_lead_id = h.hostfully_id
              inner join realty r on b.realty_id = r.id
              inner join kooptian k on r.kooptian_id = k.id
-    where username = 'mb@kooptick.com'
-);
-delete from import_state_blob_revision where import_request_id in (
-    select import_request_id
-    from import_request
-             inner join kooptian k on import_request.kooptian_id = k.id
-    where username = 'mb@kooptick.com'
-);
-delete from import_state where import_request_id in (
-    select import_request_id
-    from import_request
-             inner join kooptian k on import_request.kooptian_id = k.id
     where username = 'mb@kooptick.com'
 );
 delete from import_request where id in (

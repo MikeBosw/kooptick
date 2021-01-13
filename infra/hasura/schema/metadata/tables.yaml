@@ -333,6 +333,20 @@
         table:
           schema: public
           name: booking
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - blob
+      - hostfully_id
+      - import_ts
+      filter:
+        bookings:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_booking_lead_revision
@@ -351,12 +365,48 @@
         table:
           schema: public
           name: booking
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - blob
+      - hostfully_id
+      - hostfully_lead_id
+      - import_ts
+      filter:
+        bookings:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_booking_order_revision
 - table:
     schema: public
     name: hostfully_client
+  array_relationships:
+  - name: clients
+    using:
+      foreign_key_constraint_on:
+        column: hostfully_id
+        table:
+          schema: public
+          name: client
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - blob
+      - hostfully_id
+      - import_ts
+      filter:
+        clients:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_client_revision
@@ -371,6 +421,19 @@
         table:
           schema: public
           name: realty
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - blob
+      - hostfully_id
+      - import_ts
+      filter:
+        realties:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_realty_revision
@@ -390,6 +453,29 @@
   - name: kooptian
     using:
       foreign_key_constraint_on: kooptian_id
+  insert_permissions:
+  - role: kooptian
+    permission:
+      check:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      columns:
+      - id
+      - kooptian_id
+      - vendor_key
+      backend_only: false
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - succeeded_ever
+      - vendor_key
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: import_state
@@ -403,6 +489,20 @@
         column_mapping:
           vendor: vendor
           vendor_key: vendor_key
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - blob
+      - most_recent_attempt_ts
+      - terminated
+      - vendor
+      - vendor_key
+      filter:
+        import_requests:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     schema: public
     name: import_state_blob_revision
@@ -974,16 +1074,17 @@
   - role: kooptian
     permission:
       columns:
+      - address
+      - archived
+      - cleaning_fee_cents
+      - client_id
+      - custom_cleaning_fee_cents
+      - custom_client_id
+      - disabled_by_vendor
       - id
       - kooptian_id
       - name
-      - client_id
-      - address
       - time_zone_id
-      - custom_client_id
-      - archived
-      - custom_cleaning_fee_cents
-      - cleaning_fee_cents
       filter:
         kooptian:
           username:
