@@ -252,7 +252,8 @@ public final class Ktdb {
                     }
                   }
                   boolean succeeded = newState.successness() == ImportSuccess.SUCCESS;
-                  if (didVendorStateChange) {
+                  if (didVendorStateChange || succeeded) {
+                    // if we succeeded, we at least want to update the attempt timestamp.
                     ht.createUpdate(
                             """
 INSERT INTO vendor_import_state (
