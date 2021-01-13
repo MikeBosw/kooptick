@@ -89,10 +89,6 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     defaultValuationChargeback,
   })
 
-  if (window) {
-    window.blob = data?.import_state?.blob
-  }
-
   useEffect(() => {
     if (!success) {
       return
