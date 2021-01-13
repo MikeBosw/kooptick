@@ -624,7 +624,8 @@ public final class IntegrationScheduler {
                 logger.atInfo().log(
                     "in-mem state of rerunnable import was ahead of db; in-mem was: %s, db was: %s",
                     stateInMem, importFromDb.state());
-                return new PersistableImportState(stateInMem.state().withRerunReadiness());
+                ImportState stateToUse = stateInMem.state().withRerunReadiness();
+                return new PersistableImportState(stateToUse);
               });
       if (isRerun) {
         if (!persistableState.persisted()) {

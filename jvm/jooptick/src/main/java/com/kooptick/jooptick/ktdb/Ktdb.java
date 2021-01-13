@@ -220,10 +220,11 @@ public final class Ktdb {
                   }
                   ht.createUpdate(
                           """
-UPDATE import_request SET succeeded_ever = true
+UPDATE import_request SET succeeded_ever = true, most_recent_attempt_ts = :now
 WHERE id = :request_id
 """)
                       .bind("request_id", state.requestId().value())
+                      .bind("now", clock.rightNow())
                       .execute();
                 }));
   }

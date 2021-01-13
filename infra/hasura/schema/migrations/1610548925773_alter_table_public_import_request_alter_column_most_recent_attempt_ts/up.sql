@@ -1,0 +1,1 @@
+COMMENT ON COLUMN "public"."import_request"."most_recent_attempt_ts" IS E'The most recent attempt at importing data for *this user*. Different from import_state\'s identically named column, which refers to the most recent attempt to refresh data from the vendor.';

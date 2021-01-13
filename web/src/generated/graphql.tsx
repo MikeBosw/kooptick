@@ -5478,6 +5478,8 @@ export type ImportRequest = {
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
+  /** The most recent attempt at importing data for *this user*. Different from import_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly succeeded_ever: Scalars["Boolean"]
   readonly vendor: Scalars["String"]
   readonly vendor_key: Scalars["String"]
@@ -5527,6 +5529,7 @@ export type ImportRequestBoolExp = {
   readonly import_state?: Maybe<ImportStateBoolExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly most_recent_attempt_ts?: Maybe<TimestamptzComparisonExp>
   readonly succeeded_ever?: Maybe<BooleanComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
   readonly vendor_key?: Maybe<StringComparisonExp>
@@ -5545,6 +5548,7 @@ export type ImportRequestInsertInput = {
   readonly import_state?: Maybe<ImportStateObjRelInsertInput>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
@@ -5556,6 +5560,7 @@ export type ImportRequestMaxFields = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
 }
@@ -5565,6 +5570,7 @@ export type ImportRequestMaxOrderBy = {
   readonly created_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
+  readonly most_recent_attempt_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
 }
@@ -5575,6 +5581,7 @@ export type ImportRequestMinFields = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
 }
@@ -5584,6 +5591,7 @@ export type ImportRequestMinOrderBy = {
   readonly created_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
+  readonly most_recent_attempt_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
 }
@@ -5617,6 +5625,7 @@ export type ImportRequestOrderBy = {
   readonly import_state?: Maybe<ImportStateOrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
+  readonly most_recent_attempt_ts?: Maybe<OrderBy>
   readonly succeeded_ever?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
@@ -5636,6 +5645,8 @@ export enum ImportRequestSelectColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
+  MostRecentAttemptTs = "most_recent_attempt_ts",
+  /** column name */
   SucceededEver = "succeeded_ever",
   /** column name */
   Vendor = "vendor",
@@ -5648,6 +5659,7 @@ export type ImportRequestSetInput = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly succeeded_ever?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
@@ -5661,6 +5673,8 @@ export enum ImportRequestUpdateColumn {
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
+  /** column name */
+  MostRecentAttemptTs = "most_recent_attempt_ts",
   /** column name */
   SucceededEver = "succeeded_ever",
   /** column name */
