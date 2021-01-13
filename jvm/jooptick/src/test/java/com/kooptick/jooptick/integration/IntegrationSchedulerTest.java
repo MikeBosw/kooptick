@@ -227,7 +227,7 @@ class IntegrationSchedulerTest {
                   Vendor.HOSTFULLY,
                   task.request().credentialsHostfully().orElseThrow().apiKey(),
                   s.status(),
-                  s.failures(),
+                  s.history(),
                   s.successness(),
                   s.blobFromHostfully());
             };
