@@ -72,6 +72,8 @@ public final class IntegrationScheduler {
   // this is to address some race condition I haven't yet sorted out where dead tasklets are
   // resurrected by other tasklets.
   private final ConcurrentMap<UUID, Boolean> taskletTerminatedById = Maps.newConcurrentMap();
+  // this is to satisfy me that no two threads are claiming the same tasklet at the same time
+  private final ConcurrentMap<UUID, String> taskletOwnerById = Maps.newConcurrentMap();
 
   @Inject
   IntegrationScheduler(
@@ -288,6 +290,12 @@ public final class IntegrationScheduler {
     if (!gotIt) {
       return;
     }
+    String owner = taskletOwnerById.put(tasklet.id(), Thread.currentThread().getName());
+    if (owner != null) {
+      logger.atSevere().log(
+          "%s: tasklet %s thinks it is claimed by me, but it seems to be claimed by %s: %s",
+          Thread.currentThread(), tasklet.id(), owner, tasklet);
+    }
     // This thread will now be occupied by running the tasklet.
     var transformation = runTasklet(request, tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
@@ -398,6 +406,14 @@ public final class IntegrationScheduler {
               .withTaskletUpdated(tasklet.withNoOwner());
         }
       };
+    } finally {
+      String owner = taskletOwnerById.remove(tasklet.id());
+      if (!Thread.currentThread().getName().equals(owner)) {
+        logger.atSevere().log(
+            "%s: tasklet %s thinks it is claimed by %s, seems to also be claimed by %s, and"
+                + " was being run by me: %s",
+            Thread.currentThread().getName(), tasklet.id(), tasklet.owner(), owner, tasklet);
+      }
     }
     return task -> {
       if (task.importState().status() == ImportStatus.TERMINATED) {
@@ -605,7 +621,7 @@ public final class IntegrationScheduler {
                   // to be a no-op.
                   return stateInMem;
                 }
-                logger.atWarning().log(
+                logger.atInfo().log(
                     "in-mem state of rerunnable import was ahead of db; in-mem was: %s, db was: %s",
                     stateInMem, importFromDb.state());
                 return new PersistableImportState(stateInMem.state().withRerunReadiness());
