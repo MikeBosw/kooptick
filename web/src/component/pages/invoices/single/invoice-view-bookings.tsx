@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import { FormHelperText, Typography } from "@material-ui/core"
+import { Typography } from "@material-ui/core"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import { makeStyles, Theme } from "@material-ui/core/styles"
