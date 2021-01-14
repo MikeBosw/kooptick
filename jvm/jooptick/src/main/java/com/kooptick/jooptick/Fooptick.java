@@ -1,6 +1,7 @@
 package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
+import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
 import org.glassfish.grizzly.http.server.HttpServer;
@@ -26,5 +27,9 @@ public final class Fooptick extends ServerMain {
   @Override
   protected void initBeforeServerStart() {
     logger.atInfo().log("initializing");
+  }
+
+  public static void main(String[] args) throws Exception {
+    ServerMain.run(args, Fooptick.class, App.FOOPTICK);
   }
 }
