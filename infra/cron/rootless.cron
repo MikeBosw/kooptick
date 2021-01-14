@@ -1,1 +1,3 @@
 # not starting dockerd here because we SHOULD be covered having run systemctl --user enable docker
+
+*/15 * * * * /home/rootless/scaffold/sh/tool/cd/redeploy.sh
