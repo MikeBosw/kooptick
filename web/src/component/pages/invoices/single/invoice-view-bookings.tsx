@@ -69,7 +69,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
         onClose={() => setShowCancelWarning(false)}
       >
         {"You may need to edit this booking."}
-        {"The booking appears to be a cancellation."}
+        {"It appears to be a cancellation."}
         {"Hostfully's payment info is likely incomplete."}
       </Announce>
       <Gh>
