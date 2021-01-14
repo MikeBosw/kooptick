@@ -10,7 +10,7 @@ sh_import docker/docker_compose
 cd "${REPO}"
 
 OLD_COMMIT="$(git rev-parse HEAD)"
-git pull
+git pull | (grep -v 'Already up to date' || true)
 NEW_COMMIT="$(git rev-parse HEAD)"
 
 if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
