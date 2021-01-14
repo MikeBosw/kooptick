@@ -160,11 +160,11 @@ public final class IntegrationScheduler {
                             .filter(t -> taskletTerminatedById.getOrDefault(t.id(), false))
                             .collect(toImmutableSet());
                     ImportTask task = unpruned.withoutTasklets(toDrop);
-                    ImportTask replaced = taskByRequest.replace(unpruned.request(), task);
-                    if (replaced != unpruned) {
+                    boolean replaced = taskByRequest.replace(unpruned.request(), unpruned, task);
+                    if (!replaced) {
                       logger.atSevere().log(
-                          "%s pruned tasklets of task %s, but overwrote something;"
-                              + " should not have happened",
+                          "%s tried to prune tasklets of task %s, but would have overwritten"
+                              + " something; will do nothing",
                           Thread.currentThread().getName(), task.request().id());
                       continue;
                     }
@@ -243,7 +243,7 @@ public final class IntegrationScheduler {
                     break;
                   } catch (Exception e) {
                     logger.atSevere().withCause(e).log(
-                        "CRITICAL FAILURE; an exception has terminated task worker %s",
+                        "CRITICAL FAILURE; an exception interrupted task worker %s",
                         Thread.currentThread());
                   }
                 }
@@ -553,11 +553,11 @@ public final class IntegrationScheduler {
                 taskClaimAttempted
                     .importState()
                     .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
-        ImportTask replaced = taskByRequest.replace(task.request(), task);
-        if (replaced != taskClaimAttempted) {
-          logger.atSevere().log(
-              "%s updated task %s to in-progress, but overwrote something; shouldn't have happened",
-              Thread.currentThread().getName(), task.request().id());
+        boolean replaced = taskByRequest.replace(task.request(), taskClaimAttempted, task);
+        if (!replaced) {
+          throw new RuntimeException(
+              "%s updated task %s to in-progress, but overwrote something! shouldn't have happened"
+                  .formatted(Thread.currentThread().getName(), task.request().id()));
         }
         result = Optional.of(task);
         break;
@@ -599,6 +599,12 @@ public final class IntegrationScheduler {
         db.getImportsTerminatedBefore(
             clock.ago(
                 Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get() + 1)));
+    final ImmutableList<ImportRequestState> allToRerunEventually =
+        db.getImportsTerminatedBefore(clock.rightNow().plus(Duration.ofMinutes(1)));
+    logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log(
+        "%s imports to re-run in total; %s are new or already running or incomplete; %s are ready"
+            + " to re-run now",
+        allToRerunEventually.size(), incomplete.size(), stale.size());
     assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
     assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
     Iterable<ImportRequestState> allRunnableImports = Iterables.concat(incomplete, stale);
