@@ -38,7 +38,9 @@ public abstract class ServerMain {
 
   final void start() throws IOException {
     initBeforeServerStart();
-    server.start();
+    if (!skipHttpStart()) {
+      server.start();
+    }
     Runtime.getRuntime().addShutdownHook(new Thread(server::shutdownNow, "shutdown-hook"));
     Runtime.getRuntime().addShutdownHook(new Thread(this::stop, "shutdown-hook"));
   }
@@ -46,4 +48,8 @@ public abstract class ServerMain {
   protected abstract void stop();
 
   protected abstract void initBeforeServerStart();
+
+  protected boolean skipHttpStart() {
+    return false;
+  }
 }
