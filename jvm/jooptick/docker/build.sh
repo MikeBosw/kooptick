@@ -41,6 +41,11 @@ fi
 
 docker_compose exec "${APP}" "$@"
 
-cp "${HERE}/build/app/target/*ooptick.jar" "${HERE}/run/" || echo ""
+if [ -f "${HERE}/build/app/target/jooptick.jar" ]; then
+  cp "${HERE}/build/app/target/jooptick.jar" "${HERE}/run/" || echo ""
+fi
+if [ -f "${HERE}/build/app/target/fooptick.jar" ]; then
+  cp "${HERE}/build/app/target/fooptick.jar" "${HERE}/run/" || echo ""
+fi
 
 set +eux
