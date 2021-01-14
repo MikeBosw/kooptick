@@ -5,6 +5,7 @@ import Kooptian from "../../entity/kooptian"
 import { getOrCreateKtgClient, KtgClient } from "../ktg/ktg"
 import gql from "graphql-tag"
 import { InsertOrGetKooptianMutation } from "../../generated/graphql"
+import { AUTH0_BYPASS } from "./auth-dev"
 
 const AUTH0_AUDIENCE = `${process.env.NEXT_PUBLIC_AUTH0_AUDIENCE}`
 
@@ -116,13 +117,15 @@ class AuthImpl implements Auth {
       return this.auth0
     }
     try {
-      this.auth0 = await createAuth0Client({
-        domain: be(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
-        client_id: be(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
-        useRefreshTokens: true,
-        cacheLocation: "localstorage",
-        audience: AUTH0_AUDIENCE,
-      })
+      if (!AUTH0_BYPASS) {
+        this.auth0 = await createAuth0Client({
+          domain: be(process.env.NEXT_PUBLIC_AUTH0_DOMAIN),
+          client_id: be(process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID),
+          useRefreshTokens: true,
+          cacheLocation: "localstorage",
+          audience: AUTH0_AUDIENCE,
+        })
+      }
       try {
         await this.loadExistingKooptian()
       } catch (e) {
@@ -140,43 +143,55 @@ class AuthImpl implements Auth {
   }
 
   private async loadExistingKooptian() {
-    const auth0 = await this.init()
-    if (!auth0) {
-      return
-    }
-    if (process.browser && window.location.hash === `#${AUTH_HASH}`) {
-      this.setState({ ...this._state, loading: true })
-      try {
-        await auth0.handleRedirectCallback()
-        if (process.browser) {
-          console.info(`auth callback handled; dropping query params, going to ${Router.pathname}`)
-          await Router.push(Router.pathname)
-        }
-      } catch (e) {
-        // this can happen without it being a problem
-        console.info("error handling auth0 redirect callback", e)
+    let toKooptian: (id: string, username: string) => Kooptian
+    let username: string
+    let token: string
+    if (AUTH0_BYPASS) {
+      username = AUTH0_BYPASS.username
+      token = ""
+      toKooptian = (id, username) => ({ id, username, email: username, email_verified: true })
+    } else {
+      const auth0 = await this.init()
+      if (!auth0) {
+        return
       }
+      if (process.browser && window.location.hash === `#${AUTH_HASH}`) {
+        this.setState({ ...this._state, loading: true })
+        try {
+          await auth0.handleRedirectCallback()
+          if (process.browser) {
+            console.info(
+              `auth callback handled; dropping query params, going to ${Router.pathname}`
+            )
+            await Router.push(Router.pathname)
+          }
+        } catch (e) {
+          // this can happen without it being a problem
+          console.info("error handling auth0 redirect callback", e)
+        }
+      }
+      const isAuthenticated = await auth0.isAuthenticated()
+      if (!isAuthenticated) {
+        this.signOut()
+        return
+      }
+      this.setState({ ...this._state, loading: true })
+      console.info("getting existing auth token")
+      token = await getExistingToken(auth0)
+      if (!token) {
+        this.signOut()
+        return
+      }
+      console.info("getting ktg client")
+      const kooptianFromAuth0 = await auth0.getUser()
+      if (!kooptianFromAuth0) {
+        this.signOut()
+        return
+      }
+      console.info("getting kooptian id")
+      username = kooptianFromAuth0.email
+      toKooptian = (id, username) => ({ ...kooptianFromAuth0, id, username })
     }
-    const isAuthenticated = await auth0.isAuthenticated()
-    if (!isAuthenticated) {
-      this.signOut()
-      return
-    }
-    this.setState({ ...this._state, loading: true })
-    console.info("getting existing auth token")
-    const token = await getExistingToken(auth0)
-    if (!token) {
-      this.signOut()
-      return
-    }
-    console.info("getting ktg client")
-    const kooptianFromAuth0 = await auth0.getUser()
-    if (!kooptianFromAuth0) {
-      this.signOut()
-      return
-    }
-    console.info("getting kooptian id")
-    const username = kooptianFromAuth0.email
     const { ktg } = getOrCreateKtgClient(token, (e) => {
       console.error("auth error; logging out", e)
       this.signOut()
@@ -186,14 +201,14 @@ class AuthImpl implements Auth {
       variables: { username },
     })
     if (errors?.length) {
-      throw new Error(`could not find or create id for Kooptian ${kooptianFromAuth0}: ${errors}`)
+      throw new Error(`could not find or create id for Kooptian ${username}: ${errors}`)
     }
     console.info(`for ${username}, data:`, data)
     if (!data?.insert_kooptian?.returning?.length) {
-      throw new Error(`could not find or create id for Kooptian ${kooptianFromAuth0}`)
+      throw new Error(`could not find or create id for Kooptian ${username}`)
     }
     const id: string = data.insert_kooptian.returning[0].id
-    const kooptian = { ...kooptianFromAuth0, id, username }
+    const kooptian = toKooptian(id, username)
     if (JSON.stringify(kooptian) === JSON.stringify(this._state.kooptian)) {
       return
     }
