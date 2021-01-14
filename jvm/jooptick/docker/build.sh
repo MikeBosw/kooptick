@@ -21,6 +21,8 @@ HERE=$(dirname "$0")
 SRC="${HERE}/.."
 DST="${HERE}/build/app/"
 APP="jooptick-build"
+
+mkdir -p "${DST}"
 rm -rf "${DST}/src" "${DST}/lib" "${DST}/pom.xml"
 cp -R "${HERE}/build/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
 if [ "${RESET}" = "true" ]; then
