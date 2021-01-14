@@ -31,15 +31,13 @@ import com.worthworth.scaffold.common.Env;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.Jdbi;
-import org.jdbi.v3.core.qualifier.QualifiedType;
-import org.jdbi.v3.json.Json;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class KtdbTest {
 
-  private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("apiKey");
+  private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("");
   private Ktdb ktdbAll;
   private Jdbi jdbi;
   private UUID requestId;
@@ -64,12 +62,9 @@ class KtdbTest {
                       handle
                           .createUpdate(
                               """
-INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid)
+INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :kooptian_id::uuid)
 """)
-                          .bindByType(
-                              "blob",
-                              REQUEST_DETAILS,
-                              QualifiedType.of(HostfullyCredentials.class).with(Json.class))
+                          .bind("vendor_key", REQUEST_DETAILS.apiKey())
                           .bind("kooptian_id", SOMEBODY.id())
                           .executeAndReturnGeneratedKeys("id")
                           .mapTo(UUID.class)
@@ -179,9 +174,9 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
     int resultLeadRevisions = countHostfullyLeadRevisions();
     int resultOrderRevisions = countHostfullyOrderRevisions();
 
-    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
     assertThat(resultLeadRevisions).isEqualTo(1);
     assertThat(resultOrderRevisions).isEqualTo(1);
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
   }
 
   @Test
@@ -317,7 +312,7 @@ INSERT INTO import_request (blob, kooptian_id) VALUES (:blob, :kooptian_id::uuid
                 h
                     .createQuery(
                         """
-SELECT succeeded_ever FROM import_state WHERE import_request_id = :request_id
+SELECT ever_succeeded FROM import_request WHERE id = :request_id
 """)
                     .bind("request_id", requestId)
                     .mapTo(Boolean.class)
@@ -356,17 +351,10 @@ SELECT succeeded_ever FROM import_state WHERE import_request_id = :request_id
     return countRevisions("realty_revision");
   }
 
-  private int countRevisions(String hostfully_booking_order_revision) {
+  private int countRevisions(String table) {
     return jdbi.withHandle(
         h ->
-            h
-                .createQuery(
-                    """
-                        SELECT COUNT(*) FROM %s
-                        """
-                        .formatted(hostfully_booking_order_revision))
-                .mapTo(Integer.class)
-                .stream()
+            h.createQuery("SELECT COUNT(*) FROM %s".formatted(table)).mapTo(Integer.class).stream()
                 .findFirst()
                 .orElseThrow());
   }

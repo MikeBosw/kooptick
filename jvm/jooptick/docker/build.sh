@@ -7,6 +7,7 @@ export ENV=test
 . "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
 
 sh_import docker/docker_compose
+sh_import docker/docker_ps
 
 if [ "${1:-}" = "--reset" ]; then
   RESET=true
@@ -34,8 +35,7 @@ if [ "${RESET}" = "true" ] ; then
 fi
 
 
-STARTED=$(docker ps -q --no-trunc | grep "$(docker_compose ps -q jooptick-build)" || echo "")
-if [ -z "${STARTED}" ]; then
+if [ -z "$(docker_ps jooptick-build)" ]; then
   docker_compose up -d jooptick-build
 fi
 

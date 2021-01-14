@@ -200,7 +200,7 @@ public final class Ktdb {
     boolean lastImportSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
     boolean lastImportTerminated = row.getColumn("most_recent_terminated", Boolean.class);
     ImportStatus status =
-        lastFetchAttempted.isEmpty()
+        lastImportAttempted.isEmpty()
             ? ImportStatus.NOT_YET_STARTED
             : lastImportTerminated ? ImportStatus.TERMINATED : ImportStatus.IN_PROGRESS;
     ImportHistory history =
@@ -709,7 +709,10 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
                               """
 INSERT INTO booking (id, start_ts, end_ts, realty_id, hostfully_lead_id, hostfully_order_id)
 VALUES (:id, :start_ts, :end_ts, :realty_id, :hostfully_lead_id, :hostfully_order_id)
-ON CONFLICT (id) DO UPDATE SET start_ts = :start_ts, end_ts = :end_ts;
+ON CONFLICT (id) DO UPDATE SET
+  start_ts = :start_ts,
+  end_ts = :end_ts,
+  hostfully_order_id = coalesce(booking.hostfully_order_id, :hostfully_order_id);
 """);
                       newBookingByLeadId.entrySet().stream()
                           .filter(
@@ -726,7 +729,11 @@ ON CONFLICT (id) DO UPDATE SET start_ts = :start_ts, end_ts = :end_ts;
                                     || !oldBooking
                                         .booking()
                                         .end()
-                                        .equals(newBooking.booking().end());
+                                        .equals(newBooking.booking().end())
+                                    || !oldBooking
+                                        .order()
+                                        .map(HostfullyOrder::id)
+                                        .equals(newBooking.order().map(HostfullyOrder::id));
                               })
                           .forEach(
                               e -> {

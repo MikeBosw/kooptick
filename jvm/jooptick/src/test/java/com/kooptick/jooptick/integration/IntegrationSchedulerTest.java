@@ -71,6 +71,7 @@ class IntegrationSchedulerTest {
     adminNotifier = Mockito.mock(AdminNotifier.class);
     bus = Mockito.mock(EventBus.class);
     vendorScheduler = new VendorFetchScheduler(clock, ktdb);
+    when(ktdb.getImportsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
   private IntegrationScheduler createScheduler(FakeIntegrationStepper stepper) {
