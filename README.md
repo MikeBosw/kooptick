@@ -1,11 +1,5 @@
 # Kooptick
 
-## TODO
-  - finish implementing per-realty cleaning fee override (and booking valuation ctx)
-  - add a warning icon for cancellations in the invoice editor, with a pop-up explanation
-  - the API key setup uses the fact that somebody is an admin as a reason not to refresh their data 
-    --- very janky, need to come back to this. TD: also, no bookings load???
-
 ### Implicit Feedback from Mike
   - API keys are confusing. Help them understand where to find the API key. Help them understand 
     when they have entered an agency id by mistake.

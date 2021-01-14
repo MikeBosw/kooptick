@@ -68,9 +68,9 @@ const InvoiceViewBookings: React.FunctionComponent<{
         title={"Review Cancellations"}
         onClose={() => setShowCancelWarning(false)}
       >
-        {"This booking appears to be a cancellation."}
-        {"Hostfully does not report refunds."}
-        {"You may need to edit the booking."}
+        {"You may need to edit this booking."}
+        {"The booking appears to be a cancellation."}
+        {"Hostfully's payment info is likely incomplete."}
       </Announce>
       <Gh>
         <div className={classes.bookingTableContainer}>
