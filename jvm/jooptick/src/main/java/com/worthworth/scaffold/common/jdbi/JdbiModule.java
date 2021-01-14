@@ -38,7 +38,9 @@ public final class JdbiModule extends AbstractModule {
         Optional.ofNullable(Strings.emptyToNull(System.getenv("KTDB_PORT")))
             .map(Integer::parseInt)
             .orElse(getDefaultPort(env));
-    String url = "jdbc:postgresql://%s:%d/%s".formatted(DB_HOST.get(), port, DB_DATABASE.get());
+    String url =
+        "jdbc:postgresql://%s:%d/%s?reWriteBatchedInserts=true"
+            .formatted(DB_HOST.get(), port, DB_DATABASE.get());
     logger.atInfo().log("connecting to %s", url);
     Jdbi jdbi = Jdbi.create(url, DB_USER.get(), DB_PASS.get());
     jdbi.installPlugin(new Gson2Plugin());
