@@ -14,6 +14,18 @@ git pull
 NEW_COMMIT="$(git rev-parse HEAD)"
 
 if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
+  echo "no code changes"
+  exit 0
+fi
+
+JAVA_DIFFS=$(
+  git diff --name-only "${OLD_COMMIT}".."${NEW_COMMIT}" \
+    | grep -e '\.java$\|pom\.xml\|\.jar$' \
+    || echo ""
+)
+
+if [ -z "${JAVA_DIFFS}" ]; then
+  echo "code changes do not affect Jooptick"
   exit 0
 fi
 
