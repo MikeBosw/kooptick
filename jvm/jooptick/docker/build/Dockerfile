@@ -13,13 +13,6 @@ WORKDIR /usr/src/app
 COPY app/lib /usr/src/app/lib
 COPY app/pom.xml /usr/src/app/pom.xml
 RUN ls -ltra /usr/src/app
-RUN mvn install:install-file \
-       -Dfile=/usr/src/app/lib/flagz-2.2.0.jar \
-       -DgroupId=org.flagz \
-       -DartifactId=flagz \
-       -Dversion=2.2.0 \
-       -Dpackaging=jar \
-       -Dsources=/usr/src/app/lib/flagz-2.2.0-sources.jar
 ENTRYPOINT ["/usr/src/app/docker-entrypoint.sh"]
 
 # docker-compose (or whoever) needs to have set up /usr/src/app as a volume containing source files,
