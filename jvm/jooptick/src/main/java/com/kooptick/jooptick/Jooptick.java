@@ -14,7 +14,7 @@ import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
 import org.glassfish.grizzly.http.server.HttpServer;
 
-public class Jooptick extends ServerMain {
+public final class Jooptick extends ServerMain {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final IntegrationScheduler integrationScheduler;
@@ -62,5 +62,10 @@ public class Jooptick extends ServerMain {
       logger.atSevere().log("could not start integration scheduler.");
       throw e;
     }
+  }
+
+  @Override
+  protected boolean skipHttpStart() {
+    return true;
   }
 }

@@ -34,8 +34,15 @@ if [ "${RESET}" = "true" ] ; then
   # this does not
   docker_compose up -d jooptick-build
 fi
+
+
+STARTED=$(docker ps -q --no-trunc | grep "$(docker_compose ps -q jooptick-build)" || echo "")
+if [ -z "${STARTED}" ]; then
+  docker_compose up -d jooptick-build
+fi
+
 docker_compose exec "${APP}" "$@"
 
-cp "${HERE}/build/app/target/jooptick.jar" "${HERE}/run/" || echo ""
+cp "${HERE}/build/app/target/fooptick.jar" "${HERE}/run/" || echo ""
 
 set +eux

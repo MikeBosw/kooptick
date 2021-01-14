@@ -18,3 +18,7 @@ docker-compose -p kt-prod -f "${REPO}/infra/docker-compose.yml" --env-file="${RE
 # start Jooptick
 docker-compose -p kt-prod -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/prod.env" \
   up --build -d jooptick
+
+# start Fooptick
+docker-compose -p kt-prod -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/prod.env" \
+  up --build -d fooptick
