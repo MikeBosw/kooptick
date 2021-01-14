@@ -162,6 +162,8 @@ public final class IntegrationScheduler {
                     ImportTask task = unpruned.withoutTasklets(toDrop);
                     boolean replaced = taskByRequest.replace(unpruned.request(), unpruned, task);
                     if (!replaced) {
+                      // this is a really bad bug. it means that some other thread was able to claim
+                      // the task even though we think we've already claimed it.
                       logger.atSevere().log(
                           "%s tried to prune tasklets of task %s, but would have overwritten"
                               + " something; will do nothing",
@@ -172,6 +174,8 @@ public final class IntegrationScheduler {
                     }
 
                     if (!task.tasklets().equals(unpruned.tasklets())) {
+                      // this is a bug. it means that some other thread failed to clean up after
+                      // itself, or interfered with another thread's clean-up.
                       logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
                           "%s: pruned a terminated tasklet; had %s, now: %s",
                           Thread.currentThread().getName(), task.tasklets(), unpruned.tasklets());
@@ -198,20 +202,34 @@ public final class IntegrationScheduler {
                           taskByRequest.compute(
                               task.request(),
                               (r, t) -> {
-                                if (t != null) {
-                                  if (!t.tasklets().isEmpty()) {
-                                    logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
-                                        "%s expected empty tasklets, found: %s",
-                                        Thread.currentThread().getName(), t.tasklets());
-                                    return t;
-                                  }
-                                  return t.withTasklets(nextSteps)
-                                      .withAvailability(TaskAvailability.AVAILABLE);
+                                if (t == null) {
+                                  // because threads are vying for tasklets, it is sometimes
+                                  // possible for one thread to terminate a task while the other is
+                                  // still waiting to execute a tasklet.
+                                  logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
+                                      "%s owns a task whose global state has disappeared; did it"
+                                          + " terminate? leaving dead. task id: %s, next steps"
+                                          + " would have been: %s",
+                                      Thread.currentThread().getName(), r.id(), nextSteps);
+                                  return null;
                                 }
-                                return task.withTasklets(nextSteps)
+                                if (!t.tasklets().isEmpty()) {
+                                  logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
+                                      "%s owns as task that somebody else has altered; what"
+                                          + " happened? task id: %s; expected empty tasklets,"
+                                          + " found: %s; leaving untouched, with its current"
+                                          + " status of: %s",
+                                      Thread.currentThread().getName(),
+                                      r.id(),
+                                      t.tasklets(),
+                                      t.availability());
+                                  return t;
+                                }
+                                return t.withTasklets(nextSteps)
                                     .withAvailability(TaskAvailability.AVAILABLE);
                               });
-                      if (!taskWithNextSteps.tasklets().equals(nextSteps)) {
+                      if (taskWithNextSteps == null
+                          || !taskWithNextSteps.tasklets().equals(nextSteps)) {
                         logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
                             "%s failed to update next steps; task instead is: %s",
                             Thread.currentThread().getName(), taskWithNextSteps);
@@ -236,7 +254,7 @@ public final class IntegrationScheduler {
                     }
 
                     var tasklet = taskletMaybe.get();
-                    runImport(task, tasklet);
+                    iterateOnTaskAndUnclaim(task, tasklet);
                     Thread.sleep(10);
                   } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -254,40 +272,43 @@ public final class IntegrationScheduler {
     }
   }
 
-  private void runImport(ImportTask importTask, ImportTasklet tasklet) {
+  private void iterateOnTaskAndUnclaim(ImportTask importTask, ImportTasklet tasklet) {
     var request = importTask.request();
     /*
      Claim the tasklet, but make its parent available again.
      This part is delicate and suspect and susceptible to race conditions.
-     A replace is safe, I argue, because nobody else will operate on this task while it's OWNED.
     */
     logger.atInfo().log("%s claiming tasklet %s", Thread.currentThread().getName(), tasklet.id());
-    ImportTask claimAttempt =
+    ImportTask taskletClaimAttempt =
         taskByRequest.compute(
             request,
             (ignored, task) -> {
               if (task == null) {
-                // we finished the whole task already, somehow.
+                // we finished the whole task already.
+                logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
+                    "%s expected to run tasklet %s, but it seems the parent task already completed",
+                    Thread.currentThread().getId(), tasklet);
                 return null;
               }
               var target = task.tasklets().stream().filter(t -> t.id() == tasklet.id()).findFirst();
               if (target.isEmpty()) {
-                // another thread completed this tasklet, somehow.
+                // another thread completed this tasklet.
                 return task;
               }
               if (target.get().owner().isPresent()) {
-                // another thread snagged this tasklet, somehow.
+                // another thread snagged this tasklet.
                 return task;
               }
+
               // the task is AVAILABLE and the tasklet is not owned; we can claim it.
               return task.withAvailability(TaskAvailability.AVAILABLE)
                   .withTaskletUpdated(tasklet.withOwner(Thread.currentThread().getName()));
             });
-    if (claimAttempt == null) {
+    if (taskletClaimAttempt == null) {
       return;
     }
     boolean gotIt =
-        claimAttempt.tasklets().stream()
+        taskletClaimAttempt.tasklets().stream()
             .filter(t -> t.id().equals(tasklet.id()))
             .findFirst()
             .flatMap(ImportTasklet::owner)
@@ -303,17 +324,23 @@ public final class IntegrationScheduler {
           Thread.currentThread(), tasklet.id(), owner, tasklet);
     }
     // This thread will now be occupied by running the tasklet.
-    var transformation = runTasklet(request, tasklet);
+    var transformation = runTaskletAndGetTransformer(request, tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
     ImportTask ourTaskUpdate =
         taskByRequest.computeIfPresent(
             request,
             (r, t) -> {
+              // here, somehow, we sometimes resurrect tasklets. how?
+              // this operation is atomic with respect to other task-updating threads.
+              // however --- it could be running without having a CLAIM on the parent task.
+              // even so, other threads seemingly can't jump in the middle here and alter the parent
+              // task's tasklets either until this transformation has completed or before it began.
               ImportTask result = transformation.transform(t);
               if (result.importState().status() == ImportStatus.TERMINATED
                   && result.waitUntil().orElse(Instant.MIN).isBefore(clock.rightNow())) {
                 logger.atInfo().log(
-                    "pausing successful import for %s minutes",
+                    "%s pausing successful import for %s minutes by adding a hiatus to it",
+                    Thread.currentThread().getName(),
                     SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get());
                 return result.withHiatus(
                     clock
@@ -325,7 +352,11 @@ public final class IntegrationScheduler {
               return result;
             });
     // Let the import persistence thread know there's something new to persist.
-    if (ourTaskUpdate != null) {
+    if (ourTaskUpdate == null) {
+      logger.atInfo().log(
+          "%s ran tasklet and was going to apply transformation but the parent task terminated: %s",
+          Thread.currentThread().getName(), tasklet);
+    } else {
       var ourStateUpdate = ourTaskUpdate.importState();
       stateToPersistByRequest.compute(
           request,
@@ -366,7 +397,8 @@ public final class IntegrationScheduler {
   }
 
   /** Performs the next step this task needs. Does not update the task's status in the database. */
-  private ImportTaskTransformer runTasklet(ImportRequest request, ImportTasklet tasklet) {
+  private ImportTaskTransformer runTaskletAndGetTransformer(
+      ImportRequest request, ImportTasklet tasklet) {
     logger.atInfo().log(
         "%s is running tasklet %s", Thread.currentThread().getName(), tasklet.name());
     ImportTasklet.ImportStateTransformer transformer;
@@ -374,64 +406,46 @@ public final class IntegrationScheduler {
       transformer = tasklet.step().prepareTransformation();
       taskletTerminatedById.put(tasklet.id(), true);
     } catch (Exception e) {
-      if (e instanceof MichaelException me) {
-        adminNotifier.tell(me.getKey(), me.getDetail());
-      } else if (e instanceof HumanReadableException he) {
-        // human-readable exceptions are intended to stop the import and require some action.
-        kooptianNotifier.tell(request.kooptian(), he.getMessage());
-      } else {
-        logger.atSevere().withCause(e).log(
-            "failed to iterate on import request %s, tasklet %s", request, tasklet);
-      }
-      Instant whenToRetry;
-      if (e instanceof RateLimitException re) {
-        logger.atWarning().log("tasklet %s got rate-limited", tasklet);
-        whenToRetry = re.getWhenToRetry();
-      } else {
-        whenToRetry = clock.rightNow().plus(Duration.ofSeconds(15));
-      }
-      return (t) -> {
-        var hiatus = Ordering.natural().max(t.waitUntil().orElse(whenToRetry), whenToRetry);
-        String errorDetail =
-            e instanceof HumanReadableException he
-                ? he.getMessage()
-                : "%s: %s: %s"
-                    .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
-        var importState = t.importState().withFailure(errorDetail);
-        if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof HumanReadableException) {
-          adminNotifier.tell(
-              createFailureNotificationKey(request),
-              "%s failure: %s".formatted(request.toString(), errorDetail));
-          taskletTerminatedById.put(tasklet.id(), true);
-          return t.withImportState(
-                  importState.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
-              .withTaskletRemoved(tasklet);
-        } else {
-          return t.withImportState(importState)
-              .withHiatus(hiatus)
-              .withTaskletUpdated(tasklet.withNoOwner());
-        }
-      };
-    } finally {
-      String owner = taskletOwnerById.remove(tasklet.id());
-      if (!Thread.currentThread().getName().equals(owner)) {
-        logger.atSevere().log(
-            "%s: tasklet %s thinks it is claimed by %s, seems to also be claimed by %s, and"
-                + " was being run by me: %s",
-            Thread.currentThread().getName(), tasklet.id(), tasklet.owner(), owner, tasklet);
-      }
+      return withCleanUp(getErrorTransformer(request, tasklet, e), tasklet);
     }
+    return withCleanUp(getSuccessTransformer(request, tasklet, transformer), tasklet);
+  }
+
+  private ImportTaskTransformer withCleanUp(
+      ImportTaskTransformer transformer, ImportTasklet tasklet) {
+    return (t -> {
+      try {
+        return transformer.transform(t);
+      } finally {
+        String owner = taskletOwnerById.remove(tasklet.id());
+        if (!Thread.currentThread().getName().equals(owner)) {
+          logger.atSevere().log(
+              "%s: tasklet %s thinks it is claimed by %s, seems to also be claimed by %s, and"
+                  + " was being run by me: %s",
+              Thread.currentThread().getName(), tasklet.id(), tasklet.owner(), owner, tasklet);
+        }
+      }
+    });
+  }
+
+  private ImportTaskTransformer getSuccessTransformer(
+      ImportRequest request,
+      ImportTasklet tasklet,
+      ImportTasklet.ImportStateTransformer transformer) {
     return task -> {
       if (task.importState().status() == ImportStatus.TERMINATED) {
-        logger.atFine().log(
-            "import request %s is terminated; dropping tasklet %s", request, tasklet);
+        logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
+            "%s was going to run tasklet %s but parent has terminated",
+            Thread.currentThread().getName(), tasklet);
         return task;
       }
       ImportState newImportState;
       try {
         newImportState = transformer.transform(task);
       } catch (Exception e) {
-        // an exception here is indicative of a bug. abort.
+        // an exception HERE is indicative of a bug from which we can't recover. it means that our
+        // tasklet ran successfully, but whatever the result it got, there's something wrong with
+        // the logic for applying that result to the task. abort. the import will never succeed.
         logger.atSevere().withCause(e).log("%s: %s failed to update task state", request, tasklet);
         var errorDetail =
             "tasklet %s's transform threw a %s: %s: %s"
@@ -452,9 +466,61 @@ public final class IntegrationScheduler {
                     .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
             .withTaskletRemoved(tasklet);
       }
-      logger.atInfo().log("return task with tasklet %s removed", tasklet.id());
+      logger.atInfo().log(
+          "%s returning task with tasklet %s removed",
+          Thread.currentThread().getName(), tasklet.id());
       taskletTerminatedById.put(tasklet.id(), true);
       return task.withImportState(newImportState).withTaskletRemoved(tasklet);
+    };
+  }
+
+  private ImportTaskTransformer getErrorTransformer(
+      ImportRequest request, ImportTasklet tasklet, Exception e) {
+    if (e instanceof MichaelException me) {
+      adminNotifier.tell(me.getKey(), me.getDetail());
+    } else if (e instanceof HumanReadableException he) {
+      // human-readable exceptions are intended to stop the import and require some action.
+      kooptianNotifier.tell(request.kooptian(), he.getMessage());
+    } else {
+      logger.atSevere().withCause(e).log(
+          "failed to iterate on import request %s, tasklet %s", request, tasklet);
+    }
+    Instant whenToRetry;
+    if (e instanceof RateLimitException re) {
+      logger.atWarning().log("tasklet %s got rate-limited", tasklet);
+      whenToRetry = re.getWhenToRetry();
+    } else {
+      whenToRetry = clock.rightNow().plus(Duration.ofSeconds(15));
+    }
+    return (t) -> {
+      var hiatus = Ordering.natural().max(t.waitUntil().orElse(whenToRetry), whenToRetry);
+      String errorDetail =
+          e instanceof HumanReadableException he
+              ? he.getMessage()
+              : "%s: %s: %s"
+                  .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
+      var importState = t.importState().withFailure(errorDetail);
+      if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof HumanReadableException) {
+        adminNotifier.tell(
+            createFailureNotificationKey(request),
+            "%s is aborting task %s due to max failures limit or HumanReadableException: %s"
+                .formatted(Thread.currentThread().getName(), request.toString(), errorDetail));
+        taskletTerminatedById.put(tasklet.id(), true);
+        return t.withImportState(
+                importState.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
+            .withTaskletRemoved(tasklet);
+      } else {
+        logger.atInfo().log(
+            "%% is reinstating failed tasklet %s for a retry; %s/%s max failures; wait until: %s",
+            Thread.currentThread().getName(),
+            tasklet.id(),
+            t.failures().size(),
+            MAX_TASK_FAILURES,
+            hiatus);
+        return t.withImportState(importState)
+            .withHiatus(hiatus)
+            .withTaskletUpdated(tasklet.withNoOwner());
+      }
     };
   }
 
@@ -539,6 +605,15 @@ public final class IntegrationScheduler {
     Optional<ImportTask> result = Optional.empty();
     for (ImportTask taskAvailable : tasksAvailableMaybe) {
       var taskClaimAttempted = taskAvailable.withAvailability(TaskAvailability.CLAIMED);
+      // Reasoning: computeIfPresent is atomic. It is as though the logic inside it were run as a
+      // single uninterruptable instruction by each thread. Each thread has its own separate
+      // taskClaimAttempted instance. Within a given thread, within a given computeIfPresent, that
+      // thread's taskClaimAttempted value replaces the global task state only if the global
+      // task state was unclaimed. In that thread, if the taskClaimResult instance is the same
+      // instance as the taskClaimAttempted instance, that means the thread "won." It replaced the
+      // global task state with its own, claimed task state. Critically, any thread who runs this
+      // same logic after that replacement has happened will *not* be able to replace the global
+      // task state because they will see the task as having been claimed.
       final var taskClaimResult =
           taskByRequest.computeIfPresent(
               taskAvailable.request(),
@@ -555,8 +630,13 @@ public final class IntegrationScheduler {
                 taskClaimAttempted
                     .importState()
                     .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
-        boolean replaced = taskByRequest.replace(task.request(), taskClaimAttempted, task);
+        // if our reasoning above was correct, it should be totally impossible for this replace to
+        // fail. this thread claimed the task. it should be the only one who could do so. the only
+        // way this might have failed is if there is a bug somewhere *else*. which is possible...
+        boolean replaced = taskByRequest.replace(task.request(), taskClaimResult, task);
         if (!replaced) {
+          // this really should absolutely never happen, I'm not coding around it until I see a
+          // problem. fingers crossed L O L YOLO MAGA
           throw new RuntimeException(
               "%s updated task %s to in-progress, but overwrote something! shouldn't have happened"
                   .formatted(Thread.currentThread().getName(), task.request().id()));
