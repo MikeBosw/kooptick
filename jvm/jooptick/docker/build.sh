@@ -22,10 +22,12 @@ SRC="${HERE}/.."
 DST="${HERE}/build/app/"
 APP="jooptick-build"
 
+NOT_STARTED=$( ( (docker_compose jooptick-build | grep jooptick-build) && echo "") || echo "true")
+
 mkdir -p "${DST}"
 rm -rf "${DST}/src" "${DST}/lib" "${DST}/pom.xml"
 cp -R "${HERE}/build/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
-if [ "${RESET}" = "true" ]; then
+if [ "${RESET}" = "true" ] || [ "${NOT_STARTED}" = "true" ]; then
   docker_compose build jooptick-build
   docker_compose kill jooptick-build
   docker_compose rm -f jooptick-build
