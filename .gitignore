@@ -8,3 +8,4 @@ var/
 *.tfstate.*
 jvm/out
 scrap.sql
+scrap.json

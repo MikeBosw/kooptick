@@ -166,6 +166,8 @@ public final class IntegrationScheduler {
                           "%s tried to prune tasklets of task %s, but would have overwritten"
                               + " something; will do nothing",
                           Thread.currentThread().getName(), task.request().id());
+                      taskByRequest.computeIfPresent(
+                          task.request(), (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
                       continue;
                     }
 
