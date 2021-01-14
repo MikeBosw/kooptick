@@ -178,7 +178,7 @@ public final class IntegrationScheduler {
                       // itself, or interfered with another thread's clean-up.
                       logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
                           "%s: pruned a terminated tasklet; had %s, now: %s",
-                          Thread.currentThread().getName(), task.tasklets(), unpruned.tasklets());
+                          Thread.currentThread().getName(), unpruned.tasklets(), task.tasklets());
                     }
 
                     if (task.tasklets().isEmpty()) {
@@ -682,10 +682,10 @@ public final class IntegrationScheduler {
             clock.ago(
                 Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get() + 1)));
     final ImmutableList<ImportRequestState> allToRerunEventually =
-        db.getImportsTerminatedBefore(clock.rightNow().plus(Duration.ofMinutes(1)));
+        db.getImportsTerminatedBefore(clock.rightNow().plus(Duration.ofSeconds(10)));
     logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log(
-        "%s imports to re-run in total; %s are new or already running or incomplete; %s are ready"
-            + " to re-run now",
+        "%s imports to re-run in total; %s import(s) brand new, already running, or incomplete; %s"
+            + " rerun(s) ready to re-run now",
         allToRerunEventually.size(), incomplete.size(), stale.size());
     assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
     assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
@@ -790,15 +790,15 @@ public final class IntegrationScheduler {
       // removed because it was due for a re-run.
       if (isRerun) {
         logger.atInfo().log("enqueued an import rerun for %s: %s", request.kooptian(), stateToUse);
-        if (stateToUse.blobFromHostfully().isPresent()) {
-          logger.atInfo().log(
-              "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
-              request.kooptian(), untilNextFetch);
-        } else {
-          logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
-        }
       } else {
         logger.atInfo().log("enqueued an import for %s", request.kooptian());
+      }
+      if (stateToUse.blobFromHostfully().isPresent()) {
+        logger.atInfo().log(
+            "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
+            request.kooptian(), untilNextFetch);
+      } else {
+        logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
       }
     }
   }

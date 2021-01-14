@@ -8,6 +8,7 @@ package com.kooptick.jooptick;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.integration.IntegrationScheduler;
+import com.kooptick.jooptick.integration.VendorFetchScheduler;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
@@ -18,15 +19,18 @@ public class Jooptick extends ServerMain {
 
   private final IntegrationScheduler integrationScheduler;
   private final TimeZoneService timeZoneService;
+  private final VendorFetchScheduler vendorFetchScheduler;
 
   @Inject
   Jooptick(
       HttpServer server,
       IntegrationScheduler integrationScheduler,
-      TimeZoneService timeZoneService) {
+      TimeZoneService timeZoneService,
+      VendorFetchScheduler vendorFetchScheduler) {
     super(server);
     this.integrationScheduler = integrationScheduler;
     this.timeZoneService = timeZoneService;
+    this.vendorFetchScheduler = vendorFetchScheduler;
   }
 
   public static void main(String[] args) throws Exception {
@@ -44,6 +48,12 @@ public class Jooptick extends ServerMain {
       timeZoneService.init();
     } catch (RuntimeException e) {
       logger.atSevere().log("could not start time zone service");
+      throw e;
+    }
+    try {
+      vendorFetchScheduler.start();
+    } catch (RuntimeException e) {
+      logger.atSevere().log("could not start integration scheduler.");
       throw e;
     }
     try {

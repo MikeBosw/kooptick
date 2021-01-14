@@ -70,7 +70,7 @@ class IntegrationSchedulerTest {
     kooptianNotifier = Mockito.mock(KooptianNotifier.class);
     adminNotifier = Mockito.mock(AdminNotifier.class);
     bus = Mockito.mock(EventBus.class);
-    vendorScheduler = new VendorFetchScheduler(clock);
+    vendorScheduler = new VendorFetchScheduler(clock, ktdb);
   }
 
   private IntegrationScheduler createScheduler(FakeIntegrationStepper stepper) {
