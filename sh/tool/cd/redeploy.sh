@@ -9,7 +9,13 @@ sh_import docker/docker_compose
 
 cd "${REPO}"
 
-OLD_COMMIT="$(git rev-parse HEAD)"
+DEPLOY_COMMIT_PATH="${REPO}/deploy-commit.secret"
+
+if [ ! -f "${DEPLOY_COMMIT_PATH}" ]; then
+  git rev-parse HEAD > "${DEPLOY_COMMIT_PATH}"
+fi
+
+OLD_COMMIT="$(cat "${DEPLOY_COMMIT_PATH}")"
 git pull | (grep -v 'Already up to date' || true)
 NEW_COMMIT="$(git rev-parse HEAD)"
 
