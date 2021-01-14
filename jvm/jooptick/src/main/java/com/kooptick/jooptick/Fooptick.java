@@ -7,7 +7,7 @@ import javax.inject.Inject;
 import org.glassfish.grizzly.http.server.HttpServer;
 
 /**
- * Kooptick's version of Cloud Functions. Barring some terrible cost, we are going to run our own
+ * Kooptick's version of Cloud Functions. Barring some surprise cost, we are going to run our own
  * service to handle one-off needs (like CORS proxying, email, etc), rather than adding yet another
  * type of infrastructure to our stack.
  */
