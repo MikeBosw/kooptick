@@ -2,8 +2,6 @@
 
 set -eux
 
-set -eux
-
 export ENV=test
 # shellcheck disable=SC1090
 . "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
@@ -43,6 +41,6 @@ fi
 
 docker_compose exec "${APP}" "$@"
 
-cp "${HERE}/build/app/target/fooptick.jar" "${HERE}/run/" || echo ""
+cp "${HERE}/build/app/target/*ooptick.jar" "${HERE}/run/" || echo ""
 
 set +eux

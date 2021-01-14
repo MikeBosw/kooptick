@@ -39,7 +39,7 @@ echo "rebuilding Jooptick"
 "${REPO}"/jvm/jooptick/docker/build.sh mvn -DskipTests=true install
 echo "deploying Jooptick"
 docker_compose kill jooptick
-docker_compose rm jooptick
+docker_compose rm -f jooptick
 docker_compose up --build -d jooptick
 
 echo "rebuilding Fooptick"
@@ -47,8 +47,9 @@ echo "rebuilding Fooptick"
   mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick install
 echo "deploying Fooptick"
 docker_compose kill fooptick
-docker_compose rm fooptick
+docker_compose rm -f fooptick
 docker_compose up --build -d fooptick
 
+echo "${NEW_COMMIT}" > "${DEPLOY_COMMIT_PATH}"
 
 set +eu
