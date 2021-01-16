@@ -994,6 +994,8 @@ export type BookingBoolExp = {
 export enum BookingConstraint {
   /** unique or primary key constraint */
   BookingPkey = "booking_pkey",
+  /** unique or primary key constraint */
+  BookingRealtyIdHostfullyLeadIdKey = "booking_realty_id_hostfully_lead_id_key",
 }
 
 /** input type for inserting data into table "booking" */
