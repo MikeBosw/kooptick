@@ -2,15 +2,8 @@ package com.kooptick.jooptick.entity.integration;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ComparisonChain;
-import java.time.Instant;
-import java.util.Optional;
 
-public record ImportRequestState(
-    ImportRequest request,
-    ImportState state,
-    boolean succeededEver,
-    Optional<Instant> lastVendorFetch,
-    Optional<Instant> lastImportAttempt)
+public record ImportRequestState(ImportRequest request, ImportState state, boolean succeededEver)
     implements Comparable<ImportRequestState> {
   @Override
   public int compareTo(ImportRequestState o) {

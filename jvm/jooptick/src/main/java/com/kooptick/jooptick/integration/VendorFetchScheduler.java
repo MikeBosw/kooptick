@@ -30,19 +30,19 @@ public final class VendorFetchScheduler {
     if (okToInit) {
       var pastImports = this.ktdb.getImportsTerminatedBefore(clock.rightNow());
       pastImports.forEach(
-          i -> {
-            i.lastVendorFetch()
-                .ifPresent(
-                    t1 ->
-                        lastHostfullyFetchByKey.compute(
-                            i.request().credentialsHostfully().orElseThrow(),
-                            (ignored, t2) -> {
-                              if (t2 == null || t1.isAfter(t2)) {
-                                return t1;
-                              }
-                              return t2;
-                            }));
-          });
+          i ->
+              i.state()
+                  .lastVendorFetch()
+                  .ifPresent(
+                      t1 ->
+                          lastHostfullyFetchByKey.compute(
+                              i.request().credentialsHostfully().orElseThrow(),
+                              (ignored, t2) -> {
+                                if (t2 == null || t1.isAfter(t2)) {
+                                  return t1;
+                                }
+                                return t2;
+                              })));
     }
     return this;
   }

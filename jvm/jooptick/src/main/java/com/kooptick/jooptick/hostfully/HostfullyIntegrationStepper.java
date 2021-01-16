@@ -22,12 +22,14 @@ import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.entity.integration.ImportTasklet.ImportStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.integration.IntegrationStepper;
+import com.kooptick.jooptick.integration.VendorFetchScheduler;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.error.HumanReadableException;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.json.Json;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.TimeZone;
@@ -42,17 +44,20 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   private final HostfullyBlobNormalizer normalizer;
   private final AdminNotifier adminNotifier;
   private final TimeZoneService timeZoneService;
+  private final VendorFetchScheduler vendorScheduler;
 
   @Inject
   HostfullyIntegrationStepper(
       HostfullyClient hostfully,
       HostfullyBlobNormalizer normalizer,
       AdminNotifier adminNotifier,
-      TimeZoneService timeZoneService) {
+      TimeZoneService timeZoneService,
+      VendorFetchScheduler vendorScheduler) {
     this.hostfully = hostfully;
     this.normalizer = normalizer;
     this.adminNotifier = adminNotifier;
     this.timeZoneService = timeZoneService;
+    this.vendorScheduler = vendorScheduler;
   }
 
   private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
@@ -130,6 +135,21 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     checkArgument(
         task.availability() != ImportTask.TaskAvailability.AVAILABLE,
         "cannot proceed with an integration that nobody has claimed");
+    if (task.importState().lastImportTermination().isPresent()
+        && task.importState().lastVendorFetch().isPresent()) {
+      Instant lastImport = task.importState().lastImportTermination().get();
+      Instant lastFetch = task.importState().lastVendorFetch().get();
+      boolean tooSoonToFetchAgain =
+          !vendorScheduler.hasPermissionToFetch(
+              task.request().credentialsHostfully().orElseThrow());
+      if (lastFetch.isBefore(lastImport) && tooSoonToFetchAgain) {
+        // we are not going to fetch new vendor data and we already incorporated the previous
+        // fetch successfully. skip this import until it's time to fetch from the vendor again.
+        logger.atInfo().log(
+            "nothing to do for %s because data is up to date", task.request().kooptian());
+        return ImmutableList.of(createStep(this::completeWithNoOp, "skip completely", task));
+      }
+    }
     var unfinished =
         task.tasklets().stream().filter(t -> t.result().isEmpty()).collect(toImmutableList());
     if (!unfinished.isEmpty()) {
@@ -190,6 +210,10 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   ImportStateTransformer complete(ImportTask init) {
     normalizer.migrate(
         init.request().kooptian(), init.importState().blobFromHostfully().orElseThrow());
+    return (t) -> t.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
+  }
+
+  ImportStateTransformer completeWithNoOp(@SuppressWarnings("unused") ImportTask ignored) {
     return (t) -> t.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
   }
 

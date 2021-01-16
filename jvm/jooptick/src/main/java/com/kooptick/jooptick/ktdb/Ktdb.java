@@ -121,9 +121,7 @@ public final class Ktdb {
                             new com.kooptick.jooptick.entity.hostfully.HostfullyCredentials(
                                 row.credentials().apiKey()))),
                     row.state.withRerunReadiness(),
-                    row.succeededEver,
-                    row.lastVendorFetch,
-                    row.lastImportAttempt))
+                    row.succeededEver))
         .collect(toImmutableList());
   }
 
@@ -176,9 +174,7 @@ public final class Ktdb {
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state,
-                    row.succeededEver,
-                    row.lastVendorFetch,
-                    row.lastImportAttempt))
+                    row.succeededEver))
         .collect(toImmutableList());
   }
 
@@ -223,14 +219,16 @@ public final class Ktdb {
             status,
             history,
             lastImportSucceeded ? ImportSuccess.SUCCESS : ImportSuccess.NON_SUCCESS,
-            blobFromHostfully),
-        everSucceeded,
-        lastFetchAttempted,
-        lastImportAttempted);
+            blobFromHostfully,
+            lastFetchAttempted,
+            lastImportAttempted),
+        everSucceeded);
   }
 
   public void updateImport(ImportState newState) {
-    logger.atInfo().log("import state update (failures omitted): %s", newState.withoutFailures());
+    logger.atInfo().log(
+        "import state update (history and blob omitted): %s",
+        newState.withoutFailures().withoutBlobFromHostfully());
     jdbi.useHandle(
         z ->
             z.useTransaction(
@@ -256,18 +254,22 @@ public final class Ktdb {
                   boolean succeeded = newState.successness() == ImportSuccess.SUCCESS;
                   if (didVendorStateChange || succeeded) {
                     // if we succeeded, we at least want to update the attempt timestamp.
+                    Instant mostRecentAttempt =
+                        didVendorStateChange
+                            ? clock.rightNow()
+                            : newState.lastVendorFetch().orElse(clock.rightNow());
                     ht.createUpdate(
                             """
 INSERT INTO vendor_import_state (
   vendor, vendor_key, blob, most_recent_attempt_ts, most_recent_terminated, most_recent_succeeded
 )
 VALUES (
-:vendor, :vendor_key, :blob::jsonb, :now, :terminated, :succeeded
+:vendor, :vendor_key, :blob::jsonb, :most_recent_attempt_ts, :terminated, :succeeded
 )
 ON CONFLICT (vendor, vendor_key)
 DO UPDATE SET
   blob = :blob::jsonb,
-  most_recent_attempt_ts = :now,
+  most_recent_attempt_ts = :most_recent_attempt_ts,
   most_recent_terminated = :terminated,
   most_recent_succeeded = :succeeded
 """)
@@ -276,7 +278,7 @@ DO UPDATE SET
                         .bind("blob", newState.blobFromHostfully().map(gson::toJson))
                         .bind("terminated", newState.status() == ImportStatus.TERMINATED)
                         .bind("succeeded", succeeded)
-                        .bind("now", clock.rightNow())
+                        .bind("most_recent_attempt_ts", mostRecentAttempt)
                         .execute();
                   } else {
                     logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
@@ -708,7 +710,7 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
                               """
 INSERT INTO booking (id, start_ts, end_ts, realty_id, hostfully_lead_id, hostfully_order_id)
 VALUES (:id, :start_ts, :end_ts, :realty_id, :hostfully_lead_id, :hostfully_order_id)
-ON CONFLICT (id) DO UPDATE SET
+ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
   start_ts = :start_ts,
   end_ts = :end_ts,
   hostfully_order_id = coalesce(booking.hostfully_order_id, :hostfully_order_id);
@@ -1024,7 +1026,5 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       Instant created,
       HostfullyCredentials credentials,
       ImportState state,
-      boolean succeededEver,
-      Optional<Instant> lastVendorFetch,
-      Optional<Instant> lastImportAttempt) {}
+      boolean succeededEver) {}
 }

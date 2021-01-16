@@ -178,14 +178,14 @@ final class HostfullyBlobNormalizer {
             .map(HostfullyLeadId::value)
             .collect(toImmutableSet());
     if (!leadsWithoutOrders.isEmpty()) {
-      logger.atInfo().log(
+      logger.atFine().log(
           "realty %s has orders (financial info) available for these leads (bookings): %s"
               .formatted(
                   realty,
                   orderByLeadId.keySet().stream()
                       .map(HostfullyLeadId::value)
                       .collect(toImmutableSet())));
-      logger.atInfo().log(
+      logger.atFine().log(
           "realty %s has no order (financial info) available for these leads (bookings): %s"
               .formatted(realty, leadsWithoutOrders));
     }

@@ -87,7 +87,9 @@ public final class EntityTestSupport {
                             .getAsJsonObject())),
                 Optional.empty(),
                 Optional.empty())),
-        new HostfullySummary(0, null, 0, null));
+        new HostfullySummary(0, null, 0, null),
+        Optional.empty(),
+        Optional.empty());
   }
 
   public static ImportRequest createRequest(UUID id) {

@@ -47,6 +47,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -70,9 +72,14 @@ public final class IntegrationScheduler {
   private final ConcurrentLinkedQueue<Future<?>> loops;
   private final EventBus bus;
   private final VendorFetchScheduler vendorScheduler;
+  private final ReentrantLock importTaskAvailabilityLock = new ReentrantLock();
+  private final Condition importTaskAvailable = importTaskAvailabilityLock.newCondition();
 
-  // this is to address some race condition I haven't yet sorted out where dead tasklets are
-  // resurrected by other tasklets.
+  /**
+   * This redundant state exists to address some race condition I haven't yet sorted out where dead
+   * tasklets are resurrected by other tasklets. Only use it for sanity checks! For all normal
+   * operations, rely on the task's state as officially stored in {@link #taskByRequest}.
+   */
   private final ConcurrentMap<UUID, Boolean> taskletTerminatedById = Maps.newConcurrentMap();
   // this is to satisfy me that no two threads are claiming the same tasklet at the same time
   private final ConcurrentMap<UUID, String> taskletOwnerById = Maps.newConcurrentMap();
@@ -133,7 +140,6 @@ public final class IntegrationScheduler {
     persistForever();
   }
 
-  @SuppressWarnings("BusyWait")
   private void runImportsForever() {
     // the reason to avoid busy-waiting is that we use up resources unnecessarily, but I don't think
     // we actually are doing that, so let's busy-wait, 'cuz that's conceptually a lot simpler than
@@ -143,43 +149,53 @@ public final class IntegrationScheduler {
       Future<?> loop =
           this.importExecutor.submit(
               () -> {
+                boolean shouldSleepUntilWork = true;
                 while (true) {
                   try {
+                    if (shouldSleepUntilWork) {
+                      waitForImportWork();
+                    }
+                    // spending of CPU cycles is opt-in, not opt-out. our assumption is that there
+                    // is no point iterating again until notified of further work to do. when we
+                    // have specific knowledge to the contrary we set this flag to false.
+                    shouldSleepUntilWork = true;
                     var taskMaybe = claimAvailableUnterminatedTask();
                     if (taskMaybe.isEmpty()) {
                       // there are no imports pending, or they are being handled by other threads.
-                      Thread.sleep(100);
-                      continue;
-                    }
-                    ImportTask unpruned = taskMaybe.get();
-
-                    // this is a terrible hack to get past some race condition where tasklets are
-                    // resurrecting other, already terminated tasklets.
-                    ImmutableSet<ImportTasklet> toDrop =
-                        unpruned.tasklets().stream()
-                            .filter(t -> taskletTerminatedById.getOrDefault(t.id(), false))
-                            .collect(toImmutableSet());
-                    ImportTask task = unpruned.withoutTasklets(toDrop);
-                    boolean replaced = taskByRequest.replace(unpruned.request(), unpruned, task);
-                    if (!replaced) {
-                      // this is a really bad bug. it means that some other thread was able to claim
-                      // the task even though we think we've already claimed it.
-                      logger.atSevere().log(
-                          "%s tried to prune tasklets of task %s, but would have overwritten"
-                              + " something; will do nothing",
-                          Thread.currentThread().getName(), task.request().id());
-                      taskByRequest.computeIfPresent(
-                          task.request(), (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
-                      Thread.sleep(100);
                       continue;
                     }
 
-                    if (!task.tasklets().equals(unpruned.tasklets())) {
-                      // this is a bug. it means that some other thread failed to clean up after
-                      // itself, or interfered with another thread's clean-up.
-                      logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
-                          "%s: pruned a terminated tasklet; had %s, now: %s",
-                          Thread.currentThread().getName(), unpruned.tasklets(), task.tasklets());
+                    ImportTask task;
+
+                    {
+                      // this whole block is a terrible hack to get past some race condition where
+                      // tasklets are resurrecting other, already terminated tasklets.
+                      ImportTask unpruned = taskMaybe.get();
+                      ImmutableSet<ImportTasklet> toDrop =
+                          unpruned.tasklets().stream()
+                              .filter(t -> taskletTerminatedById.getOrDefault(t.id(), false))
+                              .collect(toImmutableSet());
+                      task = unpruned.withoutTasklets(toDrop);
+                      boolean replaced = taskByRequest.replace(unpruned.request(), unpruned, task);
+                      if (!replaced) {
+                        // this is a really bad bug. it means that some other thread was able to
+                        // claim the task even though we think we've already claimed it.
+                        logger.atSevere().log(
+                            "%s tried to prune tasklets of task %s, but would have overwritten"
+                                + " something; will do nothing",
+                            Thread.currentThread().getName(), task.request().id());
+                        taskByRequest.computeIfPresent(
+                            task.request(),
+                            (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
+                        continue;
+                      }
+                      if (!task.tasklets().equals(unpruned.tasklets())) {
+                        // this is a bug. it means that some other thread failed to clean up after
+                        // itself, or interfered with another thread's clean-up.
+                        logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
+                            "%s: pruned a terminated tasklet; had %s, now: %s",
+                            Thread.currentThread().getName(), unpruned.tasklets(), task.tasklets());
+                      }
                     }
 
                     if (task.tasklets().isEmpty()) {
@@ -194,11 +210,6 @@ public final class IntegrationScheduler {
                             "could not determine next steps for task %s", task);
                       }
                       ImmutableList<ImportTasklet> nextSteps = nextStepsBuilder.build();
-                      logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
-                          "%s computed next steps for task %s: %s",
-                          Thread.currentThread().getName(),
-                          task.importState().requestId(),
-                          nextSteps);
                       ImportTask taskWithNextSteps =
                           taskByRequest.compute(
                               task.request(),
@@ -231,11 +242,23 @@ public final class IntegrationScheduler {
                               });
                       if (taskWithNextSteps == null
                           || !taskWithNextSteps.tasklets().equals(nextSteps)) {
-                        logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
+                        logger.atWarning().log(
                             "%s failed to update next steps; task instead is: %s",
                             Thread.currentThread().getName(), taskWithNextSteps);
+                        // some race condition occurred. let's not sleep in this case, but no need
+                        // to wake anyone else up - just keep trying until we succeed or sleep.
+                        shouldSleepUntilWork = false;
+                      } else {
+                        logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
+                            "%s computed next steps for task %s, will awaken all workers: %s",
+                            Thread.currentThread().getName(),
+                            task.importState().requestId(),
+                            nextSteps);
+                        // let's loop immediately in this case. we know there's more to be done.
+                        shouldSleepUntilWork = false;
+                        // also, let's awaken everyone in case we have enough tasklets to go around.
+                        signalImportWork(ImportWorkerAudience.EVERYONE);
                       }
-                      Thread.sleep(10);
                       continue;
                     }
                     var taskletMaybe =
@@ -250,13 +273,22 @@ public final class IntegrationScheduler {
                       // This import is waiting for its remaining tasklet(s) to complete.
                       taskByRequest.computeIfPresent(
                           task.request(), (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
-                      Thread.sleep(10);
+                      // In this case, go to sleep until signaled, and do not signal anyone at all.
+                      // Every tasklet is already being handled.
                       continue;
                     }
 
                     var tasklet = taskletMaybe.get();
                     iterateOnTaskAndUnclaim(task, tasklet);
-                    Thread.sleep(10);
+                    // whenever we've done some work for a task, assume there's further work to be
+                    // done. occasionally this worker thread, in the next iteration of this loop,
+                    // will discover it's reached the end. in that case it will go to sleep until
+                    // the next signaling, which is fine logically and wrt performance. we also
+                    // signal one other thread out of paranoia that we might not be activating
+                    // enough threads to handle the available work. if there really isn't any work,
+                    // both threads will sleep immediately.
+                    shouldSleepUntilWork = false;
+                    signalImportWork(ImportWorkerAudience.JUST_ONE);
                   } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     logger.atInfo().log(
@@ -342,13 +374,13 @@ public final class IntegrationScheduler {
                 logger.atInfo().log(
                     "%s pausing successful import for %s minutes by adding a hiatus to it",
                     Thread.currentThread().getName(),
-                    SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get());
+                    SchedulerFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get());
                 return result.withHiatus(
                     clock
                         .rightNow()
                         .plus(
                             Duration.ofMinutes(
-                                SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get())));
+                                SchedulerFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())));
               }
               return result;
             });
@@ -374,7 +406,7 @@ public final class IntegrationScheduler {
             return latestState;
           });
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
-        logger.atInfo().log("import terminated: %s", ourTaskUpdate.importState());
+        logger.atInfo().log("import terminated: %s", ourTaskUpdate.importState().withoutFailures());
         bus.post(new ImportTerminated(ourTaskUpdate));
       }
     }
@@ -652,10 +684,10 @@ public final class IntegrationScheduler {
   }
 
   private void pollRequestsForever() {
-    // if polling the database every 50 ms turns out to be expensive then let's add a Hasura Action.
-    // the reason to avoid busy-waiting is that we use up resources unnecessarily, but I don't think
-    // we actually are doing that, so let's busy-wait, 'cuz that's a lot conceptually simpler than
-    // setting up a wait-notify mechanism.
+    // If polling the database every 500 ms turns out to be expensive then let's add a Hasura
+    // Action! The reason to avoid busy-waiting is that we use up resources unnecessarily, but I
+    // don't think we actually are doing that with a half-second poll, so let's busy-wait, 'cuz it's
+    // conceptually simpler than setting up a distributed wait-notify mechanism.
     loops.add(
         this.requestPoller.scheduleWithFixedDelay(
             () -> {
@@ -683,7 +715,8 @@ public final class IntegrationScheduler {
     final List<ImportRequestState> stale =
         db.getImportsTerminatedBefore(
             clock.ago(
-                Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get() + 1)));
+                Duration.ofMinutes(SchedulerFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())
+                    .plus(Duration.ofSeconds(5))));
     final ImmutableList<ImportRequestState> allToRerunEventually =
         db.getImportsTerminatedBefore(clock.rightNow().plus(Duration.ofSeconds(10)));
     logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log(
@@ -704,21 +737,6 @@ public final class IntegrationScheduler {
         // for testing purposes, let's allow admins to reuse other people's keys. but let's NOT run
         // side-by-side integrations for the same API key. no need to bury ourselves in logging.
         continue;
-      }
-      if (importFromDb.lastImportAttempt().isPresent()
-          && importFromDb.lastVendorFetch().isPresent()) {
-        Instant lastImport = importFromDb.lastImportAttempt().get();
-        Instant lastFetch = importFromDb.lastVendorFetch().get();
-        boolean tooSoonToFetch =
-            !vendorScheduler.hasPermissionToFetch(
-                importFromDb.request().credentialsHostfully().orElseThrow());
-        if (tooSoonToFetch) {
-          if (lastImport.isAfter(lastFetch)) {
-            // we are not going to fetch new vendor data and we already incorporated the latest data
-            // successfully. skip this import until it's time to fetch from the vendor again.
-            continue;
-          }
-        }
       }
       PersistableImportState persistableState =
           stateToPersistByRequest.compute(
@@ -804,6 +822,31 @@ public final class IntegrationScheduler {
       } else {
         logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
       }
+      signalImportWork(ImportWorkerAudience.JUST_ONE);
+    }
+  }
+
+  private void waitForImportWork() throws InterruptedException {
+    try {
+      importTaskAvailabilityLock.lock();
+      // the 15-second cap is a safety measure against below-capacity work throughput, whether due
+      // to deadlock, insufficient signaling, or some other bug I'm not thinking of.
+      importTaskAvailable.await(15, TimeUnit.SECONDS);
+    } finally {
+      importTaskAvailabilityLock.unlock();
+    }
+  }
+
+  private void signalImportWork(ImportWorkerAudience audience) {
+    try {
+      importTaskAvailabilityLock.lock();
+      if (audience == ImportWorkerAudience.EVERYONE) {
+        importTaskAvailable.signalAll();
+      } else {
+        importTaskAvailable.signal();
+      }
+    } finally {
+      importTaskAvailabilityLock.unlock();
     }
   }
 
@@ -823,5 +866,10 @@ public final class IntegrationScheduler {
     public PersistableImportState withPersisted() {
       return new PersistableImportState(state, true);
     }
+  }
+
+  private enum ImportWorkerAudience {
+    JUST_ONE,
+    EVERYONE
   }
 }

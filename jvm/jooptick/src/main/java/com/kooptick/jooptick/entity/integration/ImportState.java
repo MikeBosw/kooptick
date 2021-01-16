@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
+import java.time.Instant;
 import java.util.Optional;
 
 public record ImportState(
@@ -17,7 +18,9 @@ public record ImportState(
     ImportHistory history,
     ImportSuccess successness,
     Optional<HostfullyImportBlob> blobFromHostfully,
-    HostfullySummary hostfullySummary) {
+    HostfullySummary hostfullySummary,
+    Optional<Instant> lastVendorFetch,
+    Optional<Instant> lastImportTermination) {
 
   private static final ImportHistory NO_FAILURES = new ImportHistory(ImmutableList.of());
 
@@ -34,7 +37,9 @@ public record ImportState(
       ImportStatus status,
       ImportHistory history,
       ImportSuccess successness,
-      Optional<HostfullyImportBlob> blobFromHostfully) {
+      Optional<HostfullyImportBlob> blobFromHostfully,
+      Optional<Instant> lastVendorFetch,
+      Optional<Instant> lastImportAttempt) {
     this(
         requestId,
         version,
@@ -44,7 +49,9 @@ public record ImportState(
         history,
         successness,
         blobFromHostfully,
-        new HostfullySummary(blobFromHostfully));
+        new HostfullySummary(blobFromHostfully),
+        lastVendorFetch,
+        lastImportAttempt);
   }
 
   public static ImportState blank(ImportRequestId requestId, Vendor vendor, String vendorKey) {
@@ -56,7 +63,9 @@ public record ImportState(
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,
         ImportSuccess.NON_SUCCESS,
-        noHostfullyBlob());
+        noHostfullyBlob(),
+        Optional.empty(),
+        Optional.empty());
   }
 
   private static Optional<HostfullyImportBlob> noHostfullyBlob() {
@@ -72,12 +81,23 @@ public record ImportState(
         status,
         history.withFailure(failure),
         successness,
-        blobFromHostfully);
+        blobFromHostfully,
+        lastVendorFetch,
+        lastImportTermination);
   }
 
   public ImportState withStatus(ImportSuccess successness, ImportStatus status) {
     return new ImportState(
-        requestId, version + 1, vendor, vendorKey, status, history, successness, blobFromHostfully);
+        requestId,
+        version + 1,
+        vendor,
+        vendorKey,
+        status,
+        history,
+        successness,
+        blobFromHostfully,
+        lastVendorFetch,
+        lastImportTermination);
   }
 
   public ImportState withBlobFromHostfully(HostfullyImportBlob blobFromHostfully) {
@@ -89,7 +109,9 @@ public record ImportState(
         status,
         history,
         successness,
-        Optional.of(blobFromHostfully));
+        Optional.of(blobFromHostfully),
+        lastVendorFetch,
+        lastImportTermination);
   }
 
   /**
@@ -105,12 +127,23 @@ public record ImportState(
         ImportStatus.NOT_YET_STARTED,
         NO_FAILURES,
         ImportSuccess.NON_SUCCESS,
-        blobFromHostfully);
+        blobFromHostfully,
+        lastVendorFetch,
+        lastImportTermination);
   }
 
   public ImportState withoutBlobFromHostfully() {
     return new ImportState(
-        requestId, version, vendor, vendorKey, status, history, successness, Optional.empty());
+        requestId,
+        version,
+        vendor,
+        vendorKey,
+        status,
+        history,
+        successness,
+        Optional.empty(),
+        lastVendorFetch,
+        lastImportTermination);
   }
 
   public ImportState withoutFailures() {
@@ -122,6 +155,8 @@ public record ImportState(
         status,
         new ImportHistory(),
         successness,
-        blobFromHostfully);
+        blobFromHostfully,
+        lastVendorFetch,
+        lastImportTermination);
   }
 }
