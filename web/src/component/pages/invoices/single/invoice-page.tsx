@@ -200,6 +200,7 @@ const InvoiceView: React.FunctionComponent = () => {
                             toComponentProps={(data) => {
                               return {
                                 client: be(data.invoices.find((i) => i.id === id)).client,
+                                invoice: be(data.invoices.find((i) => i.id === id)),
                               }
                             }}
                           />

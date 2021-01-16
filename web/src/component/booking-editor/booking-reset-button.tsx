@@ -2,33 +2,31 @@ import React, { useState } from "react"
 import BookingComposite from "../../entity/booking-composite"
 import ContainedTextButton from "../contained-text-button"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
-import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import Client from "../../entity/client"
 import {
   bookingValuationCopy,
   bookingValuationsDoSameThing,
 } from "../../lib/invoice/booking-computation"
+import InvoiceComposite from "../../entity/invoice-composite"
 
-const BookingResetButton: React.FunctionComponent<{ entity: BookingComposite; client: Client }> = ({
-  entity: booking,
-  client,
-}) => {
+const BookingResetButton: React.FunctionComponent<{
+  entity: BookingComposite
+  client: Client
+  invoice: InvoiceComposite
+}> = ({ entity: booking, invoice }) => {
   const updateBookingValuation = useUpdateBookingValuation()
-  const valuationStore = useValuationStore()
-  const { data: clientValuation } = valuationStore.getOrCreateBookingValuationForClient(client)
   const [isUpdating, setIsUpdating] = useState(false)
 
-  if (!clientValuation) {
-    return <span />
-  }
+  const { defaultBookingValuation } = invoice
+  const { valuation } = booking
   const reset = () => {
     setIsUpdating(true)
     updateBookingValuation(
       bookingValuationCopy(
-        booking.valuation,
+        valuation,
         {
-          ...clientValuation,
-          id: booking.valuation.id,
+          ...defaultBookingValuation,
+          id: valuation.id,
           isDefault: false,
         },
         true,
@@ -38,7 +36,7 @@ const BookingResetButton: React.FunctionComponent<{ entity: BookingComposite; cl
       setIsUpdating(false)
     })
   }
-  const valuationsDoSameThing = bookingValuationsDoSameThing(booking.valuation, clientValuation)
+  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, defaultBookingValuation)
 
   return (
     <ContainedTextButton

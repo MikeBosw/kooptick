@@ -10,11 +10,7 @@ import { getEditRoute } from "../../../../lib/route/route"
 import JsonSafe from "../../../../lib/json-safe"
 import Layout from "../../../layout"
 import EntityView from "../../../entity-view/entity-view"
-import {
-  KooptianClients,
-  useClientStream,
-  useCreateClientBookingValuation,
-} from "../../../../lib/data/client-ops"
+import { KooptianClients, useClientStream, useUpdateClient } from "../../../../lib/data/client-ops"
 import { getClients } from "../../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../../entity-render/client-render"
 import Gh from "../../../grid/gh"
@@ -23,8 +19,6 @@ import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuatio
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { be } from "../../../../lib/nulls"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
-import BookingValuation from "../../../../entity/booking-valuation"
-import { createDefaultClientBookingValuation } from "../../../../lib/invoice/client-computation"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -54,7 +48,6 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const clients = useClientStream()
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  const createClientBookingValuation = useCreateClientBookingValuation()
   useLoadingEffect("create-invoice-page", invoices.loading || valuations.loading || prefs.loading, [
     invoices.loading,
     valuations.loading,
@@ -77,23 +70,11 @@ const CreateInvoicePage: React.FunctionComponent = () => {
     const invoiceValuation = be(
       valuations.data.valuations.find((v) => v.formula.direction === direction)
     )
-    const clientBookingValuation = be(clients.data).bookingValuationByClientId.get(client.id)
-    console.log("client's current default booking valuation:", clientBookingValuation)
     const doCreate = async () => {
-      let bookingValuation: BookingValuation
-      if (clientBookingValuation) {
-        bookingValuation = clientBookingValuation
-      } else {
-        bookingValuation = await createClientBookingValuation(
-          client,
-          createDefaultClientBookingValuation(client, defaultBookingValuation)
-        )
-      }
-      const invoice = await createInvoice(name, client, invoiceValuation, bookingValuation)
+      const invoice = await createInvoice(name, client, invoiceValuation, defaultBookingValuation)
       setResult(invoice)
       setTimeout(() => router.replace(getEditRoute(invoice)).then())
     }
-    // make this async, chain to the createClientBookingValuation above
     doCreate()
       .catch((e) => setError(e))
       .finally(() => setLoading(false))

@@ -4,6 +4,7 @@ import ActivityComposite from "./activity-composite"
 import { BookingBookingValuation } from "../lib/data/invoice-ops"
 import { Entity, entityMetaFactory } from "./entity"
 import { InvoiceValuation } from "./invoice-valuation"
+import BookingValuation from "./booking-valuation"
 
 export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<InvoiceComposite> {
   readonly id: string

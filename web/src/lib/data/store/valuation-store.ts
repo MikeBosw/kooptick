@@ -7,7 +7,7 @@ import { useEffect, useState } from "react"
 import { createInvoiceValuationDefaults } from "../../invoice/invoice-computation"
 import { createBookingValuationDefault } from "../../invoice/booking-computation"
 import Client from "../../../entity/client"
-import { useClientStream, useCreateClientBookingValuation } from "../client-ops"
+import { useClientStream, useUpdateClient } from "../client-ops"
 import { be } from "../../nulls"
 import { createDefaultClientBookingValuation } from "../../invoice/client-computation"
 
@@ -113,15 +113,17 @@ export class ValuationStore {
       const valuation = clients.bookingValuationByClientId.get(client.id)
       return { data: { valuations: valuation ? [valuation] : [] }, loading: false }
     }
-    const createClientBookingValuation = useCreateClientBookingValuation()
-    const createValuation = () => async (v: BookingValuation) =>
-      await createClientBookingValuation(client, v)
+    const updateClient = useUpdateClient()
+    const setValuation = () => async (v: BookingValuation) => {
+      await updateClient(client, v)
+      return v
+    }
     return useEnsureUniqueExists(
       "booking",
       `booking-valuation-for-client-${client.id}`,
       () => createDefaultClientBookingValuation(client, be(fallback)),
       useValuationStream,
-      createValuation,
+      setValuation,
       valuationState.mutating,
       (v) => (valuationState.mutating = v),
       valuationState.created,
