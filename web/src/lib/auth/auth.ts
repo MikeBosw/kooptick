@@ -33,6 +33,7 @@ export type AuthState = {
 export interface Auth {
   state: AuthState
   signIn: () => Promise<void>
+  signUp: () => Promise<void>
   signOut: () => void
   init: () => Promise<Auth0Client | undefined>
 }
@@ -70,6 +71,14 @@ class AuthImpl implements Auth {
   }
 
   async signIn(): Promise<void> {
+    await this.signInOrUp("signIn")
+  }
+
+  async signUp(): Promise<void> {
+    await this.signInOrUp("signUp")
+  }
+
+  private async signInOrUp(mode: "signIn" | "signUp") {
     const auth0 = await this.init()
     if (!auth0) {
       return
@@ -77,8 +86,9 @@ class AuthImpl implements Auth {
     if (this._state.kooptian) {
       return
     }
+    // the "mode" param doesn't have any effect, le sigh
     if (process.env.NEXT_PUBLIC_AUTH0_POP_UP === "true") {
-      await auth0.loginWithPopup()
+      await auth0.loginWithPopup({ mode })
       try {
         await this.loadExistingKooptian()
       } catch (e) {
@@ -90,6 +100,7 @@ class AuthImpl implements Auth {
     } else {
       console.info("logging in with redirect URI", getLoginHandlerUrl())
       await auth0.loginWithRedirect({
+        mode,
         redirect_uri: getLoginHandlerUrl(),
       })
     }
@@ -98,13 +109,18 @@ class AuthImpl implements Auth {
   signOut(force?: boolean): void {
     if (!this._state.kooptian && !force) {
       console.log("not signed in")
+      this.setState({ loading: false, auth: this, signingIn: false, kooptian: undefined })
       return
     }
     console.log("signing out", this._state.kooptian?.username || "due to error")
+    if (!this.auth0) {
+      console.log("no auth0, nothing will be done")
+    }
+    this.setState({ loading: false, auth: this, signingIn: false })
     Router.push("/").finally(() => {
-      this.auth0?.logout({ localOnly: !force })
-      this.setState({ loading: false, auth: this, signingIn: false })
-      // this last step causes a redirect
+      // this makes the change immediately but doesn't clear the cache
+      this.auth0?.logout({ localOnly: true })
+      // this clears caches. but it causes a redirect :(
       this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
     })
   }

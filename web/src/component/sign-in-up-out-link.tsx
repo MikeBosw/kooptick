@@ -3,8 +3,7 @@ import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
 import { KtLink } from "./kt-link"
-import Gh from "./grid/gh"
-import { Typography } from "@material-ui/core"
+import { Link, Typography } from "@material-ui/core"
 
 export const SignInUpLink: FunctionComponent<
   { up: true; in?: undefined | false } | { in: true; up?: undefined | false }
@@ -14,7 +13,7 @@ export const SignInUpLink: FunctionComponent<
   if (kooptian) {
     return <span />
   }
-  const { execute, status } = useAsyncFn(auth.signIn.bind(auth), {
+  const { execute, status } = useAsyncFn((up ? auth.signUp : auth.signIn).bind(auth), {
     onError: (e) => {
       alerter.tellKooptian(`Sorry! That sign-in did not work. ${e.toString()}`)
     },
@@ -28,16 +27,26 @@ export const SignInUpLink: FunctionComponent<
 
 export const SignOutLink: FunctionComponent = () => {
   const { auth, kooptian } = useAuth()
-  if (!kooptian) {
-    return <div>&nbsp;</div>
-  }
+  const signOut = auth.signOut.bind(auth)
   return (
     <div>
-      <KtLink href={"#"} onClick={auth.signOut.bind(auth)} loading={status === "pending"}>
+      <Link
+        style={
+          !kooptian
+            ? { visibility: "hidden" }
+            : {
+              cursor: "pointer",
+              fontWeight: 500,
+            }
+        }
+        onClick={() => {
+          signOut()
+        }}
+      >
         Sign Out
-      </KtLink>
+      </Link>
       <div>
-        <Typography variant={"caption"}>{kooptian.email}</Typography>
+        <Typography variant={"caption"}>{kooptian?.email || "Signing in..."}</Typography>
       </div>
     </div>
   )

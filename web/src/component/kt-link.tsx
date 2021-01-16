@@ -1,4 +1,4 @@
-import React, { MouseEventHandler } from "react"
+import React, { CSSProperties, MouseEventHandler } from "react"
 import { Button, ButtonProps, Link as MuiLink, Theme } from "@material-ui/core"
 import Link from "next/link"
 import { makeStyles } from "@material-ui/core/styles"
@@ -22,6 +22,7 @@ type KtLinkProps = {
   onClick?: MouseEventHandler
   loading?: boolean
   color?: "primary" | "secondary"
+  style?: CSSProperties
 }
 
 export const KtLinkButton: React.FunctionComponent<KtLinkProps & ButtonProps> = ({
@@ -30,11 +31,12 @@ export const KtLinkButton: React.FunctionComponent<KtLinkProps & ButtonProps> = 
   children,
   color,
   loading,
+  style,
   ...other
 }) => {
   const classes = useStyles()
   return (
-    <span className={loading ? classes.ktLinkLoading : classes.ktLink}>
+    <span style={style} className={loading ? classes.ktLinkLoading : classes.ktLink}>
       <Link href={href}>
         <Button
           onClick={loading ? undefined : onClick}
@@ -55,10 +57,11 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   children,
   color,
   loading,
+  style,
 }) => {
   const classes = useStyles()
   return (
-    <span className={loading ? classes.ktLinkLoading : classes.ktLink}>
+    <span style={style} className={loading ? classes.ktLinkLoading : classes.ktLink}>
       <Link href={href}>
         <MuiLink
           underline={loading ? "none" : "hover"}

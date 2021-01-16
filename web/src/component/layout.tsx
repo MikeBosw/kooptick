@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useEffect } from "react"
+import React, { FunctionComponent, useEffect, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
@@ -109,7 +109,7 @@ const Layout: React.FunctionComponent<{
     <Main
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
-      footerText={authIsMissing && loadingAuth ? " " : undefined}
+      footerText={authIsMissing && loadingAuth ? "Signing in..." : undefined}
       noControls={noControls}
     >
       <WhenReady loading={loadingOther || (authIsMissing && loadingAuth)}>
@@ -131,22 +131,29 @@ const Main: React.FunctionComponent<{
   const classes = useStyles()
   return (
     <div className={stylez.container}>
-      {header && (
-        <header className={stylez.header}>
-          {!noControls && <NavButtonsLeft className={classes.floatingLeft} />}
-          <Logo />
-          {!noControls && (
-            <NavButtonsRight className={`${classes.floatingRight} ${classes.captionAdjusted}`} />
-          )}
-        </header>
-      )}
+      <header
+        className={stylez.header}
+        style={
+          header
+            ? {}
+            : {
+              borderBottom: "rgba(0, 0, 0, 0) solid 1px",
+            }
+        }
+      >
+        {header && !noControls && <NavButtonsLeft className={classes.floatingLeft} />}
+        {header && <Logo />}
+        {header && !noControls && (
+          <NavButtonsRight className={`${classes.floatingRight} ${classes.captionAdjusted}`} />
+        )}
+      </header>
       <main>
         <Grid
           container
           direction={"column"}
           alignContent={"center"}
           alignItems={"center"}
-          className={header ? classes.mainGrid : classes.mainGridWithoutHeader}
+          className={classes.mainGrid}
           justify={"center"}
           spacing={0}
         >
