@@ -22,7 +22,6 @@ import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.entity.integration.ImportTasklet.ImportStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.integration.IntegrationStepper;
-import com.kooptick.jooptick.integration.VendorFetchScheduler;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.error.HumanReadableException;
@@ -44,20 +43,17 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   private final HostfullyBlobNormalizer normalizer;
   private final AdminNotifier adminNotifier;
   private final TimeZoneService timeZoneService;
-  private final VendorFetchScheduler vendorScheduler;
 
   @Inject
   HostfullyIntegrationStepper(
       HostfullyClient hostfully,
       HostfullyBlobNormalizer normalizer,
       AdminNotifier adminNotifier,
-      TimeZoneService timeZoneService,
-      VendorFetchScheduler vendorScheduler) {
+      TimeZoneService timeZoneService) {
     this.hostfully = hostfully;
     this.normalizer = normalizer;
     this.adminNotifier = adminNotifier;
     this.timeZoneService = timeZoneService;
-    this.vendorScheduler = vendorScheduler;
   }
 
   private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
