@@ -853,7 +853,7 @@ export type ActivityVarianceOrderBy = {
 }
 
 /**
- * bookings of a realty
+ * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "booking"
@@ -879,11 +879,12 @@ export type Booking = {
   /** An object relationship */
   readonly realty: Realty
   readonly realty_id: Scalars["uuid"]
+  readonly realty_revision: Scalars["Int"]
   readonly start_ts: Scalars["timestamptz"]
 }
 
 /**
- * bookings of a realty
+ * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "booking"
@@ -897,7 +898,7 @@ export type BookingBookingRevisionsArgs = {
 }
 
 /**
- * bookings of a realty
+ * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "booking"
@@ -911,7 +912,7 @@ export type BookingBookingRevisionsAggregateArgs = {
 }
 
 /**
- * bookings of a realty
+ * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "booking"
@@ -925,7 +926,7 @@ export type BookingInvoiceBookingsArgs = {
 }
 
 /**
- * bookings of a realty
+ * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "booking"
@@ -948,9 +949,17 @@ export type BookingAggregate = {
 /** aggregate fields of "booking" */
 export type BookingAggregateFields = {
   readonly __typename?: "booking_aggregate_fields"
+  readonly avg?: Maybe<BookingAvgFields>
   readonly count?: Maybe<Scalars["Int"]>
   readonly max?: Maybe<BookingMaxFields>
   readonly min?: Maybe<BookingMinFields>
+  readonly stddev?: Maybe<BookingStddevFields>
+  readonly stddev_pop?: Maybe<BookingStddevPopFields>
+  readonly stddev_samp?: Maybe<BookingStddevSampFields>
+  readonly sum?: Maybe<BookingSumFields>
+  readonly var_pop?: Maybe<BookingVarPopFields>
+  readonly var_samp?: Maybe<BookingVarSampFields>
+  readonly variance?: Maybe<BookingVarianceFields>
 }
 
 /** aggregate fields of "booking" */
@@ -961,15 +970,34 @@ export type BookingAggregateFieldsCountArgs = {
 
 /** order by aggregate values of table "booking" */
 export type BookingAggregateOrderBy = {
+  readonly avg?: Maybe<BookingAvgOrderBy>
   readonly count?: Maybe<OrderBy>
   readonly max?: Maybe<BookingMaxOrderBy>
   readonly min?: Maybe<BookingMinOrderBy>
+  readonly stddev?: Maybe<BookingStddevOrderBy>
+  readonly stddev_pop?: Maybe<BookingStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<BookingStddevSampOrderBy>
+  readonly sum?: Maybe<BookingSumOrderBy>
+  readonly var_pop?: Maybe<BookingVarPopOrderBy>
+  readonly var_samp?: Maybe<BookingVarSampOrderBy>
+  readonly variance?: Maybe<BookingVarianceOrderBy>
 }
 
 /** input type for inserting array relation for remote table "booking" */
 export type BookingArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingInsertInput>
   readonly on_conflict?: Maybe<BookingOnConflict>
+}
+
+/** aggregate avg on columns */
+export type BookingAvgFields = {
+  readonly __typename?: "booking_avg_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "booking" */
+export type BookingAvgOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
 }
 
 /** Boolean expression to filter rows from the table "booking". All fields are combined with a logical 'AND'. */
@@ -987,6 +1015,7 @@ export type BookingBoolExp = {
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
   readonly realty?: Maybe<RealtyBoolExp>
   readonly realty_id?: Maybe<UuidComparisonExp>
+  readonly realty_revision?: Maybe<IntComparisonExp>
   readonly start_ts?: Maybe<TimestamptzComparisonExp>
 }
 
@@ -996,6 +1025,11 @@ export enum BookingConstraint {
   BookingPkey = "booking_pkey",
   /** unique or primary key constraint */
   BookingRealtyIdHostfullyLeadIdKey = "booking_realty_id_hostfully_lead_id_key",
+}
+
+/** input type for incrementing integer column in table "booking" */
+export type BookingIncInput = {
+  readonly realty_revision?: Maybe<Scalars["Int"]>
 }
 
 /** input type for inserting data into table "booking" */
@@ -1010,6 +1044,7 @@ export type BookingInsertInput = {
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
   readonly realty?: Maybe<RealtyObjRelInsertInput>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -1021,6 +1056,7 @@ export type BookingMaxFields = {
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -1031,6 +1067,7 @@ export type BookingMaxOrderBy = {
   readonly hostfully_order_id?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
 }
 
@@ -1042,6 +1079,7 @@ export type BookingMinFields = {
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -1052,6 +1090,7 @@ export type BookingMinOrderBy = {
   readonly hostfully_order_id?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
 }
 
@@ -1089,6 +1128,7 @@ export type BookingOrderBy = {
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
   readonly realty?: Maybe<RealtyOrderBy>
   readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
 }
 
@@ -1109,6 +1149,7 @@ export type BookingRevision = {
   /** An object relationship */
   readonly invoice_booking?: Maybe<InvoiceBooking>
   readonly realty_id: Scalars["uuid"]
+  readonly realty_revision: Scalars["Int"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly start_ts: Scalars["timestamptz"]
@@ -1167,11 +1208,13 @@ export type BookingRevisionArrRelInsertInput = {
 /** aggregate avg on columns */
 export type BookingRevisionAvgFields = {
   readonly __typename?: "booking_revision_avg_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by avg() on columns of table "booking_revision" */
 export type BookingRevisionAvgOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -1187,6 +1230,7 @@ export type BookingRevisionBoolExp = {
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice_booking?: Maybe<InvoiceBookingBoolExp>
   readonly realty_id?: Maybe<UuidComparisonExp>
+  readonly realty_revision?: Maybe<IntComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly start_ts?: Maybe<TimestamptzComparisonExp>
@@ -1200,6 +1244,7 @@ export enum BookingRevisionConstraint {
 
 /** input type for incrementing integer column in table "booking_revision" */
 export type BookingRevisionIncInput = {
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
 
@@ -1212,6 +1257,7 @@ export type BookingRevisionInsertInput = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_booking?: Maybe<InvoiceBookingObjRelInsertInput>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -1225,6 +1271,7 @@ export type BookingRevisionMaxFields = {
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -1237,6 +1284,7 @@ export type BookingRevisionMaxOrderBy = {
   readonly hostfully_order_id?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
@@ -1250,6 +1298,7 @@ export type BookingRevisionMinFields = {
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -1262,6 +1311,7 @@ export type BookingRevisionMinOrderBy = {
   readonly hostfully_order_id?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
@@ -1298,6 +1348,7 @@ export type BookingRevisionOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly invoice_booking?: Maybe<InvoiceBookingOrderBy>
   readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
@@ -1322,6 +1373,8 @@ export enum BookingRevisionSelectColumn {
   /** column name */
   RealtyId = "realty_id",
   /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
@@ -1336,6 +1389,7 @@ export type BookingRevisionSetInput = {
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -1344,44 +1398,52 @@ export type BookingRevisionSetInput = {
 /** aggregate stddev on columns */
 export type BookingRevisionStddevFields = {
   readonly __typename?: "booking_revision_stddev_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev() on columns of table "booking_revision" */
 export type BookingRevisionStddevOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
 /** aggregate stddev_pop on columns */
 export type BookingRevisionStddevPopFields = {
   readonly __typename?: "booking_revision_stddev_pop_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_pop() on columns of table "booking_revision" */
 export type BookingRevisionStddevPopOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
 /** aggregate stddev_samp on columns */
 export type BookingRevisionStddevSampFields = {
   readonly __typename?: "booking_revision_stddev_samp_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_samp() on columns of table "booking_revision" */
 export type BookingRevisionStddevSampOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
 /** aggregate sum on columns */
 export type BookingRevisionSumFields = {
   readonly __typename?: "booking_revision_sum_fields"
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
 
 /** order by sum() on columns of table "booking_revision" */
 export type BookingRevisionSumOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -1398,6 +1460,8 @@ export enum BookingRevisionUpdateColumn {
   /** column name */
   RealtyId = "realty_id",
   /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
@@ -1408,33 +1472,39 @@ export enum BookingRevisionUpdateColumn {
 /** aggregate var_pop on columns */
 export type BookingRevisionVarPopFields = {
   readonly __typename?: "booking_revision_var_pop_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_pop() on columns of table "booking_revision" */
 export type BookingRevisionVarPopOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
 /** aggregate var_samp on columns */
 export type BookingRevisionVarSampFields = {
   readonly __typename?: "booking_revision_var_samp_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_samp() on columns of table "booking_revision" */
 export type BookingRevisionVarSampOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
 /** aggregate variance on columns */
 export type BookingRevisionVarianceFields = {
   readonly __typename?: "booking_revision_variance_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by variance() on columns of table "booking_revision" */
 export type BookingRevisionVarianceOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -1451,6 +1521,8 @@ export enum BookingSelectColumn {
   /** column name */
   RealtyId = "realty_id",
   /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   StartTs = "start_ts",
 }
 
@@ -1461,7 +1533,52 @@ export type BookingSetInput = {
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate stddev on columns */
+export type BookingStddevFields = {
+  readonly __typename?: "booking_stddev_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "booking" */
+export type BookingStddevOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type BookingStddevPopFields = {
+  readonly __typename?: "booking_stddev_pop_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "booking" */
+export type BookingStddevPopOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type BookingStddevSampFields = {
+  readonly __typename?: "booking_stddev_samp_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "booking" */
+export type BookingStddevSampOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type BookingSumFields = {
+  readonly __typename?: "booking_sum_fields"
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "booking" */
+export type BookingSumOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
 }
 
 /** update columns of table "booking" */
@@ -1476,6 +1593,8 @@ export enum BookingUpdateColumn {
   Id = "id",
   /** column name */
   RealtyId = "realty_id",
+  /** column name */
+  RealtyRevision = "realty_revision",
   /** column name */
   StartTs = "start_ts",
 }
@@ -2197,6 +2316,39 @@ export enum BookingValuationUpdateColumn {
   NetIncomeFormula = "net_income_formula",
   /** column name */
   Vendor = "vendor",
+}
+
+/** aggregate var_pop on columns */
+export type BookingVarPopFields = {
+  readonly __typename?: "booking_var_pop_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_pop() on columns of table "booking" */
+export type BookingVarPopOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
+}
+
+/** aggregate var_samp on columns */
+export type BookingVarSampFields = {
+  readonly __typename?: "booking_var_samp_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_samp() on columns of table "booking" */
+export type BookingVarSampOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
+}
+
+/** aggregate variance on columns */
+export type BookingVarianceFields = {
+  readonly __typename?: "booking_variance_fields"
+  readonly realty_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by variance() on columns of table "booking" */
+export type BookingVarianceOrderBy = {
+  readonly realty_revision?: Maybe<OrderBy>
 }
 
 /**
@@ -11085,12 +11237,14 @@ export type MutationRootUpdateActivityRevisionByPkArgs = {
 
 /** mutation root */
 export type MutationRootUpdateBookingArgs = {
+  _inc?: Maybe<BookingIncInput>
   _set?: Maybe<BookingSetInput>
   where: BookingBoolExp
 }
 
 /** mutation root */
 export type MutationRootUpdateBookingByPkArgs = {
+  _inc?: Maybe<BookingIncInput>
   _set?: Maybe<BookingSetInput>
   pk_columns: BookingPkColumnsInput
 }
@@ -12657,7 +12811,7 @@ export type QueryRootVendorImportStateByPkArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12700,7 +12854,7 @@ export type Realty = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12714,7 +12868,7 @@ export type RealtyActivitiesArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12728,7 +12882,7 @@ export type RealtyActivitiesAggregateArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12738,7 +12892,7 @@ export type RealtyAddressArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12752,7 +12906,7 @@ export type RealtyBookingsArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12766,7 +12920,7 @@ export type RealtyBookingsAggregateArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
@@ -12780,7 +12934,7 @@ export type RealtyRealtyRevisionsArgs = {
 }
 
 /**
- * realties managed by a Kooptian
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
  *
  *
  * columns and relationships of "realty"
