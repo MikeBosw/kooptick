@@ -23,6 +23,7 @@ import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTask.TaskAvailability;
+import com.kooptick.jooptick.entity.integration.ImportTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
@@ -797,14 +798,18 @@ public final class IntegrationScheduler {
     ImportState stateToUse;
     HostfullyCredentials credentials = request.credentialsHostfully().orElseThrow();
     Duration untilNextFetch = vendorScheduler.untilNextFetch(credentials);
-    if (vendorScheduler.acquirePermissionToFetch(credentials)) {
+    boolean canDoVendorFetch = vendorScheduler.acquirePermissionToFetch(credentials);
+    if (canDoVendorFetch) {
       // removing the Hostfully blob will cause the Hostfully integration stepper to re-fetch.
       stateToUse = state.withoutBlobFromHostfully();
     } else {
       stateToUse = state;
     }
 
-    ImportTask result = taskByRequest.putIfAbsent(request, new ImportTask(request, stateToUse));
+    final VendorFetchHint vendorFetchHint =
+        canDoVendorFetch ? VendorFetchHint.WITH_FETCH : VendorFetchHint.SKIP_FETCH;
+    ImportTask result =
+        taskByRequest.putIfAbsent(request, new ImportTask(request, stateToUse, vendorFetchHint));
     if (result == null) {
       // we just enqueued this task for the first time since the scheduler started, or, the task was
       // removed because it was due for a re-run.
@@ -815,7 +820,7 @@ public final class IntegrationScheduler {
       } else {
         logger.atInfo().log("enqueued an import for %s", request.kooptian());
       }
-      if (stateToUse.blobFromHostfully().isPresent()) {
+      if (vendorFetchHint == VendorFetchHint.SKIP_FETCH) {
         logger.atInfo().log(
             "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
             request.kooptian(), untilNextFetch);

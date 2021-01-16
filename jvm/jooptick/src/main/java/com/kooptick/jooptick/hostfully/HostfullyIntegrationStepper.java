@@ -135,8 +135,11 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
     checkArgument(
         task.availability() != ImportTask.TaskAvailability.AVAILABLE,
         "cannot proceed with an integration that nobody has claimed");
-    if (task.importState().lastImportTermination().isPresent()
+    if (task.vendorFetchHint() == ImportTask.VendorFetchHint.SKIP_FETCH
+        && task.importState().lastImportTermination().isPresent()
         && task.importState().lastVendorFetch().isPresent()) {
+      // skipping a Hostfully fetch may - or may not - mean we should skip the ETL part. that is,
+      // the part where we take the Hostfully data and turn it into Kooptick data.
       Instant lastImport = task.importState().lastImportTermination().get();
       Instant lastFetch = task.importState().lastVendorFetch().get();
       boolean tooSoonToFetchAgain =

@@ -15,27 +15,38 @@ public record ImportTask(
     ImportRequest request,
     ImportState importState,
     Optional<Instant> waitUntil,
-    ImmutableList<ImportTasklet> tasklets) {
+    ImmutableList<ImportTasklet> tasklets,
+    VendorFetchHint vendorFetchHint) {
 
-  public ImportTask(ImportRequest request, ImportState importState) {
-    this(TaskAvailability.AVAILABLE, request, importState, Optional.empty(), ImmutableList.of());
+  public ImportTask(
+      ImportRequest request, ImportState importState, VendorFetchHint vendorFetchHint) {
+    this(
+        TaskAvailability.AVAILABLE,
+        request,
+        importState,
+        Optional.empty(),
+        ImmutableList.of(),
+        vendorFetchHint);
   }
 
   public ImportTask withAvailability(TaskAvailability taskAvailability) {
-    return new ImportTask(taskAvailability, request, importState, waitUntil, tasklets);
+    return new ImportTask(
+        taskAvailability, request, importState, waitUntil, tasklets, vendorFetchHint);
   }
 
   public ImportTask withImportState(ImportState newImportState) {
-    return new ImportTask(availability, request, newImportState, waitUntil, tasklets);
+    return new ImportTask(
+        availability, request, newImportState, waitUntil, tasklets, vendorFetchHint);
   }
 
   public ImportTask withHiatus(Instant whenToRetry) {
-    return new ImportTask(availability, request, importState, Optional.of(whenToRetry), tasklets);
+    return new ImportTask(
+        availability, request, importState, Optional.of(whenToRetry), tasklets, vendorFetchHint);
   }
 
   public ImportTask withTasklets(ImmutableList<ImportTasklet> tasklets) {
     checkState(this.tasklets.isEmpty());
-    return new ImportTask(availability, request, importState, waitUntil, tasklets);
+    return new ImportTask(availability, request, importState, waitUntil, tasklets, vendorFetchHint);
   }
 
   public ImportTask withoutTasklets(ImmutableSet<ImportTasklet> tasklets) {
@@ -44,7 +55,8 @@ public record ImportTask(
         request,
         importState,
         waitUntil,
-        this.tasklets.stream().filter(t -> !tasklets.contains(t)).collect(toImmutableList()));
+        this.tasklets.stream().filter(t -> !tasklets.contains(t)).collect(toImmutableList()),
+        vendorFetchHint);
   }
 
   public ImportTask withTaskletUpdated(ImportTasklet tasklet) {
@@ -55,7 +67,8 @@ public record ImportTask(
         waitUntil,
         tasklets.stream()
             .map(t -> tasklet.id().equals(t.id()) ? tasklet : t)
-            .collect(toImmutableList()));
+            .collect(toImmutableList()),
+        vendorFetchHint);
   }
 
   public ImportTask withTaskletRemoved(ImportTasklet tasklet) {
@@ -64,7 +77,8 @@ public record ImportTask(
         request,
         importState,
         waitUntil,
-        tasklets.stream().filter(t -> !tasklet.id().equals(t.id())).collect(toImmutableList()));
+        tasklets.stream().filter(t -> !tasklet.id().equals(t.id())).collect(toImmutableList()),
+        vendorFetchHint);
   }
 
   public ImmutableList<String> failures() {
@@ -91,5 +105,10 @@ public record ImportTask(
   public enum TaskAvailability {
     CLAIMED,
     AVAILABLE,
+  }
+
+  public enum VendorFetchHint {
+    SKIP_FETCH,
+    WITH_FETCH,
   }
 }

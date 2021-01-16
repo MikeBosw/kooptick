@@ -95,7 +95,7 @@ final class HostfullySingleImportTool {
         ImportState.blank(
             request.id(), Vendor.HOSTFULLY, request.credentialsHostfully().orElseThrow().apiKey());
     var task =
-        new ImportTask(request, state)
+        new ImportTask(request, state, ImportTask.VendorFetchHint.WITH_FETCH)
             .withAvailability(ImportTask.TaskAvailability.CLAIMED)
             .withImportState(state.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
     var gson = new Gson();
