@@ -150,7 +150,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
         // fetch successfully. skip this import until it's time to fetch from the vendor again.
         logger.atInfo().log(
             "nothing to do for %s because data is up to date", task.request().kooptian());
-        return ImmutableList.of(createStep(this::completeWithNoOp, "skip completely", task));
+        return ImmutableList.of(createStep(this::completeWithNoOp, "do nothing at all", task));
       }
     }
     var unfinished =
