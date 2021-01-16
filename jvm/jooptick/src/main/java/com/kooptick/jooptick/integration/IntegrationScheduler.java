@@ -434,7 +434,7 @@ public final class IntegrationScheduler {
   private ImportTaskTransformer runTaskletAndGetTransformer(
       ImportRequest request, ImportTasklet tasklet) {
     logger.atInfo().log(
-        "%s is running tasklet \"%s\"", Thread.currentThread().getName(), tasklet.name());
+        "%s is running this tasklet: %s", Thread.currentThread().getName(), tasklet.name());
     ImportTasklet.ImportStateTransformer transformer;
     try {
       transformer = tasklet.step().prepareTransformation();
