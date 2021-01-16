@@ -39,7 +39,7 @@ if [ -z "$(docker_ps jooptick-build)" ]; then
   docker_compose up -d jooptick-build
 fi
 
-docker_compose exec "${APP}" "$@"
+docker_compose exec -T "${APP}" "$@"
 
 if [ -f "${HERE}/build/app/target/jooptick.jar" ]; then
   cp "${HERE}/build/app/target/jooptick.jar" "${HERE}/run/" || echo ""
