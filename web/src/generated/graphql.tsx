@@ -2370,6 +2370,7 @@ export type Client = {
   /** An aggregated array relationship */
   readonly client_revisions_aggregate: ClientRevisionAggregate
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email: Scalars["String"]
   readonly first_name: Scalars["String"]
   /** An object relationship */
@@ -2606,11 +2607,13 @@ export type ClientArrRelInsertInput = {
 /** aggregate avg on columns */
 export type ClientAvgFields = {
   readonly __typename?: "client_avg_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by avg() on columns of table "client" */
 export type ClientAvgOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
@@ -2623,6 +2626,7 @@ export type ClientBoolExp = {
   readonly booking_valuation?: Maybe<BookingValuationBoolExp>
   readonly client_revisions?: Maybe<ClientRevisionBoolExp>
   readonly default_booking_valuation_id?: Maybe<UuidComparisonExp>
+  readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
   readonly email?: Maybe<StringComparisonExp>
   readonly first_name?: Maybe<StringComparisonExp>
   readonly hostfully_client?: Maybe<HostfullyClientBoolExp>
@@ -2663,6 +2667,7 @@ export type ClientDeleteKeyInput = {
 
 /** input type for incrementing integer column in table "client" */
 export type ClientIncInput = {
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly management_rate?: Maybe<Scalars["numeric"]>
 }
 
@@ -2672,6 +2677,7 @@ export type ClientInsertInput = {
   readonly booking_valuation?: Maybe<BookingValuationObjRelInsertInput>
   readonly client_revisions?: Maybe<ClientRevisionArrRelInsertInput>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_client?: Maybe<HostfullyClientObjRelInsertInput>
@@ -2693,6 +2699,7 @@ export type ClientInsertInput = {
 export type ClientMaxFields = {
   readonly __typename?: "client_max_fields"
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -2707,6 +2714,7 @@ export type ClientMaxFields = {
 /** order by max() on columns of table "client" */
 export type ClientMaxOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly email?: Maybe<OrderBy>
   readonly first_name?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
@@ -2722,6 +2730,7 @@ export type ClientMaxOrderBy = {
 export type ClientMinFields = {
   readonly __typename?: "client_min_fields"
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -2736,6 +2745,7 @@ export type ClientMinFields = {
 /** order by min() on columns of table "client" */
 export type ClientMinOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly email?: Maybe<OrderBy>
   readonly first_name?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
@@ -2775,6 +2785,7 @@ export type ClientOrderBy = {
   readonly booking_valuation?: Maybe<BookingValuationOrderBy>
   readonly client_revisions_aggregate?: Maybe<ClientRevisionAggregateOrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly email?: Maybe<OrderBy>
   readonly first_name?: Maybe<OrderBy>
   readonly hostfully_client?: Maybe<HostfullyClientOrderBy>
@@ -2808,6 +2819,7 @@ export type ClientRevision = {
   /** An object relationship */
   readonly client: Client
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email: Scalars["String"]
   readonly first_name: Scalars["String"]
   readonly hostfully_id: Scalars["String"]
@@ -2885,12 +2897,14 @@ export type ClientRevisionArrRelInsertInput = {
 /** aggregate avg on columns */
 export type ClientRevisionAvgFields = {
   readonly __typename?: "client_revision_avg_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by avg() on columns of table "client_revision" */
 export type ClientRevisionAvgOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -2902,6 +2916,7 @@ export type ClientRevisionBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<ClientRevisionBoolExp>>>
   readonly client?: Maybe<ClientBoolExp>
   readonly default_booking_valuation_id?: Maybe<UuidComparisonExp>
+  readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
   readonly email?: Maybe<StringComparisonExp>
   readonly first_name?: Maybe<StringComparisonExp>
   readonly hostfully_id?: Maybe<StringComparisonExp>
@@ -2939,6 +2954,7 @@ export type ClientRevisionDeleteKeyInput = {
 
 /** input type for incrementing integer column in table "client_revision" */
 export type ClientRevisionIncInput = {
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly management_rate?: Maybe<Scalars["numeric"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
@@ -2947,6 +2963,7 @@ export type ClientRevisionIncInput = {
 export type ClientRevisionInsertInput = {
   readonly client?: Maybe<ClientObjRelInsertInput>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -2965,6 +2982,7 @@ export type ClientRevisionInsertInput = {
 export type ClientRevisionMaxFields = {
   readonly __typename?: "client_revision_max_fields"
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -2981,6 +2999,7 @@ export type ClientRevisionMaxFields = {
 /** order by max() on columns of table "client_revision" */
 export type ClientRevisionMaxOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly email?: Maybe<OrderBy>
   readonly first_name?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
@@ -2998,6 +3017,7 @@ export type ClientRevisionMaxOrderBy = {
 export type ClientRevisionMinFields = {
   readonly __typename?: "client_revision_min_fields"
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -3014,6 +3034,7 @@ export type ClientRevisionMinFields = {
 /** order by min() on columns of table "client_revision" */
 export type ClientRevisionMinOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly email?: Maybe<OrderBy>
   readonly first_name?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
@@ -3053,6 +3074,7 @@ export type ClientRevisionOnConflict = {
 export type ClientRevisionOrderBy = {
   readonly client?: Maybe<ClientOrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly email?: Maybe<OrderBy>
   readonly first_name?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
@@ -3083,6 +3105,8 @@ export enum ClientRevisionSelectColumn {
   /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
   /** column name */
+  DefaultBookingValuationRevision = "default_booking_valuation_revision",
+  /** column name */
   Email = "email",
   /** column name */
   FirstName = "first_name",
@@ -3111,6 +3135,7 @@ export enum ClientRevisionSelectColumn {
 /** input type for updating data in table "client_revision" */
 export type ClientRevisionSetInput = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -3128,12 +3153,14 @@ export type ClientRevisionSetInput = {
 /** aggregate stddev on columns */
 export type ClientRevisionStddevFields = {
   readonly __typename?: "client_revision_stddev_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev() on columns of table "client_revision" */
 export type ClientRevisionStddevOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3141,12 +3168,14 @@ export type ClientRevisionStddevOrderBy = {
 /** aggregate stddev_pop on columns */
 export type ClientRevisionStddevPopFields = {
   readonly __typename?: "client_revision_stddev_pop_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_pop() on columns of table "client_revision" */
 export type ClientRevisionStddevPopOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3154,12 +3183,14 @@ export type ClientRevisionStddevPopOrderBy = {
 /** aggregate stddev_samp on columns */
 export type ClientRevisionStddevSampFields = {
   readonly __typename?: "client_revision_stddev_samp_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_samp() on columns of table "client_revision" */
 export type ClientRevisionStddevSampOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3167,12 +3198,14 @@ export type ClientRevisionStddevSampOrderBy = {
 /** aggregate sum on columns */
 export type ClientRevisionSumFields = {
   readonly __typename?: "client_revision_sum_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly management_rate?: Maybe<Scalars["numeric"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
 
 /** order by sum() on columns of table "client_revision" */
 export type ClientRevisionSumOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3181,6 +3214,8 @@ export type ClientRevisionSumOrderBy = {
 export enum ClientRevisionUpdateColumn {
   /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
+  /** column name */
+  DefaultBookingValuationRevision = "default_booking_valuation_revision",
   /** column name */
   Email = "email",
   /** column name */
@@ -3210,12 +3245,14 @@ export enum ClientRevisionUpdateColumn {
 /** aggregate var_pop on columns */
 export type ClientRevisionVarPopFields = {
   readonly __typename?: "client_revision_var_pop_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_pop() on columns of table "client_revision" */
 export type ClientRevisionVarPopOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3223,12 +3260,14 @@ export type ClientRevisionVarPopOrderBy = {
 /** aggregate var_samp on columns */
 export type ClientRevisionVarSampFields = {
   readonly __typename?: "client_revision_var_samp_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_samp() on columns of table "client_revision" */
 export type ClientRevisionVarSampOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3236,12 +3275,14 @@ export type ClientRevisionVarSampOrderBy = {
 /** aggregate variance on columns */
 export type ClientRevisionVarianceFields = {
   readonly __typename?: "client_revision_variance_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by variance() on columns of table "client_revision" */
 export type ClientRevisionVarianceOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
@@ -3250,6 +3291,8 @@ export type ClientRevisionVarianceOrderBy = {
 export enum ClientSelectColumn {
   /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
+  /** column name */
+  DefaultBookingValuationRevision = "default_booking_valuation_revision",
   /** column name */
   Email = "email",
   /** column name */
@@ -3275,6 +3318,7 @@ export enum ClientSelectColumn {
 /** input type for updating data in table "client" */
 export type ClientSetInput = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["String"]>
@@ -3290,44 +3334,52 @@ export type ClientSetInput = {
 /** aggregate stddev on columns */
 export type ClientStddevFields = {
   readonly __typename?: "client_stddev_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev() on columns of table "client" */
 export type ClientStddevOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
 /** aggregate stddev_pop on columns */
 export type ClientStddevPopFields = {
   readonly __typename?: "client_stddev_pop_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_pop() on columns of table "client" */
 export type ClientStddevPopOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
 /** aggregate stddev_samp on columns */
 export type ClientStddevSampFields = {
   readonly __typename?: "client_stddev_samp_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_samp() on columns of table "client" */
 export type ClientStddevSampOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
 /** aggregate sum on columns */
 export type ClientSumFields = {
   readonly __typename?: "client_sum_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly management_rate?: Maybe<Scalars["numeric"]>
 }
 
 /** order by sum() on columns of table "client" */
 export type ClientSumOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
@@ -3335,6 +3387,8 @@ export type ClientSumOrderBy = {
 export enum ClientUpdateColumn {
   /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
+  /** column name */
+  DefaultBookingValuationRevision = "default_booking_valuation_revision",
   /** column name */
   Email = "email",
   /** column name */
@@ -3360,33 +3414,39 @@ export enum ClientUpdateColumn {
 /** aggregate var_pop on columns */
 export type ClientVarPopFields = {
   readonly __typename?: "client_var_pop_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_pop() on columns of table "client" */
 export type ClientVarPopOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
 /** aggregate var_samp on columns */
 export type ClientVarSampFields = {
   readonly __typename?: "client_var_samp_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_samp() on columns of table "client" */
 export type ClientVarSampOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
 /** aggregate variance on columns */
 export type ClientVarianceFields = {
   readonly __typename?: "client_variance_fields"
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
   readonly management_rate?: Maybe<Scalars["Float"]>
 }
 
 /** order by variance() on columns of table "client" */
 export type ClientVarianceOrderBy = {
+  readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly management_rate?: Maybe<OrderBy>
 }
 
