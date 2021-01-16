@@ -142,10 +142,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       // the part where we take the Hostfully data and turn it into Kooptick data.
       Instant lastImport = task.importState().lastImportTermination().get();
       Instant lastFetch = task.importState().lastVendorFetch().get();
-      boolean tooSoonToFetchAgain =
-          !vendorScheduler.hasPermissionToFetch(
-              task.request().credentialsHostfully().orElseThrow());
-      if (lastFetch.isBefore(lastImport) && tooSoonToFetchAgain) {
+      if (lastFetch.isBefore(lastImport)) {
         // we are not going to fetch new vendor data and we already incorporated the previous
         // fetch successfully. skip this import until it's time to fetch from the vendor again.
         logger.atInfo().log(
