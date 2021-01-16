@@ -112,4 +112,16 @@ public record ImportState(
     return new ImportState(
         requestId, version, vendor, vendorKey, status, history, successness, Optional.empty());
   }
+
+  public ImportState withoutFailures() {
+    return new ImportState(
+        requestId,
+        version,
+        vendor,
+        vendorKey,
+        status,
+        new ImportHistory(),
+        successness,
+        blobFromHostfully);
+  }
 }

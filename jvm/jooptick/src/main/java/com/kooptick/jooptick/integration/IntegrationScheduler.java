@@ -147,7 +147,7 @@ public final class IntegrationScheduler {
                   try {
                     var taskMaybe = claimAvailableUnterminatedTask();
                     if (taskMaybe.isEmpty()) {
-                      // there are no imports pending.
+                      // there are no imports pending, or they are being handled by other threads.
                       Thread.sleep(100);
                       continue;
                     }
@@ -170,6 +170,7 @@ public final class IntegrationScheduler {
                           Thread.currentThread().getName(), task.request().id());
                       taskByRequest.computeIfPresent(
                           task.request(), (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
+                      Thread.sleep(100);
                       continue;
                     }
 
@@ -567,7 +568,9 @@ public final class IntegrationScheduler {
                           });
                     }
                   }
-                  Thread.sleep(100);
+                  // given an interval of 1 second I'm not concerned about abusing the CPU with
+                  // incessant checks.
+                  Thread.sleep(1000);
                 } catch (InterruptedException e) {
                   Thread.currentThread().interrupt();
                   logger.atInfo().log(
@@ -671,7 +674,7 @@ public final class IntegrationScheduler {
               }
             },
             0,
-            50,
+            500,
             TimeUnit.MILLISECONDS));
   }
 
@@ -783,13 +786,14 @@ public final class IntegrationScheduler {
       stateToUse = state;
     }
 
-    ImportTask result =
-        this.taskByRequest.putIfAbsent(request, new ImportTask(request, stateToUse));
+    ImportTask result = taskByRequest.putIfAbsent(request, new ImportTask(request, stateToUse));
     if (result == null) {
       // we just enqueued this task for the first time since the scheduler started, or, the task was
       // removed because it was due for a re-run.
       if (isRerun) {
-        logger.atInfo().log("enqueued an import rerun for %s: %s", request.kooptian(), stateToUse);
+        logger.atInfo().log(
+            "enqueued an import rerun for %s: %s",
+            request.kooptian(), stateToUse.withoutFailures());
       } else {
         logger.atInfo().log("enqueued an import for %s", request.kooptian());
       }

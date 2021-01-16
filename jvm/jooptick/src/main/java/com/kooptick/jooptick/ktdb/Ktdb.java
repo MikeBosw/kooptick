@@ -230,7 +230,7 @@ public final class Ktdb {
   }
 
   public void updateImport(ImportState newState) {
-    logger.atInfo().log("import state update: %s", newState);
+    logger.atInfo().log("import state update (failures omitted): %s", newState.withoutFailures());
     jdbi.useHandle(
         z ->
             z.useTransaction(
@@ -487,42 +487,42 @@ INSERT INTO client (
     public void createOrUpdateRealties(ImmutableMap<HostfullyProperty, Realty> realtyByProperty) {
       logger.atInfo().log("creating (up to) %s realties for %s", realtyByProperty.size(), kooptian);
       jdbi.useHandle(
-          h -> {
-            h.useTransaction(
-                t -> {
-                  ImmutableMap<HostfullyPropertyId, RealtyHostfully> existingRealtyByPropertyId =
-                      getRealtiesHostfully(t).stream()
-                          .collect(toImmutableMap(RealtyHostfully::hostfullyId, r -> r));
-                  {
-                    PreparedBatch propertyUpdateBatch =
-                        t.prepareBatch(
-                            """
-              INSERT INTO hostfully_realty (hostfully_id, blob)
-              VALUES (:hostfully_id, :blob::jsonb)
-              ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
-              """);
-                    realtyByProperty.keySet().stream()
-                        .filter(
-                            property -> {
-                              RealtyHostfully existing =
-                                  existingRealtyByPropertyId.get(property.id());
-                              if (existing == null) {
-                                return true;
-                              }
-                              return !existing.blob().equals(property.blob().orElseThrow());
-                            })
-                        .forEach(
-                            property ->
-                                propertyUpdateBatch
-                                    .bind("hostfully_id", property.id().value())
-                                    .bind("blob", property.blob().orElseThrow().toString())
-                                    .add());
-                    propertyUpdateBatch.execute();
-                  }
-                  {
-                    PreparedBatch realtyInsertBatch =
-                        t.prepareBatch(
-                            """
+          h ->
+              h.useTransaction(
+                  t -> {
+                    ImmutableMap<HostfullyPropertyId, RealtyHostfully> existingRealtyByPropertyId =
+                        getRealtiesHostfully(t).stream()
+                            .collect(toImmutableMap(RealtyHostfully::hostfullyId, r -> r));
+                    {
+                      PreparedBatch propertyUpdateBatch =
+                          t.prepareBatch(
+                              """
+            INSERT INTO hostfully_realty (hostfully_id, blob)
+            VALUES (:hostfully_id, :blob::jsonb)
+            ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
+            """);
+                      realtyByProperty.keySet().stream()
+                          .filter(
+                              property -> {
+                                RealtyHostfully existing =
+                                    existingRealtyByPropertyId.get(property.id());
+                                if (existing == null) {
+                                  return true;
+                                }
+                                return !existing.blob().equals(property.blob().orElseThrow());
+                              })
+                          .forEach(
+                              property ->
+                                  propertyUpdateBatch
+                                      .bind("hostfully_id", property.id().value())
+                                      .bind("blob", property.blob().orElseThrow().toString())
+                                      .add());
+                      propertyUpdateBatch.execute();
+                    }
+                    {
+                      PreparedBatch realtyInsertBatch =
+                          t.prepareBatch(
+                              """
 INSERT INTO realty (
 id,
 kooptian_id,
@@ -547,65 +547,64 @@ hostfully_id
 :hostfully_id
 )
 """);
-                    realtyByProperty.entrySet().stream()
-                        .filter(e -> !existingRealtyByPropertyId.containsKey(e.getKey().id()))
-                        .forEach(
-                            e -> {
-                              HostfullyProperty property = e.getKey();
-                              Realty realty = e.getValue();
-                              realtyInsertBatch
-                                  .bind("id", realty.id())
-                                  .bind("kooptian_id", kooptian.id())
-                                  .bind("name", realty.name())
-                                  .bind("address", gson.toJson(realty.address()))
-                                  .bind("client_id", realty.client().map(Client::id))
-                                  .bind("time_zone_id", realty.timeZoneId())
-                                  .bind("cleaning_fee_cents", realty.cleaningFeeCents())
-                                  .bind("archived", !property.isActive())
-                                  .bind("disabled_by_vendor", !property.isActive())
-                                  .bind("hostfully_id", property.id().value())
-                                  .add();
-                            });
-                    realtyInsertBatch.execute();
-                  }
-                  {
-                    PreparedBatch realtyUpdateBatch =
-                        t.prepareBatch(
-                            """
-                    UPDATE realty
-                    SET client_id = :client_id,
-                    name = :name,
-                    time_zone_id = :time_zone_id,
-                    cleaning_fee_cents = :cleaning_fee_cents,
-                    disabled_by_vendor = :disabled_by_vendor
-                    WHERE id = :realty_id
-                    """);
-                    realtyByProperty.entrySet().stream()
-                        .filter(e -> existingRealtyByPropertyId.containsKey(e.getKey().id()))
-                        .filter(
-                            e -> {
-                              HostfullyProperty property = e.getKey();
-                              Realty realty = e.getValue();
-                              return wasSomethingAdded(
-                                  realty, existingRealtyByPropertyId.get(property.id()));
-                            })
-                        .forEach(
-                            e -> {
-                              HostfullyProperty property = e.getKey();
-                              Realty realty = e.getValue();
-                              realtyUpdateBatch
-                                  .bind("client_id", realty.client().map(Client::id).orElse(null))
-                                  .bind("name", realty.name())
-                                  .bind("realty_id", realty.id())
-                                  .bind("time_zone_id", realty.timeZoneId())
-                                  .bind("cleaning_fee_cents", realty.cleaningFeeCents())
-                                  .bind("disabled_by_vendor", !property.isActive())
-                                  .add();
-                            });
-                    realtyUpdateBatch.execute();
-                  }
-                });
-          });
+                      realtyByProperty.entrySet().stream()
+                          .filter(e -> !existingRealtyByPropertyId.containsKey(e.getKey().id()))
+                          .forEach(
+                              e -> {
+                                HostfullyProperty property = e.getKey();
+                                Realty realty = e.getValue();
+                                realtyInsertBatch
+                                    .bind("id", realty.id())
+                                    .bind("kooptian_id", kooptian.id())
+                                    .bind("name", realty.name())
+                                    .bind("address", gson.toJson(realty.address()))
+                                    .bind("client_id", realty.client().map(Client::id))
+                                    .bind("time_zone_id", realty.timeZoneId())
+                                    .bind("cleaning_fee_cents", realty.cleaningFeeCents())
+                                    .bind("archived", !property.isActive())
+                                    .bind("disabled_by_vendor", !property.isActive())
+                                    .bind("hostfully_id", property.id().value())
+                                    .add();
+                              });
+                      realtyInsertBatch.execute();
+                    }
+                    {
+                      PreparedBatch realtyUpdateBatch =
+                          t.prepareBatch(
+                              """
+                  UPDATE realty
+                  SET client_id = :client_id,
+                  name = :name,
+                  time_zone_id = :time_zone_id,
+                  cleaning_fee_cents = :cleaning_fee_cents,
+                  disabled_by_vendor = :disabled_by_vendor
+                  WHERE id = :realty_id
+                  """);
+                      realtyByProperty.entrySet().stream()
+                          .filter(e -> existingRealtyByPropertyId.containsKey(e.getKey().id()))
+                          .filter(
+                              e -> {
+                                HostfullyProperty property = e.getKey();
+                                Realty realty = e.getValue();
+                                return wasSomethingAdded(
+                                    realty, existingRealtyByPropertyId.get(property.id()));
+                              })
+                          .forEach(
+                              e -> {
+                                HostfullyProperty property = e.getKey();
+                                Realty realty = e.getValue();
+                                realtyUpdateBatch
+                                    .bind("client_id", realty.client().map(Client::id).orElse(null))
+                                    .bind("name", realty.name())
+                                    .bind("realty_id", realty.id())
+                                    .bind("time_zone_id", realty.timeZoneId())
+                                    .bind("cleaning_fee_cents", realty.cleaningFeeCents())
+                                    .bind("disabled_by_vendor", !property.isActive())
+                                    .add();
+                              });
+                      realtyUpdateBatch.execute();
+                    }
+                  }));
     }
 
     private boolean wasSomethingAdded(Realty newRealty, RealtyHostfully oldRealty) {
@@ -899,10 +898,7 @@ AND r.id = :realty_id
 """)
           .bind("realty_id", realty.id())
           .bind("kooptian_id", kooptian.id())
-          .map(
-              (row, ctx) -> {
-                return getBookingHostfully(row);
-              })
+          .map((row, ctx) -> getBookingHostfully(row))
           .stream()
           .collect(toImmutableList());
     }
