@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from "react"
+import React, { FunctionComponent, useEffect, useState } from "react"
 import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
@@ -27,15 +27,30 @@ export const SignInUpLink: FunctionComponent<
 
 export const SignOutLink: FunctionComponent = () => {
   const { auth, kooptian } = useAuth()
+  const [isSignedIn, setIsSignedIn] = useState(false)
+  // this effect shouldn't be necessary but there is a bug somewhere that is causing React to fail
+  // to re-render this component upon auth state changes. it's a total hack.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (!!kooptian != isSignedIn) {
+        setIsSignedIn(!!kooptian)
+      }
+    }, 250)
+    return () => clearTimeout(t)
+  }, [kooptian])
   const signOut = auth.signOut.bind(auth)
   return (
     <div>
       <Link
         style={
-          !kooptian
-            ? { visibility: "hidden" }
-            : {
+          isSignedIn
+            ? {
               cursor: "pointer",
+              fontWeight: 500,
+            }
+            : {
+              cursor: "not-allowed",
+              pointerEvents: "none",
               fontWeight: 500,
             }
         }
