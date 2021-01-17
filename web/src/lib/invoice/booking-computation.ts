@@ -25,22 +25,21 @@ export const CLEANING_FEE = "cleaning_fee"
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
 
-export const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
+const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
   return be(v.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)) as KooptianFee
 }
-
-export const getManagementRate = (v: BookingValuation): number => {
+/** Use this only when the user is actively editing a valuation in memory. The management rate in
+ * practice always comes from valuation context, not from the value defined in the valuation. */
+export const getInMemoryManagementRate = (v: BookingValuation): number => {
   return Number(getManagementRateAsFee(v).expression)
 }
 
-export const getCleaningFeeAsFee = (v: BookingValuation): KooptianFee => {
+const getCleaningFeeAsFee = (v: BookingValuation): KooptianFee => {
   return be(v.namedFees.find((f) => f.getId() === CLEANING_FEE)) as KooptianFee
 }
-
-/**
- * Use this when cleaning fee was not specified. We resort to the default fee the Kooptian defined.
- */
-export const getFallbackCleaningFeeCents = (v: BookingValuation): number => {
+/** Use this only when the user is actively editing a valuation in memory. The cleaning fee in
+ * practice always comes from valuation context, not from the value defined in the valuation. */
+export const getInMemoryCleaningFeeCents = (v: BookingValuation): number => {
   return Number(getCleaningFeeAsFee(v).expression) * 100
 }
 

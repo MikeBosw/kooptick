@@ -3,8 +3,8 @@ import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuatio
 import {
   BOOKING_COST,
   bookingValuationCopy,
-  getFallbackCleaningFeeCents,
-  getManagementRate,
+  getInMemoryCleaningFeeCents,
+  getInMemoryManagementRate,
   PAYOUT,
 } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
@@ -142,8 +142,8 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     const newValuation = valuation.withFeeOverride(fee, { value: dollars })
     setIsUpdating(true)
     const doPersist = async () => {
-      const managementRate = getManagementRate(newValuation)
-      const cleaningFeeCents = getFallbackCleaningFeeCents(newValuation)
+      const managementRate = getInMemoryManagementRate(newValuation)
+      const cleaningFeeCents = getInMemoryCleaningFeeCents(newValuation)
       await updatePrefs({
         ...prefs,
         clients: { managementRate },

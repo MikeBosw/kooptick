@@ -6,10 +6,6 @@ import { useCreateInvoiceValuation, useInvoiceValuationStream } from "../invoice
 import { useEffect, useState } from "react"
 import { createInvoiceValuationDefaults } from "../../invoice/invoice-computation"
 import { createBookingValuationDefault } from "../../invoice/booking-computation"
-import Client from "../../../entity/client"
-import { useClientStream, useUpdateClient } from "../client-ops"
-import { be } from "../../nulls"
-import { createDefaultClientBookingValuation } from "../../invoice/client-computation"
 
 const DEBUG = { invoice: false, booking: false }
 
@@ -83,52 +79,6 @@ export class ValuationStore {
       useBookingValuationStream,
       useCreateBookingValuation,
       (b) => b.isDefault
-    )
-  }
-
-  getOrCreateBookingValuationForClient(client: Client): KtgResult<BookingValuation> {
-    if (!MUTATION_STATE.byClientId.has(client.id)) {
-      MUTATION_STATE.byClientId.set(client.id, createValuationState())
-    }
-    const valuationState = be(MUTATION_STATE.byClientId.get(client.id))
-    const {
-      data: fallback,
-      error: fallbackError,
-      loading: fallbackLoading,
-    } = this.getOrCreateBookingDefault()
-    const useValuationStream = (): KtgResult<Valuations<BookingValuation>> => {
-      const { data: clients, error: clientsError, loading: clientsLoading } = useClientStream()
-      if (!clients || clientsLoading) {
-        return { loading: true }
-      }
-      if (clientsError) {
-        return { error: clientsError, loading: clientsLoading }
-      }
-      if (!fallback || fallbackLoading) {
-        return { loading: true }
-      }
-      if (fallbackError) {
-        return { error: fallbackError, loading: fallbackLoading }
-      }
-      const valuation = clients.bookingValuationByClientId.get(client.id)
-      return { data: { valuations: valuation ? [valuation] : [] }, loading: false }
-    }
-    const updateClient = useUpdateClient()
-    const setValuation = () => async (v: BookingValuation) => {
-      await updateClient(client, v)
-      return v
-    }
-    return useEnsureUniqueExists(
-      "booking",
-      `booking-valuation-for-client-${client.id}`,
-      () => createDefaultClientBookingValuation(client, be(fallback)),
-      useValuationStream,
-      setValuation,
-      valuationState.mutating,
-      (v) => (valuationState.mutating = v),
-      valuationState.created,
-      (v) => (valuationState.created = v),
-      () => true
     )
   }
 

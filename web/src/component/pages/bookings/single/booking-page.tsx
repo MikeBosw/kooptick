@@ -11,8 +11,8 @@ import Gv from "../../../grid/gv"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { asBookingComposite } from "../../../../entity/booking-composite"
-import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
 import { getCleaningFeeCents } from "../../../../entity/realty-composite"
+import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -27,9 +27,10 @@ const BookingPage: React.FunctionComponent = () => {
   const { data: valuation } = store.getOrCreateBookingDefault()
   const { id } = router.query
   const missing = BookingCompositeRenderMeta.missing()
+  const { data: prefs } = useKooptianPrefs()
   useLoadingEffect("booking-page-single", !valuation, [!valuation])
 
-  if (!valuation) {
+  if (!valuation || !prefs) {
     return <span />
   }
 
@@ -53,13 +54,15 @@ const BookingPage: React.FunctionComponent = () => {
                       return missing
                     }
                     const cleaningFeeCents =
-                      getCleaningFeeCents(realty.realty) || getFallbackCleaningFeeCents(valuation)
+                      getCleaningFeeCents(realty.realty) || prefs.realties.cleaningFeeCents
                     return asBookingComposite(
                       {
                         booking,
                         valuation,
                         context: {
                           cleaningFeeCents,
+                          managementRate:
+                            realty.client?.vendorManagementRate || prefs.clients.managementRate,
                         },
                       },
                       meta

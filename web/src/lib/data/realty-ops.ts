@@ -91,7 +91,7 @@ export const useRealtyStream = (
   iUnderstandThisIs: "NOT_FOR_INVOICES" | "AN_EXCEPTION_TO_THE_INVOICES_RULE"
 ): KtgResult<KooptianRealties> => {
   if (iUnderstandThisIs === "NOT_FOR_INVOICES") {
-    if (window && window.location.pathname.indexOf("invoice") >= 0) {
+    if (process.browser && window.location.pathname.indexOf("invoice") >= 0) {
       console.warn("using realty stream on an invoice page;", iUnderstandThisIs)
     }
   }

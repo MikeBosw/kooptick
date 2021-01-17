@@ -4,60 +4,15 @@ import Layout from "../../../layout"
 import EntityView from "../../../entity-view/entity-view"
 import Booking from "../../../../entity/booking"
 import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
-import Realty from "../../../../entity/realty"
 import { getBookings, getRealty } from "../../../../lib/ktg/ktg-realty"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
-import TextFieldWithActions from "../../../text-field-with-actions/text-field-with-actions"
-import RealtyComposite, { getCleaningFeeCents, toRealty } from "../../../../entity/realty-composite"
+import RealtyComposite, { toRealty } from "../../../../entity/realty-composite"
 import WithEntity from "../../../entity-view/with-entity"
 import RealtyCompositeRenderMeta from "../../../entity-render/realty-render"
-import { beOrElse } from "../../../../lib/nulls"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
-import Client from "../../../../entity/client"
-import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
-import { NUMBER_WITH_HUNDREDTHS } from "../../../../lib/text/text"
-import { useKooptian } from "../../../../lib/auth/auth-context"
 import { Card, CardContent, CardHeader } from "@material-ui/core"
-
-const CleaningFeeEditorImpl: React.FunctionComponent<{ realty: Realty; client: Client }> = ({
-  realty,
-  client,
-}) => {
-  const valuationStore = useValuationStore()
-  const { data: valuationDefault } = valuationStore.getOrCreateBookingValuationForClient(client)
-  const kooptian = useKooptian()
-
-  if (!valuationDefault || !kooptian) {
-    return <span />
-  }
-  const onSave = async () => {
-    throw new Error("TD: Kooptian-side realty updates are going away")
-  }
-
-  const cleaningFee = beOrElse(
-    getCleaningFeeCents(realty),
-    getFallbackCleaningFeeCents(valuationDefault)
-  )
-
-  return (
-    <TextFieldWithActions
-      label={"Cleaning Fee"}
-      defaultValue={`${cleaningFee}`}
-      onSave={onSave}
-      render={{
-        allowInput: (s) => !!s.match(NUMBER_WITH_HUNDREDTHS),
-        valueToRendering: (s) => `${Number(s) / 100}`,
-        renderingToValue: (s) => `${Number(s) * 100}`,
-      }}
-      textFieldProps={{
-        adornWithDollar: true,
-        numeric: true,
-      }}
-    />
-  )
-}
+import CleaningFeeEditorGotcha from "./cleaning-fee-editor-gotcha"
 
 const CleaningFeeEditor: React.FunctionComponent<{ entity: RealtyComposite }> = ({
   entity: realty,
@@ -66,7 +21,7 @@ const CleaningFeeEditor: React.FunctionComponent<{ entity: RealtyComposite }> = 
   if (!client) {
     return <span />
   }
-  return <CleaningFeeEditorImpl client={client} realty={toRealty(realty)} />
+  return <CleaningFeeEditorGotcha realty={toRealty(realty)} />
 }
 
 const RealtyPage: React.FunctionComponent = () => {

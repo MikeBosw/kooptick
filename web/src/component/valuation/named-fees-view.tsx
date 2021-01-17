@@ -30,8 +30,8 @@ import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
 import {
   BOOKING_COST,
-  getFallbackCleaningFeeCents,
-  getManagementRate,
+  getInMemoryCleaningFeeCents,
+  getInMemoryManagementRate,
 } from "../../lib/invoice/booking-computation"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
@@ -188,8 +188,8 @@ const NamedFeesView: React.FunctionComponent<{
     }
     setAwaitingUpdate(newValuation)
     const doPersist = async () => {
-      const managementRate = getManagementRate(newValuation)
-      const cleaningFeeCents = getFallbackCleaningFeeCents(newValuation)
+      const managementRate = getInMemoryManagementRate(newValuation)
+      const cleaningFeeCents = getInMemoryCleaningFeeCents(newValuation)
       await updatePrefs({
         ...prefs,
         clients: { managementRate },

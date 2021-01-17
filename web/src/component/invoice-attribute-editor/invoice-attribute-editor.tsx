@@ -1,15 +1,7 @@
 import React, { MutableRefObject, useEffect, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import InvoiceComposite from "../../entity/invoice-composite"
-import {
-  FormControl,
-  FormHelperText,
-  InputLabel,
-  MenuItem,
-  Select,
-  Theme,
-  Typography,
-} from "@material-ui/core"
+import { FormControl, FormHelperText, InputLabel, MenuItem, Select, Theme } from "@material-ui/core"
 import InvoiceCompositeRenderMeta from "../entity-render/invoice-composite-render"
 import { TextEntityFieldView } from "../entity-view/entity-field-view-round-3"
 import { EntityField, EntityRendered } from "../../entity/entity"
@@ -18,12 +10,8 @@ import { be } from "../../lib/nulls"
 import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
-import ContainedIconButton from "../contained-icon-button"
-import { Edit, Info, Sync } from "@material-ui/icons"
-import { useRouter } from "next/router"
-import TextFieldAsLabel from "../text-field-as-label"
 import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
-import Announce from "../announce/announce"
+import ManagementRateEditorGotcha from "../booking-valuation/management-rate-editor-gotcha"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -75,7 +63,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const classes = useStyles()
   const meta = InvoiceCompositeRenderMeta.create()
   const updateInvoice = useUpdateInvoice()
-  const router = useRouter()
   const [isUpdating, setIsUpdating] = useState(false)
   const [isUpdatingDirection, setIsUpdatingDirection] = useState(false)
   const [invoice, setInvoice] = useState(entity)
@@ -85,8 +72,6 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const { data: chargeback } = valuationStore.getOrCreateChargebackDefault()
   const [valuation, setValuation] = useState(entity.valuation)
   const [triggerUpdate, setTriggerUpdate] = useState(false)
-  const { data: prefs } = useKooptianPrefs()
-  const [showManagementRateExplanation, setShowManagementRateExplanation] = useState(false)
   useEffect(() => {
     const interval = setInterval(() => {
       updateInvoiceIfNecessary()
@@ -141,26 +126,8 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     setValuation(value === "disbursement" ? disbursement : chargeback)
     setTriggerUpdate(true)
   }
-  const managementRate = entity.client.vendorManagementRate
   return (
     <Gh>
-      <Announce
-        open={showManagementRateExplanation}
-        onClose={() => setShowManagementRateExplanation(false)}
-        title={"Edit Management Rate"}
-      >
-        <span className={classes.announcementText}>
-          <Gv>
-            <Gh left>{"First, update this client's Commission Rate using Hostfully."}</Gh>
-            <span />
-            <span />
-            <Gh left>
-              You can load your latest Hostfully settings using the <Sync color={"secondary"} />{" "}
-              button.
-            </Gh>
-          </Gv>
-        </span>
-      </Announce>
       <Gv>
         <TextEntityFieldView
           meta={meta.fields.name}
@@ -177,25 +144,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         />
         <span />
         <span />
-        <Gh squish left>
-          <TextFieldAsLabel
-            value={managementRate === undefined ? "Unspecified" : `${managementRate * 100}%`}
-            label={"Management Rate"}
-          />
-          <ContainedIconButton
-            color={"secondary"}
-            onClick={() => {
-              if (prefs?.views?.invoiceEditor.hasEverEditedManagementFee) {
-                router.push(`/clients/${invoice.client.id}#managementRate`).then()
-              } else {
-                setShowManagementRateExplanation(true)
-              }
-            }}
-            wee
-          >
-            <Edit fontSize={"small"} />
-          </ContainedIconButton>
-        </Gh>
+        <ManagementRateEditorGotcha client={entity.client} />
         <span />
         <span />
         <FormControl className={classes.directionFormControl}>
