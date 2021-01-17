@@ -3,22 +3,14 @@ import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import EntityView from "../../../entity-view/entity-view"
 import Booking from "../../../../entity/booking"
-import {
-  KooptianRealties,
-  useRealtyStream,
-  useUpsertRealtyClients,
-} from "../../../../lib/data/realty-ops"
+import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import { getBookings, getRealty } from "../../../../lib/ktg/ktg-realty"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
 import TextFieldWithActions from "../../../text-field-with-actions/text-field-with-actions"
-import RealtyComposite, {
-  getCleaningFeeCents,
-  toRealty,
-  toRealtyComposite,
-} from "../../../../entity/realty-composite"
+import RealtyComposite, { getCleaningFeeCents, toRealty } from "../../../../entity/realty-composite"
 import WithEntity from "../../../entity-view/with-entity"
 import RealtyCompositeRenderMeta from "../../../entity-render/realty-render"
 import { beOrElse } from "../../../../lib/nulls"
@@ -36,14 +28,12 @@ const CleaningFeeEditorImpl: React.FunctionComponent<{ realty: Realty; client: C
   const valuationStore = useValuationStore()
   const { data: valuationDefault } = valuationStore.getOrCreateBookingValuationForClient(client)
   const kooptian = useKooptian()
-  const updateRealty = useUpsertRealtyClients()
 
   if (!valuationDefault || !kooptian) {
     return <span />
   }
-  const onSave = async (value: string) => {
-    const modified = { ...realty, customCleaningFeeCents: Number(value) }
-    await updateRealty(kooptian, [toRealtyComposite(modified, client)])
+  const onSave = async () => {
+    throw new Error("TD: Kooptian-side realty updates are going away")
   }
 
   const cleaningFee = beOrElse(

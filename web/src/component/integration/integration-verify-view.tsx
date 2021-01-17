@@ -5,7 +5,7 @@ import { Button, Card, CardContent, CardHeader, Typography } from "@material-ui/
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
-import { useRealtyStream, useUpsertRealtyClients } from "../../lib/data/realty-ops"
+import { useRealtyStream } from "../../lib/data/realty-ops"
 import {
   NO_MODIFICATION,
   RealtyModificationState,
@@ -17,7 +17,6 @@ import RealtyComposite, {
   RealtyCompositeMeta,
   toRealtyComposite,
 } from "../../entity/realty-composite"
-import { be } from "../../lib/nulls"
 import { useKooptian } from "../../lib/auth/auth-context"
 
 export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boolean }> = ({
@@ -43,7 +42,6 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   )
   const [saving, setSaving] = useState(false)
   const [transitionStarted, setTransitionStarted] = useState(false)
-  const upsertRealtyClients = useUpsertRealtyClients()
   const kooptian = useKooptian()
   const loading =
     loadingImports ||
@@ -74,24 +72,6 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   }
   if (asSettings && numMissing === 0) {
     return <span />
-  }
-  const saveChanges = () => {
-    setSaving(true)
-    const doSave = async () => {
-      await upsertRealtyClients(
-        kooptian,
-        realtiesMissingClients
-          .filter((r) => stateByRealty.get(r.id))
-          .map((r) => {
-            const { client, archived } = be(stateByRealty.get(r.id))
-            return { ...r, client, archived }
-          })
-      )
-    }
-    doSave().catch((e) => {
-      setSaving(false)
-      throw e
-    })
   }
   const unstarted = !loading && !data?.import?.state
   let statementAboutMissingOwners: string
@@ -146,7 +126,9 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             <Gh>
               <Button
                 disabled={saving || (asSettings && numChosen === 0)}
-                onClick={saveChanges}
+                onClick={() => {
+                  throw new Error("TD: Kooptian-side realty updates are going away")
+                }}
                 color={!complete ? "primary" : "secondary"}
                 variant={"contained"}
               >
