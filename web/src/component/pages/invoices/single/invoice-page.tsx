@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, Collapse, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useRouter } from "next/router"
@@ -33,6 +33,8 @@ import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import { getBooking } from "../../../../lib/ktg/ktg-invoice"
 import uuid4 from "../../../../lib/uuid4"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import { IS_DEV } from "../../../../lib/env/env"
 
 Arrays.extend()
 
@@ -67,6 +69,19 @@ const InvoiceView: React.FunctionComponent = () => {
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   useLoadingEffect("invoice-page-single", !data, [!data])
+  const { alerter } = useAlerts()
+  const [didAlert, setDidAlert] = useState(false)
+  useEffect(() => {
+    if (didAlert) {
+      return
+    }
+    setDidAlert(true)
+    if (IS_DEV) {
+      alerter.tellKooptian(
+        "TD: detect when settings are old, display some sort of Use Latest Settings action."
+      )
+    }
+  })
 
   if (!defaultBookingValuation) {
     return <span />
@@ -135,7 +150,6 @@ const InvoiceView: React.FunctionComponent = () => {
         <CardContent>
           <div className={classes.invoicePageContentContainer}>
             <Gv>
-              TD: detect when settings are old, display some sort of Use Latest Settings action.
               <Gh>
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
@@ -223,6 +237,9 @@ const InvoiceView: React.FunctionComponent = () => {
                           return getBooking(data, `${id}`, bookingToEditInView)
                         }}
                         component={BookingEditor}
+                        toComponentProps={(data) => {
+                          return { invoice: be(data?.invoices.find((i) => i.id === id)) }
+                        }}
                       />
                     </Gv>
                   </CardContent>

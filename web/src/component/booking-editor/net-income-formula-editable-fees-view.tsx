@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
-import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
+import {
+  BOOKING_COST,
+  bookingValuationCopy,
+  getFallbackCleaningFeeCents,
+  getManagementRate,
+  PAYOUT,
+} from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib/text/text"
 import {
@@ -29,6 +35,7 @@ import BookingComposite from "../../entity/booking-composite"
 import { centsToDollarString, centsToDollarStringUnadorned } from "../../lib/money/money"
 import TextFieldLikeLabel from "../text-field-like-label"
 import { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -74,8 +81,9 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   booking: BookingComposite
+  onSave: (booking: BookingComposite) => Promise<void>
   advanced?: boolean
-}> = ({ booking, advanced }) => {
+}> = ({ booking, advanced, onSave }) => {
   const classes = useStyles()
   const { valuation, context } = booking
   const [editText, setEditText] = useState(valuation.netIncome.expression)
@@ -89,7 +97,12 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const valuationTextFieldRef = useRef(null)
   const updateValuation = useUpdateBookingValuation()
   const { alerter } = useAlerts()
+  const updatePrefs = useUpdateKooptianPrefs()
+  const { data: prefs } = useKooptianPrefs()
 
+  if (!prefs) {
+    return <span />
+  }
   const valuationHelperTextFn = () => {
     if (formulaError) {
       return formulaError
@@ -128,7 +141,20 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     }
     const newValuation = valuation.withFeeOverride(fee, { value: dollars })
     setIsUpdating(true)
-    updateValuation(newValuation)
+    const doPersist = async () => {
+      const managementRate = getManagementRate(newValuation)
+      const cleaningFeeCents = getFallbackCleaningFeeCents(newValuation)
+      await updatePrefs({
+        ...prefs,
+        clients: { managementRate },
+        realties: {
+          cleaningFeeCents,
+        },
+      })
+      await updateValuation(newValuation)
+      await onSave({ ...booking, valuation: newValuation })
+    }
+    doPersist()
       .then(() => {
         setFeeBeingEdited(undefined)
       })
@@ -162,7 +188,11 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       return
     }
     setEditText(newValuation.netIncome.expression)
-    updateValuation(newValuation)
+    const doPersist = async () => {
+      await updateValuation(newValuation)
+      await onSave({ ...booking, valuation: newValuation })
+    }
+    doPersist()
       .then(() => {
         setIsEditingIncome(false)
         textFieldRef?.blur()

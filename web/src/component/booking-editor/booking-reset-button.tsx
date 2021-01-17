@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import BookingComposite from "../../entity/booking-composite"
+import BookingComposite, { asBooking } from "../../entity/booking-composite"
 import ContainedTextButton from "../contained-text-button"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import Client from "../../entity/client"
@@ -8,35 +8,57 @@ import {
   bookingValuationsDoSameThing,
 } from "../../lib/invoice/booking-computation"
 import InvoiceComposite from "../../entity/invoice-composite"
+import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 
 const BookingResetButton: React.FunctionComponent<{
   entity: BookingComposite
   client: Client
   invoice: InvoiceComposite
-}> = ({ entity: booking }) => {
+}> = ({ entity: booking, invoice }) => {
   const updateBookingValuation = useUpdateBookingValuation()
   const [isUpdating, setIsUpdating] = useState(false)
-  const [originalValuation] = useState(booking.valuation)
+  const valuationStore = useValuationStore()
+  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
+  const updateInvoice = useUpdateInvoice()
 
+  if (!defaultValuation) {
+    return <span />
+  }
   const { valuation } = booking
   const reset = () => {
     setIsUpdating(true)
-    updateBookingValuation(
-      bookingValuationCopy(
-        valuation,
-        {
-          ...originalValuation,
-          id: valuation.id,
-          isDefault: false,
-        },
-        "skipValidation",
-        "placeholder"
+    const doPersist = async () => {
+      await updateBookingValuation(
+        bookingValuationCopy(
+          valuation,
+          {
+            ...defaultValuation,
+            id: valuation.id,
+            isDefault: false,
+          },
+          "skipValidation",
+          "placeholder"
+        )
       )
-    ).finally(() => {
+      await updateInvoice(invoice, {
+        ...invoice,
+        bookings: invoice.bookings.map((b) =>
+          b.booking.id === booking.id
+            ? {
+              booking: asBooking(booking),
+              context: booking.context,
+              valuation: booking.valuation,
+            }
+            : b
+        ),
+      })
+    }
+    doPersist().finally(() => {
       setIsUpdating(false)
     })
   }
-  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, originalValuation)
+  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, defaultValuation)
 
   return (
     <ContainedTextButton

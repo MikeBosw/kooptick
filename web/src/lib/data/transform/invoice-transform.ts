@@ -21,17 +21,17 @@ export const invoiceFromKtg = (
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
   const client = clientFromKtg(i.client)
-  const valuation = invoiceValuationFromKtg(be(i.invoice_valuation))
+  const valuation = invoiceValuationFromKtg(be(i.invoice_valuation_version))
   const bookings: BookingBookingValuation[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
-      const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation), validation)
-      const vendorCleaningFeeCents = b.booking?.realty?.cleaningFeeCents
+      const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
+      const vendorCleaningFeeCents = b.booking_version?.realty_version?.cleaningFeeCents
       const prefs = i.client.kooptian.prefs as KooptianPrefs
       const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
       const managementRate = i.client.management_rate || prefs.clients.managementRate
       return {
-        booking: bookingFromKtg(be(b.booking)),
+        booking: bookingFromKtg(be(b.booking_version)),
         valuation: bookingValuation,
         context: {
           cleaningFeeCents,

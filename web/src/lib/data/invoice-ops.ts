@@ -65,42 +65,51 @@ const INIT_INVOICES = gql`
       }
       invoice_bookings {
         deleted_from_invoice
-        booking {
+        booking_version {
           id
+          revision
           end_ts
           start_ts
-          realty {
+          realty_version {
             address
             name
             time_zone_id
             id
+            revision
             cleaningFeeCents
           }
-          hostfully_booking_lead {
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
             blob
           }
-          hostfully_booking_order {
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
             blob
           }
         }
         id
-        booking_valuation {
+        booking_valuation_version {
           field_names
           id
+          revision
           named_fee_formulas
           net_income_formula
           is_default
           isPlaceholder
         }
       }
-      invoice_valuation {
+      invoice_valuation_version {
         id
+        revision
         formula
         isDefault
       }
-      default_booking_valuation {
+      default_booking_valuation_version {
         field_names
         id
+        revision
         is_default
         named_fee_formulas
         net_income_formula
@@ -113,8 +122,8 @@ const INIT_INVOICES = gql`
 const STREAM_INVOICES = gql`
   subscription StreamInvoices($username: String!) {
     invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
-      archived
       name
+      archived
       id
       date
       client {
@@ -151,42 +160,51 @@ const STREAM_INVOICES = gql`
       }
       invoice_bookings {
         deleted_from_invoice
-        booking {
+        booking_version {
           id
+          revision
           end_ts
           start_ts
-          realty {
+          realty_version {
             address
             name
             time_zone_id
             id
+            revision
             cleaningFeeCents
           }
-          hostfully_booking_lead {
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
             blob
           }
-          hostfully_booking_order {
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
             blob
           }
         }
         id
-        booking_valuation {
+        booking_valuation_version {
           field_names
           id
+          revision
           named_fee_formulas
           net_income_formula
           is_default
           isPlaceholder
         }
       }
-      invoice_valuation {
+      invoice_valuation_version {
         id
+        revision
         formula
         isDefault
       }
-      default_booking_valuation {
+      default_booking_valuation_version {
         field_names
         id
+        revision
         is_default
         named_fee_formulas
         net_income_formula
@@ -199,8 +217,8 @@ const STREAM_INVOICES = gql`
 const QUERY_ONE = gql`
   query GetInvoice($id: uuid!) {
     invoice(where: { id: { _eq: $id } }) {
-      archived
       name
+      archived
       id
       date
       client {
@@ -237,42 +255,51 @@ const QUERY_ONE = gql`
       }
       invoice_bookings {
         deleted_from_invoice
-        booking {
+        booking_version {
           id
+          revision
           end_ts
           start_ts
-          realty {
+          realty_version {
             address
             name
             time_zone_id
             id
+            revision
             cleaningFeeCents
           }
-          hostfully_booking_lead {
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
             blob
           }
-          hostfully_booking_order {
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
             blob
           }
         }
         id
-        booking_valuation {
+        booking_valuation_version {
           field_names
           id
+          revision
           named_fee_formulas
           net_income_formula
           is_default
           isPlaceholder
         }
       }
-      invoice_valuation {
+      invoice_valuation_version {
         id
+        revision
         formula
         isDefault
       }
-      default_booking_valuation {
+      default_booking_valuation_version {
         field_names
         id
+        revision
         is_default
         named_fee_formulas
         net_income_formula
@@ -298,8 +325,8 @@ const CREATE_ONE = gql`
       }
     ) {
       returning {
-        archived
         name
+        archived
         id
         date
         client {
@@ -336,42 +363,51 @@ const CREATE_ONE = gql`
         }
         invoice_bookings {
           deleted_from_invoice
-          booking {
+          booking_version {
             id
+            revision
             end_ts
             start_ts
-            realty {
+            realty_version {
               address
               name
               time_zone_id
               id
+              revision
               cleaningFeeCents
             }
-            hostfully_booking_lead {
+            hostfully_booking_lead_version {
+              hostfully_id
+              revision
               blob
             }
-            hostfully_booking_order {
+            hostfully_booking_order_version {
+              hostfully_lead_id
+              revision
               blob
             }
           }
           id
-          booking_valuation {
+          booking_valuation_version {
             field_names
             id
+            revision
             named_fee_formulas
             net_income_formula
             is_default
             isPlaceholder
           }
         }
-        invoice_valuation {
+        invoice_valuation_version {
           id
+          revision
           formula
           isDefault
         }
-        default_booking_valuation {
+        default_booking_valuation_version {
           field_names
           id
+          revision
           is_default
           named_fee_formulas
           net_income_formula

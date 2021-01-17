@@ -70,7 +70,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
       >
         {"You may need to edit this booking."}
         {"It appears to be a cancellation."}
-        {"Hostfully's payment info is likely incomplete."}
+        {"Hostfully might not have all the payment info."}
       </Announce>
       <Gh>
         <div className={classes.bookingTableContainer}>

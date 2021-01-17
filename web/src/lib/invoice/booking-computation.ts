@@ -131,7 +131,8 @@ export const computeNetFeeCents = (
 }
 
 class BookingValuationImpl implements BookingValuation {
-  // TODO: we will run into bugs here if/when they ever change a fee field's var name
+  // We would run into bugs here if/when they ever changed a fee field's var name and there were
+  // other fees whose expressions referenced that fee.
   private static readonly validated = new Set<string>()
 
   public readonly id: string

@@ -1,5 +1,4 @@
 import React from "react"
-import Button from "@material-ui/core/Button"
 import Dialog from "@material-ui/core/Dialog"
 import DialogActions from "@material-ui/core/DialogActions"
 import DialogContent from "@material-ui/core/DialogContent"
@@ -10,8 +9,10 @@ import { TransitionProps } from "@material-ui/core/transitions"
 import { Warning } from "@material-ui/icons"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
+import { Button, Theme } from "@material-ui/core"
 import Gh from "../grid/gh"
+import ContainedTextButton from "../contained-text-button"
+import Gv from "../grid/gv"
 
 const useStyles = makeStyles((theme: Theme) => ({
   warning: {
@@ -45,13 +46,23 @@ const Announce: React.FunctionComponent<{
         </DialogTitle>
         <DialogContent>
           {(Array.isArray(children) ? children : [children]).map((c, i) => {
-            return <DialogContentText key={i}>{c}</DialogContentText>
+            if (typeof c === "string") {
+              return <DialogContentText key={i}>{c}</DialogContentText>
+            } else {
+              return <span key={i}>{c}</span>
+            }
           })}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} color="primary">
-            OK
-          </Button>
+          <Gv>
+            <span />
+            <Gh>
+              <Button color={"primary"} onClick={onClose}>
+                Close
+              </Button>
+            </Gh>
+            <span />
+          </Gv>
         </DialogActions>
       </Dialog>
     </div>

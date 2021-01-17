@@ -22,7 +22,7 @@ let cached: ImportOrNot | undefined
 const STREAM_BOOKING_COUNT = gql`
   subscription StreamBookingCount($username: String!) {
     hostfully_booking_order_aggregate(
-      where: { bookings: { realty: { kooptian: { username: { _eq: $username } } } } }
+      where: { bookings: { realty_version: { kooptian: { username: { _eq: $username } } } } }
     ) {
       aggregate {
         count

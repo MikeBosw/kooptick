@@ -18,6 +18,7 @@ import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
+import { HostfullyBookingLeadRevision, InvoiceBookingRevision } from "../../generated/graphql"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -121,7 +122,43 @@ export const getOrCreateKtgClient = (
   const ktg = new ApolloClient({
     ssrMode,
     link: createLink(accessToken, onAuthError),
-    cache: new InMemoryCache().restore({}),
+    cache: new InMemoryCache({
+      typePolicies: {
+        activity_revision: {
+          keyFields: ["id", "revision"],
+        },
+        booking_revision: {
+          keyFields: ["id", "revision"],
+        },
+        booking_valuation_revision: {
+          keyFields: ["id", "revision"],
+        },
+        realty_revision: {
+          keyFields: ["id", "revision"],
+        },
+        client_revision: {
+          keyFields: ["id", "revision"],
+        },
+        invoice_revision: {
+          keyFields: ["id", "revision"],
+        },
+        invoice_booking_revision: {
+          keyFields: ["id", "revision"],
+        },
+        hostfully_booking_lead_revision: {
+          keyFields: ["hostfully_id", "revision"],
+        },
+        hostfully_booking_order_revision: {
+          keyFields: ["hostfully_lead_id", "revision"],
+        },
+        hostfully_client_revision: {
+          keyFields: ["hostfully_id", "revision"],
+        },
+        hostfully_realty_revision: {
+          keyFields: ["hostfully_id", "revision"],
+        },
+      },
+    }).restore({}),
   })
   globalApolloClient = ktg
   globalAccessToken = accessToken

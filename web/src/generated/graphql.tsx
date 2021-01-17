@@ -871,9 +871,9 @@ export type Booking = {
   readonly booking_revisions_aggregate: BookingRevisionAggregate
   readonly end_ts: Scalars["timestamptz"]
   /** An object relationship */
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevision>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevision>
   /** An object relationship */
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevision>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevision>
   readonly hostfully_lead_id: Scalars["String"]
   readonly hostfully_lead_revision: Scalars["Int"]
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
@@ -883,10 +883,10 @@ export type Booking = {
   readonly invoice_bookings: ReadonlyArray<InvoiceBooking>
   /** An aggregated array relationship */
   readonly invoice_bookings_aggregate: InvoiceBookingAggregate
-  /** An object relationship */
-  readonly realty?: Maybe<RealtyRevision>
   readonly realty_id: Scalars["uuid"]
   readonly realty_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly realty_version?: Maybe<RealtyRevision>
   readonly start_ts: Scalars["timestamptz"]
 }
 
@@ -1018,17 +1018,17 @@ export type BookingBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<BookingBoolExp>>>
   readonly booking_revisions?: Maybe<BookingRevisionBoolExp>
   readonly end_ts?: Maybe<TimestamptzComparisonExp>
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevisionBoolExp>
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevisionBoolExp>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionBoolExp>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionBoolExp>
   readonly hostfully_lead_id?: Maybe<StringComparisonExp>
   readonly hostfully_lead_revision?: Maybe<IntComparisonExp>
   readonly hostfully_order_id?: Maybe<StringComparisonExp>
   readonly hostfully_order_revision?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
-  readonly realty?: Maybe<RealtyRevisionBoolExp>
   readonly realty_id?: Maybe<UuidComparisonExp>
   readonly realty_revision?: Maybe<IntComparisonExp>
+  readonly realty_version?: Maybe<RealtyRevisionBoolExp>
   readonly start_ts?: Maybe<TimestamptzComparisonExp>
 }
 
@@ -1051,17 +1051,17 @@ export type BookingIncInput = {
 export type BookingInsertInput = {
   readonly booking_revisions?: Maybe<BookingRevisionArrRelInsertInput>
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevisionObjRelInsertInput>
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevisionObjRelInsertInput>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionObjRelInsertInput>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionObjRelInsertInput>
   readonly hostfully_lead_id?: Maybe<Scalars["String"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
-  readonly realty?: Maybe<RealtyRevisionObjRelInsertInput>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly realty_version?: Maybe<RealtyRevisionObjRelInsertInput>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -1145,17 +1145,17 @@ export type BookingOnConflict = {
 export type BookingOrderBy = {
   readonly booking_revisions_aggregate?: Maybe<BookingRevisionAggregateOrderBy>
   readonly end_ts?: Maybe<OrderBy>
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevisionOrderBy>
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevisionOrderBy>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionOrderBy>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionOrderBy>
   readonly hostfully_lead_id?: Maybe<OrderBy>
   readonly hostfully_lead_revision?: Maybe<OrderBy>
   readonly hostfully_order_id?: Maybe<OrderBy>
   readonly hostfully_order_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
-  readonly realty?: Maybe<RealtyRevisionOrderBy>
   readonly realty_id?: Maybe<OrderBy>
   readonly realty_revision?: Maybe<OrderBy>
+  readonly realty_version?: Maybe<RealtyRevisionOrderBy>
   readonly start_ts?: Maybe<OrderBy>
 }
 
@@ -1171,18 +1171,18 @@ export type BookingRevision = {
   readonly booking: Booking
   readonly end_ts: Scalars["timestamptz"]
   /** An object relationship */
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevision>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevision>
   /** An object relationship */
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevision>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevision>
   readonly hostfully_lead_id: Scalars["String"]
   readonly hostfully_lead_revision: Scalars["Int"]
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id: Scalars["uuid"]
-  /** An object relationship */
-  readonly realty?: Maybe<RealtyRevision>
   readonly realty_id: Scalars["uuid"]
   readonly realty_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly realty_version?: Maybe<RealtyRevision>
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly start_ts: Scalars["timestamptz"]
@@ -1262,16 +1262,16 @@ export type BookingRevisionBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<BookingRevisionBoolExp>>>
   readonly booking?: Maybe<BookingBoolExp>
   readonly end_ts?: Maybe<TimestamptzComparisonExp>
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevisionBoolExp>
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevisionBoolExp>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionBoolExp>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionBoolExp>
   readonly hostfully_lead_id?: Maybe<StringComparisonExp>
   readonly hostfully_lead_revision?: Maybe<IntComparisonExp>
   readonly hostfully_order_id?: Maybe<StringComparisonExp>
   readonly hostfully_order_revision?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
-  readonly realty?: Maybe<RealtyRevisionBoolExp>
   readonly realty_id?: Maybe<UuidComparisonExp>
   readonly realty_revision?: Maybe<IntComparisonExp>
+  readonly realty_version?: Maybe<RealtyRevisionBoolExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly start_ts?: Maybe<TimestamptzComparisonExp>
@@ -1295,16 +1295,16 @@ export type BookingRevisionIncInput = {
 export type BookingRevisionInsertInput = {
   readonly booking?: Maybe<BookingObjRelInsertInput>
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevisionObjRelInsertInput>
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevisionObjRelInsertInput>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionObjRelInsertInput>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionObjRelInsertInput>
   readonly hostfully_lead_id?: Maybe<Scalars["String"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
   readonly hostfully_order_id?: Maybe<Scalars["String"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  readonly realty?: Maybe<RealtyRevisionObjRelInsertInput>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly realty_version?: Maybe<RealtyRevisionObjRelInsertInput>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -1398,16 +1398,16 @@ export type BookingRevisionOnConflict = {
 export type BookingRevisionOrderBy = {
   readonly booking?: Maybe<BookingOrderBy>
   readonly end_ts?: Maybe<OrderBy>
-  readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadRevisionOrderBy>
-  readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderRevisionOrderBy>
+  readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionOrderBy>
+  readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionOrderBy>
   readonly hostfully_lead_id?: Maybe<OrderBy>
   readonly hostfully_lead_revision?: Maybe<OrderBy>
   readonly hostfully_order_id?: Maybe<OrderBy>
   readonly hostfully_order_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
-  readonly realty?: Maybe<RealtyRevisionOrderBy>
   readonly realty_id?: Maybe<OrderBy>
   readonly realty_revision?: Maybe<OrderBy>
+  readonly realty_version?: Maybe<RealtyRevisionOrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly start_ts?: Maybe<OrderBy>
@@ -3837,9 +3837,9 @@ export type HostfullyBookingLeadRevision = {
   readonly __typename?: "hostfully_booking_lead_revision"
   readonly blob: Scalars["jsonb"]
   /** An array relationship */
-  readonly bookings: ReadonlyArray<Booking>
+  readonly booking_versions: ReadonlyArray<Booking>
   /** An aggregated array relationship */
-  readonly bookings_aggregate: BookingAggregate
+  readonly booking_versions_aggregate: BookingAggregate
   readonly hostfully_id: Scalars["String"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
@@ -3852,7 +3852,7 @@ export type HostfullyBookingLeadRevisionBlobArgs = {
 }
 
 /** columns and relationships of "hostfully_booking_lead_revision" */
-export type HostfullyBookingLeadRevisionBookingsArgs = {
+export type HostfullyBookingLeadRevisionBookingVersionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
@@ -3861,7 +3861,7 @@ export type HostfullyBookingLeadRevisionBookingsArgs = {
 }
 
 /** columns and relationships of "hostfully_booking_lead_revision" */
-export type HostfullyBookingLeadRevisionBookingsAggregateArgs = {
+export type HostfullyBookingLeadRevisionBookingVersionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
@@ -3941,7 +3941,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyBookingLeadRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingLeadRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly bookings?: Maybe<BookingBoolExp>
+  readonly booking_versions?: Maybe<BookingBoolExp>
   readonly hostfully_id?: Maybe<StringComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
@@ -3977,7 +3977,7 @@ export type HostfullyBookingLeadRevisionIncInput = {
 /** input type for inserting data into table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly bookings?: Maybe<BookingArrRelInsertInput>
+  readonly booking_versions?: Maybe<BookingArrRelInsertInput>
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -4043,7 +4043,7 @@ export type HostfullyBookingLeadRevisionOnConflict = {
 /** ordering options when selecting data from "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionOrderBy = {
   readonly blob?: Maybe<OrderBy>
-  readonly bookings_aggregate?: Maybe<BookingAggregateOrderBy>
+  readonly booking_versions_aggregate?: Maybe<BookingAggregateOrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
   readonly import_ts?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
@@ -4427,9 +4427,9 @@ export type HostfullyBookingOrderRevision = {
   readonly __typename?: "hostfully_booking_order_revision"
   readonly blob: Scalars["jsonb"]
   /** An array relationship */
-  readonly bookings: ReadonlyArray<BookingRevision>
+  readonly booking_versions: ReadonlyArray<BookingRevision>
   /** An aggregated array relationship */
-  readonly bookings_aggregate: BookingRevisionAggregate
+  readonly booking_versions_aggregate: BookingRevisionAggregate
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id: Scalars["String"]
   readonly import_ts: Scalars["timestamptz"]
@@ -4443,7 +4443,7 @@ export type HostfullyBookingOrderRevisionBlobArgs = {
 }
 
 /** columns and relationships of "hostfully_booking_order_revision" */
-export type HostfullyBookingOrderRevisionBookingsArgs = {
+export type HostfullyBookingOrderRevisionBookingVersionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
@@ -4452,7 +4452,7 @@ export type HostfullyBookingOrderRevisionBookingsArgs = {
 }
 
 /** columns and relationships of "hostfully_booking_order_revision" */
-export type HostfullyBookingOrderRevisionBookingsAggregateArgs = {
+export type HostfullyBookingOrderRevisionBookingVersionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
@@ -4532,7 +4532,7 @@ export type HostfullyBookingOrderRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyBookingOrderRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingOrderRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly bookings?: Maybe<BookingRevisionBoolExp>
+  readonly booking_versions?: Maybe<BookingRevisionBoolExp>
   readonly hostfully_id?: Maybe<StringComparisonExp>
   readonly hostfully_lead_id?: Maybe<StringComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
@@ -4569,7 +4569,7 @@ export type HostfullyBookingOrderRevisionIncInput = {
 /** input type for inserting data into table "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly bookings?: Maybe<BookingRevisionArrRelInsertInput>
+  readonly booking_versions?: Maybe<BookingRevisionArrRelInsertInput>
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id?: Maybe<Scalars["String"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
@@ -4640,7 +4640,7 @@ export type HostfullyBookingOrderRevisionOnConflict = {
 /** ordering options when selecting data from "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionOrderBy = {
   readonly blob?: Maybe<OrderBy>
-  readonly bookings_aggregate?: Maybe<BookingRevisionAggregateOrderBy>
+  readonly booking_versions_aggregate?: Maybe<BookingRevisionAggregateOrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
   readonly hostfully_lead_id?: Maybe<OrderBy>
   readonly import_ts?: Maybe<OrderBy>
@@ -6343,10 +6343,10 @@ export type Invoice = {
   readonly client: Client
   readonly client_id: Scalars["uuid"]
   readonly date: Scalars["timestamptz"]
-  /** An object relationship */
-  readonly default_booking_valuation?: Maybe<BookingValuationRevision>
   readonly default_booking_valuation_id: Scalars["uuid"]
   readonly default_booking_valuation_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly default_booking_valuation_version?: Maybe<BookingValuationRevision>
   readonly id: Scalars["uuid"]
   /** An array relationship */
   readonly invoice_activities: ReadonlyArray<InvoiceActivity>
@@ -6360,10 +6360,10 @@ export type Invoice = {
   readonly invoice_revisions: ReadonlyArray<InvoiceRevision>
   /** An aggregated array relationship */
   readonly invoice_revisions_aggregate: InvoiceRevisionAggregate
-  /** An object relationship */
-  readonly invoice_valuation?: Maybe<InvoiceValuationRevision>
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly invoice_valuation_version?: Maybe<InvoiceValuationRevision>
   readonly name: Scalars["String"]
 }
 
@@ -7293,23 +7293,23 @@ export type InvoiceAvgOrderBy = {
  */
 export type InvoiceBooking = {
   readonly __typename?: "invoice_booking"
-  /** An object relationship */
-  readonly booking?: Maybe<BookingRevision>
   readonly booking_id: Scalars["uuid"]
   readonly booking_revision: Scalars["Int"]
-  /** An object relationship */
-  readonly booking_valuation?: Maybe<BookingValuationRevision>
   readonly booking_valuation_id: Scalars["uuid"]
   readonly booking_valuation_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly booking_valuation_version?: Maybe<BookingValuationRevision>
+  /** An object relationship */
+  readonly booking_version?: Maybe<BookingRevision>
   readonly deleted_from_invoice: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
-  /** An object relationship */
-  readonly invoice?: Maybe<InvoiceRevision>
   /** An array relationship */
   readonly invoice_booking_revisions: ReadonlyArray<InvoiceBookingRevision>
   /** An aggregated array relationship */
   readonly invoice_booking_revisions_aggregate: InvoiceBookingRevisionAggregate
   readonly invoice_id: Scalars["uuid"]
+  /** An object relationship */
+  readonly invoice_version?: Maybe<InvoiceRevision>
   readonly starting_at_invoice_revision: Scalars["Int"]
 }
 
@@ -7411,17 +7411,17 @@ export type InvoiceBookingBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<Maybe<InvoiceBookingBoolExp>>>
   readonly _not?: Maybe<InvoiceBookingBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<InvoiceBookingBoolExp>>>
-  readonly booking?: Maybe<BookingRevisionBoolExp>
   readonly booking_id?: Maybe<UuidComparisonExp>
   readonly booking_revision?: Maybe<IntComparisonExp>
-  readonly booking_valuation?: Maybe<BookingValuationRevisionBoolExp>
   readonly booking_valuation_id?: Maybe<UuidComparisonExp>
   readonly booking_valuation_revision?: Maybe<IntComparisonExp>
+  readonly booking_valuation_version?: Maybe<BookingValuationRevisionBoolExp>
+  readonly booking_version?: Maybe<BookingRevisionBoolExp>
   readonly deleted_from_invoice?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
-  readonly invoice?: Maybe<InvoiceRevisionBoolExp>
   readonly invoice_booking_revisions?: Maybe<InvoiceBookingRevisionBoolExp>
   readonly invoice_id?: Maybe<UuidComparisonExp>
+  readonly invoice_version?: Maybe<InvoiceRevisionBoolExp>
   readonly starting_at_invoice_revision?: Maybe<IntComparisonExp>
 }
 
@@ -7442,17 +7442,17 @@ export type InvoiceBookingIncInput = {
 
 /** input type for inserting data into table "invoice_booking" */
 export type InvoiceBookingInsertInput = {
-  readonly booking?: Maybe<BookingRevisionObjRelInsertInput>
   readonly booking_id?: Maybe<Scalars["uuid"]>
   readonly booking_revision?: Maybe<Scalars["Int"]>
-  readonly booking_valuation?: Maybe<BookingValuationRevisionObjRelInsertInput>
   readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly booking_valuation_version?: Maybe<BookingValuationRevisionObjRelInsertInput>
+  readonly booking_version?: Maybe<BookingRevisionObjRelInsertInput>
   readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  readonly invoice?: Maybe<InvoiceRevisionObjRelInsertInput>
   readonly invoice_booking_revisions?: Maybe<InvoiceBookingRevisionArrRelInsertInput>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_version?: Maybe<InvoiceRevisionObjRelInsertInput>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -7526,17 +7526,17 @@ export type InvoiceBookingOnConflict = {
 
 /** ordering options when selecting data from "invoice_booking" */
 export type InvoiceBookingOrderBy = {
-  readonly booking?: Maybe<BookingRevisionOrderBy>
   readonly booking_id?: Maybe<OrderBy>
   readonly booking_revision?: Maybe<OrderBy>
-  readonly booking_valuation?: Maybe<BookingValuationRevisionOrderBy>
   readonly booking_valuation_id?: Maybe<OrderBy>
   readonly booking_valuation_revision?: Maybe<OrderBy>
+  readonly booking_valuation_version?: Maybe<BookingValuationRevisionOrderBy>
+  readonly booking_version?: Maybe<BookingRevisionOrderBy>
   readonly deleted_from_invoice?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
-  readonly invoice?: Maybe<InvoiceRevisionOrderBy>
   readonly invoice_booking_revisions_aggregate?: Maybe<InvoiceBookingRevisionAggregateOrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly invoice_version?: Maybe<InvoiceRevisionOrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7548,21 +7548,21 @@ export type InvoiceBookingPkColumnsInput = {
 /** columns and relationships of "invoice_booking_revision" */
 export type InvoiceBookingRevision = {
   readonly __typename?: "invoice_booking_revision"
-  /** An object relationship */
-  readonly booking?: Maybe<BookingRevision>
   readonly booking_id: Scalars["uuid"]
   readonly booking_revision: Scalars["Int"]
-  /** An object relationship */
-  readonly booking_valuation?: Maybe<BookingValuationRevision>
   readonly booking_valuation_id: Scalars["uuid"]
   readonly booking_valuation_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly booking_valuation_version?: Maybe<BookingValuationRevision>
+  /** An object relationship */
+  readonly booking_version?: Maybe<BookingRevision>
   readonly deleted_from_invoice: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
-  readonly invoice?: Maybe<InvoiceRevision>
-  /** An object relationship */
   readonly invoice_booking: InvoiceBooking
   readonly invoice_id: Scalars["uuid"]
+  /** An object relationship */
+  readonly invoice_version?: Maybe<InvoiceRevision>
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly starting_at_invoice_revision: Scalars["Int"]
@@ -7640,17 +7640,17 @@ export type InvoiceBookingRevisionBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<Maybe<InvoiceBookingRevisionBoolExp>>>
   readonly _not?: Maybe<InvoiceBookingRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<InvoiceBookingRevisionBoolExp>>>
-  readonly booking?: Maybe<BookingRevisionBoolExp>
   readonly booking_id?: Maybe<UuidComparisonExp>
   readonly booking_revision?: Maybe<IntComparisonExp>
-  readonly booking_valuation?: Maybe<BookingValuationRevisionBoolExp>
   readonly booking_valuation_id?: Maybe<UuidComparisonExp>
   readonly booking_valuation_revision?: Maybe<IntComparisonExp>
+  readonly booking_valuation_version?: Maybe<BookingValuationRevisionBoolExp>
+  readonly booking_version?: Maybe<BookingRevisionBoolExp>
   readonly deleted_from_invoice?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
-  readonly invoice?: Maybe<InvoiceRevisionBoolExp>
   readonly invoice_booking?: Maybe<InvoiceBookingBoolExp>
   readonly invoice_id?: Maybe<UuidComparisonExp>
+  readonly invoice_version?: Maybe<InvoiceRevisionBoolExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly starting_at_invoice_revision?: Maybe<IntComparisonExp>
@@ -7672,17 +7672,17 @@ export type InvoiceBookingRevisionIncInput = {
 
 /** input type for inserting data into table "invoice_booking_revision" */
 export type InvoiceBookingRevisionInsertInput = {
-  readonly booking?: Maybe<BookingRevisionObjRelInsertInput>
   readonly booking_id?: Maybe<Scalars["uuid"]>
   readonly booking_revision?: Maybe<Scalars["Int"]>
-  readonly booking_valuation?: Maybe<BookingValuationRevisionObjRelInsertInput>
   readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly booking_valuation_version?: Maybe<BookingValuationRevisionObjRelInsertInput>
+  readonly booking_version?: Maybe<BookingRevisionObjRelInsertInput>
   readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  readonly invoice?: Maybe<InvoiceRevisionObjRelInsertInput>
   readonly invoice_booking?: Maybe<InvoiceBookingObjRelInsertInput>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_version?: Maybe<InvoiceRevisionObjRelInsertInput>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
@@ -7766,17 +7766,17 @@ export type InvoiceBookingRevisionOnConflict = {
 
 /** ordering options when selecting data from "invoice_booking_revision" */
 export type InvoiceBookingRevisionOrderBy = {
-  readonly booking?: Maybe<BookingRevisionOrderBy>
   readonly booking_id?: Maybe<OrderBy>
   readonly booking_revision?: Maybe<OrderBy>
-  readonly booking_valuation?: Maybe<BookingValuationRevisionOrderBy>
   readonly booking_valuation_id?: Maybe<OrderBy>
   readonly booking_valuation_revision?: Maybe<OrderBy>
+  readonly booking_valuation_version?: Maybe<BookingValuationRevisionOrderBy>
+  readonly booking_version?: Maybe<BookingRevisionOrderBy>
   readonly deleted_from_invoice?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
-  readonly invoice?: Maybe<InvoiceRevisionOrderBy>
   readonly invoice_booking?: Maybe<InvoiceBookingOrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly invoice_version?: Maybe<InvoiceRevisionOrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
@@ -8135,16 +8135,16 @@ export type InvoiceBoolExp = {
   readonly client?: Maybe<ClientBoolExp>
   readonly client_id?: Maybe<UuidComparisonExp>
   readonly date?: Maybe<TimestamptzComparisonExp>
-  readonly default_booking_valuation?: Maybe<BookingValuationRevisionBoolExp>
   readonly default_booking_valuation_id?: Maybe<UuidComparisonExp>
   readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
+  readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionBoolExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
   readonly invoice_revisions?: Maybe<InvoiceRevisionBoolExp>
-  readonly invoice_valuation?: Maybe<InvoiceValuationRevisionBoolExp>
   readonly invoice_valuation_id?: Maybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: Maybe<IntComparisonExp>
+  readonly invoice_valuation_version?: Maybe<InvoiceValuationRevisionBoolExp>
   readonly name?: Maybe<StringComparisonExp>
 }
 
@@ -8168,16 +8168,16 @@ export type InvoiceInsertInput = {
   readonly client?: Maybe<ClientObjRelInsertInput>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly date?: Maybe<Scalars["timestamptz"]>
-  readonly default_booking_valuation?: Maybe<BookingValuationRevisionObjRelInsertInput>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionObjRelInsertInput>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_revisions?: Maybe<InvoiceRevisionArrRelInsertInput>
-  readonly invoice_valuation?: Maybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly invoice_valuation_version?: Maybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly name?: Maybe<Scalars["String"]>
 }
 
@@ -8259,16 +8259,16 @@ export type InvoiceOrderBy = {
   readonly client?: Maybe<ClientOrderBy>
   readonly client_id?: Maybe<OrderBy>
   readonly date?: Maybe<OrderBy>
-  readonly default_booking_valuation?: Maybe<BookingValuationRevisionOrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
+  readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionOrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_revisions_aggregate?: Maybe<InvoiceRevisionAggregateOrderBy>
-  readonly invoice_valuation?: Maybe<InvoiceValuationRevisionOrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
+  readonly invoice_valuation_version?: Maybe<InvoiceValuationRevisionOrderBy>
   readonly name?: Maybe<OrderBy>
 }
 
@@ -13112,10 +13112,10 @@ export type Realty = {
   readonly bookings_aggregate: BookingAggregate
   /** cleaning fee as imported from the vendor */
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
-  /** An object relationship */
-  readonly client?: Maybe<ClientRevision>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
+  /** An object relationship */
+  readonly client_version?: Maybe<ClientRevision>
   /** legacy. should not be used. should remove. */
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
@@ -13307,9 +13307,9 @@ export type RealtyBoolExp = {
   readonly archived?: Maybe<BooleanComparisonExp>
   readonly bookings?: Maybe<BookingBoolExp>
   readonly cleaningFeeCents?: Maybe<IntComparisonExp>
-  readonly client?: Maybe<ClientRevisionBoolExp>
   readonly client_id?: Maybe<UuidComparisonExp>
   readonly client_revision?: Maybe<IntComparisonExp>
+  readonly client_version?: Maybe<ClientRevisionBoolExp>
   readonly customCleaningFeeCents?: Maybe<IntComparisonExp>
   readonly custom_client_id?: Maybe<UuidComparisonExp>
   readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
@@ -13357,9 +13357,9 @@ export type RealtyInsertInput = {
   readonly archived?: Maybe<Scalars["Boolean"]>
   readonly bookings?: Maybe<BookingArrRelInsertInput>
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
-  readonly client?: Maybe<ClientRevisionObjRelInsertInput>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
+  readonly client_version?: Maybe<ClientRevisionObjRelInsertInput>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
@@ -13459,9 +13459,9 @@ export type RealtyOrderBy = {
   readonly archived?: Maybe<OrderBy>
   readonly bookings_aggregate?: Maybe<BookingAggregateOrderBy>
   readonly cleaningFeeCents?: Maybe<OrderBy>
-  readonly client?: Maybe<ClientRevisionOrderBy>
   readonly client_id?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
+  readonly client_version?: Maybe<ClientRevisionOrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
   readonly disabled_by_vendor?: Maybe<OrderBy>
@@ -16456,36 +16456,37 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
             InvoiceBooking,
             "deleted_from_invoice" | "id"
           > & {
-              readonly booking?: Maybe<
+              readonly booking_version?: Maybe<
                 { readonly __typename?: "booking_revision" } & Pick<
                   BookingRevision,
-                  "id" | "end_ts" | "start_ts"
+                  "id" | "revision" | "end_ts" | "start_ts"
                 > & {
-                    readonly realty?: Maybe<
+                    readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
                         RealtyRevision,
-                        "address" | "name" | "time_zone_id" | "id" | "cleaningFeeCents"
+                        "address" | "name" | "time_zone_id" | "id" | "revision" | "cleaningFeeCents"
                       >
                     >
-                    readonly hostfully_booking_lead?: Maybe<
+                    readonly hostfully_booking_lead_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                         HostfullyBookingLeadRevision,
-                        "blob"
+                        "hostfully_id" | "revision" | "blob"
                       >
                     >
-                    readonly hostfully_booking_order?: Maybe<
+                    readonly hostfully_booking_order_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                         HostfullyBookingOrderRevision,
-                        "blob"
+                        "hostfully_lead_id" | "revision" | "blob"
                       >
                     >
                   }
               >
-              readonly booking_valuation?: Maybe<
+              readonly booking_valuation_version?: Maybe<
                 { readonly __typename?: "booking_valuation_revision" } & Pick<
                   BookingValuationRevision,
                   | "field_names"
                   | "id"
+                  | "revision"
                   | "named_fee_formulas"
                   | "net_income_formula"
                   | "is_default"
@@ -16494,17 +16495,18 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
               >
             }
         >
-        readonly invoice_valuation?: Maybe<
+        readonly invoice_valuation_version?: Maybe<
           { readonly __typename?: "invoice_valuation_revision" } & Pick<
             InvoiceValuationRevision,
-            "id" | "formula" | "isDefault"
+            "id" | "revision" | "formula" | "isDefault"
           >
         >
-        readonly default_booking_valuation?: Maybe<
+        readonly default_booking_valuation_version?: Maybe<
           { readonly __typename?: "booking_valuation_revision" } & Pick<
             BookingValuationRevision,
             | "field_names"
             | "id"
+            | "revision"
             | "is_default"
             | "named_fee_formulas"
             | "net_income_formula"
@@ -16521,7 +16523,7 @@ export type StreamInvoicesSubscriptionVariables = Exact<{
 
 export type StreamInvoicesSubscription = { readonly __typename?: "subscription_root" } & {
   readonly invoice: ReadonlyArray<
-    { readonly __typename?: "invoice" } & Pick<Invoice, "archived" | "name" | "id" | "date"> & {
+    { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
         readonly client: { readonly __typename?: "client" } & Pick<
           Client,
           | "email"
@@ -16561,36 +16563,37 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
             InvoiceBooking,
             "deleted_from_invoice" | "id"
           > & {
-              readonly booking?: Maybe<
+              readonly booking_version?: Maybe<
                 { readonly __typename?: "booking_revision" } & Pick<
                   BookingRevision,
-                  "id" | "end_ts" | "start_ts"
+                  "id" | "revision" | "end_ts" | "start_ts"
                 > & {
-                    readonly realty?: Maybe<
+                    readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
                         RealtyRevision,
-                        "address" | "name" | "time_zone_id" | "id" | "cleaningFeeCents"
+                        "address" | "name" | "time_zone_id" | "id" | "revision" | "cleaningFeeCents"
                       >
                     >
-                    readonly hostfully_booking_lead?: Maybe<
+                    readonly hostfully_booking_lead_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                         HostfullyBookingLeadRevision,
-                        "blob"
+                        "hostfully_id" | "revision" | "blob"
                       >
                     >
-                    readonly hostfully_booking_order?: Maybe<
+                    readonly hostfully_booking_order_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                         HostfullyBookingOrderRevision,
-                        "blob"
+                        "hostfully_lead_id" | "revision" | "blob"
                       >
                     >
                   }
               >
-              readonly booking_valuation?: Maybe<
+              readonly booking_valuation_version?: Maybe<
                 { readonly __typename?: "booking_valuation_revision" } & Pick<
                   BookingValuationRevision,
                   | "field_names"
                   | "id"
+                  | "revision"
                   | "named_fee_formulas"
                   | "net_income_formula"
                   | "is_default"
@@ -16599,17 +16602,18 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
               >
             }
         >
-        readonly invoice_valuation?: Maybe<
+        readonly invoice_valuation_version?: Maybe<
           { readonly __typename?: "invoice_valuation_revision" } & Pick<
             InvoiceValuationRevision,
-            "id" | "formula" | "isDefault"
+            "id" | "revision" | "formula" | "isDefault"
           >
         >
-        readonly default_booking_valuation?: Maybe<
+        readonly default_booking_valuation_version?: Maybe<
           { readonly __typename?: "booking_valuation_revision" } & Pick<
             BookingValuationRevision,
             | "field_names"
             | "id"
+            | "revision"
             | "is_default"
             | "named_fee_formulas"
             | "net_income_formula"
@@ -16626,7 +16630,7 @@ export type GetInvoiceQueryVariables = Exact<{
 
 export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
   readonly invoice: ReadonlyArray<
-    { readonly __typename?: "invoice" } & Pick<Invoice, "archived" | "name" | "id" | "date"> & {
+    { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
         readonly client: { readonly __typename?: "client" } & Pick<
           Client,
           | "email"
@@ -16666,36 +16670,37 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
             InvoiceBooking,
             "deleted_from_invoice" | "id"
           > & {
-              readonly booking?: Maybe<
+              readonly booking_version?: Maybe<
                 { readonly __typename?: "booking_revision" } & Pick<
                   BookingRevision,
-                  "id" | "end_ts" | "start_ts"
+                  "id" | "revision" | "end_ts" | "start_ts"
                 > & {
-                    readonly realty?: Maybe<
+                    readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
                         RealtyRevision,
-                        "address" | "name" | "time_zone_id" | "id" | "cleaningFeeCents"
+                        "address" | "name" | "time_zone_id" | "id" | "revision" | "cleaningFeeCents"
                       >
                     >
-                    readonly hostfully_booking_lead?: Maybe<
+                    readonly hostfully_booking_lead_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                         HostfullyBookingLeadRevision,
-                        "blob"
+                        "hostfully_id" | "revision" | "blob"
                       >
                     >
-                    readonly hostfully_booking_order?: Maybe<
+                    readonly hostfully_booking_order_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                         HostfullyBookingOrderRevision,
-                        "blob"
+                        "hostfully_lead_id" | "revision" | "blob"
                       >
                     >
                   }
               >
-              readonly booking_valuation?: Maybe<
+              readonly booking_valuation_version?: Maybe<
                 { readonly __typename?: "booking_valuation_revision" } & Pick<
                   BookingValuationRevision,
                   | "field_names"
                   | "id"
+                  | "revision"
                   | "named_fee_formulas"
                   | "net_income_formula"
                   | "is_default"
@@ -16704,17 +16709,18 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
               >
             }
         >
-        readonly invoice_valuation?: Maybe<
+        readonly invoice_valuation_version?: Maybe<
           { readonly __typename?: "invoice_valuation_revision" } & Pick<
             InvoiceValuationRevision,
-            "id" | "formula" | "isDefault"
+            "id" | "revision" | "formula" | "isDefault"
           >
         >
-        readonly default_booking_valuation?: Maybe<
+        readonly default_booking_valuation_version?: Maybe<
           { readonly __typename?: "booking_valuation_revision" } & Pick<
             BookingValuationRevision,
             | "field_names"
             | "id"
+            | "revision"
             | "is_default"
             | "named_fee_formulas"
             | "net_income_formula"
@@ -16736,7 +16742,7 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
   readonly insert_invoice?: Maybe<
     { readonly __typename?: "invoice_mutation_response" } & {
       readonly returning: ReadonlyArray<
-        { readonly __typename?: "invoice" } & Pick<Invoice, "archived" | "name" | "id" | "date"> & {
+        { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
             readonly client: { readonly __typename?: "client" } & Pick<
               Client,
               | "email"
@@ -16776,36 +16782,42 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
                 InvoiceBooking,
                 "deleted_from_invoice" | "id"
               > & {
-                  readonly booking?: Maybe<
+                  readonly booking_version?: Maybe<
                     { readonly __typename?: "booking_revision" } & Pick<
                       BookingRevision,
-                      "id" | "end_ts" | "start_ts"
+                      "id" | "revision" | "end_ts" | "start_ts"
                     > & {
-                        readonly realty?: Maybe<
+                        readonly realty_version?: Maybe<
                           { readonly __typename?: "realty_revision" } & Pick<
                             RealtyRevision,
-                            "address" | "name" | "time_zone_id" | "id" | "cleaningFeeCents"
+                            | "address"
+                            | "name"
+                            | "time_zone_id"
+                            | "id"
+                            | "revision"
+                            | "cleaningFeeCents"
                           >
                         >
-                        readonly hostfully_booking_lead?: Maybe<
+                        readonly hostfully_booking_lead_version?: Maybe<
                           { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                             HostfullyBookingLeadRevision,
-                            "blob"
+                            "hostfully_id" | "revision" | "blob"
                           >
                         >
-                        readonly hostfully_booking_order?: Maybe<
+                        readonly hostfully_booking_order_version?: Maybe<
                           { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                             HostfullyBookingOrderRevision,
-                            "blob"
+                            "hostfully_lead_id" | "revision" | "blob"
                           >
                         >
                       }
                   >
-                  readonly booking_valuation?: Maybe<
+                  readonly booking_valuation_version?: Maybe<
                     { readonly __typename?: "booking_valuation_revision" } & Pick<
                       BookingValuationRevision,
                       | "field_names"
                       | "id"
+                      | "revision"
                       | "named_fee_formulas"
                       | "net_income_formula"
                       | "is_default"
@@ -16814,17 +16826,18 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
                   >
                 }
             >
-            readonly invoice_valuation?: Maybe<
+            readonly invoice_valuation_version?: Maybe<
               { readonly __typename?: "invoice_valuation_revision" } & Pick<
                 InvoiceValuationRevision,
-                "id" | "formula" | "isDefault"
+                "id" | "revision" | "formula" | "isDefault"
               >
             >
-            readonly default_booking_valuation?: Maybe<
+            readonly default_booking_valuation_version?: Maybe<
               { readonly __typename?: "booking_valuation_revision" } & Pick<
                 BookingValuationRevision,
                 | "field_names"
                 | "id"
+                | "revision"
                 | "is_default"
                 | "named_fee_formulas"
                 | "net_income_formula"
@@ -16947,24 +16960,30 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
       Realty,
       "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
     > & {
-        readonly client?: Maybe<
+        readonly client_version?: Maybe<
           { readonly __typename?: "client_revision" } & Pick<
             ClientRevision,
-            "id" | "email" | "first_name" | "last_name" | "phone_number" | "management_rate"
+            | "id"
+            | "revision"
+            | "email"
+            | "first_name"
+            | "last_name"
+            | "phone_number"
+            | "management_rate"
           >
         >
         readonly bookings: ReadonlyArray<
           { readonly __typename?: "booking" } & Pick<Booking, "id" | "start_ts" | "end_ts"> & {
-              readonly hostfully_booking_lead?: Maybe<
+              readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "blob"
+                  "hostfully_id" | "revision" | "blob"
                 >
               >
-              readonly hostfully_booking_order?: Maybe<
+              readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                   HostfullyBookingOrderRevision,
-                  "blob"
+                  "hostfully_lead_id" | "revision" | "blob"
                 >
               >
             }
@@ -17616,7 +17635,7 @@ export type UpdateClientMutationOptions = Apollo.BaseMutationOptions<
 export const StreamBookingCountDocument = gql`
   subscription StreamBookingCount($username: String!) {
     hostfully_booking_order_aggregate(
-      where: { bookings: { realty: { kooptian: { username: { _eq: $username } } } } }
+      where: { bookings: { realty_version: { kooptian: { username: { _eq: $username } } } } }
     ) {
       aggregate {
         count
@@ -17805,42 +17824,51 @@ export const InitInvoicesDocument = gql`
       }
       invoice_bookings {
         deleted_from_invoice
-        booking {
+        booking_version {
           id
+          revision
           end_ts
           start_ts
-          realty {
+          realty_version {
             address
             name
             time_zone_id
             id
+            revision
             cleaningFeeCents
           }
-          hostfully_booking_lead {
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
             blob
           }
-          hostfully_booking_order {
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
             blob
           }
         }
         id
-        booking_valuation {
+        booking_valuation_version {
           field_names
           id
+          revision
           named_fee_formulas
           net_income_formula
           is_default
           isPlaceholder
         }
       }
-      invoice_valuation {
+      invoice_valuation_version {
         id
+        revision
         formula
         isDefault
       }
-      default_booking_valuation {
+      default_booking_valuation_version {
         field_names
         id
+        revision
         is_default
         named_fee_formulas
         net_income_formula
@@ -17891,8 +17919,8 @@ export type InitInvoicesQueryResult = Apollo.QueryResult<
 export const StreamInvoicesDocument = gql`
   subscription StreamInvoices($username: String!) {
     invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
-      archived
       name
+      archived
       id
       date
       client {
@@ -17929,42 +17957,51 @@ export const StreamInvoicesDocument = gql`
       }
       invoice_bookings {
         deleted_from_invoice
-        booking {
+        booking_version {
           id
+          revision
           end_ts
           start_ts
-          realty {
+          realty_version {
             address
             name
             time_zone_id
             id
+            revision
             cleaningFeeCents
           }
-          hostfully_booking_lead {
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
             blob
           }
-          hostfully_booking_order {
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
             blob
           }
         }
         id
-        booking_valuation {
+        booking_valuation_version {
           field_names
           id
+          revision
           named_fee_formulas
           net_income_formula
           is_default
           isPlaceholder
         }
       }
-      invoice_valuation {
+      invoice_valuation_version {
         id
+        revision
         formula
         isDefault
       }
-      default_booking_valuation {
+      default_booking_valuation_version {
         field_names
         id
+        revision
         is_default
         named_fee_formulas
         net_income_formula
@@ -18006,8 +18043,8 @@ export type StreamInvoicesSubscriptionResult = Apollo.SubscriptionResult<StreamI
 export const GetInvoiceDocument = gql`
   query GetInvoice($id: uuid!) {
     invoice(where: { id: { _eq: $id } }) {
-      archived
       name
+      archived
       id
       date
       client {
@@ -18044,42 +18081,51 @@ export const GetInvoiceDocument = gql`
       }
       invoice_bookings {
         deleted_from_invoice
-        booking {
+        booking_version {
           id
+          revision
           end_ts
           start_ts
-          realty {
+          realty_version {
             address
             name
             time_zone_id
             id
+            revision
             cleaningFeeCents
           }
-          hostfully_booking_lead {
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
             blob
           }
-          hostfully_booking_order {
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
             blob
           }
         }
         id
-        booking_valuation {
+        booking_valuation_version {
           field_names
           id
+          revision
           named_fee_formulas
           net_income_formula
           is_default
           isPlaceholder
         }
       }
-      invoice_valuation {
+      invoice_valuation_version {
         id
+        revision
         formula
         isDefault
       }
-      default_booking_valuation {
+      default_booking_valuation_version {
         field_names
         id
+        revision
         is_default
         named_fee_formulas
         net_income_formula
@@ -18137,8 +18183,8 @@ export const CreateInvoiceDocument = gql`
       }
     ) {
       returning {
-        archived
         name
+        archived
         id
         date
         client {
@@ -18175,42 +18221,51 @@ export const CreateInvoiceDocument = gql`
         }
         invoice_bookings {
           deleted_from_invoice
-          booking {
+          booking_version {
             id
+            revision
             end_ts
             start_ts
-            realty {
+            realty_version {
               address
               name
               time_zone_id
               id
+              revision
               cleaningFeeCents
             }
-            hostfully_booking_lead {
+            hostfully_booking_lead_version {
+              hostfully_id
+              revision
               blob
             }
-            hostfully_booking_order {
+            hostfully_booking_order_version {
+              hostfully_lead_id
+              revision
               blob
             }
           }
           id
-          booking_valuation {
+          booking_valuation_version {
             field_names
             id
+            revision
             named_fee_formulas
             net_income_formula
             is_default
             isPlaceholder
           }
         }
-        invoice_valuation {
+        invoice_valuation_version {
           id
+          revision
           formula
           isDefault
         }
-        default_booking_valuation {
+        default_booking_valuation_version {
           field_names
           id
+          revision
           is_default
           named_fee_formulas
           net_income_formula
@@ -18630,8 +18685,9 @@ export const StreamRealtiesDocument = gql`
       time_zone_id
       archived
       cleaningFeeCents
-      client {
+      client_version {
         id
+        revision
         email
         first_name
         last_name
@@ -18640,7 +18696,7 @@ export const StreamRealtiesDocument = gql`
       }
       bookings(
         where: {
-          hostfully_booking_lead: {
+          hostfully_booking_lead_version: {
             _not: {
               _or: [
                 { blob: { _contains: { status: "BLOCKED" } } }
@@ -18654,10 +18710,14 @@ export const StreamRealtiesDocument = gql`
         id
         start_ts
         end_ts
-        hostfully_booking_lead {
+        hostfully_booking_lead_version {
+          hostfully_id
+          revision
           blob
         }
-        hostfully_booking_order {
+        hostfully_booking_order_version {
+          hostfully_lead_id
+          revision
           blob
         }
       }

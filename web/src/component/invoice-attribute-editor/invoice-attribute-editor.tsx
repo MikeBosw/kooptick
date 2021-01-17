@@ -1,7 +1,15 @@
 import React, { MutableRefObject, useEffect, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import InvoiceComposite from "../../entity/invoice-composite"
-import { FormControl, FormHelperText, InputLabel, MenuItem, Select, Theme } from "@material-ui/core"
+import {
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  Theme,
+  Typography,
+} from "@material-ui/core"
 import InvoiceCompositeRenderMeta from "../entity-render/invoice-composite-render"
 import { TextEntityFieldView } from "../entity-view/entity-field-view-round-3"
 import { EntityField, EntityRendered } from "../../entity/entity"
@@ -11,7 +19,7 @@ import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import ContainedIconButton from "../contained-icon-button"
-import { Edit, Sync } from "@material-ui/icons"
+import { Edit, Info, Sync } from "@material-ui/icons"
 import { useRouter } from "next/router"
 import TextFieldAsLabel from "../text-field-as-label"
 import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
@@ -33,6 +41,14 @@ const styles = (theme: Theme) => ({
     left: theme.spacing() * 2,
   },
   menuItem: {
+    fontSize: theme.typography.body2.fontSize,
+  },
+  announcementText: {
+    fontSize: theme.typography.pxToRem(18),
+    color: theme.palette.text.secondary,
+  },
+  announcementHelperText: {
+    color: theme.palette.text.primary,
     fontSize: theme.typography.body2.fontSize,
   },
 })
@@ -133,11 +149,17 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         onClose={() => setShowManagementRateExplanation(false)}
         title={"Edit Management Rate"}
       >
-        <span>{"To edit this, update the client's Commission Rate in Hostfully."}</span>
-        <span>
-          Then, refresh settings from Hostfully using the <Sync /> button.
+        <span className={classes.announcementText}>
+          <Gv>
+            <Gh left>{"First, update this client's Commission Rate using Hostfully."}</Gh>
+            <span />
+            <span />
+            <Gh left>
+              You can load your latest Hostfully settings using the <Sync color={"secondary"} />{" "}
+              button.
+            </Gh>
+          </Gv>
         </span>
-        <span>Settings will also refresh themselves every day.</span>
       </Announce>
       <Gv>
         <TextEntityFieldView

@@ -22,8 +22,9 @@ const STREAM_ALL = gql`
       time_zone_id
       archived
       cleaningFeeCents
-      client {
+      client_version {
         id
+        revision
         email
         first_name
         last_name
@@ -32,7 +33,7 @@ const STREAM_ALL = gql`
       }
       bookings(
         where: {
-          hostfully_booking_lead: {
+          hostfully_booking_lead_version: {
             _not: {
               _or: [
                 { blob: { _contains: { status: "BLOCKED" } } }
@@ -46,10 +47,14 @@ const STREAM_ALL = gql`
         id
         start_ts
         end_ts
-        hostfully_booking_lead {
+        hostfully_booking_lead_version {
+          hostfully_id
+          revision
           blob
         }
-        hostfully_booking_order {
+        hostfully_booking_order_version {
+          hostfully_lead_id
+          revision
           blob
         }
       }
@@ -113,10 +118,10 @@ export const useRealtyStream = (
   const realties = (info?.realty || []).map((r) => {
     const bookings: Booking[] = r.bookings
       // all their bookings have date/time/status info, but not all have financial info
-      .filter((b) => !!b.hostfully_booking_order)
+      .filter((b) => !!b.hostfully_booking_order_version)
       .map(bookingFromKtg)
     const realty: RealtyBookings = { realty: realtyFromKtg(r), bookings }
-    const c = r.client
+    const c = r.client_version
     return {
       client: (c && clientFromKtg(c)) || undefined,
       realty,

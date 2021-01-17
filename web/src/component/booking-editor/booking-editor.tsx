@@ -1,12 +1,14 @@
 import React from "react"
 import { makeStyles } from "@material-ui/core/styles"
-import BookingComposite from "../../entity/booking-composite"
+import BookingComposite, { asBooking, asBookingComposite } from "../../entity/booking-composite"
 import Gv from "../grid/gv"
 import EntityViewSingle from "../entity-view/entity-view-single"
 import BookingCompositeRenderMeta from "../entity-render/booking-composite-render"
 import Gh from "../grid/gh"
 import { FormHelperText, Theme, Typography } from "@material-ui/core"
 import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
+import InvoiceComposite from "../../entity/invoice-composite"
+import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -16,10 +18,23 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
-  entity: booking,
-}) => {
+const BookingEditor: React.FunctionComponent<{
+  entity: BookingComposite
+  invoice: InvoiceComposite
+}> = ({ entity: booking, invoice }) => {
   const classes = useStyles()
+  const updateInvoice = useUpdateInvoice()
+
+  const onSave = async (booking: BookingComposite) => {
+    await updateInvoice(invoice, {
+      ...invoice,
+      bookings: invoice.bookings.map((b) =>
+        b.booking.id === booking.id
+          ? { booking: asBooking(booking), context: booking.context, valuation: booking.valuation }
+          : b
+      ),
+    })
+  }
   const statusInfo = () => {
     if (booking.status.toLowerCase().indexOf("book") >= 0) {
       return (
@@ -99,7 +114,7 @@ const BookingEditor: React.FunctionComponent<{ entity: BookingComposite }> = ({
           <Gh right>{statusInfo()}</Gh>
         </div>
       </Gh>
-      <NetIncomeFormulaEditableFeesView booking={booking} />
+      <NetIncomeFormulaEditableFeesView booking={booking} onSave={onSave} />
     </Gv>
   )
 }

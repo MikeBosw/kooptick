@@ -18,6 +18,7 @@ import RealtyComposite, {
   toRealtyComposite,
 } from "../../entity/realty-composite"
 import { useKooptian } from "../../lib/auth/auth-context"
+import { useAlerts } from "../../lib/alerts/alerts-context"
 
 export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boolean }> = ({
   asSettings,
@@ -65,6 +66,19 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
     setTransitionStarted(true)
     router.push("/onboard/accounting").then()
   }, [saving, realtiesMissingClients, transitionStarted])
+  const { alerter } = useAlerts()
+  const [didAlert, setDidAlert] = useState(false)
+  useEffect(() => {
+    if (didAlert) {
+      return
+    }
+    setDidAlert(true)
+    if (kooptian.username === "mb@kooptick.com" || kooptian.username === "hadius@gmail.com") {
+      alerter.tellKooptian(
+        "TD: mention any clients whose commission rates are unspecified.\nTD: mention any realties whose cleaning fees are unspecified."
+      )
+    }
+  })
 
   const numMissing = realtiesMissingClients.length
   if (loading || !realtyData || !kooptian) {
@@ -122,8 +136,6 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             <Gh>
               <Typography>{finalCommentAboutMissingOwners}</Typography>
             </Gh>
-            TD: mention any clients whose commission rates are unspecified. TD: mention any realties
-            whose cleaning fees are unspecified.
             <UnownedRealtiesView onUpdate={onRealtyStateChange} />
             <Gh>
               {!asSettings && (

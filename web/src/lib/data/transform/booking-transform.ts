@@ -1,13 +1,14 @@
 import {
   Booking as BookingKtg,
-  HostfullyBookingLead,
+  HostfullyBookingLeadRevision,
   HostfullyBookingOrder,
-  Maybe,
+  HostfullyBookingOrderRevision,
 } from "../../../generated/graphql"
 import { stringToCents } from "../../money/money"
 import Booking, { BookingMeta, REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
 import { be } from "../../nulls"
 import { tsToDateStr } from "../../time/time"
+import { Maybe } from "@graphql-tools/utils"
 
 export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<string, number> => {
   const topLevelFeesOptional = [
@@ -52,13 +53,12 @@ export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<str
 }
 
 type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
-  hostfully_booking_lead?: Maybe<Pick<HostfullyBookingLead, "blob">>
-  hostfully_booking_order?: Maybe<Pick<HostfullyBookingOrder, "blob">>
+  hostfully_booking_lead_version?: Maybe<Pick<HostfullyBookingLeadRevision, "blob">>
+  hostfully_booking_order_version?: Maybe<Pick<HostfullyBookingOrderRevision, "blob">>
 }
-
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
-  const order = be(b.hostfully_booking_order)
-  const lead = be(b.hostfully_booking_lead)
+  const lead = be(b.hostfully_booking_lead_version)
+  const order = be(b.hostfully_booking_order_version)
   const startTs = new Date(b.start_ts).getTime()
   const endTs = new Date(b.end_ts).getTime()
   return {
@@ -73,6 +73,9 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     status: lead.blob.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
-    blob: { order: b.hostfully_booking_order?.blob, lead: b.hostfully_booking_lead?.blob },
+    blob: {
+      order: b.hostfully_booking_order_version?.blob,
+      lead: b.hostfully_booking_lead_version?.blob,
+    },
   }
 }
