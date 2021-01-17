@@ -979,6 +979,11 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     public Optional<RealtyHostfully> getRealtyHostfully(HostfullyPropertyId id) {
       return jdbi.withHandle(h -> getRealtyHostfully(h, id));
     }
+
+    public Optional<HostfullyImportBlob> getHostfullyBlob(ImportRequest request) {
+      return jdbi.withHandle(h -> getImportState(h, request.id()))
+          .flatMap(i -> i.state().blobFromHostfully());
+    }
   }
 
   private Optional<ImportStateRow> getImportState(Handle h, ImportRequestId requestId) {

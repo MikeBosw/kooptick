@@ -28,6 +28,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
@@ -113,7 +114,12 @@ final class HostfullyBlobNormalizer {
         Json.from(owner.blob()).getString("phoneNumber").orElse("").trim());
   }
 
-  void migrate(Kooptian kooptian, HostfullyImportBlob blob) {
+  void migrate(ImportRequest request, HostfullyImportBlob blob) {
+    Kooptian kooptian = request.kooptian();
+    Optional<HostfullyImportBlob> oldBlob = db.of(kooptian).getHostfullyBlob(request);
+    if (oldBlob.isPresent() && oldBlob.get().equals(blob)) {
+      logger.atInfo().log("not updating data for %s because Hostfully data is unchanged", kooptian);
+    }
     ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(kooptian, blob);
     ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
         toRealties(kooptian, blob, clientByOwner);

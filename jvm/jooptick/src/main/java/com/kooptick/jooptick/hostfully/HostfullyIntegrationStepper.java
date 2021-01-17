@@ -204,8 +204,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   }
 
   ImportStateTransformer complete(ImportTask init) {
-    normalizer.migrate(
-        init.request().kooptian(), init.importState().blobFromHostfully().orElseThrow());
+    normalizer.migrate(init.request(), init.importState().blobFromHostfully().orElseThrow());
     return (t) -> t.importState().withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
   }
 
