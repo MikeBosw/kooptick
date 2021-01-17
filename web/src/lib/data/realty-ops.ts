@@ -15,7 +15,7 @@ let cached: KooptianRealties | undefined
 
 const STREAM_ALL = gql`
   subscription StreamRealties($username: String!) {
-    realty_revision(where: { kooptian: { username: { _eq: $username } } }) {
+    realty(where: { kooptian: { username: { _eq: $username } } }) {
       id
       address
       name
@@ -78,7 +78,18 @@ export type KooptianRealties = {
   readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
-export const useRealtyStream = (): KtgResult<KooptianRealties> => {
+/**
+ * @param iUnderstandThisIs a reminder that invoices normally need to rely on *versioned* realty
+ * data rather than the latest realty data
+ */
+export const useRealtyStream = (
+  iUnderstandThisIs: "NOT_FOR_INVOICES" | "AN_EXCEPTION_TO_THE_INVOICES_RULE"
+): KtgResult<KooptianRealties> => {
+  if (iUnderstandThisIs === "NOT_FOR_INVOICES") {
+    if (window && window.location.pathname.indexOf("invoice") >= 0) {
+      console.warn("using realty stream on an invoice page;", iUnderstandThisIs)
+    }
+  }
   if (!process.browser) {
     return { loading: true }
   }
@@ -99,7 +110,7 @@ export const useRealtyStream = (): KtgResult<KooptianRealties> => {
     return { loading: true }
   }
 
-  const realties = (info?.realty_revision || []).map((r) => {
+  const realties = (info?.realty || []).map((r) => {
     const bookings: Booking[] = r.bookings
       // all their bookings have date/time/status info, but not all have financial info
       .filter((b) => !!b.hostfully_booking_order)

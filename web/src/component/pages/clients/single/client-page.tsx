@@ -112,7 +112,7 @@ const ClientPage: React.FunctionComponent = () => {
                   data.realties.map((r) => r.client).find((c) => c?.id === id) || missing
                 }
                 meta={RealtyCompositeRenderMeta.create()}
-                useStream={useRealtyStream}
+                useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
                 getEntities={(data) => getRealties(data)?.filter((r) => r.client?.id === id)}
               />
             </Gv>

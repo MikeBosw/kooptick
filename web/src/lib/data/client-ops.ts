@@ -37,11 +37,6 @@ const INIT_CLIENTS = gql`
       hostfully_client {
         blob
       }
-      realtiesByCustomClientId_aggregate {
-        aggregate {
-          count
-        }
-      }
       realties_aggregate {
         aggregate {
           count
@@ -71,11 +66,6 @@ const STREAM_CLIENTS = gql`
       management_rate
       hostfully_client {
         blob
-      }
-      realtiesByCustomClientId_aggregate {
-        aggregate {
-          count
-        }
       }
       realties_aggregate {
         aggregate {
@@ -135,12 +125,7 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
     INIT_CLIENTS,
     STREAM_CLIENTS,
     (data, kooptian) => {
-      const clients = data.client.filter(
-        (c) =>
-          c.realtiesByCustomClientId_aggregate?.aggregate?.count ||
-          c.realties_aggregate?.aggregate?.count ||
-          0
-      )
+      const clients = data.client.filter((c) => c.realties_aggregate?.aggregate?.count || 0)
       return {
         clients: clients
           .map((c) => clientFromKtg(c))

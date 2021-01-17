@@ -28,7 +28,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
   const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
-  const { data: realtyData } = useRealtyStream()
+  const { data: realtyData } = useRealtyStream("NOT_FOR_INVOICES")
   const meta = RealtyCompositeMeta.create()
   const realtiesMissingClients: readonly RealtyComposite[] = (
     realtyData?.realties.filter((r) => !r.realty.archived && !r.client) || []
@@ -122,6 +122,8 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             <Gh>
               <Typography>{finalCommentAboutMissingOwners}</Typography>
             </Gh>
+            TD: mention any clients whose commission rates are unspecified. TD: mention any realties
+            whose cleaning fees are unspecified.
             <UnownedRealtiesView onUpdate={onRealtyStateChange} />
             <Gh>
               {!asSettings && (

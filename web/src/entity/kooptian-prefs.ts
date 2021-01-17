@@ -15,6 +15,12 @@ export type KooptianPrefs = {
     }
     logo?: string
   }
+  realties: {
+    cleaningFeeCents: number
+  }
+  clients: {
+    managementRate: number
+  }
   views?: ViewPrefs
 }
 
@@ -31,6 +37,12 @@ export const createEmptyKooptianPrefs = (): KooptianPrefs => {
         hasEverEditedManagementFee: false,
         hasEverEditedLogo: false,
       },
+    },
+    clients: {
+      managementRate: 0.2,
+    },
+    realties: {
+      cleaningFeeCents: 12500,
     },
   }
 }

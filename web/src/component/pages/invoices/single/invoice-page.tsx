@@ -32,6 +32,7 @@ import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import { getBooking } from "../../../../lib/ktg/ktg-invoice"
 import uuid4 from "../../../../lib/uuid4"
+import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 
 Arrays.extend()
 
@@ -63,8 +64,13 @@ const InvoiceView: React.FunctionComponent = () => {
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data } = useInvoices()
+  const valuationStore = useValuationStore()
+  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   useLoadingEffect("invoice-page-single", !data, [!data])
 
+  if (!defaultBookingValuation) {
+    return <span />
+  }
   const cloneBookingValuation = async (
     oldInvoice: InvoiceComposite,
     b: BookingComposite
@@ -96,7 +102,7 @@ const InvoiceView: React.FunctionComponent = () => {
       // this is some sort of weird intermediate data loading state, sigh; hopefully never happens
       return
     }
-    if (b.valuation.id !== invoice.defaultBookingValuation.id) {
+    if (b.valuation.id !== defaultBookingValuation.id) {
       // we already created a custom valuation for this booking
       setBookingToEdit(b.id)
       setBookingToEditInView(b.id)
@@ -129,6 +135,7 @@ const InvoiceView: React.FunctionComponent = () => {
         <CardContent>
           <div className={classes.invoicePageContentContainer}>
             <Gv>
+              TD: detect when settings are old, display some sort of Use Latest Settings action.
               <Gh>
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}

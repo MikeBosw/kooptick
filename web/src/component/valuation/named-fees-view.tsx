@@ -28,7 +28,12 @@ import { useAlerts } from "../../lib/alerts/alerts-context"
 import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
-import { BOOKING_COST } from "../../lib/invoice/booking-computation"
+import {
+  BOOKING_COST,
+  getFallbackCleaningFeeCents,
+  getManagementRate,
+} from "../../lib/invoice/booking-computation"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -119,6 +124,8 @@ const NamedFeesView: React.FunctionComponent<{
   const [flashMsg, setFlashMsg] = useState("")
   const [shouldHighlightIncome, setShouldHighlightIncome] = useState(false)
   const [isFlashMsgError, setIsFlashMsgError] = useState(false)
+  const { data: prefs } = useKooptianPrefs()
+  const updatePrefs = useUpdateKooptianPrefs()
   useEffect(() => {
     if (!shouldHighlightIncome) {
       return
@@ -160,6 +167,9 @@ const NamedFeesView: React.FunctionComponent<{
     setFeeToEdit(undefined)
   }, [closing])
 
+  if (!prefs) {
+    return <span />
+  }
   const setErrorMsg = (error: string) => {
     setFlashMsg(error)
     setIsFlashMsgError(true)
@@ -177,7 +187,19 @@ const NamedFeesView: React.FunctionComponent<{
       return
     }
     setAwaitingUpdate(newValuation)
-    updateValuation(newValuation)
+    const doPersist = async () => {
+      const managementRate = getManagementRate(newValuation)
+      const cleaningFeeCents = getFallbackCleaningFeeCents(newValuation)
+      await updatePrefs({
+        ...prefs,
+        clients: { managementRate },
+        realties: {
+          cleaningFeeCents,
+        },
+      })
+      await updateValuation(newValuation)
+    }
+    doPersist()
       .then(() => {
         if (msgIfSuccess) {
           setFlashMsg(msgIfSuccess)

@@ -13,11 +13,11 @@ const BookingResetButton: React.FunctionComponent<{
   entity: BookingComposite
   client: Client
   invoice: InvoiceComposite
-}> = ({ entity: booking, invoice }) => {
+}> = ({ entity: booking }) => {
   const updateBookingValuation = useUpdateBookingValuation()
   const [isUpdating, setIsUpdating] = useState(false)
+  const [originalValuation] = useState(booking.valuation)
 
-  const { defaultBookingValuation } = invoice
   const { valuation } = booking
   const reset = () => {
     setIsUpdating(true)
@@ -25,18 +25,18 @@ const BookingResetButton: React.FunctionComponent<{
       bookingValuationCopy(
         valuation,
         {
-          ...defaultBookingValuation,
+          ...originalValuation,
           id: valuation.id,
           isDefault: false,
         },
-        true,
+        "skipValidation",
         "placeholder"
       )
     ).finally(() => {
       setIsUpdating(false)
     })
   }
-  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, defaultBookingValuation)
+  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, originalValuation)
 
   return (
     <ContainedTextButton

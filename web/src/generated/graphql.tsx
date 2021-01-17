@@ -2974,6 +2974,10 @@ export type ClientRevision = {
   readonly management_rate?: Maybe<Scalars["numeric"]>
   readonly phone_number: Scalars["String"]
   readonly prefs?: Maybe<Scalars["jsonb"]>
+  /** An array relationship */
+  readonly realties: ReadonlyArray<RealtyRevision>
+  /** An aggregated array relationship */
+  readonly realties_aggregate: RealtyRevisionAggregate
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
 }
@@ -2981,6 +2985,24 @@ export type ClientRevision = {
 /** columns and relationships of "client_revision" */
 export type ClientRevisionPrefsArgs = {
   path?: Maybe<Scalars["String"]>
+}
+
+/** columns and relationships of "client_revision" */
+export type ClientRevisionRealtiesArgs = {
+  distinct_on?: Maybe<ReadonlyArray<RealtyRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<RealtyRevisionOrderBy>>
+  where?: Maybe<RealtyRevisionBoolExp>
+}
+
+/** columns and relationships of "client_revision" */
+export type ClientRevisionRealtiesAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<RealtyRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<RealtyRevisionOrderBy>>
+  where?: Maybe<RealtyRevisionBoolExp>
 }
 
 /** aggregated selection of "client_revision" */
@@ -3073,6 +3095,7 @@ export type ClientRevisionBoolExp = {
   readonly management_rate?: Maybe<NumericComparisonExp>
   readonly phone_number?: Maybe<StringComparisonExp>
   readonly prefs?: Maybe<JsonbComparisonExp>
+  readonly realties?: Maybe<RealtyRevisionBoolExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
 }
@@ -3122,6 +3145,7 @@ export type ClientRevisionInsertInput = {
   readonly management_rate?: Maybe<Scalars["numeric"]>
   readonly phone_number?: Maybe<Scalars["String"]>
   readonly prefs?: Maybe<Scalars["jsonb"]>
+  readonly realties?: Maybe<RealtyRevisionArrRelInsertInput>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
 }
@@ -3235,6 +3259,7 @@ export type ClientRevisionOrderBy = {
   readonly management_rate?: Maybe<OrderBy>
   readonly phone_number?: Maybe<OrderBy>
   readonly prefs?: Maybe<OrderBy>
+  readonly realties_aggregate?: Maybe<RealtyRevisionAggregateOrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
 }
@@ -3811,6 +3836,10 @@ export type HostfullyBookingLeadPrependInput = {
 export type HostfullyBookingLeadRevision = {
   readonly __typename?: "hostfully_booking_lead_revision"
   readonly blob: Scalars["jsonb"]
+  /** An array relationship */
+  readonly bookings: ReadonlyArray<Booking>
+  /** An aggregated array relationship */
+  readonly bookings_aggregate: BookingAggregate
   readonly hostfully_id: Scalars["String"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
@@ -3820,6 +3849,24 @@ export type HostfullyBookingLeadRevision = {
 /** columns and relationships of "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionBlobArgs = {
   path?: Maybe<Scalars["String"]>
+}
+
+/** columns and relationships of "hostfully_booking_lead_revision" */
+export type HostfullyBookingLeadRevisionBookingsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BookingOrderBy>>
+  where?: Maybe<BookingBoolExp>
+}
+
+/** columns and relationships of "hostfully_booking_lead_revision" */
+export type HostfullyBookingLeadRevisionBookingsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BookingOrderBy>>
+  where?: Maybe<BookingBoolExp>
 }
 
 /** aggregated selection of "hostfully_booking_lead_revision" */
@@ -3894,6 +3941,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyBookingLeadRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingLeadRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
+  readonly bookings?: Maybe<BookingBoolExp>
   readonly hostfully_id?: Maybe<StringComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
@@ -3929,6 +3977,7 @@ export type HostfullyBookingLeadRevisionIncInput = {
 /** input type for inserting data into table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly bookings?: Maybe<BookingArrRelInsertInput>
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -3994,6 +4043,7 @@ export type HostfullyBookingLeadRevisionOnConflict = {
 /** ordering options when selecting data from "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionOrderBy = {
   readonly blob?: Maybe<OrderBy>
+  readonly bookings_aggregate?: Maybe<BookingAggregateOrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
   readonly import_ts?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
@@ -4376,6 +4426,10 @@ export type HostfullyBookingOrderPrependInput = {
 export type HostfullyBookingOrderRevision = {
   readonly __typename?: "hostfully_booking_order_revision"
   readonly blob: Scalars["jsonb"]
+  /** An array relationship */
+  readonly bookings: ReadonlyArray<BookingRevision>
+  /** An aggregated array relationship */
+  readonly bookings_aggregate: BookingRevisionAggregate
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id: Scalars["String"]
   readonly import_ts: Scalars["timestamptz"]
@@ -4386,6 +4440,24 @@ export type HostfullyBookingOrderRevision = {
 /** columns and relationships of "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionBlobArgs = {
   path?: Maybe<Scalars["String"]>
+}
+
+/** columns and relationships of "hostfully_booking_order_revision" */
+export type HostfullyBookingOrderRevisionBookingsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BookingRevisionOrderBy>>
+  where?: Maybe<BookingRevisionBoolExp>
+}
+
+/** columns and relationships of "hostfully_booking_order_revision" */
+export type HostfullyBookingOrderRevisionBookingsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BookingRevisionOrderBy>>
+  where?: Maybe<BookingRevisionBoolExp>
 }
 
 /** aggregated selection of "hostfully_booking_order_revision" */
@@ -4460,6 +4532,7 @@ export type HostfullyBookingOrderRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyBookingOrderRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingOrderRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
+  readonly bookings?: Maybe<BookingRevisionBoolExp>
   readonly hostfully_id?: Maybe<StringComparisonExp>
   readonly hostfully_lead_id?: Maybe<StringComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
@@ -4496,6 +4569,7 @@ export type HostfullyBookingOrderRevisionIncInput = {
 /** input type for inserting data into table "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly bookings?: Maybe<BookingRevisionArrRelInsertInput>
   readonly hostfully_id?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id?: Maybe<Scalars["String"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
@@ -4566,6 +4640,7 @@ export type HostfullyBookingOrderRevisionOnConflict = {
 /** ordering options when selecting data from "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionOrderBy = {
   readonly blob?: Maybe<OrderBy>
+  readonly bookings_aggregate?: Maybe<BookingRevisionAggregateOrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
   readonly hostfully_lead_id?: Maybe<OrderBy>
   readonly import_ts?: Maybe<OrderBy>
@@ -13031,6 +13106,10 @@ export type Realty = {
   readonly activities_aggregate: ActivityAggregate
   readonly address: Scalars["jsonb"]
   readonly archived: Scalars["Boolean"]
+  /** An array relationship */
+  readonly bookings: ReadonlyArray<Booking>
+  /** An aggregated array relationship */
+  readonly bookings_aggregate: BookingAggregate
   /** cleaning fee as imported from the vendor */
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
   /** An object relationship */
@@ -13090,6 +13169,34 @@ export type RealtyActivitiesAggregateArgs = {
  */
 export type RealtyAddressArgs = {
   path?: Maybe<Scalars["String"]>
+}
+
+/**
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
+ *
+ *
+ * columns and relationships of "realty"
+ */
+export type RealtyBookingsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BookingOrderBy>>
+  where?: Maybe<BookingBoolExp>
+}
+
+/**
+ * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
+ *
+ *
+ * columns and relationships of "realty"
+ */
+export type RealtyBookingsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BookingOrderBy>>
+  where?: Maybe<BookingBoolExp>
 }
 
 /**
@@ -13198,6 +13305,7 @@ export type RealtyBoolExp = {
   readonly activities?: Maybe<ActivityBoolExp>
   readonly address?: Maybe<JsonbComparisonExp>
   readonly archived?: Maybe<BooleanComparisonExp>
+  readonly bookings?: Maybe<BookingBoolExp>
   readonly cleaningFeeCents?: Maybe<IntComparisonExp>
   readonly client?: Maybe<ClientRevisionBoolExp>
   readonly client_id?: Maybe<UuidComparisonExp>
@@ -13247,6 +13355,7 @@ export type RealtyInsertInput = {
   readonly activities?: Maybe<ActivityArrRelInsertInput>
   readonly address?: Maybe<Scalars["jsonb"]>
   readonly archived?: Maybe<Scalars["Boolean"]>
+  readonly bookings?: Maybe<BookingArrRelInsertInput>
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly client?: Maybe<ClientRevisionObjRelInsertInput>
   readonly client_id?: Maybe<Scalars["uuid"]>
@@ -13348,6 +13457,7 @@ export type RealtyOrderBy = {
   readonly activities_aggregate?: Maybe<ActivityAggregateOrderBy>
   readonly address?: Maybe<OrderBy>
   readonly archived?: Maybe<OrderBy>
+  readonly bookings_aggregate?: Maybe<BookingAggregateOrderBy>
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client?: Maybe<ClientRevisionOrderBy>
   readonly client_id?: Maybe<OrderBy>
@@ -16148,16 +16258,6 @@ export type InitClientsQuery = { readonly __typename?: "query_root" } & {
           HostfullyClient,
           "blob"
         >
-        readonly realtiesByCustomClientId_aggregate: {
-          readonly __typename?: "realty_aggregate"
-        } & {
-          readonly aggregate?: Maybe<
-            { readonly __typename?: "realty_aggregate_fields" } & Pick<
-              RealtyAggregateFields,
-              "count"
-            >
-          >
-        }
         readonly realties_aggregate: { readonly __typename?: "realty_aggregate" } & {
           readonly aggregate?: Maybe<
             { readonly __typename?: "realty_aggregate_fields" } & Pick<
@@ -16195,16 +16295,6 @@ export type StreamClientsSubscription = { readonly __typename?: "subscription_ro
           HostfullyClient,
           "blob"
         >
-        readonly realtiesByCustomClientId_aggregate: {
-          readonly __typename?: "realty_aggregate"
-        } & {
-          readonly aggregate?: Maybe<
-            { readonly __typename?: "realty_aggregate_fields" } & Pick<
-              RealtyAggregateFields,
-              "count"
-            >
-          >
-        }
         readonly realties_aggregate: { readonly __typename?: "realty_aggregate" } & {
           readonly aggregate?: Maybe<
             { readonly __typename?: "realty_aggregate_fields" } & Pick<
@@ -16337,6 +16427,7 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
           | "management_rate"
           | "id"
         > & {
+            readonly kooptian: { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
             readonly hostfully_client: { readonly __typename?: "hostfully_client" } & Pick<
               HostfullyClient,
               "blob"
@@ -16441,6 +16532,7 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
           | "management_rate"
           | "id"
         > & {
+            readonly kooptian: { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
             readonly hostfully_client: { readonly __typename?: "hostfully_client" } & Pick<
               HostfullyClient,
               "blob"
@@ -16545,6 +16637,7 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
           | "management_rate"
           | "id"
         > & {
+            readonly kooptian: { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
             readonly hostfully_client: { readonly __typename?: "hostfully_client" } & Pick<
               HostfullyClient,
               "blob"
@@ -16654,6 +16747,7 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
               | "management_rate"
               | "id"
             > & {
+                readonly kooptian: { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
                 readonly hostfully_client: { readonly __typename?: "hostfully_client" } & Pick<
                   HostfullyClient,
                   "blob"
@@ -16750,7 +16844,6 @@ export type UpdateInvoiceMutationVariables = Exact<{
   invoiceArchived?: Maybe<Scalars["Boolean"]>
   invoiceId: Scalars["uuid"]
   invoiceValuationId: Scalars["uuid"]
-  defaultBookingValuationId: Scalars["uuid"]
 }>
 
 export type UpdateInvoiceMutation = { readonly __typename?: "mutation_root" } & {
@@ -16849,9 +16942,9 @@ export type StreamRealtiesSubscriptionVariables = Exact<{
 }>
 
 export type StreamRealtiesSubscription = { readonly __typename?: "subscription_root" } & {
-  readonly realty_revision: ReadonlyArray<
-    { readonly __typename?: "realty_revision" } & Pick<
-      RealtyRevision,
+  readonly realty: ReadonlyArray<
+    { readonly __typename?: "realty" } & Pick<
+      Realty,
       "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
     > & {
         readonly client?: Maybe<
@@ -17333,11 +17426,6 @@ export const InitClientsDocument = gql`
       hostfully_client {
         blob
       }
-      realtiesByCustomClientId_aggregate {
-        aggregate {
-          count
-        }
-      }
       realties_aggregate {
         aggregate {
           count
@@ -17402,11 +17490,6 @@ export const StreamClientsDocument = gql`
       management_rate
       hostfully_client {
         blob
-      }
-      realtiesByCustomClientId_aggregate {
-        aggregate {
-          count
-        }
       }
       realties_aggregate {
         aggregate {
@@ -17689,6 +17772,9 @@ export const InitInvoicesDocument = gql`
       id
       date
       client {
+        kooptian {
+          prefs
+        }
         email
         first_name
         last_name
@@ -17810,6 +17896,9 @@ export const StreamInvoicesDocument = gql`
       id
       date
       client {
+        kooptian {
+          prefs
+        }
         email
         first_name
         last_name
@@ -17922,6 +18011,9 @@ export const GetInvoiceDocument = gql`
       id
       date
       client {
+        kooptian {
+          prefs
+        }
         email
         first_name
         last_name
@@ -18050,6 +18142,9 @@ export const CreateInvoiceDocument = gql`
         id
         date
         client {
+          kooptian {
+            prefs
+          }
           email
           first_name
           last_name
@@ -18172,7 +18267,6 @@ export const UpdateInvoiceDocument = gql`
     $invoiceArchived: Boolean
     $invoiceId: uuid!
     $invoiceValuationId: uuid!
-    $defaultBookingValuationId: uuid!
   ) {
     insert_invoice_booking(
       objects: $bookings
@@ -18198,7 +18292,6 @@ export const UpdateInvoiceDocument = gql`
         name: $invoiceName
         archived: $invoiceArchived
         invoice_valuation_id: $invoiceValuationId
-        default_booking_valuation_id: $defaultBookingValuationId
       }
     ) {
       affected_rows
@@ -18229,7 +18322,6 @@ export type UpdateInvoiceMutationFn = Apollo.MutationFunction<
  *      invoiceArchived: // value for 'invoiceArchived'
  *      invoiceId: // value for 'invoiceId'
  *      invoiceValuationId: // value for 'invoiceValuationId'
- *      defaultBookingValuationId: // value for 'defaultBookingValuationId'
  *   },
  * });
  */
@@ -18531,7 +18623,7 @@ export type UpdatePrefsMutationOptions = Apollo.BaseMutationOptions<
 >
 export const StreamRealtiesDocument = gql`
   subscription StreamRealties($username: String!) {
-    realty_revision(where: { kooptian: { username: { _eq: $username } } }) {
+    realty(where: { kooptian: { username: { _eq: $username } } }) {
       id
       address
       name

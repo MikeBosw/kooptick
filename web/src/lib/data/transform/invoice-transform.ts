@@ -8,12 +8,11 @@ import { activityCompositeFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import { BookingBookingValuation } from "../invoice-ops"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
-import { getFallbackCleaningFeeCents } from "../../invoice/booking-computation"
-import { beOrElse } from "../../nulls"
+import { be, beOrElse } from "../../nulls"
+import { KooptianPrefs } from "../../../entity/kooptian-prefs"
 
 const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
-  defaultBookingValuation: bookingValuationFromKtg(i.default_booking_valuation, "validate"),
 })
 
 export const invoiceFromKtg = (
@@ -22,22 +21,21 @@ export const invoiceFromKtg = (
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
   const client = clientFromKtg(i.client)
-  const valuation = invoiceValuationFromKtg(i.invoice_valuation)
+  const valuation = invoiceValuationFromKtg(be(i.invoice_valuation))
   const bookings: BookingBookingValuation[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
-      const bookingValuation = bookingValuationFromKtg(b.booking_valuation, validation)
-      const customCleaningFeeCents = b.booking.realty.customCleaningFeeCents
-      const vendorCleaningFeeCents = b.booking.realty.cleaningFeeCents
-      const cleaningFeeCents = beOrElse(
-        customCleaningFeeCents,
-        beOrElse(vendorCleaningFeeCents, getFallbackCleaningFeeCents(bookingValuation))
-      )
+      const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation), validation)
+      const vendorCleaningFeeCents = b.booking?.realty?.cleaningFeeCents
+      const prefs = i.client.kooptian.prefs as KooptianPrefs
+      const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
+      const managementRate = i.client.management_rate || prefs.clients.managementRate
       return {
-        booking: bookingFromKtg(b.booking),
+        booking: bookingFromKtg(be(b.booking)),
         valuation: bookingValuation,
         context: {
           cleaningFeeCents,
+          managementRate,
         },
       }
     })

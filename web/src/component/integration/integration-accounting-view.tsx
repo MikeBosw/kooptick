@@ -60,10 +60,10 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     loading ||
       !defaultBookingValuation ||
       !defaultDisbursementValuation ||
-      !defaultChargebackValuation,
+      !defaultChargebackValuation ||
+      !prefs,
     [loading, defaultBookingValuation, defaultDisbursementValuation, defaultChargebackValuation]
   )
-
   const computeDirection = (hasChargeback: boolean, hasDisbursement: boolean) => {
     return hasChargeback && hasDisbursement
       ? "both"
@@ -84,6 +84,9 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     setLoadedDirection(true)
   }, [prefs])
 
+  if (!prefs) {
+    return <span />
+  }
   const unstarted = !loading && !data?.import?.state
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
@@ -104,7 +107,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     const chargeback = value === "chargeback" || value === "both"
     const disbursement = value === "disbursement" || value === "both"
     setIsUpdatingPrefs(true)
-    updateKooptianPrefs({ invoices: { directions: { disbursement, chargeback } } })
+    updateKooptianPrefs({ ...prefs, invoices: { directions: { disbursement, chargeback } } })
       .then(() => {
         setDirection(computeDirection(chargeback, disbursement))
       })

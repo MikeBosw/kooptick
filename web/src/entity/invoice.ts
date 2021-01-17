@@ -5,5 +5,4 @@ export default interface Invoice {
   readonly archived: boolean
   readonly name: string
   readonly date: number
-  readonly defaultBookingValuation: BookingValuation
 }

@@ -92,10 +92,11 @@ export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValu
     })
 }
 
+/** placeholder is no longer used and should be removed */
 export const bookingValuationCopy = (
   valuation: BookingValuation,
   args: BookingValuationArgs,
-  skipValidation?: boolean,
+  skipValidation?: boolean | "skipValidation" | "doNotSkipValidation",
   placeholder?: "placeholder"
 ): BookingValuation => {
   function getArg<K extends BookingValuationParam>(k: K): BookingValuation[K] {
@@ -106,7 +107,7 @@ export const bookingValuationCopy = (
     getArg("id"),
     { ...getArg("netIncome") },
     getArg("namedFees").map((f) => ({ ...f })),
-    !!skipValidation,
+    skipValidation === true || skipValidation === "skipValidation",
     placeholder ? "placeholder" : "non-placeholder"
   )
 }
@@ -289,6 +290,10 @@ class BookingValuationImpl implements BookingValuation {
       }
       if (f.getId() === CLEANING_FEE && context?.cleaningFeeCents) {
         scope[f.getId()] = context.cleaningFeeCents / 100
+        return
+      }
+      if (f.getId() === MANAGEMENT_RATE && context?.managementRate) {
+        scope[f.getId()] = context.managementRate
         return
       }
       scope[f.getId()] = compute(f)

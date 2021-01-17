@@ -11,13 +11,11 @@ import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import ContainedIconButton from "../contained-icon-button"
-import { Edit } from "@material-ui/icons"
+import { Edit, Sync } from "@material-ui/icons"
 import { useRouter } from "next/router"
-import { MANAGEMENT_RATE } from "../../lib/invoice/booking-computation"
-import { KooptianFee } from "../../entity/booking-valuation"
 import TextFieldAsLabel from "../text-field-as-label"
-import Confirm from "../confirm/confirm"
-import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
+import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
+import Announce from "../announce/announce"
 
 const styles = (theme: Theme) => ({
   layout: {},
@@ -72,10 +70,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const [valuation, setValuation] = useState(entity.valuation)
   const [triggerUpdate, setTriggerUpdate] = useState(false)
   const { data: prefs } = useKooptianPrefs()
-  const updatePrefs = useUpdateKooptianPrefs()
-  const [showEditManagementRateConfirmation, setShowEditManagementRateConfirmation] = useState(
-    false
-  )
+  const [showManagementRateExplanation, setShowManagementRateExplanation] = useState(false)
   useEffect(() => {
     const interval = setInterval(() => {
       updateInvoiceIfNecessary()
@@ -100,20 +95,11 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     }
     const oldDirection = entity.valuation.formula.direction
     const newDirection = valuation.formula.direction
-    const oldBookingValuationId = entity.defaultBookingValuation.id
-    const newBookingValuationId = invoice.defaultBookingValuation.id
-    if (
-      entity.name === invoice.name &&
-      oldDirection === newDirection &&
-      oldBookingValuationId === newBookingValuationId
-    ) {
+    if (entity.name === invoice.name && oldDirection === newDirection) {
       return
     }
     if (entity.name !== invoice.name) {
       console.log(`invoice name: ${entity.name} -> ${invoice.name}`)
-    }
-    if (oldBookingValuationId !== newBookingValuationId) {
-      console.log(`invoice booking valuation: ${oldBookingValuationId} -> ${newBookingValuationId}`)
     }
     if (oldDirection !== newDirection) {
       console.log(`invoice direction: ${oldDirection} -> ${newDirection}`)
@@ -139,35 +125,20 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     setValuation(value === "disbursement" ? disbursement : chargeback)
     setTriggerUpdate(true)
   }
-  const managementRate = (be(
-    entity.defaultBookingValuation.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)
-  ) as KooptianFee).expression
-
+  const managementRate = entity.client.vendorManagementRate
   return (
     <Gh>
-      <Confirm
-        open={showEditManagementRateConfirmation}
-        onConfirm={() => {
-          router.push(`/clients/${invoice.client.id}#managementRate`).then()
-          if (!prefs) {
-            return
-          }
-          const newPrefs = { ...prefs }
-          if (!newPrefs.views) {
-            newPrefs.views = {
-              invoiceEditor: { hasEverEditedManagementFee: true, hasEverEditedLogo: false },
-            }
-          } else {
-            newPrefs.views.invoiceEditor.hasEverEditedManagementFee = true
-          }
-          updatePrefs(newPrefs).then()
-        }}
-        onCancel={() => setShowEditManagementRateConfirmation(false)}
+      <Announce
+        open={showManagementRateExplanation}
+        onClose={() => setShowManagementRateExplanation(false)}
         title={"Edit Management Rate"}
       >
-        {`To edit the management rate for ${invoice.client.name}, you will be taken to the Manage
-        Client page.`}
-      </Confirm>
+        <span>{"To edit this, update the client's Commission Rate in Hostfully."}</span>
+        <span>
+          Then, refresh settings from Hostfully using the <Sync /> button.
+        </span>
+        <span>Settings will also refresh themselves every day.</span>
+      </Announce>
       <Gv>
         <TextEntityFieldView
           meta={meta.fields.name}
@@ -185,14 +156,17 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         <span />
         <span />
         <Gh squish left>
-          <TextFieldAsLabel value={`${Number(managementRate) * 100}%`} label={"Management Rate"} />
+          <TextFieldAsLabel
+            value={managementRate === undefined ? "Unspecified" : `${managementRate * 100}%`}
+            label={"Management Rate"}
+          />
           <ContainedIconButton
             color={"secondary"}
             onClick={() => {
               if (prefs?.views?.invoiceEditor.hasEverEditedManagementFee) {
                 router.push(`/clients/${invoice.client.id}#managementRate`).then()
               } else {
-                setShowEditManagementRateConfirmation(true)
+                setShowManagementRateExplanation(true)
               }
             }}
             wee

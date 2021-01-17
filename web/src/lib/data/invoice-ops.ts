@@ -32,6 +32,9 @@ const INIT_INVOICES = gql`
       id
       date
       client {
+        kooptian {
+          prefs
+        }
         email
         first_name
         last_name
@@ -115,6 +118,9 @@ const STREAM_INVOICES = gql`
       id
       date
       client {
+        kooptian {
+          prefs
+        }
         email
         first_name
         last_name
@@ -198,6 +204,9 @@ const QUERY_ONE = gql`
       id
       date
       client {
+        kooptian {
+          prefs
+        }
         email
         first_name
         last_name
@@ -294,6 +303,9 @@ const CREATE_ONE = gql`
         id
         date
         client {
+          kooptian {
+            prefs
+          }
           email
           first_name
           last_name
@@ -378,7 +390,6 @@ const UPDATE_INVOICE = gql`
     $invoiceArchived: Boolean
     $invoiceId: uuid!
     $invoiceValuationId: uuid!
-    $defaultBookingValuationId: uuid!
   ) {
     insert_invoice_booking(
       objects: $bookings
@@ -404,7 +415,6 @@ const UPDATE_INVOICE = gql`
         name: $invoiceName
         archived: $invoiceArchived
         invoice_valuation_id: $invoiceValuationId
-        default_booking_valuation_id: $defaultBookingValuationId
       }
     ) {
       affected_rows
@@ -538,7 +548,6 @@ export const useUpdateInvoice = (): ((
           invoiceName,
           invoiceId: old.id,
           invoiceValuationId: updated.valuation.id,
-          defaultBookingValuationId: updated.defaultBookingValuation.id,
         },
         refetchQueries: [{ query: QUERY_ONE, variables: { id: updated.id } }],
         awaitRefetchQueries: true,

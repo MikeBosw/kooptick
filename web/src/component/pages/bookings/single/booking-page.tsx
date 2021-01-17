@@ -65,7 +65,7 @@ const BookingPage: React.FunctionComponent = () => {
                       meta
                     )
                   }}
-                  useStream={useRealtyStream}
+                  useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
                   fields={["range", "guest", "bookingCostCents"]}
                   update={async () => undefined}
                   embed

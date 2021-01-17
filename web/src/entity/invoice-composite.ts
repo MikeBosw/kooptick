@@ -4,7 +4,6 @@ import ActivityComposite from "./activity-composite"
 import { BookingBookingValuation } from "../lib/data/invoice-ops"
 import { Entity, entityMetaFactory } from "./entity"
 import { InvoiceValuation } from "./invoice-valuation"
-import BookingValuation from "./booking-valuation"
 
 export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<InvoiceComposite> {
   readonly id: string
@@ -30,6 +29,5 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     bookings: { name: "Bookings", contentType: "complex" },
     client: { name: "Client", contentType: "complex" },
     valuation: { name: "Invoice Valuation (unused)", contentType: "complex" },
-    defaultBookingValuation: { name: "Valuation", contentType: "complex" },
   },
 }))

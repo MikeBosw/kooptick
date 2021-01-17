@@ -84,7 +84,7 @@ const RealtyPage: React.FunctionComponent = () => {
             <Gh>
               <WithEntity
                 meta={RealtyCompositeRenderMeta.create()}
-                useStream={useRealtyStream}
+                useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
                 getEntity={(data) => getRealty(data, id)}
                 component={CleaningFeeEditor}
               />
@@ -92,7 +92,7 @@ const RealtyPage: React.FunctionComponent = () => {
           </CardContent>
         </Card>
         <EntityView<Booking, KooptianRealties, RealtyComposite>
-          useStream={useRealtyStream}
+          useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
           getParent={(data) => getRealty(data, `${id}`)}
           getEntities={(data) => getBookings(data, `${id}`)}
           fields={["startTs", "endTs", "guest"]}

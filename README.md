@@ -3,6 +3,7 @@
 ### Missing Regression Test Assertions
 
 * Updating a booking's dates in Hostfully results in changes on the Kooptick side.
+* Updating a booking's dates in Hostfully results in NO changes to existing invoices.
 
 ### Questions for Mike
 

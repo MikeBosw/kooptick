@@ -207,6 +207,27 @@
         column_mapping:
           realty_id: id
           realty_revision: revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - revision
+      - revision_ts
+      - id
+      - start_ts
+      - end_ts
+      - realty_id
+      - hostfully_lead_id
+      - hostfully_order_id
+      - realty_revision
+      - hostfully_lead_revision
+      - hostfully_order_revision
+      filter:
+        realty:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: booking_valuation
@@ -428,6 +449,39 @@
           name: kooptian
         column_mapping:
           kooptian_id: id
+  array_relationships:
+  - name: realties
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: realty_revision
+        column_mapping:
+          id: client_id
+          revision: client_revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - revision
+      - revision_ts
+      - id
+      - kooptian_id
+      - first_name
+      - last_name
+      - email
+      - mailing_address
+      - phone_number
+      - prefs
+      - management_rate
+      - default_booking_valuation_id
+      - hostfully_id
+      - default_booking_valuation_revision
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_booking_lead
@@ -451,6 +505,32 @@
 - table:
     schema: public
     name: hostfully_booking_lead_revision
+  array_relationships:
+  - name: bookings
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking
+        column_mapping:
+          hostfully_id: hostfully_lead_id
+          revision: hostfully_lead_revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - revision
+      - revision_ts
+      - hostfully_id
+      - blob
+      - import_ts
+      filter:
+        bookings:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_booking_order
@@ -466,9 +546,51 @@
         table:
           schema: public
           name: booking
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - hostfully_id
+      - blob
+      - import_ts
+      - hostfully_lead_id
+      filter:
+        bookings:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_booking_order_revision
+  array_relationships:
+  - name: bookings
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking_revision
+        column_mapping:
+          hostfully_id: hostfully_order_id
+          revision: hostfully_order_revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - revision
+      - revision_ts
+      - hostfully_id
+      - blob
+      - import_ts
+      - hostfully_lead_id
+      filter:
+        bookings:
+          realty:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: hostfully_client
@@ -1164,6 +1286,13 @@
         table:
           schema: public
           name: activity
+  - name: bookings
+    using:
+      foreign_key_constraint_on:
+        column: realty_id
+        table:
+          schema: public
+          name: booking
   - name: realty_revisions
     using:
       foreign_key_constraint_on:
@@ -1192,6 +1321,7 @@
         kooptian:
           username:
             _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: realty_revision
@@ -1253,6 +1383,7 @@
         kooptian:
           username:
             _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: time_zone

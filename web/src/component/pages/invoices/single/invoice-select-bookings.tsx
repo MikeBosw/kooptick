@@ -12,8 +12,9 @@ import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
 import Gv from "../../../grid/gv"
 import { Autocomplete } from "@material-ui/lab"
-import { getFallbackCleaningFeeCents } from "../../../../lib/invoice/booking-computation"
 import { getCleaningFeeCents } from "../../../../entity/realty-composite"
+import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 
 Arrays.extend()
 
@@ -23,7 +24,8 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   onCancel: () => void
   invoiceId: string
 }> = ({ show, invoiceId, onSave, onCancel }) => {
-  const realtyStream = useRealtyStream()
+  // we do want the latest realties and the latest bookings when we're selecting bookings to add.
+  const realtyStream = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
@@ -31,6 +33,9 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
+  const { data: prefs } = useKooptianPrefs()
+  const valuationStore = useValuationStore()
+  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
   const defaultRealtyBookings = realtyStream.data?.realties
     .filter((r) => r.client?.id === invoiceMaybe?.client.id)
     .first()
@@ -45,11 +50,12 @@ const InvoiceSelectBookings: React.FunctionComponent<{
         .bookings.filter((b) => newBookingIds.has(b.id))
         .map((b) => ({
           booking: b,
-          valuation: invoice.defaultBookingValuation,
+          valuation: be(defaultValuation),
           context: {
             cleaningFeeCents:
               getCleaningFeeCents(be(realtySelection).realty) ||
-              getFallbackCleaningFeeCents(invoice.defaultBookingValuation),
+              be(prefs).realties.cleaningFeeCents,
+            managementRate: invoice.client.vendorManagementRate || be(prefs).clients.managementRate,
           },
         }))
     )
@@ -67,7 +73,9 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     !isReady(invoiceStream) ||
     !invoiceMaybe ||
     !defaultRealtyBookings ||
-    !realtySelection
+    !realtySelection ||
+    !prefs ||
+    !defaultValuation
   ) {
     console.log("not ready:", {
       realtyStream,
@@ -75,6 +83,8 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       invoiceMaybe,
       defaultRealtyBookings,
       realtySelection,
+      prefs,
+      defaultValuation,
     })
     return <span />
   }
