@@ -353,11 +353,11 @@ class BookingValuationImpl implements BookingValuation {
 
   withRevisedFee(
     fee: KooptianFee,
-    update: { amount: string; displayName: string }
+    update: { amount: string; displayName?: string }
   ): BookingValuation {
     const newFee = createBookingFee({
       ...fee,
-      displayName: update.displayName,
+      displayName: update.displayName || fee.displayName,
       expression: update.amount,
     })
     if (newFee.getId() !== fee.getId()) {

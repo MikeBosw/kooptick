@@ -17,7 +17,7 @@ import { FragmentDefinitionNode, OperationDefinitionNode } from "graphql"
 import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
-import { AUTH0_BYPASS } from "../auth/auth-dev"
+import { ktgHeaders } from "../auth/auth-dev"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -53,12 +53,7 @@ const createErrorLink = (onAuthError: (e: ServerError) => void) => {
 }
 
 const createHttpLink = (accessToken: string) => {
-  const headers = AUTH0_BYPASS
-    ? {
-      "x-hasura-user-id": AUTH0_BYPASS.username,
-      "x-hasura-admin-secret": AUTH0_BYPASS.secret,
-    }
-    : { authorization: `Bearer ${accessToken}` }
+  const headers = ktgHeaders({ authorization: `Bearer ${accessToken}` })
   return new HttpLink({
     uri: `http${be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${be(
       process.env.NEXT_PUBLIC_HASURA_URL
@@ -70,13 +65,7 @@ const createHttpLink = (accessToken: string) => {
 }
 
 const createWsLink = (accessToken: string) => {
-  const headers = AUTH0_BYPASS
-    ? {
-      "x-hasura-user-id": AUTH0_BYPASS.username,
-      "x-hasura-admin-secret": AUTH0_BYPASS.secret,
-    }
-    : { authorization: accessToken ? `Bearer ${accessToken}` : "" }
-
+  const headers = ktgHeaders({ authorization: accessToken ? `Bearer ${accessToken}` : "" })
   return new WebSocketLink(
     new SubscriptionClient(
       `ws${be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${be(

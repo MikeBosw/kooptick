@@ -366,6 +366,8 @@ export type ActivityRevision = {
   readonly cost_cents: Scalars["Int"]
   readonly details: Scalars["String"]
   readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly kooptian?: Maybe<Kooptian>
   readonly kooptian_id: Scalars["uuid"]
   readonly name: Scalars["String"]
   /** An object relationship */
@@ -448,6 +450,7 @@ export type ActivityRevisionBoolExp = {
   readonly cost_cents?: Maybe<IntComparisonExp>
   readonly details?: Maybe<StringComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly name?: Maybe<StringComparisonExp>
   readonly realty?: Maybe<RealtyBoolExp>
@@ -475,6 +478,7 @@ export type ActivityRevisionInsertInput = {
   readonly cost_cents?: Maybe<Scalars["Int"]>
   readonly details?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
   readonly realty?: Maybe<RealtyObjRelInsertInput>
@@ -566,6 +570,7 @@ export type ActivityRevisionOrderBy = {
   readonly cost_cents?: Maybe<OrderBy>
   readonly details?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
   readonly realty?: Maybe<RealtyOrderBy>
@@ -2011,6 +2016,8 @@ export type BookingValuationRevision = {
   readonly id: Scalars["uuid"]
   readonly isPlaceholder: Scalars["Boolean"]
   readonly is_default: Scalars["Boolean"]
+  /** An object relationship */
+  readonly kooptian?: Maybe<Kooptian>
   readonly kooptian_id: Scalars["uuid"]
   readonly named_fee_formulas: Scalars["jsonb"]
   readonly net_income_formula: Scalars["jsonb"]
@@ -2106,6 +2113,7 @@ export type BookingValuationRevisionBoolExp = {
   readonly id?: Maybe<UuidComparisonExp>
   readonly isPlaceholder?: Maybe<BooleanComparisonExp>
   readonly is_default?: Maybe<BooleanComparisonExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly named_fee_formulas?: Maybe<JsonbComparisonExp>
   readonly net_income_formula?: Maybe<JsonbComparisonExp>
@@ -2150,6 +2158,7 @@ export type BookingValuationRevisionInsertInput = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly isPlaceholder?: Maybe<Scalars["Boolean"]>
   readonly is_default?: Maybe<Scalars["Boolean"]>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly named_fee_formulas?: Maybe<Scalars["jsonb"]>
   readonly net_income_formula?: Maybe<Scalars["jsonb"]>
@@ -2225,6 +2234,7 @@ export type BookingValuationRevisionOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly isPlaceholder?: Maybe<OrderBy>
   readonly is_default?: Maybe<OrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly named_fee_formulas?: Maybe<OrderBy>
   readonly net_income_formula?: Maybe<OrderBy>
@@ -8196,6 +8206,8 @@ export type InvoicePkColumnsInput = {
 export type InvoiceRevision = {
   readonly __typename?: "invoice_revision"
   readonly archived: Scalars["Boolean"]
+  /** An object relationship */
+  readonly client?: Maybe<Client>
   readonly client_id: Scalars["uuid"]
   readonly date: Scalars["timestamptz"]
   readonly default_booking_valuation_id: Scalars["uuid"]
@@ -8325,6 +8337,7 @@ export type InvoiceRevisionBoolExp = {
   readonly _not?: Maybe<InvoiceRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<InvoiceRevisionBoolExp>>>
   readonly archived?: Maybe<BooleanComparisonExp>
+  readonly client?: Maybe<ClientBoolExp>
   readonly client_id?: Maybe<UuidComparisonExp>
   readonly date?: Maybe<TimestamptzComparisonExp>
   readonly default_booking_valuation_id?: Maybe<UuidComparisonExp>
@@ -8356,6 +8369,7 @@ export type InvoiceRevisionIncInput = {
 /** input type for inserting data into table "invoice_revision" */
 export type InvoiceRevisionInsertInput = {
   readonly archived?: Maybe<Scalars["Boolean"]>
+  readonly client?: Maybe<ClientObjRelInsertInput>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
@@ -8454,6 +8468,7 @@ export type InvoiceRevisionOnConflict = {
 /** ordering options when selecting data from "invoice_revision" */
 export type InvoiceRevisionOrderBy = {
   readonly archived?: Maybe<OrderBy>
+  readonly client?: Maybe<ClientOrderBy>
   readonly client_id?: Maybe<OrderBy>
   readonly date?: Maybe<OrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>

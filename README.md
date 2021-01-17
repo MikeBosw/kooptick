@@ -89,6 +89,13 @@ least until Apollo gets their subscriptions to work with caching.
 
 ## Assumptions / Know-How
 
+- Invoices are *default-immutable*. Only when changes are made directly by the Kooptian should an 
+  invoice ever change, no matter what Hostfully has changed since the invoice was created.
+  
+- Wherever possible, we duplicate nothing from Hostfully and require the Kooptian to update data on
+  the Hostfully side. This inconvenience prevents the much greater inconvenience of confusion about
+  when and which data gets updated, how.
+
 - Whenever creating a new table, generate and execute `_revision` SQL using
 
    `./infra/hasura/revision-template.sh table_name pk_column`

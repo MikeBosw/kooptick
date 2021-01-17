@@ -65,7 +65,7 @@ export default interface BookingValuation {
   withoutFee(f: BookingNamedFee): BookingValuation
   withRevisedFee(
     feeToEdit: KooptianFee,
-    update: { amount: string; displayName: string }
+    update: { amount: string; displayName?: string }
   ): BookingValuation
   withFeeOverride(
     feeToEdit: BookingNamedFee,

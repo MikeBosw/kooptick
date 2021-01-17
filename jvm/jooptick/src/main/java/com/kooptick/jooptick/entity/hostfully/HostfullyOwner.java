@@ -6,8 +6,12 @@ import com.google.common.base.Objects;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.HasId;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Optional;
 
-public record HostfullyOwner(HostfullyOwnerId id, JsonObject blob)
+public record HostfullyOwner(
+    HostfullyOwnerId id, Optional<BigDecimal> managementRate, JsonObject blob)
     implements HasId<HostfullyOwnerId> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
@@ -16,7 +20,17 @@ public record HostfullyOwner(HostfullyOwnerId id, JsonObject blob)
   }
 
   public HostfullyOwner(JsonObject blob) {
-    this(new HostfullyOwnerId(blob.get("uid").getAsString()), blob);
+    this(new HostfullyOwnerId(blob.get("uid").getAsString()), getCommissionRate(blob), blob);
+  }
+
+  private static Optional<BigDecimal> getCommissionRate(JsonObject blob) {
+    if (blob.has("commissionRate")) {
+      return Optional.of(
+          BigDecimal.valueOf(100)
+              .subtract(blob.get("commissionRate").getAsBigDecimal())
+              .divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP));
+    }
+    return Optional.empty();
   }
 
   @Override

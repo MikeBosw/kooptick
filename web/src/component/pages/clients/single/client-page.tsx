@@ -19,6 +19,7 @@ import Client from "../../../../entity/client"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import BookingValuation from "../../../../entity/booking-valuation"
 import ManagementRateEditor from "../../../booking-valuation/management-rate-editor"
+import { getManagementRateAsFee } from "../../../../lib/invoice/booking-computation"
 
 const useStyles = makeStyles(() => ({
   clientInfoContainer: {
@@ -34,15 +35,21 @@ const ClientManagementRateEditor: React.FunctionComponent<{
 }> = ({ entity: client }) => {
   const updateClient = useUpdateClient()
   const valuationStore = useValuationStore()
-  const { data: valuation } = valuationStore.getOrCreateBookingValuationForClient(client)
+  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
 
-  if (!valuation) {
+  if (!defaultValuation) {
     return <span />
   }
   const applyUpdate = async (newValuation: BookingValuation) => {
     await updateClient({ ...client }, newValuation)
   }
   const startInEditModeAndGrabFocus = !!window && window.location.hash === "#managementRate"
+  const valuation =
+    client.vendorManagementRate !== undefined
+      ? defaultValuation.withRevisedFee(getManagementRateAsFee(defaultValuation), {
+        amount: `${client.vendorManagementRate}`,
+      })
+      : defaultValuation
 
   return (
     <ManagementRateEditor

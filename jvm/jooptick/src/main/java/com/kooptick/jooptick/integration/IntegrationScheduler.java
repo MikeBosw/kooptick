@@ -545,7 +545,7 @@ public final class IntegrationScheduler {
             .withTaskletRemoved(tasklet);
       } else {
         logger.atInfo().log(
-            "%% is reinstating failed tasklet %s for a retry; %s/%s max failures; wait until: %s",
+            "%s is reinstating failed tasklet %s for a retry; %s/%s max failures; wait until: %s",
             Thread.currentThread().getName(),
             tasklet.id(),
             t.failures().size(),

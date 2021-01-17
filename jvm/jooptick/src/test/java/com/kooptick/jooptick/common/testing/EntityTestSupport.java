@@ -29,6 +29,7 @@ import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.worthworth.scaffold.common.json.Json;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -105,10 +106,12 @@ public final class EntityTestSupport {
     public static final HostfullyOwner OWNER =
         new HostfullyOwner(
             new HostfullyOwnerId(UUID.toString()),
+            Optional.of(new BigDecimal("0.2")),
             JsonParser.parseString(
                     """
-  {"uid": "%s"}
-                              """.formatted(UUID))
+  {"uid": "%s", "commissionRate": 20}
+                              """
+                        .formatted(UUID))
                 .getAsJsonObject());
 
     public static final HostfullyOwnerOrNobody OWNER_KNOWN =

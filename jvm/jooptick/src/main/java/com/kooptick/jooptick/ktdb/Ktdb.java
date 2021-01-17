@@ -462,7 +462,8 @@ WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
                             ht.createUpdate(
                                     """
 INSERT INTO client (
-  id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, hostfully_id
+  id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, hostfully_id,
+  management_rate
 ) VALUES (
   :id::uuid,
   :kooptian_id,
@@ -471,7 +472,8 @@ INSERT INTO client (
   :email,
   :mailing_address,
   :phone_number,
-  :hostfully_id
+  :hostfully_id,
+  :management_rate
 );\
 """)
                                 .bind("kooptian_id", kooptian.id())
@@ -482,6 +484,7 @@ INSERT INTO client (
                                 .bind("mailing_address", client.mailingAddress())
                                 .bind("phone_number", client.phoneNumber())
                                 .bind("hostfully_id", owner.id().value())
+                                .bind("management_rate", owner.managementRate())
                                 .execute();
                           })));
     }
@@ -779,7 +782,7 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
           h ->
               h.createQuery(
                       """
-SELECT id, hc.hostfully_id, first_name, last_name, email, mailing_address, phone_number, blob::text
+SELECT id, hc.hostfully_id, first_name, last_name, email, mailing_address, phone_number, management_rate, blob::text
 FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE client.kooptian_id = :kooptian_id
 """)
@@ -796,6 +799,7 @@ WHERE client.kooptian_id = :kooptian_id
                                   r.getString("phone_number")),
                               new HostfullyOwner(
                                   new HostfullyOwnerId(r.getString("hostfully_id")),
+                                  Optional.ofNullable(r.getBigDecimal("management_rate")),
                                   JsonParser.parseString(r.getString("blob")).getAsJsonObject())))
                   .collect(toImmutableMap(co -> co.owner, co -> co.client)));
     }

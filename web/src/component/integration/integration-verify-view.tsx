@@ -124,16 +124,18 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             </Gh>
             <UnownedRealtiesView onUpdate={onRealtyStateChange} />
             <Gh>
-              <Button
-                disabled={saving || (asSettings && numChosen === 0)}
-                onClick={() => {
-                  throw new Error("TD: Kooptian-side realty updates are going away")
-                }}
-                color={!complete ? "primary" : "secondary"}
-                variant={"contained"}
-              >
-                {asSettings ? "Save" : complete ? "Complete" : "Not Now"}
-              </Button>
+              {!asSettings && (
+                <Button
+                  disabled={saving}
+                  onClick={() => {
+                    router.push("/onboard/accounting").then()
+                  }}
+                  color={!complete ? "primary" : "secondary"}
+                  variant={"contained"}
+                >
+                  {asSettings ? "Save" : complete ? "Complete" : "Not Now"}
+                </Button>
+              )}
             </Gh>
             <Gh>
               {asSettings && (
