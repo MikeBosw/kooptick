@@ -113,7 +113,7 @@
     schema: public
     name: booking
   object_relationships:
-  - name: hostfully_booking_lead
+  - name: hostfully_booking_lead_version
     using:
       manual_configuration:
         remote_table:
@@ -122,7 +122,7 @@
         column_mapping:
           hostfully_lead_revision: revision
           hostfully_lead_id: hostfully_id
-  - name: hostfully_booking_order
+  - name: hostfully_booking_order_version
     using:
       manual_configuration:
         remote_table:
@@ -131,7 +131,7 @@
         column_mapping:
           hostfully_order_revision: revision
           hostfully_order_id: hostfully_id
-  - name: realty
+  - name: realty_version
     using:
       manual_configuration:
         remote_table:
@@ -169,7 +169,7 @@
       - hostfully_lead_revision
       - hostfully_order_revision
       filter:
-        realty:
+        realty_version:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
@@ -180,7 +180,7 @@
   - name: booking
     using:
       foreign_key_constraint_on: id
-  - name: hostfully_booking_lead
+  - name: hostfully_booking_lead_version
     using:
       manual_configuration:
         remote_table:
@@ -189,7 +189,7 @@
         column_mapping:
           hostfully_lead_revision: revision
           hostfully_lead_id: hostfully_id
-  - name: hostfully_booking_order
+  - name: hostfully_booking_order_version
     using:
       manual_configuration:
         remote_table:
@@ -198,7 +198,7 @@
         column_mapping:
           hostfully_order_revision: revision
           hostfully_order_id: hostfully_id
-  - name: realty
+  - name: realty_version
     using:
       manual_configuration:
         remote_table:
@@ -223,7 +223,7 @@
       - hostfully_lead_revision
       - hostfully_order_revision
       filter:
-        realty:
+        realty_version:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
@@ -506,7 +506,7 @@
     schema: public
     name: hostfully_booking_lead_revision
   array_relationships:
-  - name: bookings
+  - name: booking_versions
     using:
       manual_configuration:
         remote_table:
@@ -525,8 +525,8 @@
       - blob
       - import_ts
       filter:
-        bookings:
-          realty:
+        booking_versions:
+          realty_version:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
@@ -556,7 +556,7 @@
       - hostfully_lead_id
       filter:
         bookings:
-          realty:
+          realty_version:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
@@ -565,7 +565,7 @@
     schema: public
     name: hostfully_booking_order_revision
   array_relationships:
-  - name: bookings
+  - name: booking_versions
     using:
       manual_configuration:
         remote_table:
@@ -585,8 +585,8 @@
       - import_ts
       - hostfully_lead_id
       filter:
-        bookings:
-          realty:
+        booking_versions:
+          realty_version:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
@@ -701,7 +701,7 @@
   - name: client
     using:
       foreign_key_constraint_on: client_id
-  - name: default_booking_valuation
+  - name: default_booking_valuation_version
     using:
       manual_configuration:
         remote_table:
@@ -710,7 +710,7 @@
         column_mapping:
           default_booking_valuation_revision: revision
           default_booking_valuation_id: id
-  - name: invoice_valuation
+  - name: invoice_valuation_version
     using:
       manual_configuration:
         remote_table:
@@ -887,16 +887,7 @@
     schema: public
     name: invoice_booking
   object_relationships:
-  - name: booking
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_revision
-        column_mapping:
-          booking_revision: revision
-          booking_id: id
-  - name: booking_valuation
+  - name: booking_valuation_version
     using:
       manual_configuration:
         remote_table:
@@ -905,7 +896,16 @@
         column_mapping:
           booking_valuation_id: id
           booking_valuation_revision: revision
-  - name: invoice
+  - name: booking_version
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking_revision
+        column_mapping:
+          booking_revision: revision
+          booking_id: id
+  - name: invoice_version
     using:
       manual_configuration:
         remote_table:
@@ -926,7 +926,7 @@
   - role: kooptian
     permission:
       check:
-        invoice:
+        invoice_version:
           client:
             kooptian:
               username:
@@ -954,7 +954,7 @@
       - id
       - invoice_id
       filter:
-        invoice:
+        invoice_version:
           client:
             kooptian:
               username:
@@ -969,7 +969,7 @@
       - deleted_from_invoice
       - starting_at_invoice_revision
       filter:
-        invoice:
+        invoice_version:
           client:
             kooptian:
               username:
@@ -979,16 +979,7 @@
     schema: public
     name: invoice_booking_revision
   object_relationships:
-  - name: booking
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_revision
-        column_mapping:
-          booking_revision: revision
-          booking_id: id
-  - name: booking_valuation
+  - name: booking_valuation_version
     using:
       manual_configuration:
         remote_table:
@@ -997,7 +988,19 @@
         column_mapping:
           booking_valuation_id: id
           booking_valuation_revision: revision
-  - name: invoice
+  - name: booking_version
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: booking_revision
+        column_mapping:
+          booking_revision: revision
+          booking_id: id
+  - name: invoice_booking
+    using:
+      foreign_key_constraint_on: id
+  - name: invoice_version
     using:
       manual_configuration:
         remote_table:
@@ -1006,9 +1009,6 @@
         column_mapping:
           starting_at_invoice_revision: revision
           invoice_id: id
-  - name: invoice_booking
-    using:
-      foreign_key_constraint_on: id
 - table:
     schema: public
     name: invoice_revision
@@ -1266,7 +1266,7 @@
       cleaning_fee_cents: cleaningFeeCents
       custom_cleaning_fee_cents: customCleaningFeeCents
   object_relationships:
-  - name: client
+  - name: client_version
     using:
       manual_configuration:
         remote_table:
