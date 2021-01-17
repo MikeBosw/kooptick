@@ -28,7 +28,7 @@ public record HostfullyOwner(
       return Optional.of(
           BigDecimal.valueOf(100)
               .subtract(blob.get("commissionRate").getAsBigDecimal())
-              .divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP));
+              .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
     }
     return Optional.empty();
   }

@@ -422,8 +422,8 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
       this.kooptian = kooptian;
     }
 
-    public void createClientsIfAbsent(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
-      logger.atInfo().log("ensuring existence of %s's %s clients", kooptian, clientByOwner.size());
+    public void upsertClients(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
+      logger.atInfo().log("upserting %s clients for %s", clientByOwner.size(), kooptian);
       jdbi.useHandle(
           z ->
               clientByOwner.forEach(
@@ -443,7 +443,7 @@ ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb;\
                                 ht
                                     .createQuery(
                                         """
-SELECT COUNT(*) FROM hostfully_client
+SELECT c.id FROM hostfully_client
 INNER JOIN client c on hostfully_client.hostfully_id = c.hostfully_id
 INNER JOIN kooptian k on c.kooptian_id = k.id
 WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
@@ -453,12 +453,10 @@ WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
                                     .bind("first_name", client.firstName())
                                     .bind("last_name", client.lastName())
                                     .bind("email", client.email())
-                                    .mapTo(Integer.class)
+                                    .mapTo(UUID.class)
                                     .stream()
                                     .findFirst();
-                            if (existing.orElseThrow() > 0) {
-                              return;
-                            }
+                            UUID clientId = existing.orElse(client.id());
                             ht.createUpdate(
                                     """
 INSERT INTO client (
@@ -474,10 +472,12 @@ INSERT INTO client (
   :phone_number,
   :hostfully_id,
   :management_rate
-);\
+)
+ON CONFLICT (id) DO UPDATE SET management_rate = :management_rate
+;\
 """)
                                 .bind("kooptian_id", kooptian.id())
-                                .bind("id", client.id())
+                                .bind("id", clientId)
                                 .bind("last_name", client.lastName())
                                 .bind("first_name", client.firstName())
                                 .bind("email", client.email())
@@ -489,8 +489,8 @@ INSERT INTO client (
                           })));
     }
 
-    public void createOrUpdateRealties(ImmutableMap<HostfullyProperty, Realty> realtyByProperty) {
-      logger.atInfo().log("creating (up to) %s realties for %s", realtyByProperty.size(), kooptian);
+    public void upsertRealties(ImmutableMap<HostfullyProperty, Realty> realtyByProperty) {
+      logger.atInfo().log("upserting %s realties for %s", realtyByProperty.size(), kooptian);
       jdbi.useHandle(
           h ->
               h.useTransaction(
@@ -619,10 +619,10 @@ hostfully_id
           || oldRealty.realty().disabledByVendor() != newRealty.disabledByVendor();
     }
 
-    public void createOrUpdateBookings(
+    public void upsertBookings(
         Realty realty, ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
       logger.atInfo().log(
-          "creating (up to) %s bookings for realty %s for %s",
+          "upserting %s bookings for realty %s for %s",
           bookingByLeadAndOrder.size(), realty.id(), kooptian);
 
       jdbi.useHandle(
@@ -711,6 +711,11 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
                       var bookingBatch =
                           t.prepareBatch(
                               """
+-- noinspection SqlInsertValues
+/*
+the reason we disable SqlInsertValues is that we have a postgres trigger for finding and injecting
+the latest revisions for realty, lead, and order.
+*/
 INSERT INTO booking (id, start_ts, end_ts, realty_id, hostfully_lead_id, hostfully_order_id)
 VALUES (:id, :start_ts, :end_ts, :realty_id, :hostfully_lead_id, :hostfully_order_id)
 ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET

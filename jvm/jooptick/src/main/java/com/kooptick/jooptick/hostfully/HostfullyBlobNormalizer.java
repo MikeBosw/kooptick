@@ -117,14 +117,14 @@ final class HostfullyBlobNormalizer {
     ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(kooptian, blob);
     ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
         toRealties(kooptian, blob, clientByOwner);
-    db.of(kooptian).createClientsIfAbsent(clientByOwner);
-    db.of(kooptian).createOrUpdateRealties(realtyByProperty);
+    db.of(kooptian).upsertClients(clientByOwner);
+    db.of(kooptian).upsertRealties(realtyByProperty);
     realtyByProperty.forEach(
         (property, realty) -> {
           ImmutableBiMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
               toBookings(realty, property);
           notifyAdminIfConflictsExist(kooptian, realty, property, bookingByLeadAndOrder);
-          db.of(kooptian).createOrUpdateBookings(realty, bookingByLeadAndOrder);
+          db.of(kooptian).upsertBookings(realty, bookingByLeadAndOrder);
         });
   }
 

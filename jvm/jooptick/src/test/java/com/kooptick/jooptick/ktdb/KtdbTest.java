@@ -77,10 +77,10 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createBookingsIfAbsent_absentBooking_bookingInserted() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
 
-    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    ktdb.upsertBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
     int resultOrderRevisions = countHostfullyOrderRevisions();
@@ -93,9 +93,9 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createBookingsIfAbsent_alteredLead_leadUpdated() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
     assertThat(ktdb.getBookingHostfully(LEAD.id()))
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
@@ -103,7 +103,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         new HostfullyLead(
             LEAD.blob().withProperty("extraInfo", "something added").getAsJsonObject());
 
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
@@ -117,14 +117,14 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createBookingsIfAbsent_unchangedLeadNoOrder_nothingDone() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
     assertThat(ktdb.getBookingHostfully(LEAD.id()))
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
 
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
@@ -138,9 +138,9 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createBookingsIfAbsent_unchangedLeadAlteredOrder_orderUpdated() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER)), BOOKING));
     assertThat(ktdb.getBookingHostfully(LEAD.id()))
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
@@ -148,7 +148,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         new HostfullyOrder(
             ORDER.orderId(), LEAD.id(), ORDER.blob().withProperty("extraInfo", "something added"));
 
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(modified)), BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
@@ -162,14 +162,14 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createBookingsIfAbsent_unchangedLeadCreatedOrder_orderInserted() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
-    ktdb.createOrUpdateBookings(
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
     Optional<FromDb.BookingHostfully> before = ktdb.getBookingHostfully(LEAD.id());
     assertThat(before).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
 
-    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    ktdb.upsertBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
     int resultOrderRevisions = countHostfullyOrderRevisions();
@@ -182,13 +182,13 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createBookingsIfAbsent_unchangedLeadUnchangedOrder_nothingDone() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
-    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
     Optional<FromDb.BookingHostfully> before = ktdb.getBookingHostfully(LEAD.id());
     assertThat(before).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
 
-    ktdb.createOrUpdateBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
+    ktdb.upsertBookings(REALTY, ImmutableMap.of(LEAD_AND_ORDER, BOOKING));
     Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
     int resultLeadRevisionCount = countHostfullyLeadRevisions();
     int resultOrderRevisionCount = countHostfullyOrderRevisions();
@@ -201,10 +201,10 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createRealtiesIfAbsent_newRealty_realtyInserted() {
     assertThat(ktdb.getRealtiesHostfully()).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     var expected = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), PROPERTY.blob().orElseThrow());
 
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
     Optional<FromDb.RealtyHostfully> result = ktdb.getRealtyHostfully(PROPERTY.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
@@ -217,12 +217,12 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createRealtiesIfAbsent_unchanged_nothingDone() {
     assertThat(ktdb.getRealtiesHostfully()).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     var expected = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), PROPERTY.blob().orElseThrow());
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
     assertThat(ktdb.getRealtyHostfully(PROPERTY.id())).hasValue(expected);
 
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
     Optional<FromDb.RealtyHostfully> result = ktdb.getRealtyHostfully(PROPERTY.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
@@ -235,15 +235,15 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createRealtiesIfAbsent_changedRealtyName_realtyUpdated() {
     assertThat(ktdb.getRealtiesHostfully()).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     var before = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), PROPERTY.blob().orElseThrow());
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
     assertThat(ktdb.getRealtyHostfully(PROPERTY.id())).hasValue(before);
     var property = PROPERTY.withBlob(PROPERTY.blob().orElseThrow().withProperty("a", "b"));
     var realty = REALTY.withName("foo");
     var expected = new FromDb.RealtyHostfully(realty, PROPERTY.id(), property.blob().orElseThrow());
 
-    ktdb.createOrUpdateRealties(ImmutableMap.of(property, realty));
+    ktdb.upsertRealties(ImmutableMap.of(property, realty));
     Optional<FromDb.RealtyHostfully> result = ktdb.getRealtyHostfully(PROPERTY.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
 
@@ -254,14 +254,14 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   @Test
   void createRealtiesIfAbsent_changedPropertyBlob_blobUpdated() {
     assertThat(ktdb.getRealtiesHostfully()).isEmpty();
-    ktdb.createClientsIfAbsent(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     var vanilla = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), PROPERTY.blob().orElseThrow());
-    ktdb.createOrUpdateRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
     assertThat(ktdb.getRealtyHostfully(PROPERTY.id())).hasValue(vanilla);
     var property = PROPERTY.withBlob(PROPERTY.blob().orElseThrow().withProperty("new info", 5));
     var expected = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), property.blob().orElseThrow());
 
-    ktdb.createOrUpdateRealties(ImmutableMap.of(property, REALTY));
+    ktdb.upsertRealties(ImmutableMap.of(property, REALTY));
     Optional<FromDb.RealtyHostfully> result = ktdb.getRealtyHostfully(PROPERTY.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();

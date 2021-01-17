@@ -407,7 +407,9 @@ public final class IntegrationScheduler {
             return latestState;
           });
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
-        logger.atInfo().log("import terminated: %s", ourTaskUpdate.importState().withoutFailures());
+        logger.atInfo().log(
+            "import terminated for %s: %s",
+            ourTaskUpdate.request().kooptian(), ourTaskUpdate.importState().withoutFailures());
         bus.post(new ImportTerminated(ourTaskUpdate));
       }
     }
