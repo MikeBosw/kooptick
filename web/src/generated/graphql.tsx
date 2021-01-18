@@ -16319,35 +16319,6 @@ export type StreamClientsSubscription = { readonly __typename?: "subscription_ro
   >
 }
 
-export type UpdateClientMutationVariables = Exact<{
-  username: Scalars["String"]
-  id: Scalars["uuid"]
-  prefs?: Maybe<Scalars["jsonb"]>
-  default_booking_valuation_id?: Maybe<Scalars["uuid"]>
-  named_fee_formulas: Scalars["jsonb"]
-  net_income_formula: Scalars["jsonb"]
-}>
-
-export type UpdateClientMutation = { readonly __typename?: "mutation_root" } & {
-  readonly update_client?: Maybe<
-    { readonly __typename?: "client_mutation_response" } & {
-      readonly returning: ReadonlyArray<
-        { readonly __typename?: "client" } & Pick<
-          Client,
-          "prefs" | "management_rate" | "default_booking_valuation_id"
-        >
-      >
-    }
-  >
-  readonly update_booking_valuation?: Maybe<
-    { readonly __typename?: "booking_valuation_mutation_response" } & {
-      readonly returning: ReadonlyArray<
-        { readonly __typename?: "booking_valuation" } & Pick<BookingValuation, "id">
-      >
-    }
-  >
-}
-
 export type StreamBookingCountSubscriptionVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -17557,76 +17528,6 @@ export function useStreamClientsSubscription(
 }
 export type StreamClientsSubscriptionHookResult = ReturnType<typeof useStreamClientsSubscription>
 export type StreamClientsSubscriptionResult = Apollo.SubscriptionResult<StreamClientsSubscription>
-export const UpdateClientDocument = gql`
-  mutation UpdateClient(
-    $username: String!
-    $id: uuid!
-    $prefs: jsonb
-    $default_booking_valuation_id: uuid
-    $named_fee_formulas: jsonb!
-    $net_income_formula: jsonb!
-  ) {
-    update_client(
-      where: { id: { _eq: $id } }
-      _set: { prefs: $prefs, default_booking_valuation_id: $default_booking_valuation_id }
-    ) {
-      returning {
-        prefs
-        management_rate
-        default_booking_valuation_id
-      }
-    }
-    update_booking_valuation(
-      where: { isPlaceholder: { _eq: true }, kooptian: { username: { _eq: $username } } }
-      _set: { named_fee_formulas: $named_fee_formulas, net_income_formula: $net_income_formula }
-    ) {
-      returning {
-        id
-      }
-    }
-  }
-`
-export type UpdateClientMutationFn = Apollo.MutationFunction<
-  UpdateClientMutation,
-  UpdateClientMutationVariables
->
-
-/**
- * __useUpdateClientMutation__
- *
- * To run a mutation, you first call `useUpdateClientMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateClientMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [updateClientMutation, { data, loading, error }] = useUpdateClientMutation({
- *   variables: {
- *      username: // value for 'username'
- *      id: // value for 'id'
- *      prefs: // value for 'prefs'
- *      default_booking_valuation_id: // value for 'default_booking_valuation_id'
- *      named_fee_formulas: // value for 'named_fee_formulas'
- *      net_income_formula: // value for 'net_income_formula'
- *   },
- * });
- */
-export function useUpdateClientMutation(
-  baseOptions?: Apollo.MutationHookOptions<UpdateClientMutation, UpdateClientMutationVariables>
-) {
-  return Apollo.useMutation<UpdateClientMutation, UpdateClientMutationVariables>(
-    UpdateClientDocument,
-    baseOptions
-  )
-}
-export type UpdateClientMutationHookResult = ReturnType<typeof useUpdateClientMutation>
-export type UpdateClientMutationResult = Apollo.MutationResult<UpdateClientMutation>
-export type UpdateClientMutationOptions = Apollo.BaseMutationOptions<
-  UpdateClientMutation,
-  UpdateClientMutationVariables
->
 export const StreamBookingCountDocument = gql`
   subscription StreamBookingCount($username: String!) {
     hostfully_booking_order_aggregate(
