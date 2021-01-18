@@ -38,11 +38,7 @@ const ClientManagementRateEditor: React.FunctionComponent<{
     return <span />
   }
 
-  return (
-    <div>
-      <ManagementRateEditorGotcha client={client} />
-    </div>
-  )
+  return <ManagementRateEditorGotcha client={client} />
 }
 
 const ClientPage: React.FunctionComponent = () => {
@@ -73,7 +69,7 @@ const ClientPage: React.FunctionComponent = () => {
                 />
               </Gh>
               <Gh left>
-                <div style={{ paddingLeft: "12px" }}>
+                <div>
                   <WithEntity
                     meta={ClientRenderMeta.create()}
                     useStream={useClientStream}

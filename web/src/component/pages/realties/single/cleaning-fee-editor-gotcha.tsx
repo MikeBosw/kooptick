@@ -13,7 +13,7 @@ import Realty from "../../../../entity/realty"
 
 const useStyles = makeStyles((theme: Theme) => ({
   announcementText: {
-    fontSize: theme.typography.pxToRem(18),
+    fontSize: theme.typography.pxToRem(16),
     color: theme.palette.text.secondary,
   },
   announcementHelperText: {
@@ -36,15 +36,15 @@ const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty
       <Announce
         open={showCleaningFeeExplanation}
         onClose={() => setShowCleaningFeeExplanation(false)}
-        title={"Edit Management Rate"}
+        title={"Cleaning Fee from Hostfully"}
       >
         <span className={classes.announcementText}>
           <Gv>
-            <Gh left>{"First, update this property's Cleaning Fee using Hostfully."}</Gh>
+            <Gh left>{"To edit the Cleaning Fee, you'll need to set it in Hostfully."}</Gh>
             <span />
             <span />
             <Gh left>
-              You can load your latest Hostfully settings using the <Sync color={"secondary"} />{" "}
+              Then you can load your change here using the <Sync color={"secondary"} /> (refresh)
               button.
             </Gh>
           </Gv>

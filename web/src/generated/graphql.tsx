@@ -16130,6 +16130,7 @@ export type VendorImportStateVarianceOrderBy = {
 
 export type InsertOrGetKooptianMutationVariables = Exact<{
   username: Scalars["String"]
+  prefs: Scalars["jsonb"]
 }>
 
 export type InsertOrGetKooptianMutation = { readonly __typename?: "mutation_root" } & {
@@ -16322,7 +16323,6 @@ export type UpdateClientMutationVariables = Exact<{
   username: Scalars["String"]
   id: Scalars["uuid"]
   prefs?: Maybe<Scalars["jsonb"]>
-  management_rate?: Maybe<Scalars["numeric"]>
   default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   named_fee_formulas: Scalars["jsonb"]
   net_income_formula: Scalars["jsonb"]
@@ -16993,9 +16993,9 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
 }
 
 export const InsertOrGetKooptianDocument = gql`
-  mutation InsertOrGetKooptian($username: String!) {
+  mutation InsertOrGetKooptian($username: String!, $prefs: jsonb!) {
     insert_kooptian(
-      objects: { username: $username }
+      objects: { username: $username, prefs: $prefs }
       on_conflict: { constraint: kooptian_username_key, update_columns: [username] }
     ) {
       returning {
@@ -17023,6 +17023,7 @@ export type InsertOrGetKooptianMutationFn = Apollo.MutationFunction<
  * const [insertOrGetKooptianMutation, { data, loading, error }] = useInsertOrGetKooptianMutation({
  *   variables: {
  *      username: // value for 'username'
+ *      prefs: // value for 'prefs'
  *   },
  * });
  */
@@ -17561,18 +17562,13 @@ export const UpdateClientDocument = gql`
     $username: String!
     $id: uuid!
     $prefs: jsonb
-    $management_rate: numeric
     $default_booking_valuation_id: uuid
     $named_fee_formulas: jsonb!
     $net_income_formula: jsonb!
   ) {
     update_client(
       where: { id: { _eq: $id } }
-      _set: {
-        management_rate: $management_rate
-        prefs: $prefs
-        default_booking_valuation_id: $default_booking_valuation_id
-      }
+      _set: { prefs: $prefs, default_booking_valuation_id: $default_booking_valuation_id }
     ) {
       returning {
         prefs
@@ -17611,7 +17607,6 @@ export type UpdateClientMutationFn = Apollo.MutationFunction<
  *      username: // value for 'username'
  *      id: // value for 'id'
  *      prefs: // value for 'prefs'
- *      management_rate: // value for 'management_rate'
  *      default_booking_valuation_id: // value for 'default_booking_valuation_id'
  *      named_fee_formulas: // value for 'named_fee_formulas'
  *      net_income_formula: // value for 'net_income_formula'

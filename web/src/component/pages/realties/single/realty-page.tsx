@@ -32,7 +32,6 @@ const RealtyPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Gv>
-        <Gh>TD: hey Mike/Nia. This page is ugly. Will complete it later.</Gh>
         <Card>
           <CardHeader title={"Property Settings"} />
           <CardContent>

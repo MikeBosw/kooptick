@@ -13,7 +13,7 @@ import ContainedIconButton from "../contained-icon-button"
 
 const useStyles = makeStyles((theme: Theme) => ({
   announcementText: {
-    fontSize: theme.typography.pxToRem(18),
+    fontSize: theme.typography.pxToRem(16),
     color: theme.palette.text.secondary,
   },
   announcementHelperText: {
@@ -36,15 +36,20 @@ const ManagementRateEditorGotcha: React.FunctionComponent<{ client: Client }> = 
       <Announce
         open={showManagementRateExplanation}
         onClose={() => setShowManagementRateExplanation(false)}
-        title={"Edit Management Rate"}
+        title={"Management Rate from Hostfully"}
       >
         <span className={classes.announcementText}>
           <Gv>
-            <Gh left>{"First, update this client's Commission Rate using Hostfully."}</Gh>
+            <Gh left>
+              <span>
+                {"To edit this, you'll need to go to Hostfully and set the "}
+                <b>Commission Rate</b>.
+              </span>
+            </Gh>
             <span />
             <span />
             <Gh left>
-              You can load your latest Hostfully settings using the <Sync color={"secondary"} />{" "}
+              Then you can load your change here using the <Sync color={"secondary"} /> (refresh)
               button.
             </Gh>
           </Gv>

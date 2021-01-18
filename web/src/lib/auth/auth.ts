@@ -6,13 +6,16 @@ import { getOrCreateKtgClient, KtgClient } from "../ktg/ktg"
 import gql from "graphql-tag"
 import { InsertOrGetKooptianMutation } from "../../generated/graphql"
 import { AUTH0_BYPASS } from "./auth-dev"
+import { createEmptyKooptianPrefs } from "../../entity/kooptian-prefs"
 
 const AUTH0_AUDIENCE = `${process.env.NEXT_PUBLIC_AUTH0_AUDIENCE}`
 
+// we update the username because it results in an id being returned. the username isn't actually
+// changed; the update only triggers on a row where the username conflicts.
 const CREATE_OR_GET_KOOPTIAN = gql`
-  mutation InsertOrGetKooptian($username: String!) {
+  mutation InsertOrGetKooptian($username: String!, $prefs: jsonb!) {
     insert_kooptian(
-      objects: { username: $username }
+      objects: { username: $username, prefs: $prefs }
       on_conflict: { constraint: kooptian_username_key, update_columns: [username] }
     ) {
       returning {
@@ -214,7 +217,7 @@ class AuthImpl implements Auth {
     })
     const { data, errors } = await ktg.mutate<InsertOrGetKooptianMutation>({
       mutation: CREATE_OR_GET_KOOPTIAN,
-      variables: { username },
+      variables: { username, prefs: createEmptyKooptianPrefs() },
     })
     if (errors?.length) {
       throw new Error(`could not find or create id for Kooptian ${username}: ${errors}`)
