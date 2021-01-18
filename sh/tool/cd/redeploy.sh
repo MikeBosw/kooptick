@@ -1,13 +1,11 @@
 #!/usr/bin/env sh
 
-set -eu
+set -eux
 
 # shellcheck disable=SC1090
 . "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
 
 sh_import docker/docker_compose
-
-cd "${REPO}"
 
 DEPLOY_COMMIT_PATH="${REPO}/deploy-commit.secret"
 
@@ -16,7 +14,7 @@ if [ ! -f "${DEPLOY_COMMIT_PATH}" ]; then
 fi
 
 OLD_COMMIT="$(cat "${DEPLOY_COMMIT_PATH}")"
-git pull | (grep -v 'Already up to date' || true)
+(cd "${REPO}"; git pull) | (grep -v 'Already up to date' || true)
 NEW_COMMIT="$(git rev-parse HEAD)"
 
 if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
@@ -54,4 +52,4 @@ fi
 
 echo "${NEW_COMMIT}" > "${DEPLOY_COMMIT_PATH}"
 
-set +eu
+set +eux
