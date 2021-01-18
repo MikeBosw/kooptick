@@ -1,19 +1,13 @@
-import { gql, useMutation } from "@apollo/client"
+import { gql } from "@apollo/client"
 import Kooptian from "../../entity/kooptian"
 import Client from "../../entity/client"
 import { KtgResult } from "../ktg/ktg"
-import {
-  InitClientsQuery,
-  UpdateClientMutation,
-  UpdateClientMutationVariables,
-} from "../../generated/graphql"
+import { InitClientsQuery } from "../../generated/graphql"
 import { clientFromKtg } from "./transform/client-transform"
 import { useStream } from "./data-ops"
-import JsonSafe from "../json-safe"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import { be } from "../nulls"
-import { useAuth } from "../auth/auth-context"
 
 export type KooptianClients = {
   readonly kooptian: Kooptian
@@ -81,36 +75,6 @@ const STREAM_CLIENTS = gql`
   }
 `
 
-const UPDATE_CLIENT = gql`
-  mutation UpdateClient(
-    $username: String!
-    $id: uuid!
-    $prefs: jsonb
-    $default_booking_valuation_id: uuid
-    $named_fee_formulas: jsonb!
-    $net_income_formula: jsonb!
-  ) {
-    update_client(
-      where: { id: { _eq: $id } }
-      _set: { prefs: $prefs, default_booking_valuation_id: $default_booking_valuation_id }
-    ) {
-      returning {
-        prefs
-        management_rate
-        default_booking_valuation_id
-      }
-    }
-    update_booking_valuation(
-      where: { isPlaceholder: { _eq: true }, kooptian: { username: { _eq: $username } } }
-      _set: { named_fee_formulas: $named_fee_formulas, net_income_formula: $net_income_formula }
-    ) {
-      returning {
-        id
-      }
-    }
-  }
-`
-
 export const useClientStream = (): KtgResult<KooptianClients> => {
   return useStream<InitClientsQuery, KooptianClients>(
     "clients",
@@ -133,52 +97,4 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
       }
     }
   )
-}
-
-export const useUpdateClient = (): ((
-  value: Client,
-  bookingValuation: BookingValuation
-) => Promise<Client>) => {
-  const { kooptian } = useAuth()
-  const [doUpdate] = useMutation<UpdateClientMutation, UpdateClientMutationVariables>(
-    UPDATE_CLIENT,
-    {
-      optimisticResponse: (vars) => {
-        return {
-          __typename: "mutation_root",
-          update_client: {
-            __typename: "client_mutation_response",
-            returning: [
-              {
-                __typename: "client",
-                management_rate: vars.management_rate,
-                prefs: vars.prefs,
-              },
-            ],
-          },
-        }
-      },
-    }
-  )
-  return async (value, bookingValuation) => {
-    if (!kooptian) {
-      throw new Error("non-logged-in kooptian was invited to update a client")
-    }
-    console.log(`updating client ${value.name}`)
-    const { data, errors } = await doUpdate({
-      variables: {
-        id: value.id,
-        prefs: undefined,
-        default_booking_valuation_id: bookingValuation.id,
-        username: kooptian.username,
-        named_fee_formulas: bookingValuation.namedFees,
-        net_income_formula: bookingValuation.netIncome,
-      },
-    })
-    const result = data?.update_client?.returning[0]
-    if (errors || !result) {
-      throw new Error(`error updating client: ${JsonSafe.stringify(errors)}`)
-    }
-    return { ...value, managementRate: result.management_rate }
-  }
 }
