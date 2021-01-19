@@ -110,7 +110,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
     title = `You have no ${meta.words.plural}.`
   }
   const subtitle = (parent && asEntity(parent)?.name) || undefined
-  const showGroupActions = create && (!!entities?.length || allowEmptyTable)
+  const showGroupActions = !!(create || groupActions) && (!!entities?.length || allowEmptyTable)
   const tableContainerClass = embed ? classes.entityViewEmbedded : classes.entityView
   return (
     <div className={joinTheTruthy([tableContainerClass, className])}>
@@ -126,12 +126,14 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
           {showGroupActions && (
             <Gh right>
               {groupActions}
-              <ContainedTextButton
-                onClick={() => router.push(getCreateRoute(meta)).then()}
-                color={"secondary"}
-              >
-                New
-              </ContainedTextButton>
+              {create && (
+                <ContainedTextButton
+                  onClick={() => router.push(getCreateRoute(meta)).then()}
+                  color={"secondary"}
+                >
+                  New
+                </ContainedTextButton>
+              )}
             </Gh>
           )}
           <Grid item>

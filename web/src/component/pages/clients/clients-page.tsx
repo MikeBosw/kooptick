@@ -6,8 +6,11 @@ import Client from "../../../entity/client"
 import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
 import { getClients } from "../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../entity-render/client-render"
+import ContainedTextButton from "../../contained-text-button"
+import { useLoadingRouter } from "../../../lib/route/loading-router"
 
 const ClientsPage: React.FunctionComponent = () => {
+  const { goToRoute } = useLoadingRouter("from-clients-page-to-reports-page")
   return (
     <Layout restricted={true}>
       <Grid
@@ -22,6 +25,11 @@ const ClientsPage: React.FunctionComponent = () => {
           <EntityView<Client, KooptianClients>
             useStream={useClientStream}
             getEntities={getClients}
+            groupActions={
+              <ContainedTextButton onClick={() => goToRoute("/reports")}>
+                Reports
+              </ContainedTextButton>
+            }
             fields={["firstName", "lastName", "email"]}
             meta={ClientRenderMeta.create()}
           />

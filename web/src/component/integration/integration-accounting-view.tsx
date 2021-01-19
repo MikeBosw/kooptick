@@ -64,6 +64,21 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
       !prefs,
     [loading, defaultBookingValuation, defaultDisbursementValuation, defaultChargebackValuation]
   )
+  if (
+    !loading ||
+    !defaultBookingValuation ||
+    !defaultDisbursementValuation ||
+    !defaultChargebackValuation ||
+    !prefs
+  ) {
+    console.log("awaiting something", {
+      loading,
+      defaultBookingValuation,
+      defaultDisbursementValuation,
+      defaultChargebackValuation,
+      prefs,
+    })
+  }
   const computeDirection = (hasChargeback: boolean, hasDisbursement: boolean) => {
     return hasChargeback && hasDisbursement
       ? "both"

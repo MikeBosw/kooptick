@@ -5,6 +5,7 @@ import {
   AccordionSummary,
   Card,
   CardContent,
+  FormHelperText,
   Theme,
   Typography,
 } from "@material-ui/core"
@@ -165,6 +166,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   setActivityRendered={setActivityRendered}
                   nameRef={nameRef}
                 />
+                <FormHelperText>Tip: the Client Owes amount can be negative.</FormHelperText>
                 {(activityBases?.length || undefined) && (
                   <Gh>{"To reuse a past item, select it here."}</Gh>
                 )}
