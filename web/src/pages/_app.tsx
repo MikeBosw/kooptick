@@ -25,6 +25,7 @@ class Kooptick extends React.Component<
   { alertState: AlertState; authState: AuthState; loadingState: LoadingState }
 > {
   private readonly services: { alerter: Alerter; auth: Auth }
+  private unmounting = false
 
   constructor(props: Readonly<AppProps>) {
     super(props)
@@ -38,7 +39,12 @@ class Kooptick extends React.Component<
       (alerts) => setState({ alertState: { alerts, alerter } }),
       () => auth.state.kooptian
     )
-    const loadingGate = new LoadingGate((loadingState) => setState({ loadingState }))
+    const loadingGate = new LoadingGate((loadingState) => {
+      if (this.unmounting) {
+        return
+      }
+      setState({ loadingState })
+    })
     this.state = {
       alertState: { alerts: [], alerter: alerter },
       authState: auth.state,
@@ -56,6 +62,10 @@ class Kooptick extends React.Component<
     }
     const authState = this.services.auth.state
     this.setState({ authState })
+  }
+
+  componentWillUnmount(): void {
+    this.unmounting = true
   }
 
   render(): JSX.Element {

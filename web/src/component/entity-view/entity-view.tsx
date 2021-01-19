@@ -1,6 +1,6 @@
-import React, { ReactElement } from "react"
+import React, { ReactElement, ReactNode } from "react"
 import { BasicColumn, BasicTable, BasicTableProps } from "../basic-table/basic-table"
-import { Button, Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
+import { Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { getCreateRoute, useViewEntity } from "../../lib/route/route"
 import {
@@ -23,6 +23,7 @@ import { useRouter } from "next/router"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
+import ContainedTextButton from "../contained-text-button"
 
 const useStyles = makeStyles((theme: Theme) => ({
   entityView: {
@@ -47,6 +48,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   meta,
   parent,
   create,
+  groupActions,
+  allowEmptyTable,
   embed,
   untitled,
   onRowClick,
@@ -107,13 +110,10 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
     title = `You have no ${meta.words.plural}.`
   }
   const subtitle = (parent && asEntity(parent)?.name) || undefined
+  const showGroupActions = create && (!!entities?.length || allowEmptyTable)
+  const tableContainerClass = embed ? classes.entityViewEmbedded : classes.entityView
   return (
-    <div
-      className={joinTheTruthy([
-        embed ? classes.entityViewEmbedded : classes.entityView,
-        className,
-      ])}
-    >
+    <div className={joinTheTruthy([tableContainerClass, className])}>
       <Wrap
         when={!embed}
         wrapper={({ children }) => (
@@ -123,15 +123,15 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
         )}
       >
         <Gv>
-          {create && !!entities?.length && (
+          {showGroupActions && (
             <Gh right>
-              <Button
+              {groupActions}
+              <ContainedTextButton
                 onClick={() => router.push(getCreateRoute(meta)).then()}
-                variant={"contained"}
                 color={"secondary"}
               >
                 New
-              </Button>
+              </ContainedTextButton>
             </Gh>
           )}
           <Grid item>
@@ -149,6 +149,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
               noHeader={noLabels}
               selectionState={selectionState}
               selectableRows={!!selectionState}
+              keepExpandedIfEmpty={allowEmptyTable}
               {...tableProps}
             />
           </Grid>
@@ -179,6 +180,8 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = {
   meta: EntityMeta<T>
   embed?: boolean
   create?: boolean
+  groupActions?: ReactNode
+  allowEmptyTable?: boolean
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   noLabels?: boolean
@@ -216,6 +219,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   fields,
   meta,
   create,
+  allowEmptyTable,
+  groupActions,
   embed,
   untitled,
   onRowClick,
@@ -240,6 +245,8 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
       entities={entities}
       fields={fields}
       meta={meta}
+      allowEmptyTable={allowEmptyTable}
+      groupActions={groupActions}
       embed={embed === true}
       untitled={untitled === undefined ? !!embed : untitled}
       onRowClick={onRowClick}

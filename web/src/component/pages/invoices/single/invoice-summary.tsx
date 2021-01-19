@@ -84,7 +84,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
         onCancel={() => setShowEditLogoConfirmation(false)}
         title={"Edit Logo"}
       >
-        To edit your invoice logo, you will be taken to the Settings page.
+        You will now be taken to the Settings page.
       </Confirm>
       {invoice && (
         <Gh>

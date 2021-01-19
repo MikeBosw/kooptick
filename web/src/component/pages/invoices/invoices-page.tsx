@@ -11,6 +11,9 @@ import ContainedIconButton from "../../contained-icon-button"
 import { makeStyles } from "@material-ui/core/styles"
 import { FormControlLabel, Switch, Theme } from "@material-ui/core"
 import InvoiceComposite from "../../../entity/invoice-composite"
+import ContainedTextButton from "../../contained-text-button"
+import { useRouter } from "next/router"
+import { useLoadingEffect } from "../../../lib/loading/loading-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   slightlyWideButton: {
@@ -45,7 +48,10 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
 }
 
 const InvoicesPage: React.FunctionComponent = () => {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
+  useLoadingEffect("from-invoices-page-to-reports-page", isLoading, [isLoading])
   const toggleShowArchived = () => {
     setShowArchived(!showArchived)
   }
@@ -58,6 +64,17 @@ const InvoicesPage: React.FunctionComponent = () => {
           fields={["name", "client"]}
           meta={InvoiceCompositeRenderMeta.create()}
           create
+          allowEmptyTable
+          groupActions={
+            <ContainedTextButton
+              onClick={() => {
+                setIsLoading(true)
+                router.push("/reports")
+              }}
+            >
+              Reports
+            </ContainedTextButton>
+          }
           tableProps={{
             actionsComponent: InvoiceActions,
             filter: (i) => showArchived || !i.archived,

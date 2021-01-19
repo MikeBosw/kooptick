@@ -202,6 +202,8 @@ function EnhancedTableHead<RowData extends Entity<RowData>, C = RowData>(
         )}
         {headCells
           .filter((headCell) => !headCell.hidden)
+          // the column widths wiggle about when there's an empty data set, so show just the first
+          .filter((headCell, i) => rowCount > 0 || i === 0)
           .map((headCell) => (
             <TableCell
               key={`${headCell.key || headCell.field}`}
@@ -328,6 +330,7 @@ export type BasicTableProps<T extends Entity<T>, RowState = T> = {
 
 type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> & {
   columns: BasicColumn<T, C>[]
+  keepExpandedIfEmpty?: boolean
   title?: string
   subtitle?: string
   rows: ReadonlyArray<T>
@@ -481,6 +484,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   actionsComponent: ActionsComponent,
   filter,
   filterComponent,
+  keepExpandedIfEmpty,
 }: BasicTableDefaultProps<RowData, C>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
@@ -612,7 +616,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
     return !!row && selected.map((r) => r.id).indexOf(row.id) !== -1
   }
 
-  const emptyRows =
+  const numEmptyRows =
     rowsPerPage >= rows.length
       ? 0
       : rowsPerPage - Math.min(rowsPerPage, rows.length - page * rowsPerPage)
@@ -627,7 +631,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
         subtitle={subtitle || ""}
         filterComponent={rowsUnfiltered.length ? filterComponent : undefined}
       />
-      {(rows.length || undefined) && (
+      {(rows.length || keepExpandedIfEmpty || undefined) && (
         <Card variant={"outlined"} className={bodyClass} onMouseEnter={showScrollBarOnce}>
           <TableContainer
             className={
@@ -687,8 +691,8 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
                       />
                     )
                   })}
-                {emptyRows > 0 && (
-                  <TableRow style={{ height: (dense ? 33 : 53) * emptyRows }}>
+                {numEmptyRows > 0 && (
+                  <TableRow style={{ height: (dense ? 33 : 53) * numEmptyRows }}>
                     <TableCell colSpan={6} />
                   </TableRow>
                 )}
@@ -699,7 +703,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
             <div style={{ height: "80%" }}>
               <Gv className={classes.fullHeight}>
                 <Gh>
-                  <Typography>No such {entityMeta.words.singular}.</Typography>
+                  <Typography>No {entityMeta.words.singular} to show.</Typography>
                 </Gh>
               </Gv>
             </div>
