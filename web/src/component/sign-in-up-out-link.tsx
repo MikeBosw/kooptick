@@ -61,7 +61,7 @@ export const SignOutLink: FunctionComponent = () => {
         Sign Out
       </Link>
       <div>
-        <Typography variant={"caption"}>{kooptian?.email || "Signing in..."}</Typography>
+        <Typography variant={"caption"}>{kooptian?.email || "Loading..."}</Typography>
       </div>
     </div>
   )

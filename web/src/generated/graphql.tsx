@@ -16921,6 +16921,21 @@ export type UpdatePrefsMutation = { readonly __typename?: "mutation_root" } & {
   >
 }
 
+export type CreatePrefsIfAbsentMutationVariables = Exact<{
+  username: Scalars["String"]
+  value: Scalars["jsonb"]
+}>
+
+export type CreatePrefsIfAbsentMutation = { readonly __typename?: "mutation_root" } & {
+  readonly update_kooptian?: Maybe<
+    { readonly __typename?: "kooptian_mutation_response" } & {
+      readonly returning: ReadonlyArray<
+        { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
+      >
+    }
+  >
+}
+
 export type StreamRealtiesSubscriptionVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -18571,6 +18586,60 @@ export type UpdatePrefsMutationResult = Apollo.MutationResult<UpdatePrefsMutatio
 export type UpdatePrefsMutationOptions = Apollo.BaseMutationOptions<
   UpdatePrefsMutation,
   UpdatePrefsMutationVariables
+>
+export const CreatePrefsIfAbsentDocument = gql`
+  mutation CreatePrefsIfAbsent($username: String!, $value: jsonb!) {
+    update_kooptian(
+      where: { username: { _eq: $username }, prefs: { _is_null: true } }
+      _set: { prefs: $value }
+    ) {
+      returning {
+        prefs
+      }
+    }
+  }
+`
+export type CreatePrefsIfAbsentMutationFn = Apollo.MutationFunction<
+  CreatePrefsIfAbsentMutation,
+  CreatePrefsIfAbsentMutationVariables
+>
+
+/**
+ * __useCreatePrefsIfAbsentMutation__
+ *
+ * To run a mutation, you first call `useCreatePrefsIfAbsentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePrefsIfAbsentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createPrefsIfAbsentMutation, { data, loading, error }] = useCreatePrefsIfAbsentMutation({
+ *   variables: {
+ *      username: // value for 'username'
+ *      value: // value for 'value'
+ *   },
+ * });
+ */
+export function useCreatePrefsIfAbsentMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CreatePrefsIfAbsentMutation,
+    CreatePrefsIfAbsentMutationVariables
+  >
+) {
+  return Apollo.useMutation<CreatePrefsIfAbsentMutation, CreatePrefsIfAbsentMutationVariables>(
+    CreatePrefsIfAbsentDocument,
+    baseOptions
+  )
+}
+export type CreatePrefsIfAbsentMutationHookResult = ReturnType<
+  typeof useCreatePrefsIfAbsentMutation
+>
+export type CreatePrefsIfAbsentMutationResult = Apollo.MutationResult<CreatePrefsIfAbsentMutation>
+export type CreatePrefsIfAbsentMutationOptions = Apollo.BaseMutationOptions<
+  CreatePrefsIfAbsentMutation,
+  CreatePrefsIfAbsentMutationVariables
 >
 export const StreamRealtiesDocument = gql`
   subscription StreamRealties($username: String!) {

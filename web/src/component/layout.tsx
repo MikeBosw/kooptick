@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useEffect, useState } from "react"
+import React, { FunctionComponent, useEffect } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
@@ -13,6 +13,7 @@ import { useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
 import { ArrowBack, ListAlt, Settings } from "@material-ui/icons"
 import Gh from "./grid/gh"
+import { useLoadingRouter } from "../lib/route/loading-router"
 
 const useStyles = makeStyles((theme) => ({
   mainGrid: {
@@ -57,14 +58,15 @@ const useStyles = makeStyles((theme) => ({
 
 const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className }) => {
   const classes = useStyles()
-  const router = useRouter()
+  const { goToRoute: goToDashboard } = useLoadingRouter("global-to-dashboard")
+  const { goToRoute: goToSettings } = useLoadingRouter("global-to-settings")
   return (
     <div className={`${className} ${classes.navButtons}`}>
       <Gh>
-        <ContainedIconButton caption={"Home"} onClick={() => router.push("/dashboard")}>
+        <ContainedIconButton caption={"Home"} onClick={() => goToDashboard("/dashboard")}>
           <ListAlt />
         </ContainedIconButton>
-        <ContainedIconButton caption={"Settings"} onClick={() => router.push("/settings")}>
+        <ContainedIconButton caption={"Settings"} onClick={() => goToSettings("/settings")}>
           <Settings />
         </ContainedIconButton>
       </Gh>
@@ -109,7 +111,7 @@ const Layout: React.FunctionComponent<{
     <Main
       header={showLoggedInFrame}
       signOutButton={showLoggedInFrame}
-      footerText={authIsMissing && loadingAuth ? "Signing in..." : undefined}
+      footerText={authIsMissing && loadingAuth ? "Loading..." : undefined}
       noControls={noControls}
     >
       <WhenReady loading={loadingOther || (authIsMissing && loadingAuth)}>

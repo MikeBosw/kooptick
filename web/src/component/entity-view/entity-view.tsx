@@ -17,7 +17,6 @@ import {
 } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
 import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
-import { KtLink } from "../kt-link"
 import Wrap from "../wrap"
 import { useRouter } from "next/router"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
@@ -162,13 +161,6 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
               </Typography>
             )}
           </Grid>
-          {create && !entities?.length && (
-            <Grid item>
-              <span className={classes.createEntityContainer}>
-                Would you like to <KtLink href={getCreateRoute(meta)}>create</KtLink> one?
-              </span>
-            </Grid>
-          )}
         </Gv>
       </Wrap>
     </div>

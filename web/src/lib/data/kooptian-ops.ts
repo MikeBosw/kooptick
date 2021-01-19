@@ -1,6 +1,10 @@
 import { gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
-import { InitPrefsQuery, UpdatePrefsMutation } from "../../generated/graphql"
+import {
+  CreatePrefsIfAbsentMutation,
+  InitPrefsQuery,
+  UpdatePrefsMutation,
+} from "../../generated/graphql"
 import { useStream, useUpdate } from "./data-ops"
 import { createEmptyKooptianPrefs, KooptianPrefs } from "../../entity/kooptian-prefs"
 
@@ -29,6 +33,39 @@ const UPDATE_PREFS = gql`
     }
   }
 `
+
+const CREATE_PREFS_IF_ABSENT = gql`
+  mutation CreatePrefsIfAbsent($username: String!, $value: jsonb!) {
+    update_kooptian(
+      where: { username: { _eq: $username }, prefs: { _is_null: true } }
+      _set: { prefs: $value }
+    ) {
+      returning {
+        prefs
+      }
+    }
+  }
+`
+
+export const useCreateKooptianPrefsIfAbsent = (): (() => Promise<void>) => {
+  const doUpdate = useUpdate<KooptianPrefs, CreatePrefsIfAbsentMutation>(
+    "create_kooptian prefs_if_absent",
+    CREATE_PREFS_IF_ABSENT,
+    () => {
+      return {
+        __typename: "mutation_root",
+        update_kooptian: {
+          __typename: "kooptian_mutation_response",
+          returning: [{ __typename: "kooptian" }],
+        },
+      }
+    },
+    { kooptian_id: false, username: true }
+  )
+  return async () => {
+    await doUpdate(createEmptyKooptianPrefs())
+  }
+}
 
 export const useKooptianPrefs = (): KtgResult<KooptianPrefs> => {
   return useStream<InitPrefsQuery, KooptianPrefs>(

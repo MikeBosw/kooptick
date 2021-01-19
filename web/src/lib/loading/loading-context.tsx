@@ -7,7 +7,7 @@ const noLoadingContext = (): LoadingState | undefined => {
 
 export type LoadingState = {
   readonly loading: boolean
-  readonly setLoading: (key: string, loading: boolean) => void
+  readonly setLoading: (key: string, loading: boolean, details?: unknown) => void
 }
 
 export const LoadingContext: React.Context<LoadingState | undefined> = React.createContext(
@@ -25,7 +25,7 @@ export const useLoadingEffect = (
 ): boolean => {
   const { setLoading } = useLoadingGate()
   useEffect(() => {
-    setLoading(key, isLoading)
+    setLoading(key, isLoading, vars)
     return () => setLoading(key, false)
   }, vars)
   return isLoading

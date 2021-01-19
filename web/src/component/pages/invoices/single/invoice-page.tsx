@@ -52,7 +52,6 @@ const InvoiceView: React.FunctionComponent = () => {
   const { id } = router.query
   const getInvoice = (data: KooptianInvoices) =>
     data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
-  const [everDidAnything, setEverDidAnything] = useState(false)
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
   const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
@@ -91,7 +90,6 @@ const InvoiceView: React.FunctionComponent = () => {
     return asBookingComposite(be(newInvoice.bookings.find((bc) => bc.booking.id === b.id)), b.meta)
   }
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
-    setEverDidAnything(true)
     if (!b) {
       setBookingToEdit(b)
       // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
@@ -160,7 +158,6 @@ const InvoiceView: React.FunctionComponent = () => {
                   wee
                   color={"secondary"}
                   onClick={() => {
-                    setEverDidAnything(true)
                     const showSelectBookingsNow = !showSelectBookings
                     setShowSelectBookings(showSelectBookingsNow)
                     if (showSelectBookingsNow) {
@@ -259,7 +256,6 @@ const InvoiceView: React.FunctionComponent = () => {
                   color={"secondary"}
                   disabled={isUpdatingActivities}
                   onClick={() => {
-                    setEverDidAnything(true)
                     const showSelectAdjustmentsNow = !showSelectAdjustments
                     setShowSelectAdjustments(showSelectAdjustmentsNow)
                     if (showSelectAdjustmentsNow) {
@@ -289,7 +285,6 @@ const InvoiceView: React.FunctionComponent = () => {
                 componentProps={{
                   disabled: showSelectAdjustments,
                   setIsUpdating: (isUpdating) => {
-                    setEverDidAnything(true)
                     setIsUpdatingActivities(isUpdating)
                   },
                 }}

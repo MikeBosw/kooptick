@@ -1,11 +1,11 @@
 import Layout from "../component/layout"
 import React from "react"
-import { Grid, IconButton } from "@material-ui/core"
+import { IconButton } from "@material-ui/core"
 import { Assignment, Home, PeopleAlt } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import { MIDPOINT_COLOR } from "../lib/theme"
-import { useGoTo } from "../lib/route/route"
 import Gv from "../component/grid/gv"
+import { useLoadingRouter } from "../lib/route/loading-router"
 
 const styles = () => ({
   midColorIconButton: {
@@ -20,9 +20,10 @@ const useStyles = makeStyles(styles)
 
 const DashboardPage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const goToInvoices = useGoTo("/invoices")
-  const goToRealties = useGoTo("/realties")
-  const goToClients = useGoTo("/clients")
+  const { goToRoute } = useLoadingRouter("dashboard-to-entity-page")
+  const goToInvoices = () => goToRoute("/invoices")
+  const goToRealties = () => goToRoute("/realties")
+  const goToClients = () => goToRoute("/clients")
   return (
     <Layout restricted={true}>
       <Gv>

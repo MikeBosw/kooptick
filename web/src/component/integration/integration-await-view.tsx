@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { useRouter } from "next/router"
 import { useImportStream } from "../../lib/data/integration-ops"
 import {
@@ -16,6 +16,8 @@ import { makeStyles } from "@material-ui/core/styles"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
+import { useCreateKooptianPrefsIfAbsent } from "../../lib/data/kooptian-ops"
+import { useAlerts } from "../../lib/alerts/alerts-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   errorMessage: {
@@ -35,6 +37,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const classes = useStyles()
   const router = useRouter()
   const { data, loading } = useImportStream()
+  const [initializedPrefs, setInitializedPrefs] = useState(false)
+  const createKooptianPrefsIfAbsent = useCreateKooptianPrefsIfAbsent()
   const valuationStore = useValuationStore()
   const { data: defaultValuationBooking } = valuationStore.getOrCreateBookingDefault()
   const {
@@ -62,6 +66,19 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     disbursementLoading,
     chargebackLoading,
   ])
+  const { alerter } = useAlerts()
+  useEffect(() => {
+    if (initializedPrefs) {
+      return
+    }
+    setInitializedPrefs(true)
+    createKooptianPrefsIfAbsent()
+      .catch((e) => {
+        console.error(e)
+        alerter.tellKooptian("An error occurred.\nPlease contact mb@kooptick.com.")
+      })
+      .finally(() => setInitializedPrefs(false))
+  })
 
   if (disbursementError) {
     console.log("failed to create disbursement valuation:", disbursementError)
@@ -79,16 +96,6 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
-
-  console.log("import successness:", {
-    terminated,
-    most_recent_succeeded: data?.import?.state.most_recent_succeeded,
-    ever_succeeded: data?.import?.state.ever_succeeded,
-    defaultValuationBooking,
-    defaultValuationDisbursement,
-    defaultValuationChargeback,
-  })
-
   useEffect(() => {
     if (!success) {
       return
@@ -96,6 +103,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     const timeout = setTimeout(() => router.push("/onboard/verify").then(), 750)
     return () => clearTimeout(timeout)
   }, [success])
+
   let status: string
   if (loading) {
     status = "Checking import status..."

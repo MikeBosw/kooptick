@@ -26,12 +26,13 @@ import ContainedIconButton from "../contained-icon-button"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
+import { useLoadingRouter } from "../../lib/route/loading-router"
 
 export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boolean }> = ({
   firstTime,
 }) => {
-  const { data, loading } = useImportStream()
-  const router = useRouter()
+  const { data, loading: loadingImport } = useImportStream()
+  const { goToRoute } = useLoadingRouter("integration-accounting-page-to-dashboard-page")
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
@@ -57,28 +58,19 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   console.log("default direction:", defaultDirection)
   useLoadingEffect(
     "integration-accounting-view",
-    loading ||
+    loadingImport ||
       !defaultBookingValuation ||
       !defaultDisbursementValuation ||
       !defaultChargebackValuation ||
       !prefs,
-    [loading, defaultBookingValuation, defaultDisbursementValuation, defaultChargebackValuation]
-  )
-  if (
-    !loading ||
-    !defaultBookingValuation ||
-    !defaultDisbursementValuation ||
-    !defaultChargebackValuation ||
-    !prefs
-  ) {
-    console.log("awaiting something", {
-      loading,
+    [
+      loadingImport,
       defaultBookingValuation,
       defaultDisbursementValuation,
       defaultChargebackValuation,
       prefs,
-    })
-  }
+    ]
+  )
   const computeDirection = (hasChargeback: boolean, hasDisbursement: boolean) => {
     return hasChargeback && hasDisbursement
       ? "both"
@@ -102,7 +94,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   if (!prefs) {
     return <span />
   }
-  const unstarted = !loading && !data?.import?.state
+  const unstarted = !loadingImport && !data?.import?.state
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
       setInvoiceExpanded(expanded)
@@ -221,7 +213,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           <Gv>
             <Gh>
               <Button
-                onClick={() => router.push("/dashboard")}
+                onClick={() => goToRoute("/dashboard")}
                 color={"secondary"}
                 variant={"contained"}
                 disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}

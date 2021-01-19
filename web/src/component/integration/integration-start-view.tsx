@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react"
 import { useAlerts } from "../../lib/alerts/alerts-context"
-import { useRouter } from "next/router"
 import { useCreateImportRequest } from "../../lib/data/integration-ops"
 import JsonSafe from "../../lib/json-safe"
 import {
@@ -14,6 +13,7 @@ import {
   Typography,
 } from "@material-ui/core"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import { useLoadingRouter } from "../../lib/route/loading-router"
 
 export const IntegrationStartView: React.FunctionComponent<{
   onStart: () => void
@@ -27,7 +27,7 @@ export const IntegrationStartView: React.FunctionComponent<{
   valuationStore.getOrCreateDisbursementDefault()
   valuationStore.getOrCreateChargebackDefault()
   const { alerter } = useAlerts()
-  const router = useRouter()
+  const router = useLoadingRouter("integration-start-page-to-await-page")
   const [requestInFlight, setRequestInFlight] = useState(false)
   const createImportRequest = useCreateImportRequest()
   const [apiKey, setApiKey] = useState("")
@@ -54,7 +54,7 @@ export const IntegrationStartView: React.FunctionComponent<{
     createImportRequest({ apiKey })
       .then(() => {
         onStart()
-        router.push("/onboard/await").then()
+        router.goToRoute("/onboard/await")
       })
       .catch((e) => {
         alerter.tellKooptian("Oh no! An error just occurred.\nPlease wait a minute and try again.")

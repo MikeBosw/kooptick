@@ -5,9 +5,9 @@ import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import { useImportStream } from "../lib/data/integration-ops"
-import { useRouter } from "next/router"
 import WhenReady from "../component/when-ready"
 import { Fade } from "@material-ui/core"
+import { useLoadingRouter } from "../lib/route/loading-router"
 
 function Home(): JSX.Element {
   return (
@@ -24,24 +24,24 @@ const HomeElement = (): JSX.Element => {
 
 const SignedInElement: React.FunctionComponent = () => {
   const { data, error, loading } = useImportStream()
-  const router = useRouter()
+  const router = useLoadingRouter("from-landing-page-to-default-page")
   useEffect(() => {
     if (error || loading) {
       return
     }
     const importState = data?.import?.state
     if (importState?.ever_succeeded) {
-      router.push("/dashboard").then()
+      router.goToRoute("/dashboard")
     } else {
       if (importState?.id && !importState.ever_succeeded && !importState.most_recent_terminated) {
-        router.push("/onboard/await").then()
+        router.goToRoute("/onboard/await")
         return
       }
       if (importState?.id && importState.ever_succeeded) {
-        router.push("/onboard/success").then()
+        router.goToRoute("/onboard/success")
         return
       }
-      router.push("/onboard/start").then()
+      router.goToRoute("/onboard/start")
       return
     }
   }, [data, error, loading])
