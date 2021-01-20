@@ -24,7 +24,7 @@ if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
   exit 0
 fi
 
-export "${REPO}/infra/prod.env" | grep HASURA_GRAPHQL_ADMIN
+export "$(grep HASURA_GRAPHQL_ADMIN "${REPO}/infra/prod.env")"
 NEED_MIGRATION=$(
   "${REPO}"/sh/tool/hasura.sh migrate status localhost:9695 | grep "Not Present" || echo ""
 )
