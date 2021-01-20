@@ -6,12 +6,15 @@ import { bookingFromKtg } from "./booking-transform"
 import { bookingValuationFromKtg } from "./booking-valuation-transform"
 import { activityCompositeFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
-import { BookingBookingValuation } from "../invoice-ops"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
 import { be, beOrElse } from "../../nulls"
 import { KooptianPrefs } from "../../../entity/kooptian-prefs"
 import { realtyFromKtg } from "./realty-transform"
 import Realty from "../../../entity/realty"
+import BookingComposite, {
+  asBookingComposite,
+  BookingCompositeMeta,
+} from "../../../entity/booking-composite"
 
 const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
@@ -38,7 +41,8 @@ export const invoiceFromKtg = (
     }
     realtyByIdRevision.set(key, realtyFromKtg(realty))
   })
-  const bookings: BookingBookingValuation[] = i.invoice_bookings
+  const meta = BookingCompositeMeta.create()
+  const bookings: BookingComposite[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
@@ -47,15 +51,18 @@ export const invoiceFromKtg = (
       const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
       const { vendorCleaningFeeCents } = realty
       const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
-      return {
-        booking: bookingFromKtg(be(b.booking_version), realty),
-        valuation: bookingValuation,
-        context: {
-          cleaningFeeCents,
-          managementRate,
+      return asBookingComposite(
+        {
+          booking: bookingFromKtg(be(b.booking_version)),
+          valuation: bookingValuation,
+          context: {
+            cleaningFeeCents,
+            managementRate,
+          },
+          realty,
         },
-        realty,
-      }
+        meta
+      )
     })
   const activities = i.invoice_activities
     .filter((a) => !a.deleted_from_invoice)

@@ -64,6 +64,7 @@ const BookingPage: React.FunctionComponent = () => {
                           managementRate:
                             realty.client?.vendorManagementRate || prefs.clients.managementRate,
                         },
+                        realty: realty.realty,
                       },
                       meta
                     )

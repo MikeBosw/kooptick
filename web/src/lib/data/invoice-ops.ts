@@ -480,13 +480,6 @@ const UPDATE_INVOICE = gql`
   }
 `
 
-export type BookingBookingValuation = {
-  readonly booking: Booking
-  readonly valuation: BookingValuation
-  readonly context: BookingValuationContext
-  readonly realty: Realty
-}
-
 export type KooptianInvoices = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceComposite>
@@ -539,18 +532,18 @@ const computeBookingState = (
   if (prev.id !== next.id) {
     throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
   }
-  const nextIds = new Set<string>(next.bookings.map((b) => b.booking.id))
+  const nextIds = new Set<string>(next.bookings.map((b) => b.id))
   console.log("prev:", prev, "next:", next)
   const nuked = prev.bookings
-    .filter((b) => !nextIds.has(b.booking.id))
+    .filter((b) => !nextIds.has(b.id))
     .map((b) => ({
-      booking_id: b.booking.id,
+      booking_id: b.id,
       invoice_id: prev.id,
       deleted_from_invoice: true,
       booking_valuation_id: b.valuation.id,
     }))
   const addedOrUpdated = next.bookings.map((b) => ({
-    booking_id: b.booking.id,
+    booking_id: b.id,
     invoice_id: prev.id,
     deleted_from_invoice: false,
     booking_valuation_id: b.valuation.id,

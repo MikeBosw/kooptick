@@ -1,15 +1,15 @@
 import Invoice from "./invoice"
 import Client from "./client"
 import ActivityComposite from "./activity-composite"
-import { BookingBookingValuation } from "../lib/data/invoice-ops"
 import { Entity, entityMetaFactory } from "./entity"
 import { InvoiceValuation } from "./invoice-valuation"
+import BookingComposite from "./booking-composite"
 
 export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<InvoiceComposite> {
   readonly id: string
   readonly kind: "invoiceComposite"
   readonly client: Client
-  readonly bookings: ReadonlyArray<BookingBookingValuation>
+  readonly bookings: ReadonlyArray<BookingComposite>
   readonly activities: ReadonlyArray<ActivityComposite>
   readonly valuation: InvoiceValuation
 }

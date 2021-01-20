@@ -2,11 +2,13 @@ import { Entity, EntityMeta, entityMetaFactory } from "./entity"
 import { compareTimeRange } from "../lib/time/time"
 import BookingValuation, { BookingValuationContext } from "./booking-valuation"
 import Booking, { BookingMeta, HasBookingFields } from "./booking"
+import Realty from "./realty"
 
 export default interface BookingComposite extends HasBookingFields, Entity<BookingComposite> {
   readonly kind: "bookingComposite"
   readonly valuation: BookingValuation
   readonly context: BookingValuationContext
+  readonly realty: Realty
 }
 
 export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
@@ -36,7 +38,13 @@ export const asBookingComposite = (
     booking,
     valuation,
     context,
-  }: { booking: Booking; valuation: BookingValuation; context: BookingValuationContext },
+    realty,
+  }: {
+    booking: Booking
+    valuation: BookingValuation
+    context: BookingValuationContext
+    realty: Realty
+  },
   meta: EntityMeta<BookingComposite>
 ): BookingComposite => {
   return {
@@ -44,11 +52,13 @@ export const asBookingComposite = (
     meta,
     valuation,
     context,
+    realty,
     kind: "bookingComposite",
   }
 }
 
-export const asBooking = (booking: BookingComposite, meta?: EntityMeta<Booking>): Booking => {
+// due to performance concerns, do not make meta optional
+export const asBooking = (booking: BookingComposite, meta: EntityMeta<Booking>): Booking => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { valuation, context, ...attributes } = booking
   return {

@@ -5,7 +5,7 @@ import { Typography } from "@material-ui/core"
 import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import { makeStyles, Theme } from "@material-ui/core/styles"
-import BookingComposite, { asBookingComposite } from "../../../../entity/booking-composite"
+import BookingComposite from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
 import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
@@ -38,7 +38,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const onDeleteClick = (deleted: BookingComposite) => {
     const next: InvoiceComposite = {
       ...invoice,
-      bookings: invoice.bookings.filter((b) => b.booking.id !== deleted.id),
+      bookings: invoice.bookings.filter((b) => b.id !== deleted.id),
     }
     setWaiting(true)
     updateInvoice(invoice, next).finally(() => setWaiting(false))
@@ -80,7 +80,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
             }}
             fields={["range", "bookingCostCents", "feeCentsByName", "status"]}
             meta={meta}
-            getEntities={() => invoice.bookings.map((b) => asBookingComposite(b, meta))}
+            getEntities={() => invoice.bookings}
             embed
             onRowClick={(b) => {
               console.log(b)

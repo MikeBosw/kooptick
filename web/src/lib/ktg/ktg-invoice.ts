@@ -2,11 +2,7 @@ import { MissingEntity } from "../../entity/entity"
 import Arrays from "../arrays"
 import InvoiceComposite, { InvoiceCompositeMeta } from "../../entity/invoice-composite"
 import { KooptianInvoices } from "../data/invoice-ops"
-import BookingComposite, {
-  asBookingComposite,
-  BookingCompositeMeta,
-} from "../../entity/booking-composite"
-import BookingCompositeRenderMeta from "../../component/entity-render/booking-composite-render"
+import BookingComposite, { BookingCompositeMeta } from "../../entity/booking-composite"
 
 Arrays.extend()
 
@@ -24,11 +20,11 @@ export const getBooking = (
 ): BookingComposite | MissingEntity<BookingComposite> => {
   const entity = data.invoices
     .find((i) => i.id === invoiceId)
-    ?.bookings.find((b) => b.booking.id === bookingId)
+    ?.bookings.find((b) => b.id === bookingId)
   if (!entity) {
     return BookingCompositeMeta.missing()
   }
-  return asBookingComposite(entity, BookingCompositeRenderMeta.create())
+  return entity
 }
 
 export const getInvoices = (data: KooptianInvoices): ReadonlyArray<InvoiceComposite> => {

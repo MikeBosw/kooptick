@@ -20,7 +20,6 @@ export interface HasBookingFields {
   readonly bookingCostCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
-  readonly realty: { name: string }
 }
 
 export default interface Booking extends HasBookingFields, Entity<Booking> {
@@ -33,7 +32,6 @@ export default interface Booking extends HasBookingFields, Entity<Booking> {
   readonly bookingCostCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
-  readonly realty: { name: string }
 }
 
 export const BookingMeta = entityMetaFactory<Booking>(() => ({
@@ -52,6 +50,5 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     status: { name: "Status" },
     bookingCostCents: { name: "Revenue", contentType: "cents" },
     feeCentsByName: { name: "Fees", contentType: "cents" },
-    realty: { name: "Property", contentType: "complex" },
   },
 }))

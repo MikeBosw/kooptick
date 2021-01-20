@@ -17,10 +17,7 @@ import InvoiceSelectActivities from "./invoice-select-activities"
 import stylez from "../../../../styles/Common.module.css"
 import { InvoiceViewActivities } from "./invoice-view-activities"
 import InvoiceSummary from "./invoice-summary"
-import BookingComposite, {
-  asBookingComposite,
-  BookingCompositeMeta,
-} from "../../../../entity/booking-composite"
+import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booking-composite"
 import BookingEditor from "../../../booking-editor/booking-editor"
 import ContainedTextButton from "../../../contained-text-button"
 import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
@@ -80,19 +77,17 @@ const InvoiceView: React.FunctionComponent = () => {
     const newInvoice: InvoiceComposite = {
       ...oldInvoice,
       bookings: oldInvoice.bookings.map((bc) => {
-        if (bc.booking.id !== b.id) {
+        if (bc.id !== b.id) {
           return bc
         }
         return {
-          booking: bc.booking,
-          context: bc.context,
-          realty: bc.realty,
+          ...bc,
           valuation: newValuation,
         }
       }),
     }
     await updateInvoice(oldInvoice, newInvoice)
-    return asBookingComposite(be(newInvoice.bookings.find((bc) => bc.booking.id === b.id)), b.meta)
+    return be(newInvoice.bookings.find((bc) => bc.id === b.id))
   }
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
     if (!b) {

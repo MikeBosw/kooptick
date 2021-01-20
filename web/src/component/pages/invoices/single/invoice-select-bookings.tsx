@@ -15,6 +15,8 @@ import { Autocomplete } from "@material-ui/lab"
 import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
+import { asBooking, asBookingComposite } from "../../../../entity/booking-composite"
+import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 
 Arrays.extend()
 
@@ -29,7 +31,9 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
-  const persistedSelection = invoiceMaybe?.bookings.map((b) => b.booking) || []
+  const bookingMeta = BookingRenderMeta.create()
+  const bookingCompositeMeta = BookingCompositeRenderMeta.create()
+  const persistedSelection = invoiceMaybe?.bookings.map((b) => asBooking(b, bookingMeta)) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
@@ -48,17 +52,23 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     const bookings = invoice.bookings.concat(
       be(realtySelection)
         .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) => ({
-          booking: b,
-          valuation: be(defaultValuation),
-          context: {
-            cleaningFeeCents:
-              getCleaningFeeCents(be(realtySelection).realty) ||
-              be(prefs).realties.cleaningFeeCents,
-            managementRate: invoice.client.vendorManagementRate || be(prefs).clients.managementRate,
-          },
-          realty: be(realtySelection).realty,
-        }))
+        .map((b) =>
+          asBookingComposite(
+            {
+              booking: b,
+              valuation: be(defaultValuation),
+              context: {
+                cleaningFeeCents:
+                  getCleaningFeeCents(be(realtySelection).realty) ||
+                  be(prefs).realties.cleaningFeeCents,
+                managementRate:
+                  invoice.client.vendorManagementRate || be(prefs).clients.managementRate,
+              },
+              realty: be(realtySelection).realty,
+            },
+            bookingCompositeMeta
+          )
+        )
     )
     updateInvoice(invoice, {
       ...invoice,

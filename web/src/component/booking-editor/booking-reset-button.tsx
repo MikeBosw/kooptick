@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import BookingComposite, { asBooking } from "../../entity/booking-composite"
+import BookingComposite from "../../entity/booking-composite"
 import ContainedTextButton from "../contained-text-button"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import Client from "../../entity/client"
@@ -43,16 +43,7 @@ const BookingResetButton: React.FunctionComponent<{
       )
       await updateInvoice(invoice, {
         ...invoice,
-        bookings: invoice.bookings.map((b) =>
-          b.booking.id === booking.id
-            ? {
-              booking: asBooking(booking),
-              context: booking.context,
-              valuation: booking.valuation,
-              realty: b.realty,
-            }
-            : b
-        ),
+        bookings: invoice.bookings.map((b) => (b.id === booking.id ? booking : b)),
       })
     }
     doPersist().finally(() => {

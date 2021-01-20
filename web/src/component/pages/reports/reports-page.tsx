@@ -13,11 +13,13 @@ import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
 import { getClients } from "../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../entity-render/client-render"
 import EntityView from "../../entity-view/entity-view"
-import { BookingBookingValuation, useInvoices } from "../../../lib/data/invoice-ops"
+import { useInvoices } from "../../../lib/data/invoice-ops"
 import { useLoadingEffect } from "../../../lib/loading/loading-context"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import download from "../../../lib/download/download"
-import { be } from "../../../lib/nulls"
+import ActivityComposite from "../../../entity/activity-composite"
+import { toReport } from "../../../lib/report/report"
+import BookingComposite from "../../../entity/booking-composite"
 
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
@@ -35,7 +37,7 @@ function getInitialStartDate() {
 }
 
 function getBookingsBetween(i: InvoiceComposite, startDate: Moment, endDate: Moment) {
-  return i.bookings.filter((b) => moment(b.booking.startTs).isBetween(startDate, endDate))
+  return i.bookings.filter((b) => moment(b.startTs).isBetween(startDate, endDate))
 }
 
 function getActivitiesBetween(i: InvoiceComposite, startDate: Moment, endDate: Moment) {
@@ -101,10 +103,10 @@ const ReportsPage: React.FunctionComponent = () => {
     const isActivitySelected = getActivitiesBetween(i, startEdge, endEdge).length
     return isClientSelected && (isBookingSelected || isActivitySelected)
   })
-  const bookingsSelected = invoicesSelected
+  const bookingsSelected: BookingComposite[] = invoicesSelected
     .map((i) => (startEdge && endEdge && getBookingsBetween(i, startEdge, endEdge)) || [])
     .reduce((a, b) => a.concat(b), [])
-  const activitiesSelected = invoicesSelected
+  const activitiesSelected: ActivityComposite[] = invoicesSelected
     .map((i) => (startEdge && endEdge && getActivitiesBetween(i, startEdge, endEdge)) || [])
     .reduce((a, b) => a.concat(b), [])
   const reportSummaryText = () => {
@@ -118,18 +120,12 @@ const ReportsPage: React.FunctionComponent = () => {
     } other line item${oneActivity ? "" : "s"} in this report.`
   }
   const createCsv = (): string => {
-    const bookingsByRealtyId = new Map<string, Array<BookingBookingValuation>>()
-    bookingsSelected.forEach((b) => {
-      if (!bookingsByRealtyId.has(b.realty.id)) {
-        bookingsByRealtyId.set(b.realty.id, [])
-      }
-      be(bookingsByRealtyId.get(b.realty.id)).push(b)
-    })
-    let headers: ReadonlyArray<string>
-    if (clientsSelected.length === 1) {
-      headers = ["Property", "Income", "Expenses", "Profits"]
-    }
-    return "TD: implement this"
+    const report = toReport(bookingsSelected, activitiesSelected)
+    const header = report.headers.map((h) => `"${h.label.replaceAll("\"", "")}"`).join(",")
+    const rows = report.rows.map((r) =>
+      report.headers.map((h) => `"${r[h.column].replaceAll("\"", "")}"`).join(",")
+    )
+    return [header, rows.join("\n")].join("\n")
   }
   const downloadReport = () => {
     if (!startEdge || !endEdge) {

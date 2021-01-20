@@ -1,6 +1,6 @@
 import React from "react"
 import { makeStyles } from "@material-ui/core/styles"
-import BookingComposite, { asBooking } from "../../entity/booking-composite"
+import BookingComposite from "../../entity/booking-composite"
 import Gv from "../grid/gv"
 import EntityViewSingle from "../entity-view/entity-view-single"
 import BookingCompositeRenderMeta from "../entity-render/booking-composite-render"
@@ -25,19 +25,10 @@ const BookingEditor: React.FunctionComponent<{
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
 
-  const onSave = async (booking: BookingComposite) => {
+  const onSave = async (newBooking: BookingComposite) => {
     await updateInvoice(invoice, {
       ...invoice,
-      bookings: invoice.bookings.map((b) =>
-        b.booking.id === booking.id
-          ? {
-            booking: asBooking(booking),
-            context: booking.context,
-            valuation: booking.valuation,
-            realty: b.realty,
-          }
-          : b
-      ),
+      bookings: invoice.bookings.map((b) => (b.id === newBooking.id ? newBooking : b)),
     })
   }
   const statusInfo = () => {
