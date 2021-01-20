@@ -223,11 +223,12 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   noLabels,
   tableProps,
   className,
-  key,
 }: EntityViewProps<T, Data, P, C>): ReactElement {
   const { data, loading } = useStream()
-  useLoadingEffect(`entity-view-${meta.kind}-${key || "all"}`, loading && !data, [loading, data])
 
+  if (!data || loading) {
+    return <span />
+  }
   const parent = data && getParent && getParent(data)
   const entities = data && getEntities(data)?.map((e) => ({ ...e, meta }))
 

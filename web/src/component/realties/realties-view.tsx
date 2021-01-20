@@ -14,6 +14,7 @@ import { useCramped } from "../../lib/screen"
 import { be } from "../../lib/nulls"
 import ContainedIconButton from "../contained-icon-button"
 import { Archive, RestoreFromTrash } from "@material-ui/icons"
+import { useLoadingEffect } from "../../lib/loading/loading-context"
 
 type HideShow = "hide" | "show"
 
@@ -259,7 +260,16 @@ export const UnownedRealtiesView: React.FunctionComponent<{
 }
 
 const RealtiesView: React.FunctionComponent = () => {
-  const { data: clients } = useClientStream()
+  const { data: clients, loading: loadingClients } = useClientStream()
+  const { loading: loadingRealties } = useRealtyStream("NOT_FOR_INVOICES")
+
+  useLoadingEffect("view-all-active-realties", loadingClients || loadingRealties, [
+    loadingClients,
+    loadingRealties,
+  ])
+  if (loadingRealties || loadingClients) {
+    return <span />
+  }
   const { renderingByClientId } = getInitialState(clients)
   const meta = RealtyCompositeRenderMeta.builder()
     .withRender("client", (client) => {
