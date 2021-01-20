@@ -1,19 +1,14 @@
-import React, { FunctionComponent, MouseEventHandler, useState } from "react"
-import { TextField, Theme, Typography } from "@material-ui/core"
+import React from "react"
+import { Theme } from "@material-ui/core"
 import EntityView from "../entity-view/entity-view"
 import { KooptianRealties, useRealtyStream } from "../../lib/data/realty-ops"
 import { getRealties } from "../../lib/ktg/ktg-realty"
 import RealtyCompositeRenderMeta from "../entity-render/realty-render"
 import RealtyComposite from "../../entity/realty-composite"
-import { Autocomplete } from "@material-ui/lab"
 import { KooptianClients, useClientStream } from "../../lib/data/client-ops"
-import Client from "../../entity/client"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { useCramped } from "../../lib/screen"
 import { be } from "../../lib/nulls"
-import ContainedIconButton from "../contained-icon-button"
-import { Archive, RestoreFromTrash } from "@material-ui/icons"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 
 type HideShow = "hide" | "show"
@@ -69,108 +64,6 @@ const getInitialState = (clientData: KooptianClients | undefined) => {
   })
   return { renderingByClientId, clients }
 }
-
-const ClientSelectBox: React.FunctionComponent<{
-  realty: RealtyComposite
-  clients: readonly Client[]
-  renderingById: ReadonlyMap<string, string>
-  onCreateClient?: (r: RealtyComposite) => Promise<Client>
-  onSelect: (r: RealtyComposite, c: Client | undefined) => void
-  disabled?: boolean
-}> = ({ realty, clients, renderingById, onCreateClient, onSelect, disabled }) => {
-  const classes = useStyles()
-  const cramped = useCramped()
-  const [value, setValue] = useState<Client | null>(realty.client || null)
-
-  const select = (value: Client | null) => {
-    setValue(value)
-    onSelect(realty, value || undefined)
-  }
-  return (
-    <Autocomplete
-      disabled={disabled}
-      className={cramped ? classes.clientSelectBoxCramped : classes.clientSelectBox}
-      classes={{
-        input: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
-        listbox: cramped ? classes.clientSelectFontCramped : classes.clientSelectFont,
-      }}
-      options={onCreateClient ? ["[Create Client]", ...clients] : (clients as (string | Client)[])}
-      getOptionLabel={(c) => (typeof c === "string" ? c : be(renderingById.get(c.id)))}
-      getOptionSelected={(a, b) => {
-        if (typeof a === "string" && typeof b === "string") {
-          return true
-        }
-        if (typeof a === "string" || typeof b === "string") {
-          return false
-        }
-        return a.id === b.id
-      }}
-      autoHighlight
-      renderOption={(c) =>
-        typeof c === "string" ? (
-          <span>
-            <i>Other / New Client</i>
-          </span>
-        ) : (
-          be(renderingById.get(c.id))
-        )
-      }
-      value={value}
-      size={"small"}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          multiline
-          placeholder={disabled ? "Archived" : "Select Owner"}
-          variant="standard"
-          size={"small"}
-        />
-      )}
-      onChange={(_, v) => {
-        if (typeof v === "string") {
-          if (onCreateClient) {
-            onCreateClient(realty).then((client) => select(client))
-          }
-        } else {
-          select(v)
-        }
-      }}
-    />
-  )
-}
-
-const RealtyActions: FunctionComponent<{
-  entity: RealtyComposite
-  onHideShow: (r: RealtyComposite, visibility: HideShow) => void
-  state: HideShowState
-}> = ({ entity: realty, onHideShow, state: visibilityState }) => {
-  const classes = useStyles()
-  const { visibility, setVisibility } = visibilityState
-  const caption = visibility === "show" ? "Archive" : "Restore"
-  const action: MouseEventHandler = (e) => {
-    e.stopPropagation()
-    const next = visibility === "show" ? "hide" : "show"
-    setVisibility(next)
-    onHideShow(realty, next)
-  }
-  const Icon = visibility === "show" ? Archive : RestoreFromTrash
-  const color = visibility === "show" ? "primary" : "secondary"
-  return (
-    <div className={classes.slightlyWideButton}>
-      <ContainedIconButton wee color={color} caption={caption} onClick={action}>
-        <Icon />
-      </ContainedIconButton>
-    </div>
-  )
-}
-
-export type RealtyModificationState = {
-  readonly archived: boolean
-  readonly client: Client | undefined
-}
-
-export const NO_MODIFICATION: RealtyModificationState = { archived: false, client: undefined }
-
 export const UnownedRealtiesView: React.FunctionComponent = () => {
   const classes = useStyles()
   const { data: dataRealties } = useRealtyStream("NOT_FOR_INVOICES")
