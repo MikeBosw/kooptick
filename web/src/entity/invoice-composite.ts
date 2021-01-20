@@ -29,5 +29,6 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     bookings: { name: "Bookings", contentType: "complex" },
     client: { name: "Client", contentType: "complex" },
     valuation: { name: "Invoice Valuation (unused)", contentType: "complex" },
+    deleted: { name: "Deleted" },
   },
 }))

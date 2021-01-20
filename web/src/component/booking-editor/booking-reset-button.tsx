@@ -49,6 +49,7 @@ const BookingResetButton: React.FunctionComponent<{
               booking: asBooking(booking),
               context: booking.context,
               valuation: booking.valuation,
+              realty: b.realty,
             }
             : b
         ),
