@@ -22,6 +22,8 @@ if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
   exit 0
 fi
 
+"${REPO}"/sh/tool/hasura.sh migrate status localhost:9695 | grep 'Not Present'
+
 JAVA_DIFFS=$(
   git diff --name-only "${OLD_COMMIT}".."${NEW_COMMIT}" \
     | grep -e '\.java$\|pom\.xml\|\.jar$' \
