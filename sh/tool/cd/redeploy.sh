@@ -14,7 +14,7 @@ if [ ! -f "${DEPLOY_COMMIT_PATH}" ]; then
 fi
 
 OLD_COMMIT="$(cat "${DEPLOY_COMMIT_PATH}")"
-(cd "${REPO}"; git pull) | (grep -v 'Already up to date' || true)
+(cd "${REPO}"; git pull) | (grep -v "Already up to date" || true)
 NEW_COMMIT="$(git rev-parse HEAD)"
 
 if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
@@ -22,14 +22,19 @@ if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
   exit 0
 fi
 
-"${REPO}"/sh/tool/hasura.sh migrate status localhost:9695 | grep 'Not Present'
+export "${REPO}/infra/prod.env" | grep HASURA_GRAPHQL_ADMIN
+NEED_MIGRATION=$(
+  "${REPO}"/sh/tool/hasura.sh migrate status localhost:9695 | grep "Not Present" || echo ""
+)
+if [ -n "${NEED_MIGRATION}" ]; then
+  "${REPO}"/sh/tool/hasura.sh migrate apply localhost:9695
+fi
 
 JAVA_DIFFS=$(
   git diff --name-only "${OLD_COMMIT}".."${NEW_COMMIT}" \
     | grep -e '\.java$\|pom\.xml\|\.jar$' \
     || echo ""
 )
-
 if [ -z "${JAVA_DIFFS}" ]; then
   echo "code changes do not affect Jooptick"
   exit 0
