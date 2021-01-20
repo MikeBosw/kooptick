@@ -81,8 +81,8 @@ export const toReport = (
       finances.incomeCents -= activity.costCents
     })
   })
-  const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries()).map(
-    ([realtyId, financials]) => {
+  const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries())
+    .map(([realtyId, financials]) => {
       const realty = be(realtyById.get(realtyId))
       return {
         realty: realty.name,
@@ -90,8 +90,27 @@ export const toReport = (
         expenses: centsToDollarStringUnadorned(financials.expensesCents),
         income: centsToDollarStringUnadorned(financials.incomeCents),
       }
-    }
-  )
+    })
+    .concat([
+      {
+        realty: "Total",
+        revenue: centsToDollarStringUnadorned(
+          Array.from(financialsByProperty.values())
+            .map((f) => f.revenueCents)
+            .reduce((a, b) => a + b, 0)
+        ),
+        expenses: centsToDollarStringUnadorned(
+          Array.from(financialsByProperty.values())
+            .map((f) => f.expensesCents)
+            .reduce((a, b) => a + b, 0)
+        ),
+        income: centsToDollarStringUnadorned(
+          Array.from(financialsByProperty.values())
+            .map((f) => f.incomeCents)
+            .reduce((a, b) => a + b, 0)
+        ),
+      },
+    ])
   return {
     rows,
     headers: [

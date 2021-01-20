@@ -17,8 +17,10 @@ export const stringToCents: (s: string) => number = (s) => {
 }
 
 export const centsToDollarString: (cents: number) => string = (s) => `${toDollarFormat(s / 100)}`
-export const centsToDollarStringUnadorned: (cents: number) => string = (s) => {
-  return `${toDollarFormat(s / 100)}`.substring(1)
+export const centsToDollarStringUnadorned: (cents: number) => string = (cents) => {
+  const inDollarFormat = toDollarFormat(Math.abs(cents) / 100)
+  const sign = cents < 0 ? "-" : ""
+  return `${sign}${inDollarFormat.substring(1)}`
 }
 
 export const dollarsToCents: (dollars: number) => number = (d) => Math.round(d * 100)

@@ -121,11 +121,13 @@ const ReportsPage: React.FunctionComponent = () => {
   }
   const createCsv = (): string => {
     const report = toReport(bookingsSelected, activitiesSelected)
-    const header = report.headers.map((h) => `"${h.label.replaceAll("\"", "")}"`).join(",")
+    const header = report.headers.map((h) => h.label.replaceAll("\t", "")).join("\t")
     const rows = report.rows.map((r) =>
-      report.headers.map((h) => `"${r[h.column].replaceAll("\"", "")}"`).join(",")
+      report.headers.map((h) => r[h.column].replaceAll("\t", "")).join("\t")
     )
-    return [header, rows.join("\n")].join("\n")
+    const csv = [header, rows.join("\n")].join("\n")
+    console.log("downloading:", csv)
+    return csv
   }
   const downloadReport = () => {
     if (!startEdge || !endEdge) {
@@ -133,7 +135,7 @@ const ReportsPage: React.FunctionComponent = () => {
     }
     download(
       new Blob([createCsv()]),
-      `report-${startEdge.format("YYYY-MM-DD")}-through-${endEdge.format("YYYY-MM-DD")}.csv`
+      `report-${startEdge.format("YYYY-MM-DD")}-through-${endEdge.format("YYYY-MM-DD")}.tsv`
     )
   }
 
