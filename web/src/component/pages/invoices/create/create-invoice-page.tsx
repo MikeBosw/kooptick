@@ -48,11 +48,11 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const clients = useClientStream()
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  useLoadingEffect("create-invoice-page", invoices.loading || valuations.loading || prefs.loading, [
-    invoices.loading,
-    valuations.loading,
-    prefs.loading,
-  ])
+  useLoadingEffect(
+    "create-invoice-page",
+    invoices.loading || valuations.loading || prefs.loading || loading,
+    [invoices.loading, valuations.loading, prefs.loading, loading]
+  )
   useEffect(() => {
     if (
       result ||
@@ -71,13 +71,12 @@ const CreateInvoicePage: React.FunctionComponent = () => {
       valuations.data.valuations.find((v) => v.formula.direction === direction)
     )
     const doCreate = async () => {
+      setLoading(true)
       const invoice = await createInvoice(name, client, invoiceValuation, defaultBookingValuation)
       setResult(invoice)
       setTimeout(() => router.replace(getEditRoute(invoice)).then())
     }
-    doCreate()
-      .catch((e) => setError(e))
-      .finally(() => setLoading(false))
+    doCreate().catch((e) => setError(e))
   }, [result, client, invoices.loading, valuations.loading, prefs.loading])
   useEffect(() => {
     if (!error) {

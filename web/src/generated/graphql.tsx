@@ -6347,6 +6347,7 @@ export type Invoice = {
   readonly default_booking_valuation_revision: Scalars["Int"]
   /** An object relationship */
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevision>
+  readonly deleted: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An array relationship */
   readonly invoice_activities: ReadonlyArray<InvoiceActivity>
@@ -6477,6 +6478,10 @@ export type InvoiceActivity = {
   readonly invoice_id: Scalars["uuid"]
   /** An object relationship */
   readonly invoice_revision?: Maybe<InvoiceRevision>
+  readonly realty_id: Scalars["uuid"]
+  readonly realty_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly realty_version?: Maybe<RealtyRevision>
   readonly starting_at_invoice_revision: Scalars["Int"]
 }
 
@@ -6562,12 +6567,14 @@ export type InvoiceActivityArrRelInsertInput = {
 export type InvoiceActivityAvgFields = {
   readonly __typename?: "invoice_activity_avg_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by avg() on columns of table "invoice_activity" */
 export type InvoiceActivityAvgOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -6587,6 +6594,9 @@ export type InvoiceActivityBoolExp = {
   readonly invoice_activity_revisions?: Maybe<InvoiceActivityRevisionBoolExp>
   readonly invoice_id?: Maybe<UuidComparisonExp>
   readonly invoice_revision?: Maybe<InvoiceRevisionBoolExp>
+  readonly realty_id?: Maybe<UuidComparisonExp>
+  readonly realty_revision?: Maybe<IntComparisonExp>
+  readonly realty_version?: Maybe<RealtyRevisionBoolExp>
   readonly starting_at_invoice_revision?: Maybe<IntComparisonExp>
 }
 
@@ -6601,6 +6611,7 @@ export enum InvoiceActivityConstraint {
 /** input type for incrementing integer column in table "invoice_activity" */
 export type InvoiceActivityIncInput = {
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -6617,6 +6628,9 @@ export type InvoiceActivityInsertInput = {
   readonly invoice_activity_revisions?: Maybe<InvoiceActivityRevisionArrRelInsertInput>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<InvoiceRevisionObjRelInsertInput>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly realty_version?: Maybe<RealtyRevisionObjRelInsertInput>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -6628,6 +6642,8 @@ export type InvoiceActivityMaxFields = {
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -6638,6 +6654,8 @@ export type InvoiceActivityMaxOrderBy = {
   readonly happened_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -6649,6 +6667,8 @@ export type InvoiceActivityMinFields = {
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -6659,6 +6679,8 @@ export type InvoiceActivityMinOrderBy = {
   readonly happened_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -6697,6 +6719,9 @@ export type InvoiceActivityOrderBy = {
   readonly invoice_activity_revisions_aggregate?: Maybe<InvoiceActivityRevisionAggregateOrderBy>
   readonly invoice_id?: Maybe<OrderBy>
   readonly invoice_revision?: Maybe<InvoiceRevisionOrderBy>
+  readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
+  readonly realty_version?: Maybe<RealtyRevisionOrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -6714,8 +6739,14 @@ export type InvoiceActivityRevision = {
   readonly happened_ts: Scalars["timestamptz"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
+  readonly invoice?: Maybe<Invoice>
+  /** An object relationship */
   readonly invoice_activity: InvoiceActivity
   readonly invoice_id: Scalars["uuid"]
+  readonly realty_id: Scalars["uuid"]
+  readonly realty_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly realty_version?: Maybe<RealtyRevision>
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly starting_at_invoice_revision: Scalars["Int"]
@@ -6775,6 +6806,7 @@ export type InvoiceActivityRevisionArrRelInsertInput = {
 export type InvoiceActivityRevisionAvgFields = {
   readonly __typename?: "invoice_activity_revision_avg_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -6782,6 +6814,7 @@ export type InvoiceActivityRevisionAvgFields = {
 /** order by avg() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionAvgOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -6796,8 +6829,12 @@ export type InvoiceActivityRevisionBoolExp = {
   readonly deleted_from_invoice?: Maybe<BooleanComparisonExp>
   readonly happened_ts?: Maybe<TimestamptzComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
+  readonly invoice?: Maybe<InvoiceBoolExp>
   readonly invoice_activity?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_id?: Maybe<UuidComparisonExp>
+  readonly realty_id?: Maybe<UuidComparisonExp>
+  readonly realty_revision?: Maybe<IntComparisonExp>
+  readonly realty_version?: Maybe<RealtyRevisionBoolExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly starting_at_invoice_revision?: Maybe<IntComparisonExp>
@@ -6812,6 +6849,7 @@ export enum InvoiceActivityRevisionConstraint {
 /** input type for incrementing integer column in table "invoice_activity_revision" */
 export type InvoiceActivityRevisionIncInput = {
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -6823,8 +6861,12 @@ export type InvoiceActivityRevisionInsertInput = {
   readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice?: Maybe<InvoiceObjRelInsertInput>
   readonly invoice_activity?: Maybe<InvoiceActivityObjRelInsertInput>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly realty_version?: Maybe<RealtyRevisionObjRelInsertInput>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
@@ -6838,6 +6880,8 @@ export type InvoiceActivityRevisionMaxFields = {
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
@@ -6850,6 +6894,8 @@ export type InvoiceActivityRevisionMaxOrderBy = {
   readonly happened_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
@@ -6863,6 +6909,8 @@ export type InvoiceActivityRevisionMinFields = {
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
@@ -6875,6 +6923,8 @@ export type InvoiceActivityRevisionMinOrderBy = {
   readonly happened_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
@@ -6909,8 +6959,12 @@ export type InvoiceActivityRevisionOrderBy = {
   readonly deleted_from_invoice?: Maybe<OrderBy>
   readonly happened_ts?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly invoice?: Maybe<InvoiceOrderBy>
   readonly invoice_activity?: Maybe<InvoiceActivityOrderBy>
   readonly invoice_id?: Maybe<OrderBy>
+  readonly realty_id?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
+  readonly realty_version?: Maybe<RealtyRevisionOrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
@@ -6937,6 +6991,10 @@ export enum InvoiceActivityRevisionSelectColumn {
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
+  RealtyId = "realty_id",
+  /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
@@ -6952,6 +7010,8 @@ export type InvoiceActivityRevisionSetInput = {
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
@@ -6961,6 +7021,7 @@ export type InvoiceActivityRevisionSetInput = {
 export type InvoiceActivityRevisionStddevFields = {
   readonly __typename?: "invoice_activity_revision_stddev_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -6968,6 +7029,7 @@ export type InvoiceActivityRevisionStddevFields = {
 /** order by stddev() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionStddevOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -6976,6 +7038,7 @@ export type InvoiceActivityRevisionStddevOrderBy = {
 export type InvoiceActivityRevisionStddevPopFields = {
   readonly __typename?: "invoice_activity_revision_stddev_pop_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -6983,6 +7046,7 @@ export type InvoiceActivityRevisionStddevPopFields = {
 /** order by stddev_pop() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionStddevPopOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -6991,6 +7055,7 @@ export type InvoiceActivityRevisionStddevPopOrderBy = {
 export type InvoiceActivityRevisionStddevSampFields = {
   readonly __typename?: "invoice_activity_revision_stddev_samp_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -6998,6 +7063,7 @@ export type InvoiceActivityRevisionStddevSampFields = {
 /** order by stddev_samp() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionStddevSampOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -7006,6 +7072,7 @@ export type InvoiceActivityRevisionStddevSampOrderBy = {
 export type InvoiceActivityRevisionSumFields = {
   readonly __typename?: "invoice_activity_revision_sum_fields"
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -7013,6 +7080,7 @@ export type InvoiceActivityRevisionSumFields = {
 /** order by sum() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionSumOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -7032,6 +7100,10 @@ export enum InvoiceActivityRevisionUpdateColumn {
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
+  RealtyId = "realty_id",
+  /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
@@ -7043,6 +7115,7 @@ export enum InvoiceActivityRevisionUpdateColumn {
 export type InvoiceActivityRevisionVarPopFields = {
   readonly __typename?: "invoice_activity_revision_var_pop_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -7050,6 +7123,7 @@ export type InvoiceActivityRevisionVarPopFields = {
 /** order by var_pop() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionVarPopOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -7058,6 +7132,7 @@ export type InvoiceActivityRevisionVarPopOrderBy = {
 export type InvoiceActivityRevisionVarSampFields = {
   readonly __typename?: "invoice_activity_revision_var_samp_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -7065,6 +7140,7 @@ export type InvoiceActivityRevisionVarSampFields = {
 /** order by var_samp() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionVarSampOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -7073,6 +7149,7 @@ export type InvoiceActivityRevisionVarSampOrderBy = {
 export type InvoiceActivityRevisionVarianceFields = {
   readonly __typename?: "invoice_activity_revision_variance_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -7080,6 +7157,7 @@ export type InvoiceActivityRevisionVarianceFields = {
 /** order by variance() on columns of table "invoice_activity_revision" */
 export type InvoiceActivityRevisionVarianceOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
@@ -7099,6 +7177,10 @@ export enum InvoiceActivitySelectColumn {
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
+  RealtyId = "realty_id",
+  /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
 }
 
@@ -7110,6 +7192,8 @@ export type InvoiceActivitySetInput = {
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -7117,12 +7201,14 @@ export type InvoiceActivitySetInput = {
 export type InvoiceActivityStddevFields = {
   readonly __typename?: "invoice_activity_stddev_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev() on columns of table "invoice_activity" */
 export type InvoiceActivityStddevOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7130,12 +7216,14 @@ export type InvoiceActivityStddevOrderBy = {
 export type InvoiceActivityStddevPopFields = {
   readonly __typename?: "invoice_activity_stddev_pop_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_pop() on columns of table "invoice_activity" */
 export type InvoiceActivityStddevPopOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7143,12 +7231,14 @@ export type InvoiceActivityStddevPopOrderBy = {
 export type InvoiceActivityStddevSampFields = {
   readonly __typename?: "invoice_activity_stddev_samp_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_samp() on columns of table "invoice_activity" */
 export type InvoiceActivityStddevSampOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7156,12 +7246,14 @@ export type InvoiceActivityStddevSampOrderBy = {
 export type InvoiceActivitySumFields = {
   readonly __typename?: "invoice_activity_sum_fields"
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
 /** order by sum() on columns of table "invoice_activity" */
 export type InvoiceActivitySumOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7180,6 +7272,10 @@ export enum InvoiceActivityUpdateColumn {
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
+  RealtyId = "realty_id",
+  /** column name */
+  RealtyRevision = "realty_revision",
+  /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
 }
 
@@ -7187,12 +7283,14 @@ export enum InvoiceActivityUpdateColumn {
 export type InvoiceActivityVarPopFields = {
   readonly __typename?: "invoice_activity_var_pop_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_pop() on columns of table "invoice_activity" */
 export type InvoiceActivityVarPopOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7200,12 +7298,14 @@ export type InvoiceActivityVarPopOrderBy = {
 export type InvoiceActivityVarSampFields = {
   readonly __typename?: "invoice_activity_var_samp_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_samp() on columns of table "invoice_activity" */
 export type InvoiceActivityVarSampOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -7213,12 +7313,14 @@ export type InvoiceActivityVarSampOrderBy = {
 export type InvoiceActivityVarianceFields = {
   readonly __typename?: "invoice_activity_variance_fields"
   readonly activity_revision?: Maybe<Scalars["Float"]>
+  readonly realty_revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by variance() on columns of table "invoice_activity" */
 export type InvoiceActivityVarianceOrderBy = {
   readonly activity_revision?: Maybe<OrderBy>
+  readonly realty_revision?: Maybe<OrderBy>
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
@@ -8138,6 +8240,7 @@ export type InvoiceBoolExp = {
   readonly default_booking_valuation_id?: Maybe<UuidComparisonExp>
   readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionBoolExp>
+  readonly deleted?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
@@ -8171,6 +8274,7 @@ export type InvoiceInsertInput = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionObjRelInsertInput>
+  readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
@@ -8262,6 +8366,7 @@ export type InvoiceOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionOrderBy>
+  readonly deleted?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
@@ -8287,6 +8392,7 @@ export type InvoiceRevision = {
   readonly date: Scalars["timestamptz"]
   readonly default_booking_valuation_id: Scalars["uuid"]
   readonly default_booking_valuation_revision: Scalars["Int"]
+  readonly deleted: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly invoice: Invoice
@@ -8417,6 +8523,7 @@ export type InvoiceRevisionBoolExp = {
   readonly date?: Maybe<TimestamptzComparisonExp>
   readonly default_booking_valuation_id?: Maybe<UuidComparisonExp>
   readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
+  readonly deleted?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice?: Maybe<InvoiceBoolExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
@@ -8449,6 +8556,7 @@ export type InvoiceRevisionInsertInput = {
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice?: Maybe<InvoiceObjRelInsertInput>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
@@ -8548,6 +8656,7 @@ export type InvoiceRevisionOrderBy = {
   readonly date?: Maybe<OrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
+  readonly deleted?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly invoice?: Maybe<InvoiceOrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
@@ -8578,6 +8687,8 @@ export enum InvoiceRevisionSelectColumn {
   /** column name */
   DefaultBookingValuationRevision = "default_booking_valuation_revision",
   /** column name */
+  Deleted = "deleted",
+  /** column name */
   Id = "id",
   /** column name */
   InvoiceValuationId = "invoice_valuation_id",
@@ -8598,6 +8709,7 @@ export type InvoiceRevisionSetInput = {
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -8679,6 +8791,8 @@ export enum InvoiceRevisionUpdateColumn {
   /** column name */
   DefaultBookingValuationRevision = "default_booking_valuation_revision",
   /** column name */
+  Deleted = "deleted",
+  /** column name */
   Id = "id",
   /** column name */
   InvoiceValuationId = "invoice_valuation_id",
@@ -8750,6 +8864,8 @@ export enum InvoiceSelectColumn {
   /** column name */
   DefaultBookingValuationRevision = "default_booking_valuation_revision",
   /** column name */
+  Deleted = "deleted",
+  /** column name */
   Id = "id",
   /** column name */
   InvoiceValuationId = "invoice_valuation_id",
@@ -8766,6 +8882,7 @@ export type InvoiceSetInput = {
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -8836,6 +8953,8 @@ export enum InvoiceUpdateColumn {
   DefaultBookingValuationId = "default_booking_valuation_id",
   /** column name */
   DefaultBookingValuationRevision = "default_booking_valuation_revision",
+  /** column name */
+  Deleted = "deleted",
   /** column name */
   Id = "id",
   /** column name */
@@ -16387,7 +16506,10 @@ export type InitInvoicesQueryVariables = Exact<{
 
 export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
   readonly invoice: ReadonlyArray<
-    { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
+    { readonly __typename?: "invoice" } & Pick<
+      Invoice,
+      "name" | "archived" | "deleted" | "id" | "date"
+    > & {
         readonly client: { readonly __typename?: "client" } & Pick<
           Client,
           | "email"
@@ -16409,17 +16531,22 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
             InvoiceActivity,
             "deleted_from_invoice" | "happened_ts"
           > & {
+              readonly realty_version?: Maybe<
+                { readonly __typename?: "realty_revision" } & Pick<
+                  RealtyRevision,
+                  | "address"
+                  | "name"
+                  | "time_zone_id"
+                  | "id"
+                  | "revision"
+                  | "cleaningFeeCents"
+                  | "archived"
+                >
+              >
               readonly activity: { readonly __typename?: "activity" } & Pick<
                 Activity,
                 "name" | "cost_cents" | "details" | "id"
-              > & {
-                  readonly realty?: Maybe<
-                    { readonly __typename?: "realty" } & Pick<
-                      Realty,
-                      "address" | "id" | "name" | "time_zone_id" | "cleaningFeeCents"
-                    >
-                  >
-                }
+              >
             }
         >
         readonly invoice_bookings: ReadonlyArray<
@@ -16435,7 +16562,13 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
                     readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
                         RealtyRevision,
-                        "address" | "name" | "time_zone_id" | "id" | "revision" | "cleaningFeeCents"
+                        | "address"
+                        | "name"
+                        | "time_zone_id"
+                        | "id"
+                        | "revision"
+                        | "cleaningFeeCents"
+                        | "archived"
                       >
                     >
                     readonly hostfully_booking_lead_version?: Maybe<
@@ -16494,7 +16627,10 @@ export type StreamInvoicesSubscriptionVariables = Exact<{
 
 export type StreamInvoicesSubscription = { readonly __typename?: "subscription_root" } & {
   readonly invoice: ReadonlyArray<
-    { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
+    { readonly __typename?: "invoice" } & Pick<
+      Invoice,
+      "name" | "archived" | "deleted" | "id" | "date"
+    > & {
         readonly client: { readonly __typename?: "client" } & Pick<
           Client,
           | "email"
@@ -16516,17 +16652,22 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
             InvoiceActivity,
             "deleted_from_invoice" | "happened_ts"
           > & {
+              readonly realty_version?: Maybe<
+                { readonly __typename?: "realty_revision" } & Pick<
+                  RealtyRevision,
+                  | "address"
+                  | "name"
+                  | "time_zone_id"
+                  | "id"
+                  | "revision"
+                  | "cleaningFeeCents"
+                  | "archived"
+                >
+              >
               readonly activity: { readonly __typename?: "activity" } & Pick<
                 Activity,
                 "name" | "cost_cents" | "details" | "id"
-              > & {
-                  readonly realty?: Maybe<
-                    { readonly __typename?: "realty" } & Pick<
-                      Realty,
-                      "address" | "id" | "name" | "time_zone_id" | "cleaningFeeCents"
-                    >
-                  >
-                }
+              >
             }
         >
         readonly invoice_bookings: ReadonlyArray<
@@ -16542,7 +16683,13 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
                     readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
                         RealtyRevision,
-                        "address" | "name" | "time_zone_id" | "id" | "revision" | "cleaningFeeCents"
+                        | "address"
+                        | "name"
+                        | "time_zone_id"
+                        | "id"
+                        | "revision"
+                        | "cleaningFeeCents"
+                        | "archived"
                       >
                     >
                     readonly hostfully_booking_lead_version?: Maybe<
@@ -16623,17 +16770,22 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
             InvoiceActivity,
             "deleted_from_invoice" | "happened_ts"
           > & {
+              readonly realty_version?: Maybe<
+                { readonly __typename?: "realty_revision" } & Pick<
+                  RealtyRevision,
+                  | "address"
+                  | "name"
+                  | "time_zone_id"
+                  | "id"
+                  | "revision"
+                  | "cleaningFeeCents"
+                  | "archived"
+                >
+              >
               readonly activity: { readonly __typename?: "activity" } & Pick<
                 Activity,
                 "name" | "cost_cents" | "details" | "id"
-              > & {
-                  readonly realty?: Maybe<
-                    { readonly __typename?: "realty" } & Pick<
-                      Realty,
-                      "address" | "id" | "name" | "time_zone_id" | "cleaningFeeCents"
-                    >
-                  >
-                }
+              >
             }
         >
         readonly invoice_bookings: ReadonlyArray<
@@ -16649,7 +16801,13 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
                     readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
                         RealtyRevision,
-                        "address" | "name" | "time_zone_id" | "id" | "revision" | "cleaningFeeCents"
+                        | "address"
+                        | "name"
+                        | "time_zone_id"
+                        | "id"
+                        | "revision"
+                        | "cleaningFeeCents"
+                        | "archived"
                       >
                     >
                     readonly hostfully_booking_lead_version?: Maybe<
@@ -16713,7 +16871,10 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
   readonly insert_invoice?: Maybe<
     { readonly __typename?: "invoice_mutation_response" } & {
       readonly returning: ReadonlyArray<
-        { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
+        { readonly __typename?: "invoice" } & Pick<
+          Invoice,
+          "name" | "archived" | "deleted" | "id" | "date"
+        > & {
             readonly client: { readonly __typename?: "client" } & Pick<
               Client,
               | "email"
@@ -16735,17 +16896,22 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
                 InvoiceActivity,
                 "deleted_from_invoice" | "happened_ts"
               > & {
+                  readonly realty_version?: Maybe<
+                    { readonly __typename?: "realty_revision" } & Pick<
+                      RealtyRevision,
+                      | "address"
+                      | "name"
+                      | "time_zone_id"
+                      | "id"
+                      | "revision"
+                      | "cleaningFeeCents"
+                      | "archived"
+                    >
+                  >
                   readonly activity: { readonly __typename?: "activity" } & Pick<
                     Activity,
                     "name" | "cost_cents" | "details" | "id"
-                  > & {
-                      readonly realty?: Maybe<
-                        { readonly __typename?: "realty" } & Pick<
-                          Realty,
-                          "address" | "id" | "name" | "time_zone_id" | "cleaningFeeCents"
-                        >
-                      >
-                    }
+                  >
                 }
             >
             readonly invoice_bookings: ReadonlyArray<
@@ -16767,6 +16933,7 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
                             | "id"
                             | "revision"
                             | "cleaningFeeCents"
+                            | "archived"
                           >
                         >
                         readonly hostfully_booking_lead_version?: Maybe<
@@ -16824,6 +16991,7 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
 export type UpdateInvoiceMutationVariables = Exact<{
   bookings: ReadonlyArray<InvoiceBookingInsertInput>
   activities: ReadonlyArray<InvoiceActivityInsertInput>
+  invoiceDeleted?: Maybe<Scalars["Boolean"]>
   invoiceName?: Maybe<Scalars["String"]>
   invoiceArchived?: Maybe<Scalars["Boolean"]>
   invoiceId: Scalars["uuid"]
@@ -17696,9 +17864,12 @@ export type InsertImportRequestMutationOptions = Apollo.BaseMutationOptions<
 >
 export const InitInvoicesDocument = gql`
   query InitInvoices($username: String!) {
-    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+    invoice(
+      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
+    ) {
       name
       archived
+      deleted
       id
       date
       client {
@@ -17717,18 +17888,20 @@ export const InitInvoicesDocument = gql`
         id
       }
       invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
         activity {
           name
           cost_cents
           details
           id
-          realty {
-            address
-            id
-            name
-            time_zone_id
-            cleaningFeeCents
-          }
         }
         deleted_from_invoice
         happened_ts
@@ -17747,6 +17920,7 @@ export const InitInvoicesDocument = gql`
             id
             revision
             cleaningFeeCents
+            archived
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -17829,9 +18003,12 @@ export type InitInvoicesQueryResult = Apollo.QueryResult<
 >
 export const StreamInvoicesDocument = gql`
   subscription StreamInvoices($username: String!) {
-    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+    invoice(
+      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
+    ) {
       name
       archived
+      deleted
       id
       date
       client {
@@ -17850,18 +18027,20 @@ export const StreamInvoicesDocument = gql`
         id
       }
       invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
         activity {
           name
           cost_cents
           details
           id
-          realty {
-            address
-            id
-            name
-            time_zone_id
-            cleaningFeeCents
-          }
         }
         deleted_from_invoice
         happened_ts
@@ -17880,6 +18059,7 @@ export const StreamInvoicesDocument = gql`
             id
             revision
             cleaningFeeCents
+            archived
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -17974,18 +18154,20 @@ export const GetInvoiceDocument = gql`
         id
       }
       invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
         activity {
           name
           cost_cents
           details
           id
-          realty {
-            address
-            id
-            name
-            time_zone_id
-            cleaningFeeCents
-          }
         }
         deleted_from_invoice
         happened_ts
@@ -18004,6 +18186,7 @@ export const GetInvoiceDocument = gql`
             id
             revision
             cleaningFeeCents
+            archived
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -18096,6 +18279,7 @@ export const CreateInvoiceDocument = gql`
       returning {
         name
         archived
+        deleted
         id
         date
         client {
@@ -18114,18 +18298,20 @@ export const CreateInvoiceDocument = gql`
           id
         }
         invoice_activities {
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
           activity {
             name
             cost_cents
             details
             id
-            realty {
-              address
-              id
-              name
-              time_zone_id
-              cleaningFeeCents
-            }
           }
           deleted_from_invoice
           happened_ts
@@ -18144,6 +18330,7 @@ export const CreateInvoiceDocument = gql`
               id
               revision
               cleaningFeeCents
+              archived
             }
             hostfully_booking_lead_version {
               hostfully_id
@@ -18229,6 +18416,7 @@ export const UpdateInvoiceDocument = gql`
   mutation UpdateInvoice(
     $bookings: [invoice_booking_insert_input!]!
     $activities: [invoice_activity_insert_input!]!
+    $invoiceDeleted: Boolean
     $invoiceName: String
     $invoiceArchived: Boolean
     $invoiceId: uuid!
@@ -18258,6 +18446,7 @@ export const UpdateInvoiceDocument = gql`
         name: $invoiceName
         archived: $invoiceArchived
         invoice_valuation_id: $invoiceValuationId
+        deleted: $invoiceDeleted
       }
     ) {
       affected_rows
@@ -18284,6 +18473,7 @@ export type UpdateInvoiceMutationFn = Apollo.MutationFunction<
  *   variables: {
  *      bookings: // value for 'bookings'
  *      activities: // value for 'activities'
+ *      invoiceDeleted: // value for 'invoiceDeleted'
  *      invoiceName: // value for 'invoiceName'
  *      invoiceArchived: // value for 'invoiceArchived'
  *      invoiceId: // value for 'invoiceId'

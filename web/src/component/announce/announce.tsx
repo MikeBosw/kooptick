@@ -11,7 +11,6 @@ import { Warning } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import { Button, Theme } from "@material-ui/core"
 import Gh from "../grid/gh"
-import ContainedTextButton from "../contained-text-button"
 import Gv from "../grid/gv"
 
 const useStyles = makeStyles((theme: Theme) => ({

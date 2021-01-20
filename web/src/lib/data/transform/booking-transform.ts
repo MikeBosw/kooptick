@@ -3,6 +3,7 @@ import {
   HostfullyBookingLeadRevision,
   HostfullyBookingOrder,
   HostfullyBookingOrderRevision,
+  Realty,
 } from "../../../generated/graphql"
 import { stringToCents } from "../../money/money"
 import Booking, { BookingMeta, REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
@@ -56,7 +57,7 @@ type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
   hostfully_booking_lead_version?: Maybe<Pick<HostfullyBookingLeadRevision, "blob">>
   hostfully_booking_order_version?: Maybe<Pick<HostfullyBookingOrderRevision, "blob">>
 }
-export const bookingFromKtg = (b: BookingFromKtg): Booking => {
+export const bookingFromKtg = (b: BookingFromKtg, r: Pick<Realty, "name">): Booking => {
   const lead = be(b.hostfully_booking_lead_version)
   const order = be(b.hostfully_booking_order_version)
   const startTs = new Date(b.start_ts).getTime()
@@ -72,6 +73,9 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     feeCentsByName: getFees(order),
     status: lead.blob.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
+    realty: {
+      name: r.name,
+    },
     guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
     blob: {
       order: b.hostfully_booking_order_version?.blob,

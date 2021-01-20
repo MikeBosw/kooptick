@@ -10,6 +10,8 @@ import { BookingBookingValuation } from "../invoice-ops"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
 import { be, beOrElse } from "../../nulls"
 import { KooptianPrefs } from "../../../entity/kooptian-prefs"
+import { realtyFromKtg } from "./realty-transform"
+import Realty from "../../../entity/realty"
 
 const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
@@ -22,27 +24,47 @@ export const invoiceFromKtg = (
   const invoice = invoiceStubFromKtg(i)
   const client = clientFromKtg(i.client)
   const valuation = invoiceValuationFromKtg(be(i.invoice_valuation_version))
+  const realtyByIdRevision = new Map<string, Realty>()
+
+  function toRealtyKey(realty: { id: string; revision: number }) {
+    return `${realty.id} v${realty.revision}`
+  }
+
+  i.invoice_bookings.forEach((b) => {
+    const realty = be(b.booking_version?.realty_version)
+    const key = toRealtyKey(realty)
+    if (realtyByIdRevision.has(key)) {
+      return
+    }
+    realtyByIdRevision.set(key, realtyFromKtg(realty))
+  })
   const bookings: BookingBookingValuation[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
-      const vendorCleaningFeeCents = b.booking_version?.realty_version?.cleaningFeeCents
       const prefs = i.client.kooptian.prefs as KooptianPrefs
-      const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
       const managementRate = i.client.management_rate || prefs.clients.managementRate
+      const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
+      const { vendorCleaningFeeCents } = realty
+      const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
       return {
-        booking: bookingFromKtg(be(b.booking_version)),
+        booking: bookingFromKtg(be(b.booking_version), realty),
         valuation: bookingValuation,
         context: {
           cleaningFeeCents,
           managementRate,
         },
+        realty,
       }
     })
   const activities = i.invoice_activities
     .filter((a) => !a.deleted_from_invoice)
-    .map((a) => ({ ...a.activity, happened_ts: Date.parse(a.happened_ts) }))
-    .map(activityCompositeFromKtg)
+    .map((a) =>
+      activityCompositeFromKtg(
+        { ...a.activity, happened_ts: Date.parse(a.happened_ts) },
+        be(a.realty_version)
+      )
+    )
   return {
     ...invoice,
     client,

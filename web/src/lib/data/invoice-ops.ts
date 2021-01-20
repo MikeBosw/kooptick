@@ -21,14 +21,18 @@ import { useAlerts } from "../alerts/alerts-context"
 import { AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import { useStream } from "./data-ops"
+import Realty from "../../entity/realty"
 
 Arrays.extend()
 
 const INIT_INVOICES = gql`
   query InitInvoices($username: String!) {
-    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+    invoice(
+      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
+    ) {
       name
       archived
+      deleted
       id
       date
       client {
@@ -47,18 +51,20 @@ const INIT_INVOICES = gql`
         id
       }
       invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
         activity {
           name
           cost_cents
           details
           id
-          realty {
-            address
-            id
-            name
-            time_zone_id
-            cleaningFeeCents
-          }
         }
         deleted_from_invoice
         happened_ts
@@ -77,6 +83,7 @@ const INIT_INVOICES = gql`
             id
             revision
             cleaningFeeCents
+            archived
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -121,9 +128,12 @@ const INIT_INVOICES = gql`
 
 const STREAM_INVOICES = gql`
   subscription StreamInvoices($username: String!) {
-    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+    invoice(
+      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
+    ) {
       name
       archived
+      deleted
       id
       date
       client {
@@ -142,18 +152,20 @@ const STREAM_INVOICES = gql`
         id
       }
       invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
         activity {
           name
           cost_cents
           details
           id
-          realty {
-            address
-            id
-            name
-            time_zone_id
-            cleaningFeeCents
-          }
         }
         deleted_from_invoice
         happened_ts
@@ -172,6 +184,7 @@ const STREAM_INVOICES = gql`
             id
             revision
             cleaningFeeCents
+            archived
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -237,18 +250,20 @@ const QUERY_ONE = gql`
         id
       }
       invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
         activity {
           name
           cost_cents
           details
           id
-          realty {
-            address
-            id
-            name
-            time_zone_id
-            cleaningFeeCents
-          }
         }
         deleted_from_invoice
         happened_ts
@@ -267,6 +282,7 @@ const QUERY_ONE = gql`
             id
             revision
             cleaningFeeCents
+            archived
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -327,6 +343,7 @@ const CREATE_ONE = gql`
       returning {
         name
         archived
+        deleted
         id
         date
         client {
@@ -345,18 +362,20 @@ const CREATE_ONE = gql`
           id
         }
         invoice_activities {
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
           activity {
             name
             cost_cents
             details
             id
-            realty {
-              address
-              id
-              name
-              time_zone_id
-              cleaningFeeCents
-            }
           }
           deleted_from_invoice
           happened_ts
@@ -375,6 +394,7 @@ const CREATE_ONE = gql`
               id
               revision
               cleaningFeeCents
+              archived
             }
             hostfully_booking_lead_version {
               hostfully_id
@@ -422,6 +442,7 @@ const UPDATE_INVOICE = gql`
   mutation UpdateInvoice(
     $bookings: [invoice_booking_insert_input!]!
     $activities: [invoice_activity_insert_input!]!
+    $invoiceDeleted: Boolean
     $invoiceName: String
     $invoiceArchived: Boolean
     $invoiceId: uuid!
@@ -451,6 +472,7 @@ const UPDATE_INVOICE = gql`
         name: $invoiceName
         archived: $invoiceArchived
         invoice_valuation_id: $invoiceValuationId
+        deleted: $invoiceDeleted
       }
     ) {
       affected_rows
@@ -462,6 +484,7 @@ export type BookingBookingValuation = {
   readonly booking: Booking
   readonly valuation: BookingValuation
   readonly context: BookingValuationContext
+  readonly realty: Realty
 }
 
 export type KooptianInvoices = {
@@ -477,6 +500,7 @@ const computeActivityState = (
   invoice_id: string
   deleted_from_invoice: boolean
   happened_ts: number
+  realty_id: string
 }[] => {
   if (prev.id !== next.id) {
     throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
@@ -490,12 +514,14 @@ const computeActivityState = (
       invoice_id: prev.id,
       deleted_from_invoice: true,
       happened_ts: b.happenedTs,
+      realty_id: b.realty.id,
     }))
   const addedOrUpdated = next.activities.map((b) => ({
     activity_id: b.id,
     invoice_id: prev.id,
     deleted_from_invoice: false,
     happened_ts: b.happenedTs,
+    realty_id: b.realty.id,
   }))
   console.log("deleted:", nuked, "added or updated:", addedOrUpdated)
   return nuked.concat(addedOrUpdated)
@@ -552,6 +578,7 @@ export const useUpdateInvoice = (): ((
       archived: invoiceArchived,
       name: invoiceName,
       valuation: { id: invoiceValuationId },
+      deleted: invoiceDeleted,
     } = updated
     const bookings = computeBookingState(old, updated)
     const activities = computeActivityState(old, updated).map((a) => ({
@@ -562,6 +589,7 @@ export const useUpdateInvoice = (): ((
       invoiceArchived === old.archived &&
       invoiceName === old.name &&
       invoiceValuationId === old.valuation.id &&
+      invoiceDeleted === old.deleted &&
       bookings.length === 0 &&
       activities.length === 0
     ) {
@@ -574,14 +602,19 @@ export const useUpdateInvoice = (): ((
         bookings,
       })
       console.log(`updating activities of invoice ${old.id} to`, activities)
-      console.log(`updating state of invoice ${old.id} to`, { invoiceName, invoiceArchived })
+      console.log(`updating state of invoice ${old.id} to`, {
+        invoiceName,
+        invoiceArchived,
+        invoiceDeleted,
+      })
       update = await ktg.mutate<UpdateInvoiceMutation, UpdateInvoiceMutationVariables>({
         mutation: UPDATE_INVOICE,
         variables: {
           bookings,
           activities,
-          invoiceArchived,
           invoiceName,
+          invoiceArchived,
+          invoiceDeleted,
           invoiceId: old.id,
           invoiceValuationId: updated.valuation.id,
         },

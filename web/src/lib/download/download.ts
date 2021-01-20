@@ -1,7 +1,7 @@
 const download = (blob: Blob, name: string): void => {
   // Courtesy of https://stackoverflow.com/questions/50694881/how-to-download-file-in-react-js
   // Create blob link to download
-  if (!name.match(/^[a-zA-Z0-9. ]*$/)) {
+  if (!name.match(/^[a-zA-Z0-9. \\-]*$/)) {
     // this could be a hacker
     throw new Error(`illegal chars: ${name}`)
   }

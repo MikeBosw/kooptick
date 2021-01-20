@@ -57,6 +57,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
               be(prefs).realties.cleaningFeeCents,
             managementRate: invoice.client.vendorManagementRate || be(prefs).clients.managementRate,
           },
+          realty: be(realtySelection).realty,
         }))
     )
     updateInvoice(invoice, {

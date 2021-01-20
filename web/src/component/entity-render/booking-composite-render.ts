@@ -17,6 +17,7 @@ const BookingCompositeRenderMeta = entityMetaFactory(() =>
     .withRender("feeCentsByName", (f, b) =>
       centsToDollarString(computeNetFeeCents(b, b.valuation, b.context))
     )
+    .withRender("realty", (_, b) => b.realty.name)
     .build()
 )
 

@@ -8,6 +8,7 @@ import ActivityComposite, { ActivityCompositeMeta } from "../../../../entity/act
 import { makeStyles, Theme } from "@material-ui/core/styles"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Gh from "../../../grid/gh"
+import ActivityCompositeRenderMeta from "../../../entity-render/activity-composite-render"
 
 const useStyles = makeStyles((theme: Theme) => ({
   heightOmitted: {},
@@ -60,7 +61,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
               embed
               untitled
               fields={["name", "costCents", "happenedTs"]}
-              meta={ActivityCompositeMeta.create()}
+              meta={ActivityCompositeRenderMeta.create()}
               useStream={() => ({ data: { invoice }, loading: false })}
               getEntities={(data) => data.invoice.activities}
               tableProps={{

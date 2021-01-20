@@ -1,8 +1,6 @@
 import React, { MutableRefObject } from "react"
-import { makeStyles } from "@material-ui/core/styles"
 import ActivityComposite from "../../entity/activity-composite"
 import Gh from "../grid/gh"
-import { Theme } from "@material-ui/core"
 import ActivityCompositeRenderMeta from "../entity-render/activity-composite-render"
 import {
   DateEntityFieldView,
@@ -12,19 +10,6 @@ import {
 import { EntityField, EntityRendered } from "../../entity/entity"
 import { centsToDollarStringUnadorned } from "../../lib/money/money"
 import { be } from "../../lib/nulls"
-
-const styles = (theme: Theme) => ({
-  layout: {},
-  textFieldMutable: {},
-  textFieldSmallerText: {
-    fontSize: theme.typography.body2.fontSize,
-  },
-  textFieldDate: {
-    width: theme.spacing() * 10,
-  },
-})
-
-const useStyles = makeStyles(styles)
 
 export const renderActivity = (activity: ActivityComposite): EntityRendered<ActivityComposite> => {
   const render = <F extends EntityField<ActivityComposite>>(

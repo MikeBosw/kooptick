@@ -1,6 +1,6 @@
 import React from "react"
 import { makeStyles } from "@material-ui/core/styles"
-import BookingComposite, { asBooking, asBookingComposite } from "../../entity/booking-composite"
+import BookingComposite, { asBooking } from "../../entity/booking-composite"
 import Gv from "../grid/gv"
 import EntityViewSingle from "../entity-view/entity-view-single"
 import BookingCompositeRenderMeta from "../entity-render/booking-composite-render"
@@ -30,7 +30,12 @@ const BookingEditor: React.FunctionComponent<{
       ...invoice,
       bookings: invoice.bookings.map((b) =>
         b.booking.id === booking.id
-          ? { booking: asBooking(booking), context: booking.context, valuation: booking.valuation }
+          ? {
+            booking: asBooking(booking),
+            context: booking.context,
+            valuation: booking.valuation,
+            realty: b.realty,
+          }
           : b
       ),
     })
@@ -71,13 +76,22 @@ const BookingEditor: React.FunctionComponent<{
       return (
         <Gv squish>
           <Gh right>
+            (
+            <Typography
+              variant={"body2"}
+            >{`Current booking status: "${booking.status
+                .toLowerCase()
+                .replaceAll("_", " ")}."`}</Typography>
+            )
+          </Gh>
+          <Gh right>
             <FormHelperText className={classes.formHelperHeader}>
               <b>If</b> this booking was a cancellation, {"Kooptick can't tell."}
             </FormHelperText>
           </Gh>
           <Gh right>
             <FormHelperText>
-              {"Hostfully doesn't report the status of archived bookings."}
+              {"Hostfully doesn't report whether the booking was cancelled."}
             </FormHelperText>
           </Gh>
         </Gv>
@@ -107,7 +121,7 @@ const BookingEditor: React.FunctionComponent<{
           useStream={() => ({ data: booking, loading: false })}
           getEntity={() => booking}
           update={async () => undefined}
-          fields={["range", "guest"]}
+          fields={["realty", "range", "guest"]}
           meta={BookingCompositeRenderMeta.create()}
         />
         <div style={{ width: "100%" }}>

@@ -754,6 +754,8 @@
       - client_id
       - date
       - default_booking_valuation_id
+      - default_booking_valuation_revision
+      - deleted
       - id
       - invoice_valuation_id
       - invoice_valuation_revision
@@ -767,6 +769,8 @@
       - client_id
       - date
       - default_booking_valuation_id
+      - default_booking_valuation_revision
+      - deleted
       - id
       - invoice_valuation_id
       - invoice_valuation_revision
@@ -783,6 +787,8 @@
       - archived
       - date
       - default_booking_valuation_id
+      - default_booking_valuation_revision
+      - deleted
       - invoice_valuation_id
       - invoice_valuation_revision
       - name
@@ -820,6 +826,15 @@
         column_mapping:
           starting_at_invoice_revision: revision
           invoice_id: id
+  - name: realty_version
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: realty_revision
+        column_mapping:
+          realty_id: id
+          realty_revision: revision
   array_relationships:
   - name: invoice_activity_revisions
     using:
@@ -838,13 +853,15 @@
               username:
                 _eq: X-Hasura-User-Id
       columns:
+      - id
+      - invoice_id
       - activity_id
       - activity_revision
       - deleted_from_invoice
-      - happened_ts
-      - id
-      - invoice_id
       - starting_at_invoice_revision
+      - happened_ts
+      - realty_id
+      - realty_revision
       backend_only: false
   select_permissions:
   - role: kooptian
@@ -856,6 +873,8 @@
       - happened_ts
       - id
       - invoice_id
+      - realty_id
+      - realty_revision
       - starting_at_invoice_revision
       filter:
         invoice:
@@ -863,6 +882,7 @@
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
+      allow_aggregations: true
   update_permissions:
   - role: kooptian
     permission:
@@ -880,9 +900,48 @@
     schema: public
     name: invoice_activity_revision
   object_relationships:
+  - name: invoice
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice
+        column_mapping:
+          invoice_id: id
   - name: invoice_activity
     using:
       foreign_key_constraint_on: id
+  - name: realty_version
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: realty_revision
+        column_mapping:
+          realty_id: id
+          realty_revision: revision
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - revision
+      - revision_ts
+      - id
+      - invoice_id
+      - activity_id
+      - activity_revision
+      - deleted_from_invoice
+      - starting_at_invoice_revision
+      - happened_ts
+      - realty_id
+      - realty_revision
+      filter:
+        invoice:
+          client:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: invoice_booking
@@ -1058,6 +1117,7 @@
       - invoice_valuation_revision
       - date
       - default_booking_valuation_revision
+      - deleted
       filter:
         client:
           kooptian:

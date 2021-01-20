@@ -6,7 +6,7 @@ import {
   Card,
   CardContent,
   FormHelperText,
-  Theme,
+  TextField,
   Typography,
 } from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
@@ -17,11 +17,9 @@ import ActivityComposite, {
   toBase,
 } from "../../../../entity/activity-composite"
 import InvoiceComposite from "../../../../entity/invoice-composite"
-import { EntityMeta } from "../../../../entity/entity"
+import { EntityMeta, EntityRendered } from "../../../../entity/entity"
 import Gh from "../../../grid/gh"
 import ContainedTextButton from "../../../contained-text-button"
-
-import { makeStyles } from "@material-ui/core/styles"
 import ActivityEditor, { renderActivity } from "../../../activity-editor/activity-editor"
 import { useActivityBases, useCreateActivityBase } from "../../../../lib/data/activity-ops"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
@@ -31,21 +29,24 @@ import uuid4 from "../../../../lib/uuid4"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { be } from "../../../../lib/nulls"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import { useRealtyStream } from "../../../../lib/data/realty-ops"
+import Realty from "../../../../entity/realty"
+import Arrays from "../../../../lib/arrays"
+import { Autocomplete } from "@material-ui/lab"
 
-const useStyles = makeStyles((theme: Theme) => ({
-  h7: {
-    fontSize: theme.typography.fontSize * 1.125,
-    color: "rgba(0, 0, 0, 0.67)",
-  },
-}))
+Arrays.extend()
 
-const newActivity = (meta: EntityMeta<ActivityComposite>): ActivityComposite => ({
+const newActivity = (
+  meta: EntityMeta<ActivityComposite>,
+  realties: ReadonlyArray<Realty>
+): ActivityComposite => ({
   meta: meta,
   kind: "activityComposite",
   name: "",
   details: "",
   happenedTs: new Date().getTime(),
-  costCents: 1000,
+  costCents: 5000,
+  realty: be(realties.first()),
   id: "<id>",
 })
 
@@ -55,26 +56,36 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   entity: InvoiceComposite
 }> = ({ show, entity: invoice, onCancel }) => {
   const meta = ActivityCompositeMeta.create()
-  const [activity, setActivity] = useState(newActivity(meta))
-  const [activityRendered, setActivityRendered] = useState(renderActivity(activity))
+  // we do want the latest realties when we're selecting activities to add.
+  const { data: realties } = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
+  const clientRealties = realties?.realties
+    .filter((r) => r.client?.id === invoice.client.id)
+    .map((r) => r.realty)
+  const [activity, setActivity] = useState<ActivityComposite>()
+  const [activityRendered, setActivityRendered] = useState<EntityRendered<ActivityComposite>>()
   const nameRef: MutableRefObject<HTMLInputElement | undefined> = useRef<HTMLInputElement>()
-  const [needsReset, setNeedsReset] = useState(false)
+  const [needsReset, setNeedsReset] = useState(true)
   const [needsSelect, setNeedsSelect] = useState(false)
   const kooptian = useKooptian()
   const { data: activityBasesUnfiltered, loading } = useActivityBases()
   const createActivityBase = useCreateActivityBase(kooptian)
   const updateInvoice = useUpdateInvoice()
   const [creatingActivity, setCreatingActivity] = useState(false)
+  const [realtySelection, setRealtySelection] = useState<Realty>()
   const { alerter } = useAlerts()
-  const classes = useStyles()
   useLoadingEffect("invoice-select-activities", loading, [loading])
   useEffect(() => {
     if (show) {
       if (!needsReset) {
         return
       }
-      setActivity(newActivity(meta))
-      setActivityRendered(renderActivity(newActivity(meta)))
+      if (!clientRealties) {
+        return
+      }
+      const blank = newActivity(meta, clientRealties)
+      setRealtySelection(blank.realty)
+      setActivity(blank)
+      setActivityRendered(renderActivity(blank))
       nameRef.current?.focus()
       setNeedsReset(false)
     } else {
@@ -91,13 +102,19 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     setNeedsSelect(false)
   }, [needsSelect])
+
+  if (!realties || !activity || !activityRendered || !clientRealties || !realtySelection) {
+    return <span />
+  }
   const activityBases = activityBasesUnfiltered?.filter(
     (b) => !invoice.activities.find((a) => a.id === b.id)
   )
-
   const cancel = () => onCancel()
   const add = () => {
-    async function getOrCreateBase() {
+    if (!activity) {
+      return
+    }
+    const getOrCreateBase = async () => {
       const existing = activityBasesUnfiltered?.find(
         (a: ActivityBase) =>
           a.costCents === activity.costCents &&
@@ -137,6 +154,20 @@ const InvoiceSelectActivities: React.FunctionComponent<{
           <Card variant={"outlined"} style={{ width: "100%" }}>
             <CardContent>
               <Gv spacious>
+                {clientRealties.length > -1 && (
+                  <Autocomplete
+                    renderInput={(props) => (
+                      <TextField {...props} label={"Property"} variant={"outlined"} />
+                    )}
+                    options={[...clientRealties]}
+                    getOptionLabel={(r) => r.name}
+                    getOptionSelected={(r) => r.id === realtySelection?.id}
+                    blurOnSelect
+                    value={realtySelection}
+                    onChange={(_, value) => setRealtySelection(value)}
+                    disableClearable
+                  />
+                )}
                 <Gh spread>
                   <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
                     {activity.name ? `Adding "${activity.name}"` : "Add Line Item"}
@@ -166,7 +197,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   setActivityRendered={setActivityRendered}
                   nameRef={nameRef}
                 />
-                <FormHelperText>Tip: the Client Owes amount can be negative.</FormHelperText>
+                <FormHelperText>{"Tip: the \"Client Owes\" amount can be negative."}</FormHelperText>
                 {(activityBases?.length || undefined) && (
                   <Gh>{"To reuse a past item, select it here."}</Gh>
                 )}

@@ -13,13 +13,18 @@ import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
 import { getClients } from "../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../entity-render/client-render"
 import EntityView from "../../entity-view/entity-view"
-import { useInvoices } from "../../../lib/data/invoice-ops"
+import { BookingBookingValuation, useInvoices } from "../../../lib/data/invoice-ops"
 import { useLoadingEffect } from "../../../lib/loading/loading-context"
 import InvoiceComposite from "../../../entity/invoice-composite"
+import download from "../../../lib/download/download"
+import { be } from "../../../lib/nulls"
 
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
     width: theme.spacing() * 60,
+  },
+  shortTableBody: {
+    height: "30vh",
   },
 })
 
@@ -39,16 +44,20 @@ function getActivitiesBetween(i: InvoiceComposite, startDate: Moment, endDate: M
 
 const ReportsPage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data: invoices, loading: loadingInvoices } = useInvoices()
+  const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoices()
   const [startDate, setStartDate] = useState<Moment | null>(getInitialStartDate())
   const [endDate, setEndDate] = useState<Moment | null>(null)
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
-  const [selectedClients, setSelectedClients] = useState<ReadonlyArray<Client>>([])
+  const [clientsSelected, setSelectedClients] = useState<ReadonlyArray<Client>>([])
   useLoadingEffect("reports-page-loading", loadingInvoices, [loadingInvoices])
 
-  if (!invoices) {
+  if (!invoicesUnfiltered) {
     return <span />
   }
+  const invoices = invoicesUnfiltered.invoices.filter((i) => {
+    return !i.archived && (i.bookings.length || i.activities.length)
+  })
+  const clientIds = new Set(invoices.map((i) => i.client.id))
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
       return endDate || moment().startOf("month")
@@ -56,12 +65,12 @@ const ReportsPage: React.FunctionComponent = () => {
       return startDate || moment().startOf("month")
     }
   }
-  const isSelectionComplete = !!(selectedClients.length && startDate && endDate)
+  const isSelectionComplete = !!(clientsSelected.length && startDate && endDate)
   const missingSelectionHelperText = () => {
     const missingSelectionFields = [
       !startDate && "a start date",
       !endDate && "an end date",
-      !selectedClients.length && "one or more clients",
+      !clientsSelected.length && "one or more clients",
     ].filter((s) => !!s) as ReadonlyArray<string>
     let missingSelectionHelperText: string
     if (missingSelectionFields.length === 1) {
@@ -81,39 +90,86 @@ const ReportsPage: React.FunctionComponent = () => {
       `To download this report, first select ${missingSelectionHelperText}.`
     )
   }
-  const invoicesSelected = invoices.invoices.filter((i) => {
-    if (!startDate || !endDate) {
+  const startEdge = startDate?.startOf("day")
+  const endEdge = endDate?.endOf("day")
+  const invoicesSelected = invoices.filter((i) => {
+    if (!startEdge || !endEdge) {
       return false
     }
-    const isClientSelected = selectedClients.find((c) => c.id === i.client.id)
-    const isBookingSelected = getBookingsBetween(i, startDate, endDate).length
-    const isActivitySelected = getActivitiesBetween(i, startDate, endDate).length
+    const isClientSelected = clientsSelected.find((c) => c.id === i.client.id)
+    const isBookingSelected = getBookingsBetween(i, startEdge, endEdge).length
+    const isActivitySelected = getActivitiesBetween(i, startEdge, endEdge).length
     return isClientSelected && (isBookingSelected || isActivitySelected)
   })
   const bookingsSelected = invoicesSelected
-    .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
+    .map((i) => (startEdge && endEdge && getBookingsBetween(i, startEdge, endEdge)) || [])
     .reduce((a, b) => a.concat(b), [])
   const activitiesSelected = invoicesSelected
-    .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
+    .map((i) => (startEdge && endEdge && getActivitiesBetween(i, startEdge, endEdge)) || [])
     .reduce((a, b) => a.concat(b), [])
   const reportSummaryText = () => {
     if (!bookingsSelected.length && !activitiesSelected.length) {
-      return "There are no bookings or other items to report for this selection."
+      return "There are no bookings or other line items to report for this selection."
     }
     const oneBooking = bookingsSelected.length === 1
     const oneActivity = activitiesSelected.length === 1
     return `There will be ${bookingsSelected.length} booking${oneBooking ? "" : "s"} and ${
       activitiesSelected.length
-    } other item${oneActivity ? "" : "s"} in this report.`
+    } other line item${oneActivity ? "" : "s"} in this report.`
+  }
+  const createCsv = (): string => {
+    const bookingsByRealtyId = new Map<string, Array<BookingBookingValuation>>()
+    bookingsSelected.forEach((b) => {
+      if (!bookingsByRealtyId.has(b.realty.id)) {
+        bookingsByRealtyId.set(b.realty.id, [])
+      }
+      be(bookingsByRealtyId.get(b.realty.id)).push(b)
+    })
+    let headers: ReadonlyArray<string>
+    if (clientsSelected.length === 1) {
+      headers = ["Property", "Income", "Expenses", "Profits"]
+    }
+    return "TD: implement this"
+  }
+  const downloadReport = () => {
+    if (!startEdge || !endEdge) {
+      return
+    }
+    download(
+      new Blob([createCsv()]),
+      `report-${startEdge.format("YYYY-MM-DD")}-through-${endEdge.format("YYYY-MM-DD")}.csv`
+    )
   }
 
   return (
     <Layout restricted={true}>
       <Gv>
         <Card>
-          <CardHeader title={"Download Report"} subheader={"What should be included?"} />
+          <CardHeader title={"Summary of Invoices"} subheader={"What should be included?"} />
           <CardContent>
             <Gv spacious>
+              <Gh>
+                <Typography variant={"h6"}>Client(s)</Typography>
+              </Gh>
+              <Gh>
+                <Typography>These are all the clients with past invoice activity.</Typography>
+              </Gh>
+              <EntityView<Client, KooptianClients>
+                tableProps={{ tableBodyClass: classes.shortTableBody }}
+                useStream={useClientStream}
+                getEntities={(d) => {
+                  return getClients(d).filter((c) => clientIds.has(c.id))
+                }}
+                embed
+                fields={["firstName", "lastName", "email"]}
+                meta={ClientRenderMeta.create()}
+                selectionState={[
+                  clientsSelected,
+                  (clients) => {
+                    setSelectedClients(clients)
+                  },
+                ]}
+              />
               <Gh>
                 <Typography variant={"h6"}>Date Range</Typography>
               </Gh>
@@ -121,6 +177,7 @@ const ReportsPage: React.FunctionComponent = () => {
                 <div className={classes.dateRangePickerContainer}>
                   <Gh>
                     <DateRangePicker
+                      openDirection={"up"}
                       initialVisibleMonth={initialVisibleMonth}
                       startDate={startDate}
                       endDate={endDate}
@@ -144,30 +201,12 @@ const ReportsPage: React.FunctionComponent = () => {
               </Gh>
               <span />
               <Gh>
-                <Typography variant={"h6"}>Client(s)</Typography>
-              </Gh>
-              <EntityView<Client, KooptianClients>
-                useStream={useClientStream}
-                getEntities={getClients}
-                embed
-                fields={["firstName", "lastName", "email"]}
-                meta={ClientRenderMeta.create()}
-                selectionState={[
-                  selectedClients,
-                  (clients) => {
-                    setSelectedClients(clients)
-                  },
-                ]}
-              />
-              <span />
-              <span />
-              <Gh>
                 <FormHelperText>
                   {missingSelectionHelperText() || reportSummaryText() || <span>&nbsp;</span>}
                 </FormHelperText>
               </Gh>
               <ContainedIconButton disabled={!isSelectionComplete} color={"secondary"}>
-                <CloudDownload />
+                <CloudDownload onClick={downloadReport} />
               </ContainedIconButton>
             </Gv>
           </CardContent>

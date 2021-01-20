@@ -1,11 +1,11 @@
-import React, { MouseEventHandler, useState } from "react"
+import React, { MouseEventHandler, useEffect, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
 import { useInvoices, useUpdateInvoice } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import InvoiceCompositeRenderMeta from "../../entity-render/invoice-composite-render"
 import Gv from "../../grid/gv"
-import { Archive, RestoreFromTrash } from "@material-ui/icons"
+import { Archive, DeleteForever, RestoreFromTrash } from "@material-ui/icons"
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
@@ -13,10 +13,15 @@ import { FormControlLabel, Switch, Theme } from "@material-ui/core"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouter } from "../../../lib/route/loading-router"
+import Gh from "../../grid/gh"
+import Confirm from "../../confirm/confirm"
 
 const useStyles = makeStyles((theme: Theme) => ({
   slightlyWideButton: {
     width: theme.spacing() * 6,
+  },
+  danger: {
+    backgroundColor: "black",
   },
 }))
 
@@ -25,24 +30,85 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
 }) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
+  const [shouldToggleArchival, setShouldToggleArchival] = useState(false)
+  const [shouldDestroy, setShouldDestroy] = useState(false)
   const [updating, setUpdating] = useState(false)
+  const [showDestroyConfirmation, setShowDestroyConfirmation] = useState(false)
   const visible = !invoice.archived
   const caption = visible ? "Archive" : "Restore"
+  useEffect(() => {
+    if (!shouldToggleArchival && !shouldDestroy) {
+      return
+    }
+    setUpdating(true)
+    setShouldToggleArchival(false)
+    setShouldDestroy(false)
+    let unmounted = false
+    const archived = shouldToggleArchival ? !invoice.archived : invoice.archived
+    updateInvoice(invoice, { ...invoice, archived, deleted: shouldDestroy }).finally(() => {
+      if (unmounted) {
+        return
+      }
+      setUpdating(false)
+    })
+    return () => {
+      unmounted = true
+    }
+  }, [shouldToggleArchival, shouldDestroy, updating])
   const action: MouseEventHandler = (e) => {
     e.stopPropagation()
-    setUpdating(true)
-    updateInvoice(invoice, { ...invoice, archived: !invoice.archived }).finally(() =>
-      setUpdating(false)
-    )
+    setShouldToggleArchival(true)
   }
   const Icon = visible ? Archive : RestoreFromTrash
   const color = visible ? "primary" : "secondary"
+  const destroy: MouseEventHandler = (e) => {
+    e.stopPropagation()
+    setShowDestroyConfirmation(true)
+  }
   return (
-    <div className={classes.slightlyWideButton}>
-      <ContainedIconButton disabled={updating} wee color={color} caption={caption} onClick={action}>
-        <Icon />
-      </ContainedIconButton>
-    </div>
+    <Gh right>
+      <Confirm
+        open={showDestroyConfirmation}
+        onConfirm={(e) => {
+          e.stopPropagation()
+          setShowDestroyConfirmation(false)
+          setShouldDestroy(true)
+        }}
+        onCancel={(e) => {
+          e.stopPropagation()
+          setShowDestroyConfirmation(false)
+        }}
+        title={"Delete invoice forever?"}
+        warning
+      >
+        <span>Deletion is common, but just to confirm.</span>
+        <span>
+          This action <b>cannot</b> be undone.
+        </span>
+      </Confirm>
+      <div className={classes.slightlyWideButton}>
+        <ContainedIconButton
+          disabled={updating}
+          wee
+          color={color}
+          caption={caption}
+          onClick={action}
+        >
+          <Icon />
+        </ContainedIconButton>
+      </div>
+      <div className={classes.slightlyWideButton}>
+        <ContainedIconButton
+          disabled={updating}
+          wee
+          className={classes.danger}
+          caption={"Destroy"}
+          onClick={destroy}
+        >
+          <DeleteForever />
+        </ContainedIconButton>
+      </div>
+    </Gh>
   )
 }
 
@@ -72,8 +138,8 @@ const InvoicesPage: React.FunctionComponent = () => {
               return (
                 <FormControlLabel
                   labelPlacement={"start"}
-                  control={<Switch checked={!showArchived} onChange={toggleShowArchived} />}
-                  label="Hide Archived"
+                  control={<Switch checked={showArchived} onChange={toggleShowArchived} />}
+                  label="Show Archived"
                 />
               )
             },
