@@ -1,5 +1,5 @@
 import React, { FunctionComponent, MouseEventHandler, useState } from "react"
-import { TextField, Theme } from "@material-ui/core"
+import { TextField, Theme, Typography } from "@material-ui/core"
 import EntityView from "../entity-view/entity-view"
 import { KooptianRealties, useRealtyStream } from "../../lib/data/realty-ops"
 import { getRealties } from "../../lib/ktg/ktg-realty"
@@ -42,6 +42,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   slightlyWideButton: {
     width: theme.spacing() * 6,
+  },
+  warningText: {
+    color: theme.palette.warning.main,
   },
 }))
 
@@ -168,43 +171,15 @@ export type RealtyModificationState = {
 
 export const NO_MODIFICATION: RealtyModificationState = { archived: false, client: undefined }
 
-export const UnownedRealtiesView: React.FunctionComponent<{
-  onUpdate: (realty: RealtyComposite, state: RealtyModificationState) => void
-}> = ({ onUpdate }) => {
+export const UnownedRealtiesView: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data: dataClients } = useClientStream()
   const { data: dataRealties } = useRealtyStream("NOT_FOR_INVOICES")
-  const { renderingByClientId, clients } = getInitialState(dataClients)
   if (!dataRealties) {
     return <span />
   }
-  const realties = dataRealties?.realties || []
-  const visibilityByRealtyId = new Map<string, HideShow>(
-    realties.map((r) => {
-      return [r.realty.id, "show"]
-    })
-  )
-  const clientSelectionByRealtyId = new Map<string, Client | undefined>(
-    realties.map((r) => {
-      return [r.realty.id, undefined]
-    })
-  )
-  const fireUpdate = (realty: RealtyComposite) => {
-    onUpdate(realty, {
-      archived: visibilityByRealtyId.get(realty.id) === "hide",
-      client: clientSelectionByRealtyId.get(realty.id),
-    })
-  }
-  const onVisibilityChange = (realty: RealtyComposite, visibility: HideShow) => {
-    visibilityByRealtyId.set(realty.id, visibility)
-    fireUpdate(realty)
-  }
-  const onClientChange = (realty: RealtyComposite, client: Client | undefined) => {
-    clientSelectionByRealtyId.set(realty.id, client)
-    fireUpdate(realty)
-  }
   const metaBasic = RealtyCompositeRenderMeta.create()
   const meta = RealtyCompositeRenderMeta.builder()
+    .withSortOrder(["name"])
     .withRender("name", (name, realty, state) => {
       const disabled = (state as HideShowState).visibility === "hide" || undefined
       return (
@@ -213,20 +188,11 @@ export const UnownedRealtiesView: React.FunctionComponent<{
         </span>
       )
     })
-    .withRender("client", (client, realty, state) => {
+    .withRender("client", (client) => {
       if (client) {
         return <span />
       }
-      const disabled = (state as HideShowState).visibility === "hide" || undefined
-      return (
-        <ClientSelectBox
-          disabled={disabled}
-          realty={realty}
-          clients={clients}
-          renderingById={renderingByClientId}
-          onSelect={onClientChange}
-        />
-      )
+      return <span className={classes.warningText}>Unspecified</span>
     })
     .build()
 
@@ -235,24 +201,11 @@ export const UnownedRealtiesView: React.FunctionComponent<{
       untitled
       embed
       useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
-      getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !r.client)}
+      getEntities={(d) => getRealties(d, meta)?.filter((r) => !r.archived && !r.client)}
       fields={["name", "client"]}
       meta={meta}
       tableProps={{
         dense: true,
-        createRowState: () => {
-          const [visibility, setVisibility] = useState<HideShow>("show")
-          return { visibility, setVisibility }
-        },
-        actionsComponent: function RealtyActionsWrapper({
-          entity,
-          state,
-        }: {
-          entity: RealtyComposite
-          state?: HideShowState
-        }) {
-          return <RealtyActions entity={entity} onHideShow={onVisibilityChange} state={be(state)} />
-        },
         onRowClick: () => undefined,
       }}
     />

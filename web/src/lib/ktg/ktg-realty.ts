@@ -1,6 +1,5 @@
-import Realty, { RealtyMeta } from "../../entity/realty"
 import { KooptianRealties } from "../data/realty-ops"
-import { MissingEntity } from "../../entity/entity"
+import { EntityMeta, MissingEntity } from "../../entity/entity"
 import Booking from "../../entity/booking"
 import Arrays from "../arrays"
 import RealtyComposite, {
@@ -30,7 +29,11 @@ export const getBookings = (
     .first()
 }
 
-export const getRealties = (data: KooptianRealties): ReadonlyArray<RealtyComposite> | undefined => {
-  const meta = RealtyCompositeMeta.create()
-  return data.realties.map((r) => toRealtyComposite(r.realty, r.client, meta))
+export const getRealties = (
+  data: KooptianRealties,
+  meta?: EntityMeta<RealtyComposite>
+): ReadonlyArray<RealtyComposite> | undefined => {
+  return data.realties.map((r) =>
+    toRealtyComposite(r.realty, r.client, meta || RealtyCompositeMeta.create())
+  )
 }

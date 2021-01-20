@@ -133,6 +133,11 @@ export class EntityMetaBuilder<T extends Entity<T>> {
     return this
   }
 
+  withSortOrder(fields: EntityField<T>[]): EntityMetaBuilder<T> {
+    this.meta = { ...this.meta, sort: fields }
+    return this
+  }
+
   build(): EntityMeta<T> {
     return { ...this.meta }
   }

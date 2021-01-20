@@ -81,10 +81,9 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
         title={"Delete invoice forever?"}
         warning
       >
-        <span>Deletion is common, but just to confirm.</span>
-        <span>
-          This action <b>cannot</b> be undone.
-        </span>
+        <span>This action cannot be undone.</span>
+        <span>Deletion is common, but just to confirm...</span>
+        <span>Do you want to delete the invoice permanently?</span>
       </Confirm>
       <div className={classes.slightlyWideButton}>
         <ContainedIconButton
