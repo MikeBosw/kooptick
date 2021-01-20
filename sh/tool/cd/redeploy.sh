@@ -5,17 +5,19 @@ set -eux
 # shellcheck disable=SC1090
 . "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
 
+cd "${REPO}"
+
 sh_import docker/docker_compose
 
 DEPLOY_COMMIT_PATH="${REPO}/deploy-commit.secret"
 
 if [ ! -f "${DEPLOY_COMMIT_PATH}" ]; then
-  git rev-parse HEAD > "${DEPLOY_COMMIT_PATH}"
+  (cd "${REPO}"; git rev-parse HEAD) > "${DEPLOY_COMMIT_PATH}"
 fi
 
 OLD_COMMIT="$(cat "${DEPLOY_COMMIT_PATH}")"
 (cd "${REPO}"; git pull) | (grep -v "Already up to date" || true)
-NEW_COMMIT="$(git rev-parse HEAD)"
+NEW_COMMIT="$( (cd "${REPO}"; git rev-parse HEAD) )"
 
 if [ "${OLD_COMMIT}" = "${NEW_COMMIT}" ]; then
   echo "no code changes"
