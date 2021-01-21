@@ -1,0 +1,2 @@
+alter table "public"."invoice" drop constraint "invoice_client_id_name_deleted_key";
+alter table "public"."invoice" add constraint "invoice_client_id_name_key" unique ("client_id", "name");
