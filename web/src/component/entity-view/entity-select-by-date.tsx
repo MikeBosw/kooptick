@@ -8,8 +8,9 @@ import Gh from "../grid/gh"
 import { DateRangePicker } from "react-dates"
 import EntityView from "./entity-view"
 import ContainedTextButton from "../contained-text-button"
+import { Theme } from "@material-ui/core/styles"
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((theme: Theme) => ({
   zero: {
     width: 0,
     height: 0,
@@ -26,6 +27,7 @@ const useStyles = makeStyles(() => ({
   },
   selectEntitiesTable: {
     height: "30vh",
+    minWidth: theme.spacing() * 63,
   },
 }))
 
