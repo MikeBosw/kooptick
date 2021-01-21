@@ -139,11 +139,16 @@ install_cerbot() {
   fi
 }
 
+install_hasura() {
+  curl -L https://github.com/hasura/graphql-engine/raw/stable/cli/get.sh | sudo bash
+}
+
 install_dev_tools
 install_docker
 prepare_docker_rootless
 install_cron
 upgrade_everything
 install_cerbot
+install_hasura
 
 set +eux
