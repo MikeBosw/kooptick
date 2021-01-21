@@ -3,14 +3,22 @@ import { joinTheTruthy } from "../text/text"
 import Kooptian from "../../entity/kooptian"
 import download from "../download/download"
 import { JOOPTICK_URL } from "../jt/jt"
-import { computeNamedFees } from "../invoice/invoice-computation"
-import { pluralizeFee } from "../../entity/booking-valuation"
 import { computePayoutCents } from "../invoice/booking-computation"
+import Arrays from "../arrays"
+import BookingComposite from "../../entity/booking-composite"
+import ActivityComposite from "../../entity/activity-composite"
+
+type InvoiceLineItem = {
+  readonly name: string
+  readonly cents: number
+  readonly description?: string
+}
 
 type InvoicePdfLineItem = {
   readonly name: string
   readonly quantity: number
   readonly unitCostCents: number
+  readonly description?: string
 }
 
 type InvoicePdf = {
@@ -21,6 +29,8 @@ type InvoicePdf = {
   readonly items: readonly InvoicePdfLineItem[]
 }
 
+Arrays.extend()
+
 const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: string): InvoicePdf => {
   const clientGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1) * n
@@ -28,37 +38,72 @@ const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: stri
   const kooptianGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1) * n
   }
-  const lineItemsNameCents: [string, number][] = computeNamedFees(invoice)
-    .filter(({ fee }) => !fee.advanced && !fee.omitFromIncomeExplanation)
-    .map(
-      ({ fee, cents }) =>
-        [
-          invoice.bookings.length > 1 ? pluralizeFee(fee) : fee.displayName,
-          kooptianGets(cents),
-        ] as [string, number]
-    )
-    .concat(
-      invoice.activities.map(({ name, costCents }) => [
-        name,
-        (costCents > 0 ? kooptianGets : clientGets)(costCents),
-      ])
-    )
-    .concat(
-      invoice.bookings.map((booking) => {
-        const { valuation, context } = booking
-        return ["Check-In", clientGets(computePayoutCents(booking, valuation, context))] as [
-          string,
-          number
+  // let lastRealty: string | undefined
+  const lineItemsNameCents: InvoiceLineItem[] = ([] as ReadonlyArray<
+    BookingComposite | ActivityComposite
+  >)
+    .concat(invoice.bookings)
+    .concat(invoice.activities)
+    .sortStable((a, b) => {
+      // all activities (one-off items) come after all bookings
+      const byKind = -1 * a.kind.localeCompare(b.kind)
+      if (byKind !== 0) {
+        return byKind
+      }
+      const byRealty = a.realty.name.localeCompare(b.realty.name)
+      if (byRealty !== 0) {
+        return byRealty
+      }
+      const aTs: number = a.kind === "bookingComposite" ? a.startTs : a.happenedTs
+      const bTs: number = b.kind === "bookingComposite" ? b.startTs : b.happenedTs
+      return aTs < bTs ? -1 : aTs > bTs ? 1 : 0
+    })
+    .map((activityOrBooking) => {
+      const description = activityOrBooking.realty.address.concise
+      // lastRealty = activityOrBooking.realty.name
+      if (activityOrBooking.kind === "activityComposite") {
+        const { costCents, name: activityName } = activityOrBooking
+        const happened = new Date(activityOrBooking.happenedTs)
+        const name = `${happened.getMonth() + 1}/${happened.getDate()} ${activityName}`
+        const cents = (costCents > 0 ? kooptianGets : clientGets)(costCents)
+        return [
+          {
+            name,
+            cents,
+            description,
+          },
         ]
-      })
-    )
+      }
+      const booking = activityOrBooking
+      const { valuation, context } = booking
+      const start = new Date(booking.startTs)
+      const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
+      const result: InvoiceLineItem[] = [
+        {
+          name: `${checkInDate} Check-In`,
+          cents: clientGets(computePayoutCents(booking, valuation, context)),
+          description,
+        },
+      ]
+      valuation.namedFees
+        .filter((fee) => !fee.advanced && !fee.omitFromIncomeExplanation)
+        .forEach((fee) => {
+          const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
+          const name = `${checkInDate} ${fee.displayName}`
+          result.push({ name, cents, description })
+        })
+      return result
+    })
+    .reduce((a, b) => a.concat(b), [])
+
   return {
     from: joinTheTruthy([kooptian.given_name, kooptian.family_name]),
     to: joinTheTruthy([invoice.client.firstName, invoice.client.lastName]),
-    items: lineItemsNameCents.map(([name, cents]) => ({
+    items: lineItemsNameCents.map(({ name, cents, description }) => ({
       name,
       quantity: 1,
       unitCostCents: cents,
+      description,
     })),
     date: new Date().toLocaleDateString(),
     logo: logo || "",

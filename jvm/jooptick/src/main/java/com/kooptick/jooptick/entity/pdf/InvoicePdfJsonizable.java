@@ -12,15 +12,19 @@ public record InvoicePdfJsonizable(
     String to,
     String date,
     @Nullable String logo,
-    ImmutableList<LineItemJsonizable> items) {
-  public record LineItemJsonizable(String name, Integer quantity, Double unit_cost) {
+    ImmutableList<LineItemJsonizable> items,
+    String unit_cost_header,
+    String amount_header) {
+  public record LineItemJsonizable(
+      String name, Integer quantity, Double unit_cost, @Nullable String description) {
     public LineItemJsonizable(InvoicePdf.LineItem item) {
       this(
           item.name(),
           item.quantity(),
           BigDecimal.valueOf(item.unitCostCents())
               .divide(new BigDecimal(100), 2, RoundingMode.HALF_UP)
-              .doubleValue());
+              .doubleValue(),
+          item.description());
     }
   }
 
@@ -30,6 +34,8 @@ public record InvoicePdfJsonizable(
         pdf.to(),
         pdf.date(),
         pdf.logo(),
-        pdf.items().stream().map(LineItemJsonizable::new).collect(toImmutableList()));
+        pdf.items().stream().map(LineItemJsonizable::new).collect(toImmutableList()),
+        "Total",
+        "Subtotal");
   }
 }
