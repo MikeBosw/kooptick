@@ -107,7 +107,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     return <span />
   }
   const activityBases = activityBasesUnfiltered?.filter(
-    (b) => !invoice.activities.find((a) => a.id === b.id && a.realty === realtySelection)
+    (b) => !invoice.activities.find((a) => a.id === b.id && a.realty.id === realtySelection.id)
   )
   const cancel = () => onCancel()
   const add = () => {
@@ -130,7 +130,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     const doAdd = async () => {
       const base = await getOrCreateBase()
-      if (invoice.activities.find((a) => a.id === base.id)) {
+      if (invoice.activities.find((a) => a.id === base.id && a.realty.id === realtySelection.id)) {
         alerter.tellKooptian("You have already added that line item.")
         return false
       }
