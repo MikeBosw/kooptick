@@ -107,11 +107,11 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     return <span />
   }
   const activityBases = activityBasesUnfiltered?.filter(
-    (b) => !invoice.activities.find((a) => a.id === b.id)
+    (b) => !invoice.activities.find((a) => a.id === b.id && a.realty === realtySelection)
   )
   const cancel = () => onCancel()
   const add = () => {
-    if (!activity) {
+    if (!activity || !realtySelection) {
       return
     }
     const getOrCreateBase = async () => {
@@ -136,7 +136,9 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       }
       await updateInvoice(invoice, {
         ...invoice,
-        activities: invoice.activities.concat([{ ...activity, id: base.id }]),
+        activities: invoice.activities.concat([
+          { ...activity, realty: realtySelection, id: base.id },
+        ]),
       })
       return true
     }
