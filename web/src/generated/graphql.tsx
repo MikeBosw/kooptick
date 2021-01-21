@@ -8254,7 +8254,7 @@ export type InvoiceBoolExp = {
 /** unique or primary key constraints on table "invoice" */
 export enum InvoiceConstraint {
   /** unique or primary key constraint */
-  InvoiceClientIdNameArchivedKey = "invoice_client_id_name_archived_key",
+  InvoiceClientIdNameDeletedKey = "invoice_client_id_name_deleted_key",
   /** unique or primary key constraint */
   InvoicePkey = "invoice_pkey",
 }

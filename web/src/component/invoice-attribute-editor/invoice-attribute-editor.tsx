@@ -8,7 +8,7 @@ import { EntityField, EntityRendered } from "../../entity/entity"
 import Gv from "../grid/gv"
 import { be } from "../../lib/nulls"
 import Gh from "../grid/gh"
-import { useUpdateInvoice } from "../../lib/data/invoice-ops"
+import { useInvoices, useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import ManagementRateEditorGotcha from "../booking-valuation/management-rate-editor-gotcha"
 
@@ -85,7 +85,12 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     setTriggerUpdate(false)
     return () => clearTimeout(timeout)
   }, [isUpdating, isUpdatingDirection, entity, invoice, valuation])
+  const { data: invoices } = useInvoices()
 
+  if (!invoices) {
+    return <span />
+  }
+  const names = new Set(invoices.invoices.filter((i) => i.id !== invoice.id).map((i) => i.name))
   const updateInvoiceIfNecessary = () => {
     if (isUpdating) {
       return
@@ -148,9 +153,8 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
           }
           inputRef={nameRef}
           onBlur={updateInvoiceIfNecessary}
+          getValueError={(v) => (names.has(v) ? "This name is in use." : undefined)}
         />
-        <span />
-        <span />
         <ManagementRateEditorGotcha client={entity.client} />
         <span />
         <span />

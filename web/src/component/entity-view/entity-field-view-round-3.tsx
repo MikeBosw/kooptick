@@ -64,6 +64,7 @@ export function TextEntityFieldView<
   setValue: (v: string) => void
   valueRendered: string
   setValueRendered: (v: string) => void
+  getValueError?: (v: string) => string | undefined
   disabled?: boolean
   inputRef?: MutableRefObject<HTMLInputElement | undefined>
   onBlur?: () => void
@@ -77,6 +78,7 @@ export function TextEntityFieldView<
     setValueRendered,
     inputRef,
     onBlur,
+    getValueError,
   } = props
   const classes = useStyles()
   return (
@@ -91,6 +93,8 @@ export function TextEntityFieldView<
       placeholder={meta.suggestedValue ? `${meta.suggestedValue}` : ""}
       inputRef={inputRef}
       onBlur={onBlur}
+      helperText={(getValueError && getValueError(valueRendered)) || " "}
+      error={!!(getValueError && getValueError(valueRendered))}
       onChange={(e) => {
         if (disabled) {
           return
