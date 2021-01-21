@@ -3,6 +3,7 @@ import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuatio
 import {
   BOOKING_COST,
   bookingValuationCopy,
+  getEditableBookingFees,
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
   PAYOUT,
@@ -240,7 +241,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
         underBorder={false}
       >
-        Net Client Income
+        Net Client Income: {centsToDollarString(valuation.computeIncomeCents(booking, context))}
       </CardDescription>
       <div />
       <Gh>
@@ -352,9 +353,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   </TableCell>
                 </TableRow>
               )}
-              {[...valuation.namedFees]
-                .filter((f) => advanced || !f.advanced)
-                .filter((f) => !f.omitFromIncomeExplanation)
+              {getEditableBookingFees(valuation, advanced)
                 .sortStable((a, b) => {
                   const a_i = valuation.netIncome.expression.indexOf(a.getId())
                   const b_i = valuation.netIncome.expression.indexOf(b.getId())

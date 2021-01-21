@@ -17,6 +17,7 @@ import JsonSafe from "../json-safe"
 import { be, beOrElse } from "../nulls"
 import { toSentenceCase } from "../text/text"
 import Arrays from "../arrays"
+import BookingComposite from "../../entity/booking-composite"
 
 Arrays.extend()
 
@@ -61,7 +62,11 @@ type BookingValuationParam = keyof Pick<
 
 type BookingValuationArgs = { [K in BookingValuationParam]?: BookingValuation[K] }
 
-export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValuation): boolean => {
+export const bookingValuationsDoSameThing = (
+  a: BookingValuation,
+  b: BookingValuation,
+  booking: BookingComposite
+): boolean => {
   if (a.netIncome.expression !== b.netIncome.expression) {
     return false
   }
@@ -73,9 +78,6 @@ export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValu
   return feesA
     .map((x, index) => [x, feesB[index]])
     .every(([x, y]) => {
-      if (x.overrideValue !== y.overrideValue) {
-        return false
-      }
       if (x.kind !== y.kind) {
         return false
       }
@@ -87,7 +89,10 @@ export const bookingValuationsDoSameThing = (a: BookingValuation, b: BookingValu
           return false
         }
       }
-      return true
+      return (
+        a.computeFeeCents(x.getId(), booking, booking.context) ===
+        b.computeFeeCents(y.getId(), booking, booking.context)
+      )
     })
 }
 
@@ -466,3 +471,32 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
     true,
     "non-placeholder"
   )
+
+export const getEditableBookingFees = (
+  valuation: BookingValuation,
+  advanced?: boolean
+): readonly BookingNamedFee[] =>
+  [...valuation.namedFees]
+    .filter((f) => advanced || !f.advanced)
+    .filter((f) => !f.omitFromIncomeExplanation)
+    .filter((f) => f.kind != "fee-kooptian" || !f.uneditable)
+
+/**
+ * When the Kooptian overrides one (editable) fee, we don't want that affecting the other ones.
+ * Copy over their existing values into override (hard-coded, constant) values.
+ */
+export const cloneValuationWithHardCodedEditableFields = (
+  b: BookingComposite,
+  valuationId: string
+): BookingValuation => {
+  let valuationCopy = bookingValuationCopy(b.valuation, { id: valuationId, isDefault: false })
+  const feesToOverride = getEditableBookingFees(valuationCopy).concat([
+    be(valuationCopy.namedFees.find((f) => f.getId() === PAYOUT)),
+  ])
+  feesToOverride.forEach((f) => {
+    valuationCopy = valuationCopy.withFeeOverride(f, {
+      value: (valuationCopy.computeFeeCents(f.getId(), b, b.context) || 0) / 100,
+    })
+  })
+  return valuationCopy
+}

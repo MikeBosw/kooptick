@@ -48,7 +48,14 @@ class Kooptick extends React.Component<
     this.state = {
       alertState: { alerts: [], alerter: alerter },
       authState: auth.state,
-      loadingState: { loading: loadingGate.loading(), setLoading: loadingGate.setLoading },
+      loadingState: {
+        loading: {
+          fullScreen: loadingGate.loadingFullScreen(),
+          overlay: loadingGate.loadingOverlay(),
+        },
+        setLoading: loadingGate.setLoading,
+        setLoadingOverlay: loadingGate.setLoadingOverlay,
+      },
     }
     this.services = { alerter, auth }
   }

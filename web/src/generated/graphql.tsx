@@ -16347,7 +16347,7 @@ export type UpdateBookingValuationMutationVariables = Exact<{
   netIncomeFormula: Scalars["jsonb"]
   namedFeeFormulas: Scalars["jsonb"]
   isDefault: Scalars["Boolean"]
-  id?: Maybe<Scalars["uuid"]>
+  id: Scalars["uuid"]
   isPlaceholder: Scalars["Boolean"]
 }>
 
@@ -17518,7 +17518,7 @@ export const UpdateBookingValuationDocument = gql`
     $netIncomeFormula: jsonb!
     $namedFeeFormulas: jsonb!
     $isDefault: Boolean!
-    $id: uuid = ""
+    $id: uuid!
     $isPlaceholder: Boolean!
   ) {
     update_booking_valuation(

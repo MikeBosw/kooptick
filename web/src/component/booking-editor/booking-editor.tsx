@@ -67,14 +67,13 @@ const BookingEditor: React.FunctionComponent<{
       return (
         <Gv squish>
           <Gh right>
-            (
             <Typography
               variant={"body2"}
             >{`Current booking status: "${booking.status
                 .toLowerCase()
                 .replaceAll("_", " ")}."`}</Typography>
-            )
           </Gh>
+          <div>&nbsp;</div>
           <Gh right>
             <FormHelperText className={classes.formHelperHeader}>
               <b>If</b> this booking was a cancellation, {"Kooptick can't tell."}

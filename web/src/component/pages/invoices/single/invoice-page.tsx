@@ -21,15 +21,15 @@ import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booki
 import BookingEditor from "../../../booking-editor/booking-editor"
 import ContainedTextButton from "../../../contained-text-button"
 import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
-import { bookingValuationCopy } from "../../../../lib/invoice/booking-computation"
+import { cloneValuationWithHardCodedEditableFields } from "../../../../lib/invoice/booking-computation"
 import ContainedIconButton from "../../../contained-icon-button"
 import { be } from "../../../../lib/nulls"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
-import { useLoadingEffect } from "../../../../lib/loading/loading-context"
+import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import { getBooking } from "../../../../lib/ktg/ktg-invoice"
-import uuid4 from "../../../../lib/uuid4"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
+import uuid4 from "../../../../lib/uuid4"
 
 Arrays.extend()
 
@@ -63,6 +63,9 @@ const InvoiceView: React.FunctionComponent = () => {
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   useLoadingEffect("invoice-page-single", !data, [!data])
+  useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", bookingUpdateInProgress, [
+    bookingUpdateInProgress,
+  ])
 
   if (!defaultBookingValuation) {
     return <span />
@@ -71,9 +74,8 @@ const InvoiceView: React.FunctionComponent = () => {
     oldInvoice: InvoiceComposite,
     b: BookingComposite
   ): Promise<BookingComposite> => {
-    const newValuation = await createBookingValuation(
-      bookingValuationCopy(b.valuation, { id: uuid4(), isDefault: false })
-    )
+    const valuationCopy = cloneValuationWithHardCodedEditableFields(b, uuid4())
+    const newValuation = await createBookingValuation(valuationCopy)
     const newInvoice: InvoiceComposite = {
       ...oldInvoice,
       bookings: oldInvoice.bookings.map((bc) => {
@@ -100,13 +102,12 @@ const InvoiceView: React.FunctionComponent = () => {
       // this is some sort of weird intermediate data loading state, sigh; hopefully never happens
       return
     }
-    if (b.valuation.id !== defaultBookingValuation.id) {
+    if (b.valuation.id !== defaultBookingValuation?.id) {
       // we already created a custom valuation for this booking
       setBookingToEdit(b.id)
       setBookingToEditInView(b.id)
       return
     }
-    setBookingUpdateInProgress(true)
     cloneBookingValuation(invoice, b)
       .then((custom) => {
         console.log(

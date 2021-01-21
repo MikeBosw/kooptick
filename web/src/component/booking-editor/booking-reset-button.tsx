@@ -6,6 +6,7 @@ import Client from "../../entity/client"
 import {
   bookingValuationCopy,
   bookingValuationsDoSameThing,
+  cloneValuationWithHardCodedEditableFields,
 } from "../../lib/invoice/booking-computation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
@@ -30,15 +31,20 @@ const BookingResetButton: React.FunctionComponent<{
     setIsUpdating(true)
     const doPersist = async () => {
       await updateBookingValuation(
-        bookingValuationCopy(
-          valuation,
+        cloneValuationWithHardCodedEditableFields(
           {
-            ...defaultValuation,
-            id: valuation.id,
-            isDefault: false,
+            ...booking,
+            valuation: bookingValuationCopy(
+              valuation,
+              {
+                ...defaultValuation,
+                isDefault: false,
+              },
+              "skipValidation",
+              "placeholder"
+            ),
           },
-          "skipValidation",
-          "placeholder"
+          valuation.id
         )
       )
       await updateInvoice(invoice, {
@@ -50,7 +56,7 @@ const BookingResetButton: React.FunctionComponent<{
       setIsUpdating(false)
     })
   }
-  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, defaultValuation)
+  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, defaultValuation, booking)
 
   return (
     <ContainedTextButton

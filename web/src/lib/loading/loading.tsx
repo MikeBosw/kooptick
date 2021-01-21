@@ -1,17 +1,19 @@
 import { LoadingState } from "./loading-context"
 
 export class LoadingGate {
-  private readonly awaiting: Set<string>
+  private readonly awaiting: { readonly fullScreen: Set<string>; readonly overlay: Set<string> }
   private readonly onChange: (state: LoadingState) => void
 
   constructor(onChange: (state: LoadingState) => void) {
-    this.awaiting = new Set()
+    this.awaiting = { fullScreen: new Set(), overlay: new Set() }
     this.onChange = onChange
     this.setLoading = this.setLoading.bind(this)
-    this.loading = this.loading.bind(this)
+    this.setLoadingOverlay = this.setLoadingOverlay.bind(this)
+    this.loadingFullScreen = this.loadingFullScreen.bind(this)
+    this.loadingOverlay = this.loadingOverlay.bind(this)
     let lastLoading = 0
     setInterval(() => {
-      if (!this.loading()) {
+      if (!this.loadingFullScreen()) {
         lastLoading = 0
       } else {
         if (!lastLoading) {
@@ -30,19 +32,45 @@ export class LoadingGate {
     }, 1000)
   }
 
-  loading(): boolean {
-    return this.awaiting.size > 0
+  loadingFullScreen(): boolean {
+    return this.awaiting.fullScreen.size > 0
+  }
+
+  loadingOverlay(): boolean {
+    return this.awaiting.overlay.size > 0
   }
 
   setLoading(key: string, loading: boolean, details?: unknown): void {
-    if (loading !== this.awaiting.has(key)) {
-      console.log(`isLoading(${key}): ${this.awaiting.has(key)} -> ${loading}`, { details })
+    const awaiting = this.awaiting.fullScreen
+    if (loading !== awaiting.has(key)) {
+      console.log(`isLoadingFullScreen(${key}): ${awaiting.has(key)} -> ${loading}`, { details })
     }
     if (loading) {
-      this.awaiting.add(key)
+      awaiting.add(key)
     } else {
-      this.awaiting.delete(key)
+      awaiting.delete(key)
     }
-    this.onChange({ setLoading: this.setLoading, loading: this.loading() })
+    this.onChange({
+      setLoading: this.setLoading,
+      loading: { fullScreen: this.loadingFullScreen(), overlay: this.loadingOverlay() },
+      setLoadingOverlay: this.setLoadingOverlay,
+    })
+  }
+
+  setLoadingOverlay(key: string, loading: boolean, details?: unknown): void {
+    const awaiting = this.awaiting.overlay
+    if (loading !== awaiting.has(key)) {
+      console.log(`isLoadingOverlay(${key}): ${awaiting.has(key)} -> ${loading}`, { details })
+    }
+    if (loading) {
+      awaiting.add(key)
+    } else {
+      awaiting.delete(key)
+    }
+    this.onChange({
+      setLoading: this.setLoading,
+      loading: { fullScreen: this.loadingFullScreen(), overlay: this.loadingOverlay() },
+      setLoadingOverlay: this.setLoadingOverlay,
+    })
   }
 }

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useEffect } from "react"
+import React, { FunctionComponent, useEffect, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
@@ -7,13 +7,14 @@ import stylez from "../styles/Home.module.css"
 import Logo from "./logo"
 import { SignOutLink } from "./sign-in-up-out-link"
 import WhenReady from "./when-ready"
-import { Grid } from "@material-ui/core"
+import { Grid, LinearProgress } from "@material-ui/core"
 import { useRouter } from "next/router"
 import { useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
 import { ArrowBack, ListAlt, Settings } from "@material-ui/icons"
 import Gh from "./grid/gh"
 import { useLoadingRouter } from "../lib/route/loading-router"
+import { Motion, PlainStyle, spring } from "react-motion"
 
 const useStyles = makeStyles((theme) => ({
   mainGrid: {
@@ -96,7 +97,9 @@ const Layout: React.FunctionComponent<{
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { kooptian, ktg, loading: loadingAuth, signingIn } = useAuth()
-  const { loading: loadingOther } = useLoadingGate()
+  const {
+    loading: { fullScreen: showFullScreenLoading, overlay: showOverlayLoading },
+  } = useLoadingGate()
   const signedIn = !!kooptian && !!ktg
   const router = useRouter()
   const authIsMissing = (restricted || signingIn) && !signedIn
@@ -113,8 +116,9 @@ const Layout: React.FunctionComponent<{
       signOutButton={showLoggedInFrame}
       footerText={authIsMissing && loadingAuth ? "Loading..." : undefined}
       noControls={noControls}
+      showLoadingOverlay={!showFullScreenLoading && showOverlayLoading}
     >
-      <WhenReady loading={loadingOther || (authIsMissing && loadingAuth)}>
+      <WhenReady loading={showFullScreenLoading || (authIsMissing && loadingAuth)}>
         <span className={classes.layout}>
           {!authIsMissing && children}
           {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
@@ -129,7 +133,8 @@ const Main: React.FunctionComponent<{
   signOutButton: boolean
   footerText?: string
   noControls?: boolean
-}> = ({ header, signOutButton, footerText, noControls, children }) => {
+  showLoadingOverlay: boolean
+}> = ({ header, signOutButton, footerText, noControls, showLoadingOverlay, children }) => {
   const classes = useStyles()
   return (
     <div className={stylez.container}>
@@ -149,6 +154,13 @@ const Main: React.FunctionComponent<{
           <NavButtonsRight className={`${classes.floatingRight} ${classes.captionAdjusted}`} />
         )}
       </header>
+      {showLoadingOverlay && (
+        <LinearProgress
+          style={{ width: "100%", position: "absolute", top: "97px" }}
+          color={"secondary"}
+          variant={"indeterminate"}
+        />
+      )}
       <main>
         <Grid
           container

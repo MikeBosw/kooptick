@@ -79,7 +79,7 @@ const UPDATE_BOOKING_VALUATION = gql`
     $netIncomeFormula: jsonb!
     $namedFeeFormulas: jsonb!
     $isDefault: Boolean!
-    $id: uuid = ""
+    $id: uuid!
     $isPlaceholder: Boolean!
   ) {
     update_booking_valuation(
