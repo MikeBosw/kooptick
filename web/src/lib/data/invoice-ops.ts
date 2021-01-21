@@ -27,9 +27,7 @@ Arrays.extend()
 
 const INIT_INVOICES = gql`
   query InitInvoices($username: String!) {
-    invoice(
-      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
-    ) {
+    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
       name
       archived
       deleted
@@ -128,9 +126,7 @@ const INIT_INVOICES = gql`
 
 const STREAM_INVOICES = gql`
   subscription StreamInvoices($username: String!) {
-    invoice(
-      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
-    ) {
+    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
       name
       archived
       deleted
@@ -678,7 +674,7 @@ export const useCreateInvoice = (): ((
   }
 }
 
-export const useInvoices = (): KtgResult<KooptianInvoices> => {
+export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<KooptianInvoices> => {
   const { alerter } = useAlerts()
   return useStream<InitInvoicesQuery, KooptianInvoices>(
     "invoices",
@@ -695,7 +691,7 @@ export const useInvoices = (): KtgResult<KooptianInvoices> => {
         invoices = invoicesFromKtg(be(info).invoice, "skipValidation")
       }
       return {
-        invoices,
+        invoices: invoices.filter((i) => includeDeleted || !i.deleted),
         kooptian,
       }
     }

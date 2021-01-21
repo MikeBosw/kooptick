@@ -10,7 +10,6 @@ import { be } from "../../lib/nulls"
 import Gh from "../grid/gh"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
-import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
 import ManagementRateEditorGotcha from "../booking-valuation/management-rate-editor-gotcha"
 
 const styles = (theme: Theme) => ({
@@ -111,10 +110,18 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
       ...entity,
       name: invoice.name,
       valuation,
-    }).finally(() => {
-      setIsUpdating(false)
-      setIsUpdatingDirection(false)
     })
+      .catch((e) => {
+        console.error("rolled back update(s) due to an error", e)
+        nameRef?.current?.blur()
+        setInvoice(entity)
+        setInvoiceRendered(renderInvoice(entity))
+        setValuation(entity.valuation)
+      })
+      .finally(() => {
+        setIsUpdating(false)
+        setIsUpdatingDirection(false)
+      })
   }
   const handleDirectionChange = (value?: string) => {
     if (value !== "disbursement" && value !== "chargeback") {

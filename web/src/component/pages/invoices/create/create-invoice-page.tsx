@@ -35,7 +35,7 @@ const useStyles = makeStyles(() => ({
 
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const invoices = useInvoices()
+  const invoices = useInvoices("includeDeleted")
   const createInvoice = useCreateInvoice()
   const [client, setClient] = useState<Client>()
   const router = useRouter()

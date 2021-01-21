@@ -17864,9 +17864,7 @@ export type InsertImportRequestMutationOptions = Apollo.BaseMutationOptions<
 >
 export const InitInvoicesDocument = gql`
   query InitInvoices($username: String!) {
-    invoice(
-      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
-    ) {
+    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
       name
       archived
       deleted
@@ -18003,9 +18001,7 @@ export type InitInvoicesQueryResult = Apollo.QueryResult<
 >
 export const StreamInvoicesDocument = gql`
   subscription StreamInvoices($username: String!) {
-    invoice(
-      where: { client: { kooptian: { username: { _eq: $username } } }, deleted: { _eq: false } }
-    ) {
+    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
       name
       archived
       deleted
