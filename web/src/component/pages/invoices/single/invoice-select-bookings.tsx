@@ -174,7 +174,9 @@ const InvoiceSelectBookings: React.FunctionComponent<{
           <EntitySelectByDate
             meta={BookingRenderMeta.builder()
               .withRender("status", (s, booking) =>
-                isCancellation(booking) ? "Canceled" : toSentenceCase(s.toLocaleLowerCase())
+                isCancellation(booking)
+                  ? "Canceled"
+                  : toSentenceCase(s.toLocaleLowerCase().replaceAll("_", " "))
               )
               .build()}
             fields={["range", "guest", "status"]}
