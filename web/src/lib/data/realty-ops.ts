@@ -116,10 +116,7 @@ export const useRealtyStream = (
   }
 
   const realties = (info?.realty || []).map((r) => {
-    const bookings: Booking[] = r.bookings
-      // all their bookings have date/time/status info, but not all have financial info
-      .filter((b) => !!b.hostfully_booking_order_version)
-      .map((b) => bookingFromKtg(b))
+    const bookings: Booking[] = r.bookings.map((b) => bookingFromKtg(b))
     const realty: RealtyBookings = { realty: realtyFromKtg(r), bookings }
     const c = r.client_version
     return {

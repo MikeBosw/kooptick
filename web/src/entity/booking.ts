@@ -20,6 +20,7 @@ export interface HasBookingFields {
   readonly bookingCostCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
+  readonly hasFinancials: boolean
 }
 
 export default interface Booking extends HasBookingFields, Entity<Booking> {
@@ -32,6 +33,7 @@ export default interface Booking extends HasBookingFields, Entity<Booking> {
   readonly bookingCostCents: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
+  readonly hasFinancials: boolean
 }
 
 export const BookingMeta = entityMetaFactory<Booking>(() => ({
@@ -50,5 +52,9 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     status: { name: "Status" },
     bookingCostCents: { name: "Revenue", contentType: "cents" },
     feeCentsByName: { name: "Fees", contentType: "cents" },
+    hasFinancials: { name: "Payment Known" },
   },
 }))
+
+export const isCancellation = (booking: Booking): boolean =>
+  !booking.hasFinancials || booking.status.toLowerCase().startsWith("cancel")

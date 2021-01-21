@@ -2,7 +2,7 @@ import React from "react"
 import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import EntityView from "../../../entity-view/entity-view"
-import Booking from "../../../../entity/booking"
+import Booking, { isCancellation } from "../../../../entity/booking"
 import { KooptianRealties, useRealtyStream } from "../../../../lib/data/realty-ops"
 import { getBookings, getRealty } from "../../../../lib/ktg/ktg-realty"
 import BookingRenderMeta from "../../../entity-render/booking-render"
@@ -48,7 +48,7 @@ const RealtyPage: React.FunctionComponent = () => {
         <EntityView<Booking, KooptianRealties, RealtyComposite>
           useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
           getParent={(data) => getRealty(data, `${id}`)}
-          getEntities={(data) => getBookings(data, `${id}`)}
+          getEntities={(data) => getBookings(data, `${id}`)?.filter((b) => !isCancellation(b))}
           fields={["startTs", "endTs", "guest"]}
           meta={BookingRenderMeta.create()}
         />

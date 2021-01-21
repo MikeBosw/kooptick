@@ -1,11 +1,19 @@
 import React, { useEffect, useState } from "react"
 import { RealtyBookings, useRealtyStream } from "../../../../lib/data/realty-ops"
 import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
-import Booking from "../../../../entity/booking"
+import Booking, { isCancellation } from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Accordion from "@material-ui/core/Accordion"
-import { AccordionDetails, AccordionSummary, TextField } from "@material-ui/core"
+import {
+  AccordionDetails,
+  AccordionSummary,
+  FormControl,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+  TextField,
+} from "@material-ui/core"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
@@ -17,6 +25,8 @@ import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import { asBooking, asBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
+import { toSentenceCase } from "../../../../lib/text/text"
+import Gh from "../../../grid/gh"
 
 Arrays.extend()
 
@@ -44,6 +54,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     .filter((r) => r.client?.id === invoiceMaybe?.client.id)
     .first()
   const realtySelection = realtyBookings || defaultRealtyBookings
+  const [statusFilter, setStatusFilter] = useState<"cancel" | "normal">("normal")
   useEffect(() => {
     if (!shouldSave) {
       return
@@ -107,13 +118,22 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const onCancelClick = () => {
     onCancel()
   }
-  const bookings = realtySelection.bookings.filter((b) => {
-    // this view is for selecting new bookings to add, not toggling existing ones
-    return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
-  })
+  const bookings = realtySelection.bookings
+    .filter((b) => {
+      // this view is for selecting new bookings to add, not toggling existing ones
+      return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
+    })
+    .filter((b) => (statusFilter === "cancel") === isCancellation(b))
   const realtiesBelonging = realtyStream.data.realties.filter(
     (r) => r.client?.id === invoice.client.id
   )
+  const showCancellations = () => {
+    setStatusFilter("normal")
+  }
+  const hideCancellations = () => {
+    setStatusFilter("cancel")
+  }
+
   return (
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
@@ -133,10 +153,29 @@ const InvoiceSelectBookings: React.FunctionComponent<{
               disableClearable
             />
           )}
+          <Gh>
+            <FormControl component="fieldset">
+              <RadioGroup row>
+                <FormControlLabel
+                  control={
+                    <Radio onClick={showCancellations} checked={statusFilter === "normal"} />
+                  }
+                  label={"Non-Cancellations"}
+                />
+                <FormControlLabel
+                  control={
+                    <Radio onClick={hideCancellations} checked={statusFilter === "cancel"} />
+                  }
+                  label={"Cancellations"}
+                />
+              </RadioGroup>
+            </FormControl>
+          </Gh>
           <EntitySelectByDate
             meta={BookingRenderMeta.builder()
-              .withRender("status", (s) => (s.toLowerCase().startsWith("cancel") ? "Canceled" : ""))
-              .withHeader("status", () => " ")
+              .withRender("status", (s, booking) =>
+                isCancellation(booking) ? "Canceled" : toSentenceCase(s.toLocaleLowerCase())
+              )
               .build()}
             fields={["range", "guest", "status"]}
             entities={bookings}

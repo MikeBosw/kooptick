@@ -58,7 +58,7 @@ type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
 }
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const lead = be(b.hostfully_booking_lead_version)
-  const order = be(b.hostfully_booking_order_version)
+  const order = b.hostfully_booking_order_version
   const startTs = new Date(b.start_ts).getTime()
   const endTs = new Date(b.end_ts).getTime()
   return {
@@ -68,11 +68,13 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     startTs,
     endTs,
     range: { startTs, endTs },
-    bookingCostCents: stringToCents(order.blob.total),
-    feeCentsByName: getFees(order),
+    bookingCostCents: stringToCents(order?.blob.total || "0"),
+    feeCentsByName: (order && getFees(order)) || new Map(),
     status: lead.blob.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
+    // all Hostfully's bookings have date/time/status info, but not all have financial info
+    hasFinancials: !!b.hostfully_booking_order_version,
     blob: {
       order: b.hostfully_booking_order_version?.blob,
       lead: b.hostfully_booking_lead_version?.blob,

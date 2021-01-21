@@ -2,6 +2,7 @@ import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
 import { Entity, EntityMeta, EntityType } from "../../entity/entity"
 import { be } from "../nulls"
+import { useLoadingRouter } from "./loading-router"
 
 export const useGoTo = (path: string): (() => void) => {
   const router = useRouter()
@@ -16,13 +17,13 @@ export const useGoTo = (path: string): (() => void) => {
 }
 
 const useJump = (): ((path: string) => void) => {
-  const router = useRouter()
+  const router = useLoadingRouter("jump")
   const [path, setPath] = useState("")
   useEffect(() => {
     if (!path) {
       return
     }
-    router.push(path).then()
+    router.goToRoute(path)
   }, [path])
   return (destination: string) => {
     if (path) {
