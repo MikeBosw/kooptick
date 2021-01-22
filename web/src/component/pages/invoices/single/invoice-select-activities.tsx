@@ -103,12 +103,12 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     setNeedsSelect(false)
   }, [needsSelect])
 
-  if (!realties || !activity || !activityRendered || !clientRealties || !realtySelection) {
+  if (!realties || !activity || !activityRendered || !clientRealties) {
     return <span />
   }
   const activityBaseMeta = ActivityBaseMeta.create()
   const activityBases = activityBasesUnfiltered?.filter(
-    (b) => !invoice.activities.find((a) => a.id === b.id && a.realty.id === realtySelection.id)
+    (b) => !invoice.activities.find((a) => a.id === b.id && a.realty.id === realtySelection?.id)
   )
   const cancel = () => onCancel()
   const add = () => {
@@ -157,7 +157,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
           <Card variant={"outlined"} style={{ width: "100%" }}>
             <CardContent>
               <Gv spacious>
-                {clientRealties.length > -1 && (
+                {clientRealties.length && (
                   <Autocomplete
                     renderInput={(props) => (
                       <TextField {...props} label={"Property"} variant={"outlined"} />
@@ -166,7 +166,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                     getOptionLabel={(r) => r.name}
                     getOptionSelected={(r) => r.id === realtySelection?.id}
                     blurOnSelect
-                    value={realtySelection}
+                    value={realtySelection || clientRealties.first()}
                     onChange={(_, value) => setRealtySelection(value)}
                     disableClearable
                   />
