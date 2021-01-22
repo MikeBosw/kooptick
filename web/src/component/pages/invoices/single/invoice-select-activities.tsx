@@ -103,9 +103,6 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     setNeedsSelect(false)
   }, [needsSelect])
 
-  if (show && !realtySelection) {
-    setRealtySelection(clientRealties?.first())
-  }
   if (!realties || !activity || !activityRendered || !clientRealties || !realtySelection) {
     return <span />
   }
