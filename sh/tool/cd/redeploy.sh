@@ -30,6 +30,7 @@ NEED_MIGRATION=$(
 )
 if [ -n "${NEED_MIGRATION}" ]; then
   "${REPO}"/sh/tool/hasura.sh migrate apply localhost:9695
+  "${REPO}"/sh/tool/hasura.sh metadata reload localhost:9695
 fi
 
 JAVA_DIFFS=$(
