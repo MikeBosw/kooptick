@@ -17104,6 +17104,48 @@ export type CreatePrefsIfAbsentMutation = { readonly __typename?: "mutation_root
   >
 }
 
+export type InitRealtiesQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
+  readonly realty: ReadonlyArray<
+    { readonly __typename?: "realty" } & Pick<
+      Realty,
+      "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+    > & {
+        readonly client_version?: Maybe<
+          { readonly __typename?: "client_revision" } & Pick<
+            ClientRevision,
+            | "id"
+            | "revision"
+            | "email"
+            | "first_name"
+            | "last_name"
+            | "phone_number"
+            | "management_rate"
+          >
+        >
+        readonly bookings: ReadonlyArray<
+          { readonly __typename?: "booking" } & Pick<Booking, "id" | "start_ts" | "end_ts"> & {
+              readonly hostfully_booking_lead_version?: Maybe<
+                { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
+                  HostfullyBookingLeadRevision,
+                  "hostfully_id" | "revision" | "blob"
+                >
+              >
+              readonly hostfully_booking_order_version?: Maybe<
+                { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
+                  HostfullyBookingOrderRevision,
+                  "hostfully_lead_id" | "revision" | "blob"
+                >
+              >
+            }
+        >
+      }
+  >
+}
+
 export type StreamRealtiesSubscriptionVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -18826,6 +18868,93 @@ export type CreatePrefsIfAbsentMutationResult = Apollo.MutationResult<CreatePref
 export type CreatePrefsIfAbsentMutationOptions = Apollo.BaseMutationOptions<
   CreatePrefsIfAbsentMutation,
   CreatePrefsIfAbsentMutationVariables
+>
+export const InitRealtiesDocument = gql`
+  query InitRealties($username: String!) {
+    realty(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      address
+      name
+      time_zone_id
+      archived
+      cleaningFeeCents
+      client_version {
+        id
+        revision
+        email
+        first_name
+        last_name
+        phone_number
+        management_rate
+      }
+      bookings(
+        where: {
+          hostfully_booking_lead_version: {
+            _not: {
+              _or: [
+                { blob: { _contains: { status: "BLOCKED" } } }
+                { blob: { _contains: { status: "DECLINED" } } }
+                { blob: { _contains: { status: "CLOSED_HOLD" } } }
+              ]
+            }
+          }
+        }
+      ) {
+        id
+        start_ts
+        end_ts
+        hostfully_booking_lead_version {
+          hostfully_id
+          revision
+          blob
+        }
+        hostfully_booking_order_version {
+          hostfully_lead_id
+          revision
+          blob
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useInitRealtiesQuery__
+ *
+ * To run a query within a React component, call `useInitRealtiesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtiesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtiesQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitRealtiesQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitRealtiesQuery, InitRealtiesQueryVariables>
+) {
+  return Apollo.useQuery<InitRealtiesQuery, InitRealtiesQueryVariables>(
+    InitRealtiesDocument,
+    baseOptions
+  )
+}
+export function useInitRealtiesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitRealtiesQuery, InitRealtiesQueryVariables>
+) {
+  return Apollo.useLazyQuery<InitRealtiesQuery, InitRealtiesQueryVariables>(
+    InitRealtiesDocument,
+    baseOptions
+  )
+}
+export type InitRealtiesQueryHookResult = ReturnType<typeof useInitRealtiesQuery>
+export type InitRealtiesLazyQueryHookResult = ReturnType<typeof useInitRealtiesLazyQuery>
+export type InitRealtiesQueryResult = Apollo.QueryResult<
+  InitRealtiesQuery,
+  InitRealtiesQueryVariables
 >
 export const StreamRealtiesDocument = gql`
   subscription StreamRealties($username: String!) {
