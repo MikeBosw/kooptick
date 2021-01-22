@@ -9,6 +9,7 @@ import com.kooptick.jooptick.entity.HasId;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
+import java.util.UUID;
 
 public record HostfullyOwner(
     HostfullyOwnerId id, Optional<BigDecimal> managementRate, JsonObject blob)
@@ -16,7 +17,7 @@ public record HostfullyOwner(
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   public HostfullyOwner {
-    checkArgument(id.value().equals(blob.get("uid").getAsString()));
+    checkArgument(id.value().equals(UUID.fromString(blob.get("uid").getAsString())));
   }
 
   public HostfullyOwner(JsonObject blob) {

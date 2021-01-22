@@ -7,12 +7,13 @@ import com.kooptick.jooptick.entity.HasId;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
+import java.util.UUID;
 
 public record HostfullyLead(HostfullyLeadId id, Optional<String> status, ImmutableJsonObject blob)
     implements HasId<HostfullyLeadId> {
 
   public HostfullyLead {
-    checkArgument(id.value().equals(blob.get("uid").getAsString()));
+    checkArgument(id.value().equals(UUID.fromString(blob.get("uid").getAsString())));
   }
 
   public HostfullyLead(JsonObject blob) {

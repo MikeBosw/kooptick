@@ -7,6 +7,7 @@ import com.kooptick.jooptick.entity.HasId;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
+import java.util.UUID;
 
 public record HostfullyOrder(
     Optional<HostfullyOrderId> orderId, HostfullyLeadId leadId, ImmutableJsonObject blob)
@@ -14,7 +15,7 @@ public record HostfullyOrder(
 
   public HostfullyOrder {
     checkArgument(orderId.equals(getUid(blob.getAsJsonObject())));
-    checkArgument(leadId.value().equals(blob.get("leadUid").getAsString()));
+    checkArgument(leadId.value().equals(UUID.fromString(blob.get("leadUid").getAsString())));
   }
 
   public HostfullyOrder(JsonObject blob) {

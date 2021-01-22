@@ -10,6 +10,7 @@ import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
+import java.util.UUID;
 
 public record HostfullyProperty(
     HostfullyPropertyId id,
@@ -37,7 +38,7 @@ public record HostfullyProperty(
   }
 
   public HostfullyProperty withBlob(ImmutableJsonObject blob) {
-    checkArgument(blob.get("uid").getAsString().equals(id.value()));
+    checkArgument(UUID.fromString(blob.get("uid").getAsString()).equals(id.value()));
     return new HostfullyProperty(id, Optional.of(blob), owner, leads, orders, timeZone);
   }
 

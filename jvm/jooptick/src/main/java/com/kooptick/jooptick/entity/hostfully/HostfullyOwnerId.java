@@ -1,10 +1,16 @@
 package com.kooptick.jooptick.entity.hostfully;
 
 import com.kooptick.jooptick.entity.HasId.ComparableById;
+import java.util.UUID;
 
-public record HostfullyOwnerId(String value) implements ComparableById<String, HostfullyOwnerId> {
+public record HostfullyOwnerId(UUID value) implements ComparableById<UUID, HostfullyOwnerId> {
+
+  public HostfullyOwnerId(String value) {
+    this(UUID.fromString(value));
+  }
+
   @Override
-  public String id() {
+  public UUID id() {
     return value;
   }
 }
