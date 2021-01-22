@@ -1,4 +1,4 @@
-import React, { ReactElement, useEffect, useRef, useState } from "react"
+import React, { ReactElement, ReactNode, useEffect, useRef, useState } from "react"
 import clsx from "clsx"
 import { createStyles, lighten, makeStyles, Theme } from "@material-ui/core/styles"
 import Table from "@material-ui/core/Table"
@@ -140,14 +140,18 @@ export interface BasicColumn<RowData extends Entity<RowData>, C = RowData> {
   key?: string
   field?: EntityField<RowData>
   disablePadding?: boolean
-  label?: string
+  label?: ReactNode
   kind?: FieldMeta<never, never>["contentType"] | "action"
   render?: (row: RowData, rowState?: C) => JSX.Element | string
   disableSorting?: boolean
   hidden?: boolean
+  align?: "left" | "right"
 }
 
 function getColumnAlignment<T extends Entity<T>, C>(column: BasicColumn<T, C>): "right" | "left" {
+  if (column.align) {
+    return column.align
+  }
   return column.kind === "numeric" || column.kind === "cents" || column.kind === "action"
     ? "right"
     : "left"

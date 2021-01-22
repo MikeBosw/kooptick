@@ -1,4 +1,4 @@
-import { ReactElement } from "react"
+import { ReactElement, ReactNode } from "react"
 
 interface EntityBase {
   readonly id: string
@@ -24,11 +24,14 @@ export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): Ent
   }
   return (k as unknown) as EntityField<T>
 }
+
+export type EntityHeaderRendering = { value: ReactNode; display: { align: "left" | "right" } }
+
 export type FieldMeta<T extends EntityBase, K extends EntityField<T>> = {
   readonly name: string
   readonly order?: "asc" | "desc"
   readonly render?: <C = T>(value: T[K], entity: T, entityState?: C) => ReactElement | string
-  readonly header?: () => string | undefined
+  readonly header?: () => EntityHeaderRendering
   readonly modifiable?: boolean
   readonly comparator?: (value1: T[K], value2: T[K]) => number
   readonly contentType?: "numeric" | "cents" | "text" | "timestamp" | "complex"
@@ -127,7 +130,10 @@ export class EntityMetaBuilder<T extends Entity<T>> {
     return this
   }
 
-  withHeader<K extends EntityField<T>>(key: K, header: () => string): EntityMetaBuilder<T> {
+  withHeader<K extends EntityField<T>>(
+    key: K,
+    header: () => EntityHeaderRendering
+  ): EntityMetaBuilder<T> {
     const fieldMetaOld: FieldMeta<T, K> = this.meta.fields[key]
     const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, header }
     this.meta = EntityMetaBuilder.withFieldMeta(this.meta, key, fieldMetaNew)

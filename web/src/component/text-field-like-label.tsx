@@ -94,7 +94,11 @@ const TextFieldLikeLabel: FunctionComponent<
     : ""
   const weeInputClass = wee ? classes.smallText : ""
   const textAlignClass = numeric && adornWithPercent ? classes.alignPercent : undefined
-  const hideBorderClass = !isFocused && !isEditingEvenIfBlurred ? CommonCss.hideTextFieldBorder : ""
+  const hideBorderClass = !editable
+    ? CommonCss.hideTextFieldBorderAlways
+    : !isFocused && !isEditingEvenIfBlurred
+      ? CommonCss.hideTextFieldBorder
+      : ""
   const setFocus = (isFocusedNow: boolean) => {
     const wasFocused = isFocused
     setIsFocused(isFocusedNow)

@@ -368,6 +368,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   }
                   return a_i < b_i ? -1 : 1
                 })
+                .concat(valuation.namedFees.filter((f) => f.getId() === "management_fee"))
                 .map((f: BookingNamedFee) => {
                   const uneditedValue =
                     advanced && f.kind === "fee-kooptian"
@@ -381,6 +382,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                       : centsToDollarStringUnadorned(
                         valuation.computeFeeCents(f.getId(), booking, context) || 0
                       )
+                  const uneditable = f.kind === "fee-kooptian" && f.uneditable
                   return (
                     <TableRow key={f.getId()}>
                       <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
@@ -396,23 +398,24 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                         <Gh left>
                           <TextFieldLikeLabel
                             wee
-                            editable
+                            editable={!uneditable}
                             numeric
                             adornWithDollar
                             disabled={isUpdating}
                             value={editedValue}
                             isEditingEvenIfBlurred={feeBeingEdited === f.getId()}
-                            onFocus={() => beginToEditFee(f.getId())}
+                            onFocus={() => !uneditable && beginToEditFee(f.getId())}
                             onChange={onFeeValueChange}
                           />
                           <DatumActionWidget
+                            style={uneditable ? { visibility: "hidden" } : {}}
                             disabled={isUpdating}
                             isEditing={feeBeingEdited === f.getId()}
                             onBeginToEdit={() => beginToEditFee(f.getId())}
                             onSave={onSaveFee}
                             onCancel={() => setFeeBeingEdited(undefined)}
                           />
-                        </Gh>
+                        </Gh>{" "}
                       </TableCell>
                     </TableRow>
                   )

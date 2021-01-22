@@ -38,7 +38,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const TextFieldAsLabel: React.FunctionComponent<{ value: string; label: string }> = ({
+const TextFieldAsLabel: React.FunctionComponent<{ value: string; label?: string }> = ({
   value,
   label,
 }) => {

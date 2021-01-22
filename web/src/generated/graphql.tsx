@@ -874,9 +874,9 @@ export type Booking = {
   readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevision>
   /** An object relationship */
   readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevision>
-  readonly hostfully_lead_id: Scalars["String"]
+  readonly hostfully_lead_id: Scalars["uuid"]
   readonly hostfully_lead_revision: Scalars["Int"]
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id: Scalars["uuid"]
   /** An array relationship */
@@ -1020,9 +1020,9 @@ export type BookingBoolExp = {
   readonly end_ts?: Maybe<TimestamptzComparisonExp>
   readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionBoolExp>
   readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionBoolExp>
-  readonly hostfully_lead_id?: Maybe<StringComparisonExp>
+  readonly hostfully_lead_id?: Maybe<UuidComparisonExp>
   readonly hostfully_lead_revision?: Maybe<IntComparisonExp>
-  readonly hostfully_order_id?: Maybe<StringComparisonExp>
+  readonly hostfully_order_id?: Maybe<UuidComparisonExp>
   readonly hostfully_order_revision?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
@@ -1053,9 +1053,9 @@ export type BookingInsertInput = {
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
   readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionObjRelInsertInput>
   readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionObjRelInsertInput>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
@@ -1069,9 +1069,9 @@ export type BookingInsertInput = {
 export type BookingMaxFields = {
   readonly __typename?: "booking_max_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -1096,9 +1096,9 @@ export type BookingMaxOrderBy = {
 export type BookingMinFields = {
   readonly __typename?: "booking_min_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -1174,9 +1174,9 @@ export type BookingRevision = {
   readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevision>
   /** An object relationship */
   readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevision>
-  readonly hostfully_lead_id: Scalars["String"]
+  readonly hostfully_lead_id: Scalars["uuid"]
   readonly hostfully_lead_revision: Scalars["Int"]
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id: Scalars["uuid"]
   readonly realty_id: Scalars["uuid"]
@@ -1264,9 +1264,9 @@ export type BookingRevisionBoolExp = {
   readonly end_ts?: Maybe<TimestamptzComparisonExp>
   readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionBoolExp>
   readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionBoolExp>
-  readonly hostfully_lead_id?: Maybe<StringComparisonExp>
+  readonly hostfully_lead_id?: Maybe<UuidComparisonExp>
   readonly hostfully_lead_revision?: Maybe<IntComparisonExp>
-  readonly hostfully_order_id?: Maybe<StringComparisonExp>
+  readonly hostfully_order_id?: Maybe<UuidComparisonExp>
   readonly hostfully_order_revision?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly realty_id?: Maybe<UuidComparisonExp>
@@ -1297,9 +1297,9 @@ export type BookingRevisionInsertInput = {
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
   readonly hostfully_booking_lead_version?: Maybe<HostfullyBookingLeadRevisionObjRelInsertInput>
   readonly hostfully_booking_order_version?: Maybe<HostfullyBookingOrderRevisionObjRelInsertInput>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -1314,9 +1314,9 @@ export type BookingRevisionInsertInput = {
 export type BookingRevisionMaxFields = {
   readonly __typename?: "booking_revision_max_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -1345,9 +1345,9 @@ export type BookingRevisionMaxOrderBy = {
 export type BookingRevisionMinFields = {
   readonly __typename?: "booking_revision_min_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -1448,9 +1448,9 @@ export enum BookingRevisionSelectColumn {
 /** input type for updating data in table "booking_revision" */
 export type BookingRevisionSetInput = {
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -1630,9 +1630,9 @@ export enum BookingSelectColumn {
 /** input type for updating data in table "booking" */
 export type BookingSetInput = {
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
-  readonly hostfully_order_id?: Maybe<Scalars["String"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
@@ -2515,7 +2515,7 @@ export type Client = {
   readonly first_name: Scalars["String"]
   /** An object relationship */
   readonly hostfully_client: HostfullyClient
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
   /** An array relationship */
   readonly invoices: ReadonlyArray<Invoice>
@@ -2770,7 +2770,7 @@ export type ClientBoolExp = {
   readonly email?: Maybe<StringComparisonExp>
   readonly first_name?: Maybe<StringComparisonExp>
   readonly hostfully_client?: Maybe<HostfullyClientBoolExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoices?: Maybe<InvoiceBoolExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
@@ -2821,7 +2821,7 @@ export type ClientInsertInput = {
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
   readonly hostfully_client?: Maybe<HostfullyClientObjRelInsertInput>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoices?: Maybe<InvoiceArrRelInsertInput>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
@@ -2842,7 +2842,7 @@ export type ClientMaxFields = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly last_name?: Maybe<Scalars["String"]>
@@ -2873,7 +2873,7 @@ export type ClientMinFields = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly last_name?: Maybe<Scalars["String"]>
@@ -2964,7 +2964,7 @@ export type ClientRevision = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email: Scalars["String"]
   readonly first_name: Scalars["String"]
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian?: Maybe<Kooptian>
@@ -3086,7 +3086,7 @@ export type ClientRevisionBoolExp = {
   readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
   readonly email?: Maybe<StringComparisonExp>
   readonly first_name?: Maybe<StringComparisonExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
@@ -3136,7 +3136,7 @@ export type ClientRevisionInsertInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
@@ -3157,7 +3157,7 @@ export type ClientRevisionMaxFields = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly last_name?: Maybe<Scalars["String"]>
@@ -3192,7 +3192,7 @@ export type ClientRevisionMinFields = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly last_name?: Maybe<Scalars["String"]>
@@ -3313,7 +3313,7 @@ export type ClientRevisionSetInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly last_name?: Maybe<Scalars["String"]>
@@ -3496,7 +3496,7 @@ export type ClientSetInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly email?: Maybe<Scalars["String"]>
   readonly first_name?: Maybe<Scalars["String"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly last_name?: Maybe<Scalars["String"]>
@@ -3640,7 +3640,7 @@ export type HostfullyBookingLead = {
   readonly bookings_aggregate: BookingAggregate
   /** An object relationship */
   readonly hostfully_booking_order?: Maybe<HostfullyBookingOrder>
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
 }
 
@@ -3729,7 +3729,7 @@ export type HostfullyBookingLeadBoolExp = {
   readonly blob?: Maybe<JsonbComparisonExp>
   readonly bookings?: Maybe<BookingBoolExp>
   readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderBoolExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
 }
 
@@ -3761,14 +3761,14 @@ export type HostfullyBookingLeadInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly bookings?: Maybe<BookingArrRelInsertInput>
   readonly hostfully_booking_order?: Maybe<HostfullyBookingOrderObjRelInsertInput>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate max on columns */
 export type HostfullyBookingLeadMaxFields = {
   readonly __typename?: "hostfully_booking_lead_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -3781,7 +3781,7 @@ export type HostfullyBookingLeadMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyBookingLeadMinFields = {
   readonly __typename?: "hostfully_booking_lead_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -3824,7 +3824,7 @@ export type HostfullyBookingLeadOrderBy = {
 
 /** primary key columns input for table: "hostfully_booking_lead" */
 export type HostfullyBookingLeadPkColumnsInput = {
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
 }
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
@@ -3840,7 +3840,7 @@ export type HostfullyBookingLeadRevision = {
   readonly booking_versions: ReadonlyArray<Booking>
   /** An aggregated array relationship */
   readonly booking_versions_aggregate: BookingAggregate
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
@@ -3942,7 +3942,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingLeadRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
   readonly booking_versions?: Maybe<BookingBoolExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
@@ -3978,7 +3978,7 @@ export type HostfullyBookingLeadRevisionIncInput = {
 export type HostfullyBookingLeadRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly booking_versions?: Maybe<BookingArrRelInsertInput>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -3987,7 +3987,7 @@ export type HostfullyBookingLeadRevisionInsertInput = {
 /** aggregate max on columns */
 export type HostfullyBookingLeadRevisionMaxFields = {
   readonly __typename?: "hostfully_booking_lead_revision_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4004,7 +4004,7 @@ export type HostfullyBookingLeadRevisionMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyBookingLeadRevisionMinFields = {
   readonly __typename?: "hostfully_booking_lead_revision_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4052,7 +4052,7 @@ export type HostfullyBookingLeadRevisionOrderBy = {
 
 /** primary key columns input for table: "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionPkColumnsInput = {
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
 }
 
@@ -4078,7 +4078,7 @@ export enum HostfullyBookingLeadRevisionSelectColumn {
 /** input type for updating data in table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4188,7 +4188,7 @@ export enum HostfullyBookingLeadSelectColumn {
 /** input type for updating data in table "hostfully_booking_lead" */
 export type HostfullyBookingLeadSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4218,9 +4218,9 @@ export type HostfullyBookingOrder = {
   /** An object relationship */
   readonly hostfully_booking_lead: HostfullyBookingLead
   /** this field can be null because Hostfully didn't start giving these entities IDs until November 2019 */
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   /** every single order corresponds uniquely to a single lead. To everyone outside Hostfully, an order and a lead are conceptually the same thing. Inside of Hostfully, orders are where booking financial info goes and leads are where booking date info goes. */
-  readonly hostfully_lead_id: Scalars["String"]
+  readonly hostfully_lead_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
 }
 
@@ -4309,8 +4309,8 @@ export type HostfullyBookingOrderBoolExp = {
   readonly blob?: Maybe<JsonbComparisonExp>
   readonly bookings?: Maybe<BookingBoolExp>
   readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadBoolExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
-  readonly hostfully_lead_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
+  readonly hostfully_lead_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
 }
 
@@ -4344,16 +4344,16 @@ export type HostfullyBookingOrderInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly bookings?: Maybe<BookingArrRelInsertInput>
   readonly hostfully_booking_lead?: Maybe<HostfullyBookingLeadObjRelInsertInput>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate max on columns */
 export type HostfullyBookingOrderMaxFields = {
   readonly __typename?: "hostfully_booking_order_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4367,8 +4367,8 @@ export type HostfullyBookingOrderMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyBookingOrderMinFields = {
   readonly __typename?: "hostfully_booking_order_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4414,7 +4414,7 @@ export type HostfullyBookingOrderOrderBy = {
 /** primary key columns input for table: "hostfully_booking_order" */
 export type HostfullyBookingOrderPkColumnsInput = {
   /** every single order corresponds uniquely to a single lead. To everyone outside Hostfully, an order and a lead are conceptually the same thing. Inside of Hostfully, orders are where booking financial info goes and leads are where booking date info goes. */
-  readonly hostfully_lead_id: Scalars["String"]
+  readonly hostfully_lead_id: Scalars["uuid"]
 }
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
@@ -4430,8 +4430,8 @@ export type HostfullyBookingOrderRevision = {
   readonly booking_versions: ReadonlyArray<BookingRevision>
   /** An aggregated array relationship */
   readonly booking_versions_aggregate: BookingRevisionAggregate
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id: Scalars["String"]
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
@@ -4533,8 +4533,8 @@ export type HostfullyBookingOrderRevisionBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingOrderRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
   readonly booking_versions?: Maybe<BookingRevisionBoolExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
-  readonly hostfully_lead_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
+  readonly hostfully_lead_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
@@ -4570,8 +4570,8 @@ export type HostfullyBookingOrderRevisionIncInput = {
 export type HostfullyBookingOrderRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly booking_versions?: Maybe<BookingRevisionArrRelInsertInput>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4580,8 +4580,8 @@ export type HostfullyBookingOrderRevisionInsertInput = {
 /** aggregate max on columns */
 export type HostfullyBookingOrderRevisionMaxFields = {
   readonly __typename?: "hostfully_booking_order_revision_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4599,8 +4599,8 @@ export type HostfullyBookingOrderRevisionMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyBookingOrderRevisionMinFields = {
   readonly __typename?: "hostfully_booking_order_revision_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4650,7 +4650,7 @@ export type HostfullyBookingOrderRevisionOrderBy = {
 
 /** primary key columns input for table: "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionPkColumnsInput = {
-  readonly hostfully_lead_id: Scalars["String"]
+  readonly hostfully_lead_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
 }
 
@@ -4678,8 +4678,8 @@ export enum HostfullyBookingOrderRevisionSelectColumn {
 /** input type for updating data in table "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -4793,8 +4793,8 @@ export enum HostfullyBookingOrderSelectColumn {
 /** input type for updating data in table "hostfully_booking_order" */
 export type HostfullyBookingOrderSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
-  readonly hostfully_lead_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4823,7 +4823,7 @@ export type HostfullyClient = {
   readonly clients: ReadonlyArray<Client>
   /** An aggregated array relationship */
   readonly clients_aggregate: ClientAggregate
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
 }
 
@@ -4911,7 +4911,7 @@ export type HostfullyClientBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyClientBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
   readonly clients?: Maybe<ClientBoolExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
 }
 
@@ -4940,14 +4940,14 @@ export type HostfullyClientDeleteKeyInput = {
 export type HostfullyClientInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly clients?: Maybe<ClientArrRelInsertInput>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate max on columns */
 export type HostfullyClientMaxFields = {
   readonly __typename?: "hostfully_client_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4960,7 +4960,7 @@ export type HostfullyClientMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyClientMinFields = {
   readonly __typename?: "hostfully_client_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -5002,7 +5002,7 @@ export type HostfullyClientOrderBy = {
 
 /** primary key columns input for table: "hostfully_client" */
 export type HostfullyClientPkColumnsInput = {
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
 }
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
@@ -5014,7 +5014,7 @@ export type HostfullyClientPrependInput = {
 export type HostfullyClientRevision = {
   readonly __typename?: "hostfully_client_revision"
   readonly blob: Scalars["jsonb"]
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
@@ -5097,7 +5097,7 @@ export type HostfullyClientRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyClientRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyClientRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
@@ -5132,7 +5132,7 @@ export type HostfullyClientRevisionIncInput = {
 /** input type for inserting data into table "hostfully_client_revision" */
 export type HostfullyClientRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5141,7 +5141,7 @@ export type HostfullyClientRevisionInsertInput = {
 /** aggregate max on columns */
 export type HostfullyClientRevisionMaxFields = {
   readonly __typename?: "hostfully_client_revision_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5158,7 +5158,7 @@ export type HostfullyClientRevisionMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyClientRevisionMinFields = {
   readonly __typename?: "hostfully_client_revision_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5205,7 +5205,7 @@ export type HostfullyClientRevisionOrderBy = {
 
 /** primary key columns input for table: "hostfully_client_revision" */
 export type HostfullyClientRevisionPkColumnsInput = {
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
 }
 
@@ -5231,7 +5231,7 @@ export enum HostfullyClientRevisionSelectColumn {
 /** input type for updating data in table "hostfully_client_revision" */
 export type HostfullyClientRevisionSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5341,7 +5341,7 @@ export enum HostfullyClientSelectColumn {
 /** input type for updating data in table "hostfully_client" */
 export type HostfullyClientSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -5364,7 +5364,7 @@ export enum HostfullyClientUpdateColumn {
 export type HostfullyRealty = {
   readonly __typename?: "hostfully_realty"
   readonly blob: Scalars["jsonb"]
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
   /** An array relationship */
   readonly realties: ReadonlyArray<Realty>
@@ -5455,7 +5455,7 @@ export type HostfullyRealtyBoolExp = {
   readonly _not?: Maybe<HostfullyRealtyBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyRealtyBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly realties?: Maybe<RealtyBoolExp>
 }
@@ -5486,7 +5486,7 @@ export type HostfullyRealtyDeleteKeyInput = {
 /** input type for inserting data into table "hostfully_realty" */
 export type HostfullyRealtyInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly realties?: Maybe<RealtyArrRelInsertInput>
 }
@@ -5494,7 +5494,7 @@ export type HostfullyRealtyInsertInput = {
 /** aggregate max on columns */
 export type HostfullyRealtyMaxFields = {
   readonly __typename?: "hostfully_realty_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -5507,7 +5507,7 @@ export type HostfullyRealtyMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyRealtyMinFields = {
   readonly __typename?: "hostfully_realty_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -5549,7 +5549,7 @@ export type HostfullyRealtyOrderBy = {
 
 /** primary key columns input for table: "hostfully_realty" */
 export type HostfullyRealtyPkColumnsInput = {
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
 }
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
@@ -5561,7 +5561,7 @@ export type HostfullyRealtyPrependInput = {
 export type HostfullyRealtyRevision = {
   readonly __typename?: "hostfully_realty_revision"
   readonly blob: Scalars["jsonb"]
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
@@ -5644,7 +5644,7 @@ export type HostfullyRealtyRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyRealtyRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyRealtyRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
@@ -5679,7 +5679,7 @@ export type HostfullyRealtyRevisionIncInput = {
 /** input type for inserting data into table "hostfully_realty_revision" */
 export type HostfullyRealtyRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5688,7 +5688,7 @@ export type HostfullyRealtyRevisionInsertInput = {
 /** aggregate max on columns */
 export type HostfullyRealtyRevisionMaxFields = {
   readonly __typename?: "hostfully_realty_revision_max_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5705,7 +5705,7 @@ export type HostfullyRealtyRevisionMaxOrderBy = {
 /** aggregate min on columns */
 export type HostfullyRealtyRevisionMinFields = {
   readonly __typename?: "hostfully_realty_revision_min_fields"
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5752,7 +5752,7 @@ export type HostfullyRealtyRevisionOrderBy = {
 
 /** primary key columns input for table: "hostfully_realty_revision" */
 export type HostfullyRealtyRevisionPkColumnsInput = {
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
 }
 
@@ -5778,7 +5778,7 @@ export enum HostfullyRealtyRevisionSelectColumn {
 /** input type for updating data in table "hostfully_realty_revision" */
 export type HostfullyRealtyRevisionSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -5888,7 +5888,7 @@ export enum HostfullyRealtySelectColumn {
 /** input type for updating data in table "hostfully_realty" */
 export type HostfullyRealtySetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -10986,7 +10986,7 @@ export type MutationRootDeleteHostfullyBookingLeadArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyBookingLeadByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -10996,7 +10996,7 @@ export type MutationRootDeleteHostfullyBookingLeadRevisionArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyBookingLeadRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -11007,7 +11007,7 @@ export type MutationRootDeleteHostfullyBookingOrderArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyBookingOrderByPkArgs = {
-  hostfully_lead_id: Scalars["String"]
+  hostfully_lead_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -11017,7 +11017,7 @@ export type MutationRootDeleteHostfullyBookingOrderRevisionArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyBookingOrderRevisionByPkArgs = {
-  hostfully_lead_id: Scalars["String"]
+  hostfully_lead_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -11028,7 +11028,7 @@ export type MutationRootDeleteHostfullyClientArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyClientByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -11038,7 +11038,7 @@ export type MutationRootDeleteHostfullyClientRevisionArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyClientRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -11049,7 +11049,7 @@ export type MutationRootDeleteHostfullyRealtyArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyRealtyByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -11059,7 +11059,7 @@ export type MutationRootDeleteHostfullyRealtyRevisionArgs = {
 
 /** mutation root */
 export type MutationRootDeleteHostfullyRealtyRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -12672,7 +12672,7 @@ export type QueryRootHostfullyBookingLeadAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyBookingLeadByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** query root */
@@ -12695,7 +12695,7 @@ export type QueryRootHostfullyBookingLeadRevisionAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyBookingLeadRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -12719,7 +12719,7 @@ export type QueryRootHostfullyBookingOrderAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyBookingOrderByPkArgs = {
-  hostfully_lead_id: Scalars["String"]
+  hostfully_lead_id: Scalars["uuid"]
 }
 
 /** query root */
@@ -12742,7 +12742,7 @@ export type QueryRootHostfullyBookingOrderRevisionAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyBookingOrderRevisionByPkArgs = {
-  hostfully_lead_id: Scalars["String"]
+  hostfully_lead_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -12766,7 +12766,7 @@ export type QueryRootHostfullyClientAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyClientByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** query root */
@@ -12789,7 +12789,7 @@ export type QueryRootHostfullyClientRevisionAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyClientRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -12813,7 +12813,7 @@ export type QueryRootHostfullyRealtyAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyRealtyByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** query root */
@@ -12836,7 +12836,7 @@ export type QueryRootHostfullyRealtyRevisionAggregateArgs = {
 
 /** query root */
 export type QueryRootHostfullyRealtyRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -13239,7 +13239,7 @@ export type Realty = {
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor: Scalars["Boolean"]
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
@@ -13432,7 +13432,7 @@ export type RealtyBoolExp = {
   readonly customCleaningFeeCents?: Maybe<IntComparisonExp>
   readonly custom_client_id?: Maybe<UuidComparisonExp>
   readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
@@ -13482,7 +13482,7 @@ export type RealtyInsertInput = {
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
@@ -13499,7 +13499,7 @@ export type RealtyMaxFields = {
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13528,7 +13528,7 @@ export type RealtyMinFields = {
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13620,7 +13620,7 @@ export type RealtyRevision = {
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor: Scalars["Boolean"]
-  readonly hostfully_id: Scalars["String"]
+  readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian?: Maybe<Kooptian>
@@ -13743,7 +13743,7 @@ export type RealtyRevisionBoolExp = {
   readonly custom_cleaning_fee_cents?: Maybe<IntComparisonExp>
   readonly custom_client_id?: Maybe<UuidComparisonExp>
   readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
-  readonly hostfully_id?: Maybe<StringComparisonExp>
+  readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
@@ -13795,7 +13795,7 @@ export type RealtyRevisionInsertInput = {
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
@@ -13814,7 +13814,7 @@ export type RealtyRevisionMaxFields = {
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13847,7 +13847,7 @@ export type RealtyRevisionMinFields = {
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13972,7 +13972,7 @@ export type RealtyRevisionSetInput = {
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -14174,7 +14174,7 @@ export type RealtySetInput = {
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
-  readonly hostfully_id?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -14719,7 +14719,7 @@ export type SubscriptionRootHostfullyBookingLeadAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyBookingLeadByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** subscription root */
@@ -14742,7 +14742,7 @@ export type SubscriptionRootHostfullyBookingLeadRevisionAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyBookingLeadRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -14766,7 +14766,7 @@ export type SubscriptionRootHostfullyBookingOrderAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyBookingOrderByPkArgs = {
-  hostfully_lead_id: Scalars["String"]
+  hostfully_lead_id: Scalars["uuid"]
 }
 
 /** subscription root */
@@ -14789,7 +14789,7 @@ export type SubscriptionRootHostfullyBookingOrderRevisionAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyBookingOrderRevisionByPkArgs = {
-  hostfully_lead_id: Scalars["String"]
+  hostfully_lead_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -14813,7 +14813,7 @@ export type SubscriptionRootHostfullyClientAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyClientByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** subscription root */
@@ -14836,7 +14836,7 @@ export type SubscriptionRootHostfullyClientRevisionAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyClientRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 
@@ -14860,7 +14860,7 @@ export type SubscriptionRootHostfullyRealtyAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyRealtyByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
 }
 
 /** subscription root */
@@ -14883,7 +14883,7 @@ export type SubscriptionRootHostfullyRealtyRevisionAggregateArgs = {
 
 /** subscription root */
 export type SubscriptionRootHostfullyRealtyRevisionByPkArgs = {
-  hostfully_id: Scalars["String"]
+  hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
 }
 

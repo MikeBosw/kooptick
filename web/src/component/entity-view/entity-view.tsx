@@ -79,10 +79,12 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
 
   const columns: BasicColumn<T, C>[] = fields.map((field) => {
     const render = meta.fields[field]?.render
+    const renderHeader = meta.fields[field]?.header
     return {
       field: field,
       hidden: false,
-      label: (meta.fields[field]?.header || (() => undefined))(),
+      label: (renderHeader && renderHeader().value) || undefined,
+      align: (renderHeader && renderHeader().display.align) || undefined,
       render: render
         ? (row, rowState) => {
           return render(row[field], row, rowState || row)

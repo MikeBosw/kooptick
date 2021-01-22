@@ -11,6 +11,7 @@ import Gh from "../../../grid/gh"
 import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
 import { Warning } from "@material-ui/icons"
 import Announce from "../../../announce/announce"
+import { isCancellation } from "../../../../entity/booking"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -45,17 +46,24 @@ const InvoiceViewBookings: React.FunctionComponent<{
   }
 
   const meta = BookingCompositeRenderMeta.builder()
-    .withRender("status", (s) => {
-      if (`${s}`.toLowerCase().indexOf("cancel") < 0) {
-        return s.replaceAll("_", " ").toLowerCase().split(" ")[0]
+    .withHeader("status", () => ({ value: "Status", display: { align: "right" } }))
+    .withRender("status", (s, booking) => {
+      if (!isCancellation(booking)) {
+        return (
+          <Gh right>
+            <div style={{ marginRight: "10px" }}>
+              {s.replaceAll("_", " ").toLowerCase().split(" ")[0]}
+            </div>
+          </Gh>
+        )
       }
       return (
-        <Gh>
-          Canceled{" "}
+        <Gh right>
           <Warning
             onClick={() => setShowCancelWarning(true)}
             className={classes.cancelWarningIcon}
           />
+          <div style={{ marginRight: "10px" }}>cancel</div>
         </Gh>
       )
     })

@@ -1,4 +1,4 @@
-import React from "react"
+import React, { CSSProperties } from "react"
 import ContainedIconButton from "./contained-icon-button"
 import { Delete, Done, Edit, Undo } from "@material-ui/icons"
 
@@ -41,6 +41,7 @@ const DatumActionWidget: React.FunctionComponent<{
   onDelete?: () => void
   alwaysFullSize?: boolean
   wee?: boolean
+  style?: CSSProperties
 }> = ({
   isEditing,
   disabled,
@@ -51,47 +52,50 @@ const DatumActionWidget: React.FunctionComponent<{
   onDelete,
   alwaysFullSize,
   wee,
+  style,
 }) => {
   const classes = useStyles()
   return (
-    <Gh right squish>
-      {alwaysFullSize && !onDelete && <span>&nbsp;</span>}
-      {alwaysFullSize && !onDelete && <DeleteButtonSpacer wee={!!wee} />}
-      <Fade in={isEditing}>
-        <div>
-          <ContainedIconButton
-            wee={wee}
-            color={"default"}
-            className={classes.undoButton}
-            disabled={disabled || !isEditing}
-            onClick={onCancel}
-          >
-            <Undo fontSize={"small"} />
-          </ContainedIconButton>
-        </div>
-      </Fade>
-      &nbsp;
-      <ContainedIconButton
-        wee={wee}
-        color={"secondary"}
-        disabled={disabled || (isEditing && erroneous)}
-        onClick={isEditing ? onSave : onBeginToEdit}
-      >
-        {isEditing ? <Done fontSize={"small"} /> : <Edit fontSize={"small"} />}
-      </ContainedIconButton>
-      {onDelete && <span>&nbsp;</span>}
-      {onDelete && (
+    <span style={style}>
+      <Gh right squish>
+        {alwaysFullSize && !onDelete && <span>&nbsp;</span>}
+        {alwaysFullSize && !onDelete && <DeleteButtonSpacer wee={!!wee} />}
+        <Fade in={isEditing}>
+          <div>
+            <ContainedIconButton
+              wee={wee}
+              color={"default"}
+              className={classes.undoButton}
+              disabled={disabled || !isEditing}
+              onClick={onCancel}
+            >
+              <Undo fontSize={"small"} />
+            </ContainedIconButton>
+          </div>
+        </Fade>
+        &nbsp;
         <ContainedIconButton
           wee={wee}
-          disabled={disabled}
           color={"secondary"}
-          className={classes.deleteButton}
-          onClick={onDelete}
+          disabled={disabled || (isEditing && erroneous)}
+          onClick={isEditing ? onSave : onBeginToEdit}
         >
-          <Delete fontSize={"small"} />
+          {isEditing ? <Done fontSize={"small"} /> : <Edit fontSize={"small"} />}
         </ContainedIconButton>
-      )}
-    </Gh>
+        {onDelete && <span>&nbsp;</span>}
+        {onDelete && (
+          <ContainedIconButton
+            wee={wee}
+            disabled={disabled}
+            color={"secondary"}
+            className={classes.deleteButton}
+            onClick={onDelete}
+          >
+            <Delete fontSize={"small"} />
+          </ContainedIconButton>
+        )}
+      </Gh>
+    </span>
   )
 }
 
