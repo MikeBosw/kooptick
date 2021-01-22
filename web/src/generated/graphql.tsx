@@ -16574,8 +16574,12 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
                     readonly hostfully_booking_lead_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                         HostfullyBookingLeadRevision,
-                        "hostfully_id" | "revision" | "blob"
-                      >
+                        "hostfully_id" | "revision"
+                      > & {
+                          status: HostfullyBookingLeadRevision["blob"]
+                          firstName: HostfullyBookingLeadRevision["blob"]
+                          lastName: HostfullyBookingLeadRevision["blob"]
+                        }
                     >
                     readonly hostfully_booking_order_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
@@ -16695,8 +16699,12 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
                     readonly hostfully_booking_lead_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                         HostfullyBookingLeadRevision,
-                        "hostfully_id" | "revision" | "blob"
-                      >
+                        "hostfully_id" | "revision"
+                      > & {
+                          status: HostfullyBookingLeadRevision["blob"]
+                          firstName: HostfullyBookingLeadRevision["blob"]
+                          lastName: HostfullyBookingLeadRevision["blob"]
+                        }
                     >
                     readonly hostfully_booking_order_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
@@ -16813,8 +16821,12 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
                     readonly hostfully_booking_lead_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                         HostfullyBookingLeadRevision,
-                        "hostfully_id" | "revision" | "blob"
-                      >
+                        "hostfully_id" | "revision"
+                      > & {
+                          status: HostfullyBookingLeadRevision["blob"]
+                          firstName: HostfullyBookingLeadRevision["blob"]
+                          lastName: HostfullyBookingLeadRevision["blob"]
+                        }
                     >
                     readonly hostfully_booking_order_version?: Maybe<
                       { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
@@ -16939,8 +16951,12 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
                         readonly hostfully_booking_lead_version?: Maybe<
                           { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                             HostfullyBookingLeadRevision,
-                            "hostfully_id" | "revision" | "blob"
-                          >
+                            "hostfully_id" | "revision"
+                          > & {
+                              status: HostfullyBookingLeadRevision["blob"]
+                              firstName: HostfullyBookingLeadRevision["blob"]
+                              lastName: HostfullyBookingLeadRevision["blob"]
+                            }
                         >
                         readonly hostfully_booking_order_version?: Maybe<
                           { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
@@ -17973,7 +17989,9 @@ export const InitInvoicesDocument = gql`
           hostfully_booking_lead_version {
             hostfully_id
             revision
-            blob
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -18110,7 +18128,9 @@ export const StreamInvoicesDocument = gql`
           hostfully_booking_lead_version {
             hostfully_id
             revision
-            blob
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -18237,7 +18257,9 @@ export const GetInvoiceDocument = gql`
           hostfully_booking_lead_version {
             hostfully_id
             revision
-            blob
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -18381,7 +18403,9 @@ export const CreateInvoiceDocument = gql`
             hostfully_booking_lead_version {
               hostfully_id
               revision
-              blob
+              status: blob(path: "status")
+              firstName: blob(path: "firstName")
+              lastName: blob(path: "lastName")
             }
             hostfully_booking_order_version {
               hostfully_lead_id

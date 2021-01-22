@@ -81,6 +81,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     hasFinancials: !!b.hostfully_booking_order_version,
     blob: {
       order: b.hostfully_booking_order_version?.blob,
+      lead: b.hostfully_booking_lead_version,
     },
   }
 }
