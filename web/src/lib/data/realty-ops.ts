@@ -47,7 +47,9 @@ const INIT_REALTIES = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          blob
+          status: blob(path: "status")
+          firstName: blob(path: "firstName")
+          lastName: blob(path: "lastName")
         }
         hostfully_booking_order_version {
           hostfully_lead_id
@@ -96,7 +98,9 @@ const STREAM_REALTIES = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          blob
+          status: blob(path: "status")
+          firstName: blob(path: "firstName")
+          lastName: blob(path: "lastName")
         }
         hostfully_booking_order_version {
           hostfully_lead_id

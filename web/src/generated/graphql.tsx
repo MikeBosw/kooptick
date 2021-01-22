@@ -17131,8 +17131,12 @@ export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision" | "blob"
-                >
+                  "hostfully_id" | "revision"
+                > & {
+                    status: HostfullyBookingLeadRevision["blob"]
+                    firstName: HostfullyBookingLeadRevision["blob"]
+                    lastName: HostfullyBookingLeadRevision["blob"]
+                  }
               >
               readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
@@ -17173,8 +17177,12 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision" | "blob"
-                >
+                  "hostfully_id" | "revision"
+                > & {
+                    status: HostfullyBookingLeadRevision["blob"]
+                    firstName: HostfullyBookingLeadRevision["blob"]
+                    lastName: HostfullyBookingLeadRevision["blob"]
+                  }
               >
               readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
@@ -18906,7 +18914,9 @@ export const InitRealtiesDocument = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          blob
+          status: blob(path: "status")
+          firstName: blob(path: "firstName")
+          lastName: blob(path: "lastName")
         }
         hostfully_booking_order_version {
           hostfully_lead_id
@@ -18993,7 +19003,9 @@ export const StreamRealtiesDocument = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          blob
+          status: blob(path: "status")
+          firstName: blob(path: "firstName")
+          lastName: blob(path: "lastName")
         }
         hostfully_booking_order_version {
           hostfully_lead_id

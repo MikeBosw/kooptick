@@ -53,7 +53,11 @@ export const getFees = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<str
 }
 
 type BookingFromKtg = Pick<BookingKtg, "id" | "start_ts" | "end_ts"> & {
-  hostfully_booking_lead_version?: Maybe<Pick<HostfullyBookingLeadRevision, "blob">>
+  hostfully_booking_lead_version?: Maybe<{
+    status: HostfullyBookingLeadRevision["blob"]
+    firstName: HostfullyBookingLeadRevision["blob"]
+    lastName: HostfullyBookingLeadRevision["blob"]
+  }>
   hostfully_booking_order_version?: Maybe<Pick<HostfullyBookingOrderRevision, "blob">>
 }
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
@@ -70,14 +74,13 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     range: { startTs, endTs },
     bookingCostCents: stringToCents(order?.blob.total || "0"),
     feeCentsByName: (order && getFees(order)) || new Map(),
-    status: lead.blob.status || "UNKNOWN",
+    status: lead.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
-    guest: `${lead.blob.firstName || ""} ${lead.blob.lastName || ""}`.trim(),
+    guest: `${lead.firstName || ""} ${lead.lastName || ""}`.trim(),
     // all Hostfully's bookings have date/time/status info, but not all have financial info
     hasFinancials: !!b.hostfully_booking_order_version,
     blob: {
       order: b.hostfully_booking_order_version?.blob,
-      lead: b.hostfully_booking_lead_version?.blob,
     },
   }
 }
