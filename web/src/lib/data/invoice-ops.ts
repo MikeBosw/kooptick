@@ -22,6 +22,7 @@ import { AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import { useStream } from "./data-ops"
 import Realty from "../../entity/realty"
+import ActivityComposite from "../../entity/activity-composite"
 
 Arrays.extend()
 
@@ -456,7 +457,7 @@ const UPDATE_INVOICE = gql`
     insert_invoice_activity(
       objects: $activities
       on_conflict: {
-        constraint: invoice_activity_invoice_id_activity_id_key
+        constraint: invoice_activity_invoice_id_activity_id_realty_id_key
         update_columns: [deleted_from_invoice, happened_ts]
       }
     ) {
@@ -494,16 +495,18 @@ const computeActivityState = (
   if (prev.id !== next.id) {
     throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
   }
-  const nextIds = new Set<string>(next.activities.map((a) => a.id))
-  console.log("prev:", prev, "next:", next)
+
+  const getUniquenessKey = (a: ActivityComposite) => `${a.id}-${a.realty.id}`
+  const nextIds = new Set<string>(next.activities.map(getUniquenessKey))
+  console.log("activities prev:", prev, "next:", next)
   const nuked = prev.activities
-    .filter((b) => !nextIds.has(b.id))
-    .map((b) => ({
-      activity_id: b.id,
+    .filter((a) => !nextIds.has(getUniquenessKey(a)))
+    .map((a) => ({
+      activity_id: a.id,
       invoice_id: prev.id,
       deleted_from_invoice: true,
-      happened_ts: b.happenedTs,
-      realty_id: b.realty.id,
+      happened_ts: a.happenedTs,
+      realty_id: a.realty.id,
     }))
   const addedOrUpdated = next.activities.map((b) => ({
     activity_id: b.id,
@@ -512,7 +515,7 @@ const computeActivityState = (
     happened_ts: b.happenedTs,
     realty_id: b.realty.id,
   }))
-  console.log("deleted:", nuked, "added or updated:", addedOrUpdated)
+  console.log("activities deleted:", nuked, "added or updated:", addedOrUpdated)
   return nuked.concat(addedOrUpdated)
 }
 

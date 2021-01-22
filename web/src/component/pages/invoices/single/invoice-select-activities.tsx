@@ -106,6 +106,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   if (!realties || !activity || !activityRendered || !clientRealties || !realtySelection) {
     return <span />
   }
+  const activityBaseMeta = ActivityBaseMeta.create()
   const activityBases = activityBasesUnfiltered?.filter(
     (b) => !invoice.activities.find((a) => a.id === b.id && a.realty.id === realtySelection.id)
   )
@@ -126,7 +127,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
         return existing
       }
       console.log("no activity base exists with such attributes; will create:", activity)
-      return await createActivityBase({ ...toBase(activity), id: uuid4() })
+      return await createActivityBase({ ...toBase(activity, activityBaseMeta), id: uuid4() })
     }
     const doAdd = async () => {
       const base = await getOrCreateBase()

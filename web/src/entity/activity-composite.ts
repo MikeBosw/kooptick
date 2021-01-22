@@ -29,7 +29,7 @@ export const ActivityCompositeMeta = entityMetaFactory<ActivityComposite>(() => 
 
 export const toBase = (
   activity: ActivityComposite,
-  meta?: EntityMeta<ActivityBase>
+  meta: EntityMeta<ActivityBase>
 ): ActivityBase => {
   const { id, costCents, details, name } = activity
   return {

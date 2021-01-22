@@ -22,6 +22,8 @@ import Confirm from "../../../confirm/confirm"
 import { useRouter } from "next/router"
 import { createEmptyKooptianPrefs } from "../../../../entity/kooptian-prefs"
 import { be } from "../../../../lib/nulls"
+import { toBase } from "../../../../entity/activity-composite"
+import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -38,6 +40,20 @@ const useStyles = makeStyles((theme: Theme) => ({
     paddingRight: theme.spacing(),
   },
 }))
+
+function getActivitiesMergedById(invoice: InvoiceComposite) {
+  const meta = ActivityBaseMeta.create()
+  const byId = new Map<string, ActivityBase>()
+  invoice.activities.forEach((a) => {
+    const existing = byId.get(a.id)
+    if (!existing) {
+      byId.set(a.id, toBase(a, meta))
+    } else {
+      byId.set(a.id, { ...existing, costCents: existing.costCents + a.costCents })
+    }
+  })
+  return Array.from(byId.values())
+}
 
 const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity: invoice,
@@ -118,7 +134,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                           </TableRow>
                         )
                       })}
-                    {invoice.activities.map((a) => {
+                    {getActivitiesMergedById(invoice).map((a) => {
                       return (
                         <TableRow key={a.id}>
                           <TableCell>{a.name}</TableCell>

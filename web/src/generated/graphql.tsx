@@ -6603,7 +6603,7 @@ export type InvoiceActivityBoolExp = {
 /** unique or primary key constraints on table "invoice_activity" */
 export enum InvoiceActivityConstraint {
   /** unique or primary key constraint */
-  InvoiceActivityInvoiceIdActivityIdKey = "invoice_activity_invoice_id_activity_id_key",
+  InvoiceActivityInvoiceIdActivityIdRealtyIdKey = "invoice_activity_invoice_id_activity_id_realty_id_key",
   /** unique or primary key constraint */
   InvoiceActivityPkey = "invoice_activity_pkey",
 }
@@ -18430,7 +18430,7 @@ export const UpdateInvoiceDocument = gql`
     insert_invoice_activity(
       objects: $activities
       on_conflict: {
-        constraint: invoice_activity_invoice_id_activity_id_key
+        constraint: invoice_activity_invoice_id_activity_id_realty_id_key
         update_columns: [deleted_from_invoice, happened_ts]
       }
     ) {

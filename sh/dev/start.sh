@@ -11,6 +11,9 @@ set -eu
 
 sh_import common/run/run_svc
 
+# start the slow motherfucker first
+run_svc fe dev 3000 npm --prefix web run dev || true
+
 # start the database and Hasura
 docker-compose -p kt-dev -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/dev.env" \
   up -d ktdb hasura
@@ -26,7 +29,6 @@ if [ "${1:-}" != "NO_JT" ]; then
   fi
 fi
 
-run_svc fe dev 3000 npm --prefix web run dev || true
 run_svc gen_gql_types dev NO_PORT yarn --cwd web generate --watch || true
 run_svc hasura_console dev 9695 "${REPO}/hasura" console || true
 if [ "${1:-}" != "NO_JT" ]; then

@@ -93,7 +93,7 @@ export function TextEntityFieldView<
       placeholder={meta.suggestedValue ? `${meta.suggestedValue}` : ""}
       inputRef={inputRef}
       onBlur={onBlur}
-      helperText={(getValueError && getValueError(valueRendered)) || " "}
+      helperText={getValueError && (getValueError(valueRendered) || " ")}
       error={!!(getValueError && getValueError(valueRendered))}
       onChange={(e) => {
         if (disabled) {

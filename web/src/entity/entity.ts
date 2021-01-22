@@ -56,6 +56,7 @@ export type EntityMeta<T extends EntityBase> = {
     readonly plural: string
   }
   readonly path?: string
+  readonly getKey?: (entity: T) => string
 }
 
 export type EntityType =
@@ -130,6 +131,11 @@ export class EntityMetaBuilder<T extends Entity<T>> {
     const fieldMetaOld: FieldMeta<T, K> = this.meta.fields[key]
     const fieldMetaNew: FieldMeta<T, K> = { ...fieldMetaOld, header }
     this.meta = EntityMetaBuilder.withFieldMeta(this.meta, key, fieldMetaNew)
+    return this
+  }
+
+  withKey(getKey: (entity: T) => string): EntityMetaBuilder<T> {
+    this.meta = { ...this.meta, getKey }
     return this
   }
 

@@ -397,6 +397,7 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
   predicate: (column: BasicColumn<RowData, C>) => boolean
   dense?: boolean
   createRowState?: (r: RowData) => C
+  meta: EntityMeta<RowData>
 }) {
   const classes = useStyles()
   const state = props.createRowState && props.createRowState(props.row)
@@ -437,7 +438,7 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
         </TableCell>
       )}
       {props.columns.filter(props.predicate).map((column, index) => {
-        const cellId = `${props.row.id}-${column.key || column.field}`
+        const cellId = `${getKey(props.row, props.meta)}-${column.key || column.field}`
         const cellClass = props.dense ? classes.cellForSmallScreen : classes.cell
         const value = render(column)
         return index === 0 ? (
@@ -459,6 +460,10 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
   )
 }
 
+function getKey<T extends Entity<T>>(row: T, meta: EntityMeta<T>) {
+  return (meta.getKey && meta.getKey(row)) || row.id
+}
+
 export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   dense: denseProp,
   columns: dataColumns,
@@ -477,7 +482,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   onRowClick,
   onEditClick,
   onDeleteClick,
-  entityMeta,
+  entityMeta: meta,
   tableBodyClass,
   disabled,
   actionsDisabled,
@@ -517,7 +522,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
 
   const rowById = new Map<string | number, { row: RowData; index: number }>()
   const rows = filter ? rowsUnfiltered.filter(filter) : rowsUnfiltered
-  rows.forEach((row, index) => rowById.set(row.id, { row, index }))
+  rows.forEach((row, index) => rowById.set(getKey(row, meta), { row, index }))
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
   const columns: readonly BasicColumn<RowData, C>[] = [
@@ -584,7 +589,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
     if (!selectableRows) {
       return
     }
-    const selectedIndex = selected.map((s) => s.id).indexOf(id)
+    const selectedIndex = selected.map((s) => getKey(s, meta)).indexOf(id)
     let newSelected: RowData[] = []
     if (selectedIndex === -1) {
       newSelected = newSelected.concat(selected, row)
@@ -613,7 +618,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
 
   const isSelected = (id: string) => {
     const row = rowById.get(id)?.row
-    return !!row && selected.map((r) => r.id).indexOf(row.id) !== -1
+    return !!row && selected.map((s) => getKey(s, meta)).indexOf(getKey(row, meta)) !== -1
   }
 
   const numEmptyRows =
@@ -658,7 +663,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
                   rowCount={rows.length}
                   headCells={columns}
                   selectableRows={selectableRows}
-                  entityMeta={entityMeta}
+                  entityMeta={meta}
                 />
               )}
               <TableBody style={{ overflowY: "auto" }}>
@@ -668,7 +673,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
                 )
                   .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                   .map((row, index) => {
-                    const isItemSelected = isSelected(String(row.id))
+                    const isItemSelected = isSelected(String(getKey(row, meta)))
                     const labelId = `enhanced-table-checkbox-${index}`
                     const rowClassCustom = (rowClass && rowClass(row, index)) || undefined
                     const rowClassCursor =
@@ -676,11 +681,11 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
                     const rowClasses = [rowClassCustom, rowClassCursor].filter((r) => !!r).join(" ")
                     return (
                       <BasicTableRow<RowData, C>
-                        key={row.id}
+                        key={getKey(row, meta)}
                         row={row}
                         className={rowClasses}
                         disabled={disabled}
-                        onClick={(event) => handleClick(event, String(row.id))}
+                        onClick={(event) => handleClick(event, getKey(row, meta))}
                         ariaChecked={isItemSelected}
                         selectableRows={selectableRows}
                         labelId={labelId}
@@ -688,6 +693,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
                         predicate={(column) => !column.hidden}
                         dense={dense}
                         createRowState={createRowState}
+                        meta={meta}
                       />
                     )
                   })}
@@ -703,7 +709,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
             <div style={{ height: "80%" }}>
               <Gv className={classes.fullHeight}>
                 <Gh>
-                  <Typography>No {entityMeta.words.singular} to show.</Typography>
+                  <Typography>No {meta.words.singular} to show.</Typography>
                 </Gh>
               </Gv>
             </div>

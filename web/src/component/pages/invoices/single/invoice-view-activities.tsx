@@ -3,7 +3,7 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import Gv from "../../../grid/gv"
 import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
-import ActivityComposite, { ActivityCompositeMeta } from "../../../../entity/activity-composite"
+import ActivityComposite from "../../../../entity/activity-composite"
 
 import { makeStyles, Theme } from "@material-ui/core/styles"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
@@ -61,7 +61,9 @@ export const InvoiceViewActivities: React.FunctionComponent<{
               embed
               untitled
               fields={["name", "costCents", "happenedTs"]}
-              meta={ActivityCompositeRenderMeta.create()}
+              meta={ActivityCompositeRenderMeta.builder()
+                .withKey((a) => `${a.id}-${a.realty.id}`)
+                .build()}
               useStream={() => ({ data: { invoice }, loading: false })}
               getEntities={(data) => data.invoice.activities}
               tableProps={{
