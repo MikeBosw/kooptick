@@ -130,7 +130,7 @@
           name: hostfully_booking_order_revision
         column_mapping:
           hostfully_order_revision: revision
-          hostfully_order_id: hostfully_id
+          hostfully_lead_id: hostfully_lead_id
   - name: realty_version
     using:
       manual_configuration:
