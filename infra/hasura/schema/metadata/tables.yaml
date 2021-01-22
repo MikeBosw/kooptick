@@ -168,6 +168,11 @@
       - realty_revision
       - hostfully_lead_revision
       - hostfully_order_revision
+      - status
+      - guest_first_name
+      - guest_last_name
+      - revenue_cents
+      - named_fees
       filter:
         realty_version:
           kooptian:
@@ -211,17 +216,22 @@
   - role: kooptian
     permission:
       columns:
-      - revision
-      - revision_ts
-      - id
-      - start_ts
-      - end_ts
-      - realty_id
-      - hostfully_lead_id
-      - hostfully_order_id
-      - realty_revision
       - hostfully_lead_revision
       - hostfully_order_revision
+      - realty_revision
+      - revision
+      - status
+      - guest_first_name
+      - guest_last_name
+      - revenue_cents
+      - named_fees
+      - end_ts
+      - revision_ts
+      - start_ts
+      - hostfully_lead_id
+      - hostfully_order_id
+      - id
+      - realty_id
       filter:
         realty_version:
           kooptian:
