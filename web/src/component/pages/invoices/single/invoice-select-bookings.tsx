@@ -99,7 +99,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     !prefs ||
     !defaultValuation
   ) {
-    console.log("not ready:", {
+    console.log("invoice-select-bookings: not ready:", {
       realtyStream,
       invoiceStream,
       invoiceMaybe,

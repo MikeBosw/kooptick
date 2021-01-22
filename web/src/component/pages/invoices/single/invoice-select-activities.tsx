@@ -104,6 +104,12 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   }, [needsSelect])
 
   if (!realties || !activity || !activityRendered || !clientRealties) {
+    console.log("waiting for one or more of:", {
+      realties,
+      activity,
+      activityRendered,
+      clientRealties,
+    })
     return <span />
   }
   const activityBaseMeta = ActivityBaseMeta.create()
