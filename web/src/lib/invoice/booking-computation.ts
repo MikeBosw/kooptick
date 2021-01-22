@@ -116,10 +116,12 @@ export const bookingValuationCopy = (
   )
 }
 
-export const computeBookingCostCents = (booking: HasBookingFields): number => {
+/** What the guest paid, including Airbnb's fee. */
+export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
   return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
+/** What Airbnb paid the Kooptian. In other words: what the guest paid, minus the Airbnb fee. */
 export const computePayoutCents = (
   booking: HasBookingFields,
   valuation: BookingValuation,
@@ -272,7 +274,7 @@ class BookingValuationImpl implements BookingValuation {
     context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
-    scope[BOOKING_COST] = booking ? computeBookingCostCents(booking) / 100 : 0
+    scope[BOOKING_COST] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
