@@ -1,5 +1,113 @@
 package com.kooptick.jooptick.entity.hostfully;
 
-import java.util.Optional;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 
-public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder> order) {}
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Streams;
+import com.worthworth.scaffold.common.json.ImmutableJsonElement;
+import com.worthworth.scaffold.common.json.ImmutableJsonObject;
+import com.worthworth.scaffold.common.json.Json;
+import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder> order) {
+  /**
+   * Hostfully gives us a total and a subTotal for each booking. I don't know a reliable way to get
+   * from total to subTotal using the fees they give us. And we only care about the subTotal,
+   * apparently - which is to say, the subTotal is how much the guest actually paid before Airbnb
+   * and cleaning fees. In order to make the payout math add up without throwing out data (garbage
+   * though that data may be), we insert a synthetic mystery fee that gets us from whatever "total"
+   * refers to to what they call "subtotal."
+   */
+  public static final String SYNTHETIC_MYSTERY_FEE = "SYNTHETIC_MYSTERY_FEE";
+
+  private static final ImmutableList<String> TOP_LEVEL_FEES =
+      ImmutableList.of(
+          "taxAmount",
+          "cleaningFeeAmount",
+          "extraGuestFeeAmount",
+          "cleaningFeeTaxAmount",
+          "securityDepositAmount");
+
+  public HostfullyBookingNormalized normalized() {
+    var firstName =
+        Optional.ofNullable(lead.blob().getOrDefault("firstName", null))
+            .filter(e -> !e.isJsonNull())
+            .map(ImmutableJsonElement::getAsString);
+    var lastName =
+        Optional.ofNullable(lead.blob().getOrDefault("lastName", null))
+            .filter(e -> !e.isJsonNull())
+            .map(ImmutableJsonElement::getAsString);
+    var status =
+        Optional.ofNullable(lead.blob().getOrDefault("status", null))
+            .filter(e -> !e.isJsonNull())
+            .map(ImmutableJsonElement::getAsString);
+
+    var guestPaymentCentsImaginary =
+        order
+            .flatMap(order -> Optional.ofNullable(order.blob().getOrDefault("total", null)))
+            .map(HostfullyLeadAndOrder::dollarStringToAbsCents);
+    var guestPaymentCentsActual =
+        order
+            .flatMap(order -> Optional.ofNullable(order.blob().getOrDefault("subTotal", null)))
+            .map(HostfullyLeadAndOrder::dollarStringToAbsCents);
+    Stream<HostfullyBookingNormalized.HostfullyFee> topLevelFees =
+        TOP_LEVEL_FEES.stream()
+            .map(
+                fee ->
+                    order.flatMap(
+                        order ->
+                            Optional.ofNullable(order.blob().getOrDefault(fee, null))
+                                .filter(amount -> !amount.isJsonNull())
+                                .map(
+                                    amount ->
+                                        new HostfullyBookingNormalized.HostfullyFee(
+                                            fee, dollarStringToAbsCents(amount)))))
+            .filter(Optional::isPresent)
+            .map(Optional::get)
+            .filter(fee -> fee.cents() != 0);
+    Stream<HostfullyBookingNormalized.HostfullyFee> orderFees =
+        order
+            .flatMap(order -> Optional.ofNullable(order.blob().getOrDefault("orderFees", null)))
+            .map(
+                fees ->
+                    Streams.stream(fees.getAsImmutableJsonArray())
+                        .map(
+                            feeObj -> {
+                              ImmutableJsonObject fee = feeObj.getAsImmutableJsonObject();
+                              ImmutableJsonElement amount = fee.get("amount");
+                              return new HostfullyBookingNormalized.HostfullyFee(
+                                  fee.get("name").getAsString(),
+                                  amount.isJsonNull() ? 0 : dollarStringToAbsCents(amount));
+                            })
+                        .collect(toImmutableList()))
+            .orElse(ImmutableList.of())
+            .stream();
+    Stream<HostfullyBookingNormalized.HostfullyFee> syntheticFee =
+        guestPaymentCentsImaginary
+            .flatMap(
+                imaginary ->
+                    guestPaymentCentsActual.map(
+                        actual ->
+                            new HostfullyBookingNormalized.HostfullyFee(
+                                SYNTHETIC_MYSTERY_FEE, imaginary - actual)))
+            .stream();
+    String checkInDate = Json.from(lead().blob()).getString("checkInDate").orElseThrow();
+    String checkOutDate = Json.from(lead().blob()).getString("checkOutDate").orElseThrow();
+    return new HostfullyBookingNormalized(
+        checkInDate,
+        checkOutDate,
+        new HostfullyBookingNormalized.HostfullyGuest(firstName, lastName),
+        status,
+        guestPaymentCentsImaginary,
+        Streams.concat(syntheticFee, topLevelFees, orderFees).collect(toImmutableList()));
+  }
+
+  private static int dollarStringToAbsCents(ImmutableJsonElement total) {
+    return Math.abs(
+        new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
+            .multiply(BigDecimal.valueOf(100))
+            .intValue());
+  }
+}

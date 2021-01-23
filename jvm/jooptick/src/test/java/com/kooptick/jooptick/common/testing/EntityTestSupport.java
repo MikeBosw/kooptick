@@ -89,8 +89,8 @@ public final class EntityTestSupport {
                 Optional.empty(),
                 Optional.empty())),
         new HostfullySummary(0, null, 0, null),
-        Optional.empty(),
-        Optional.empty());
+        Optional.of(Instant.EPOCH),
+        Optional.of(Instant.EPOCH));
   }
 
   public static ImportRequest createRequest(UUID id) {
@@ -119,21 +119,27 @@ public final class EntityTestSupport {
 
     public static final HostfullyLead LEAD =
         new HostfullyLead(
-            JsonParser.parseString("""
-{"uid": "%s"}
-          """.formatted(UUID))
+            JsonParser.parseString(
+                    """
+{"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26"}
+          """
+                        .formatted(UUID))
                 .getAsJsonObject());
 
     public static final HostfullyOrder ORDER =
         new HostfullyOrder(
             Optional.of(new HostfullyOrderId(UUID.toString())),
             LEAD.id(),
-            Json.parseImmutable("""
+            Json.parseImmutable(
+                    """
 {
 "uid": "%s",
-"leadUid": "%s"
+"leadUid": "%s",
+"total": "1,000.00",
+"subTotal": "810.10"
 }
-    """.formatted(UUID, UUID))
+    """
+                        .formatted(UUID, UUID))
                 .getAsImmutableJsonObject());
 
     public static final HostfullyLeadAndOrder LEAD_AND_ORDER =

@@ -7,6 +7,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
@@ -16,6 +17,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyBookingNormalized;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
@@ -38,6 +40,7 @@ import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.error.MichaelException;
+import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.sql.ResultSet;
 import java.time.Instant;
@@ -716,12 +719,42 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
 the reason we disable SqlInsertValues is that we have a postgres trigger for finding and injecting
 the latest revisions for realty, lead, and order.
 */
-INSERT INTO booking (id, start_ts, end_ts, realty_id, hostfully_lead_id, hostfully_order_id)
-VALUES (:id, :start_ts, :end_ts, :realty_id, :hostfully_lead_id, :hostfully_order_id)
+INSERT INTO booking (
+  id,
+  start_ts,
+  end_ts,
+  realty_id,
+  hostfully_lead_id,
+  hostfully_order_id,
+  guest_first_name,
+  guest_last_name,
+  revenue_cents,
+  named_fees,
+  status
+)
+VALUES (
+  :id,
+  :start_ts,
+  :end_ts,
+  :realty_id,
+  :hostfully_lead_id,
+  :hostfully_order_id,
+  :guest_first_name,
+  :guest_last_name,
+  :revenue_cents,
+  :named_fees::jsonb,
+  :status
+)
 ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
   start_ts = :start_ts,
   end_ts = :end_ts,
-  hostfully_order_id = coalesce(booking.hostfully_order_id, :hostfully_order_id);
+  hostfully_order_id = coalesce(booking.hostfully_order_id, :hostfully_order_id),
+  guest_first_name = :guest_first_name,
+  guest_last_name = :guest_last_name,
+  revenue_cents = :revenue_cents,
+  named_fees = :named_fees::jsonb,
+  status = :status
+;
 """);
                       newBookingByLeadId.entrySet().stream()
                           .filter(
@@ -747,6 +780,7 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
                           .forEach(
                               e -> {
                                 var booking = e.getValue().booking();
+                                var normalized = normalizedBooking(e.getValue());
                                 bookingBatch
                                     .bind("id", booking.id())
                                     .bind("start_ts", booking.start())
@@ -759,6 +793,13 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
                                             .order()
                                             .flatMap(o -> o.orderId().map(HostfullyOrderId::value))
                                             .orElse(null))
+                                    .bind("guest_first_name", normalized.guest().firstName())
+                                    .bind("guest_last_name", normalized.guest().lastName())
+                                    .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
+                                    .bind(
+                                        "named_fees",
+                                        gson.toJson(Lists.newArrayList(normalized.fees())))
+                                    .bind("status", normalized.status())
                                     .add();
                               });
                       bookingBatch.execute();
@@ -772,7 +813,12 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
           && old.map(
                   e ->
                       e.order()
-                          .map(eo -> !(eo.blob()).equals((newLeadOrder.order().get().blob())))
+                          .map(
+                              eo -> {
+                                ImmutableJsonObject existing = eo.blob();
+                                ImmutableJsonObject newest = newLeadOrder.order().get().blob();
+                                return !existing.equals(newest);
+                              })
                           .orElse(true))
               .orElse(true);
     }
@@ -1021,13 +1067,11 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
 
   private static boolean isBookingChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
-    boolean isLeadChanged = !(existing.lead().blob()).equals((current.lead().blob()));
-    boolean isOrderChanged =
-        !existing
-            .order()
-            .map(HostfullyOrder::blob)
-            .equals(current.order().map(HostfullyOrder::blob));
-    return isLeadChanged || isOrderChanged;
+    return !normalizedBooking(existing).equals(normalizedBooking(current));
+  }
+
+  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully existing) {
+    return new HostfullyLeadAndOrder(existing.lead(), existing.order()).normalized();
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}

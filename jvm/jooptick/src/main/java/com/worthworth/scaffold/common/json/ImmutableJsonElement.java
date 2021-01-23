@@ -33,6 +33,10 @@ public interface ImmutableJsonElement {
     return false;
   }
 
+  default int getAsInt() {
+    return getAsPrimitive().getAsInt();
+  }
+
   default String getAsString() {
     return getAsPrimitive().getAsString();
   }

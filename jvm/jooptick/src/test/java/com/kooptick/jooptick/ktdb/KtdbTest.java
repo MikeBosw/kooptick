@@ -28,6 +28,7 @@ import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.Jdbi;
@@ -36,11 +37,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class KtdbTest {
-
   private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("");
   private Ktdb ktdbAll;
   private Jdbi jdbi;
   private UUID requestId;
+  private FakeClock clock;
   private Ktdb.WithKooptian ktdb;
 
   @BeforeEach
@@ -48,6 +49,7 @@ class KtdbTest {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
     jdbi = injector.getInstance(Jdbi.class);
     ktdbAll = injector.getInstance(Ktdb.class);
+    clock = injector.getInstance(FakeClock.class);
     ktdb = ktdbAll.of(SOMEBODY);
     jdbi.useHandle(
         h ->
@@ -91,7 +93,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   }
 
   @Test
-  void createBookingsIfAbsent_alteredLead_leadUpdated() {
+  void createBookingsIfAbsent_insignificantlyAlteredLead_nothingDone() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
     ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
@@ -101,7 +103,30 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
     HostfullyLead modified =
         new HostfullyLead(
-            LEAD.blob().withProperty("extraInfo", "something added").getAsJsonObject());
+            LEAD.blob().withProperty("extraInfo", "something something").getAsJsonObject());
+
+    ktdb.upsertBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(0);
+  }
+
+  @Test
+  void createBookingsIfAbsent_significantlyAlteredLead_leadUpdated() {
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.empty()), BOOKING));
+    assertThat(ktdb.getBookingHostfully(LEAD.id()))
+        .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.empty()));
+    HostfullyLead modified =
+        new HostfullyLead(LEAD.blob().withProperty("checkInDate", "2020-12-25").getAsJsonObject());
 
     ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(modified, Optional.empty()), BOOKING));
@@ -136,7 +161,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   }
 
   @Test
-  void createBookingsIfAbsent_unchangedLeadAlteredOrder_orderUpdated() {
+  void createBookingsIfAbsent_unchangedLeadInsignificantlyAlteredOrder_nothingDone() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
     ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
@@ -147,6 +172,30 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     HostfullyOrder modified =
         new HostfullyOrder(
             ORDER.orderId(), LEAD.id(), ORDER.blob().withProperty("extraInfo", "something added"));
+
+    ktdb.upsertBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(modified)), BOOKING));
+    Optional<FromDb.BookingHostfully> result = ktdb.getBookingHostfully(LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+
+    assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(1);
+  }
+
+  @Test
+  void createBookingsIfAbsent_unchangedLeadImpactfullyAlteredOrder_orderUpdated() {
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    ktdb.upsertBookings(
+        REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER)), BOOKING));
+    assertThat(ktdb.getBookingHostfully(LEAD.id()))
+        .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
+    HostfullyOrder modified =
+        new HostfullyOrder(
+            ORDER.orderId(), LEAD.id(), ORDER.blob().withProperty("extraGuestFeeAmount", "123.45"));
 
     ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(modified)), BOOKING));
@@ -273,6 +322,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
 
   @Test
   void updateImport_success() {
+    clock.freeze();
     assertThat(
             ktdbAll.getLiveImports().stream()
                 .map(ImportRequestState::state)

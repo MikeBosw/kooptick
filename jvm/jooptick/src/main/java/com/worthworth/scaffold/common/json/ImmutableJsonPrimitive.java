@@ -31,6 +31,11 @@ public class ImmutableJsonPrimitive implements ImmutableJsonElement {
   }
 
   @Override
+  public int getAsInt() {
+    return this.primitive.getAsInt();
+  }
+
+  @Override
   public String getAsString() {
     return this.primitive.getAsString();
   }
