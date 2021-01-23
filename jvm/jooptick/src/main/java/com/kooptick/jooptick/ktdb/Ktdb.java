@@ -3,10 +3,12 @@ package com.kooptick.jooptick.ktdb;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
@@ -16,6 +18,7 @@ import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
+import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyBookingNormalized;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -318,6 +321,20 @@ WHERE id = :request_id
                 !s.blobFromHostfully().equals(state.blobFromHostfully())
                     || s.status() != state.status())
         .orElse(true);
+  }
+
+  public ImmutableSet<TimeZoneLatLng> getTimeZones() {
+    logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("querying for all time zones");
+    return jdbi.withHandle(
+        h ->
+            h.createQuery("SELECT time_zone_id, latitude, longitude FROM time_zone;")
+                .map(
+                    r ->
+                        new TimeZoneLatLng(
+                            ZoneId.of(r.getColumn("time_zone_id", String.class)),
+                            r.getColumn("latitude", Double.class),
+                            r.getColumn("longitude", Double.class)))
+                .collect(toImmutableSet()));
   }
 
   public Optional<ZoneId> getTimeZoneId(double lat, double lng) {
@@ -947,7 +964,7 @@ SELECT b.id AS id,
   l.blob::text AS lead_blob
 FROM hostfully_booking_lead l
 INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_id
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE r.kooptian_id = :kooptian_id
@@ -988,7 +1005,7 @@ SELECT b.id AS id,
   l.blob::text AS lead_blob
 FROM hostfully_booking_lead l
 INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_id
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE l.hostfully_id = :lead_id
@@ -1067,6 +1084,9 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
 
   private static boolean isBookingChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
+    if (current.lead().id().value().toString().equals("3e99d370-a7ef-46f9-bcd3-8318c4d9b0af")) {
+      logger.atInfo().log("found it");
+    }
     return !normalizedBooking(existing).equals(normalizedBooking(current));
   }
 

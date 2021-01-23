@@ -2,6 +2,7 @@ package com.kooptick.jooptick.geo;
 
 import static com.google.common.base.Preconditions.checkState;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
@@ -11,6 +12,7 @@ import com.google.maps.errors.ApiException;
 import com.google.maps.model.LatLng;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
+import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.thread.RateLimit;
@@ -134,6 +136,13 @@ public final class TimeZoneService {
   }
 
   public void init() {
+    ImmutableSet<TimeZoneLatLng> timeZones = ktdb.getTimeZones();
+    timeZones.forEach(
+        tzLatLng ->
+            cache.putIfAbsent(
+                new Coordinates(tzLatLng.lat(), tzLatLng.lng()),
+                TimeZone.getTimeZone(tzLatLng.value())));
+    logger.atInfo().log("coordinates + time zones loaded from db: %s", timeZones.size());
     double lat = 29.998074;
     double lng = -90.056396;
     var tz1 = getTimeZone(lat, lng).map(TimeZone::toZoneId);
