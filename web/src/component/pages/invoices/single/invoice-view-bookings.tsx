@@ -86,7 +86,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
             useStream={() => {
               return { data: invoice, loading: false }
             }}
-            fields={["range", "bookingCostCents", "feeCentsByName", "status"]}
+            fields={["range", "guestPaymentCentsImaginary", "feeCentsByName", "status"]}
             meta={meta}
             getEntities={() => invoice.bookings}
             embed

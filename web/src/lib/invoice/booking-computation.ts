@@ -21,7 +21,9 @@ import BookingComposite from "../../entity/booking-composite"
 
 Arrays.extend()
 
-export const BOOKING_COST = "booking_cost"
+// Be very careful when changing the values of these constants. They are referenced by Kooptians'
+// existing formulas, which reside in the database and don't know about your refactoring.
+export const GUEST_PAYMENT_BEFORE_FEES = "booking_cost"
 export const CLEANING_FEE = "cleaning_fee"
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
@@ -29,6 +31,7 @@ export const MANAGEMENT_RATE = "management_rate"
 const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
   return be(v.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)) as KooptianFee
 }
+
 /** Use this only when the user is actively editing a valuation in memory. The management rate in
  * practice always comes from valuation context, not from the value defined in the valuation. */
 export const getInMemoryManagementRate = (v: BookingValuation): number => {
@@ -38,6 +41,7 @@ export const getInMemoryManagementRate = (v: BookingValuation): number => {
 const getCleaningFeeAsFee = (v: BookingValuation): KooptianFee => {
   return be(v.namedFees.find((f) => f.getId() === CLEANING_FEE)) as KooptianFee
 }
+
 /** Use this only when the user is actively editing a valuation in memory. The cleaning fee in
  * practice always comes from valuation context, not from the value defined in the valuation. */
 export const getInMemoryCleaningFeeCents = (v: BookingValuation): number => {
@@ -118,7 +122,9 @@ export const bookingValuationCopy = (
 
 /** What the guest paid, including Airbnb's fee. */
 export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
-  return booking.bookingCostCents - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+  return (
+    booking.guestPaymentCentsImaginary - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+  )
 }
 
 /** What Airbnb paid the Kooptian. In other words: what the guest paid, minus the Airbnb fee. */
@@ -178,10 +184,10 @@ class BookingValuationImpl implements BookingValuation {
         `one or more duplicate kooptian fee names: ${JsonSafe.stringify(namedFees)}`
       )
     }
-    if (namedFees.find((f) => f.getId() === BOOKING_COST)) {
+    if (namedFees.find((f) => f.getId() === GUEST_PAYMENT_BEFORE_FEES)) {
       throw new AlertError(
         `invalid booking valuation: ${description}`,
-        `field name "${BOOKING_COST}" is forbidden: ${JsonSafe.stringify(namedFees)}`
+        `field name "${GUEST_PAYMENT_BEFORE_FEES}" is forbidden: ${JsonSafe.stringify(namedFees)}`
       )
     }
   }
@@ -192,7 +198,7 @@ class BookingValuationImpl implements BookingValuation {
     namedFees: BookingNamedFees
   ) {
     const scope: { [k in string]: 0 } = {}
-    scope[BOOKING_COST] = 0
+    scope[GUEST_PAYMENT_BEFORE_FEES] = 0
     namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
     namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian") {
@@ -274,7 +280,7 @@ class BookingValuationImpl implements BookingValuation {
     context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
-    scope[BOOKING_COST] = booking ? computeGuestPaymentCents(booking) / 100 : 0
+    scope[GUEST_PAYMENT_BEFORE_FEES] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -446,7 +452,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       createBookingFee({
         kind: "fee-kooptian",
         displayName: toSentenceCase(PAYOUT),
-        expression: `${BOOKING_COST} - airbnb_fee + ${CLEANING_FEE}`,
+        expression: `${GUEST_PAYMENT_BEFORE_FEES} - airbnb_fee + ${CLEANING_FEE}`,
         description: "the payout amount from Airbnb",
         advanced: true,
         valueFormat: "dollar",

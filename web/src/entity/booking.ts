@@ -2,10 +2,12 @@ import { Entity, entityMetaFactory } from "./entity"
 import { compareTimeRange, TimeRange } from "../lib/time/time"
 
 /**
- * Hostfully gives us a total and a subTotal for each booking. There is no way to get from total to
- * subTotal using the fees they give us. And we only care about the subTotal, apparently. In order
- * to make the (booking_cost - fees) math add up, we insert a synthetic mystery fee that gets us
- * from total to subtotal.
+ * Hostfully gives us a total and a subTotal for each booking. I don't know a reliable way to get
+ * from total to subTotal using the fees they give us. And we only care about the subTotal,
+ * apparently - which is to say, the subTotal is how much the guest actually paid before Airbnb
+ * and cleaning fees. In order to make the payout math add up without throwing out data (garbage
+ * though that data may be), we insert a synthetic mystery fee that gets us from whatever "total"
+ * refers to to what they call "subtotal."
  */
 export const SYNTHETIC_MYSTERY_FEE = "SYNTHETIC_MYSTERY_FEE"
 export const AIRBNB_HOST_SERVICE_FEE = "Airbnb Host Service Fee"
@@ -17,7 +19,8 @@ export interface HasBookingFields {
   readonly endTs: number
   readonly range: TimeRange
   readonly status: string
-  readonly bookingCostCents: number
+  /** See SYNTHETIC_MYSTERY_FEE comments. */
+  readonly guestPaymentCentsImaginary: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
   readonly hasFinancials: boolean
@@ -30,7 +33,7 @@ export default interface Booking extends HasBookingFields, Entity<Booking> {
   readonly endTs: number
   readonly range: TimeRange
   readonly status: string
-  readonly bookingCostCents: number
+  readonly guestPaymentCentsImaginary: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
   readonly hasFinancials: boolean
@@ -50,7 +53,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
-    bookingCostCents: { name: "Revenue", contentType: "cents" },
+    guestPaymentCentsImaginary: { name: "Revenue", contentType: "cents" },
     feeCentsByName: { name: "Fees", contentType: "cents" },
     hasFinancials: { name: "Payment Known" },
   },

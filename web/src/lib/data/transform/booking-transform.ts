@@ -72,7 +72,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     startTs,
     endTs,
     range: { startTs, endTs },
-    bookingCostCents: stringToCents(order?.blob.total || "0"),
+    guestPaymentCentsImaginary: stringToCents(order?.blob.total || "0"),
     feeCentsByName: (order && getFees(order)) || new Map(),
     status: lead.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,

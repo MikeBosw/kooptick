@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
-  BOOKING_COST,
+  GUEST_PAYMENT_BEFORE_FEES,
   bookingValuationCopy,
   getEditableBookingFees,
   getInMemoryCleaningFeeCents,
@@ -423,7 +423,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
               {advanced && (
                 <TableRow>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                    {BOOKING_COST}
+                    {GUEST_PAYMENT_BEFORE_FEES}
                   </TableCell>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                     cost of reservation <i>before</i> fees
@@ -458,13 +458,13 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           <TableBody>
             <TableRow>
               <TableCell>Total</TableCell>
-              <TableCell>{centsToDollarString(booking.bookingCostCents)}</TableCell>
+              <TableCell>{centsToDollarString(booking.guestPaymentCentsImaginary)}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell>Sub-total</TableCell>
               <TableCell>
                 {centsToDollarString(
-                  booking.bookingCostCents -
+                  booking.guestPaymentCentsImaginary -
                     (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
                 )}
               </TableCell>

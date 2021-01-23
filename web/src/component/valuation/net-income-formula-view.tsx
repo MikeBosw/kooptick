@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
-import { BOOKING_COST, bookingValuationCopy, PAYOUT } from "../../lib/invoice/booking-computation"
+import {
+  GUEST_PAYMENT_BEFORE_FEES,
+  bookingValuationCopy,
+  PAYOUT,
+} from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
 import {
@@ -325,7 +329,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                           {advanced && (
                             <TableRow>
                               <TableCell className={stylez.noBorderBottom}>
-                                {BOOKING_COST}
+                                {GUEST_PAYMENT_BEFORE_FEES}
                               </TableCell>
                               <TableCell className={stylez.noBorderBottom}>
                                 cost of reservation <i>before</i> fees

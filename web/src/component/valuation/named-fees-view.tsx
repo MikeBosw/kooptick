@@ -29,7 +29,7 @@ import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
 import {
-  BOOKING_COST,
+  GUEST_PAYMENT_BEFORE_FEES,
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
 } from "../../lib/invoice/booking-computation"
@@ -280,9 +280,9 @@ const NamedFeesView: React.FunctionComponent<{
         setErrorMsg(`There is already a fee called "${conflict.displayName}."`)
         return
       }
-      if (newId === BOOKING_COST) {
+      if (newId === GUEST_PAYMENT_BEFORE_FEES) {
         setFeeNameError(true)
-        setErrorMsg(`The name "${BOOKING_COST}" is already taken.`)
+        setErrorMsg(`The name "${GUEST_PAYMENT_BEFORE_FEES}" is already taken.`)
         return
       }
     }
