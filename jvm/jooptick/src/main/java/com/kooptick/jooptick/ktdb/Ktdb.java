@@ -16,6 +16,7 @@ import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.Pair;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
@@ -951,6 +952,64 @@ WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
       return jdbi.withHandle(h -> getBookingHostfully(h, leadId));
     }
 
+    public Optional<Pair<Booking, HostfullyLeadAndOrder>> getBookingByHostfullyLead(UUID leadId) {
+      return jdbi.withHandle(
+          h ->
+              h
+                  .createQuery(
+                      """
+SELECT b.id AS id,
+  start_ts,
+  end_ts,
+  o.hostfully_id as order_id,
+  o.blob::text AS order_blob,
+  l.hostfully_id as lead_id,
+  l.blob::text AS lead_blob
+FROM hostfully_booking_lead l
+INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
+INNER JOIN realty r ON b.realty_id = r.id
+INNER JOIN kooptian k ON r.kooptian_id = k.id
+WHERE r.kooptian_id = :kooptian_id
+AND l.hostfully_id = :lead_id
+""")
+                  .bind("lead_id", leadId)
+                  .bind("kooptian_id", kooptian.id())
+                  .map((row, ctx) -> getBookingHostfully(row))
+                  .map(b -> new Pair<>(b.booking(), new HostfullyLeadAndOrder(b.lead(), b.order())))
+                  .stream()
+                  .findFirst());
+    }
+
+    public ImmutableList<HostfullyLeadAndOrder> getBookingsHostfullyByRealty(UUID realtyId) {
+      return jdbi.withHandle(
+          h ->
+              h
+                  .createQuery(
+                      """
+SELECT b.id AS id,
+  start_ts,
+  end_ts,
+  o.hostfully_id as order_id,
+  o.blob::text AS order_blob,
+  l.hostfully_id as lead_id,
+  l.blob::text AS lead_blob
+FROM hostfully_booking_lead l
+INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
+INNER JOIN realty r ON b.realty_id = r.id
+INNER JOIN kooptian k ON r.kooptian_id = k.id
+WHERE r.kooptian_id = :kooptian_id
+AND r.id = :realty_id
+""")
+                  .bind("realty_id", realtyId)
+                  .bind("kooptian_id", kooptian.id())
+                  .map((row, ctx) -> getBookingHostfully(row))
+                  .map(row -> new HostfullyLeadAndOrder(row.lead(), row.order()))
+                  .stream()
+                  .collect(toImmutableList()));
+    }
+
     private ImmutableList<FromDb.BookingHostfully> getBookingsHostfully(Handle h, Realty realty) {
       return h
           .createQuery(
@@ -964,7 +1023,7 @@ SELECT b.id AS id,
   l.blob::text AS lead_blob
 FROM hostfully_booking_lead l
 INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE r.kooptian_id = :kooptian_id
@@ -1005,7 +1064,7 @@ SELECT b.id AS id,
   l.blob::text AS lead_blob
 FROM hostfully_booking_lead l
 INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_id
+LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE l.hostfully_id = :lead_id
@@ -1084,9 +1143,6 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
 
   private static boolean isBookingChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
-    if (current.lead().id().value().toString().equals("3e99d370-a7ef-46f9-bcd3-8318c4d9b0af")) {
-      logger.atInfo().log("found it");
-    }
     return !normalizedBooking(existing).equals(normalizedBooking(current));
   }
 
