@@ -408,8 +408,9 @@ public final class IntegrationScheduler {
           });
       if (ourTaskUpdate.importState().status() == ImportStatus.TERMINATED) {
         logger.atInfo().log(
-            "import terminated for %s: %s",
-            ourTaskUpdate.request().kooptian(), ourTaskUpdate.importState().withoutFailures());
+            "import terminated for %s [history and vendor blob omitted]: %s",
+            ourTaskUpdate.request().kooptian(),
+            ourTaskUpdate.importState().withoutFailures().withoutBlobFromHostfully());
         bus.post(new ImportTerminated(ourTaskUpdate));
       }
     }
