@@ -16,7 +16,6 @@ import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.Pair;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
@@ -642,10 +641,6 @@ hostfully_id
 
     public void upsertBookings(
         Realty realty, ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder) {
-      logger.atInfo().log(
-          "upserting %s bookings for realty %s for %s",
-          bookingByLeadAndOrder.size(), realty.id(), kooptian);
-
       jdbi.useHandle(
           h ->
               h.useTransaction(
@@ -667,6 +662,13 @@ hostfully_id
                                       || isBookingChanged(oldBooking, newBooking);
                                 })
                             .collect(toImmutableMap(e -> e.lead().id(), e -> e));
+                    logger.atInfo().log(
+                        "applying %s/%s booking updates to realty %s for %s",
+                        newBookingByLeadId.size(),
+                        bookingByLeadAndOrder.size(),
+                        realty.id(),
+                        kooptian);
+
                     {
                       var leadBatch =
                           t.prepareBatch(
@@ -774,52 +776,31 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
   status = :status
 ;
 """);
-                      newBookingByLeadId.entrySet().stream()
-                          .filter(
-                              e -> {
-                                var oldBooking = existingBookingByLeadId.get(e.getKey());
-                                var newBooking = e.getValue();
-                                if (oldBooking == null) {
-                                  return true;
-                                }
-                                return !oldBooking
-                                        .booking()
-                                        .start()
-                                        .equals(newBooking.booking().start())
-                                    || !oldBooking
-                                        .booking()
-                                        .end()
-                                        .equals(newBooking.booking().end())
-                                    || !oldBooking
+                      newBookingByLeadId.forEach(
+                          (key, value) -> {
+                            var booking = value.booking();
+                            var normalized = normalizedBooking(value);
+                            bookingBatch
+                                .bind("id", booking.id())
+                                .bind("start_ts", booking.start())
+                                .bind("end_ts", booking.end())
+                                .bind("realty_id", realty.id())
+                                .bind("hostfully_lead_id", value.lead().id().value())
+                                .bind(
+                                    "hostfully_order_id",
+                                    value
                                         .order()
-                                        .map(HostfullyOrder::id)
-                                        .equals(newBooking.order().map(HostfullyOrder::id));
-                              })
-                          .forEach(
-                              e -> {
-                                var booking = e.getValue().booking();
-                                var normalized = normalizedBooking(e.getValue());
-                                bookingBatch
-                                    .bind("id", booking.id())
-                                    .bind("start_ts", booking.start())
-                                    .bind("end_ts", booking.end())
-                                    .bind("realty_id", realty.id())
-                                    .bind("hostfully_lead_id", e.getValue().lead().id().value())
-                                    .bind(
-                                        "hostfully_order_id",
-                                        e.getValue()
-                                            .order()
-                                            .flatMap(o -> o.orderId().map(HostfullyOrderId::value))
-                                            .orElse(null))
-                                    .bind("guest_first_name", normalized.guest().firstName())
-                                    .bind("guest_last_name", normalized.guest().lastName())
-                                    .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
-                                    .bind(
-                                        "named_fees",
-                                        gson.toJson(Lists.newArrayList(normalized.fees())))
-                                    .bind("status", normalized.status())
-                                    .add();
-                              });
+                                        .flatMap(o -> o.orderId().map(HostfullyOrderId::value))
+                                        .orElse(null))
+                                .bind("guest_first_name", normalized.guest().firstName())
+                                .bind("guest_last_name", normalized.guest().lastName())
+                                .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
+                                .bind(
+                                    "named_fees",
+                                    gson.toJson(Lists.newArrayList(normalized.fees())))
+                                .bind("status", normalized.status())
+                                .add();
+                          });
                       bookingBatch.execute();
                     }
                   }));
@@ -952,36 +933,7 @@ WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
       return jdbi.withHandle(h -> getBookingHostfully(h, leadId));
     }
 
-    public Optional<Pair<Booking, HostfullyLeadAndOrder>> getBookingByHostfullyLead(UUID leadId) {
-      return jdbi.withHandle(
-          h ->
-              h
-                  .createQuery(
-                      """
-SELECT b.id AS id,
-  start_ts,
-  end_ts,
-  o.hostfully_id as order_id,
-  o.blob::text AS order_blob,
-  l.hostfully_id as lead_id,
-  l.blob::text AS lead_blob
-FROM hostfully_booking_lead l
-INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
-INNER JOIN realty r ON b.realty_id = r.id
-INNER JOIN kooptian k ON r.kooptian_id = k.id
-WHERE r.kooptian_id = :kooptian_id
-AND l.hostfully_id = :lead_id
-""")
-                  .bind("lead_id", leadId)
-                  .bind("kooptian_id", kooptian.id())
-                  .map((row, ctx) -> getBookingHostfully(row))
-                  .map(b -> new Pair<>(b.booking(), new HostfullyLeadAndOrder(b.lead(), b.order())))
-                  .stream()
-                  .findFirst());
-    }
-
-    public ImmutableList<HostfullyLeadAndOrder> getBookingsHostfullyByRealty(UUID realtyId) {
+    public ImmutableList<HostfullyLeadAndOrder> getDebugBookingsByRealty(UUID realtyId) {
       return jdbi.withHandle(
           h ->
               h
@@ -1143,7 +1095,18 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
 
   private static boolean isBookingChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
-    return !normalizedBooking(existing).equals(normalizedBooking(current));
+    boolean isChanged = !normalizedBooking(existing).equals(normalizedBooking(current));
+    if (!isChanged && !existing.order().equals(current.order())) {
+      logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
+          "change in booking's order blob had no impact on booking; had %s, now %s",
+          existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
+    }
+    if (existing.order().isPresent() && current.order().isEmpty()) {
+      logger.atSevere().log(
+          "booking that previously had order blob now has none; lead uid: %s",
+          existing.lead().id().value());
+    }
+    return isChanged;
   }
 
   private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully existing) {

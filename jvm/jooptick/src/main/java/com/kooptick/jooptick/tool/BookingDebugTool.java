@@ -32,7 +32,7 @@ final class BookingDebugTool {
   private void run() {
     Ktdb.WithKooptian ktdb = this.ktdb.of(this.ktdb.findKooptian("hadius@gmail.com").orElseThrow());
     ImmutableList<HostfullyLeadAndOrder> results =
-        ktdb.getBookingsHostfullyByRealty(UUID.fromString("c5d6f298-82c5-4b73-a731-9c415d26945a"));
+        ktdb.getDebugBookingsByRealty(UUID.fromString("c5d6f298-82c5-4b73-a731-9c415d26945a"));
     Optional<HostfullyLeadAndOrder> leadAndOrder =
         results.stream()
             .filter(
