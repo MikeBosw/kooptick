@@ -11,7 +11,14 @@ export const useLoadingRouter = (
   return {
     goToRoute: (path) => {
       setLoading(true)
-      router.push(path).catch(() => setLoading(false))
+      let stillMounted = true
+      router.push(path).finally(() => {
+        if (!stillMounted) {
+          return
+        }
+        setLoading(false)
+      })
+      return () => (stillMounted = false)
     },
   }
 }
