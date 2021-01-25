@@ -1,5 +1,10 @@
 #!/usr/bin/env sh
 
+if [ "$(whoami)" = "rootless" ]; then
+  export PATH=/home/rootless/bin:$PATH
+  export DOCKER_HOST=unix:///run/user/1002/docker.sock
+fi
+
 docker_compose() {
   docker-compose \
     -p "kt-${ENV}" \
