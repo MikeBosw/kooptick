@@ -9,7 +9,7 @@ import { Archive, DeleteForever, RestoreFromTrash } from "@material-ui/icons"
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { FormControlLabel, Switch, Theme } from "@material-ui/core"
+import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouter } from "../../../lib/route/loading-router"
@@ -22,6 +22,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   danger: {
     backgroundColor: "black",
+  },
+  invoiceActionBox: {
+    width: theme.spacing() * 45,
   },
 }))
 
@@ -110,6 +113,17 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   )
 }
 
+const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
+  const classes = useStyles()
+  return (
+    <Card className={classes.invoiceActionBox} variant={"outlined"}>
+      <CardContent>
+        <Gv>{children}</Gv>
+      </CardContent>
+    </Card>
+  )
+}
+
 const InvoicesPage: React.FunctionComponent = () => {
   const { goToRoute } = useLoadingRouter("from-invoices-page-to-reports-page")
   const [showArchived, setShowArchived] = useState(false)
@@ -119,16 +133,73 @@ const InvoicesPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Gv>
+        <Card>
+          <CardContent>
+            <Gv spacious>
+              <Gh left>
+                <Typography variant={"h6"}>&nbsp;&nbsp;Add Invoices</Typography>
+              </Gh>
+              <Gh>
+                <InvoiceActionBox>
+                  <Gv>
+                    <Gh>
+                      <Typography>Create multiple invoices for the past week.</Typography>
+                    </Gh>
+                    <Gh>
+                      <Typography>Or any date range.</Typography>
+                    </Gh>
+                  </Gv>
+                  <span />
+                  <Gh>
+                    <ContainedTextButton
+                      color={"secondary"}
+                      onClick={() => goToRoute("/invoices/create-batch")}
+                    >
+                      New Batch
+                    </ContainedTextButton>
+                  </Gh>
+                </InvoiceActionBox>
+              </Gh>
+
+              <Gh>
+                <InvoiceActionBox>
+                  <Gh>
+                    <Typography>Create a report summarizing past invoices.</Typography>
+                  </Gh>
+                  <span />
+                  <Gh>
+                    <ContainedTextButton onClick={() => goToRoute("/reports")}>
+                      Reports
+                    </ContainedTextButton>
+                  </Gh>
+                </InvoiceActionBox>
+              </Gh>
+
+              <Gh>
+                <InvoiceActionBox>
+                  <Gh>
+                    <Typography>Create a single invoice for a single client.</Typography>
+                  </Gh>
+                  <span />
+                  <Gh>
+                    <ContainedTextButton
+                      color={"secondary"}
+                      onClick={() => goToRoute("/invoices/create")}
+                    >
+                      New Single
+                    </ContainedTextButton>
+                  </Gh>
+                </InvoiceActionBox>
+              </Gh>
+            </Gv>
+          </CardContent>
+        </Card>
         <EntityView
           useStream={useInvoices}
           getEntities={getInvoices}
           fields={["name", "client"]}
           meta={InvoiceCompositeRenderMeta.create()}
-          create
           allowEmptyTable
-          groupActions={
-            <ContainedTextButton onClick={() => goToRoute("/reports")}>Reports</ContainedTextButton>
-          }
           tableProps={{
             actionsComponent: InvoiceActions,
             filter: (i) => showArchived || !i.archived,
@@ -141,6 +212,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                 />
               )
             },
+            title: "View or Edit",
           }}
         />
       </Gv>

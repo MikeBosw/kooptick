@@ -320,6 +320,7 @@ export type BasicTableProps<T extends Entity<T>, RowState = T> = {
   tableBodyClass?: string
   disabled?: boolean
   noHeader?: boolean
+  title?: string
   lockSort?: boolean
   actionsDisabled?: boolean
   selectableRows?: boolean
@@ -335,7 +336,6 @@ export type BasicTableProps<T extends Entity<T>, RowState = T> = {
 type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> & {
   columns: BasicColumn<T, C>[]
   keepExpandedIfEmpty?: boolean
-  title?: string
   subtitle?: string
   rows: ReadonlyArray<T>
   columnToSortBy?: keyof T
