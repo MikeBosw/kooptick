@@ -65,7 +65,7 @@ const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: stri
         const { costCents, name: activityName } = activityOrBooking
         const happened = new Date(activityOrBooking.happenedTs)
         const name = `${happened.getMonth() + 1}/${happened.getDate()} ${activityName}`
-        const cents = (costCents > 0 ? kooptianGets : clientGets)(costCents)
+        const cents = (costCents > 0 ? kooptianGets : clientGets)(Math.abs(costCents))
         return [
           {
             name,
