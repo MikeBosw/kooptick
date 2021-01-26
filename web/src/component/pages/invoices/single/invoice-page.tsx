@@ -209,7 +209,7 @@ const InvoiceView: React.FunctionComponent = () => {
                             }}
                           />
                           <ContainedTextButton onClick={() => selectBookingToEdit(undefined)}>
-                            Close
+                            Save
                           </ContainedTextButton>
                         </Gh>
                       </Gh>
