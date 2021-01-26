@@ -9,7 +9,7 @@ import {
   PAYOUT,
 } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
-import { NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib/text/text"
+import { joinTheTruthy, NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib/text/text"
 import {
   Collapse,
   FormControlLabel,
@@ -54,6 +54,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   valuationTextField: {
     width: theme.spacing() * 45,
     marginBottom: 0,
+  },
+  defaultCursorAlways: {
+    cursor: "default",
+    "& div": {
+      cursor: "default",
+    }
   },
   textField: {
     marginTop: theme.spacing(),
@@ -233,6 +239,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const toggleShowAdvanced = () => {
     setShowAdvanced(!showAdvanced)
   }
+  const valuationCursorClass =  isUpdating || isEditingIncome ? "" : classes.defaultCursorAlways
 
   return (
     <Gv>
@@ -248,7 +255,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         <TextField
           size={"small"}
           inputProps={{
-            className: classes.textInput,
+            className: joinTheTruthy([classes.textInput, valuationCursorClass]),
             onKeyPress: (e) => {
               if (e.key !== "Enter") {
                 return
@@ -264,7 +271,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           label={"Amount Owed to Client"}
           value={isEditingIncome ? editText : valuation.netIncome.expression}
           variant={"outlined"}
-          className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
+          className={joinTheTruthy([classes.valuationTextField, classes.textField, classes.noMarginBottom, valuationCursorClass])}
           inputRef={valuationTextFieldRef}
           onChange={(e) => {
             reviseEditText(e.target.value)
@@ -277,6 +284,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         />
         <div className={classes.netIncomeActions}>
           <DatumActionWidget
+            style={isUpdating || isEditingIncome ? {} : {visibility: "hidden"}}
             disabled={isUpdating}
             isEditing={isEditingIncome}
             erroneous={!!formulaError}
