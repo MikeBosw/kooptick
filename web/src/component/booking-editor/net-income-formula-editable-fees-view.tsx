@@ -59,7 +59,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     cursor: "default",
     "& div": {
       cursor: "default",
-    }
+    },
   },
   textField: {
     marginTop: theme.spacing(),
@@ -239,7 +239,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const toggleShowAdvanced = () => {
     setShowAdvanced(!showAdvanced)
   }
-  const valuationCursorClass =  isUpdating || isEditingIncome ? "" : classes.defaultCursorAlways
+  const valuationCursorClass = isUpdating || isEditingIncome ? "" : classes.defaultCursorAlways
 
   return (
     <Gv>
@@ -271,7 +271,12 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           label={"Amount Owed to Client"}
           value={isEditingIncome ? editText : valuation.netIncome.expression}
           variant={"outlined"}
-          className={joinTheTruthy([classes.valuationTextField, classes.textField, classes.noMarginBottom, valuationCursorClass])}
+          className={joinTheTruthy([
+            classes.valuationTextField,
+            classes.textField,
+            classes.noMarginBottom,
+            valuationCursorClass,
+          ])}
           inputRef={valuationTextFieldRef}
           onChange={(e) => {
             reviseEditText(e.target.value)
@@ -284,7 +289,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         />
         <div className={classes.netIncomeActions}>
           <DatumActionWidget
-            style={isUpdating || isEditingIncome ? {} : {visibility: "hidden"}}
+            style={isUpdating || isEditingIncome ? {} : { visibility: "hidden" }}
             disabled={isUpdating}
             isEditing={isEditingIncome}
             erroneous={!!formulaError}
