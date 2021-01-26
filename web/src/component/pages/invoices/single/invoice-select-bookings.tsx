@@ -175,6 +175,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
             </FormControl>
           </Gh>
           <EntitySelectByDate
+            filterOn={"start"}
             meta={BookingRenderMeta.builder()
               .withRender("status", (s, booking) =>
                 isCancellation(booking)

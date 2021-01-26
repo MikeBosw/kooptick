@@ -35,6 +35,7 @@ const EntitySelectByDate = <
   T extends Entity<T> & { range: { startTs: number; endTs: number } }
 >(props: {
   meta: EntityMeta<T>
+  filterOn: "range" | "start" | "end"
   fields: readonly EntityField<T>[]
   entities: readonly T[]
   onSave: (selection: readonly T[]) => void
@@ -43,12 +44,12 @@ const EntitySelectByDate = <
   verb?: string
   onCancel?: () => void
 }): ReactElement => {
-  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured } = props
+  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured, filterOn } = props
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [selection, setSelection] = useState<readonly T[]>([])
-  const [startDate, setStartDate] = useState<Moment | null>(null)
-  const [endDate, setEndDate] = useState<Moment | null>(null)
+  const [minStartDate, setStartDate] = useState<Moment | null>(null)
+  const [maxEndDate, setEndDate] = useState<Moment | null>(null)
   const [frozenVerb, setFrozenVerb] = useState<{ oldVerb: string | undefined } | undefined>()
   useEffect(() => {
     if (obscured) {
@@ -74,20 +75,24 @@ const EntitySelectByDate = <
   const minDate = entities
     .map((b) => b.range.startTs)
     .sortStable((a, b) => a - b)
-    .map((t) => unix(t / 1000))
+    .map((t) => unix(t / 1000).subtract(15, "days"))
     .first()
   const maxDate = entities
     .map((b) => b.range.endTs)
     .sortStable((a, b) => b - a)
-    .map((t) => unix(t / 1000))
+    .map((t) => unix(t / 1000).add(15, "days"))
     .first()
   const isOutsideRange = (d: Moment) => {
     return (minDate && d.isBefore(minDate)) || (maxDate && d.isAfter(maxDate)) || false
   }
   const isWithinFilter = (b: T) => {
-    const isBeforeStartDate = startDate && b.range.startTs < startDate.unix() * 1000
-    const isAfterEndDate = endDate && b.range.endTs > endDate.clone().add(20, "hours").unix() * 1000
-    return !isBeforeStartDate && !isAfterEndDate
+    const startDateToCheck = filterOn === "end" ? b.range.endTs : b.range.startTs
+    const endDateToCheck = filterOn === "start" ? b.range.startTs : b.range.endTs
+    const isOutsideStartDate =
+      minStartDate && startDateToCheck <= minStartDate.clone().subtract(20, "hours").unix() * 1000
+    const isOutsideEndDate =
+      maxEndDate && endDateToCheck >= maxEndDate.clone().add(20, "hours").unix() * 1000
+    return !isOutsideStartDate && !isOutsideEndDate
   }
   return (
     <Gv>
@@ -103,8 +108,8 @@ const EntitySelectByDate = <
           <DateRangePicker
             disabled={isSaving}
             initialVisibleMonth={initialVisibleMonth}
-            startDate={startDate}
-            endDate={endDate}
+            startDate={minStartDate}
+            endDate={maxEndDate}
             // start date and end date "ids" are actually labels that help with accessibility
             startDateId="start_date_of_bookings_to_include"
             endDateId="end_date_of_bookings_to_include"
