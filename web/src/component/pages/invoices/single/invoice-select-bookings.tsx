@@ -60,6 +60,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
+    const vendorManagementRate = invoice.client.vendorManagementRate
     const bookings = invoice.bookings.concat(
       be(realtySelection)
         .bookings.filter((b) => newBookingIds.has(b.id))
@@ -73,7 +74,9 @@ const InvoiceSelectBookings: React.FunctionComponent<{
                   getCleaningFeeCents(be(realtySelection).realty) ||
                   be(prefs).realties.cleaningFeeCents,
                 managementRate:
-                  invoice.client.vendorManagementRate || be(prefs).clients.managementRate,
+                  vendorManagementRate === undefined
+                    ? be(prefs).clients.managementRate
+                    : vendorManagementRate,
               },
               realty: be(realtySelection).realty,
             },

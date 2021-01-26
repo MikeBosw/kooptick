@@ -55,6 +55,7 @@ const BookingPage: React.FunctionComponent = () => {
                     }
                     const cleaningFeeCents =
                       getCleaningFeeCents(realty.realty) || prefs.realties.cleaningFeeCents
+                    const vendorManagementRate = realty.client?.vendorManagementRate
                     return asBookingComposite(
                       {
                         booking,
@@ -62,7 +63,9 @@ const BookingPage: React.FunctionComponent = () => {
                         context: {
                           cleaningFeeCents,
                           managementRate:
-                            realty.client?.vendorManagementRate || prefs.clients.managementRate,
+                            vendorManagementRate === undefined
+                              ? prefs.clients.managementRate
+                              : vendorManagementRate,
                         },
                         realty: realty.realty,
                       },

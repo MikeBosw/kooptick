@@ -30,7 +30,9 @@ const ManagementRateEditorGotcha: React.FunctionComponent<{ client: Client }> = 
   if (!prefs) {
     return <span />
   }
-  const managementRate = client.vendorManagementRate || prefs.clients.managementRate
+  const vendorManagementRate = client.vendorManagementRate
+  const managementRate =
+    vendorManagementRate === undefined ? prefs.clients.managementRate : vendorManagementRate
   return (
     <span>
       <Announce
