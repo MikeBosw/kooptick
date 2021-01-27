@@ -1,6 +1,5 @@
 import React, { useContext, useEffect } from "react"
 import { be } from "../nulls"
-import { LoadingGate } from "./loading"
 
 const noLoadingContext = (): LoadingState | undefined => {
   return undefined
@@ -19,6 +18,10 @@ export const LoadingContext: React.Context<LoadingState | undefined> = React.cre
 export const LoadingProvider = LoadingContext.Provider
 
 export const useLoadingGate = (): LoadingState => be(useContext(LoadingContext))
+
+export const useLoadingEffectFrom = (key: string, anythingLoading: Array<unknown>): boolean => {
+  return useLoadingEffect(key, !!anythingLoading.find((v) => !!v), anythingLoading)
+}
 
 export const useLoadingEffect = (
   key: string,

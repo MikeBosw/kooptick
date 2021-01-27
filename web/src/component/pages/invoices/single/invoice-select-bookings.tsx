@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { RealtyBookings, useRealtyStream } from "../../../../lib/data/realty-ops"
 import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking, { isCancellation } from "../../../../entity/booking"
-import { be } from "../../../../lib/nulls"
+import { be, beOrElse } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Accordion from "@material-ui/core/Accordion"
 import {
@@ -23,7 +23,7 @@ import { Autocomplete } from "@material-ui/lab"
 import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
-import { asBooking, asBookingComposite } from "../../../../entity/booking-composite"
+import { toBooking, toBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import { toSentenceCase } from "../../../../lib/text/text"
 import Gh from "../../../grid/gh"
@@ -43,7 +43,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
   const bookingMeta = BookingRenderMeta.create()
   const bookingCompositeMeta = BookingCompositeRenderMeta.create()
-  const persistedSelection = invoiceMaybe?.bookings.map((b) => asBooking(b, bookingMeta)) || []
+  const persistedSelection = invoiceMaybe?.bookings.map((b) => toBooking(b, bookingMeta)) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
@@ -60,12 +60,11 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
-    const vendorManagementRate = invoice.client.vendorManagementRate
     const bookings = invoice.bookings.concat(
       be(realtySelection)
         .bookings.filter((b) => newBookingIds.has(b.id))
         .map((b) =>
-          asBookingComposite(
+          toBookingComposite(
             {
               booking: b,
               valuation: be(defaultValuation),
@@ -73,10 +72,10 @@ const InvoiceSelectBookings: React.FunctionComponent<{
                 cleaningFeeCents:
                   getCleaningFeeCents(be(realtySelection).realty) ||
                   be(prefs).realties.cleaningFeeCents,
-                managementRate:
-                  vendorManagementRate === undefined
-                    ? be(prefs).clients.managementRate
-                    : vendorManagementRate,
+                managementRate: beOrElse(
+                  invoice.client.vendorManagementRate,
+                  be(prefs).clients.managementRate
+                ),
               },
               realty: be(realtySelection).realty,
             },

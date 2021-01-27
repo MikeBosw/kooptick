@@ -10,6 +10,7 @@ import Client from "../../entity/client"
 import { useKooptianPrefs } from "../../lib/data/kooptian-ops"
 import TextFieldAsLabel from "../text-field-as-label"
 import ContainedIconButton from "../contained-icon-button"
+import { beOrElse } from "../../lib/nulls"
 
 const useStyles = makeStyles((theme: Theme) => ({
   announcementText: {
@@ -30,9 +31,7 @@ const ManagementRateEditorGotcha: React.FunctionComponent<{ client: Client }> = 
   if (!prefs) {
     return <span />
   }
-  const vendorManagementRate = client.vendorManagementRate
-  const managementRate =
-    vendorManagementRate === undefined ? prefs.clients.managementRate : vendorManagementRate
+  const managementRate = beOrElse(client.vendorManagementRate, prefs.clients.managementRate)
   return (
     <span>
       <Announce

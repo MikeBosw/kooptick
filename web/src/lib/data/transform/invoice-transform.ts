@@ -12,7 +12,7 @@ import { KooptianPrefs } from "../../../entity/kooptian-prefs"
 import { realtyFromKtg } from "./realty-transform"
 import Realty from "../../../entity/realty"
 import BookingComposite, {
-  asBookingComposite,
+  toBookingComposite,
   BookingCompositeMeta,
 } from "../../../entity/booking-composite"
 
@@ -51,7 +51,7 @@ export const invoiceFromKtg = (
       const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
       const { vendorCleaningFeeCents } = realty
       const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
-      return asBookingComposite(
+      return toBookingComposite(
         {
           booking: bookingFromKtg(be(b.booking_version)),
           valuation: bookingValuation,

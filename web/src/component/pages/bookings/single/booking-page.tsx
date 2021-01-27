@@ -10,9 +10,10 @@ import EntityViewSingle from "../../../entity-view/entity-view-single"
 import Gv from "../../../grid/gv"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { useRealtyStream } from "../../../../lib/data/realty-ops"
-import { asBookingComposite } from "../../../../entity/booking-composite"
+import { toBookingComposite } from "../../../../entity/booking-composite"
 import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import { beOrElse } from "../../../../lib/nulls"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -56,16 +57,16 @@ const BookingPage: React.FunctionComponent = () => {
                     const cleaningFeeCents =
                       getCleaningFeeCents(realty.realty) || prefs.realties.cleaningFeeCents
                     const vendorManagementRate = realty.client?.vendorManagementRate
-                    return asBookingComposite(
+                    return toBookingComposite(
                       {
                         booking,
                         valuation,
                         context: {
                           cleaningFeeCents,
-                          managementRate:
-                            vendorManagementRate === undefined
-                              ? prefs.clients.managementRate
-                              : vendorManagementRate,
+                          managementRate: beOrElse(
+                            vendorManagementRate,
+                            prefs.clients.managementRate
+                          ),
                         },
                         realty: realty.realty,
                       },

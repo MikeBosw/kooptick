@@ -1,5 +1,5 @@
 import { useRouter } from "next/router"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useLoadingEffect } from "../loading/loading-context"
 
 export const useLoadingRouter = (
@@ -8,17 +8,30 @@ export const useLoadingRouter = (
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   useLoadingEffect(loadingEffectId, loading, [loading])
+  const [goTo, setGoTo] = useState("")
+  const [started, setStarted] = useState(false)
+  useEffect(() => {
+    if (!goTo) {
+      return
+    }
+    if (started) {
+      return
+    }
+    setStarted(true)
+    setLoading(true)
+    let stillMounted = true
+    router.push(goTo).finally(() => {
+      if (!stillMounted) {
+        return
+      }
+      setLoading(false)
+    })
+    return () => {
+      stillMounted = false
+      console.log(`loading-router goTo(${goTo}): unmounting`)
+    }
+  }, [goTo, started])
   return {
-    goToRoute: (path) => {
-      setLoading(true)
-      let stillMounted = true
-      router.push(path).finally(() => {
-        if (!stillMounted) {
-          return
-        }
-        setLoading(false)
-      })
-      return () => (stillMounted = false)
-    },
+    goToRoute: (path) => setGoTo(path),
   }
 }

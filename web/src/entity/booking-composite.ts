@@ -34,7 +34,7 @@ export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
   },
 }))
 
-export const asBookingComposite = (
+export const toBookingComposite = (
   {
     booking,
     valuation,
@@ -59,7 +59,7 @@ export const asBookingComposite = (
 }
 
 // due to performance concerns, do not make meta optional
-export const asBooking = (booking: BookingComposite, meta: EntityMeta<Booking>): Booking => {
+export const toBooking = (booking: BookingComposite, meta: EntityMeta<Booking>): Booking => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { valuation, context, ...attributes } = booking
   return {
