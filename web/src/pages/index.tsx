@@ -7,7 +7,7 @@ import Logo from "../component/logo"
 import { useImportStream } from "../lib/data/integration-ops"
 import WhenReady from "../component/when-ready"
 import { Fade } from "@material-ui/core"
-import { useLoadingRouter } from "../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 
 function Home(): JSX.Element {
   return (
@@ -24,7 +24,7 @@ const HomeElement = (): JSX.Element => {
 
 const SignedInElement: React.FunctionComponent = () => {
   const { data, error, loading } = useImportStream()
-  const router = useLoadingRouter("from-landing-page-to-default-page")
+  const router = useLoadingRouterWithLoadingKey("from-landing-page-to-default-page")
   useEffect(() => {
     if (error || loading) {
       return

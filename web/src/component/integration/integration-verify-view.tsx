@@ -10,7 +10,7 @@ import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import RealtyComposite, { toRealtyComposite } from "../../entity/realty-composite"
 import { useKooptian } from "../../lib/auth/auth-context"
-import { useLoadingRouter } from "../../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 import { getRealties } from "../../lib/ktg/ktg-realty"
 import EntityView from "../entity-view/entity-view"
 import RealtyCompositeRenderMeta from "../entity-render/realty-render"
@@ -19,7 +19,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   asSettings,
 }) => {
   const { data, loading: loadingImports } = useImportStream()
-  const router = useLoadingRouter("integration-verify-view-to-next-onboard-phase")
+  const router = useLoadingRouterWithLoadingKey("integration-verify-view-to-next-onboard-phase")
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()

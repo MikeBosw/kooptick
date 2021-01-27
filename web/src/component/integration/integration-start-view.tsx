@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@material-ui/core"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
-import { useLoadingRouter } from "../../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 
 export const IntegrationStartView: React.FunctionComponent<{
   onStart: () => void
@@ -27,7 +27,7 @@ export const IntegrationStartView: React.FunctionComponent<{
   valuationStore.getOrCreateDisbursementDefault()
   valuationStore.getOrCreateChargebackDefault()
   const { alerter } = useAlerts()
-  const router = useLoadingRouter("integration-start-page-to-await-page")
+  const router = useLoadingRouterWithLoadingKey("integration-start-page-to-await-page")
   const [requestInFlight, setRequestInFlight] = useState(false)
   const createImportRequest = useCreateImportRequest()
   const [apiKey, setApiKey] = useState("")

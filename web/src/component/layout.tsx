@@ -13,7 +13,7 @@ import { useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
 import { ArrowBack, ListAlt, Settings } from "@material-ui/icons"
 import Gh from "./grid/gh"
-import { useLoadingRouter } from "../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import { Motion, PlainStyle, spring } from "react-motion"
 
 const useStyles = makeStyles((theme) => ({
@@ -59,8 +59,8 @@ const useStyles = makeStyles((theme) => ({
 
 const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className }) => {
   const classes = useStyles()
-  const { goToRoute: goToDashboard } = useLoadingRouter("global-to-dashboard")
-  const { goToRoute: goToSettings } = useLoadingRouter("global-to-settings")
+  const { goToRoute: goToDashboard } = useLoadingRouterWithLoadingKey("global-to-dashboard")
+  const { goToRoute: goToSettings } = useLoadingRouterWithLoadingKey("global-to-settings")
   return (
     <div className={`${className} ${classes.navButtons}`}>
       <Gh>

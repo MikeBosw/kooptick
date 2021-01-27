@@ -12,7 +12,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import ContainedTextButton from "../../contained-text-button"
-import { useLoadingRouter } from "../../../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"
 import Gh from "../../grid/gh"
 import Confirm from "../../confirm/confirm"
 
@@ -125,7 +125,7 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
 }
 
 const InvoicesPage: React.FunctionComponent = () => {
-  const { goToRoute } = useLoadingRouter("from-invoices-page-to-reports-page")
+  const { goToRoute } = useLoadingRouterWithLoadingKey("from-invoices-page-to-reports-page")
   const [showArchived, setShowArchived] = useState(false)
   const toggleShowArchived = () => {
     setShowArchived(!showArchived)

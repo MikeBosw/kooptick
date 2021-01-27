@@ -2,7 +2,13 @@ import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
 import { useLoadingEffect } from "../loading/loading-context"
 
-export const useLoadingRouter = (
+export const useLoadingRouter = (path: string): (() => void) => {
+  const { asPath } = useRouter()
+  const { goToRoute } = useLoadingRouterWithLoadingKey(`loading-router:from:${asPath}:to:${path}`)
+  return () => goToRoute(path)
+}
+
+export const useLoadingRouterWithLoadingKey = (
   loadingEffectId: string
 ): { goToRoute: (path: string) => void } => {
   const router = useRouter()

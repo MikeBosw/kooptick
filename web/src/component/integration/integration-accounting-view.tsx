@@ -26,13 +26,15 @@ import ContainedIconButton from "../contained-icon-button"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
-import { useLoadingRouter } from "../../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 
 export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boolean }> = ({
   firstTime,
 }) => {
   const { data, loading: loadingImport } = useImportStream()
-  const { goToRoute } = useLoadingRouter("integration-accounting-page-to-dashboard-page")
+  const { goToRoute } = useLoadingRouterWithLoadingKey(
+    "integration-accounting-page-to-dashboard-page"
+  )
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
