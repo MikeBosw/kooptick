@@ -1,4 +1,4 @@
-import React, { MouseEventHandler, useEffect, useState } from "react"
+import React, { MouseEventHandler, useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
 import { useInvoices, useUpdateInvoice } from "../../../lib/data/invoice-ops"
@@ -127,6 +127,37 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
 const InvoicesPage: React.FunctionComponent = () => {
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-invoices-page-to-reports-page")
   const [showArchived, setShowArchived] = useState(false)
+  const viewRefForScrolling = useRef<HTMLSpanElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    if (!process.browser) {
+      return
+    }
+    const currentElement = viewRefForScrolling.current
+    if (scrolled || !currentElement || window.location.hash !== "#view") {
+      console.log("scroll vars:", { scrolled, hash: window.location.hash, currentElement })
+      return
+    }
+    console.log("setting timeout to scroll")
+    let dismounted = false
+    setTimeout(() => {
+      if (dismounted) {
+        return
+      }
+      setScrolled(true)
+      console.log("scrolling to element:", currentElement)
+      try {
+        (currentElement as { scrollIntoView: () => void }).scrollIntoView()
+      } catch (e) {
+        // this is a visual aid that is not strictly necessary
+        console.log("could not scroll to element:", e)
+      }
+    }, 250)
+    return () => {
+      dismounted = true
+    }
+  }, [viewRefForScrolling, scrolled])
+
   const toggleShowArchived = () => {
     setShowArchived(!showArchived)
   }
@@ -149,7 +180,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                       <Typography>Or any date range.</Typography>
                     </Gh>
                   </Gv>
-                  <span />
+                  <span>&nbsp;</span>
                   <Gh>
                     <ContainedTextButton
                       color={"secondary"}
@@ -194,12 +225,13 @@ const InvoicesPage: React.FunctionComponent = () => {
             </Gv>
           </CardContent>
         </Card>
+        <span ref={viewRefForScrolling} />
         <EntityView
           useStream={useInvoices}
           getEntities={getInvoices}
           fields={["name", "client"]}
           meta={InvoiceCompositeRenderMeta.create()}
-          allowEmptyTable
+          title={"Existing Invoices"}
           tableProps={{
             actionsComponent: InvoiceActions,
             filter: (i) => showArchived || !i.archived,
@@ -212,7 +244,6 @@ const InvoicesPage: React.FunctionComponent = () => {
                 />
               )
             },
-            title: "View or Edit",
           }}
         />
       </Gv>

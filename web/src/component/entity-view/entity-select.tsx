@@ -30,17 +30,34 @@ const EntitySelect = <T extends Entity<T>>(props: {
   meta: EntityMeta<T>
   fields: readonly EntityField<T>[]
   entities: readonly T[]
-  onSave: (selection: readonly T[]) => void
+  onSave?: (selection: readonly T[]) => void
   isSaving: boolean
   obscured: boolean
   verb?: string
   onCancel?: () => void
   minimalist?: boolean
+  tableProps?: Pick<BasicTableProps<T>, "tableBodyClass">
+  selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
 }): ReactElement => {
-  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured, minimalist } = props
+  const {
+    fields,
+    isSaving,
+    meta,
+    onSave,
+    entities,
+    verb,
+    onCancel,
+    obscured,
+    minimalist,
+    selectionState,
+    tableProps,
+  } = props
   const classes = useStyles()
-  const [selection, setSelection] = useState<readonly T[]>([])
+  const [selectionInternal, setSelectionOurs] = useState<readonly T[]>([])
   const [frozenVerb, setFrozenVerb] = useState<{ oldVerb: string | undefined } | undefined>()
+  const selection = (selectionState && selectionState[0]) || selectionInternal
+  const setSelection = (selectionState && selectionState[1]) || setSelectionOurs
+  const tableBodyClass = tableProps?.tableBodyClass
   useEffect(() => {
     if (obscured) {
       const t = setTimeout(() => {
@@ -70,29 +87,33 @@ const EntitySelect = <T extends Entity<T>>(props: {
           <Gh>
             <span />
           </Gh>
-          <Gh>
-            <ContainedTextButton
-              onClick={() => {
-                setFrozenVerb({ oldVerb: verb })
-                onSave(selection)
-              }}
-              color={"secondary"}
-              disabled={selection.length === 0 || isSaving}
-            >
-              {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
-            </ContainedTextButton>
-            {onCancel && (
-              <ContainedTextButton
-                onClick={() => {
-                  setSelection([])
-                  onCancel()
-                }}
-                color={"primary"}
-              >
-                Cancel
-              </ContainedTextButton>
-            )}
-          </Gh>
+          {(onSave || onCancel) && (
+            <Gh>
+              {onSave && (
+                <ContainedTextButton
+                  onClick={() => {
+                    setFrozenVerb({ oldVerb: verb })
+                    onSave(selection)
+                  }}
+                  color={"secondary"}
+                  disabled={selection.length === 0 || isSaving}
+                >
+                  {(frozenVerb ? frozenVerb.oldVerb : verb) || "Save"}
+                </ContainedTextButton>
+              )}
+              {onCancel && (
+                <ContainedTextButton
+                  onClick={() => {
+                    setSelection([])
+                    onCancel()
+                  }}
+                  color={"primary"}
+                >
+                  Cancel
+                </ContainedTextButton>
+              )}
+            </Gh>
+          )}
         </Gh>
       )}
       <EntityView<T, readonly T[]>
@@ -103,7 +124,7 @@ const EntitySelect = <T extends Entity<T>>(props: {
         embed
         selectionState={[selection, setSelection]}
         tableProps={{
-          tableBodyClass: classes.selectEntitiesTable,
+          tableBodyClass: tableBodyClass || classes.selectEntitiesTable,
           lockSort: true,
           dense: !!minimalist,
           noHeader: !!minimalist,
@@ -111,7 +132,7 @@ const EntitySelect = <T extends Entity<T>>(props: {
           onRowClick:
             (minimalist || undefined) &&
             ((selection) => {
-              onSave([selection])
+              onSave && onSave([selection])
             }),
         }}
       />

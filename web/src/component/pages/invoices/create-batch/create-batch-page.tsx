@@ -8,7 +8,10 @@ import moment, { Moment } from "moment"
 import Gv from "../../../grid/gv"
 import ContainedTextButton from "../../../contained-text-button"
 import { KooptianRealties, RealtyBookings, useRealtyStream } from "../../../../lib/data/realty-ops"
-import { useLoadingEffectFrom } from "../../../../lib/loading/loading-context"
+import {
+  useLoadingEffectFrom,
+  useLoadingOverlayEffect,
+} from "../../../../lib/loading/loading-context"
 import BookingComposite, {
   BookingCompositeMeta,
   toBookingComposite,
@@ -29,36 +32,41 @@ import InvoiceComposite, { InvoiceCompositeMeta } from "../../../../entity/invoi
 import { InvoiceValuation } from "../../../../entity/invoice-valuation"
 import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
 import uuid4 from "../../../../lib/uuid4"
+import { AlertError } from "../../../../lib/alerts/alerts"
+import { toSentenceCase } from "../../../../lib/text/text"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import EntitySelect from "../../../entity-view/entity-select"
+import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
-    height: theme.spacing() * 35,
+    minHeight: theme.spacing() * 35,
     width: theme.spacing() * 60,
   },
   dateRangePickerContainer: {
     width: theme.spacing() * 60,
   },
   createInvoicesCardContent: {
-    height: theme.spacing() * 20,
+    minHeight: theme.spacing() * 20,
+  },
+  bookingSelectionTableBody: {
+    maxHeight: theme.spacing() * 40,
+    overflow: "scroll",
   },
 })
 
 const useStyles = makeStyles(styles)
 
-function getInitialStartDate() {
-  return (moment().date() < 5 ? moment().subtract(1, "month") : moment()).startOf("month")
-}
-
 type ClientRealtyBookings = RealtyBookings & { client: Client }
 
 type ClientRealtyBooking = { client: Client; realty: Realty; booking: Booking }
 
-function getBookingsInRange(
+const getBookingsInRange = (
   data: KooptianRealties,
   start: Moment | undefined | null,
   end: Moment | undefined | null,
   toComposite: (crb: ClientRealtyBooking) => BookingComposite
-): ReadonlyMap<Client, readonly BookingComposite[]> {
+): ReadonlyMap<Client, readonly BookingComposite[]> => {
   if (!start || !end) {
     return new Map()
   }
@@ -84,28 +92,23 @@ function getBookingsInRange(
   return result
 }
 
-function getBookingTransform(
+const getBookingTransform = (
   valuation: BookingValuation,
   prefs: KooptianPrefs,
   meta: EntityMeta<BookingComposite>
-): (crb: ClientRealtyBooking) => BookingComposite {
-  return ({ client, realty, booking }) => {
-    return toBookingComposite(
-      {
-        booking,
-        valuation,
-        realty,
-        context: {
-          managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
-          cleaningFeeCents: beOrElse(
-            realty.vendorCleaningFeeCents,
-            prefs.realties.cleaningFeeCents
-          ),
-        },
+): ((crb: ClientRealtyBooking) => BookingComposite) => ({ client, realty, booking }) => {
+  return toBookingComposite(
+    {
+      booking,
+      valuation,
+      realty,
+      context: {
+        managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
+        cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
       },
-      meta
-    )
-  }
+    },
+    meta
+  )
 }
 
 function toInvoice(
@@ -136,23 +139,68 @@ const BatchReviewView: React.FunctionComponent<{
   nextInvoiceNum: number
   pastInvoiceNames: ReadonlySet<string>
   invoiceValuations: readonly InvoiceValuation[]
+  defaultBookingValuation: BookingValuation
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
-}> = ({ nextInvoiceNum, bookingsInRange, pastInvoiceNames, invoiceValuations }) => {
+}> = ({
+  nextInvoiceNum,
+  bookingsInRange,
+  pastInvoiceNames,
+  invoiceValuations,
+  defaultBookingValuation,
+}) => {
   const classes = useStyles()
   const createInvoiceBatch = useCreateInvoiceBatch()
+  const [isCreating, setIsCreating] = useState(false)
+  const [didCreate, setDidCreate] = useState(false)
+  const goToInvoices = useLoadingRouter("/invoices#view")
+  useLoadingOverlayEffect("creating-multiple-invoices", isCreating, [isCreating])
+  const { alerter } = useAlerts()
+  const bookingsInRangeAsArray = Array.from(bookingsInRange)
+    .map(([, bookings]) => bookings)
+    .reduce((a, b) => a.concat(b), [])
+  const [bookingsSelected, setBookingsSelected] = useState(bookingsInRangeAsArray)
+  const clientByBookingId = new Map(
+    Array.from(bookingsInRange)
+      .map(([client, bookings]) =>
+        bookings.map((booking) => [booking.id, client] as [string, Client])
+      )
+      .reduce((a, b) => a.concat(b), [])
+  )
 
   const meta = InvoiceCompositeMeta.create()
   const defaultInvoiceValuation = be(invoiceValuations.filter((v) => v.isDefault).first())
+  let invoiceNum = nextInvoiceNum
+  const bookingsSelectedByClient = new Map<Client, BookingComposite[]>()
+  bookingsSelected.forEach((booking) => {
+    const client = be(clientByBookingId.get(booking.id))
+    const bookingsInSelection = bookingsSelectedByClient.get(client) || []
+    bookingsInSelection.push(booking)
+    bookingsSelectedByClient.set(client, bookingsInSelection)
+  })
+  const invoices = Array.from(bookingsSelectedByClient).map(([client, bookings]) => {
+    do {
+      invoiceNum += 1
+    } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
 
+    return toInvoice(`Invoice ${invoiceNum}`, client, bookings, defaultInvoiceValuation, meta)
+  })
+  const invoiceCount = invoices.length
   const doCreate = () => {
-    let invoiceNum = nextInvoiceNum
-    const invoices = Array.from(bookingsInRange).map(([client, bookings]) => {
-      while (pastInvoiceNames.has(`Invoice ${invoiceNum}`)) {
-        invoiceNum += 1
-      }
-      return toInvoice(`Invoice ${invoiceNum}`, client, bookings, defaultInvoiceValuation, meta)
-    })
-    console.log("would create invoices:", invoices)
+    console.log("will create invoices:", invoices)
+    setIsCreating(true)
+    createInvoiceBatch(invoices, defaultInvoiceValuation, defaultBookingValuation)
+      .then(() => {
+        setDidCreate(true)
+      })
+      .catch((e) => {
+        console.error("failed to create invoice batch:", e)
+        alerter.tellKooptian(
+          e instanceof AlertError
+            ? toSentenceCase(e.message)
+            : "Oh no! An error occurred.\nPlease try again in a minute."
+        )
+      })
+      .finally(() => setIsCreating(false))
   }
   return (
     <Card className={classes.createInvoicesCard}>
@@ -160,11 +208,42 @@ const BatchReviewView: React.FunctionComponent<{
       <CardContent>
         <Gv>
           <span />
-          <Gv spread className={classes.createInvoicesCardContent}>
-            <Gh>
-              <ContainedTextButton onClick={doCreate}>Create</ContainedTextButton>
-            </Gh>
-          </Gv>
+          <Gh>
+            <Gv spread>
+              <EntitySelect
+                meta={BookingCompositeRenderMeta.builder().build()}
+                fields={["range", "realty"]}
+                entities={bookingsInRangeAsArray}
+                selectionState={[bookingsSelected, setBookingsSelected]}
+                isSaving={false}
+                obscured={false}
+                tableProps={{
+                  tableBodyClass: classes.bookingSelectionTableBody,
+                }}
+              />
+              <Gh>
+                {!isCreating &&
+                  !didCreate &&
+                  invoiceCount &&
+                  `${invoiceCount === 1 ? "A n" : "N"}ew invoice${
+                    invoiceCount === 1 ? "" : "s"
+                  } will be created for ${invoiceCount} client${invoiceCount === 1 ? "" : "s"}.`}
+                {!isCreating && !didCreate && !invoiceCount && "No bookings selected."}
+                {isCreating && `Creating ${invoiceCount} invoices...`}
+                {didCreate && `Created ${invoiceCount} invoices.`}
+              </Gh>
+              <span />
+              <Gh>
+                <ContainedTextButton
+                  color={didCreate ? "primary" : "secondary"}
+                  disabled={isCreating || (!didCreate && !invoiceCount)}
+                  onClick={didCreate ? goToInvoices : doCreate}
+                >
+                  {didCreate ? "Continue" : "Create"}
+                </ContainedTextButton>
+              </Gh>
+            </Gv>
+          </Gh>
         </Gv>
       </CardContent>
     </Card>
@@ -252,7 +331,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const {
     query: { view },
   } = useRouter()
-  const [startDate, setStartDate] = useState<Moment | null>(getInitialStartDate())
+  const [startDate, setStartDate] = useState<Moment | null>(null)
   const [endDate, setEndDate] = useState<Moment | null>(null)
   const realties = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   const valuationStore = useValuationStore()
@@ -291,8 +370,9 @@ const CreateBatchPage: React.FunctionComponent = () => {
           startDate={startDate}
           endDate={endDate}
           invoiceValuations={invoiceValuations.data.valuations}
+          defaultBookingValuation={valuation.data}
           bookingsInRange={bookingsInRange}
-          nextInvoiceNum={invoices.data.invoices.length}
+          nextInvoiceNum={invoices.data.invoices.length + 1}
           pastInvoiceNames={new Set(invoices.data.invoices.map((i) => i.name))}
         />
       ) : (

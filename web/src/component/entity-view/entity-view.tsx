@@ -55,6 +55,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   selectionState,
   noLabels,
   className,
+  title: titleGiven,
   tableProps: tablePropsProp,
 }: EntityTableProps<T, P, C>): ReactElement {
   const classes = useStyles()
@@ -101,13 +102,15 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   const metaOfPresentParent = (parent && asEntity(parent)?.meta) || undefined
   let title: string
   if (entities && entities.length) {
-    if (metaOfPresentParent) {
+    if (titleGiven) {
+      title = titleGiven
+    } else if (metaOfPresentParent) {
       title = `${toSentenceCase(meta.words.plural)} for this ${metaOfPresentParent.words.singular}`
     } else {
       title = `${toSentenceCase(meta.words.plural)}`
     }
   } else {
-    title = `You have no ${meta.words.plural}.`
+    title = `You have no ${meta.words.plural} yet.`
   }
   const subtitle = (parent && asEntity(parent)?.name) || undefined
   const showGroupActions = !!(create || groupActions) && (!!entities?.length || allowEmptyTable)
@@ -184,6 +187,7 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = {
   untitled?: boolean
   onRowClick?: (row: T) => void
   className?: string
+  title?: string
 }
 
 type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = EntityCommonProps<

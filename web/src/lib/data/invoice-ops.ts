@@ -23,6 +23,7 @@ import { AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import { useStream } from "./data-ops"
 import ActivityComposite from "../../entity/activity-composite"
+import { IS_DEV } from "../env/env"
 
 Arrays.extend()
 
@@ -668,7 +669,6 @@ export const useCreateInvoiceBatch = (): ((
             data: invoice.bookings.map((booking) => {
               return {
                 booking_id: booking.id,
-                invoice_id: invoice.id,
                 booking_valuation_id: booking.valuation.id,
               }
             }),
@@ -677,7 +677,6 @@ export const useCreateInvoiceBatch = (): ((
             data: invoice.activities.map((activity) => {
               return {
                 activity_id: activity.id,
-                invoice_id: invoice.id,
                 happened_ts: activity.happenedTs,
                 realty_id: activity.realty.id,
               }
@@ -687,6 +686,9 @@ export const useCreateInvoiceBatch = (): ((
       }),
     }
     console.log(`creating ${invoices.length} invoices`)
+    if (IS_DEV) {
+      console.log("gql variables:", variables)
+    }
     const { data, errors } = await ktg.mutate<
       CreateInvoiceBatchMutation,
       CreateInvoiceBatchMutationVariables
@@ -702,7 +704,7 @@ export const useCreateInvoiceBatch = (): ((
     }
     const result = data?.insert_invoice?.affected_rows
     if (result !== invoices.length) {
-      throw new Error(`tried to create ${invoices.length} invoices but created ${result} instead`)
+      console.error(`tried to create ${invoices.length} invoice(s) but created ${result} instead`)
     }
     return invoices
   }
