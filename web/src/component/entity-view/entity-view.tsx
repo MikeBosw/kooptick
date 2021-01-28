@@ -228,6 +228,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   noLabels,
   tableProps,
   className,
+  title,
 }: EntityViewProps<T, Data, P, C>): ReactElement {
   const { data, loading } = useStream()
 
@@ -254,6 +255,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
       selectionState={selectionState}
       noLabels={noLabels}
       tableProps={tableProps}
+      title={title}
     />
   )
 }

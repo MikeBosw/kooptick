@@ -21,7 +21,7 @@ const useStyles = makeStyles(styles)
 const DashboardPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { goToRoute } = useLoadingRouterWithLoadingKey("dashboard-to-entity-page")
-  const goToInvoices = () => goToRoute("/invoices#view")
+  const goToInvoices = () => goToRoute("/invoices")
   const goToRealties = () => goToRoute("/realties")
   const goToClients = () => goToRoute("/clients")
   return (
