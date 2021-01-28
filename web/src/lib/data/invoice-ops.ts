@@ -2,6 +2,8 @@ import { FetchResult, gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import {
+  CreateInvoiceBatchMutation,
+  CreateInvoiceBatchMutationVariables,
   CreateInvoiceMutation,
   CreateInvoiceMutationVariables,
   InitInvoicesQuery,
@@ -11,8 +13,7 @@ import {
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
 import { invoiceFromKtg, invoicesFromKtg } from "./transform/invoice-transform"
-import Booking from "../../entity/booking"
-import BookingValuation, { BookingValuationContext } from "../../entity/booking-valuation"
+import BookingValuation from "../../entity/booking-valuation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import Client from "../../entity/client"
 import Arrays from "../arrays"
@@ -21,7 +22,6 @@ import { useAlerts } from "../alerts/alerts-context"
 import { AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import { useStream } from "./data-ops"
-import Realty from "../../entity/realty"
 import ActivityComposite from "../../entity/activity-composite"
 
 Arrays.extend()
@@ -485,6 +485,14 @@ const UPDATE_INVOICE = gql`
   }
 `
 
+const CREATE_BATCH = gql`
+  mutation CreateInvoiceBatch($invoices: [invoice_insert_input!]!) {
+    insert_invoice(objects: $invoices) {
+      affected_rows
+    }
+  }
+`
+
 export type KooptianInvoices = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceComposite>
@@ -633,6 +641,70 @@ export const useUpdateInvoice = (): ((
       throw new Error("could not upsert invoice: " + JsonSafe.stringify(errors))
     }
     return updated
+  }
+}
+
+export const useCreateInvoiceBatch = (): ((
+  invoices: readonly InvoiceComposite[],
+  valuation: InvoiceValuation,
+  defaultBookingValuation: BookingValuation
+) => Promise<readonly InvoiceComposite[]>) => {
+  const { ktg } = useAuth()
+  return async (invoices, valuation, defaultBookingValuation) => {
+    if (!ktg) {
+      throw new Error(
+        "Kooptian, having not been fully signed in, was prematurely invited to create invoice"
+      )
+    }
+    const variables: CreateInvoiceBatchMutationVariables = {
+      invoices: invoices.map((invoice) => {
+        return {
+          id: invoice.id,
+          client_id: invoice.client.id,
+          name: invoice.name,
+          invoice_valuation_id: valuation.id,
+          default_booking_valuation_id: defaultBookingValuation.id,
+          invoice_bookings: {
+            data: invoice.bookings.map((booking) => {
+              return {
+                booking_id: booking.id,
+                invoice_id: invoice.id,
+                booking_valuation_id: booking.valuation.id,
+              }
+            }),
+          },
+          invoice_activities: {
+            data: invoice.activities.map((activity) => {
+              return {
+                activity_id: activity.id,
+                invoice_id: invoice.id,
+                happened_ts: activity.happenedTs,
+                realty_id: activity.realty.id,
+              }
+            }),
+          },
+        }
+      }),
+    }
+    console.log(`creating ${invoices.length} invoices`)
+    const { data, errors } = await ktg.mutate<
+      CreateInvoiceBatchMutation,
+      CreateInvoiceBatchMutationVariables
+    >({
+      mutation: CREATE_BATCH,
+      variables,
+    })
+    if (errors && errors.length) {
+      errors.forEach((error) => {
+        console.error("error creating invoice:", error)
+      })
+      throw new Error("could not create invoice: " + JsonSafe.stringify(errors))
+    }
+    const result = data?.insert_invoice?.affected_rows
+    if (result !== invoices.length) {
+      throw new Error(`tried to create ${invoices.length} invoices but created ${result} instead`)
+    }
+    return invoices
   }
 }
 

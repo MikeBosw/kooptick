@@ -17276,6 +17276,19 @@ export type UpdateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
   >
 }
 
+export type CreateInvoiceBatchMutationVariables = Exact<{
+  invoices: ReadonlyArray<InvoiceInsertInput>
+}>
+
+export type CreateInvoiceBatchMutation = { readonly __typename?: "mutation_root" } & {
+  readonly insert_invoice?: Maybe<
+    { readonly __typename?: "invoice_mutation_response" } & Pick<
+      InvoiceMutationResponse,
+      "affected_rows"
+    >
+  >
+}
+
 export type InitInvoiceValuationsQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -18805,6 +18818,52 @@ export type UpdateInvoiceMutationResult = Apollo.MutationResult<UpdateInvoiceMut
 export type UpdateInvoiceMutationOptions = Apollo.BaseMutationOptions<
   UpdateInvoiceMutation,
   UpdateInvoiceMutationVariables
+>
+export const CreateInvoiceBatchDocument = gql`
+  mutation CreateInvoiceBatch($invoices: [invoice_insert_input!]!) {
+    insert_invoice(objects: $invoices) {
+      affected_rows
+    }
+  }
+`
+export type CreateInvoiceBatchMutationFn = Apollo.MutationFunction<
+  CreateInvoiceBatchMutation,
+  CreateInvoiceBatchMutationVariables
+>
+
+/**
+ * __useCreateInvoiceBatchMutation__
+ *
+ * To run a mutation, you first call `useCreateInvoiceBatchMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateInvoiceBatchMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createInvoiceBatchMutation, { data, loading, error }] = useCreateInvoiceBatchMutation({
+ *   variables: {
+ *      invoices: // value for 'invoices'
+ *   },
+ * });
+ */
+export function useCreateInvoiceBatchMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CreateInvoiceBatchMutation,
+    CreateInvoiceBatchMutationVariables
+  >
+) {
+  return Apollo.useMutation<CreateInvoiceBatchMutation, CreateInvoiceBatchMutationVariables>(
+    CreateInvoiceBatchDocument,
+    baseOptions
+  )
+}
+export type CreateInvoiceBatchMutationHookResult = ReturnType<typeof useCreateInvoiceBatchMutation>
+export type CreateInvoiceBatchMutationResult = Apollo.MutationResult<CreateInvoiceBatchMutation>
+export type CreateInvoiceBatchMutationOptions = Apollo.BaseMutationOptions<
+  CreateInvoiceBatchMutation,
+  CreateInvoiceBatchMutationVariables
 >
 export const InitInvoiceValuationsDocument = gql`
   query InitInvoiceValuations($username: String!) {

@@ -24,6 +24,11 @@ import { EntityMeta } from "../../../../entity/entity"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useRouter } from "next/router"
 import { useLoadingRouter } from "../../../../lib/route/loading-router"
+import { useCreateInvoiceBatch, useInvoices } from "../../../../lib/data/invoice-ops"
+import InvoiceComposite, { InvoiceCompositeMeta } from "../../../../entity/invoice-composite"
+import { InvoiceValuation } from "../../../../entity/invoice-valuation"
+import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
+import uuid4 from "../../../../lib/uuid4"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -68,15 +73,18 @@ function getBookingsInRange(
     }))
     .filter(({ bookings }) => !!bookings.length)
   const result: Map<Client, readonly BookingComposite[]> = new Map()
-  nClientRealtyBookings.forEach(({ client, bookings, realty }) => {
-    const bookingsInResult = result.get(client) || []
-    bookingsInResult.concat(bookings.map((booking) => toComposite({ client, realty, booking })))
-    result.set(client, bookingsInResult)
-  })
+  nClientRealtyBookings
+    .filter(({ bookings }) => bookings.length)
+    .forEach(({ client, bookings, realty }) => {
+      const bookingsInResult = result.get(client) || []
+      const bookingsToAppend = bookings.map((booking) => toComposite({ client, realty, booking }))
+      result.set(client, bookingsInResult.concat(bookingsToAppend))
+    })
+  console.log("bookings in range:", result)
   return result
 }
 
-function compositeTransformer(
+function getBookingTransform(
   valuation: BookingValuation,
   prefs: KooptianPrefs,
   meta: EntityMeta<BookingComposite>
@@ -100,36 +108,80 @@ function compositeTransformer(
   }
 }
 
+function toInvoice(
+  name: string,
+  client: Client,
+  bookings: readonly BookingComposite[],
+  invoiceValuation: InvoiceValuation,
+  meta: EntityMeta<InvoiceComposite>
+): InvoiceComposite {
+  return {
+    id: uuid4(),
+    valuation: invoiceValuation,
+    deleted: false,
+    archived: false,
+    date: moment().unix() * 1000,
+    name,
+    client,
+    bookings,
+    activities: [],
+    kind: "invoiceComposite",
+    meta,
+  }
+}
+
 const BatchReviewView: React.FunctionComponent<{
-  realties: KooptianRealties
-  prefs: KooptianPrefs
-  valuation: BookingValuation
   startDate: Moment | null
   endDate: Moment | null
-}> = ({ realties, prefs, valuation, startDate, endDate }) => {
-  return <div>lolwat</div>
+  nextInvoiceNum: number
+  pastInvoiceNames: ReadonlySet<string>
+  invoiceValuations: readonly InvoiceValuation[]
+  bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
+}> = ({ nextInvoiceNum, bookingsInRange, pastInvoiceNames, invoiceValuations }) => {
+  const classes = useStyles()
+  const createInvoiceBatch = useCreateInvoiceBatch()
+
+  const meta = InvoiceCompositeMeta.create()
+  const defaultInvoiceValuation = be(invoiceValuations.filter((v) => v.isDefault).first())
+
+  const doCreate = () => {
+    let invoiceNum = nextInvoiceNum
+    const invoices = Array.from(bookingsInRange).map(([client, bookings]) => {
+      while (pastInvoiceNames.has(`Invoice ${invoiceNum}`)) {
+        invoiceNum += 1
+      }
+      return toInvoice(`Invoice ${invoiceNum}`, client, bookings, defaultInvoiceValuation, meta)
+    })
+    console.log("would create invoices:", invoices)
+  }
+  return (
+    <Card className={classes.createInvoicesCard}>
+      <CardHeader title={"New Invoice Batch"} />
+      <CardContent>
+        <Gv>
+          <span />
+          <Gv spread className={classes.createInvoicesCardContent}>
+            <Gh>
+              <ContainedTextButton onClick={doCreate}>Create</ContainedTextButton>
+            </Gh>
+          </Gv>
+        </Gv>
+      </CardContent>
+    </Card>
+  )
 }
 
 const BatchDateRangeView: React.FunctionComponent<{
-  realties: KooptianRealties
-  prefs: KooptianPrefs
-  valuation: BookingValuation
   startDate: Moment | null
   endDate: Moment | null
   setStartDate: Dispatch<SetStateAction<Moment | null>>
   setEndDate: Dispatch<SetStateAction<Moment | null>>
-}> = ({ startDate, endDate, setStartDate, setEndDate, realties, prefs, valuation }) => {
+  bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
+}> = ({ startDate, endDate, setStartDate, setEndDate, bookingsInRange }) => {
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const goToReview = useLoadingRouter("/invoices/create-batch/review")
 
-  const transformer = compositeTransformer(valuation, prefs, BookingCompositeMeta.create())
-  const bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]> = getBookingsInRange(
-    realties,
-    startDate,
-    endDate,
-    transformer
-  )
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
       return endDate || moment().startOf("month")
@@ -137,7 +189,9 @@ const BatchDateRangeView: React.FunctionComponent<{
       return startDate || moment().subtract(1, "week").startOf("month")
     }
   }
-  const numBookings = bookingsInRange.size
+  const numBookings = Array.from(bookingsInRange)
+    .map(([, b]) => b.length)
+    .reduce((a, b) => a + b, 0)
   const selected = startDate && endDate
 
   return (
@@ -203,35 +257,51 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const realties = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   const valuationStore = useValuationStore()
   const valuation = valuationStore.getOrCreateBookingDefault()
+  const invoiceValuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
+  const invoices = useInvoices("includeDeleted")
   useLoadingEffectFrom("create-invoices-page-batch-range-view-loading", [
     realties.loading,
     valuation.loading,
     prefs.loading,
+    invoiceValuations.loading,
+    invoices.loading,
   ])
 
-  if (!realties.data || !valuation.data || !prefs.data) {
+  if (
+    !realties.data ||
+    !valuation.data ||
+    !prefs.data ||
+    !invoiceValuations.data ||
+    !invoices.data
+  ) {
     return <span />
   }
+  const transformer = getBookingTransform(valuation.data, prefs.data, BookingCompositeMeta.create())
+  const bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]> = getBookingsInRange(
+    realties.data,
+    startDate,
+    endDate,
+    transformer
+  )
   return (
     <Layout restricted={true}>
       {view === "review" ? (
         <BatchReviewView
-          realties={realties.data}
-          valuation={valuation.data}
-          prefs={prefs.data}
           startDate={startDate}
           endDate={endDate}
+          invoiceValuations={invoiceValuations.data.valuations}
+          bookingsInRange={bookingsInRange}
+          nextInvoiceNum={invoices.data.invoices.length}
+          pastInvoiceNames={new Set(invoices.data.invoices.map((i) => i.name))}
         />
       ) : (
         <BatchDateRangeView
-          realties={realties.data}
-          valuation={valuation.data}
-          prefs={prefs.data}
           startDate={startDate}
           endDate={endDate}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
+          bookingsInRange={bookingsInRange}
         />
       )}
     </Layout>
