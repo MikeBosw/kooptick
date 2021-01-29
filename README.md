@@ -22,8 +22,8 @@
 * Explanatory landing page!
 * Admin notifier (Jooptick)
 * Kooptian notifier (Jooptick)
-* How are new realties handled when they have no client?
 * How are new clients handled?
+* Button for refreshing management fee on invoice page - but only when data has changed 
 
 ### Details
 * during first-time setup, have the Kooptian define cleaning fee for each realty that lacks one
