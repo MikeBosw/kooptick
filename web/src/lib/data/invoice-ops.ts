@@ -29,13 +29,13 @@ Arrays.extend()
 
 const INIT_INVOICES = gql`
   query InitInvoices($username: String!) {
-    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
       name
       archived
       deleted
       id
       date
-      client {
+      client_version {
         kooptian {
           prefs
         }
@@ -45,10 +45,8 @@ const INIT_INVOICES = gql`
         mailing_address
         phone_number
         management_rate
-        hostfully_client {
-          blob
-        }
         id
+        revision
       }
       invoice_activities {
         realty_version {
@@ -130,13 +128,13 @@ const INIT_INVOICES = gql`
 
 const STREAM_INVOICES = gql`
   subscription StreamInvoices($username: String!) {
-    invoice(where: { client: { kooptian: { username: { _eq: $username } } } }) {
+    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
       name
       archived
       deleted
       id
       date
-      client {
+      client_version {
         kooptian {
           prefs
         }
@@ -146,10 +144,8 @@ const STREAM_INVOICES = gql`
         mailing_address
         phone_number
         management_rate
-        hostfully_client {
-          blob
-        }
         id
+        revision
       }
       invoice_activities {
         realty_version {
@@ -236,7 +232,7 @@ const QUERY_ONE = gql`
       archived
       id
       date
-      client {
+      client_version {
         kooptian {
           prefs
         }
@@ -246,10 +242,8 @@ const QUERY_ONE = gql`
         mailing_address
         phone_number
         management_rate
-        hostfully_client {
-          blob
-        }
         id
+        revision
       }
       invoice_activities {
         realty_version {
@@ -350,7 +344,7 @@ const CREATE_ONE = gql`
         deleted
         id
         date
-        client {
+        client_version {
           kooptian {
             prefs
           }
@@ -360,10 +354,8 @@ const CREATE_ONE = gql`
           mailing_address
           phone_number
           management_rate
-          hostfully_client {
-            blob
-          }
           id
+          revision
         }
         invoice_activities {
           realty_version {

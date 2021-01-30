@@ -25,7 +25,7 @@ export const invoiceFromKtg = (
   validation: "validate" | "skipValidation"
 ): InvoiceComposite => {
   const invoice = invoiceStubFromKtg(i)
-  const client = clientFromKtg(i.client)
+  const client = clientFromKtg(be(i.client_version))
   const valuation = invoiceValuationFromKtg(be(i.invoice_valuation_version))
   const realtyByIdRevision = new Map<string, Realty>()
 
@@ -46,8 +46,8 @@ export const invoiceFromKtg = (
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
-      const prefs = i.client.kooptian.prefs as KooptianPrefs
-      const managementRate = i.client.management_rate || prefs.clients.managementRate
+      const prefs = be(i.client_version?.kooptian).prefs as KooptianPrefs
+      const managementRate = be(i.client_version).management_rate || prefs.clients.managementRate
       const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
       const { vendorCleaningFeeCents } = realty
       const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)

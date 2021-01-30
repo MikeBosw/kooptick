@@ -25,15 +25,12 @@ const INIT_CLIENTS = gql`
       phone_number
       prefs
       management_rate
-      hostfully_client {
-        blob
-      }
       realties_aggregate {
         aggregate {
           count
         }
       }
-      booking_valuation {
+      booking_valuation_version {
         id
         named_fee_formulas
         net_income_formula
@@ -55,15 +52,12 @@ const STREAM_CLIENTS = gql`
       phone_number
       prefs
       management_rate
-      hostfully_client {
-        blob
-      }
       realties_aggregate {
         aggregate {
           count
         }
       }
-      booking_valuation {
+      booking_valuation_version {
         id
         named_fee_formulas
         net_income_formula

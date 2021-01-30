@@ -353,7 +353,7 @@
     schema: public
     name: client
   object_relationships:
-  - name: booking_valuation
+  - name: booking_valuation_version
     using:
       manual_configuration:
         remote_table:
@@ -439,7 +439,7 @@
     schema: public
     name: client_revision
   object_relationships:
-  - name: booking_valuation
+  - name: booking_valuation_version
     using:
       manual_configuration:
         remote_table:
@@ -451,6 +451,9 @@
   - name: client
     using:
       foreign_key_constraint_on: id
+  - name: hostfully_client
+    using:
+      foreign_key_constraint_on: hostfully_id
   - name: kooptian
     using:
       manual_configuration:
@@ -460,7 +463,16 @@
         column_mapping:
           kooptian_id: id
   array_relationships:
-  - name: realties
+  - name: invoice_versions
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice
+        column_mapping:
+          id: client_id
+          revision: client_revision
+  - name: realty_versions
     using:
       manual_configuration:
         remote_table:
@@ -708,9 +720,18 @@
     schema: public
     name: invoice
   object_relationships:
-  - name: client
+  - name: client_latest
     using:
       foreign_key_constraint_on: client_id
+  - name: client_version
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: client_revision
+        column_mapping:
+          client_revision: revision
+          client_id: id
   - name: default_booking_valuation_version
     using:
       manual_configuration:
@@ -755,13 +776,14 @@
   - role: kooptian
     permission:
       check:
-        client:
+        client_latest:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
       columns:
       - archived
       - client_id
+      - client_revision
       - date
       - default_booking_valuation_id
       - default_booking_valuation_revision
@@ -777,6 +799,7 @@
       columns:
       - archived
       - client_id
+      - client_revision
       - date
       - default_booking_valuation_id
       - default_booking_valuation_revision
@@ -786,7 +809,7 @@
       - invoice_valuation_revision
       - name
       filter:
-        client:
+        client_latest:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
@@ -795,6 +818,7 @@
     permission:
       columns:
       - archived
+      - client_revision
       - date
       - default_booking_valuation_id
       - default_booking_valuation_revision
@@ -803,7 +827,7 @@
       - invoice_valuation_revision
       - name
       filter:
-        client:
+        client_latest:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
@@ -858,7 +882,7 @@
     permission:
       check:
         invoice:
-          client:
+          client_latest:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
@@ -888,7 +912,7 @@
       - starting_at_invoice_revision
       filter:
         invoice:
-          client:
+          client_latest:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
@@ -901,7 +925,7 @@
       - happened_ts
       filter:
         invoice:
-          client:
+          client_latest:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id
@@ -947,7 +971,7 @@
       - realty_revision
       filter:
         invoice:
-          client:
+          client_latest:
             kooptian:
               username:
                 _eq: X-Hasura-User-Id

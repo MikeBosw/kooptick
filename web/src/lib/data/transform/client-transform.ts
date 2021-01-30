@@ -1,4 +1,4 @@
-import { Client as ClientKtg } from "../../../generated/graphql"
+import { ClientRevision as ClientKtg } from "../../../generated/graphql"
 import Client, { ClientMeta } from "../../../entity/client"
 
 export const clientFromKtg = (
