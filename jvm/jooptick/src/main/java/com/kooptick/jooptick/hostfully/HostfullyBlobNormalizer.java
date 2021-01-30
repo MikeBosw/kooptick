@@ -104,21 +104,12 @@ final class HostfullyBlobNormalizer {
             .getAsJsonObject());
   }
 
-  private static Client toNewClient(HostfullyOwner owner) {
-    return new Client(
-        UUID.randomUUID(),
-        Json.from(owner.blob()).getString("firstName").orElse("").trim(),
-        Json.from(owner.blob()).getString("lastName").orElse("").trim(),
-        Json.from(owner.blob()).getString("email").orElse("").trim(),
-        NO_MAILING_ADDRESS,
-        Json.from(owner.blob()).getString("phoneNumber").orElse("").trim());
-  }
-
   void migrate(ImportRequest request, HostfullyImportBlob blob) {
     Kooptian kooptian = request.kooptian();
     Optional<HostfullyImportBlob> oldBlob = db.of(kooptian).getHostfullyBlob(request);
     if (oldBlob.isPresent() && oldBlob.get().equals(blob)) {
-      logger.atInfo().log("not updating data for %s because Hostfully data is unchanged", kooptian);
+      logger.atInfo().log(
+          "Hostfully data is unchanged for %s; updating anyway in case of code changes", kooptian);
     }
     ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(kooptian, blob);
     ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
@@ -212,7 +203,13 @@ final class HostfullyBlobNormalizer {
     return blob.properties().orElseThrow().stream()
         .collect(
             toImmutableMap(
-                p -> p, p -> existing.getOrDefault(p.id(), toNewRealty(p, clientByOwner))));
+                p -> p,
+                p -> {
+                  Realty newRealty = toNewRealty(p, clientByOwner);
+                  return Optional.ofNullable(existing.get(p.id()))
+                      .map(r -> newRealty.cloneWithId(r.id()))
+                      .orElse(newRealty);
+                }));
   }
 
   private Realty toNewRealty(
@@ -241,7 +238,25 @@ final class HostfullyBlobNormalizer {
     Stream<HostfullyOwner> ownersWithOrWithoutProperties = blob.owners().orElseThrow().stream();
     return Streams.concat(ownersFromProperties, ownersWithOrWithoutProperties)
         .distinct()
-        .collect(toImmutableMap(o -> o, o -> existing.getOrDefault(o, toNewClient(o))));
+        .collect(
+            toImmutableMap(
+                o -> o,
+                o -> {
+                  Client newClient = toNewClient(o);
+                  return Optional.ofNullable(existing.get(o))
+                      .map(c -> newClient.cloneWithId(c.id()))
+                      .orElse(newClient);
+                }));
+  }
+
+  private static Client toNewClient(HostfullyOwner owner) {
+    return new Client(
+        UUID.randomUUID(),
+        Json.from(owner.blob()).getString("firstName").orElse("").trim(),
+        Json.from(owner.blob()).getString("lastName").orElse("").trim(),
+        Json.from(owner.blob()).getString("email").orElse("").trim(),
+        NO_MAILING_ADDRESS,
+        Json.from(owner.blob()).getString("phoneNumber").orElse("").trim());
   }
 
   private Booking toNewBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {

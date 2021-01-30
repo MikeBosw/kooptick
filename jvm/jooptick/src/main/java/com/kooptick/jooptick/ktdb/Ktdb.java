@@ -618,6 +618,9 @@ hostfully_id
                               e -> {
                                 HostfullyProperty property = e.getKey();
                                 Realty realty = e.getValue();
+                                logger.atInfo().log(
+                                    "realty %s had vendor changes and was updated for %s",
+                                    realty.id(), kooptian);
                                 realtyUpdateBatch
                                     .bind("client_id", realty.client().map(Client::id).orElse(null))
                                     .bind("name", realty.name())
