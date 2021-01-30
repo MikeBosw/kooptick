@@ -818,8 +818,8 @@ public final class IntegrationScheduler {
       // removed because it was due for a re-run.
       if (isRerun) {
         logger.atInfo().log(
-            "enqueued an import rerun for %s: %s",
-            request.kooptian(), stateToUse.withoutFailures());
+            "enqueued an import rerun for %s (history and blob omitted): %s",
+            request.kooptian(), stateToUse.withoutFailures().withoutBlobFromHostfully());
       } else {
         logger.atInfo().log("enqueued an import for %s", request.kooptian());
       }
