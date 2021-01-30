@@ -180,6 +180,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                       <Typography>Or any date range.</Typography>
                     </Gh>
                   </Gv>
+                  <span />
                   <Gh>
                     <ContainedTextButton
                       color={"secondary"}
