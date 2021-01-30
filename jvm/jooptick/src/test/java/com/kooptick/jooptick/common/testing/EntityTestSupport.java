@@ -39,22 +39,22 @@ import java.util.UUID;
 
 public final class EntityTestSupport {
 
-  public static final UUID UUID = new UUID(0, 0);
-  public static final UUID UUID_ALT = new UUID(0, 1);
+  public static final UUID UUID_0 = new UUID(0, 0);
+  public static final UUID UUID_1 = new UUID(0, 1);
 
-  public static final Kooptian SOMEBODY = new Kooptian(UUID, "somebody", "kooptian");
+  public static final Kooptian SOMEBODY = new Kooptian(UUID_0, "somebody", "kooptian");
 
   public static final Client CLIENT =
-      new Client(UUID, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
+      new Client(UUID_0, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
 
   public static final Client CLIENT_ALT =
-      new Client(UUID_ALT, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
+      new Client(UUID_1, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
 
   public static final ZoneId TIME_ZONE = ZoneId.of("America/Chicago");
 
   public static final Realty REALTY =
       new Realty(
-          UUID,
+          UUID_0,
           "somewhere",
           new StreetAddress(
               "some street address, some city",
@@ -67,7 +67,7 @@ public final class EntityTestSupport {
 
   public static final Realty REALTY_WITH_ALT_OWNER =
       new Realty(
-          UUID,
+          UUID_0,
           "somewhere",
           new StreetAddress(
               "some street address, some city",
@@ -80,7 +80,7 @@ public final class EntityTestSupport {
 
   public static final Booking BOOKING =
       new Booking(
-          UUID,
+          UUID_0,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)));
 
@@ -101,7 +101,7 @@ public final class EntityTestSupport {
                                 """
                                 {"uid": "%s"}
                                 """
-                                    .formatted(UUID))
+                                    .formatted(UUID_0))
                             .getAsJsonObject())),
                 Optional.empty(),
                 Optional.empty())),
@@ -122,24 +122,24 @@ public final class EntityTestSupport {
   public static final class Hostfully {
     public static final HostfullyOwner OWNER =
         new HostfullyOwner(
-            new HostfullyOwnerId(UUID.toString()),
+            new HostfullyOwnerId(UUID_0.toString()),
             Optional.of(new BigDecimal("0.2")),
             JsonParser.parseString(
                     """
   {"uid": "%s", "commissionRate": 80}
                               """
-                        .formatted(UUID))
+                        .formatted(UUID_0))
                 .getAsJsonObject());
 
     public static final HostfullyOwner OWNER_ALT =
         new HostfullyOwner(
-            new HostfullyOwnerId(UUID_ALT.toString()),
+            new HostfullyOwnerId(UUID_1.toString()),
             Optional.of(new BigDecimal("0.15")),
             JsonParser.parseString(
                     """
   {"uid": "%s", "commissionRate": 85}
                               """
-                        .formatted(UUID_ALT))
+                        .formatted(UUID_1))
                 .getAsJsonObject());
 
     public static final HostfullyOwnerOrNobody OWNER_KNOWN =
@@ -154,12 +154,12 @@ public final class EntityTestSupport {
                     """
 {"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26"}
           """
-                        .formatted(UUID))
+                        .formatted(UUID_0))
                 .getAsJsonObject());
 
     public static final HostfullyOrder ORDER =
         new HostfullyOrder(
-            Optional.of(new HostfullyOrderId(UUID.toString())),
+            Optional.of(new HostfullyOrderId(UUID_0.toString())),
             LEAD.id(),
             Json.parseImmutable(
                     """
@@ -170,14 +170,14 @@ public final class EntityTestSupport {
 "subTotal": "810.10"
 }
     """
-                        .formatted(UUID, UUID))
+                        .formatted(UUID_0, UUID_0))
                 .getAsImmutableJsonObject());
 
     public static final HostfullyLeadAndOrder LEAD_AND_ORDER =
         new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER));
 
     public static final HostfullyProperty PROPERTY =
-        new HostfullyProperty(new HostfullyPropertyId(UUID.toString()))
+        new HostfullyProperty(new HostfullyPropertyId(UUID_0.toString()))
             .withBlob(
                 JsonParser.parseString(
                         """
@@ -186,7 +186,7 @@ public final class EntityTestSupport {
   "name": "some property"
 }
                 """
-                            .formatted(UUID))
+                            .formatted(UUID_0))
                     .getAsJsonObject())
             .withLeads(ImmutableList.of(LEAD))
             .withOrders(ImmutableList.of(ORDER))
