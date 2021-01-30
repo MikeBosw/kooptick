@@ -611,7 +611,7 @@ hostfully_id
                               e -> {
                                 HostfullyProperty property = e.getKey();
                                 Realty realty = e.getValue();
-                                return wasSomethingAdded(
+                                return wasRealtyChanged(
                                     realty, existingRealtyByPropertyId.get(property.id()));
                               })
                           .forEach(
@@ -632,8 +632,8 @@ hostfully_id
                   }));
     }
 
-    private boolean wasSomethingAdded(Realty newRealty, RealtyHostfully oldRealty) {
-      return (oldRealty.realty().client().isEmpty() && newRealty.client().isPresent())
+    private boolean wasRealtyChanged(Realty newRealty, RealtyHostfully oldRealty) {
+      return (!oldRealty.realty().client().equals(newRealty.client()))
           || !oldRealty.realty().name().equals(newRealty.name())
           || oldRealty.realty().timeZoneId().isEmpty() && newRealty.timeZoneId().isPresent()
           || oldRealty.realty().disabledByVendor() != newRealty.disabledByVendor();
