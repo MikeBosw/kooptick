@@ -85,8 +85,11 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
         kooptian,
         bookingValuationByClientId: new Map(
           clients
-            .filter((c) => !!c.booking_valuation)
-            .map((c) => [c.id, bookingValuationFromKtg(be(c.booking_valuation), "validate")])
+            .filter((c) => !!c.booking_valuation_version)
+            .map((c) => [
+              c.id,
+              bookingValuationFromKtg(be(c.booking_valuation_version), "validate"),
+            ])
         ),
       }
     }
