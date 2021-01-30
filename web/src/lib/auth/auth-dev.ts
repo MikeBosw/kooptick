@@ -5,13 +5,45 @@ const HASURA_ADMIN_SECRET = `${IS_DEV ? process.env.NEXT_PUBLIC_HASURA_ADMIN_SEC
 const HASURA_USER_ID = `${IS_DEV ? process.env.NEXT_PUBLIC_HASURA_USER_ID : ""}`
 const HASURA_ROLE = `${(IS_DEV && process.env.NEXT_PUBLIC_HASURA_ROLE) || "kooptian"}`
 
-export const AUTH0_BYPASS = ALLOW_AUTH0_BYPASS &&
-  !!HASURA_ADMIN_SECRET &&
-  !!HASURA_USER_ID && {
-  username: HASURA_USER_ID,
-  secret: HASURA_ADMIN_SECRET,
-  role: HASURA_ROLE,
+type Auth0Bypass = {
+  username: string
+  secret: string
+  role: string
 }
+
+const getAuth0BypassFromEnv = (): Auth0Bypass | undefined => {
+  return (
+    (ALLOW_AUTH0_BYPASS &&
+      !!HASURA_ADMIN_SECRET &&
+      !!HASURA_USER_ID && {
+      username: HASURA_USER_ID,
+      secret: HASURA_ADMIN_SECRET,
+      role: HASURA_ROLE,
+    }) ||
+    undefined
+  )
+}
+
+const AUTH0_BYPASS_FROM_ENV = getAuth0BypassFromEnv()
+
+const getAuth0BypassFromStorage = (): Auth0Bypass | undefined => {
+  if (!process.browser) {
+    return undefined
+  }
+  const asString = window.localStorage.getItem("AUTH0_BYPASS")
+  if (!asString) {
+    return undefined
+  }
+  const asObject = JSON.parse(asString)
+  if (!asObject.username || !asObject.secret || !asObject.role) {
+    return undefined
+  }
+  return asObject as Auth0Bypass
+}
+
+const AUTH0_BYPASS_FROM_STORAGE = getAuth0BypassFromStorage()
+
+export const AUTH0_BYPASS = AUTH0_BYPASS_FROM_ENV || AUTH0_BYPASS_FROM_STORAGE
 
 export const ktgHeaders = <T>(headers: T): T | unknown =>
   (AUTH0_BYPASS && {
