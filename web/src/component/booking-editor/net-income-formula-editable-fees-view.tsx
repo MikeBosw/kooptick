@@ -1,11 +1,11 @@
 import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
-  GUEST_PAYMENT_BEFORE_FEES,
   bookingValuationCopy,
-  getEditableBookingFees,
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
+  getOverridableBookingFees,
+  GUEST_PAYMENT_GIVE_OR_TAKE,
   PAYOUT,
 } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
@@ -366,7 +366,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   </TableCell>
                 </TableRow>
               )}
-              {getEditableBookingFees(valuation, advanced)
+              {getOverridableBookingFees(valuation, advanced)
                 .sortStable((a, b) => {
                   const a_i = valuation.netIncome.expression.indexOf(a.getId())
                   const b_i = valuation.netIncome.expression.indexOf(b.getId())
@@ -395,7 +395,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                       : centsToDollarStringUnadorned(
                         valuation.computeFeeCents(f.getId(), booking, context) || 0
                       )
-                  const uneditable = f.kind === "fee-kooptian" && f.uneditable
+                  const editable = !!f.overridable
                   return (
                     <TableRow key={f.getId()}>
                       <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
@@ -411,17 +411,17 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                         <Gh left>
                           <TextFieldLikeLabel
                             wee
-                            editable={!uneditable}
+                            editable={editable}
                             numeric
                             adornWithDollar
                             disabled={isUpdating}
                             value={editedValue}
                             isEditingEvenIfBlurred={feeBeingEdited === f.getId()}
-                            onFocus={() => !uneditable && beginToEditFee(f.getId())}
+                            onFocus={() => editable && beginToEditFee(f.getId())}
                             onChange={onFeeValueChange}
                           />
                           <DatumActionWidget
-                            style={uneditable ? { visibility: "hidden" } : {}}
+                            style={editable ? {} : { visibility: "hidden" }}
                             disabled={isUpdating}
                             isEditing={feeBeingEdited === f.getId()}
                             onBeginToEdit={() => beginToEditFee(f.getId())}
@@ -436,7 +436,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
               {advanced && (
                 <TableRow>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                    {GUEST_PAYMENT_BEFORE_FEES}
+                    {GUEST_PAYMENT_GIVE_OR_TAKE}
                   </TableCell>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                     cost of reservation <i>before</i> fees

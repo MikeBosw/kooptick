@@ -3,11 +3,20 @@ import BookingValuation from "../../entity/booking-valuation"
 import Gv from "../grid/gv"
 import NetIncomeFormulaView from "./net-income-formula-view"
 import NamedFeesView from "./named-fees-view"
-import { Typography } from "@material-ui/core"
+import { Theme, Typography } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
 import Banner from "../banner/banner"
+import Gh from "../grid/gh"
+import ContainedTextButton from "../contained-text-button"
+import {
+  bookingValuationCopy,
+  createBookingValuationDefault,
+} from "../../lib/invoice/booking-computation"
+import { AlertError } from "../../lib/alerts/alerts"
+import { toSentenceCase } from "../../lib/text/text"
+import { useAlerts } from "../../lib/alerts/alerts-context"
+import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 
 const SHOW_NAMED_FEES_EDITOR = process.env.NEXT_PUBLIC_SHOW_NAMED_FEES === "true"
 
@@ -26,6 +35,21 @@ const BookingValuationView: React.FunctionComponent<{
   const [highlightNetIncome, setHighlightNetIncome] = useState(false)
   const [highlightCount, setHighlightCount] = useState(0)
   const [active, setActive] = useState<"named-fees" | "net-income-formula">()
+  const { alerter } = useAlerts()
+  const updateValuation = useUpdateBookingValuation()
+
+  const reset = () => {
+    const fromScratch = createBookingValuationDefault()
+    const newValuation = bookingValuationCopy(fromScratch, { id: valuation.id })
+    updateValuation(newValuation).catch((e) => {
+      alerter.tellKooptian(
+        e instanceof AlertError
+          ? toSentenceCase(e.message)
+          : "Oh no! An error occurred.\nPlease try again in a minute."
+      )
+    })
+  }
+
   return (
     <Gv spacious>
       {SHOW_NAMED_FEES_EDITOR && <Banner value={"Default Fees"} />}
@@ -76,6 +100,9 @@ const BookingValuationView: React.FunctionComponent<{
         setHighlight={setHighlightNetIncome}
         onBeginEdit={() => setActive("net-income-formula")}
       />
+      <Gh>
+        <ContainedTextButton onClick={reset}>Reset to Default</ContainedTextButton>
+      </Gh>
     </Gv>
   )
 }

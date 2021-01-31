@@ -23,10 +23,40 @@ Arrays.extend()
 
 // Be very careful when changing the values of these constants. They are referenced by Kooptians'
 // existing formulas, which reside in the database and don't know about your refactoring.
-export const GUEST_PAYMENT_BEFORE_FEES = "booking_cost"
+
+/** What the guest paid minus cleaning & deposit. SOMETIMES includes taxes or platform fee. */
+export const GUEST_PAYMENT_GIVE_OR_TAKE = "booking_cost"
+/** How much of the guest payment should go to a cleaning person. The Kooptian receives this. */
 export const CLEANING_FEE = "cleaning_fee"
+/** How much of the guest payment belongs to the government. The Kooptian receives this. */
+export const TAXES = "taxes"
+/** How much of the guest's payment went to a platform. This never reaches the Kooptian. */
+export const PLATFORM_FEE_PAID = "platform_fee_paid"
+export const PLATFORM_FEE_OWED = "platform_fee_owed"
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
+export const MANAGEMENT_FEE = "management_fee"
+
+/**
+ * How much $ the platform sent to the Kooptian (or client, in the case of chargeback invoicing).
+ * Note that VRBO tax payments pass through to the Kooptian (or client), unlike Airbnb.
+ * Note that Airbnb platform fees are paid by the guest, included in GUEST_PAYMENT_GIVE_OR_TAKE, and
+ * taken out before reaching the Kooptian, whereas the VRBO platform fees are not paid by the guest,
+ * are not included in GUEST_PAYMENT_GIVE_OR_TAKE, and get paid after the fact.
+ */
+const PAYOUT_FORMULA = `${GUEST_PAYMENT_GIVE_OR_TAKE} - ${PLATFORM_FEE_PAID} + ${CLEANING_FEE}`
+
+/**
+ * How much of the payout should go to the client. The platform fee is excluded because the payout
+ * never includes it. The payout *does* include taxes.
+ */
+const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${MANAGEMENT_FEE} - ${TAXES}`
+
+/**
+ * How much to charge the client for managing this booking. The payout amount includes cleaning fee
+ * and taxes, but not the platform fee.
+ */
+const MANAGEMENT_FEE_FORMULA = `(${PAYOUT} - ${CLEANING_FEE} - ${TAXES} - ${PLATFORM_FEE_OWED}) * ${MANAGEMENT_RATE}`
 
 const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
   return be(v.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)) as KooptianFee
@@ -120,7 +150,7 @@ export const bookingValuationCopy = (
   )
 }
 
-/** What the guest paid, including Airbnb's fee. */
+/** What the guest paid, including the platform's fee. */
 export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
   return (
     booking.guestPaymentCentsImaginary - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
@@ -184,10 +214,10 @@ class BookingValuationImpl implements BookingValuation {
         `one or more duplicate kooptian fee names: ${JsonSafe.stringify(namedFees)}`
       )
     }
-    if (namedFees.find((f) => f.getId() === GUEST_PAYMENT_BEFORE_FEES)) {
+    if (namedFees.find((f) => f.getId() === GUEST_PAYMENT_GIVE_OR_TAKE)) {
       throw new AlertError(
         `invalid booking valuation: ${description}`,
-        `field name "${GUEST_PAYMENT_BEFORE_FEES}" is forbidden: ${JsonSafe.stringify(namedFees)}`
+        `field name "${GUEST_PAYMENT_GIVE_OR_TAKE}" is forbidden: ${JsonSafe.stringify(namedFees)}`
       )
     }
   }
@@ -198,7 +228,7 @@ class BookingValuationImpl implements BookingValuation {
     namedFees: BookingNamedFees
   ) {
     const scope: { [k in string]: 0 } = {}
-    scope[GUEST_PAYMENT_BEFORE_FEES] = 0
+    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = 0
     namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
     namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian") {
@@ -280,7 +310,7 @@ class BookingValuationImpl implements BookingValuation {
     context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
-    scope[GUEST_PAYMENT_BEFORE_FEES] = booking ? computeGuestPaymentCents(booking) / 100 : 0
+    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -428,7 +458,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
   new BookingValuationImpl(
     true,
     "",
-    { expression: `${PAYOUT} - ${CLEANING_FEE} - management_fee` },
+    { expression: CLIENT_NET_INCOME_FORMULA },
     [
       createBookingFee({
         kind: "fee-kooptian",
@@ -438,6 +468,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         indelible: true,
         valueFormat: "dollar",
         cannotRename: true,
+        overridable: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -449,18 +480,49 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         valueFormat: "percentage",
         cannotRename: true,
       }),
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Platform Fee Paid",
+          // Nothing intelligent here, for now just use Airbnb fee as the platform fee paid, since
+          // it appears to be the only platform to behave this way.
+          expression: "airbnb_fee",
+          description: "Platform fee paid by guest, if any",
+          omitFromIncomeExplanation: true,
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "dollar",
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Platform Fee Owed",
+          // Nothing intelligent here, for now just use 0 and let people fill it in manually.
+          expression: "0",
+          description: "platform service fee owed, if any",
+          omitFromIncomeExplanation: false,
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
       createBookingFee({
         kind: "fee-kooptian",
         displayName: toSentenceCase(PAYOUT),
-        expression: `${GUEST_PAYMENT_BEFORE_FEES} - airbnb_fee + ${CLEANING_FEE}`,
-        description: "the payout amount from Airbnb",
+        expression: PAYOUT_FORMULA,
+        description: "the payout amount",
         advanced: true,
         valueFormat: "dollar",
+        overridable: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
         displayName: "Management Fee",
-        expression: `(${PAYOUT} - ${CLEANING_FEE}) * ${MANAGEMENT_RATE}`,
+        expression: MANAGEMENT_FEE_FORMULA,
         description: `(${PAYOUT} - ${CLEANING_FEE}) * ${MANAGEMENT_RATE}`,
         uneditable: true,
         valueFormat: "dollar",
@@ -475,36 +537,35 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           valueFormat: "dollar",
         }),
       },
+      {
+        ...createBookingFee({
+          kind: "fee-vendor",
+          displayName: toSentenceCase(TAXES),
+          vendorFeeName: "taxAmount",
+          description: "taxes included in payout, if any",
+          advanced: false,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
     ],
     true,
     "non-placeholder"
   )
 
-export const getEditableBookingFees = (
+export const getOverridableBookingFees = (
   valuation: BookingValuation,
   advanced?: boolean
 ): readonly BookingNamedFee[] =>
-  [...valuation.namedFees]
-    .filter((f) => advanced || !f.advanced)
-    .filter((f) => !f.omitFromIncomeExplanation)
-    .filter((f) => f.kind != "fee-kooptian" || !f.uneditable)
+  [...valuation.namedFees].filter((f) => advanced || (!f.advanced && f.overridable))
 
 /**
  * When the Kooptian overrides one (editable) fee, we don't want that affecting the other ones.
  * Copy over their existing values into override (hard-coded, constant) values.
  */
-export const cloneValuationWithHardCodedEditableFields = (
+export const cloneValuationForOverriding = (
   b: BookingComposite,
   valuationId: string
 ): BookingValuation => {
-  let valuationCopy = bookingValuationCopy(b.valuation, { id: valuationId, isDefault: false })
-  const feesToOverride = getEditableBookingFees(valuationCopy).concat([
-    be(valuationCopy.namedFees.find((f) => f.getId() === PAYOUT)),
-  ])
-  feesToOverride.forEach((f) => {
-    valuationCopy = valuationCopy.withFeeOverride(f, {
-      value: (valuationCopy.computeFeeCents(f.getId(), b, b.context) || 0) / 100,
-    })
-  })
-  return valuationCopy
+  return bookingValuationCopy(b.valuation, { id: valuationId, isDefault: false })
 }

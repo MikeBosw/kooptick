@@ -21,7 +21,7 @@ import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booki
 import BookingEditor from "../../../booking-editor/booking-editor"
 import ContainedTextButton from "../../../contained-text-button"
 import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
-import { cloneValuationWithHardCodedEditableFields } from "../../../../lib/invoice/booking-computation"
+import { cloneValuationForOverriding } from "../../../../lib/invoice/booking-computation"
 import ContainedIconButton from "../../../contained-icon-button"
 import { be } from "../../../../lib/nulls"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
@@ -74,7 +74,7 @@ const InvoiceView: React.FunctionComponent = () => {
     oldInvoice: InvoiceComposite,
     b: BookingComposite
   ): Promise<BookingComposite> => {
-    const valuationCopy = cloneValuationWithHardCodedEditableFields(b, uuid4())
+    const valuationCopy = cloneValuationForOverriding(b, uuid4())
     const newValuation = await createBookingValuation(valuationCopy)
     const newInvoice: InvoiceComposite = {
       ...oldInvoice,

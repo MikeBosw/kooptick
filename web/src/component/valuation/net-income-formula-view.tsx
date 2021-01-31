@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
-  GUEST_PAYMENT_BEFORE_FEES,
+  GUEST_PAYMENT_GIVE_OR_TAKE,
   bookingValuationCopy,
   PAYOUT,
+  createBookingValuationDefault,
 } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
@@ -40,7 +41,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
   },
   valuationTextField: {
-    width: theme.spacing() * 40,
+    width: theme.spacing() * 45,
     marginBottom: 0,
   },
   textField: {
@@ -138,7 +139,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const editNetIncome = () => {
     (valuationTextFieldRef.current as Focusable | null)?.focus()
   }
-  const saveRevenue = (expression: string) => {
+  const saveClientNetIncome = (expression: string) => {
     setEverDidAnything(true)
     const invalidChar = expression.match(FORBIDDEN_FORMULA_CHAR)
     const textFieldRef = valuationTextFieldRef.current as Focusable | null
@@ -243,7 +244,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                             return
                           }
                           e.preventDefault()
-                          saveRevenue(editText)
+                          saveClientNetIncome(editText)
                         },
                       }}
                       InputProps={{
@@ -268,7 +269,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                         isEditing={isEditing}
                         erroneous={!!formulaError}
                         onBeginToEdit={editNetIncome}
-                        onSave={() => saveRevenue(editText)}
+                        onSave={() => saveClientNetIncome(editText)}
                         onCancel={() => {
                           reviseEditText(valuation.netIncome.expression)
                           setIsEditing(false)
@@ -291,7 +292,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                             <TableRow>
                               <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
                               <TableCell className={stylez.noBorderBottom}>
-                                the payout amount from Airbnb
+                                the payout amount, minus security deposit
                               </TableCell>
                             </TableRow>
                           )}
@@ -329,7 +330,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                           {advanced && (
                             <TableRow>
                               <TableCell className={stylez.noBorderBottom}>
-                                {GUEST_PAYMENT_BEFORE_FEES}
+                                {GUEST_PAYMENT_GIVE_OR_TAKE}
                               </TableCell>
                               <TableCell className={stylez.noBorderBottom}>
                                 cost of reservation <i>before</i> fees
