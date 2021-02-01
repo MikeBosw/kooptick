@@ -534,7 +534,7 @@ ON CONFLICT (id) DO UPDATE SET management_rate = :management_rate
                                 if (existing == null) {
                                   return true;
                                 }
-                                return !existing.blob().equals(property.blob().orElseThrow());
+                                return wasRealtyChanged(existing, realtyByProperty.get(property));
                               })
                           .forEach(
                               property ->
@@ -612,7 +612,7 @@ hostfully_id
                                 HostfullyProperty property = e.getKey();
                                 Realty realty = e.getValue();
                                 return wasRealtyChanged(
-                                    realty, existingRealtyByPropertyId.get(property.id()));
+                                    existingRealtyByPropertyId.get(property.id()), realty);
                               })
                           .forEach(
                               e -> {
@@ -635,7 +635,7 @@ hostfully_id
                   }));
     }
 
-    private boolean wasRealtyChanged(Realty newRealty, RealtyHostfully oldRealty) {
+    private boolean wasRealtyChanged(RealtyHostfully oldRealty, Realty newRealty) {
       return (!oldRealty.realty().client().equals(newRealty.client()))
           || !oldRealty.realty().name().equals(newRealty.name())
           || oldRealty.realty().timeZoneId().isEmpty() && newRealty.timeZoneId().isPresent()
