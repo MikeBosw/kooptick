@@ -32,6 +32,7 @@ export const CLEANING_FEE = "cleaning_fee"
 export const TAXES = "taxes"
 /** How much of the guest's payment went to a platform. This never reaches the Kooptian. */
 export const PLATFORM_FEE_PAID = "platform_fee_paid"
+/** How much remains to be paid to the platform for this booking. */
 export const PLATFORM_FEE_OWED = "platform_fee"
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
@@ -50,7 +51,7 @@ const PAYOUT_FORMULA = `${GUEST_PAYMENT_GIVE_OR_TAKE} - ${PLATFORM_FEE_PAID} + $
  * How much of the payout should go to the client. The platform fee is excluded because the payout
  * never includes it. The payout *does* include taxes.
  */
-const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${MANAGEMENT_FEE} - ${TAXES}`
+const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${MANAGEMENT_FEE} - ${TAXES} - ${PLATFORM_FEE_OWED}`
 
 /**
  * How much to charge the client for managing this booking. The payout amount includes cleaning fee
