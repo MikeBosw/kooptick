@@ -86,7 +86,9 @@ const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: stri
         },
       ]
       valuation.namedFees
-        .filter((fee) => !fee.advanced && !fee.omitFromIncomeExplanation)
+        .filter(
+          (fee) => !fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation
+        )
         .forEach((fee) => {
           const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
           const name = `${checkInDate} ${fee.displayName}`

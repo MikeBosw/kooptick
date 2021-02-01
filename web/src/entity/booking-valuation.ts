@@ -12,6 +12,7 @@ export type KooptianFee = {
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
+  omitFromClientExplanation?: boolean
   overridable?: boolean
   overrideValue?: number
   valueFormat: "percentage" | "dollar"
@@ -29,6 +30,7 @@ export type VendorFee = {
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
+  omitFromClientExplanation?: boolean
   overridable?: boolean
   overrideValue?: number
   valueFormat: "percentage" | "dollar"

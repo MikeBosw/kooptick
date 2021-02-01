@@ -503,6 +503,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           expression: "0",
           description: "platform service fee owed, if any",
           omitFromIncomeExplanation: false,
+          omitFromClientExplanation: true,
           indelible: true,
           cannotRename: true,
           uneditable: true,

@@ -122,7 +122,11 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                     </TableRow>
                     {computeNamedFees(invoice)
                       .filter(({ fee }) => {
-                        return !fee.advanced && !fee.omitFromIncomeExplanation
+                        return (
+                          !fee.advanced &&
+                          !fee.omitFromIncomeExplanation &&
+                          !fee.omitFromClientExplanation
+                        )
                       })
                       .map(({ fee, cents }) => {
                         return (
