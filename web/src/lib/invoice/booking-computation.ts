@@ -32,7 +32,7 @@ export const CLEANING_FEE = "cleaning_fee"
 export const TAXES = "taxes"
 /** How much of the guest's payment went to a platform. This never reaches the Kooptian. */
 export const PLATFORM_FEE_PAID = "platform_fee_paid"
-export const PLATFORM_FEE_OWED = "platform_fee_owed"
+export const PLATFORM_FEE_OWED = "platform_fee"
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
 export const MANAGEMENT_FEE = "management_fee"
@@ -498,7 +498,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-kooptian",
-          displayName: "Platform Fee Owed",
+          displayName: "Platform Fee",
           // Nothing intelligent here, for now just use 0 and let people fill it in manually.
           expression: "0",
           description: "platform service fee owed, if any",

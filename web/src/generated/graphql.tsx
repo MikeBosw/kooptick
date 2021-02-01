@@ -13577,6 +13577,7 @@ export type Realty = {
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor: Scalars["Boolean"]
   readonly hostfully_id: Scalars["uuid"]
+  readonly hostfully_revision: Scalars["Int"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
@@ -13744,6 +13745,7 @@ export type RealtyAvgFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by avg() on columns of table "realty" */
@@ -13751,6 +13753,7 @@ export type RealtyAvgOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** Boolean expression to filter rows from the table "realty". All fields are combined with a logical 'AND'. */
@@ -13770,6 +13773,7 @@ export type RealtyBoolExp = {
   readonly custom_client_id?: Maybe<UuidComparisonExp>
   readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
   readonly hostfully_id?: Maybe<UuidComparisonExp>
+  readonly hostfully_revision?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
@@ -13804,6 +13808,7 @@ export type RealtyIncInput = {
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
 }
 
 /** input type for inserting data into table "realty" */
@@ -13820,6 +13825,7 @@ export type RealtyInsertInput = {
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
@@ -13837,6 +13843,7 @@ export type RealtyMaxFields = {
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13851,6 +13858,7 @@ export type RealtyMaxOrderBy = {
   readonly customCleaningFeeCents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -13866,6 +13874,7 @@ export type RealtyMinFields = {
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -13880,6 +13889,7 @@ export type RealtyMinOrderBy = {
   readonly customCleaningFeeCents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -13922,6 +13932,7 @@ export type RealtyOrderBy = {
   readonly custom_client_id?: Maybe<OrderBy>
   readonly disabled_by_vendor?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
@@ -13958,6 +13969,7 @@ export type RealtyRevision = {
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor: Scalars["Boolean"]
   readonly hostfully_id: Scalars["uuid"]
+  readonly hostfully_revision: Scalars["Int"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian?: Maybe<Kooptian>
@@ -14054,6 +14066,7 @@ export type RealtyRevisionAvgFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14062,6 +14075,7 @@ export type RealtyRevisionAvgOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14081,6 +14095,7 @@ export type RealtyRevisionBoolExp = {
   readonly custom_client_id?: Maybe<UuidComparisonExp>
   readonly disabled_by_vendor?: Maybe<BooleanComparisonExp>
   readonly hostfully_id?: Maybe<UuidComparisonExp>
+  readonly hostfully_revision?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
@@ -14117,6 +14132,7 @@ export type RealtyRevisionIncInput = {
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
 
@@ -14133,6 +14149,7 @@ export type RealtyRevisionInsertInput = {
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
@@ -14152,6 +14169,7 @@ export type RealtyRevisionMaxFields = {
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -14168,6 +14186,7 @@ export type RealtyRevisionMaxOrderBy = {
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -14185,6 +14204,7 @@ export type RealtyRevisionMinFields = {
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -14201,6 +14221,7 @@ export type RealtyRevisionMinOrderBy = {
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
   readonly custom_client_id?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -14244,6 +14265,7 @@ export type RealtyRevisionOrderBy = {
   readonly custom_client_id?: Maybe<OrderBy>
   readonly disabled_by_vendor?: Maybe<OrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
@@ -14286,6 +14308,8 @@ export enum RealtyRevisionSelectColumn {
   /** column name */
   HostfullyId = "hostfully_id",
   /** column name */
+  HostfullyRevision = "hostfully_revision",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -14310,6 +14334,7 @@ export type RealtyRevisionSetInput = {
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -14324,6 +14349,7 @@ export type RealtyRevisionStddevFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14332,6 +14358,7 @@ export type RealtyRevisionStddevOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14341,6 +14368,7 @@ export type RealtyRevisionStddevPopFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14349,6 +14377,7 @@ export type RealtyRevisionStddevPopOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14358,6 +14387,7 @@ export type RealtyRevisionStddevSampFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14366,6 +14396,7 @@ export type RealtyRevisionStddevSampOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14375,6 +14406,7 @@ export type RealtyRevisionSumFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
 
@@ -14383,6 +14415,7 @@ export type RealtyRevisionSumOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14407,6 +14440,8 @@ export enum RealtyRevisionUpdateColumn {
   /** column name */
   HostfullyId = "hostfully_id",
   /** column name */
+  HostfullyRevision = "hostfully_revision",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -14426,6 +14461,7 @@ export type RealtyRevisionVarPopFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14434,6 +14470,7 @@ export type RealtyRevisionVarPopOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14443,6 +14480,7 @@ export type RealtyRevisionVarSampFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14451,6 +14489,7 @@ export type RealtyRevisionVarSampOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14460,6 +14499,7 @@ export type RealtyRevisionVarianceFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly custom_cleaning_fee_cents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14468,6 +14508,7 @@ export type RealtyRevisionVarianceOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly custom_cleaning_fee_cents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
 }
 
@@ -14492,6 +14533,8 @@ export enum RealtySelectColumn {
   /** column name */
   HostfullyId = "hostfully_id",
   /** column name */
+  HostfullyRevision = "hostfully_revision",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -14512,6 +14555,7 @@ export type RealtySetInput = {
   readonly custom_client_id?: Maybe<Scalars["uuid"]>
   readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -14524,6 +14568,7 @@ export type RealtyStddevFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev() on columns of table "realty" */
@@ -14531,6 +14576,7 @@ export type RealtyStddevOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** aggregate stddev_pop on columns */
@@ -14539,6 +14585,7 @@ export type RealtyStddevPopFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_pop() on columns of table "realty" */
@@ -14546,6 +14593,7 @@ export type RealtyStddevPopOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** aggregate stddev_samp on columns */
@@ -14554,6 +14602,7 @@ export type RealtyStddevSampFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by stddev_samp() on columns of table "realty" */
@@ -14561,6 +14610,7 @@ export type RealtyStddevSampOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** aggregate sum on columns */
@@ -14569,6 +14619,7 @@ export type RealtySumFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
 }
 
 /** order by sum() on columns of table "realty" */
@@ -14576,6 +14627,7 @@ export type RealtySumOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** update columns of table "realty" */
@@ -14599,6 +14651,8 @@ export enum RealtyUpdateColumn {
   /** column name */
   HostfullyId = "hostfully_id",
   /** column name */
+  HostfullyRevision = "hostfully_revision",
+  /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
@@ -14614,6 +14668,7 @@ export type RealtyVarPopFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_pop() on columns of table "realty" */
@@ -14621,6 +14676,7 @@ export type RealtyVarPopOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** aggregate var_samp on columns */
@@ -14629,6 +14685,7 @@ export type RealtyVarSampFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by var_samp() on columns of table "realty" */
@@ -14636,6 +14693,7 @@ export type RealtyVarSampOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** aggregate variance on columns */
@@ -14644,6 +14702,7 @@ export type RealtyVarianceFields = {
   readonly cleaningFeeCents?: Maybe<Scalars["Float"]>
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly customCleaningFeeCents?: Maybe<Scalars["Float"]>
+  readonly hostfully_revision?: Maybe<Scalars["Float"]>
 }
 
 /** order by variance() on columns of table "realty" */
@@ -14651,6 +14710,7 @@ export type RealtyVarianceOrderBy = {
   readonly cleaningFeeCents?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
   readonly customCleaningFeeCents?: Maybe<OrderBy>
+  readonly hostfully_revision?: Maybe<OrderBy>
 }
 
 /** subscription root */
