@@ -1100,7 +1100,21 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
   }
 
   private static boolean isBookingChanged(
-      FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
+      FromDb.BookingHostfully existing, FromDb.BookingHostfully currentWithOrWithoutOrder) {
+    FromDb.BookingHostfully current;
+    if (existing.order().isPresent() && currentWithOrWithoutOrder.order().isEmpty()) {
+      // This happens because Hostfully doesn't return orders for cancelled bookings when you make a
+      // call to api.hostfully.com/v2/orders?propertyUid=<propertyUid>. Kooptians will have to edit
+      // cancellations manually for now anyway, so it's probably ok for the time being not to
+      // refresh each order booking by booking, which would eat up all the API rate limit.
+      current =
+          new FromDb.BookingHostfully(
+              currentWithOrWithoutOrder.booking(),
+              currentWithOrWithoutOrder.lead(),
+              existing.order());
+    } else {
+      current = currentWithOrWithoutOrder;
+    }
     HostfullyBookingNormalized normalizedExisting = normalizedBooking(existing);
     HostfullyBookingNormalized normalizedCurrent = normalizedBooking(current);
     boolean isChanged = !normalizedExisting.equals(normalizedCurrent);
@@ -1108,11 +1122,6 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
           "change in booking's order blob had no impact on booking; had %s, now %s",
           existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
-    }
-    if (existing.order().isPresent() && current.order().isEmpty()) {
-      logger.atSevere().log(
-          "booking that previously had order blob now has none; lead uid: %s",
-          existing.lead().id().value());
     }
     if (existing
         .lead()

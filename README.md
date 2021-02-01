@@ -25,7 +25,8 @@
 * How are new clients handled?
 * Button for refreshing management fee on invoice page - but only when data has changed 
 
-### Details
+### Fine-grained todos
+* consider refreshing orders for cancelled bookings manually one time. right now they are skipped.
 * during first-time setup, have the Kooptian define cleaning fee for each realty that lacks one
 * port management rate stuff to the new valuation context approach
 * Scour the filthy, filthy data. What is this booking? 78fed9d4-391f-4f1b-a3c3-12d3fae42fd2
