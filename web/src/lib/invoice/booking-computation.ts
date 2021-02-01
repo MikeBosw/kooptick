@@ -502,8 +502,6 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           // Nothing intelligent here, for now just use 0 and let people fill it in manually.
           expression: "0",
           description: "platform service fee owed, if any",
-          omitFromIncomeExplanation: false,
-          omitFromClientExplanation: true,
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -524,7 +522,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         kind: "fee-kooptian",
         displayName: "Management Fee",
         expression: MANAGEMENT_FEE_FORMULA,
-        description: `(${PAYOUT} - ${CLEANING_FEE}) * ${MANAGEMENT_RATE}`,
+        description: MANAGEMENT_FEE_FORMULA,
         uneditable: true,
         valueFormat: "dollar",
       }),
