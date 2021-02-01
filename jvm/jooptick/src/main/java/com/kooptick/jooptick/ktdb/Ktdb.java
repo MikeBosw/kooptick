@@ -683,9 +683,12 @@ hostfully_id
                       newBookingByLeadId.entrySet().stream()
                           .filter(
                               e -> {
-                                var oldBooking =
+                                Optional<FromDb.BookingHostfully> oldBooking =
                                     Optional.ofNullable(existingBookingByLeadId.get(e.getKey()));
-                                var newBooking = e.getValue();
+                                FromDb.BookingHostfully newBooking = e.getValue();
+                                if (oldBooking.isEmpty()) {
+                                  return true;
+                                }
                                 return leadsDiffer(oldBooking, newBooking);
                               })
                           .forEach(
@@ -1098,7 +1101,9 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
 
   private static boolean isBookingChanged(
       FromDb.BookingHostfully existing, FromDb.BookingHostfully current) {
-    boolean isChanged = !normalizedBooking(existing).equals(normalizedBooking(current));
+    HostfullyBookingNormalized normalizedExisting = normalizedBooking(existing);
+    HostfullyBookingNormalized normalizedCurrent = normalizedBooking(current);
+    boolean isChanged = !normalizedExisting.equals(normalizedCurrent);
     if (!isChanged && !existing.order().equals(current.order())) {
       logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
           "change in booking's order blob had no impact on booking; had %s, now %s",
@@ -1108,6 +1113,15 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       logger.atSevere().log(
           "booking that previously had order blob now has none; lead uid: %s",
           existing.lead().id().value());
+    }
+    if (existing
+        .lead()
+        .id()
+        .value()
+        .equals(UUID.fromString("08db028f-5112-462c-ab63-ec5de04bcb58"))) {
+      logger.atInfo().log(
+          "debugging lead %s: isChanged: %s, normalized existing and current: %s, %s",
+          isChanged, normalizedExisting, normalizedCurrent);
     }
     return isChanged;
   }
