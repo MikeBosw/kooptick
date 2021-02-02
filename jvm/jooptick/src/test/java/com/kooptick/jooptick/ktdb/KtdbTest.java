@@ -339,8 +339,35 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     var vanilla = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), PROPERTY.blob().orElseThrow());
     ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
     assertThat(ktdb.getRealtyHostfully(PROPERTY.id())).hasValue(vanilla);
+    var property =
+        PROPERTY.withBlob(
+            PROPERTY
+                .blob()
+                .orElseThrow()
+                .withProperty("new info", 5)
+                .withProperty("name", "hallo"));
+    var expected =
+        new FromDb.RealtyHostfully(
+            REALTY.withName("hallo"), PROPERTY.id(), property.blob().orElseThrow());
+
+    ktdb.upsertRealties(ImmutableMap.of(property, REALTY.withName("hallo")));
+    Optional<FromDb.RealtyHostfully> result = ktdb.getRealtyHostfully(PROPERTY.id());
+    int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
+    int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
+
+    assertThat(result).hasValue(expected);
+    assertThat(resultKooptickRealtyRevisions).isEqualTo(2);
+    assertThat(resultHostfullyRealtyRevisions).isEqualTo(2);
+  }
+
+  @Test
+  void upsertRealties_changedPropertyBlobButNotRealty_nothingUpdated() {
+    assertThat(ktdb.getRealtiesHostfully()).isEmpty();
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    var expected = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), PROPERTY.blob().orElseThrow());
+    ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
+    assertThat(ktdb.getRealtyHostfully(PROPERTY.id())).hasValue(expected);
     var property = PROPERTY.withBlob(PROPERTY.blob().orElseThrow().withProperty("new info", 5));
-    var expected = new FromDb.RealtyHostfully(REALTY, PROPERTY.id(), property.blob().orElseThrow());
 
     ktdb.upsertRealties(ImmutableMap.of(property, REALTY));
     Optional<FromDb.RealtyHostfully> result = ktdb.getRealtyHostfully(PROPERTY.id());
@@ -349,7 +376,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
 
     assertThat(result).hasValue(expected);
     assertThat(resultKooptickRealtyRevisions).isEqualTo(1);
-    assertThat(resultHostfullyRealtyRevisions).isEqualTo(2);
+    assertThat(resultHostfullyRealtyRevisions).isEqualTo(1);
   }
 
   @Test

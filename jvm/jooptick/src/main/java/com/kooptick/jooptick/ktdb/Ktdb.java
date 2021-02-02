@@ -534,7 +534,8 @@ ON CONFLICT (id) DO UPDATE SET management_rate = :management_rate
                                 if (existing == null) {
                                   return true;
                                 }
-                                return wasRealtyChanged(existing, realtyByProperty.get(property));
+                                return wasRealtyChanged(existing, realtyByProperty.get(property))
+                                    && !existing.blob().equals(property.blob().orElseThrow());
                               })
                           .forEach(
                               property ->
