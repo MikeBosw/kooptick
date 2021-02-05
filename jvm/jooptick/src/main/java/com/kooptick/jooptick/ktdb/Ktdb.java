@@ -953,9 +953,13 @@ SELECT b.id AS id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
   l.blob::text AS lead_blob
-FROM hostfully_booking_lead l
-INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
+FROM hostfully_booking_lead_revision l
+INNER JOIN booking b
+  ON b.hostfully_lead_id = l.hostfully_id
+  AND b.hostfully_lead_revision = l.revision
+LEFT OUTER JOIN hostfully_booking_order_revision o
+  ON b.hostfully_lead_id = o.hostfully_lead_id
+  AND b.hostfully_order_revision = o.revision
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE r.kooptian_id = :kooptian_id
@@ -980,9 +984,13 @@ SELECT b.id AS id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
   l.blob::text AS lead_blob
-FROM hostfully_booking_lead l
-INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
+FROM hostfully_booking_lead_revision l
+INNER JOIN booking b
+  ON b.hostfully_lead_id = l.hostfully_id
+  AND b.hostfully_lead_revision = l.revision
+LEFT OUTER JOIN hostfully_booking_order_revision o
+  ON b.hostfully_lead_id = o.hostfully_lead_id
+  AND b.hostfully_order_revision = o.revision
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE r.kooptian_id = :kooptian_id
@@ -1021,9 +1029,13 @@ SELECT b.id AS id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
   l.blob::text AS lead_blob
-FROM hostfully_booking_lead l
-INNER JOIN booking b ON b.hostfully_lead_id = l.hostfully_id
-LEFT OUTER JOIN hostfully_booking_order o ON b.hostfully_lead_id = o.hostfully_lead_id
+FROM hostfully_booking_lead_revision l
+INNER JOIN booking b
+  ON b.hostfully_lead_id = l.hostfully_id
+  AND b.hostfully_lead_revision = l.revision
+LEFT OUTER JOIN hostfully_booking_order_revision o
+  ON b.hostfully_lead_id = o.hostfully_lead_id
+  AND b.hostfully_order_revision = o.revision
 INNER JOIN realty r ON b.realty_id = r.id
 INNER JOIN kooptian k ON r.kooptian_id = k.id
 WHERE l.hostfully_id = :lead_id

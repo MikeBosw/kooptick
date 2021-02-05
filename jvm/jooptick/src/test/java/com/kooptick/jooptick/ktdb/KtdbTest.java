@@ -189,7 +189,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   }
 
   @Test
-  void upsertBookings_unchangedLeadImpactfullyAlteredOrder_orderUpdated() {
+  void upsertBookings_unchangedLeadImpactfullyAlteredOrder_orderAndBookingUpdated() {
     assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
     ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
     ktdb.upsertRealties(ImmutableMap.of(PROPERTY, REALTY));
@@ -199,7 +199,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         .hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
     HostfullyOrder modified =
         new HostfullyOrder(
-            ORDER.orderId(), LEAD.id(), ORDER.blob().withProperty("extraGuestFeeAmount", "123.45"));
+            ORDER.orderId(), LEAD.id(), ORDER.blob().withProperty("total", "1023.45"));
 
     ktdb.upsertBookings(
         REALTY, ImmutableMap.of(new HostfullyLeadAndOrder(LEAD, Optional.of(modified)), BOOKING));
