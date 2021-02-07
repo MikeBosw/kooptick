@@ -2,7 +2,7 @@ import Client from "../../../../entity/client"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { useCreateInvoice, useInvoices } from "../../../../lib/data/invoice-ops"
+import { KooptianInvoices, useCreateInvoice, useInvoices } from "../../../../lib/data/invoice-ops"
 import { useRouter } from "next/router"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import InvoiceComposite from "../../../../entity/invoice-composite"
@@ -19,6 +19,7 @@ import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuatio
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { be } from "../../../../lib/nulls"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
+import { KtgResultWithData } from "../../../../lib/ktg/ktg"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -32,6 +33,15 @@ const useStyles = makeStyles(() => ({
     height: "57vh",
   },
 }))
+
+const getNextInvoiceName = (invoices: KtgResultWithData<KooptianInvoices>) => {
+  const pastInvoiceNames = new Set(invoices.data.invoices.map((i) => i.name))
+  let invoiceNum = pastInvoiceNames.size
+  do {
+    invoiceNum += 1
+  } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
+  return `Invoice ${invoiceNum}`
+}
 
 const CreateInvoicePage: React.FunctionComponent = () => {
   const classes = useStyles()
@@ -66,7 +76,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
       return
     }
     const direction = prefs.data.invoices.directions.disbursement ? "disbursement" : "chargeback"
-    const name = `Invoice ${(invoices.data.invoices.length || 0) + 1}`
+    const name = getNextInvoiceName(invoices)
     const invoiceValuation = be(
       valuations.data.valuations.find((v) => v.formula.direction === direction)
     )
