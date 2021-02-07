@@ -44,6 +44,11 @@ const INIT_REALTIES = gql`
         id
         start_ts
         end_ts
+        status
+        guest_first_name
+        guest_last_name
+        revenue_cents
+        named_fees
         hostfully_booking_lead_version {
           hostfully_id
           revision
@@ -95,6 +100,11 @@ const STREAM_REALTIES = gql`
         id
         start_ts
         end_ts
+        status
+        guest_first_name
+        guest_last_name
+        revenue_cents
+        named_fees
         hostfully_booking_lead_version {
           hostfully_id
           revision

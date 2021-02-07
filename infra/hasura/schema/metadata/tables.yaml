@@ -533,7 +533,7 @@
       manual_configuration:
         remote_table:
           schema: public
-          name: booking
+          name: booking_revision
         column_mapping:
           hostfully_id: hostfully_lead_id
           revision: hostfully_lead_revision

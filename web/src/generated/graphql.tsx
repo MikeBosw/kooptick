@@ -4089,9 +4089,9 @@ export type HostfullyBookingLeadRevision = {
   readonly __typename?: "hostfully_booking_lead_revision"
   readonly blob: Scalars["jsonb"]
   /** An array relationship */
-  readonly booking_versions: ReadonlyArray<Booking>
+  readonly booking_versions: ReadonlyArray<BookingRevision>
   /** An aggregated array relationship */
-  readonly booking_versions_aggregate: BookingAggregate
+  readonly booking_versions_aggregate: BookingRevisionAggregate
   readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
   readonly revision: Scalars["Int"]
@@ -4105,20 +4105,20 @@ export type HostfullyBookingLeadRevisionBlobArgs = {
 
 /** columns and relationships of "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionBookingVersionsArgs = {
-  distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
+  distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<BookingOrderBy>>
-  where?: Maybe<BookingBoolExp>
+  order_by?: Maybe<ReadonlyArray<BookingRevisionOrderBy>>
+  where?: Maybe<BookingRevisionBoolExp>
 }
 
 /** columns and relationships of "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionBookingVersionsAggregateArgs = {
-  distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
+  distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
   offset?: Maybe<Scalars["Int"]>
-  order_by?: Maybe<ReadonlyArray<BookingOrderBy>>
-  where?: Maybe<BookingBoolExp>
+  order_by?: Maybe<ReadonlyArray<BookingRevisionOrderBy>>
+  where?: Maybe<BookingRevisionBoolExp>
 }
 
 /** aggregated selection of "hostfully_booking_lead_revision" */
@@ -4193,7 +4193,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly _not?: Maybe<HostfullyBookingLeadRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<HostfullyBookingLeadRevisionBoolExp>>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly booking_versions?: Maybe<BookingBoolExp>
+  readonly booking_versions?: Maybe<BookingRevisionBoolExp>
   readonly hostfully_id?: Maybe<UuidComparisonExp>
   readonly import_ts?: Maybe<TimestamptzComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
@@ -4229,7 +4229,7 @@ export type HostfullyBookingLeadRevisionIncInput = {
 /** input type for inserting data into table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  readonly booking_versions?: Maybe<BookingArrRelInsertInput>
+  readonly booking_versions?: Maybe<BookingRevisionArrRelInsertInput>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -4295,7 +4295,7 @@ export type HostfullyBookingLeadRevisionOnConflict = {
 /** ordering options when selecting data from "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionOrderBy = {
   readonly blob?: Maybe<OrderBy>
-  readonly booking_versions_aggregate?: Maybe<BookingAggregateOrderBy>
+  readonly booking_versions_aggregate?: Maybe<BookingRevisionAggregateOrderBy>
   readonly hostfully_id?: Maybe<OrderBy>
   readonly import_ts?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
@@ -16947,7 +16947,16 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
               readonly booking_version?: Maybe<
                 { readonly __typename?: "booking_revision" } & Pick<
                   BookingRevision,
-                  "id" | "revision" | "end_ts" | "start_ts"
+                  | "id"
+                  | "revision"
+                  | "revision_ts"
+                  | "end_ts"
+                  | "start_ts"
+                  | "status"
+                  | "guest_first_name"
+                  | "guest_last_name"
+                  | "revenue_cents"
+                  | "named_fees"
                 > & {
                     readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
@@ -17073,7 +17082,16 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
               readonly booking_version?: Maybe<
                 { readonly __typename?: "booking_revision" } & Pick<
                   BookingRevision,
-                  "id" | "revision" | "end_ts" | "start_ts"
+                  | "id"
+                  | "revision"
+                  | "revision_ts"
+                  | "end_ts"
+                  | "start_ts"
+                  | "status"
+                  | "guest_first_name"
+                  | "guest_last_name"
+                  | "revenue_cents"
+                  | "named_fees"
                 > & {
                     readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
@@ -17196,7 +17214,16 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
               readonly booking_version?: Maybe<
                 { readonly __typename?: "booking_revision" } & Pick<
                   BookingRevision,
-                  "id" | "revision" | "end_ts" | "start_ts"
+                  | "id"
+                  | "revision"
+                  | "revision_ts"
+                  | "end_ts"
+                  | "start_ts"
+                  | "status"
+                  | "guest_first_name"
+                  | "guest_last_name"
+                  | "revenue_cents"
+                  | "named_fees"
                 > & {
                     readonly realty_version?: Maybe<
                       { readonly __typename?: "realty_revision" } & Pick<
@@ -17327,7 +17354,16 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
                   readonly booking_version?: Maybe<
                     { readonly __typename?: "booking_revision" } & Pick<
                       BookingRevision,
-                      "id" | "revision" | "end_ts" | "start_ts"
+                      | "id"
+                      | "revision"
+                      | "revision_ts"
+                      | "end_ts"
+                      | "start_ts"
+                      | "status"
+                      | "guest_first_name"
+                      | "guest_last_name"
+                      | "revenue_cents"
+                      | "named_fees"
                     > & {
                         readonly realty_version?: Maybe<
                           { readonly __typename?: "realty_revision" } & Pick<
@@ -17549,7 +17585,17 @@ export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
           >
         >
         readonly bookings: ReadonlyArray<
-          { readonly __typename?: "booking" } & Pick<Booking, "id" | "start_ts" | "end_ts"> & {
+          { readonly __typename?: "booking" } & Pick<
+            Booking,
+            | "id"
+            | "start_ts"
+            | "end_ts"
+            | "status"
+            | "guest_first_name"
+            | "guest_last_name"
+            | "revenue_cents"
+            | "named_fees"
+          > & {
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
@@ -17595,7 +17641,17 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
           >
         >
         readonly bookings: ReadonlyArray<
-          { readonly __typename?: "booking" } & Pick<Booking, "id" | "start_ts" | "end_ts"> & {
+          { readonly __typename?: "booking" } & Pick<
+            Booking,
+            | "id"
+            | "start_ts"
+            | "end_ts"
+            | "status"
+            | "guest_first_name"
+            | "guest_last_name"
+            | "revenue_cents"
+            | "named_fees"
+          > & {
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
@@ -18373,8 +18429,14 @@ export const InitInvoicesDocument = gql`
         booking_version {
           id
           revision
+          revision_ts
           end_ts
           start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
           realty_version {
             address
             name
@@ -18510,8 +18572,14 @@ export const StreamInvoicesDocument = gql`
         booking_version {
           id
           revision
+          revision_ts
           end_ts
           start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
           realty_version {
             address
             name
@@ -18637,8 +18705,14 @@ export const GetInvoiceDocument = gql`
         booking_version {
           id
           revision
+          revision_ts
           end_ts
           start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
           realty_version {
             address
             name
@@ -18781,8 +18855,14 @@ export const CreateInvoiceDocument = gql`
           booking_version {
             id
             revision
+            revision_ts
             end_ts
             start_ts
+            status
+            guest_first_name
+            guest_last_name
+            revenue_cents
+            named_fees
             realty_version {
               address
               name
@@ -19373,6 +19453,11 @@ export const InitRealtiesDocument = gql`
         id
         start_ts
         end_ts
+        status
+        guest_first_name
+        guest_last_name
+        revenue_cents
+        named_fees
         hostfully_booking_lead_version {
           hostfully_id
           revision
@@ -19462,6 +19547,11 @@ export const StreamRealtiesDocument = gql`
         id
         start_ts
         end_ts
+        status
+        guest_first_name
+        guest_last_name
+        revenue_cents
+        named_fees
         hostfully_booking_lead_version {
           hostfully_id
           revision

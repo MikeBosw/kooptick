@@ -1148,8 +1148,8 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     return isChanged;
   }
 
-  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully existing) {
-    return new HostfullyLeadAndOrder(existing.lead(), existing.order()).normalized();
+  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
+    return new HostfullyLeadAndOrder(booking.lead(), booking.order()).normalized();
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}

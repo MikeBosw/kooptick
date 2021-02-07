@@ -166,27 +166,31 @@ const BatchReviewView: React.FunctionComponent<{
       )
       .reduce((a, b) => a.concat(b), [])
   )
+  const clientById = new Map<string, Client>()
+  Array.from(bookingsInRange.keys()).forEach((client) => {
+    clientById.set(client.id, client)
+  })
 
   const meta = InvoiceCompositeMeta.create()
   const defaultInvoiceValuation = be(invoiceValuations.filter((v) => v.isDefault).first())
   let invoiceNum = nextInvoiceNum
-  const bookingsSelectedByClient = new Map<Client, BookingComposite[]>()
+  const bookingsSelectedByClientId = new Map<string, BookingComposite[]>()
   bookingsSelected.forEach((booking) => {
     const client = be(clientByBookingId.get(booking.id))
-    const bookingsInSelection = bookingsSelectedByClient.get(client) || []
+    const bookingsInSelection = bookingsSelectedByClientId.get(client.id) || []
     bookingsInSelection.push(booking)
-    bookingsSelectedByClient.set(client, bookingsInSelection)
+    bookingsSelectedByClientId.set(client.id, bookingsInSelection)
   })
-  const invoices = Array.from(bookingsSelectedByClient).map(([client, bookings]) => {
+  const invoices = Array.from(bookingsSelectedByClientId).map(([clientId, bookings]) => {
     do {
       invoiceNum += 1
     } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
-
-    return toInvoice(`Invoice ${invoiceNum}`, client, bookings, defaultInvoiceValuation, meta)
+    const client = clientById.get(clientId)
+    return toInvoice(`Invoice ${invoiceNum}`, be(client), bookings, defaultInvoiceValuation, meta)
   })
   const invoiceCount = invoices.length
   const doCreate = () => {
-    console.log("will create invoices:", invoices)
+    console.log("would create invoices:", invoices)
     setIsCreating(true)
     createInvoiceBatch(invoices, defaultInvoiceValuation, defaultBookingValuation)
       .then(() => {

@@ -72,8 +72,14 @@ const INIT_INVOICES = gql`
         booking_version {
           id
           revision
+          revision_ts
           end_ts
           start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
           realty_version {
             address
             name
@@ -171,8 +177,14 @@ const STREAM_INVOICES = gql`
         booking_version {
           id
           revision
+          revision_ts
           end_ts
           start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
           realty_version {
             address
             name
@@ -269,8 +281,14 @@ const QUERY_ONE = gql`
         booking_version {
           id
           revision
+          revision_ts
           end_ts
           start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
           realty_version {
             address
             name
@@ -381,8 +399,14 @@ const CREATE_ONE = gql`
           booking_version {
             id
             revision
+            revision_ts
             end_ts
             start_ts
+            status
+            guest_first_name
+            guest_last_name
+            revenue_cents
+            named_fees
             realty_version {
               address
               name
@@ -695,7 +719,7 @@ export const useCreateInvoiceBatch = (): ((
       throw new Error("could not create invoice: " + JsonSafe.stringify(errors))
     }
     const result = data?.insert_invoice?.affected_rows
-    if (result !== invoices.length) {
+    if (result === 0 && invoices.length > 0) {
       console.error(`tried to create ${invoices.length} invoice(s) but created ${result} instead`)
     }
     return invoices
