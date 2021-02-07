@@ -76,4 +76,33 @@ FROM hostfully_realty_revision
 WHERE (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_realty_revisions_in_use)
   AND (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_realty_revisions_latest);
 
+WITH client_revisions_in_use_rr AS (
+    SELECT cr.id, cr.revision
+    FROM realty_revision rr
+             INNER JOIN client_revision cr
+                        ON rr.client_id = cr.id AND rr.client_revision = cr.revision
+), client_revisions_in_use_ir AS (
+    SELECT cr.id, cr.revision
+    FROM invoice_revision ir
+             INNER JOIN client_revision cr
+                        ON ir.client_id = cr.id AND ir.client_revision = cr.revision
+),
+     client_revisions_latest AS (
+         SELECT id, max(revision)
+         from client_revision
+         GROUP BY id
+     )
+DELETE
+FROM client_revision
+WHERE (id, revision) NOT IN (SELECT * FROM client_revisions_in_use_rr)
+  AND (id, revision) NOT IN (SELECT * FROM client_revisions_in_use_ir)
+  AND (id, revision) NOT IN (SELECT * FROM client_revisions_latest);
+
+WITH hostfully_client_revisions_latest AS (
+    SELECT hostfully_id, max(revision) FROM hostfully_client_revision GROUP BY hostfully_id
+)
+DELETE
+FROM hostfully_client_revision
+WHERE (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_client_revisions_latest);
+
 COMMIT;
