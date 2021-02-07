@@ -44,7 +44,9 @@ import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
+import com.worthworth.scaffold.common.json.Json;
 import com.worthworth.scaffold.common.time.WallClock;
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -450,20 +452,19 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                   (owner, client) ->
                       z.useTransaction(
                           ht -> {
-                            ht.createUpdate(
-                                    """
-INSERT INTO hostfully_client (hostfully_id, blob)
-VALUES (:hostfully_id, :blob::jsonb)
-ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb;\
-""")
-                                .bind("hostfully_id", owner.id().value())
-                                .bind("blob", owner.blob().toString())
-                                .execute();
                             var existing =
                                 ht
                                     .createQuery(
                                         """
-SELECT c.id FROM hostfully_client
+SELECT c.id,
+  c.first_name,
+  c.last_name,
+  c.email,
+  c.mailing_address,
+  c.phone_number,
+  c.hostfully_id,
+  c.management_rate
+ FROM hostfully_client
 INNER JOIN client c on hostfully_client.hostfully_id = c.hostfully_id
 INNER JOIN kooptian k on c.kooptian_id = k.id
 WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
@@ -473,10 +474,33 @@ WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
                                     .bind("first_name", client.firstName())
                                     .bind("last_name", client.lastName())
                                     .bind("email", client.email())
-                                    .mapTo(UUID.class)
+                                    .map(
+                                        row ->
+                                            new Client(
+                                                row.getColumn("id", UUID.class),
+                                                row.getColumn("first_name", String.class),
+                                                row.getColumn("last_name", String.class),
+                                                row.getColumn("email", String.class),
+                                                row.getColumn("mailing_address", String.class),
+                                                row.getColumn("phone_number", String.class),
+                                                Optional.ofNullable(
+                                                    row.getColumn(
+                                                        "management_rate", BigDecimal.class))))
                                     .stream()
                                     .findFirst();
-                            UUID clientId = existing.orElse(client.id());
+                            if (existing.isPresent() && existing.get().equals(client)) {
+                              return;
+                            }
+                            ht.createUpdate(
+                                    """
+INSERT INTO hostfully_client (hostfully_id, blob)
+VALUES (:hostfully_id, :blob::jsonb)
+ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb;\
+""")
+                                .bind("hostfully_id", owner.id().value())
+                                .bind("blob", owner.blob().toString())
+                                .execute();
+                            UUID clientId = existing.orElse(client).id();
                             ht.createUpdate(
                                     """
 INSERT INTO client (
@@ -853,11 +877,14 @@ WHERE client.kooptian_id = :kooptian_id
                                   r.getString("last_name"),
                                   r.getString("email"),
                                   r.getString("mailing_address"),
-                                  r.getString("phone_number")),
+                                  r.getString("phone_number"),
+                                  Optional.ofNullable(r.getBigDecimal("management_rate"))),
                               new HostfullyOwner(
                                   new HostfullyOwnerId(r.getString("hostfully_id")),
                                   Optional.ofNullable(r.getBigDecimal("management_rate")),
-                                  JsonParser.parseString(r.getString("blob")).getAsJsonObject())))
+                                  Json.toImmutable(
+                                      JsonParser.parseString(r.getString("blob"))
+                                          .getAsJsonObject()))))
                   .collect(toImmutableMap(co -> co.owner, co -> co.client)));
     }
 
@@ -1051,7 +1078,7 @@ AND r.kooptian_id = :kooptian_id
     private Optional<Client> getClient(Handle h, UUID clientId) {
       return h.createQuery(
               """
-SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number
+SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, management_rate
 FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE kooptian_id = :kooptian_id AND id = :client_id
 """)
@@ -1065,7 +1092,8 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       r.getString("last_name"),
                       r.getString("email"),
                       r.getString("mailing_address"),
-                      r.getString("phone_number")))
+                      r.getString("phone_number"),
+                      Optional.ofNullable(r.getBigDecimal("management_rate"))))
           .findOne();
     }
 

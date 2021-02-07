@@ -18,6 +18,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.worthworth.scaffold.common.error.HumanReadableException;
 import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -114,7 +115,7 @@ final class HostfullyClient {
       if (owners.size() == 0) {
         return Optional.empty();
       }
-      return Optional.of(new HostfullyOwner(owners.get(0).getAsJsonObject()));
+      return Optional.of(new HostfullyOwner(Json.toImmutable(owners.get(0).getAsJsonObject())));
     }
 
     public HostfullyProperty getPropertyWithBlob(HostfullyProperty property)
@@ -132,7 +133,7 @@ final class HostfullyClient {
           http.get("/owners?agencyUid=%s".formatted(agency.id().value()), credentials)
               .getAsJsonArray();
       return Streams.stream(blob)
-          .map(b -> new HostfullyOwner(b.getAsJsonObject()))
+          .map(b -> new HostfullyOwner(Json.toImmutable(b.getAsJsonObject())))
           .collect(toImmutableSet());
     }
   }

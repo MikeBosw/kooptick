@@ -45,10 +45,24 @@ public final class EntityTestSupport {
   public static final Kooptian SOMEBODY = new Kooptian(UUID_0, "somebody", "kooptian");
 
   public static final Client CLIENT =
-      new Client(UUID_0, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
+      new Client(
+          UUID_0,
+          "Client",
+          "Clientson",
+          "client.clientson@kooptick.com",
+          "",
+          "",
+          Optional.of(new BigDecimal("0.2")));
 
   public static final Client CLIENT_ALT =
-      new Client(UUID_1, "Client", "Clientson", "client.clientson@kooptick.com", "", "");
+      new Client(
+          UUID_1,
+          "Client",
+          "Clientson",
+          "client.clientson@kooptick.com",
+          "",
+          "",
+          Optional.of(new BigDecimal("0.15")));
 
   public static final ZoneId TIME_ZONE = ZoneId.of("America/Chicago");
 
@@ -124,23 +138,24 @@ public final class EntityTestSupport {
         new HostfullyOwner(
             new HostfullyOwnerId(UUID_0.toString()),
             Optional.of(new BigDecimal("0.2")),
-            JsonParser.parseString(
-                    """
-  {"uid": "%s", "commissionRate": 80}
-                              """
-                        .formatted(UUID_0))
-                .getAsJsonObject());
+            Json.toImmutable(
+                JsonParser.parseString(
+                        """
+{"uid": "%s", "commissionRate": 80}
+                          """
+                            .formatted(UUID_0))
+                    .getAsJsonObject()));
 
     public static final HostfullyOwner OWNER_ALT =
         new HostfullyOwner(
             new HostfullyOwnerId(UUID_1.toString()),
             Optional.of(new BigDecimal("0.15")),
-            JsonParser.parseString(
-                    """
-  {"uid": "%s", "commissionRate": 85}
-                              """
-                        .formatted(UUID_1))
-                .getAsJsonObject());
+            Json.toImmutable(
+                JsonParser.parseString(
+                        """
+{"uid": "%s", "commissionRate": 85}
+              """.formatted(UUID_1))
+                    .getAsJsonObject()));
 
     public static final HostfullyOwnerOrNobody OWNER_KNOWN =
         new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER));

@@ -21,10 +21,12 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.EntityTestSupport;
+import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
@@ -94,6 +96,41 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     assertThat(result).hasValue(new FromDb.BookingHostfully(BOOKING, LEAD, Optional.of(ORDER)));
     assertThat(resultLeadRevisions).isEqualTo(1);
     assertThat(resultOrderRevisions).isEqualTo(1);
+  }
+
+  @Test
+  void upsertClients_success() {
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+
+    ImmutableMap<HostfullyOwner, Client> result = ktdb.getClientsHostfully();
+
+    assertThat(result).containsExactlyEntriesIn(ImmutableMap.of(OWNER, CLIENT));
+  }
+
+  @Test
+  void upsertClients_hostfullyBlobInsignificantlyAltered_noEffect() {
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    ktdb.upsertClients(
+        ImmutableMap.of(new HostfullyOwner(OWNER.blob().withProperty("irrelevant", 5)), CLIENT));
+
+    ImmutableMap<HostfullyOwner, Client> result = ktdb.getClientsHostfully();
+
+    assertThat(result).containsExactlyEntriesIn(ImmutableMap.of(OWNER, CLIENT));
+  }
+
+  @Test
+  void upsertClients_hostfullyBlobSignificantlyAltered_noEffect() {
+    assertThat(ktdb.getBookingHostfully(LEAD.id())).isEmpty();
+    ktdb.upsertClients(ImmutableMap.of(OWNER, CLIENT));
+    var expectedClient = CLIENT_ALT.cloneWithId(CLIENT.id());
+    var expectedOwner = new HostfullyOwner(OWNER.blob().withProperty("commissionRate", 85));
+    ktdb.upsertClients(ImmutableMap.of(expectedOwner, expectedClient));
+
+    ImmutableMap<HostfullyOwner, Client> result = ktdb.getClientsHostfully();
+
+    assertThat(result).containsExactlyEntriesIn(ImmutableMap.of(expectedOwner, expectedClient));
   }
 
   @Test
