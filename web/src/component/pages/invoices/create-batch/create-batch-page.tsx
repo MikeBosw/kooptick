@@ -72,6 +72,7 @@ const getBookingsInRange = (
   }
   const nClientRealtyBookings: ClientRealtyBookings[] = data.realties
     .filter((r) => !!r.client)
+    .filter((r) => !r.realty.archived)
     .map(({ realty, client, bookings }) => ({
       realty,
       client: be(client),
