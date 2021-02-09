@@ -43,7 +43,7 @@ public final class CorsFilter implements ContainerRequestFilter, ContainerRespon
     if (env == Env.PROD && !ACCEPTABLE_PROD_ORIGINS.contains(origin)) {
       return;
     }
-    logger.atFine().log("adding CORS headers to response to %s", origin);
+    logger.atInfo().log("adding CORS headers to response to %s", origin);
     res.getHeaders().add("Access-Control-Allow-Origin", origin);
     res.getHeaders().add("Access-Control-Allow-Headers", "Content-Type,Authorization");
     res.getHeaders().add("Access-Control-Allow-Credentials", "true");
@@ -52,7 +52,7 @@ public final class CorsFilter implements ContainerRequestFilter, ContainerRespon
   @Override
   public void filter(ContainerRequestContext req) {
     if (isPreflightRequest(req)) {
-      logger.atFine().log(
+      logger.atInfo().log(
           "received a CORS sniff from origin=%s",
           Strings.nullToEmpty(req.getHeaderString("Origin")));
       req.abortWith(Response.ok().build());
