@@ -5,8 +5,11 @@ export const be = <T>(value?: T | null | undefined): T => {
   return value
 }
 
-export const beOrElse = <T>(value: T | null | undefined, fallback: T): T => {
+export const beOrElse = <T>(value: T | null | undefined, fallback: T, name?: string): T => {
   if (value === null || value === undefined) {
+    if (name) {
+      console.log(`${name} was nullish; falling back to ${fallback}`)
+    }
     return fallback
   }
   return value

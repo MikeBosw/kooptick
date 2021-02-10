@@ -47,7 +47,10 @@ export const invoiceFromKtg = (
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
       const prefs = be(i.client_version?.kooptian).prefs as KooptianPrefs
-      const managementRate = be(i.client_version).management_rate || prefs.clients.managementRate
+      const managementRate = beOrElse(
+        be(i.client_version).management_rate,
+        prefs.clients.managementRate
+      )
       const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
       const { vendorCleaningFeeCents } = realty
       const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)

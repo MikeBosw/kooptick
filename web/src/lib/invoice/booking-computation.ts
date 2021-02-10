@@ -332,11 +332,11 @@ class BookingValuationImpl implements BookingValuation {
       if (f.kind !== "fee-kooptian" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
-      if (f.getId() === CLEANING_FEE && context?.cleaningFeeCents) {
+      if (f.getId() === CLEANING_FEE && context?.cleaningFeeCents !== undefined) {
         scope[f.getId()] = context.cleaningFeeCents / 100
         return
       }
-      if (f.getId() === MANAGEMENT_RATE && context?.managementRate) {
+      if (f.getId() === MANAGEMENT_RATE && context?.managementRate !== undefined) {
         scope[f.getId()] = context.managementRate
         return
       }
