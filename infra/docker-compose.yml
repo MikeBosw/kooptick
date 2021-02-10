@@ -8,6 +8,24 @@ services:
       - ${EXPOSED_KTDB_PORT}:5432
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
+  ktdb-proxy:
+    ports:
+      - "5432:5432"
+    build:
+      context: ./proxy
+      dockerfile: Dockerfile
+    volumes:
+      - ${HOME}/.ssh:/home/src/app/ssh:ro
+      - ./proxy/ssh-proxy.sh:/scripts/ssh-proxy.sh
+    environment:
+      PROXY: ${DB_PROXY}
+      LOCAL_PORT: 5432
+      ENDPOINT_PORT: 5432
+      ENDPOINT_HOST: ${DB_HOST}
+    networks:
+      default:
+        aliases:
+          - ktdb
   hasura:
     build:
       context: ./hasura/docker
