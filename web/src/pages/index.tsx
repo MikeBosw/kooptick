@@ -31,6 +31,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   spacerMid: {
     background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, transparent 30%, transparent 70%, ${theme.palette.background.default} 100%)`,
   },
+  spacerBottom: {
+    background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, transparent 30%)`,
+  },
   backgroundSecondary: {
     background: theme.palette.secondary.light,
   },
@@ -169,7 +172,7 @@ const SignedOutElement: React.FunctionComponent = () => {
           Compute invoice amounts automatically.
         </div>
       </div>
-      <div className={classes.spacerMid} style={{ height: "28vh", width: "100vw" }} />
+      <div className={classes.spacerBottom} style={{ height: "12vh", width: "100vw" }} />
     </Grid>
   )
 }
