@@ -39,7 +39,11 @@ const useStyles = makeStyles((theme: Theme) => ({
     height: "calc(100vh - 150px)",
     width: "100vw",
     overflowY: "scroll",
-    // background: "rgba(144, 88, 150, .1)"
+  },
+  middleGridWithoutHeader: {
+    height: "calc(100vh - 50px)",
+    width: "100vw",
+    overflowY: "scroll",
   },
   floatingRight: {
     position: "absolute",
@@ -55,6 +59,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   layout: {
     margin: theme.spacing() * 4,
   },
+  layoutNoHeader: {},
   contentInsideLayout: {
     height: "100%",
   },
@@ -134,7 +139,7 @@ const Layout: React.FunctionComponent<{
       showLoadingOverlay={!showFullScreenLoading && showOverlayLoading}
     >
       <WhenReady loading={showFullScreenLoading || (authIsMissing && loadingAuth)}>
-        <span className={classes.layout}>
+        <span className={showLoggedInFrame ? classes.layout : classes.layoutNoHeader}>
           {!authIsMissing && children}
           {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
         </span>
@@ -162,7 +167,7 @@ const Main: React.FunctionComponent<{
           header
             ? {}
             : {
-              borderBottom: "rgba(0, 0, 0, 0) solid 1px",
+              display: "none",
             }
         }
       >
@@ -185,7 +190,7 @@ const Main: React.FunctionComponent<{
           direction={"column"}
           alignContent={"center"}
           alignItems={"center"}
-          className={classes.mainGrid}
+          className={header ? classes.mainGrid : classes.mainGridWithoutHeader}
           justify={"center"}
           spacing={0}
         >
@@ -193,7 +198,7 @@ const Main: React.FunctionComponent<{
             <Grid
               container
               direction={"row"}
-              className={classes.middleGrid}
+              className={header ? classes.middleGrid : classes.middleGridWithoutHeader}
               spacing={0}
               justify={"center"}
               alignContent={"stretch"}
