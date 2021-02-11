@@ -18,11 +18,14 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const Logo: React.FunctionComponent = () => {
+const Logo: React.FunctionComponent<{ landing?: boolean }> = ({ landing }) => {
   const classes = useStyles()
   return (
     <h1 className={stylez.title}>
-      <span className={joinTheTruthy([stylez.fun, classes.logoText])}>
+      <span
+        style={landing ? { fontWeight: 600 } : { fontWeight: 300 }}
+        className={joinTheTruthy([stylez.fun, classes.logoText])}
+      >
         <span className={classes.secondary}>K</span>
         <span className={classes.secondary}>o</span>
         <span className={classes.secondary}>o</span>

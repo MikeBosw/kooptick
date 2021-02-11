@@ -60,7 +60,7 @@ const SignedOutElement: React.FunctionComponent = () => {
   }, [auth.loading])
   return (
     <span>
-      <Logo />
+      <Logo landing />
 
       <p className={styles.spacer}>
         <div style={{ height: "10px" }}>&nbsp;</div>
