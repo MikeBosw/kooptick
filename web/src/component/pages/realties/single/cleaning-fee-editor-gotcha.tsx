@@ -56,7 +56,6 @@ const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty
           label={"Cleaning Fee"}
         />
         <ContainedIconButton
-          color={"secondary"}
           onClick={() => {
             setShowCleaningFeeExplanation(true)
           }}

@@ -62,7 +62,6 @@ const ManagementRateEditorGotcha: React.FunctionComponent<{ client: Client }> = 
           label={"Management Rate"}
         />
         <ContainedIconButton
-          color={"secondary"}
           onClick={() => {
             setShowManagementRateExplanation(true)
           }}
