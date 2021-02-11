@@ -23,6 +23,9 @@ export const useLoadingRouterWithLoadingKey = (
     if (started) {
       return
     }
+    if (router.asPath === goTo) {
+      return
+    }
     setStarted(true)
     setLoading(true)
     let stillMounted = true
@@ -36,7 +39,7 @@ export const useLoadingRouterWithLoadingKey = (
       stillMounted = false
       console.log(`loading-router goTo(${goTo}): unmounting`)
     }
-  }, [goTo, started])
+  }, [goTo, started, router.asPath])
   return {
     goToRoute: (path) => setGoTo(path),
   }
