@@ -25,14 +25,32 @@ const useStyles = makeStyles((theme: Theme) => ({
   caption: {
     height: theme.spacing() * 2.625,
   },
-  cursorEnabled: {
+  cursorEnabledPrimary: {
     cursor: "pointer",
     "&:hover": {
       color: theme.palette.primary.main,
     },
   },
+  cursorEnabledSecondary: {
+    cursor: "pointer",
+    "&:hover": {
+      color: theme.palette.secondary.main,
+    },
+  },
+  cursorEnabledAlt: {
+    cursor: "pointer",
+    "&:hover": {
+      color: "black",
+    },
+  },
   cursorDisabled: {
     cursor: "default",
+  },
+  primaryBackground: {
+    background: theme.palette.primary.main,
+  },
+  secondaryBackground: {
+    background: theme.palette.secondary.light,
   },
 }))
 
@@ -60,14 +78,22 @@ const ContainedIconButton: React.FunctionComponent<{
 }) => {
   const classes = useStyles()
   const buttonClass = wee ? classes.squareButtonWee : classes.squareButton
-  const cursorClass = disabled ? classes.cursorDisabled : classes.cursorEnabled
+  const backgroundClass =
+    color === "secondary" ? classes.secondaryBackground : classes.primaryBackground
+  const cursorClass = disabled
+    ? classes.cursorDisabled
+    : color === "primary"
+      ? classes.cursorEnabledPrimary
+      : color === "secondary"
+        ? classes.cursorEnabledSecondary
+        : classes.cursorEnabledAlt
   return (
     <div style={style} className={joinTheTruthy([classes.container, cursorClass])}>
       <Button
         size={"small"}
         variant={"contained"}
         color={color || "primary"}
-        className={joinTheTruthy([buttonClass, className])}
+        className={joinTheTruthy([buttonClass, className, backgroundClass])}
         disabled={disabled}
         disableElevation={disableElevation}
         onClick={onClick}

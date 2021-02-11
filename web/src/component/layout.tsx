@@ -1,5 +1,5 @@
-import React, { FunctionComponent, useEffect, useState } from "react"
-import { makeStyles } from "@material-ui/core/styles"
+import React, { FunctionComponent, useEffect } from "react"
+import { darken, fade, makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
@@ -7,16 +7,16 @@ import stylez from "../styles/Home.module.css"
 import Logo from "./logo"
 import { SignOutLink } from "./sign-in-up-out-link"
 import WhenReady from "./when-ready"
-import { Grid, LinearProgress } from "@material-ui/core"
+import { Grid, LinearProgress, Theme } from "@material-ui/core"
 import { useRouter } from "next/router"
 import { useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
 import { ArrowBack, ListAlt, Settings } from "@material-ui/icons"
 import Gh from "./grid/gh"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
-import { Motion, PlainStyle, spring } from "react-motion"
+import { joinTheTruthy } from "../lib/text/text"
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles((theme: Theme) => ({
   mainGrid: {
     width: "100vw",
     height: "calc(100vh - 150px)",
@@ -55,6 +55,15 @@ const useStyles = makeStyles((theme) => ({
   navButtons: {
     padding: theme.spacing(),
   },
+  footer: {
+    width: "100%",
+    height: "50px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    background: darken(theme.palette.primary.dark, 0.5),
+    borderTop: `${fade(theme.palette.secondary.main, 0.1)} solid 1px`,
+  },
 }))
 
 const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className }) => {
@@ -82,7 +91,7 @@ const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }
   return (
     <div className={`${className} ${classes.navButtons}`}>
       <Gh>
-        <ContainedIconButton disabled={isHome} color={"secondary"}>
+        <ContainedIconButton disabled={isHome}>
           <ArrowBack onClick={router.back} />
         </ContainedIconButton>
       </Gh>
@@ -190,11 +199,13 @@ const Main: React.FunctionComponent<{
           </Grid>
         </Grid>
       </main>
-      <footer className={stylez.footer}>
+      <footer className={joinTheTruthy([stylez.footer, classes.footer])}>
         {signOutButton ? (
           <SignOutLink />
         ) : (
-          footerText || "An intuitive app for simplifying property management."
+          <span style={{ color: "white" }}>
+            {footerText || "Automating invoices for property managers."}
+          </span>
         )}
       </footer>
     </div>

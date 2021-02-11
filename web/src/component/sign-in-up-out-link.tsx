@@ -5,6 +5,18 @@ import { useAuth } from "../lib/auth/auth-context"
 import { KtLink } from "./kt-link"
 import { Link, Typography } from "@material-ui/core"
 
+import { lighten, makeStyles } from "@material-ui/core/styles"
+import { Theme } from "@material-ui/core"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  signOutLink: {
+    color: lighten("#2aa8b6", 0.66),
+  },
+  loginStatus: {
+    color: "white",
+  },
+}))
+
 export const SignInUpLink: FunctionComponent<
   { up: true; in?: undefined | false } | { in: true; up?: undefined | false }
 > = ({ up }) => {
@@ -26,6 +38,7 @@ export const SignInUpLink: FunctionComponent<
 }
 
 export const SignOutLink: FunctionComponent = () => {
+  const classes = useStyles()
   const { auth, kooptian } = useAuth()
   const [isSignedIn, setIsSignedIn] = useState(false)
   // this effect shouldn't be necessary but there is a bug somewhere that is causing React to fail
@@ -42,6 +55,7 @@ export const SignOutLink: FunctionComponent = () => {
   return (
     <div>
       <Link
+        className={classes.signOutLink}
         style={
           isSignedIn
             ? {
@@ -61,7 +75,9 @@ export const SignOutLink: FunctionComponent = () => {
         Sign Out
       </Link>
       <div>
-        <Typography variant={"caption"}>{kooptian?.email || "Loading..."}</Typography>
+        <Typography className={classes.loginStatus} variant={"caption"}>
+          {kooptian?.email || "loading..."}
+        </Typography>
       </div>
     </div>
   )

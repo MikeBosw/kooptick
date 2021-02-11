@@ -6,7 +6,7 @@ import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import { useImportStream } from "../lib/data/integration-ops"
 import WhenReady from "../component/when-ready"
-import { Fade } from "@material-ui/core"
+import { Divider, Fade } from "@material-ui/core"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 
 function Home(): JSX.Element {
@@ -62,15 +62,18 @@ const SignedOutElement: React.FunctionComponent = () => {
     <span>
       <Logo />
 
-      <p className={styles.spacer} />
+      <p className={styles.spacer}>
+        <div style={{ height: "10px" }}>&nbsp;</div>
+        <Divider />
+      </p>
 
       <p className={styles.description}>Invoicing for Airbnb with Hostfully.</p>
 
-      <p className={styles.description}>Save hours of time, every week.</p>
+      <p className={styles.description}>Time is money.</p>
 
       <Fade in={!loading && !auth.kooptian}>
         <p className={styles.description}>
-          <SignInUpLink up /> to try it out, or <SignInUpLink in />.
+          <SignInUpLink up /> or <SignInUpLink in />
         </p>
       </Fade>
     </span>

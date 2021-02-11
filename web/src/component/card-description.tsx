@@ -21,7 +21,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     borderBottom: "solid 1px rgba(0, 0, 0, 0)",
   },
   cardHeaderContrastingText: {
-    color: theme.palette.getContrastText(theme.palette.secondary.light),
+    color: "black",
   },
 }))
 

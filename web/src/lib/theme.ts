@@ -7,10 +7,10 @@ export const MIDPOINT_COLOR = "#905896"
 const theme = createMuiTheme({
   palette: {
     primary: {
-      main: "#4352a9",
+      main: "#03727e",
     },
     secondary: {
-      main: "#dd5d82",
+      main: "#D52B0F",
     },
     error: {
       main: red.A400,

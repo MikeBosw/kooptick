@@ -22,6 +22,10 @@ export default class SuperDuperWrapper extends Document {
             href="https://fonts.googleapis.com/css?family=Modak:300,400,500,700"
             rel="stylesheet"
           />
+          <link
+            href="https://fonts.googleapis.com/css?family=Raleway:300,400,500,700"
+            rel="stylesheet"
+          />
         </Head>
         <body>
           <Main />

@@ -157,7 +157,6 @@ const InvoiceView: React.FunctionComponent = () => {
               <Gh left>
                 <ContainedIconButton
                   wee
-                  color={"secondary"}
                   onClick={() => {
                     const showSelectBookingsNow = !showSelectBookings
                     setShowSelectBookings(showSelectBookingsNow)
@@ -254,7 +253,6 @@ const InvoiceView: React.FunctionComponent = () => {
               <Gh left>
                 <ContainedIconButton
                   wee
-                  color={"secondary"}
                   disabled={isUpdatingActivities}
                   onClick={() => {
                     const showSelectAdjustmentsNow = !showSelectAdjustments

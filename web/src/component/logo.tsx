@@ -1,12 +1,36 @@
 import React from "react"
 import stylez from "../styles/Home.module.css"
 
+import { makeStyles } from "@material-ui/core/styles"
+import { Theme } from "@material-ui/core"
+import { joinTheTruthy } from "../lib/text/text"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  primary: {
+    color: theme.palette.primary.main,
+  },
+  secondary: {
+    color: theme.palette.secondary.main,
+  },
+  logoText: {
+    fontSize: "4rem",
+    textShadow: "1px 1px 0 rgba(0, 0, 0, 0.1), 2px 2px 0 rgba(0, 0, 0, 0.1);",
+  },
+}))
+
 const Logo: React.FunctionComponent = () => {
+  const classes = useStyles()
   return (
     <h1 className={stylez.title}>
-      <span className={stylez.fun}>
-        <span className={stylez.ktblue}>Koop</span>
-        <span className={stylez.ktpink}>tick</span>
+      <span className={joinTheTruthy([stylez.fun, classes.logoText])}>
+        <span className={classes.secondary}>K</span>
+        <span className={classes.secondary}>o</span>
+        <span className={classes.secondary}>o</span>
+        <span className={classes.secondary}>p</span>
+        <span className={classes.secondary}>t</span>
+        <span className={classes.secondary}>i</span>
+        <span className={classes.secondary}>c</span>
+        <span className={classes.secondary}>k</span>
       </span>
     </h1>
   )

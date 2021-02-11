@@ -26,6 +26,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   invoiceActionBox: {
     width: theme.spacing() * 45,
   },
+  archiveButton: {
+    background: theme.palette.primary.dark,
+  },
+  restoreButton: {
+    background: theme.palette.secondary.light,
+  },
 }))
 
 const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
@@ -64,6 +70,7 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   }
   const Icon = visible ? Archive : RestoreFromTrash
   const color = visible ? "primary" : "secondary"
+  const className = visible ? classes.archiveButton : classes.restoreButton
   const destroy: MouseEventHandler = (e) => {
     e.stopPropagation()
     setShowDestroyConfirmation(true)
@@ -91,6 +98,7 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
         <ContainedIconButton
           disabled={updating}
           wee
+          className={className}
           color={color}
           caption={caption}
           onClick={action}
@@ -183,7 +191,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   <span />
                   <Gh>
                     <ContainedTextButton
-                      color={"secondary"}
+                      color={"primary"}
                       onClick={() => goToRoute("/invoices/create-batch")}
                     >
                       New Batch
@@ -214,7 +222,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   <span />
                   <Gh>
                     <ContainedTextButton
-                      color={"secondary"}
+                      color={"primary"}
                       onClick={() => goToRoute("/invoices/create")}
                     >
                       New Single

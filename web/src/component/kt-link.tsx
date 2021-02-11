@@ -2,11 +2,18 @@ import React, { CSSProperties, MouseEventHandler } from "react"
 import { Button, ButtonProps, Link as MuiLink, Theme } from "@material-ui/core"
 import Link from "next/link"
 import { makeStyles } from "@material-ui/core/styles"
+import { joinTheTruthy } from "../lib/text/text"
 
 const styles = (theme: Theme) => ({
   ktLink: {
     cursor: "pointer",
     fontWeight: 500,
+  },
+  primary: {
+    color: theme.palette.primary.main,
+  },
+  secondary: {
+    color: theme.palette.secondary.main,
   },
   ktLinkLoading: {
     cursor: "wait",
@@ -60,14 +67,17 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   style,
 }) => {
   const classes = useStyles()
+  const className = loading
+    ? classes.ktLinkLoading
+    : joinTheTruthy([classes.ktLink, color === "secondary" ? classes.secondary : classes.primary])
   return (
-    <span style={style} className={loading ? classes.ktLinkLoading : classes.ktLink}>
+    <span style={style} className={className}>
       <Link href={href}>
         <MuiLink
           underline={loading ? "none" : "hover"}
           onClick={loading ? undefined : onClick}
           color={color || "primary"}
-          className={loading ? classes.ktLinkLoading : classes.ktLink}
+          className={className}
         >
           {children}
         </MuiLink>
