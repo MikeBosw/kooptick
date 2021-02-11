@@ -14,6 +14,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   logoText: {
     fontSize: "4rem",
+    fontWeight: 300,
     textShadow: "1px 1px 0 rgba(0, 0, 0, 0.1), 2px 2px 0 rgba(0, 0, 0, 0.1);",
   },
 }))
@@ -23,7 +24,7 @@ const Logo: React.FunctionComponent<{ landing?: boolean }> = ({ landing }) => {
   return (
     <h1 className={stylez.title}>
       <span
-        style={landing ? { fontWeight: 600 } : { fontWeight: 300 }}
+        style={landing ? { fontSize: "4.5rem" } : {}}
         className={joinTheTruthy([stylez.fun, classes.logoText])}
       >
         <span className={classes.secondary}>K</span>

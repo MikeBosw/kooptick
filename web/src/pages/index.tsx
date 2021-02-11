@@ -62,14 +62,14 @@ const SignedOutElement: React.FunctionComponent = () => {
     <span>
       <Logo landing />
 
-      <p className={styles.spacer}>
+      <p className={styles.spacer} style={{ width: "400px" }}>
         <div style={{ height: "10px" }}>&nbsp;</div>
         <Divider />
       </p>
 
       <p className={styles.description}>Invoicing for Airbnb with Hostfully.</p>
 
-      <p className={styles.description}>Time is money.</p>
+      <p className={styles.description}>Time is money. Save it.</p>
 
       <Fade in={!loading && !auth.kooptian}>
         <p className={styles.description}>

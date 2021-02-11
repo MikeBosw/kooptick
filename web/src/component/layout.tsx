@@ -204,7 +204,7 @@ const Main: React.FunctionComponent<{
           <SignOutLink />
         ) : (
           <span style={{ color: "white" }}>
-            {footerText || "Automating invoices for property managers."}
+            {footerText || "Invoices for impatient property managers."}
           </span>
         )}
       </footer>
