@@ -6,7 +6,7 @@ import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   primaryBackground: {
-    background: theme.palette.primary.main,
+    background: theme.palette.primary.light,
   },
   secondaryBackground: {
     background: theme.palette.secondary.light,
