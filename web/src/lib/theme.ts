@@ -16,7 +16,7 @@ const theme = createMuiTheme({
       main: red.A400,
     },
     background: {
-      default: "#fff",
+      default: "rgba(250, 245, 240, 0.2)",
     },
   },
 })

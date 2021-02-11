@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useEffect } from "react"
-import { darken, fade, makeStyles } from "@material-ui/core/styles"
+import { darken, fade, lighten, makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
@@ -17,6 +17,12 @@ import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  background: {
+    background: theme.palette.background.default,
+  },
+  backgroundLight: {
+    background: lighten(theme.palette.background.default, 0.5),
+  },
   mainGrid: {
     width: "100vw",
     height: "calc(100vh - 150px)",
@@ -148,7 +154,10 @@ const Main: React.FunctionComponent<{
   return (
     <div className={stylez.container}>
       <header
-        className={stylez.header}
+        className={joinTheTruthy([
+          stylez.header,
+          header ? classes.backgroundLight : classes.background,
+        ])}
         style={
           header
             ? {}
@@ -170,7 +179,7 @@ const Main: React.FunctionComponent<{
           variant={"indeterminate"}
         />
       )}
-      <main>
+      <main className={classes.background}>
         <Grid
           container
           direction={"column"}
