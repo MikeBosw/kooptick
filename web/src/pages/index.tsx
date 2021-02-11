@@ -110,7 +110,7 @@ const SignedOutElement: React.FunctionComponent = () => {
       </span>
       <div>
         <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
-          <span style={{ width: "200px" }}>Coming Soon</span>
+          <span style={{ width: "200px" }}>Now in Beta</span>
         </span>
         <div className={classes.spacer} style={{ height: "calc(35vh - 100px)" }} />
         <div
