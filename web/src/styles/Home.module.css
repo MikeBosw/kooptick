@@ -26,7 +26,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  border-bottom: rgba(5, 164, 181, 0.25) solid 1px;
+  border-bottom: rgba(0, 0, 0, 0.15) solid 1px;
 }
 
 .headerBorderless {
