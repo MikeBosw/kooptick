@@ -157,12 +157,15 @@ const SignedOutElement: React.FunctionComponent = () => {
         </div>
       </div>
       <div className={classes.spacerMid} style={{ height: "28vh", width: "100vw" }} />
-      <div className={classes.backgroundMain} style={{ paddingTop: "5vh", paddingBottom: "0" }}>
+      <div
+        className={classes.backgroundMain}
+        style={{ width: "100vw", paddingTop: "5vh", paddingBottom: "0" }}
+      >
         <div style={{ textAlign: "center" }}>
           <img
             src={"kt-demo-example.png"}
             alt={"invoice editor example"}
-            style={{ maxWidth: "80%", maxHeight: "80%" }}
+            style={{ minWidth: "400px", width: "60%", maxWidth: "900px" }}
           />
         </div>
         <div
