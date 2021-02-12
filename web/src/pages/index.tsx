@@ -12,7 +12,9 @@ import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
 import { joinTheTruthy } from "../lib/text/text"
 
-import { darken, fade, makeStyles } from "@material-ui/core/styles"
+import { makeStyles } from "@material-ui/core/styles"
+import { DateRangePicker } from "react-dates"
+import moment, { Moment } from "moment"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -37,6 +39,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   backgroundSecondary: {
     background: theme.palette.secondary.light,
   },
+  noOverflowX: {
+    overflowX: "hidden",
+  },
 }))
 
 function Home(): JSX.Element {
@@ -48,7 +53,19 @@ function Home(): JSX.Element {
 }
 
 const HomeElement = (): JSX.Element => {
+  const classes = useStyles()
   const { kooptian } = useAuth()
+  const [didUpdateBody, setDidUpdateBody] = useState(false)
+  useEffect(() => {
+    if (didUpdateBody) {
+      return
+    }
+    if (!process.browser) {
+      return
+    }
+    setDidUpdateBody(true)
+    document.body.className = kooptian ? "" : classes.noOverflowX
+  }, [kooptian, didUpdateBody])
   return kooptian ? <SignedInElement /> : <SignedOutElement />
 }
 
@@ -82,6 +99,36 @@ const SignedInElement: React.FunctionComponent = () => {
   )
 }
 
+const DateRangeDemo: React.FunctionComponent = () => {
+  const initialVisibleMonth: () => Moment = () => moment().subtract(1, "month")
+  const startDate = initialVisibleMonth().set("date", 1)
+  const endDate = initialVisibleMonth().add(1, "month").set("date", 1).subtract(1, "day")
+
+  return (
+    <Gh>
+      <Gv>
+        <div style={{ height: "45vh" }} />
+        <div style={{ pointerEvents: "none" }}>
+          <DateRangePicker
+            initialVisibleMonth={initialVisibleMonth}
+            startDate={startDate}
+            endDate={endDate}
+            startDateId={"demo-date-range-start"}
+            endDateId={"demo-date-range-end"}
+            numberOfMonths={1}
+            onDatesChange={() => undefined}
+            onFocusChange={() => undefined}
+            focusedInput={"endDate"}
+            isOutsideRange={() => false}
+            openDirection={"up"}
+            readOnly
+          />
+        </div>
+      </Gv>
+    </Gh>
+  )
+}
+
 const SignedOutElement: React.FunctionComponent = () => {
   const classes = useStyles()
   const auth = useAuth()
@@ -89,94 +136,139 @@ const SignedOutElement: React.FunctionComponent = () => {
   useEffect(() => {
     setLoading(auth.loading)
   }, [auth.loading])
+
   return (
-    <Grid
-      container
-      direction={"column"}
-      alignContent={"flex-start"}
-      alignItems={"center"}
-      justify={"flex-start"}
-      className={classes.backgroundDark}
-      style={{}}
-    >
-      <span
-        className={classes.backgroundSecondary}
-        style={{
-          width: "100vw",
-          height: "0px",
-        }}
-      >
-        &nbsp;
+    <div>
+      <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
+        <span style={{ width: "200px" }}>Now in Beta</span>
       </span>
-      <div>
-        <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
-          <span style={{ width: "200px" }}>Now in Beta</span>
-        </span>
-        <div className={classes.spacer} style={{ height: "calc(35vh - 100px)" }} />
-        <div
-          className={classes.backgroundMain}
+      <Grid
+        container
+        direction={"column"}
+        alignContent={"flex-start"}
+        alignItems={"center"}
+        justify={"flex-start"}
+        className={classes.backgroundDark}
+        style={{}}
+      >
+        <span
+          className={classes.backgroundSecondary}
           style={{
-            width: "100vw",
-            paddingTop: "4vh",
-            paddingBottom: "1vh",
+            width: "100%",
+            height: "0px",
           }}
         >
-          <Logo landing />
-          <Gh>
-            <p className={styles.spacer} style={{ width: "400px" }}>
-              <div style={{ height: "14px" }}>&nbsp;</div>
-              <Divider />
-            </p>
-          </Gh>
-          <Gv>
-            <div
-              style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-              className={styles.description}
-            >
-              Invoicing for Airbnb with Hostfully.
-            </div>
-
-            <div
-              style={{ marginBlockStart: "0", marginBlockEnd: "0" }}
-              className={styles.description}
-            >
-              Time is money. Save yours.
-            </div>
-
-            <Fade in={!loading && !auth.kooptian}>
+          &nbsp;
+        </span>
+        <div style={{ minWidth: "400px", padding: 0 }}>
+          <div className={classes.spacer} style={{ height: "calc(35vh - 100px)" }} />
+          <div
+            className={classes.backgroundMain}
+            style={{
+              width: "100vw",
+              paddingTop: "4vh",
+              paddingBottom: "1vh",
+              paddingLeft: 0,
+              paddingRight: 0,
+            }}
+          >
+            <Logo landing />
+            <div style={{ maxWidth: "calc(100vw - 4px)" }}>
               <Gh>
+                <p className={styles.spacer} style={{ width: "400px" }}>
+                  <div style={{ height: "14px" }}>&nbsp;</div>
+                  <Divider />
+                </p>
+              </Gh>
+              <Gv>
                 <div
-                  style={{ marginBlockStart: "1em", marginBlockEnd: "1em" }}
+                  style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
                   className={styles.description}
                 >
-                  <SignInUpLink up /> or <SignInUpLink in />
+                  Invoicing for Airbnb with Hostfully.
                 </div>
-              </Gh>
-            </Fade>
-          </Gv>
+
+                <div
+                  style={{ marginBlockStart: "0", marginBlockEnd: "0" }}
+                  className={styles.description}
+                >
+                  Time is money. Save yours.
+                </div>
+
+                <Fade in={!loading && !auth.kooptian}>
+                  <Gh>
+                    <div
+                      style={{ marginBlockStart: "1em", marginBlockEnd: "1em" }}
+                      className={styles.description}
+                    >
+                      <SignInUpLink up /> or <SignInUpLink in />
+                    </div>
+                  </Gh>
+                </Fade>
+              </Gv>
+            </div>
+          </div>
         </div>
-      </div>
-      <div className={classes.spacerMid} style={{ height: "28vh", width: "100vw" }} />
-      <div
-        className={classes.backgroundMain}
-        style={{ width: "100vw", paddingTop: "5vh", paddingBottom: "0" }}
-      >
-        <div style={{ textAlign: "center" }}>
-          <img
-            src={"kt-demo-example.png"}
-            alt={"invoice editor example"}
-            style={{ minWidth: "400px", width: "60%", maxWidth: "900px" }}
-          />
-        </div>
+        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
         <div
-          style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-          className={styles.description}
+          className={classes.backgroundMain}
+          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
         >
-          Compute invoice amounts automatically.
+          <div style={{ textAlign: "center" }}>
+            <img
+              src={"kt-demo-example.png"}
+              alt={"invoice editor example"}
+              style={{ minWidth: "450px", width: "60%", maxWidth: "900px" }}
+            />
+          </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={styles.description}
+          >
+            Compute invoice amounts automatically.
+          </div>
         </div>
-      </div>
-      <div className={classes.spacerBottom} style={{ height: "12vh", width: "100vw" }} />
-    </Grid>
+        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
+        <div
+          className={classes.backgroundMain}
+          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
+        >
+          <DateRangeDemo />
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={styles.description}
+          >
+            Create multiple invoices at once.
+          </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={styles.description}
+          >
+            Bookings are picked up and included.
+          </div>
+        </div>
+        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
+        <div
+          className={classes.backgroundMain}
+          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <img
+              src={"branding-demo-trimmed.png"}
+              alt={"branding example"}
+              style={{ minWidth: "450px", width: "60%", maxWidth: "900px" }}
+            />
+          </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={styles.description}
+          >
+            Brand invoices for PDF download.
+          </div>
+        </div>
+        <div className={classes.spacerBottom} style={{ height: "12vh", width: "100%" }} />
+      </Grid>
+    </div>
   )
 }
 
