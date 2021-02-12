@@ -263,7 +263,7 @@ const SignedOutElement: React.FunctionComponent = () => {
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
             className={styles.description}
           >
-            Brand invoices for PDF download.
+            Brand your invoices for PDF download.
           </div>
         </div>
         <div className={classes.spacerBottom} style={{ height: "12vh", width: "100%" }} />
