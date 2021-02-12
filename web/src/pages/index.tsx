@@ -256,7 +256,7 @@ const SignedOutElement: React.FunctionComponent = () => {
             <img
               src={"branding-demo-trimmed.png"}
               alt={"branding example"}
-              style={{ minWidth: "450px", width: "60%", maxWidth: "900px" }}
+              style={{ minWidth: "450px", width: "450px", maxWidth: "450px" }}
             />
           </div>
           <div
