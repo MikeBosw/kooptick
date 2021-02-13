@@ -122,6 +122,8 @@ const DateRangeDemo: React.FunctionComponent = () => {
             isOutsideRange={() => false}
             openDirection={"up"}
             readOnly
+            disabled
+            keepOpenOnDateSelect
           />
         </div>
       </Gv>
@@ -244,7 +246,7 @@ const SignedOutElement: React.FunctionComponent = () => {
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
             className={styles.description}
           >
-            Bookings are picked up and included.
+            Include bookings for any date range.
           </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
