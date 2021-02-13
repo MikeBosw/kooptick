@@ -16,6 +16,7 @@ import ReactVisibilitySensor from "react-visibility-sensor"
 import { makeStyles } from "@material-ui/core/styles"
 import { DateRangePicker } from "react-dates"
 import moment, { Moment } from "moment"
+import { useCramped } from "../lib/screen"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -100,47 +101,17 @@ const SignedInElement: React.FunctionComponent = () => {
   )
 }
 
-const DateRangeDemo: React.FunctionComponent = () => {
-  const initialVisibleMonth: () => Moment = () => moment().subtract(1, "month")
-  const startDate = initialVisibleMonth().set("date", 1)
-  const endDate = initialVisibleMonth().add(1, "month").set("date", 1).subtract(1, "day")
-
-  return (
-    <Gh>
-      <Gv>
-        <div style={{ height: "45vh" }} />
-        <div style={{ pointerEvents: "none" }}>
-          <DateRangePicker
-            initialVisibleMonth={initialVisibleMonth}
-            startDate={startDate}
-            endDate={endDate}
-            startDateId={"demo-date-range-start"}
-            endDateId={"demo-date-range-end"}
-            numberOfMonths={1}
-            onDatesChange={() => undefined}
-            onFocusChange={() => undefined}
-            focusedInput={"endDate"}
-            isOutsideRange={() => false}
-            openDirection={"up"}
-            readOnly
-            disabled
-            keepOpenOnDateSelect
-          />
-        </div>
-      </Gv>
-    </Gh>
-  )
-}
-
 const SignedOutElement: React.FunctionComponent = () => {
   const classes = useStyles()
   const auth = useAuth()
   const [loading, setLoading] = useState(false)
   const [isBrandScreenshotVisible, setIsBatchScreenshotVisible] = useState(false)
+  const cramped = useCramped()
   useEffect(() => {
     setLoading(auth.loading)
   }, [auth.loading])
 
+  const descriptionClass = cramped ? styles.descriptionCramped : styles.description
   return (
     <div>
       <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
@@ -164,7 +135,7 @@ const SignedOutElement: React.FunctionComponent = () => {
         >
           &nbsp;
         </span>
-        <div style={{ minWidth: "400px", padding: 0 }}>
+        <div style={{ minWidth: cramped ? "150px" : "400px", padding: 0 }}>
           <div className={classes.spacer} style={{ height: "calc(35vh - 100px)" }} />
           <div
             className={classes.backgroundMain}
@@ -179,7 +150,7 @@ const SignedOutElement: React.FunctionComponent = () => {
             <Logo landing />
             <div style={{ maxWidth: "calc(100vw - 4px)" }}>
               <Gh>
-                <div className={styles.spacer} style={{ width: "400px" }}>
+                <div className={styles.spacer} style={{ width: cramped ? "200px" : "400px" }}>
                   <div style={{ height: "14px" }}>&nbsp;</div>
                   <Divider />
                 </div>
@@ -187,14 +158,14 @@ const SignedOutElement: React.FunctionComponent = () => {
               <Gv>
                 <div
                   style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-                  className={styles.description}
+                  className={descriptionClass}
                 >
                   Invoicing for Airbnb with Hostfully.
                 </div>
 
                 <div
                   style={{ marginBlockStart: "0", marginBlockEnd: "0" }}
-                  className={styles.description}
+                  className={descriptionClass}
                 >
                   Time is money. Save yours.
                 </div>
@@ -203,7 +174,7 @@ const SignedOutElement: React.FunctionComponent = () => {
                   <Gh>
                     <div
                       style={{ marginBlockStart: "1em", marginBlockEnd: "1em" }}
-                      className={styles.description}
+                      className={descriptionClass}
                     >
                       <SignInUpLink up /> or <SignInUpLink in />
                     </div>
@@ -222,12 +193,12 @@ const SignedOutElement: React.FunctionComponent = () => {
             <img
               src={"kt-demo-example.png"}
               alt={"invoice editor example"}
-              style={{ minWidth: "450px", width: "60%", maxWidth: "900px" }}
+              style={{ minWidth: cramped ? "150px" : "450px", width: "60%", maxWidth: "900px" }}
             />
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={styles.description}
+            className={descriptionClass}
           >
             Compute invoice amounts automatically.
           </div>
@@ -248,8 +219,8 @@ const SignedOutElement: React.FunctionComponent = () => {
                 src={"branding-demo-clipped.png"}
                 alt={"branding example"}
                 style={{
-                  minWidth: "450px",
-                  width: "450px",
+                  minWidth: cramped ? "150px" : "450px",
+                  width: "60%",
                   maxWidth: "450px",
                   boxShadow:
                     "-0.5rem -0.5rem 0.9375rem #fff, 0.5rem 0.125rem 0.9375rem hsl(0deg 0% 69% / 60%)",
@@ -261,7 +232,7 @@ const SignedOutElement: React.FunctionComponent = () => {
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={styles.description}
+            className={descriptionClass}
           >
             Brand your invoices for PDF download.
           </div>
@@ -275,18 +246,18 @@ const SignedOutElement: React.FunctionComponent = () => {
             <img
               src={"/kt-create-batch.png"}
               alt={"batch invoice image"}
-              style={{ minWidth: "450px", width: "60%", maxWidth: "900px" }}
+              style={{ minWidth: cramped ? "150px" : "450px", width: "60%", maxWidth: "900px" }}
             />
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={styles.description}
+            className={descriptionClass}
           >
             Create multiple invoices at once.
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={styles.description}
+            className={descriptionClass}
           >
             Include bookings for any date range.
           </div>
