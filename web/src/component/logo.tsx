@@ -4,6 +4,7 @@ import stylez from "../styles/Home.module.css"
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
 import { joinTheTruthy } from "../lib/text/text"
+import { useCramped } from "../lib/screen"
 
 const useStyles = makeStyles((theme: Theme) => ({
   primary: {
@@ -21,10 +22,11 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const Logo: React.FunctionComponent<{ landing?: boolean }> = ({ landing }) => {
   const classes = useStyles()
+  const cramped = useCramped()
   return (
     <h1 className={stylez.title}>
       <span
-        style={landing ? { fontSize: "4.5rem" } : {}}
+        style={landing && !cramped ? { fontSize: "4.5rem" } : {}}
         className={joinTheTruthy([stylez.fun, classes.logoText])}
       >
         <span className={classes.secondary}>K</span>

@@ -11,11 +11,9 @@ import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
 import { joinTheTruthy } from "../lib/text/text"
-import ReactVisibilitySensor from "react-visibility-sensor"
+import VisibilitySensor from "react-visibility-sensor"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { DateRangePicker } from "react-dates"
-import moment, { Moment } from "moment"
 import { useCramped } from "../lib/screen"
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -30,13 +28,13 @@ const useStyles = makeStyles((theme: Theme) => ({
     background: theme.palette.background.default,
   },
   spacer: {
-    background: `linear-gradient(180deg, transparent 0%, transparent 70%, ${theme.palette.background.default} 100%)`,
+    background: `linear-gradient(180deg, rgba(250, 245, 240, 0) 0%, rgba(250, 245, 240, 0) 70%, ${theme.palette.background.default} 100%)`,
   },
   spacerMid: {
-    background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, transparent 30%, transparent 70%, ${theme.palette.background.default} 100%)`,
+    background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, rgba(250, 245, 240, 0) 30%, rgba(250, 245, 240, 0) 70%, ${theme.palette.background.default} 100%)`,
   },
   spacerBottom: {
-    background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, transparent 30%)`,
+    background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, rgba(250, 245, 240, 0) 30%)`,
   },
   backgroundSecondary: {
     background: theme.palette.secondary.light,
@@ -68,7 +66,25 @@ const HomeElement = (): JSX.Element => {
     setDidUpdateBody(true)
     document.body.className = kooptian ? "" : classes.noOverflowX
   }, [kooptian, didUpdateBody])
-  return kooptian ? <SignedInElement /> : <SignedOutElement />
+  const [flickered, setFlickered] = useState(false)
+  useEffect(() => {
+    if (flickered) {
+      return
+    }
+    setFlickered(true)
+  }, [flickered])
+  // the absolutely heinous "flickered" hack is to force a redraw when the landing page first loads.
+  // for reasons I have been unable to determine, if the landing page thinks it's cramped when it
+  // first loads, it gets stuck that way - despite logging to the contrary! So, a redraw issue?
+  return kooptian ? (
+    <SignedInElement />
+  ) : !flickered ? (
+    <SignedOutElement />
+  ) : (
+    <span>
+      <SignedOutElement />
+    </span>
+  )
 }
 
 const SignedInElement: React.FunctionComponent = () => {
@@ -105,18 +121,21 @@ const SignedOutElement: React.FunctionComponent = () => {
   const classes = useStyles()
   const auth = useAuth()
   const [loading, setLoading] = useState(false)
-  const [isBrandScreenshotVisible, setIsBatchScreenshotVisible] = useState(false)
+  const [isBrandScreenshotVisible, setIsBrandScreenshotVisible] = useState(false)
   const cramped = useCramped()
   useEffect(() => {
     setLoading(auth.loading)
   }, [auth.loading])
 
   const descriptionClass = cramped ? styles.descriptionCramped : styles.description
+
   return (
     <div>
-      <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
-        <span style={{ width: "200px" }}>Now in Beta</span>
-      </span>
+      {!cramped && (
+        <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
+          <span style={{ width: "200px" }}>Now in Beta</span>
+        </span>
+      )}
       <Grid
         container
         direction={"column"}
@@ -210,9 +229,11 @@ const SignedOutElement: React.FunctionComponent = () => {
         >
           <div style={{ textAlign: "center" }}>
             <div style={{ position: "absolute", height: "450px", width: "385px" }} />
-            <ReactVisibilitySensor
+            <VisibilitySensor
               onChange={(v) => {
-                setIsBatchScreenshotVisible(v)
+                if (!isBrandScreenshotVisible) {
+                  setIsBrandScreenshotVisible(v)
+                }
               }}
             >
               <img
@@ -228,7 +249,7 @@ const SignedOutElement: React.FunctionComponent = () => {
                   opacity: isBrandScreenshotVisible ? 1 : 0.25,
                 }}
               />
-            </ReactVisibilitySensor>
+            </VisibilitySensor>
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}

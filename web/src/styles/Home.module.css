@@ -42,6 +42,10 @@
   z-index: 10000;
 }
 
+.footer a, .footer span, .footer div, .footer img {
+  z-index: 11000;
+}
+
 .footer img {
   margin-left: 0.5rem;
 }
@@ -124,6 +128,7 @@
 
 
 .ribbon {
+  z-index: 20000;
   overflow: hidden;
   white-space: nowrap;
   /* top left corner */
@@ -146,6 +151,7 @@
 }
 
 .ribbon span, .ribbon div, .ribbon a {
+  z-index: 21000;
   border: 1px solid;
   display: block;
   margin: 1px 0;
