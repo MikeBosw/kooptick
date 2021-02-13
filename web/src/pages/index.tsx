@@ -262,7 +262,10 @@ const SignedOutElement: React.FunctionComponent = () => {
             Include bookings for any date range.
           </div>
         </div>
-        <div className={classes.spacerBottom} style={{ height: "12vh", width: "100%" }} />
+        <div
+          className={classes.spacerBottom}
+          style={{ height: cramped ? "35vh" : "20vh", width: "100%" }}
+        />
       </Grid>
     </div>
   )
