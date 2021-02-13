@@ -11,6 +11,7 @@ import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
 import { joinTheTruthy } from "../lib/text/text"
+import ReactVisibilitySensor from "react-visibility-sensor"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { DateRangePicker } from "react-dates"
@@ -135,6 +136,7 @@ const SignedOutElement: React.FunctionComponent = () => {
   const classes = useStyles()
   const auth = useAuth()
   const [loading, setLoading] = useState(false)
+  const [isBrandScreenshotVisible, setIsBatchScreenshotVisible] = useState(false)
   useEffect(() => {
     setLoading(auth.loading)
   }, [auth.loading])
@@ -177,10 +179,10 @@ const SignedOutElement: React.FunctionComponent = () => {
             <Logo landing />
             <div style={{ maxWidth: "calc(100vw - 4px)" }}>
               <Gh>
-                <p className={styles.spacer} style={{ width: "400px" }}>
+                <div className={styles.spacer} style={{ width: "400px" }}>
                   <div style={{ height: "14px" }}>&nbsp;</div>
                   <Divider />
-                </p>
+                </div>
               </Gh>
               <Gv>
                 <div
@@ -237,17 +239,25 @@ const SignedOutElement: React.FunctionComponent = () => {
         >
           <div style={{ textAlign: "center" }}>
             <div style={{ position: "absolute", height: "450px", width: "385px" }} />
-            <img
-              src={"branding-demo-clipped.png"}
-              alt={"branding example"}
-              style={{
-                minWidth: "450px",
-                width: "450px",
-                maxWidth: "450px",
-                boxShadow:
-                  "-0.5rem -0.5rem 0.9375rem #fff, 0.5rem 0.125rem 0.9375rem hsl(0deg 0% 69% / 60%)",
+            <ReactVisibilitySensor
+              onChange={(v) => {
+                setIsBatchScreenshotVisible(v)
               }}
-            />
+            >
+              <img
+                src={"branding-demo-clipped.png"}
+                alt={"branding example"}
+                style={{
+                  minWidth: "450px",
+                  width: "450px",
+                  maxWidth: "450px",
+                  boxShadow:
+                    "-0.5rem -0.5rem 0.9375rem #fff, 0.5rem 0.125rem 0.9375rem hsl(0deg 0% 69% / 60%)",
+                  transition: "opacity 500ms linear",
+                  opacity: isBrandScreenshotVisible ? 1 : 0.25,
+                }}
+              />
+            </ReactVisibilitySensor>
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
