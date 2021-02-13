@@ -126,7 +126,7 @@ const SignedOutElement: React.FunctionComponent = () => {
   useEffect(() => {
     setLoading(auth.loading)
   }, [auth.loading])
-
+  const [showBookingsForAnyDateRange, setShowBookingsForAnyDateRange] = useState(false)
   const descriptionClass = cramped ? styles.descriptionCramped : styles.description
 
   return (
@@ -276,12 +276,26 @@ const SignedOutElement: React.FunctionComponent = () => {
           >
             Create multiple invoices at once.
           </div>
-          <div
-            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={descriptionClass}
+          <VisibilitySensor
+            onChange={(isVisible) => {
+              if (!showBookingsForAnyDateRange) {
+                setShowBookingsForAnyDateRange(isVisible)
+              }
+            }}
           >
-            Include bookings for any date range.
-          </div>
+            <div
+              style={{
+                marginBlockStart: "0.87em",
+                marginBlockEnd: "1em",
+                transition: "opacity 1000ms",
+                transitionDelay: "1500ms",
+                opacity: showBookingsForAnyDateRange ? 1 : 0,
+              }}
+              className={descriptionClass}
+            >
+              Include bookings for any date range.
+            </div>
+          </VisibilitySensor>
         </div>
         <div
           className={classes.spacerBottom}

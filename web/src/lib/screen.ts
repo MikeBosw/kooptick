@@ -30,7 +30,6 @@ export const useCramped = (): boolean => {
         return
       }
       const cramped = isCramped(theme)
-      console.log("setting cramped to", cramped)
       setCramped(cramped)
     }
     callbacks.set(callbackId, handleResize)
