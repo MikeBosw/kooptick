@@ -236,10 +236,17 @@ const SignedOutElement: React.FunctionComponent = () => {
           style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
         >
           <div style={{ textAlign: "center" }}>
+            <div style={{ position: "absolute", height: "450px", width: "385px" }} />
             <img
               src={"branding-demo-clipped.png"}
               alt={"branding example"}
-              style={{ minWidth: "450px", width: "450px", maxWidth: "450px" }}
+              style={{
+                minWidth: "450px",
+                width: "450px",
+                maxWidth: "450px",
+                boxShadow:
+                  "-0.5rem -0.5rem 0.9375rem #fff, 0.5rem 0.125rem 0.9375rem hsl(0deg 0% 69% / 60%)",
+              }}
             />
           </div>
           <div
