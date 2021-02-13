@@ -235,25 +235,6 @@ const SignedOutElement: React.FunctionComponent = () => {
           className={classes.backgroundMain}
           style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
         >
-          <DateRangeDemo />
-          <div
-            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={styles.description}
-          >
-            Create multiple invoices at once.
-          </div>
-          <div
-            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
-            className={styles.description}
-          >
-            Include bookings for any date range.
-          </div>
-        </div>
-        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
-        <div
-          className={classes.backgroundMain}
-          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
-        >
           <div style={{ textAlign: "center" }}>
             <img
               src={"branding-demo-clipped.png"}
@@ -266,6 +247,31 @@ const SignedOutElement: React.FunctionComponent = () => {
             className={styles.description}
           >
             Brand your invoices for PDF download.
+          </div>
+        </div>
+        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
+        <div
+          className={classes.backgroundMain}
+          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <img
+              src={"/kt-create-batch.png"}
+              alt={"batch invoice image"}
+              style={{ minWidth: "450px", width: "60%", maxWidth: "900px" }}
+            />
+          </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={styles.description}
+          >
+            Create multiple invoices at once.
+          </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={styles.description}
+          >
+            Include bookings for any date range.
           </div>
         </div>
         <div className={classes.spacerBottom} style={{ height: "12vh", width: "100%" }} />

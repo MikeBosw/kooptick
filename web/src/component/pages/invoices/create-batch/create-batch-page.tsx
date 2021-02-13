@@ -321,7 +321,7 @@ const BatchDateRangeView: React.FunctionComponent<{
               </div>
             </Gh>
             <Gh>
-              <ContainedTextButton onClick={goToReview} color={"secondary"} disabled={!numBookings}>
+              <ContainedTextButton onClick={goToReview} color={"secondary"} disabled={false}>
                 Review
               </ContainedTextButton>
             </Gh>
