@@ -288,7 +288,7 @@ const SignedOutElement: React.FunctionComponent = () => {
                 marginBlockStart: "0.87em",
                 marginBlockEnd: "1em",
                 transition: "opacity 1000ms",
-                transitionDelay: "1500ms",
+                transitionDelay: "1000ms",
                 opacity: showBookingsForAnyDateRange ? 1 : 0,
               }}
               className={descriptionClass}
