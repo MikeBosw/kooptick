@@ -6,6 +6,8 @@ import { makeStyles } from "@material-ui/core/styles"
 import { MIDPOINT_COLOR } from "../lib/theme"
 import Gv from "../component/grid/gv"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
+import { useRealtyStream } from "../lib/data/realty-ops"
+import { useInvoices } from "../lib/data/invoice-ops"
 
 const styles = () => ({
   midColorIconButton: {
@@ -24,6 +26,9 @@ const DashboardPage: React.FunctionComponent = () => {
   const goToInvoices = () => goToRoute("/invoices")
   const goToRealties = () => goToRoute("/realties")
   const goToClients = () => goToRoute("/clients")
+  // kick off the two large data fetches in anticipation of the Kooptian's next possible moves.
+  useInvoices()
+  useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   return (
     <Layout restricted={true}>
       <Gv>
