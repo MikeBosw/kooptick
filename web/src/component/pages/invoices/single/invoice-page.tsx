@@ -30,6 +30,7 @@ import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import { getBooking } from "../../../../lib/ktg/ktg-invoice"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import uuid4 from "../../../../lib/uuid4"
+import { useRealtyStream } from "../../../../lib/data/realty-ops"
 
 Arrays.extend()
 
@@ -47,6 +48,9 @@ const InvoiceView: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
   const { id } = router.query
+  // although we don't need this data on page load, we do need it if the kooptian adds a booking.
+  // apparently this stream can take some time to load so let's preempt the possible booking action.
+  useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   const getInvoice = (data: KooptianInvoices) =>
     data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
