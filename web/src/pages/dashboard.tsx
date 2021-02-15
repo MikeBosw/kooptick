@@ -26,9 +26,6 @@ const DashboardPage: React.FunctionComponent = () => {
   const goToInvoices = () => goToRoute("/invoices")
   const goToRealties = () => goToRoute("/realties")
   const goToClients = () => goToRoute("/clients")
-  // kick off the two large data fetches in anticipation of the Kooptian's next possible moves.
-  useInvoices()
-  useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   return (
     <Layout restricted={true}>
       <Gv>

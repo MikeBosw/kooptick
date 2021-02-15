@@ -16,9 +16,18 @@ import { LoadingProvider, LoadingState } from "../lib/loading/loading-context"
 import { LoadingGate } from "../lib/loading/loading"
 import { ValuationStoreProvider } from "../lib/data/store/valuation-store-context"
 import { KtgClient } from "../lib/ktg/ktg"
+import { useInvoices } from "../lib/data/invoice-ops"
+import { useRealtyStream } from "../lib/data/realty-ops"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
+
+const Preloader: React.FunctionComponent = () => {
+  // kick off the two large data fetches in anticipation of the Kooptian's next possible moves.
+  useInvoices()
+  useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
+  return <span style={{ display: "none" }} />
+}
 
 class Kooptick extends React.Component<
   AppProps,
@@ -90,6 +99,7 @@ class Kooptick extends React.Component<
                 <ValuationStoreProvider>
                   {ktg ? (
                     <ApolloProvider client={ktg}>
+                      <Preloader />
                       <Component {...pageProps} />
                     </ApolloProvider>
                   ) : (
