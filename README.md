@@ -5,18 +5,6 @@
 * Updating a booking's dates in Hostfully results in changes on the Kooptick side.
 * Updating a booking's dates in Hostfully results in NO changes to existing invoices.
 
-### Questions for Mike
-
-* Some clients are duplicated but with different emails. Can we treat them as separate for invoicing
-  purposes? Must we be able somehow to merge them?
-* Some properties have no clients associated with them. Are any clients missing? (If so, we have to
-  be able to create custom clients.)
-
-### Summary of major missing pieces for Mike
-* Scouring of the data
-* Productionization: test multiple non-admin users, test Jooptick stability > 48h, make the launch
-  and termination super easy.
-
 ### Summary of major missing pieces for launch
 * Payment methods!
 * Explanatory landing page!

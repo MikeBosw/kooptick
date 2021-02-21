@@ -66,8 +66,9 @@ public final class Jooptick extends ServerMain {
 
   @Override
   protected boolean skipHttpStart() {
-    // inhibit HTTP service because we are separating all user-facing HTTP endpoints into its own
-    // process, Fooptick, which serves as our cloud functions.
+    // Inhibit HTTP service because we are separating all user-facing HTTP endpoints into its own
+    // process, Fooptick, which serves as our cloud functions. Or some of our cloud functions, at
+    // least. We use actual cloud functions for triggering integration runs.
     return true;
   }
 }

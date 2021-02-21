@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -135,10 +136,17 @@ public final class IntegrationScheduler {
   }
 
   public void start() {
-    logger.atInfo().log("initializing");
+    checkState(
+        !(SchedulerFlagz.ONE_OFF_RUN.get() && SchedulerFlagz.FOR_API_KEY.get().isBlank()),
+        "in one-off mode, an API key must be specified");
     runImportsForever();
-    pollRequestsForever();
+    if (SchedulerFlagz.ONE_OFF_RUN.get()) {
+      pollRequest(SchedulerFlagz.FOR_API_KEY.get());
+    } else {
+      pollRequestsForever();
+    }
     persistForever();
+    logger.atInfo().log("initialized");
   }
 
   private void runImportsForever() {
@@ -685,6 +693,10 @@ public final class IntegrationScheduler {
       }
     }
     return result;
+  }
+
+  private void pollRequest(String hexOfSha512OfSaltedApiKey) {
+    throw new UnsupportedOperationException("Unimplemented method.");
   }
 
   private void pollRequestsForever() {

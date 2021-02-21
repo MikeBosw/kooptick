@@ -64,7 +64,6 @@ import org.jdbi.v3.core.statement.Query;
 @Singleton
 public final class Ktdb {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-
   private final Jdbi jdbi;
   private final Gson gson;
   private final App app;
