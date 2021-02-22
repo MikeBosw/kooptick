@@ -1,0 +1,1 @@
+COMMENT ON TABLE "public"."import_refresh_history" IS E'Tracks how many refreshes have been run in a certain time frame. The time frame is defined by Jooptick Ignite. Not accessible to the frontend.';

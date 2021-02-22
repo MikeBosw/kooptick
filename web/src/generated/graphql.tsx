@@ -10,6 +10,7 @@ export type Scalars = {
   Int: number
   Float: number
   _text: any
+  _timestamptz: any
   jsonb: any
   numeric: any
   timestamptz: any
@@ -72,6 +73,19 @@ export type TextComparisonExp = {
   readonly _lte?: Maybe<Scalars["_text"]>
   readonly _neq?: Maybe<Scalars["_text"]>
   readonly _nin?: Maybe<ReadonlyArray<Scalars["_text"]>>
+}
+
+/** expression to compare columns of type _timestamptz. All fields are combined with logical 'AND'. */
+export type TimestamptzComparisonExp = {
+  readonly _eq?: Maybe<Scalars["_timestamptz"]>
+  readonly _gt?: Maybe<Scalars["_timestamptz"]>
+  readonly _gte?: Maybe<Scalars["_timestamptz"]>
+  readonly _in?: Maybe<ReadonlyArray<Scalars["_timestamptz"]>>
+  readonly _is_null?: Maybe<Scalars["Boolean"]>
+  readonly _lt?: Maybe<Scalars["_timestamptz"]>
+  readonly _lte?: Maybe<Scalars["_timestamptz"]>
+  readonly _neq?: Maybe<Scalars["_timestamptz"]>
+  readonly _nin?: Maybe<ReadonlyArray<Scalars["_timestamptz"]>>
 }
 
 /**
@@ -6155,6 +6169,415 @@ export enum HostfullyRealtyUpdateColumn {
 }
 
 /**
+ * Tracks how many refreshes have been run in a certain time frame. The time frame is defined by Jooptick Ignite. Not accessible to the frontend.
+ *
+ *
+ * columns and relationships of "import_refresh_history"
+ */
+export type ImportRefreshHistory = {
+  readonly __typename?: "import_refresh_history"
+  readonly kooptian_id: Scalars["uuid"]
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
+  readonly when_recognized_cumulative: Scalars["_timestamptz"]
+}
+
+/** aggregated selection of "import_refresh_history" */
+export type ImportRefreshHistoryAggregate = {
+  readonly __typename?: "import_refresh_history_aggregate"
+  readonly aggregate?: Maybe<ImportRefreshHistoryAggregateFields>
+  readonly nodes: ReadonlyArray<ImportRefreshHistory>
+}
+
+/** aggregate fields of "import_refresh_history" */
+export type ImportRefreshHistoryAggregateFields = {
+  readonly __typename?: "import_refresh_history_aggregate_fields"
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<ImportRefreshHistoryMaxFields>
+  readonly min?: Maybe<ImportRefreshHistoryMinFields>
+}
+
+/** aggregate fields of "import_refresh_history" */
+export type ImportRefreshHistoryAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<ImportRefreshHistorySelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "import_refresh_history" */
+export type ImportRefreshHistoryAggregateOrderBy = {
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<ImportRefreshHistoryMaxOrderBy>
+  readonly min?: Maybe<ImportRefreshHistoryMinOrderBy>
+}
+
+/** input type for inserting array relation for remote table "import_refresh_history" */
+export type ImportRefreshHistoryArrRelInsertInput = {
+  readonly data: ReadonlyArray<ImportRefreshHistoryInsertInput>
+  readonly on_conflict?: Maybe<ImportRefreshHistoryOnConflict>
+}
+
+/** Boolean expression to filter rows from the table "import_refresh_history". All fields are combined with a logical 'AND'. */
+export type ImportRefreshHistoryBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<ImportRefreshHistoryBoolExp>>>
+  readonly _not?: Maybe<ImportRefreshHistoryBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRefreshHistoryBoolExp>>>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
+  readonly when_recognized_cumulative?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "import_refresh_history" */
+export enum ImportRefreshHistoryConstraint {
+  /** unique or primary key constraint */
+  ImportRefreshHistoryPkey = "import_refresh_history_pkey",
+}
+
+/** input type for inserting data into table "import_refresh_history" */
+export type ImportRefreshHistoryInsertInput = {
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_recognized_cumulative?: Maybe<Scalars["_timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type ImportRefreshHistoryMaxFields = {
+  readonly __typename?: "import_refresh_history_max_fields"
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
+/** order by max() on columns of table "import_refresh_history" */
+export type ImportRefreshHistoryMaxOrderBy = {
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type ImportRefreshHistoryMinFields = {
+  readonly __typename?: "import_refresh_history_min_fields"
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
+/** order by min() on columns of table "import_refresh_history" */
+export type ImportRefreshHistoryMinOrderBy = {
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "import_refresh_history" */
+export type ImportRefreshHistoryMutationResponse = {
+  readonly __typename?: "import_refresh_history_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<ImportRefreshHistory>
+}
+
+/** input type for inserting object relation for remote table "import_refresh_history" */
+export type ImportRefreshHistoryObjRelInsertInput = {
+  readonly data: ImportRefreshHistoryInsertInput
+  readonly on_conflict?: Maybe<ImportRefreshHistoryOnConflict>
+}
+
+/** on conflict condition type for table "import_refresh_history" */
+export type ImportRefreshHistoryOnConflict = {
+  readonly constraint: ImportRefreshHistoryConstraint
+  readonly update_columns: ReadonlyArray<ImportRefreshHistoryUpdateColumn>
+  readonly where?: Maybe<ImportRefreshHistoryBoolExp>
+}
+
+/** ordering options when selecting data from "import_refresh_history" */
+export type ImportRefreshHistoryOrderBy = {
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly when_recognized_cumulative?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "import_refresh_history" */
+export type ImportRefreshHistoryPkColumnsInput = {
+  readonly kooptian_id: Scalars["uuid"]
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
+}
+
+/** select columns of table "import_refresh_history" */
+export enum ImportRefreshHistorySelectColumn {
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+  /** column name */
+  WhenRecognizedCumulative = "when_recognized_cumulative",
+}
+
+/** input type for updating data in table "import_refresh_history" */
+export type ImportRefreshHistorySetInput = {
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_recognized_cumulative?: Maybe<Scalars["_timestamptz"]>
+}
+
+/** update columns of table "import_refresh_history" */
+export enum ImportRefreshHistoryUpdateColumn {
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+  /** column name */
+  WhenRecognizedCumulative = "when_recognized_cumulative",
+}
+
+/**
+ * One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. The frontend can only create and delete requests and can specify only certain columns identifying which import to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently.
+ *
+ *
+ * columns and relationships of "import_refresh_request"
+ */
+export type ImportRefreshRequest = {
+  readonly __typename?: "import_refresh_request"
+  readonly did_succeed: Scalars["Boolean"]
+  readonly id: Scalars["uuid"]
+  readonly kooptian_id: Scalars["uuid"]
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly vendor: Scalars["String"]
+  readonly vendor_key: Scalars["String"]
+  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested: Scalars["timestamptz"]
+  readonly when_terminated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregated selection of "import_refresh_request" */
+export type ImportRefreshRequestAggregate = {
+  readonly __typename?: "import_refresh_request_aggregate"
+  readonly aggregate?: Maybe<ImportRefreshRequestAggregateFields>
+  readonly nodes: ReadonlyArray<ImportRefreshRequest>
+}
+
+/** aggregate fields of "import_refresh_request" */
+export type ImportRefreshRequestAggregateFields = {
+  readonly __typename?: "import_refresh_request_aggregate_fields"
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<ImportRefreshRequestMaxFields>
+  readonly min?: Maybe<ImportRefreshRequestMinFields>
+}
+
+/** aggregate fields of "import_refresh_request" */
+export type ImportRefreshRequestAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<ImportRefreshRequestSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "import_refresh_request" */
+export type ImportRefreshRequestAggregateOrderBy = {
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<ImportRefreshRequestMaxOrderBy>
+  readonly min?: Maybe<ImportRefreshRequestMinOrderBy>
+}
+
+/** input type for inserting array relation for remote table "import_refresh_request" */
+export type ImportRefreshRequestArrRelInsertInput = {
+  readonly data: ReadonlyArray<ImportRefreshRequestInsertInput>
+  readonly on_conflict?: Maybe<ImportRefreshRequestOnConflict>
+}
+
+/** Boolean expression to filter rows from the table "import_refresh_request". All fields are combined with a logical 'AND'. */
+export type ImportRefreshRequestBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<ImportRefreshRequestBoolExp>>>
+  readonly _not?: Maybe<ImportRefreshRequestBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRefreshRequestBoolExp>>>
+  readonly did_succeed?: Maybe<BooleanComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly rejection_remark?: Maybe<StringComparisonExp>
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly vendor_key?: Maybe<StringComparisonExp>
+  readonly when_recognized?: Maybe<TimestamptzComparisonExp>
+  readonly when_requested?: Maybe<TimestamptzComparisonExp>
+  readonly when_terminated?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "import_refresh_request" */
+export enum ImportRefreshRequestConstraint {
+  /** unique or primary key constraint */
+  ImportRefreshRequestKooptianIdKey = "import_refresh_request_kooptian_id_key",
+  /** unique or primary key constraint */
+  ImportRefreshRequestPkey = "import_refresh_request_pkey",
+}
+
+/** input type for inserting data into table "import_refresh_request" */
+export type ImportRefreshRequestInsertInput = {
+  readonly did_succeed?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_terminated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type ImportRefreshRequestMaxFields = {
+  readonly __typename?: "import_refresh_request_max_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_terminated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by max() on columns of table "import_refresh_request" */
+export type ImportRefreshRequestMaxOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly rejection_remark?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly when_recognized?: Maybe<OrderBy>
+  readonly when_requested?: Maybe<OrderBy>
+  readonly when_terminated?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type ImportRefreshRequestMinFields = {
+  readonly __typename?: "import_refresh_request_min_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_terminated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by min() on columns of table "import_refresh_request" */
+export type ImportRefreshRequestMinOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly rejection_remark?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly when_recognized?: Maybe<OrderBy>
+  readonly when_requested?: Maybe<OrderBy>
+  readonly when_terminated?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "import_refresh_request" */
+export type ImportRefreshRequestMutationResponse = {
+  readonly __typename?: "import_refresh_request_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<ImportRefreshRequest>
+}
+
+/** input type for inserting object relation for remote table "import_refresh_request" */
+export type ImportRefreshRequestObjRelInsertInput = {
+  readonly data: ImportRefreshRequestInsertInput
+  readonly on_conflict?: Maybe<ImportRefreshRequestOnConflict>
+}
+
+/** on conflict condition type for table "import_refresh_request" */
+export type ImportRefreshRequestOnConflict = {
+  readonly constraint: ImportRefreshRequestConstraint
+  readonly update_columns: ReadonlyArray<ImportRefreshRequestUpdateColumn>
+  readonly where?: Maybe<ImportRefreshRequestBoolExp>
+}
+
+/** ordering options when selecting data from "import_refresh_request" */
+export type ImportRefreshRequestOrderBy = {
+  readonly did_succeed?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly rejection_remark?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly vendor_key?: Maybe<OrderBy>
+  readonly when_recognized?: Maybe<OrderBy>
+  readonly when_requested?: Maybe<OrderBy>
+  readonly when_terminated?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "import_refresh_request" */
+export type ImportRefreshRequestPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** select columns of table "import_refresh_request" */
+export enum ImportRefreshRequestSelectColumn {
+  /** column name */
+  DidSucceed = "did_succeed",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  RejectionRemark = "rejection_remark",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+  /** column name */
+  WhenRecognized = "when_recognized",
+  /** column name */
+  WhenRequested = "when_requested",
+  /** column name */
+  WhenTerminated = "when_terminated",
+}
+
+/** input type for updating data in table "import_refresh_request" */
+export type ImportRefreshRequestSetInput = {
+  readonly did_succeed?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_terminated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** update columns of table "import_refresh_request" */
+export enum ImportRefreshRequestUpdateColumn {
+  /** column name */
+  DidSucceed = "did_succeed",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  RejectionRemark = "rejection_remark",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  VendorKey = "vendor_key",
+  /** column name */
+  WhenRecognized = "when_recognized",
+  /** column name */
+  WhenRequested = "when_requested",
+  /** column name */
+  WhenTerminated = "when_terminated",
+}
+
+/**
  * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
  *
  *
@@ -6291,6 +6714,8 @@ export type ImportRequestBoolExp = {
 
 /** unique or primary key constraints on table "import_request" */
 export enum ImportRequestConstraint {
+  /** unique or primary key constraint */
+  ImportRequestKooptianIdVendorVendorKeyKey = "import_request_kooptian_id_vendor_vendor_key_key",
   /** unique or primary key constraint */
   ImportRequestPkey = "import_request_pkey",
 }
@@ -10880,6 +11305,14 @@ export type MutationRoot = {
   readonly delete_hostfully_realty_revision?: Maybe<HostfullyRealtyRevisionMutationResponse>
   /** delete single row from the table: "hostfully_realty_revision" */
   readonly delete_hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
+  /** delete data from the table: "import_refresh_history" */
+  readonly delete_import_refresh_history?: Maybe<ImportRefreshHistoryMutationResponse>
+  /** delete single row from the table: "import_refresh_history" */
+  readonly delete_import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
+  /** delete data from the table: "import_refresh_request" */
+  readonly delete_import_refresh_request?: Maybe<ImportRefreshRequestMutationResponse>
+  /** delete single row from the table: "import_refresh_request" */
+  readonly delete_import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
   /** delete data from the table: "import_request" */
   readonly delete_import_request?: Maybe<ImportRequestMutationResponse>
   /** delete single row from the table: "import_request" */
@@ -11012,6 +11445,14 @@ export type MutationRoot = {
   readonly insert_hostfully_realty_revision?: Maybe<HostfullyRealtyRevisionMutationResponse>
   /** insert a single row into the table: "hostfully_realty_revision" */
   readonly insert_hostfully_realty_revision_one?: Maybe<HostfullyRealtyRevision>
+  /** insert data into the table: "import_refresh_history" */
+  readonly insert_import_refresh_history?: Maybe<ImportRefreshHistoryMutationResponse>
+  /** insert a single row into the table: "import_refresh_history" */
+  readonly insert_import_refresh_history_one?: Maybe<ImportRefreshHistory>
+  /** insert data into the table: "import_refresh_request" */
+  readonly insert_import_refresh_request?: Maybe<ImportRefreshRequestMutationResponse>
+  /** insert a single row into the table: "import_refresh_request" */
+  readonly insert_import_refresh_request_one?: Maybe<ImportRefreshRequest>
   /** insert data into the table: "import_request" */
   readonly insert_import_request?: Maybe<ImportRequestMutationResponse>
   /** insert a single row into the table: "import_request" */
@@ -11146,6 +11587,14 @@ export type MutationRoot = {
   readonly update_hostfully_realty_revision?: Maybe<HostfullyRealtyRevisionMutationResponse>
   /** update single row of the table: "hostfully_realty_revision" */
   readonly update_hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
+  /** update data of the table: "import_refresh_history" */
+  readonly update_import_refresh_history?: Maybe<ImportRefreshHistoryMutationResponse>
+  /** update single row of the table: "import_refresh_history" */
+  readonly update_import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
+  /** update data of the table: "import_refresh_request" */
+  readonly update_import_refresh_request?: Maybe<ImportRefreshRequestMutationResponse>
+  /** update single row of the table: "import_refresh_request" */
+  readonly update_import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
   /** update data of the table: "import_request" */
   readonly update_import_request?: Maybe<ImportRequestMutationResponse>
   /** update single row of the table: "import_request" */
@@ -11378,6 +11827,28 @@ export type MutationRootDeleteHostfullyRealtyRevisionArgs = {
 export type MutationRootDeleteHostfullyRealtyRevisionByPkArgs = {
   hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** mutation root */
+export type MutationRootDeleteImportRefreshHistoryArgs = {
+  where: ImportRefreshHistoryBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteImportRefreshHistoryByPkArgs = {
+  kooptian_id: Scalars["uuid"]
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
+}
+
+/** mutation root */
+export type MutationRootDeleteImportRefreshRequestArgs = {
+  where: ImportRefreshRequestBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteImportRefreshRequestByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -11733,6 +12204,30 @@ export type MutationRootInsertHostfullyRealtyRevisionArgs = {
 export type MutationRootInsertHostfullyRealtyRevisionOneArgs = {
   object: HostfullyRealtyRevisionInsertInput
   on_conflict?: Maybe<HostfullyRealtyRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertImportRefreshHistoryArgs = {
+  objects: ReadonlyArray<ImportRefreshHistoryInsertInput>
+  on_conflict?: Maybe<ImportRefreshHistoryOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertImportRefreshHistoryOneArgs = {
+  object: ImportRefreshHistoryInsertInput
+  on_conflict?: Maybe<ImportRefreshHistoryOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertImportRefreshRequestArgs = {
+  objects: ReadonlyArray<ImportRefreshRequestInsertInput>
+  on_conflict?: Maybe<ImportRefreshRequestOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertImportRefreshRequestOneArgs = {
+  object: ImportRefreshRequestInsertInput
+  on_conflict?: Maybe<ImportRefreshRequestOnConflict>
 }
 
 /** mutation root */
@@ -12280,6 +12775,30 @@ export type MutationRootUpdateHostfullyRealtyRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateImportRefreshHistoryArgs = {
+  _set?: Maybe<ImportRefreshHistorySetInput>
+  where: ImportRefreshHistoryBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateImportRefreshHistoryByPkArgs = {
+  _set?: Maybe<ImportRefreshHistorySetInput>
+  pk_columns: ImportRefreshHistoryPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateImportRefreshRequestArgs = {
+  _set?: Maybe<ImportRefreshRequestSetInput>
+  where: ImportRefreshRequestBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateImportRefreshRequestByPkArgs = {
+  _set?: Maybe<ImportRefreshRequestSetInput>
+  pk_columns: ImportRefreshRequestPkColumnsInput
+}
+
+/** mutation root */
 export type MutationRootUpdateImportRequestArgs = {
   _append?: Maybe<ImportRequestAppendInput>
   _delete_at_path?: Maybe<ImportRequestDeleteAtPathInput>
@@ -12705,6 +13224,18 @@ export type QueryRoot = {
   readonly hostfully_realty_revision_aggregate: HostfullyRealtyRevisionAggregate
   /** fetch data from the table: "hostfully_realty_revision" using primary key columns */
   readonly hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
+  /** fetch data from the table: "import_refresh_history" */
+  readonly import_refresh_history: ReadonlyArray<ImportRefreshHistory>
+  /** fetch aggregated fields from the table: "import_refresh_history" */
+  readonly import_refresh_history_aggregate: ImportRefreshHistoryAggregate
+  /** fetch data from the table: "import_refresh_history" using primary key columns */
+  readonly import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
+  /** fetch data from the table: "import_refresh_request" */
+  readonly import_refresh_request: ReadonlyArray<ImportRefreshRequest>
+  /** fetch aggregated fields from the table: "import_refresh_request" */
+  readonly import_refresh_request_aggregate: ImportRefreshRequestAggregate
+  /** fetch data from the table: "import_refresh_request" using primary key columns */
+  readonly import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
   /** fetch data from the table: "import_request" */
   readonly import_request: ReadonlyArray<ImportRequest>
   /** fetch aggregated fields from the table: "import_request" */
@@ -13175,6 +13706,54 @@ export type QueryRootHostfullyRealtyRevisionAggregateArgs = {
 export type QueryRootHostfullyRealtyRevisionByPkArgs = {
   hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** query root */
+export type QueryRootImportRefreshHistoryArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshHistoryOrderBy>>
+  where?: Maybe<ImportRefreshHistoryBoolExp>
+}
+
+/** query root */
+export type QueryRootImportRefreshHistoryAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshHistoryOrderBy>>
+  where?: Maybe<ImportRefreshHistoryBoolExp>
+}
+
+/** query root */
+export type QueryRootImportRefreshHistoryByPkArgs = {
+  kooptian_id: Scalars["uuid"]
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
+}
+
+/** query root */
+export type QueryRootImportRefreshRequestArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshRequestSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshRequestOrderBy>>
+  where?: Maybe<ImportRefreshRequestBoolExp>
+}
+
+/** query root */
+export type QueryRootImportRefreshRequestAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshRequestSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshRequestOrderBy>>
+  where?: Maybe<ImportRefreshRequestBoolExp>
+}
+
+/** query root */
+export type QueryRootImportRefreshRequestByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** query root */
@@ -14812,6 +15391,18 @@ export type SubscriptionRoot = {
   readonly hostfully_realty_revision_aggregate: HostfullyRealtyRevisionAggregate
   /** fetch data from the table: "hostfully_realty_revision" using primary key columns */
   readonly hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
+  /** fetch data from the table: "import_refresh_history" */
+  readonly import_refresh_history: ReadonlyArray<ImportRefreshHistory>
+  /** fetch aggregated fields from the table: "import_refresh_history" */
+  readonly import_refresh_history_aggregate: ImportRefreshHistoryAggregate
+  /** fetch data from the table: "import_refresh_history" using primary key columns */
+  readonly import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
+  /** fetch data from the table: "import_refresh_request" */
+  readonly import_refresh_request: ReadonlyArray<ImportRefreshRequest>
+  /** fetch aggregated fields from the table: "import_refresh_request" */
+  readonly import_refresh_request_aggregate: ImportRefreshRequestAggregate
+  /** fetch data from the table: "import_refresh_request" using primary key columns */
+  readonly import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
   /** fetch data from the table: "import_request" */
   readonly import_request: ReadonlyArray<ImportRequest>
   /** fetch aggregated fields from the table: "import_request" */
@@ -15282,6 +15873,54 @@ export type SubscriptionRootHostfullyRealtyRevisionAggregateArgs = {
 export type SubscriptionRootHostfullyRealtyRevisionByPkArgs = {
   hostfully_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** subscription root */
+export type SubscriptionRootImportRefreshHistoryArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshHistoryOrderBy>>
+  where?: Maybe<ImportRefreshHistoryBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootImportRefreshHistoryAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshHistoryOrderBy>>
+  where?: Maybe<ImportRefreshHistoryBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootImportRefreshHistoryByPkArgs = {
+  kooptian_id: Scalars["uuid"]
+  vendor: Scalars["String"]
+  vendor_key: Scalars["String"]
+}
+
+/** subscription root */
+export type SubscriptionRootImportRefreshRequestArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshRequestSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshRequestOrderBy>>
+  where?: Maybe<ImportRefreshRequestBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootImportRefreshRequestAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ImportRefreshRequestSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ImportRefreshRequestOrderBy>>
+  where?: Maybe<ImportRefreshRequestBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootImportRefreshRequestByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** subscription root */

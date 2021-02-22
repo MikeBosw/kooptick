@@ -669,6 +669,12 @@
     name: hostfully_realty_revision
 - table:
     schema: public
+    name: import_refresh_history
+- table:
+    schema: public
+    name: import_refresh_request
+- table:
+    schema: public
     name: import_request
   object_relationships:
   - name: kooptian
