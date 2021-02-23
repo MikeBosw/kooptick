@@ -6176,10 +6176,12 @@ export enum HostfullyRealtyUpdateColumn {
  */
 export type ImportRefreshHistory = {
   readonly __typename?: "import_refresh_history"
+  /** An object relationship */
+  readonly import_request?: Maybe<ImportRequest>
   readonly kooptian_id: Scalars["uuid"]
   readonly vendor: Scalars["String"]
   readonly vendor_key: Scalars["String"]
-  readonly when_recognized_cumulative: Scalars["_timestamptz"]
+  readonly when_acknowledged_cumulative: Scalars["_timestamptz"]
 }
 
 /** aggregated selection of "import_refresh_history" */
@@ -6221,10 +6223,11 @@ export type ImportRefreshHistoryBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<Maybe<ImportRefreshHistoryBoolExp>>>
   readonly _not?: Maybe<ImportRefreshHistoryBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRefreshHistoryBoolExp>>>
+  readonly import_request?: Maybe<ImportRequestBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
   readonly vendor_key?: Maybe<StringComparisonExp>
-  readonly when_recognized_cumulative?: Maybe<TimestamptzComparisonExp>
+  readonly when_acknowledged_cumulative?: Maybe<TimestamptzComparisonExp>
 }
 
 /** unique or primary key constraints on table "import_refresh_history" */
@@ -6235,10 +6238,11 @@ export enum ImportRefreshHistoryConstraint {
 
 /** input type for inserting data into table "import_refresh_history" */
 export type ImportRefreshHistoryInsertInput = {
+  readonly import_request?: Maybe<ImportRequestObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_recognized_cumulative?: Maybe<Scalars["_timestamptz"]>
+  readonly when_acknowledged_cumulative?: Maybe<Scalars["_timestamptz"]>
 }
 
 /** aggregate max on columns */
@@ -6295,10 +6299,11 @@ export type ImportRefreshHistoryOnConflict = {
 
 /** ordering options when selecting data from "import_refresh_history" */
 export type ImportRefreshHistoryOrderBy = {
+  readonly import_request?: Maybe<ImportRequestOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
-  readonly when_recognized_cumulative?: Maybe<OrderBy>
+  readonly when_acknowledged_cumulative?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: "import_refresh_history" */
@@ -6317,7 +6322,7 @@ export enum ImportRefreshHistorySelectColumn {
   /** column name */
   VendorKey = "vendor_key",
   /** column name */
-  WhenRecognizedCumulative = "when_recognized_cumulative",
+  WhenAcknowledgedCumulative = "when_acknowledged_cumulative",
 }
 
 /** input type for updating data in table "import_refresh_history" */
@@ -6325,7 +6330,7 @@ export type ImportRefreshHistorySetInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_recognized_cumulative?: Maybe<Scalars["_timestamptz"]>
+  readonly when_acknowledged_cumulative?: Maybe<Scalars["_timestamptz"]>
 }
 
 /** update columns of table "import_refresh_history" */
@@ -6337,11 +6342,11 @@ export enum ImportRefreshHistoryUpdateColumn {
   /** column name */
   VendorKey = "vendor_key",
   /** column name */
-  WhenRecognizedCumulative = "when_recognized_cumulative",
+  WhenAcknowledgedCumulative = "when_acknowledged_cumulative",
 }
 
 /**
- * One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. The frontend can only create and delete requests and can specify only certain columns identifying which import to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently.
+ * One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. It also enforces that only one refresh request exists at a time for each API key. The frontend can only create and delete requests and can specify only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian must *not* be permitted to delete a request if the backend hasn't yet marked it as terminated.
  *
  *
  * columns and relationships of "import_refresh_request"
@@ -6350,11 +6355,16 @@ export type ImportRefreshRequest = {
   readonly __typename?: "import_refresh_request"
   readonly did_succeed: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly import_request?: Maybe<ImportRequest>
+  /** An object relationship */
+  readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
   readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly requested_by_ignite: Scalars["Boolean"]
   readonly vendor: Scalars["String"]
   readonly vendor_key: Scalars["String"]
-  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_acknowledged?: Maybe<Scalars["timestamptz"]>
   readonly when_requested: Scalars["timestamptz"]
   readonly when_terminated?: Maybe<Scalars["timestamptz"]>
 }
@@ -6400,11 +6410,14 @@ export type ImportRefreshRequestBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRefreshRequestBoolExp>>>
   readonly did_succeed?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
+  readonly import_request?: Maybe<ImportRequestBoolExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly rejection_remark?: Maybe<StringComparisonExp>
+  readonly requested_by_ignite?: Maybe<BooleanComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
   readonly vendor_key?: Maybe<StringComparisonExp>
-  readonly when_recognized?: Maybe<TimestamptzComparisonExp>
+  readonly when_acknowledged?: Maybe<TimestamptzComparisonExp>
   readonly when_requested?: Maybe<TimestamptzComparisonExp>
   readonly when_terminated?: Maybe<TimestamptzComparisonExp>
 }
@@ -6415,17 +6428,22 @@ export enum ImportRefreshRequestConstraint {
   ImportRefreshRequestKooptianIdKey = "import_refresh_request_kooptian_id_key",
   /** unique or primary key constraint */
   ImportRefreshRequestPkey = "import_refresh_request_pkey",
+  /** unique or primary key constraint */
+  ImportRefreshRequestVendorVendorKeyKey = "import_refresh_request_vendor_vendor_key_key",
 }
 
 /** input type for inserting data into table "import_refresh_request" */
 export type ImportRefreshRequestInsertInput = {
   readonly did_succeed?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly import_request?: Maybe<ImportRequestObjRelInsertInput>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly requested_by_ignite?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_acknowledged?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
   readonly when_terminated?: Maybe<Scalars["timestamptz"]>
 }
@@ -6438,7 +6456,7 @@ export type ImportRefreshRequestMaxFields = {
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_acknowledged?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
   readonly when_terminated?: Maybe<Scalars["timestamptz"]>
 }
@@ -6450,7 +6468,7 @@ export type ImportRefreshRequestMaxOrderBy = {
   readonly rejection_remark?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
-  readonly when_recognized?: Maybe<OrderBy>
+  readonly when_acknowledged?: Maybe<OrderBy>
   readonly when_requested?: Maybe<OrderBy>
   readonly when_terminated?: Maybe<OrderBy>
 }
@@ -6463,7 +6481,7 @@ export type ImportRefreshRequestMinFields = {
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_acknowledged?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
   readonly when_terminated?: Maybe<Scalars["timestamptz"]>
 }
@@ -6475,7 +6493,7 @@ export type ImportRefreshRequestMinOrderBy = {
   readonly rejection_remark?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
-  readonly when_recognized?: Maybe<OrderBy>
+  readonly when_acknowledged?: Maybe<OrderBy>
   readonly when_requested?: Maybe<OrderBy>
   readonly when_terminated?: Maybe<OrderBy>
 }
@@ -6506,11 +6524,14 @@ export type ImportRefreshRequestOnConflict = {
 export type ImportRefreshRequestOrderBy = {
   readonly did_succeed?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly import_request?: Maybe<ImportRequestOrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly rejection_remark?: Maybe<OrderBy>
+  readonly requested_by_ignite?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
-  readonly when_recognized?: Maybe<OrderBy>
+  readonly when_acknowledged?: Maybe<OrderBy>
   readonly when_requested?: Maybe<OrderBy>
   readonly when_terminated?: Maybe<OrderBy>
 }
@@ -6531,11 +6552,13 @@ export enum ImportRefreshRequestSelectColumn {
   /** column name */
   RejectionRemark = "rejection_remark",
   /** column name */
+  RequestedByIgnite = "requested_by_ignite",
+  /** column name */
   Vendor = "vendor",
   /** column name */
   VendorKey = "vendor_key",
   /** column name */
-  WhenRecognized = "when_recognized",
+  WhenAcknowledged = "when_acknowledged",
   /** column name */
   WhenRequested = "when_requested",
   /** column name */
@@ -6548,9 +6571,10 @@ export type ImportRefreshRequestSetInput = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly requested_by_ignite?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_recognized?: Maybe<Scalars["timestamptz"]>
+  readonly when_acknowledged?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
   readonly when_terminated?: Maybe<Scalars["timestamptz"]>
 }
@@ -6566,11 +6590,13 @@ export enum ImportRefreshRequestUpdateColumn {
   /** column name */
   RejectionRemark = "rejection_remark",
   /** column name */
+  RequestedByIgnite = "requested_by_ignite",
+  /** column name */
   Vendor = "vendor",
   /** column name */
   VendorKey = "vendor_key",
   /** column name */
-  WhenRecognized = "when_recognized",
+  WhenAcknowledged = "when_acknowledged",
   /** column name */
   WhenRequested = "when_requested",
   /** column name */

@@ -670,9 +670,75 @@
 - table:
     schema: public
     name: import_refresh_history
+  object_relationships:
+  - name: import_request
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: import_request
+        column_mapping:
+          vendor: vendor
+          vendor_key: vendor_key
+          kooptian_id: kooptian_id
 - table:
     schema: public
     name: import_refresh_request
+  object_relationships:
+  - name: import_request
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: import_request
+        column_mapping:
+          vendor: vendor
+          vendor_key: vendor_key
+          kooptian_id: kooptian_id
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
+  insert_permissions:
+  - role: kooptian
+    permission:
+      check:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      columns:
+      - id
+      - kooptian_id
+      - vendor
+      - vendor_key
+      backend_only: false
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - did_succeed
+      - requested_by_ignite
+      - rejection_remark
+      - vendor_key
+      - when_acknowledged
+      - when_requested
+      - when_terminated
+      - id
+      - kooptian_id
+      - vendor
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+  delete_permissions:
+  - role: kooptian
+    permission:
+      filter:
+        _and:
+        - kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        - when_terminated:
+            _is_null: false
 - table:
     schema: public
     name: import_request
