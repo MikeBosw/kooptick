@@ -45,9 +45,9 @@ public abstract class ServerMain {
     Runtime.getRuntime().addShutdownHook(new Thread(this::stop, "shutdown-hook"));
   }
 
-  protected abstract void stop();
-
   protected abstract void initBeforeServerStart();
+
+  protected abstract void stop();
 
   protected boolean skipHttpStart() {
     return false;

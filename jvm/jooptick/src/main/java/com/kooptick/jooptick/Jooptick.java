@@ -5,32 +5,28 @@
  */
 package com.kooptick.jooptick;
 
-import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.geo.TimeZoneService;
-import com.kooptick.jooptick.integration.IntegrationScheduler;
-import com.kooptick.jooptick.integration.VendorFetchScheduler;
+import com.kooptick.jooptick.ignite.JooptickIgniteBot;
+import com.kooptick.jooptick.integration.JooptickImportBot;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
 import org.glassfish.grizzly.http.server.HttpServer;
 
 public final class Jooptick extends ServerMain {
-  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  @FlagInfo(name = "ignite", help = "if true, run Jooptick Ignite instead of regular Jooptick")
+  private static final Flag<Boolean> IGNITE = Flagz.valueOf(false);
 
-  private final IntegrationScheduler integrationScheduler;
-  private final TimeZoneService timeZoneService;
-  private final VendorFetchScheduler vendorFetchScheduler;
+  private final JooptickImportBot importBot;
+  private final JooptickIgniteBot igniteBot;
 
   @Inject
-  Jooptick(
-      HttpServer server,
-      IntegrationScheduler integrationScheduler,
-      TimeZoneService timeZoneService,
-      VendorFetchScheduler vendorFetchScheduler) {
+  Jooptick(HttpServer server, JooptickImportBot importBot, JooptickIgniteBot igniteBot) {
     super(server);
-    this.integrationScheduler = integrationScheduler;
-    this.timeZoneService = timeZoneService;
-    this.vendorFetchScheduler = vendorFetchScheduler;
+    this.importBot = importBot;
+    this.igniteBot = igniteBot;
   }
 
   public static void main(String[] args) throws Exception {
@@ -38,37 +34,26 @@ public final class Jooptick extends ServerMain {
   }
 
   @Override
-  protected void stop() {
-    this.integrationScheduler.stop();
+  protected void initBeforeServerStart() {
+    if (IGNITE.get()) {
+      igniteBot.start();
+    } else {
+      importBot.start();
+    }
   }
 
   @Override
-  protected void initBeforeServerStart() {
-    try {
-      timeZoneService.init();
-    } catch (RuntimeException e) {
-      logger.atSevere().log("could not start time zone service");
-      throw e;
-    }
-    try {
-      vendorFetchScheduler.start();
-    } catch (RuntimeException e) {
-      logger.atSevere().log("could not start integration scheduler.");
-      throw e;
-    }
-    try {
-      integrationScheduler.start();
-    } catch (RuntimeException e) {
-      logger.atSevere().log("could not start integration scheduler.");
-      throw e;
+  protected void stop() {
+    if (IGNITE.get()) {
+      igniteBot.stop();
+    } else {
+      importBot.stop();
     }
   }
 
   @Override
   protected boolean skipHttpStart() {
-    // Inhibit HTTP service because we are separating all user-facing HTTP endpoints into its own
-    // process, Fooptick, which serves as our cloud functions. Or some of our cloud functions, at
-    // least. We use actual cloud functions for triggering integration runs.
+    // Inhibit HTTP service because user-facing APIs should be initiated via Hasura.
     return true;
   }
 }

@@ -1,0 +1,181 @@
+package com.kooptick.jooptick.ignite;
+
+import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.integration.ImportRefresh;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
+import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.notify.admin.AdminNotifier;
+import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.time.WallClock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+/*
+
+RACE CONDITIONS AND RELATED CONSIDERATIONS
+
+- does the IntegrationScheduler try to re-run imports that never succeeded, e.g., for bad API keys?
+
+- can we guarantee that Jooptick only *ever* runs as a result of JooptickManager having discovered
+  an entry in the import_refresh_request table? to ensure that, JooptickManager, when igniting the
+  scheduled (once a day) Jooptick runs, might need to issue requests to itself via that table. that
+  approach would, courtesy of postgres, guarantee the Kooptian and JooptickManager couldn't race.
+
+- it is assumed that only one JooptickManager instance ever runs at one time. otherwise there would
+  be race conditions in pollAndHandleAll. if we want it to scale horizontally we'll need to shard.
+
+- a Kooptian must only be permitted to delete refresh requests once the request has been handled. as
+  such, the backend must have exclusive permission to update the request's when_terminated column.
+  the frontend could otherwise double-launch by requesting, deleting, and then re-requesting before
+  the first request's run had finished.
+
+ */
+
+/**
+ * Launches one-off instances of JooptickImport, either in response to a Kooptian's data refresh
+ * request, because it's been 24 hours since the last refresh, or as part of a Kooptian's sign-up.
+ */
+@Singleton
+public final class JooptickIgniteBot {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private final ScheduledExecutorService requestPollExecutor;
+  private final ScheduledExecutorService automaticRerunExecutor;
+  private final Ktdb ktdb;
+  private final RefreshLimiter limiter;
+  private final WallClock clock;
+  private final ServerlessIgnition ignition;
+  private final AdminNotifier notifier;
+
+  @Inject
+  JooptickIgniteBot(
+      Ktdb ktdb,
+      RefreshLimiter limiter,
+      WallClock clock,
+      ServerlessIgnition ignition,
+      AdminNotifier notifier) {
+    this.ktdb = ktdb;
+    this.limiter = limiter;
+    this.clock = clock;
+    this.ignition = ignition;
+    this.notifier = notifier;
+    requestPollExecutor =
+        Executors.newSingleThreadScheduledExecutor(
+            r -> {
+              Thread thread = new Thread(r);
+              thread.setName("request-poll");
+              return thread;
+            });
+    automaticRerunExecutor =
+        Executors.newSingleThreadScheduledExecutor(
+            r -> {
+              Thread thread = new Thread(r);
+              thread.setName("import-auto-refresh");
+              return thread;
+            });
+  }
+
+  public void start() {
+    requestPollExecutor.scheduleWithFixedDelay(
+        this::pollRefreshRequestsSafely, 0, 250, TimeUnit.MILLISECONDS);
+    automaticRerunExecutor.scheduleWithFixedDelay(
+        this::enqueueRegularRefreshesSafely, 0, 1, TimeUnit.SECONDS);
+  }
+
+  private void enqueueRegularRefreshesSafely() {
+    try {
+      try {
+        enqueueRegularRefreshes();
+      } catch (Exception e) {
+        logger.atSevere().withCause(e).log("error enqueuing auto-refreshes; waiting 5s to resume");
+        Thread.sleep(Duration.ofSeconds(5).toMillis());
+      }
+    } catch (InterruptedException e) {
+      logger.atInfo().log("interrupted; terminating request poll service");
+      requestPollExecutor.shutdown();
+    }
+  }
+
+  private void pollRefreshRequestsSafely() {
+    try {
+      try {
+        pollAndHandleAll();
+      } catch (Exception e) {
+        logger.atSevere().withCause(e).log("error polling requests; waiting 5s before resuming");
+        Thread.sleep(Duration.ofSeconds(5).toMillis());
+      }
+    } catch (InterruptedException e) {
+      logger.atInfo().log("interrupted; terminating request poll service");
+      requestPollExecutor.shutdown();
+    }
+  }
+
+  private void enqueueRegularRefreshes() {
+    // TODO JooptickIgnite iter
+    throw new UnsupportedOperationException("Unimplemented method.");
+  }
+
+  private void pollAndHandleAll() {
+    ktdb.getRefreshRequests().forEach(this::handle);
+  }
+
+  private void handle(ImportRefresh refresh) {
+    Instant now = clock.rightNow();
+    ImportRefreshRequest request = refresh.request();
+    ImportRefreshState state = refresh.state();
+    if (state.whenEnded().isPresent()) {
+      return;
+    }
+    if (state.whenAcked().isPresent()) {
+      if (state.whenAcked().get().isBefore(clock.rightNow().minus(Duration.ofHours(1)))) {
+        notifier.tell(
+            new NotificationKey("refresh taking over an hour"),
+            "data refresh for %s has taken over an hour".formatted(request.kooptian()),
+            request);
+        ktdb.updateRefreshState(
+            new ImportRefreshUpdate(
+                refresh, state.withRejection(now, "Refresh is taking longer than expected.")));
+      }
+      return;
+    }
+    ImportRefreshState stateWithAck = state.withWhenAcked(now);
+    RefreshRejection rejection = limiter.canRefresh(refresh.acks());
+    if (rejection.isPresent()) {
+      ktdb.updateRefreshState(
+          new ImportRefreshUpdate(refresh, stateWithAck.withRejection(now, rejection.remark())));
+      return;
+    }
+    if (ktdb.isImportInProgress(request)) {
+      ktdb.updateRefreshState(
+          new ImportRefreshUpdate(
+              refresh, stateWithAck.withRejection(now, "Refresh is already underway.")));
+      // this should absolutely never happen - it means that somehow an import was started for
+      // these credentials via some mechanism other than the logic inside this method, or that
+      // a bug in this method's logic is causing double-runs.
+      notifier.tell(
+          new NotificationKey("duplicate data refresh attempted"),
+          "found a pending refresh request for %s, but their import is already running"
+              .formatted(request.kooptian()),
+          request);
+      return;
+    }
+    // this prevents us from double-servicing a request / double-launching an import.
+    // does not work if we ever have multiple JooptickIgnite instances!
+    ktdb.updateRefreshState(new ImportRefreshUpdate(refresh, stateWithAck));
+    try {
+      ignition.launchJooptick(request);
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("failed to launch Jooptick; request: %s", request);
+      ktdb.updateRefreshState(new ImportRefreshUpdate(refresh, stateWithAck.withWhenEnded(now)));
+    }
+  }
+
+  public void stop() {}
+}

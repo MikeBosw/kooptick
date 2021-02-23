@@ -17,6 +17,10 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
+import com.kooptick.jooptick.entity.integration.ImportRefresh;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -137,11 +141,11 @@ public final class IntegrationScheduler {
 
   public void start() {
     checkState(
-        !(SchedulerFlagz.ONE_OFF_RUN.get() && SchedulerFlagz.FOR_API_KEY.get().isBlank()),
+        !(SchedulerFlagz.ONE_OFF_RUN.get() && SchedulerFlagz.REFRESH_REQUEST_ID.get().isBlank()),
         "in one-off mode, an API key must be specified");
     runImportsForever();
     if (SchedulerFlagz.ONE_OFF_RUN.get()) {
-      pollRequest(SchedulerFlagz.FOR_API_KEY.get());
+      runRequest(UUID.fromString(SchedulerFlagz.REFRESH_REQUEST_ID.get()));
     } else {
       pollRequestsForever();
     }
@@ -150,9 +154,6 @@ public final class IntegrationScheduler {
   }
 
   private void runImportsForever() {
-    // the reason to avoid busy-waiting is that we use up resources unnecessarily, but I don't think
-    // we actually are doing that, so let's busy-wait, 'cuz that's conceptually a lot simpler than
-    // setting up a wait-notify mechanism.
     for (int i = 0; i < IMPORT_RUNNER_COUNT; i++) {
       int workerId = i + 1;
       Future<?> loop =
@@ -695,8 +696,40 @@ public final class IntegrationScheduler {
     return result;
   }
 
-  private void pollRequest(String hexOfSha512OfSaltedApiKey) {
-    throw new UnsupportedOperationException("Unimplemented method.");
+  private void runRequest(UUID requestId) {
+    try {
+      ImportRefresh refresh =
+          db.getRefreshRequests().stream()
+              .filter(r -> r.request().requestId().value().equals(requestId))
+              .findAny()
+              .orElseThrow(
+                  () -> new RuntimeException("no such refresh request: %s".formatted(requestId)));
+      ImportRefreshRequest request = refresh.request();
+      ImportRefreshState state = refresh.state();
+      checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
+      if (db.isImportInProgress(request)) {
+        Instant now = clock.rightNow();
+        db.updateRefreshState(
+            new ImportRefreshUpdate(
+                refresh,
+                state
+                    .withWhenAcked(state.whenAcked().orElse(now))
+                    .withRejection(now, "Refresh is already underway.")));
+        // this should absolutely never happen - it means that somehow an import was started for
+        // these credentials via some mechanism other than the logic inside this method, or that
+        // a bug in this method's logic is causing double-runs.
+        adminNotifier.tell(
+            new NotificationKey("duplicate Jooptick one-off launch"),
+            "it appears that we've double-launched Jooptick for %s".formatted(request.kooptian()),
+            request);
+        return;
+      }
+      logger.atInfo().log("this is where we would run the integration, if it were implemented");
+      // TODO JooptickIgnite iter
+      throw new UnsupportedOperationException("Unimplemented method.");
+    } finally {
+      this.stop();
+    }
   }
 
   private void pollRequestsForever() {

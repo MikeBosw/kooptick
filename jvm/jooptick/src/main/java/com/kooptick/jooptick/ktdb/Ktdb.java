@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.ktdb;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
@@ -33,6 +34,9 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
+import com.kooptick.jooptick.entity.integration.ImportRefresh;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
@@ -77,7 +81,25 @@ public final class Ktdb {
     this.clock = clock;
   }
 
+  public boolean isImportInProgress(ImportRefreshRequest request) {
+    checkArgument(request.vendor() == Vendor.HOSTFULLY);
+    return this.of(request.kooptian())
+        .getImportStateHostfully(request.credentialsHostfully().orElseThrow())
+        .map(ImportState::status)
+        .orElse(ImportStatus.NOT_YET_STARTED)
+        .equals(ImportStatus.IN_PROGRESS);
+  }
+
+  public ImmutableList<ImportRefresh> getRefreshRequests() {
+    // TODO JooptickIgnite iter
+    throw new UnsupportedOperationException("Unimplemented method.");
+  }
+
   public ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time) {
+    return getImportsTerminatedBefore(time, false);
+  }
+
+  private ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time, boolean lite) {
     return jdbi
         .withHandle(
             h ->
@@ -110,7 +132,10 @@ public final class Ktdb {
                       AND import_request.most_recent_terminated = TRUE
                       AND import_request.most_recent_attempt_ts < :time
                     ORDER BY import_request.created_ts DESC
-                    """)
+                    """
+                            .replace(
+                                "vendor_import_state.blob::text",
+                                lite ? "null" : "vendor_import_state.blob::text"))
                     .bind("time", time)
                     .map(this::toImportStateRow)
                     .stream()
@@ -394,6 +419,17 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
     return new WithKooptian(kooptian);
   }
 
+  /**
+   * Performs the given update, changing the refresh's state in the database from {@link
+   * ImportRefreshUpdate#from()} to {@link ImportRefreshUpdate#to()}. Only succeeds if the update's
+   * {@link ImportRefreshUpdate#from()} state still matches what's in the database. Otherwise,
+   * throws a {@link StateOutOfDateException}.
+   */
+  public void updateRefreshState(ImportRefreshUpdate update) throws StateOutOfDateException {
+    // TODO JooptickIgnite iter
+    throw new UnsupportedOperationException("Unimplemented method.");
+  }
+
   public class WithAdmin {
     public void destroyRequestIfPresent(ImportRequest request) {
       jdbi.useHandle(
@@ -441,6 +477,11 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
 
     private WithKooptian(Kooptian kooptian) {
       this.kooptian = kooptian;
+    }
+
+    public Optional<ImportState> getImportStateHostfully(HostfullyCredentials credentials) {
+      // TODO JooptickIgnite iter
+      throw new UnsupportedOperationException("Unimplemented method.");
     }
 
     public void upsertClients(ImmutableMap<HostfullyOwner, Client> clientByOwner) {

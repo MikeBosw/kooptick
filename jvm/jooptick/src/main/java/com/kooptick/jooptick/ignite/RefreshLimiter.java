@@ -1,0 +1,73 @@
+package com.kooptick.jooptick.ignite;
+
+import static com.google.common.base.Preconditions.checkState;
+
+import com.google.common.collect.ImmutableList;
+import com.worthworth.scaffold.common.time.WallClock;
+import java.time.Duration;
+import java.time.Instant;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
+
+@Singleton
+class RefreshLimiter {
+  enum RefreshRejection {
+    NONE(),
+    TOO_MANY_IN_24H("Too many refreshes in the past day."),
+    TOO_MANY_IN_60M("Too many refreshes in the past hour.");
+
+    private final String remark;
+    private final boolean isPresent;
+
+    RefreshRejection() {
+      this.remark = "";
+      this.isPresent = false;
+    }
+
+    RefreshRejection(String remark) {
+      this.remark = remark;
+      this.isPresent = true;
+    }
+
+    public String remark() {
+      checkState(this.isPresent, "no rejection remark because this was a non-rejection");
+      return remark;
+    }
+
+    public boolean isPresent() {
+      return isPresent;
+    }
+  }
+
+  @FlagInfo(
+      name = "max_manual_refreshes_24h",
+      help = "times a Kooptian can trigger a refresh in 24h")
+  private static final Flag<Integer> MAX_MANUAL_REFRESHES_24H = Flagz.valueOf(48);
+
+  @FlagInfo(
+      name = "max_manual_refreshes_60m",
+      help = "times a Kooptian can trigger a refresh in 60m")
+  private static final Flag<Integer> MAX_MANUAL_REFRESHES_60M = Flagz.valueOf(12);
+
+  private final WallClock clock;
+
+  @Inject
+  RefreshLimiter(WallClock clock) {
+    this.clock = clock;
+  }
+
+  public RefreshRejection canRefresh(ImmutableList<Instant> pastRuns) {
+    long past24h = pastRuns.stream().filter(t -> t.isAfter(clock.ago(Duration.ofDays(1)))).count();
+    long past60m = pastRuns.stream().filter(t -> t.isAfter(clock.ago(Duration.ofHours(1)))).count();
+    if (past24h >= MAX_MANUAL_REFRESHES_24H.get()) {
+      return RefreshRejection.TOO_MANY_IN_24H;
+    }
+    if (past60m >= MAX_MANUAL_REFRESHES_60M.get()) {
+      return RefreshRejection.TOO_MANY_IN_60M;
+    }
+    return RefreshRejection.NONE;
+  }
+}

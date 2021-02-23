@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.integration;
 
+import java.util.UUID;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
@@ -7,16 +8,12 @@ import org.flagz.Flagz;
 final class SchedulerFlagz {
   @FlagInfo(
       name = "one_off",
-      help = "whether to run in one-off mode, refreshing a single Kooptian's data and then exiting")
+      help = "whether to run in one-off mode: refresh a single Kooptian's data once, then exit")
   static final Flag<Boolean> ONE_OFF_RUN = Flagz.valueOf(false);
 
-  @FlagInfo(
-      name = "for_api_key",
-      help =
-          "the hex-encoded salted SHA512 of the API key whose integration to run; the salt is "
-              + "simply the lowercase name of the vendor as a prefix joined with _, which is to "
-              + "say, hostfully_xyz where xyz is the API key.")
-  static final Flag<String> FOR_API_KEY = Flagz.valueOf("");
+  @FlagInfo(name = "refresh_request_id", help = "the id of the refresh request to service")
+  static final Flag<String> REFRESH_REQUEST_ID =
+      Flagz.valueOf("").withValidator(s -> s.isEmpty() || !UUID.fromString(s).toString().isEmpty());
 
   @FlagInfo(
       name = "import_rerun_interval_minutes",
