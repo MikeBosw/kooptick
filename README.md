@@ -14,6 +14,10 @@
 * Button for refreshing management fee on invoice page - but only when data has changed 
 
 ### Fine-grained todos
+* landing page: "I like how at the end the line 'Include bookings for any date range.' phases in. 
+  But I waited a second thinking another line would pop up. It's kind of an abrupt ending. And then 
+  you have to scroll all the way back up to register."
+* landing page: "there should be some hint that the page continues below"
 * there should be an occasional reminder about properties whose owners are unspecified in Hostfully
 * consider refreshing orders for cancelled bookings manually one time. right now they are skipped.
 * during first-time setup, have the Kooptian define cleaning fee for each realty that lacks one
