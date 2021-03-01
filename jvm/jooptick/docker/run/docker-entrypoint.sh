@@ -2,6 +2,21 @@
 
 set -eux
 
+on_term() {
+  echo "Caught SIGTERM!"
+  kill -TERM "$child" 2>/dev/null
+}
+
+on_int() {
+  echo "Caught SIGINT!"
+  kill -TERM "$child" 2>/dev/null
+}
+
+# kill signal from Google Cloud Run
+trap on_term TERM
+# ctrl-c
+trap on_int INT
+
 if [ "${ENV:-}" = "dev" ] ; then
   java --enable-preview -jar /usr/src/app/jooptick.jar \
     --db_host="${DB_HOST}" \
@@ -11,12 +26,16 @@ if [ "${ENV:-}" = "dev" ] ; then
     --fall_back_to_real_http \
     --use_simulated_hostfully \
     --fake_time_zone_service_response=America/Chicago \
-    "$@"
+    "$@" &
+  child=$!
 else
   java --enable-preview -jar /usr/src/app/jooptick.jar \
     --db_host="${DB_HOST}" \
     --db_pass="${DB_PASS}" \
-    "$@"
+    "$@" &
+  child=$!
 fi
+
+wait "$child"
 
 set +eux

@@ -141,11 +141,11 @@ public final class IntegrationScheduler {
 
   public void start() {
     checkState(
-        !(SchedulerFlagz.ONE_OFF_RUN.get() && SchedulerFlagz.REFRESH_REQUEST_ID.get().isBlank()),
+        !(JooptickFlagz.ONE_OFF_RUN.get() && JooptickFlagz.REFRESH_REQUEST_ID.get().isBlank()),
         "in one-off mode, an API key must be specified");
     runImportsForever();
-    if (SchedulerFlagz.ONE_OFF_RUN.get()) {
-      runRequest(UUID.fromString(SchedulerFlagz.REFRESH_REQUEST_ID.get()));
+    if (JooptickFlagz.ONE_OFF_RUN.get()) {
+      runRequest(UUID.fromString(JooptickFlagz.REFRESH_REQUEST_ID.get()));
     } else {
       pollRequestsForever();
     }
@@ -384,13 +384,12 @@ public final class IntegrationScheduler {
                 logger.atInfo().log(
                     "%s pausing successful import for %s minutes by adding a hiatus to it",
                     Thread.currentThread().getName(),
-                    SchedulerFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get());
+                    JooptickFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get());
                 return result.withHiatus(
                     clock
                         .rightNow()
                         .plus(
-                            Duration.ofMinutes(
-                                SchedulerFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())));
+                            Duration.ofMinutes(JooptickFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())));
               }
               return result;
             });
@@ -764,7 +763,7 @@ public final class IntegrationScheduler {
     final List<ImportRequestState> stale =
         db.getImportsTerminatedBefore(
             clock.ago(
-                Duration.ofMinutes(SchedulerFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())
+                Duration.ofMinutes(JooptickFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())
                     .plus(Duration.ofSeconds(5))));
     final ImmutableList<ImportRequestState> allToRerunEventually =
         db.getImportsTerminatedBefore(clock.rightNow().plus(Duration.ofSeconds(10)));

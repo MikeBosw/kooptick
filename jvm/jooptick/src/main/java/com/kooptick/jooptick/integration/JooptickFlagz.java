@@ -5,7 +5,7 @@ import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
-final class SchedulerFlagz {
+final class JooptickFlagz {
   @FlagInfo(
       name = "one_off",
       help = "whether to run in one-off mode: refresh a single Kooptian's data once, then exit")
@@ -29,5 +29,5 @@ final class SchedulerFlagz {
               + "and the beginning of the next one, for a single API key.")
   static final Flag<Long> HOSTFULLY_REFRESH_INTERVAL_MINUTES = Flagz.valueOf(15L);
 
-  private SchedulerFlagz() {}
+  private JooptickFlagz() {}
 }

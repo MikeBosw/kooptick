@@ -88,6 +88,6 @@ public final class VendorFetchScheduler {
 
   private Instant getRefreshDue(Instant lastFetch) {
     return lastFetch.plus(
-        Duration.ofMinutes(SchedulerFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get()));
+        Duration.ofMinutes(JooptickFlagz.HOSTFULLY_REFRESH_INTERVAL_MINUTES.get()));
   }
 }
