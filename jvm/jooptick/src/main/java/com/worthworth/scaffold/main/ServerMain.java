@@ -7,6 +7,7 @@ import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.EnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.logging.Logging;
+import com.worthworth.scaffold.common.process.Shutdown;
 import java.io.IOException;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -19,10 +20,12 @@ public abstract class ServerMain {
   private static final Object lock = new Object();
   private static ServerMain main;
   private final HttpServer server;
+  private final Shutdown shutdown;
 
   @Inject
-  protected ServerMain(HttpServer server) {
+  protected ServerMain(HttpServer server, Shutdown shutdown) {
     this.server = server;
+    this.shutdown = shutdown;
   }
 
   public static <T extends ServerMain> void run(String[] args, Class<T> caller, App app)
@@ -37,12 +40,13 @@ public abstract class ServerMain {
   }
 
   final void start() throws IOException {
+    shutdown.addCeremony("stop %s".formatted(this), this::stop);
     initBeforeServerStart();
     if (!skipHttpStart()) {
+      shutdown.addCeremony("stop the HTTP server", server::shutdownNow);
       server.start();
     }
-    Runtime.getRuntime().addShutdownHook(new Thread(server::shutdownNow, "shutdown-hook"));
-    Runtime.getRuntime().addShutdownHook(new Thread(this::stop, "shutdown-hook"));
+    shutdown.installAndLockCeremonies();
   }
 
   protected abstract void initBeforeServerStart();
@@ -51,5 +55,10 @@ public abstract class ServerMain {
 
   protected boolean skipHttpStart() {
     return false;
+  }
+
+  @Override
+  public String toString() {
+    return this.getClass().getSimpleName();
   }
 }

@@ -7,6 +7,12 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
+import com.kooptick.jooptick.hostfully.HostfullyClientModule;
+import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
+import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
+import com.kooptick.jooptick.integration.IntegrationModule;
+import com.kooptick.jooptick.service.echo.EchoServiceModule;
+import com.kooptick.jooptick.service.integration.IntegrationServiceModule;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.EnvModule;
@@ -15,15 +21,10 @@ import com.worthworth.scaffold.common.bus.EventBusModule;
 import com.worthworth.scaffold.common.http.HttpModule;
 import com.worthworth.scaffold.common.id.IdModule;
 import com.worthworth.scaffold.common.jdbi.JdbiModule;
+import com.worthworth.scaffold.common.json.JsonModule;
 import com.worthworth.scaffold.common.random.RandomModule;
 import com.worthworth.scaffold.common.thread.ThreadModule;
 import com.worthworth.scaffold.common.time.TimeModule;
-import com.kooptick.jooptick.hostfully.HostfullyClientModule;
-import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
-import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
-import com.kooptick.jooptick.integration.IntegrationModule;
-import com.kooptick.jooptick.service.echo.EchoServiceModule;
-import com.worthworth.scaffold.common.json.JsonModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
 import org.flagz.Flag;
@@ -79,6 +80,7 @@ public final class Modules {
         new EchoServiceModule(),
         new IntegrationModule(),
         new HostfullyIntegrationModule(),
+        new IntegrationServiceModule(),
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
             : new HostfullyClientModule());

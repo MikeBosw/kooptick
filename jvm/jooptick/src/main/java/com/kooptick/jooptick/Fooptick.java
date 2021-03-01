@@ -2,6 +2,7 @@ package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
 import org.glassfish.grizzly.http.server.HttpServer;
@@ -27,8 +28,8 @@ public final class Fooptick extends ServerMain {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @Inject
-  Fooptick(HttpServer server) {
-    super(server);
+  Fooptick(HttpServer server, Shutdown shutdown) {
+    super(server, shutdown);
   }
 
   @Override

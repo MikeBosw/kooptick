@@ -144,9 +144,7 @@ public final class IntegrationScheduler {
         !(JooptickFlagz.ONE_OFF_RUN.get() && JooptickFlagz.REFRESH_REQUEST_ID.get().isBlank()),
         "in one-off mode, an API key must be specified");
     runImportsForever();
-    if (JooptickFlagz.ONE_OFF_RUN.get()) {
-      runRequest(UUID.fromString(JooptickFlagz.REFRESH_REQUEST_ID.get()));
-    } else {
+    if (!JooptickFlagz.ONE_OFF_RUN.get()) {
       pollRequestsForever();
     }
     persistForever();
@@ -695,7 +693,7 @@ public final class IntegrationScheduler {
     return result;
   }
 
-  private void runRequest(UUID requestId) {
+  public ImportSuccess runRequest(UUID requestId) {
     try {
       ImportRefresh refresh =
           db.getRefreshRequests().stream()
@@ -721,7 +719,7 @@ public final class IntegrationScheduler {
             new NotificationKey("duplicate Jooptick one-off launch"),
             "it appears that we've double-launched Jooptick for %s".formatted(request.kooptian()),
             request);
-        return;
+        return ImportSuccess.NON_SUCCESS;
       }
       logger.atInfo().log("this is where we would run the integration, if it were implemented");
       // TODO JooptickIgnite iter

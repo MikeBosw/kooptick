@@ -1,0 +1,42 @@
+package com.kooptick.jooptick.service.integration;
+
+import com.google.common.flogger.FluentLogger;
+import com.google.inject.Singleton;
+import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.integration.IntegrationScheduler;
+import com.worthworth.scaffold.common.process.Shutdown;
+import java.util.UUID;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import javax.inject.Inject;
+
+@Singleton
+public final class IntegrationService {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private final ScheduledExecutorService service;
+  private final IntegrationScheduler scheduler;
+  private final Shutdown shutdown;
+
+  @Inject
+  IntegrationService(IntegrationScheduler scheduler, Shutdown shutdown) {
+    this.scheduler = scheduler;
+    this.shutdown = shutdown;
+    service =
+        new ScheduledThreadPoolExecutor(
+            1,
+            (r) -> {
+              Thread t = new Thread(r);
+              t.setDaemon(true);
+              return t;
+            });
+  }
+
+  public ImportSuccess run(String requestId) {
+    ImportSuccess result = scheduler.runRequest(UUID.fromString(requestId));
+    logger.atInfo().log("import request %s: %s", requestId, result.name());
+    logger.atInfo().log("will initiate shutdown in 3 seconds");
+    service.schedule(shutdown::initiate, 3, TimeUnit.SECONDS);
+    return result;
+  }
+}
