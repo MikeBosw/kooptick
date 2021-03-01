@@ -31,3 +31,7 @@ which we can't do straight from the browser due to CORS, which necessitated a re
 Fooptick. Fooptick is a legacy exception to the nobody-but-Hasura rule. It is visible to the whole 
 internet. Fooptick will eventually be sucked into Jooptick Ignite or turned into a Jooptick-like 
 serverless command managed by Jooptick Ignite or replaced with a paid reverse CORS proxy.
+
+## Miscellaneous
+
+See JooptickImportBot's top-level comment for some info on the GCR settings that Jooptick needs.

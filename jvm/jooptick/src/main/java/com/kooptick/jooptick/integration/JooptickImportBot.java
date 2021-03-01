@@ -34,6 +34,9 @@ import javax.inject.Singleton;
  won't work because GCR claims the right to kill any process after that duration.)
 
  TL;DR: set the GCR process's max concurrency to 1 and max request/response time to 15 minutes.
+
+ TODO JooptickIgnite iter
+   implement the above TL;DR
 */
 
 /**
