@@ -15,7 +15,10 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 public record ImportRefresh(
-    ImportRefreshRequest request, ImportRefreshState state, ImmutableList<Instant> acks) {
+    ImportRefreshRequest request,
+    ImportRefreshState state,
+    ImportRequest target,
+    ImmutableList<Instant> acks) {
   public record ImportRefreshRequest(
       ImportRefreshRequestId requestId,
       Kooptian kooptian,
@@ -28,6 +31,10 @@ public record ImportRefresh(
       Optional<Instant> whenEnded,
       boolean didSucceed,
       Optional<String> rejectionRemark) {
+
+    public ImportRefreshState(Instant whenRequested, Instant whenAcked) {
+      this(whenRequested, Optional.of(whenAcked), Optional.empty(), false, Optional.empty());
+    }
 
     public ImportRefreshState {
       checkArgument(!(whenAcked.isEmpty() && whenEnded.isPresent()));
@@ -64,9 +71,15 @@ public record ImportRefresh(
   }
 
   public record ImportRefreshUpdate(ImportRefresh from, ImportRefreshState to) {
-    public ImmutableList<Instant> addingAnAck(Duration maxHistoryLength, Instant now) {
+    public ImportRefreshUpdate {
+      checkArgument(to.whenAcked().isPresent());
+      checkArgument(from.acks.stream().noneMatch(t -> t.isAfter(to.whenAcked().orElseThrow())));
+    }
+
+    public ImmutableList<Instant> getAckHistory(Duration maxHistorySpan) {
+      Instant now = to.whenAcked().orElseThrow();
       return Stream.concat(
-              from.acks().stream().filter(t -> t.isAfter(now.minus(maxHistoryLength))),
+              from.acks().stream().filter(t -> t.isAfter(now.minus(maxHistorySpan))),
               Stream.of(now))
           .collect(toImmutableList());
     }

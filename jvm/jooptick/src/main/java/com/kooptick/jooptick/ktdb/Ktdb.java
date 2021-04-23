@@ -36,6 +36,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
@@ -52,6 +54,7 @@ import com.worthworth.scaffold.common.json.Json;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -81,7 +84,7 @@ public final class Ktdb {
     this.clock = clock;
   }
 
-  public boolean isImportInProgress(ImportRefreshRequest request) {
+  public boolean isImportInProgress(ImportRequest request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     return this.of(request.kooptian())
         .getImportStateHostfully(request.credentialsHostfully().orElseThrow())
@@ -90,13 +93,82 @@ public final class Ktdb {
         .equals(ImportStatus.IN_PROGRESS);
   }
 
-  public ImmutableList<ImportRefresh> getRefreshRequests() {
-    // TODO JooptickIgnite iter
-    throw new UnsupportedOperationException("Unimplemented method.");
+  public ImmutableList<ImportRefresh> getRefreshes() {
+    return jdbi.withHandle(h -> getRefreshes(h, Optional.empty()));
+  }
+
+  public Optional<ImportRefresh> getRefresh(ImportRefreshRequestId id) {
+    return jdbi.withHandle(h -> getRefreshes(h, Optional.of(id))).stream().findAny();
+  }
+
+  private ImmutableList<ImportRefresh> getRefreshes(Handle h, Optional<ImportRefreshRequestId> id) {
+    Query query =
+        h.createQuery(
+            """
+            SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
+              role, ir.created_ts as target_created_ts, ir.id as target_id,
+              irh.when_acknowledged_cumulative
+            FROM import_refresh_request r
+            INNER JOIN kooptian k on r.kooptian_id = k.id
+            INNER JOIN import_request ir on (
+              r.kooptian_id = ir.kooptian_id
+              and r.vendor = ir.vendor
+              and r.vendor_key = ir.vendor_key
+            )
+            INNER JOIN import_refresh_history irh on (
+              ir.kooptian_id = irh.kooptian_id
+              and ir.vendor = irh.vendor
+              and ir.vendor_key = irh.vendor_key
+            )
+            """
+                .concat(
+                    id.isPresent()
+                        ? """
+              WHERE r.id = :id
+            """
+                        : """
+              WHERE when_acknowledged IS NOT NULL
+                AND when_terminated IS NULL
+                AND r.vendor = 'hostfully'
+            """));
+    return (id.isPresent() ? query.bind("id", id.get().value()) : query)
+        .map(
+            r -> {
+              Kooptian kooptian =
+                  new Kooptian(
+                      r.getColumn("kooptian_id", UUID.class),
+                      r.getColumn("username", String.class),
+                      r.getColumn("role", String.class));
+              HostfullyCredentials credentials =
+                  new HostfullyCredentials(r.getColumn("vendor_key", String.class));
+              return new ImportRefresh(
+                  new ImportRefreshRequest(
+                      new ImportRefreshRequestId(r.getColumn("id", UUID.class)),
+                      kooptian,
+                      Vendor.HOSTFULLY,
+                      Optional.of(credentials)),
+                  new ImportRefreshState(
+                      r.getColumn("when_requested", Instant.class),
+                      r.getColumn("when_acknowledged", Instant.class)),
+                  new ImportRequest(
+                      new ImportRequestId(r.getColumn("target_id", UUID.class)),
+                      r.getColumn("target_created_ts", Instant.class),
+                      kooptian,
+                      Vendor.HOSTFULLY,
+                      Optional.of(credentials)),
+                  ImmutableList.copyOf(
+                      r.getColumn("when_acknowledged_cumulative", Instant[].class)));
+            })
+        .collect(toImmutableList());
   }
 
   public ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time) {
     return getImportsTerminatedBefore(time, false);
+  }
+
+  /** Same as {@link #getImportsTerminatedBefore} but omits the massive vendor blobs. */
+  public ImmutableList<ImportRequestState> getLiteImportsTerminatedBefore(Instant time) {
+    return getImportsTerminatedBefore(time, true);
   }
 
   private ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time, boolean lite) {
@@ -425,8 +497,60 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
    * {@link ImportRefreshUpdate#from()} state still matches what's in the database. Otherwise,
    * throws a {@link StateOutOfDateException}.
    */
-  public void updateRefreshState(ImportRefreshUpdate update) throws StateOutOfDateException {
+  public ImportRefresh updateRefreshState(ImportRefreshUpdate update)
+      throws StateOutOfDateException {
+    return jdbi.withHandle(
+        z ->
+            z.inTransaction(
+                h -> {
+                  ImportRefresh asInDb =
+                      getRefresh(update.from().request().requestId()).orElseThrow();
+                  if (!asInDb.state().equals(update.from().state())) {
+                    logger.atSevere().log(
+                        "will not update refresh state because in-mem state is stale, id: %s",
+                        update.from().request().requestId());
+                    logger.atSevere().log("stale state of %s: %s", update.from().state());
+                    logger.atSevere().log("fresh state of %s: %s", asInDb.state());
+                    // TODO JooptickIgnite iter
+                    //   add unit test: sequence of updates confirming this doesn't happen
+                    throw new StateOutOfDateException();
+                  }
+                  h.createUpdate(
+                          """
+UPDATE import_refresh_request SET
+  when_acknowledged = :when_acked,
+  when_terminated = :when_terminated,
+  rejection_remark = :rejection_remark,
+  did_succeed = :did_succeed
+WHERE id = :id
+""")
+                      .bind("id", update.from().request().requestId().value())
+                      .bind("when_acked", update.to().whenAcked())
+                      .bind("when_terminated", update.to().whenEnded())
+                      .bind("rejection_remark", update.to().rejectionRemark())
+                      .bind("did_succeed", update.to().didSucceed())
+                      .execute();
+                  h.createUpdate(
+                          """
+INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
+VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
+ON CONFLICT DO UPDATE SET when_acknowledged_cumulative = :acks
+""")
+                      .bind("kooptian_id", update.from().request().kooptian().id())
+                      .bind(
+                          "vendor_key",
+                          update.from().request().credentialsHostfully().orElseThrow().apiKey())
+                      .bind("acks", update.getAckHistory(Duration.ofDays(3)))
+                      .execute();
+                  return getRefreshes(h, Optional.of(update.from().request().requestId())).stream()
+                      .findAny()
+                      .orElseThrow();
+                }));
+  }
+
+  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportRequest> targets) {
     // TODO JooptickIgnite iter
+    //   add unit test: conflict with one Kooptian-created request doesn't fail rest of batch
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 
@@ -480,8 +604,26 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
     }
 
     public Optional<ImportState> getImportStateHostfully(HostfullyCredentials credentials) {
-      // TODO JooptickIgnite iter
-      throw new UnsupportedOperationException("Unimplemented method.");
+      return getImportRequestHostfully(credentials).flatMap(Ktdb.this::getImportState);
+    }
+
+    public Optional<ImportRequest> getImportRequestHostfully(HostfullyCredentials credentials) {
+      return jdbi.withHandle(
+          h ->
+              h.createQuery(
+                      """
+SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_key=:vendor_key
+""")
+                  .bind("vendor_key", credentials.apiKey())
+                  .map(
+                      r ->
+                          new ImportRequest(
+                              new ImportRequestId(r.getColumn("id", UUID.class)),
+                              r.getColumn("created_ts", Instant.class),
+                              kooptian,
+                              Vendor.HOSTFULLY,
+                              Optional.of(credentials)))
+                  .findOne());
     }
 
     public void upsertClients(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
@@ -1145,6 +1287,10 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       return jdbi.withHandle(h -> getImportState(h, request.id()))
           .flatMap(i -> i.state().blobFromHostfully());
     }
+  }
+
+  public Optional<ImportState> getImportState(ImportRequest request) {
+    return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImportStateRow::state);
   }
 
   private Optional<ImportStateRow> getImportState(Handle h, ImportRequestId requestId) {

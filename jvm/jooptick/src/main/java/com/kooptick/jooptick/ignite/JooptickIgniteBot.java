@@ -1,10 +1,15 @@
 package com.kooptick.jooptick.ignite;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
+
+import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
+import com.kooptick.jooptick.entity.integration.ImportRequest;
+import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
@@ -84,9 +89,9 @@ public final class JooptickIgniteBot {
 
   public void start() {
     requestPollExecutor.scheduleWithFixedDelay(
-        this::pollRefreshRequestsSafely, 0, 250, TimeUnit.MILLISECONDS);
+        this::pollRefreshRequestsSafely, 0, 500, TimeUnit.MILLISECONDS);
     automaticRerunExecutor.scheduleWithFixedDelay(
-        this::enqueueRegularRefreshesSafely, 0, 1, TimeUnit.SECONDS);
+        this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
   }
 
   private void enqueueRegularRefreshesSafely() {
@@ -118,12 +123,16 @@ public final class JooptickIgniteBot {
   }
 
   private void enqueueRegularRefreshes() {
-    // TODO JooptickIgnite iter
-    throw new UnsupportedOperationException("Unimplemented method.");
+    ImmutableList<ImportRequest> overdue =
+        ktdb.getLiteImportsTerminatedBefore(clock.rightNow().minus(Duration.ofDays(1))).stream()
+            .filter(ImportRequestState::succeededEver)
+            .map(ImportRequestState::request)
+            .collect(toImmutableList());
+    ktdb.insertRefreshRequestsIfAbsent(overdue);
   }
 
   private void pollAndHandleAll() {
-    ktdb.getRefreshRequests().forEach(this::handle);
+    ktdb.getRefreshes().forEach(this::handle);
   }
 
   private void handle(ImportRefresh refresh) {
@@ -152,7 +161,7 @@ public final class JooptickIgniteBot {
           new ImportRefreshUpdate(refresh, stateWithAck.withRejection(now, rejection.remark())));
       return;
     }
-    if (ktdb.isImportInProgress(request)) {
+    if (ktdb.isImportInProgress(refresh.target())) {
       ktdb.updateRefreshState(
           new ImportRefreshUpdate(
               refresh, stateWithAck.withRejection(now, "Refresh is already underway.")));
@@ -168,12 +177,14 @@ public final class JooptickIgniteBot {
     }
     // this prevents us from double-servicing a request / double-launching an import.
     // does not work if we ever have multiple JooptickIgnite instances!
-    ktdb.updateRefreshState(new ImportRefreshUpdate(refresh, stateWithAck));
+    ImportRefresh refreshWithAck =
+        ktdb.updateRefreshState(new ImportRefreshUpdate(refresh, stateWithAck));
     try {
       ignition.launchJooptick(request);
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("failed to launch Jooptick; request: %s", request);
-      ktdb.updateRefreshState(new ImportRefreshUpdate(refresh, stateWithAck.withWhenEnded(now)));
+      ktdb.updateRefreshState(
+          new ImportRefreshUpdate(refreshWithAck, stateWithAck.withWhenEnded(now)));
     }
   }
 

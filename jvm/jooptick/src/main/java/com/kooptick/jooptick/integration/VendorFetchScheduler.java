@@ -61,12 +61,6 @@ public final class VendorFetchScheduler {
     return Duration.between(now, due);
   }
 
-  public boolean hasPermissionToFetch(HostfullyCredentials credentials) {
-    start();
-    Duration theWait = untilNextFetch(credentials);
-    return theWait.isNegative() || theWait.isZero();
-  }
-
   public boolean acquirePermissionToFetch(HostfullyCredentials credentials) {
     start();
     Instant now = clock.rightNow();

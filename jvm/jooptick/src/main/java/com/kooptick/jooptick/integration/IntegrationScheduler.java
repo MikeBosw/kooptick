@@ -13,6 +13,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
@@ -47,12 +48,14 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
@@ -641,7 +644,7 @@ public final class IntegrationScheduler {
   }
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
-    final var tasksAvailableMaybe =
+    final ImmutableSet<ImportTask> tasksAvailableMaybe =
         taskByRequest.values().stream()
             .filter(e -> e.availability() == TaskAvailability.AVAILABLE)
             .filter(e -> e.importState().status() != ImportStatus.TERMINATED)
@@ -696,7 +699,7 @@ public final class IntegrationScheduler {
   public ImportSuccess runRequest(UUID requestId) {
     try {
       ImportRefresh refresh =
-          db.getRefreshRequests().stream()
+          db.getRefreshes().stream()
               .filter(r -> r.request().requestId().value().equals(requestId))
               .findAny()
               .orElseThrow(
@@ -704,7 +707,8 @@ public final class IntegrationScheduler {
       ImportRefreshRequest request = refresh.request();
       ImportRefreshState state = refresh.state();
       checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
-      if (db.isImportInProgress(request)) {
+      final ImportRequest target = refresh.target();
+      if (db.isImportInProgress(target)) {
         Instant now = clock.rightNow();
         db.updateRefreshState(
             new ImportRefreshUpdate(
@@ -721,12 +725,39 @@ public final class IntegrationScheduler {
             request);
         return ImportSuccess.NON_SUCCESS;
       }
-      logger.atInfo().log("this is where we would run the integration, if it were implemented");
-      // TODO JooptickIgnite iter
-      throw new UnsupportedOperationException("Unimplemented method.");
+      return runAndAwait(target).map(ImportState::successness).orElse(ImportSuccess.NON_SUCCESS);
     } finally {
       this.stop();
     }
+  }
+
+  /**
+   * Returns the import's final state, or {@link Optional#empty()} if the import did not terminate.
+   */
+  private Optional<ImportState> runAndAwait(ImportRequest target) {
+    Optional<ImportState> lastState = db.getImportState(target);
+    CountDownLatch latch = new CountDownLatch(1);
+    AtomicReference<ImportState> termination = new AtomicReference<>();
+    class ImportTerminationListener {
+      @Subscribe
+      public void onTermination(ImportTerminated event) {
+        if (!event.task().request().equals(target)) {
+          return;
+        }
+        termination.compareAndSet(null, event.task().importState());
+        latch.countDown();
+      }
+    }
+    bus.register(new ImportTerminationListener());
+    // have to register the listener before we enqueue the import, else there's a race condition.
+    // namely, the import could finish before the listener had a chance to register itself.
+    enqueue(target, lastState.orElseThrow(), true);
+    try {
+      latch.await();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+    return Optional.ofNullable(termination.get());
   }
 
   private void pollRequestsForever() {

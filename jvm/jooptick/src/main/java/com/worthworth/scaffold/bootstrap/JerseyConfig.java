@@ -1,6 +1,5 @@
 package com.worthworth.scaffold.bootstrap;
 
-import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -31,7 +30,6 @@ import org.jvnet.hk2.guice.bridge.api.GuiceIntoHK2Bridge;
  */
 @Singleton
 final class JerseyConfig extends ResourceConfig {
-  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @Inject
   JerseyConfig(
@@ -49,7 +47,6 @@ final class JerseyConfig extends ResourceConfig {
   }
 
   private void setUpAuth() {
-    // TODO: register(AuthFilter.class);
     register(
         new AbstractBinder() {
           @Override
