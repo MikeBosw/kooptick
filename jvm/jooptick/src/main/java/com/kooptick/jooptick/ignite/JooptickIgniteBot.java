@@ -52,7 +52,7 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
 public final class JooptickIgniteBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ScheduledExecutorService requestPollExecutor;
-  private final ScheduledExecutorService automaticRerunExecutor;
+  private final ScheduledExecutorService autoRefreshExecutor;
   private final Ktdb ktdb;
   private final RefreshLimiter limiter;
   private final WallClock clock;
@@ -78,7 +78,7 @@ public final class JooptickIgniteBot {
               thread.setName("request-poll");
               return thread;
             });
-    automaticRerunExecutor =
+    autoRefreshExecutor =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
               Thread thread = new Thread(r);
@@ -90,7 +90,7 @@ public final class JooptickIgniteBot {
   public void start() {
     requestPollExecutor.scheduleWithFixedDelay(
         this::pollRefreshRequestsSafely, 0, 500, TimeUnit.MILLISECONDS);
-    automaticRerunExecutor.scheduleWithFixedDelay(
+    autoRefreshExecutor.scheduleWithFixedDelay(
         this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
   }
 
@@ -103,8 +103,8 @@ public final class JooptickIgniteBot {
         Thread.sleep(Duration.ofSeconds(5).toMillis());
       }
     } catch (InterruptedException e) {
-      logger.atInfo().log("interrupted; terminating request poll service");
-      requestPollExecutor.shutdown();
+      logger.atInfo().log("interrupted; terminating auto-refresh service");
+      autoRefreshExecutor.shutdown();
     }
   }
 
@@ -124,7 +124,7 @@ public final class JooptickIgniteBot {
 
   private void enqueueRegularRefreshes() {
     ImmutableList<ImportRequest> overdue =
-        ktdb.getLiteImportsTerminatedBefore(clock.rightNow().minus(Duration.ofDays(1))).stream()
+        ktdb.getLiteImportsTerminatedBefore(clock.rightNow().minus(Duration.ofHours(12))).stream()
             .filter(ImportRequestState::succeededEver)
             .map(ImportRequestState::request)
             .collect(toImmutableList());
@@ -132,10 +132,10 @@ public final class JooptickIgniteBot {
   }
 
   private void pollAndHandleAll() {
-    ktdb.getRefreshes().forEach(this::handle);
+    ktdb.getRefreshes().forEach(this::handleRefresh);
   }
 
-  private void handle(ImportRefresh refresh) {
+  private void handleRefresh(ImportRefresh refresh) {
     Instant now = clock.rightNow();
     ImportRefreshRequest request = refresh.request();
     ImportRefreshState state = refresh.state();

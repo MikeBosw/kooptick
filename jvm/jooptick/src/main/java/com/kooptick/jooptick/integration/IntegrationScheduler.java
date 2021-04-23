@@ -9,7 +9,6 @@ import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.eventbus.EventBus;
@@ -23,7 +22,6 @@ import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshReque
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
-import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -41,18 +39,15 @@ import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -70,15 +65,14 @@ public final class IntegrationScheduler {
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
-  private final ConcurrentSkipListMap<ImportRequest, ImportTask> taskByRequest;
   private final ExecutorService importExecutor;
-  private final ExecutorService importSaver;
-  private final ScheduledExecutorService requestPoller;
+  private final ExecutorService importDbWriter;
   private final ImmutableMap<Vendor, IntegrationStepper> stepperByVendor;
+  private final AtomicReference<ImportTask> taskState;
   private final KooptianNotifier kooptianNotifier;
   private final AdminNotifier adminNotifier;
   private final WallClock clock;
-  private final ConcurrentLinkedQueue<Future<?>> loops;
+  private final ConcurrentLinkedQueue<Future<?>> everyLoop;
   private final EventBus bus;
   private final VendorFetchScheduler vendorScheduler;
   private final ReentrantLock importTaskAvailabilityLock = new ReentrantLock();
@@ -87,7 +81,7 @@ public final class IntegrationScheduler {
   /**
    * This redundant state exists to address some race condition I haven't yet sorted out where dead
    * tasklets are resurrected by other tasklets. Only use it for sanity checks! For all normal
-   * operations, rely on the task's state as officially stored in {@link #taskByRequest}.
+   * operations, rely on the task's state as officially stored in {@link #taskState}.
    */
   private final ConcurrentMap<UUID, Boolean> taskletTerminatedById = Maps.newConcurrentMap();
   // this is to satisfy me that no two threads are claiming the same tasklet at the same time
@@ -111,7 +105,6 @@ public final class IntegrationScheduler {
     this.clock = clock;
     this.bus = bus;
     this.vendorScheduler = vendorScheduler;
-    this.taskByRequest = new ConcurrentSkipListMap<>();
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
         Executors.newFixedThreadPool(
@@ -122,16 +115,8 @@ public final class IntegrationScheduler {
               t.setDaemon(true);
               return t;
             });
-    this.requestPoller =
-        Executors.newSingleThreadScheduledExecutor(
-            r -> {
-              var t = new Thread(r);
-              t.setName("request-poller");
-              t.setDaemon(true);
-              return t;
-            });
     stateToPersistByRequest = Maps.newConcurrentMap();
-    importSaver =
+    importDbWriter =
         Executors.newSingleThreadExecutor(
             r -> {
               var t = new Thread(r);
@@ -139,22 +124,19 @@ public final class IntegrationScheduler {
               t.setDaemon(false);
               return t;
             });
-    loops = new ConcurrentLinkedQueue<>();
+    everyLoop = new ConcurrentLinkedQueue<>();
+    taskState = new AtomicReference<>();
   }
 
   public void start() {
     checkState(
-        !(JooptickFlagz.ONE_OFF_RUN.get() && JooptickFlagz.REFRESH_REQUEST_ID.get().isBlank()),
-        "in one-off mode, an API key must be specified");
-    runImportsForever();
-    if (!JooptickFlagz.ONE_OFF_RUN.get()) {
-      pollRequestsForever();
-    }
+        !JooptickFlagz.REFRESH_REQUEST_ID.get().isBlank(), "must specify refresh request id");
+    runTaskletsToCompletion();
     persistForever();
     logger.atInfo().log("initialized");
   }
 
-  private void runImportsForever() {
+  private void runTaskletsToCompletion() {
     for (int i = 0; i < IMPORT_RUNNER_COUNT; i++) {
       int workerId = i + 1;
       Future<?> loop =
@@ -163,6 +145,12 @@ public final class IntegrationScheduler {
                 boolean shouldSleepUntilWork = true;
                 while (true) {
                   try {
+                    if (taskState.get().importState().status() == ImportStatus.TERMINATED) {
+                      logger.atInfo().log(
+                          "worker %s exiting because task terminated: %s",
+                          workerId, taskState.get());
+                      break;
+                    }
                     if (shouldSleepUntilWork) {
                       waitForImportWork();
                     }
@@ -177,7 +165,6 @@ public final class IntegrationScheduler {
                     }
 
                     ImportTask task;
-
                     {
                       // this whole block is a terrible hack to get past some race condition where
                       // tasklets are resurrecting other, already terminated tasklets.
@@ -187,7 +174,7 @@ public final class IntegrationScheduler {
                               .filter(t -> taskletTerminatedById.getOrDefault(t.id(), false))
                               .collect(toImmutableSet());
                       task = unpruned.withoutTasklets(toDrop);
-                      boolean replaced = taskByRequest.replace(unpruned.request(), unpruned, task);
+                      boolean replaced = taskState.compareAndSet(unpruned, task);
                       if (!replaced) {
                         // this is a really bad bug. it means that some other thread was able to
                         // claim the task even though we think we've already claimed it.
@@ -195,9 +182,8 @@ public final class IntegrationScheduler {
                             "%s tried to prune tasklets of task %s, but would have overwritten"
                                 + " something; will do nothing",
                             Thread.currentThread().getName(), task.request().id());
-                        taskByRequest.computeIfPresent(
-                            task.request(),
-                            (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
+                        // let some thread check again on this task.
+                        taskState.updateAndGet(t -> t.withAvailability(TaskAvailability.AVAILABLE));
                         continue;
                       }
                       if (!task.tasklets().equals(unpruned.tasklets())) {
@@ -206,6 +192,8 @@ public final class IntegrationScheduler {
                         logger.atWarning().atMostEvery(1, TimeUnit.SECONDS).log(
                             "%s: pruned a terminated tasklet; had %s, now: %s",
                             Thread.currentThread().getName(), unpruned.tasklets(), task.tasklets());
+                        // let some thread check again on this task.
+                        taskState.updateAndGet(t -> t.withAvailability(TaskAvailability.AVAILABLE));
                       }
                     }
 
@@ -222,18 +210,19 @@ public final class IntegrationScheduler {
                       }
                       ImmutableList<ImportTasklet> nextSteps = nextStepsBuilder.build();
                       ImportTask taskWithNextSteps =
-                          taskByRequest.compute(
-                              task.request(),
-                              (r, t) -> {
+                          taskState.updateAndGet(
+                              (t) -> {
                                 if (t == null) {
                                   // because threads are vying for tasklets, it is sometimes
                                   // possible for one thread to terminate a task while the other is
                                   // still waiting to execute a tasklet.
                                   logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
                                       "%s owns a task whose global state has disappeared; did it"
-                                          + " terminate? leaving dead. task id: %s, next steps"
-                                          + " would have been: %s",
-                                      Thread.currentThread().getName(), r.id(), nextSteps);
+                                          + " terminate? leaving dead. task id: %s, next steps "
+                                          + "would have been: %s",
+                                      Thread.currentThread().getName(),
+                                      task.request().id(),
+                                      nextSteps);
                                   return null;
                                 }
                                 if (!t.tasklets().isEmpty()) {
@@ -243,7 +232,7 @@ public final class IntegrationScheduler {
                                           + " found: %s; leaving untouched, with its current"
                                           + " status of: %s",
                                       Thread.currentThread().getName(),
-                                      r.id(),
+                                      t.request().id(),
                                       t.tasklets(),
                                       t.availability());
                                   return t;
@@ -282,8 +271,7 @@ public final class IntegrationScheduler {
                               .map(t -> "%s (%s): %s".formatted(t.id(), t.name(), t.owner()))
                               .collect(toImmutableSet()));
                       // This import is waiting for its remaining tasklet(s) to complete.
-                      taskByRequest.computeIfPresent(
-                          task.request(), (r, t) -> t.withAvailability(TaskAvailability.AVAILABLE));
+                      taskState.updateAndGet(t -> t.withAvailability(TaskAvailability.AVAILABLE));
                       // In this case, go to sleep until signaled, and do not signal anyone at all.
                       // Every tasklet is already being handled.
                       continue;
@@ -312,7 +300,7 @@ public final class IntegrationScheduler {
                   }
                 }
               });
-      loops.add(loop);
+      everyLoop.add(loop);
     }
   }
 
@@ -324,9 +312,8 @@ public final class IntegrationScheduler {
     */
     logger.atInfo().log("%s claiming tasklet %s", Thread.currentThread().getName(), tasklet.id());
     ImportTask taskletClaimAttempt =
-        taskByRequest.compute(
-            request,
-            (ignored, task) -> {
+        taskState.updateAndGet(
+            (task) -> {
               if (task == null) {
                 // we finished the whole task already.
                 logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
@@ -343,7 +330,6 @@ public final class IntegrationScheduler {
                 // another thread snagged this tasklet.
                 return task;
               }
-
               // the task is AVAILABLE and the tasklet is not owned; we can claim it.
               return task.withAvailability(TaskAvailability.AVAILABLE)
                   .withTaskletUpdated(tasklet.withOwner(Thread.currentThread().getName()));
@@ -371,9 +357,8 @@ public final class IntegrationScheduler {
     var transformation = runTaskletAndGetTransformer(request, tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
     ImportTask ourTaskUpdate =
-        taskByRequest.computeIfPresent(
-            request,
-            (r, t) -> {
+        taskState.updateAndGet(
+            (t) -> {
               // here, somehow, we sometimes resurrect tasklets. how?
               // this operation is atomic with respect to other task-updating threads.
               // however --- it could be running without having a CLAIM on the parent task.
@@ -587,8 +572,8 @@ public final class IntegrationScheduler {
 
   @SuppressWarnings("BusyWait")
   private void persistForever() {
-    loops.add(
-        this.importSaver.submit(
+    everyLoop.add(
+        this.importDbWriter.submit(
             () -> {
               while (true) {
                 try {
@@ -644,56 +629,50 @@ public final class IntegrationScheduler {
   }
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
-    final ImmutableSet<ImportTask> tasksAvailableMaybe =
-        taskByRequest.values().stream()
-            .filter(e -> e.availability() == TaskAvailability.AVAILABLE)
-            .filter(e -> e.importState().status() != ImportStatus.TERMINATED)
-            .filter(e -> e.waitUntil().map(t -> clock.rightNow().compareTo(t) > 0).orElse(true))
-            .collect(toImmutableSet());
-    Optional<ImportTask> result = Optional.empty();
-    for (ImportTask taskAvailable : tasksAvailableMaybe) {
-      var taskClaimAttempted = taskAvailable.withAvailability(TaskAvailability.CLAIMED);
-      // Reasoning: computeIfPresent is atomic. It is as though the logic inside it were run as a
-      // single uninterruptable instruction by each thread. Each thread has its own separate
-      // taskClaimAttempted instance. Within a given thread, within a given computeIfPresent, that
-      // thread's taskClaimAttempted value replaces the global task state only if the global
-      // task state was unclaimed. In that thread, if the taskClaimResult instance is the same
-      // instance as the taskClaimAttempted instance, that means the thread "won." It replaced the
-      // global task state with its own, claimed task state. Critically, any thread who runs this
-      // same logic after that replacement has happened will *not* be able to replace the global
-      // task state because they will see the task as having been claimed.
-      final var taskClaimResult =
-          taskByRequest.computeIfPresent(
-              taskAvailable.request(),
-              (r, t) -> {
-                if (t == taskAvailable && t.availability() == TaskAvailability.AVAILABLE) {
-                  return taskClaimAttempted;
-                }
-                return t;
-              });
-      if (taskClaimResult == taskClaimAttempted) {
-        // we got it
-        ImportTask task =
-            taskClaimAttempted.withImportState(
-                taskClaimAttempted
-                    .importState()
-                    .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
-        // if our reasoning above was correct, it should be totally impossible for this replace to
-        // fail. this thread claimed the task. it should be the only one who could do so. the only
-        // way this might have failed is if there is a bug somewhere *else*. which is possible...
-        boolean replaced = taskByRequest.replace(task.request(), taskClaimResult, task);
-        if (!replaced) {
-          // this really should absolutely never happen, I'm not coding around it until I see a
-          // problem. fingers crossed L O L YOLO MAGA
-          throw new RuntimeException(
-              "%s updated task %s to in-progress, but overwrote something! shouldn't have happened"
-                  .formatted(Thread.currentThread().getName(), task.request().id()));
-        }
-        result = Optional.of(task);
-        break;
-      }
+    ImportTask taskToClaim = taskState.get();
+    if (taskToClaim.availability() != TaskAvailability.AVAILABLE) {
+      return Optional.empty();
     }
-    return result;
+    var taskClaimAttempted = taskToClaim.withAvailability(TaskAvailability.CLAIMED);
+    // Reasoning: updateAndGet is atomic. It is as though the logic inside it were run as a
+    // single uninterruptable instruction by each thread. Each thread has its own separate
+    // taskClaimAttempted instance. Within a given thread, within a given computeIfPresent, that
+    // thread's taskClaimAttempted value replaces the global task state only if the global
+    // task state was unclaimed. In that thread, if the taskClaimResult instance is the same
+    // instance as the taskClaimAttempted instance, that means the thread "won." It replaced the
+    // global task state with its own, claimed task state. Critically, any thread who runs this
+    // same logic after that replacement has happened will *not* be able to replace the global
+    // task state because they will see the task as having been claimed.
+    final ImportTask taskClaimResult;
+    taskClaimResult =
+        taskState.updateAndGet(
+            (t) -> {
+              if (t == taskToClaim) {
+                return taskClaimAttempted;
+              }
+              return t;
+            });
+    if (taskClaimResult != taskClaimAttempted) {
+      return Optional.empty();
+    }
+    // we got it
+    ImportTask task =
+        taskClaimAttempted.withImportState(
+            taskClaimAttempted
+                .importState()
+                .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.IN_PROGRESS));
+    // if our reasoning above was correct, it should be totally impossible for this replace to
+    // fail. this thread claimed the task. it should be the only one who could do so. the only
+    // way this might have failed is if there is a bug somewhere *else*. which is possible...
+    boolean replaced = taskState.compareAndSet(taskClaimResult, task);
+    if (!replaced) {
+      // this really should absolutely never happen, I'm not coding around it until I see a
+      // problem. fingers crossed L O L YOLO MAGA
+      throw new RuntimeException(
+          "%s updated task %s to in-progress, but overwrote something! shouldn't have happened"
+              .formatted(Thread.currentThread().getName(), task.request().id()));
+    }
+    return Optional.of(task);
   }
 
   public ImportSuccess runRequest(UUID requestId) {
@@ -725,7 +704,10 @@ public final class IntegrationScheduler {
             request);
         return ImportSuccess.NON_SUCCESS;
       }
-      return runAndAwait(target).map(ImportState::successness).orElse(ImportSuccess.NON_SUCCESS);
+      boolean isRerun = !refresh.firstTimeImport();
+      return runAndAwait(target, isRerun)
+          .map(ImportState::successness)
+          .orElse(ImportSuccess.NON_SUCCESS);
     } finally {
       this.stop();
     }
@@ -734,7 +716,7 @@ public final class IntegrationScheduler {
   /**
    * Returns the import's final state, or {@link Optional#empty()} if the import did not terminate.
    */
-  private Optional<ImportState> runAndAwait(ImportRequest target) {
+  private Optional<ImportState> runAndAwait(ImportRequest target, boolean isRerun) {
     Optional<ImportState> lastState = db.getImportState(target);
     CountDownLatch latch = new CountDownLatch(1);
     AtomicReference<ImportState> termination = new AtomicReference<>();
@@ -751,7 +733,7 @@ public final class IntegrationScheduler {
     bus.register(new ImportTerminationListener());
     // have to register the listener before we enqueue the import, else there's a race condition.
     // namely, the import could finish before the listener had a chance to register itself.
-    enqueue(target, lastState.orElseThrow(), true);
+    enqueue(target, lastState.orElseThrow(), isRerun);
     try {
       latch.await();
     } catch (InterruptedException e) {
@@ -760,117 +742,10 @@ public final class IntegrationScheduler {
     return Optional.ofNullable(termination.get());
   }
 
-  private void pollRequestsForever() {
-    // If polling the database every 500 ms turns out to be expensive then let's add a Hasura
-    // Action! The reason to avoid busy-waiting is that we use up resources unnecessarily, but I
-    // don't think we actually are doing that with a half-second poll, so let's busy-wait, 'cuz it's
-    // conceptually simpler than setting up a distributed wait-notify mechanism.
-    loops.add(
-        this.requestPoller.scheduleWithFixedDelay(
-            () -> {
-              try {
-                pollRequests();
-              } catch (Exception e) {
-                logger.atSevere().withCause(e).log("ktdb request poll failed, pausing for 30s");
-                try {
-                  Thread.sleep(Duration.ofSeconds(30).toMillis());
-                } catch (InterruptedException ie) {
-                  Thread.currentThread().interrupt();
-                  logger.atInfo().withCause(ie).log(
-                      "request poller was interrupted; shutting it down");
-                  this.requestPoller.shutdown();
-                }
-              }
-            },
-            0,
-            500,
-            TimeUnit.MILLISECONDS));
-  }
-
-  private void pollRequests() {
-    final List<ImportRequestState> incomplete = db.getLiveImports();
-    final List<ImportRequestState> stale =
-        db.getImportsTerminatedBefore(
-            clock.ago(
-                Duration.ofMinutes(JooptickFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())
-                    .plus(Duration.ofSeconds(5))));
-    final ImmutableList<ImportRequestState> allToRerunEventually =
-        db.getImportsTerminatedBefore(clock.rightNow().plus(Duration.ofSeconds(10)));
-    logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log(
-        "%s imports to re-run in total; %s import(s) brand new, already running, or incomplete; %s"
-            + " rerun(s) ready to re-run now",
-        allToRerunEventually.size(), incomplete.size(), stale.size());
-    assert (incomplete.stream().allMatch(i -> i.state().status() != ImportStatus.TERMINATED));
-    assert (stale.stream().allMatch(i -> i.state().status() == ImportStatus.TERMINATED));
-    Iterable<ImportRequestState> allRunnableImports = Iterables.concat(incomplete, stale);
-    for (ImportRequestState importFromDb : allRunnableImports) {
-      if (importFromDb.request().vendor() != Vendor.HOSTFULLY) {
-        logger.atSevere().log(
-            "found a non-Hostfully import request, which will be ignored: %s", importFromDb);
-        continue;
-      }
-      boolean isRerun = importFromDb.succeededEver();
-      if (isRerun && importFromDb.request().kooptian().role().trim().equalsIgnoreCase("admin")) {
-        // for testing purposes, let's allow admins to reuse other people's keys. but let's NOT run
-        // side-by-side integrations for the same API key. no need to bury ourselves in logging.
-        continue;
-      }
-      PersistableImportState persistableState =
-          stateToPersistByRequest.compute(
-              importFromDb.request(),
-              (ignored, stateInMem) -> {
-                if (stateInMem == null
-                    || stateInMem.state().version() <= importFromDb.state().version()) {
-                  // the database knows more than we do; mark what we know as persisted already.
-                  return new PersistableImportState(importFromDb.state(), true);
-                }
-                if (!isRerun) {
-                  // the db knows about an in-progress import that we also know about. this is going
-                  // to be a no-op.
-                  return stateInMem;
-                }
-                if (!stateInMem.persisted()) {
-                  // let's not get into a loop where our task execution depends on the database
-                  // having persisted the latest task, whilst we keep creating new states for the
-                  // database to persist. otherwise the database will be persisting something old
-                  // and by the time it's persisted we're already asking it to persist something
-                  // else, and we'll never end up running the task.
-                  return stateInMem;
-                }
-                return new PersistableImportState(stateInMem.state().withRerunReadiness(), false);
-              });
-      if (isRerun) {
-        if (!persistableState.persisted()) {
-          // we need the persistence loop to have persisted the rerun attempt before we enqueue it,
-          // for reasons I no longer remember
-          return;
-        }
-        ImportTask task = taskByRequest.get(importFromDb.request());
-        if (task != null) {
-          if ((task.availability() != TaskAvailability.AVAILABLE
-              || task.waitUntil().orElse(Instant.MIN).isAfter(clock.rightNow())
-              || task.importState().status() != ImportStatus.TERMINATED
-              || task.importState().version() > persistableState.state().version())) {
-            return;
-          }
-          if (!taskByRequest.remove(importFromDb.request(), task)) {
-            return;
-          }
-          logger.atInfo().log(
-              "%s: deleted old task for import request %s because the task is ready for a rerun",
-              Thread.currentThread().getName(), importFromDb.request().id());
-        }
-      }
-      enqueue(importFromDb.request(), persistableState.state(), isRerun);
-    }
-  }
-
   private void enqueue(ImportRequest request, ImportState state, boolean isRerun) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
-
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
-    // level means Jooptick can't scale horizontally. something to change if we need horizontal
-    // scaling. or, we could avoid changing it if we sharded by request id.
+    // level means we have a race condition. such logic really should live inside Jooptick Ignite.
     ImportState stateToUse;
     HostfullyCredentials credentials = request.credentialsHostfully().orElseThrow();
     Duration untilNextFetch = vendorScheduler.untilNextFetch(credentials);
@@ -881,30 +756,31 @@ public final class IntegrationScheduler {
     } else {
       stateToUse = state;
     }
-
     final VendorFetchHint vendorFetchHint =
         canDoVendorFetch ? VendorFetchHint.WITH_FETCH : VendorFetchHint.SKIP_FETCH;
-    ImportTask result =
-        taskByRequest.putIfAbsent(request, new ImportTask(request, stateToUse, vendorFetchHint));
-    if (result == null) {
-      // we just enqueued this task for the first time since the scheduler started, or, the task was
-      // removed because it was due for a re-run.
-      if (isRerun) {
-        logger.atInfo().log(
-            "enqueued an import rerun for %s (history and blob omitted): %s",
-            request.kooptian(), stateToUse.withoutFailures().withoutBlobFromHostfully());
-      } else {
-        logger.atInfo().log("enqueued an import for %s", request.kooptian());
-      }
-      if (vendorFetchHint == VendorFetchHint.SKIP_FETCH) {
-        logger.atInfo().log(
-            "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
-            request.kooptian(), untilNextFetch);
-      } else {
-        logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
-      }
-      signalImportWork(ImportWorkerAudience.JUST_ONE);
+    boolean enqueued =
+        taskState.compareAndSet(null, new ImportTask(request, stateToUse, vendorFetchHint));
+    if (!enqueued) {
+      throw new IllegalStateException("a task has already been enqueued");
     }
+    if (isRerun) {
+      logger.atInfo().log(
+          "enqueued an import rerun for %s (history and blob omitted): %s",
+          request.kooptian(), stateToUse.withoutFailures().withoutBlobFromHostfully());
+    } else {
+      logger.atInfo().log("enqueued a first-time import for %s", request.kooptian());
+    }
+    logger.atInfo().log(
+        "enqueued an import for %s (history and blob omitted): %s",
+        request.kooptian(), stateToUse.withoutFailures().withoutBlobFromHostfully());
+    if (vendorFetchHint == VendorFetchHint.SKIP_FETCH) {
+      logger.atInfo().log(
+          "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
+          request.kooptian(), untilNextFetch);
+    } else {
+      logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
+    }
+    signalImportWork(ImportWorkerAudience.JUST_ONE);
   }
 
   private void waitForImportWork() throws InterruptedException {
@@ -937,10 +813,14 @@ public final class IntegrationScheduler {
   }
 
   public void stop() {
-    loops.forEach(loop -> loop.cancel(true));
-    requestPoller.shutdown();
+    everyLoop.forEach(loop -> loop.cancel(true));
+    try {
+      Thread.sleep(5000);
+    } catch (InterruptedException ignored) {
+      Thread.currentThread().interrupt();
+    }
     importExecutor.shutdown();
-    importSaver.shutdown();
+    importDbWriter.shutdown();
   }
 
   private record PersistableImportState(ImportState state, boolean persisted) {

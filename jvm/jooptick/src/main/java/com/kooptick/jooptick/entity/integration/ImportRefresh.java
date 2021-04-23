@@ -18,6 +18,7 @@ public record ImportRefresh(
     ImportRefreshRequest request,
     ImportRefreshState state,
     ImportRequest target,
+    boolean firstTimeImport,
     ImmutableList<Instant> acks) {
   public record ImportRefreshRequest(
       ImportRefreshRequestId requestId,

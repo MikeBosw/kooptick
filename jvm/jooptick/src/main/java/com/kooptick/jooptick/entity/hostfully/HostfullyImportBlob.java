@@ -12,10 +12,9 @@ public record HostfullyImportBlob(
     Optional<ImmutableSet<HostfullyOwner>> owners) {
 
   public HostfullyImportBlob {
-    this.agency = agency;
     // sort everything so that it serializes / deserializes the same way
-    this.properties = properties.map(p -> ImmutableList.sortedCopyOf(HasId::compare, p));
-    this.owners = owners.map(o -> ImmutableSortedSet.copyOf(HasId::compare, o));
+    properties = properties.map(p -> ImmutableList.sortedCopyOf(HasId::compare, p));
+    owners = owners.map(o -> ImmutableSortedSet.copyOf(HasId::compare, o));
   }
 
   public HostfullyImportBlob withAgency(HostfullyAgency agency) {

@@ -107,7 +107,7 @@ public final class Ktdb {
             """
             SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
               role, ir.created_ts as target_created_ts, ir.id as target_id,
-              irh.when_acknowledged_cumulative
+              irh.when_acknowledged_cumulative, ir.most_recent_attempt_ts
             FROM import_refresh_request r
             INNER JOIN kooptian k on r.kooptian_id = k.id
             INNER JOIN import_request ir on (
@@ -156,6 +156,7 @@ public final class Ktdb {
                       kooptian,
                       Vendor.HOSTFULLY,
                       Optional.of(credentials)),
+                  r.getColumn("most_recent_attempt_ts", Instant.class) == null,
                   ImmutableList.copyOf(
                       r.getColumn("when_acknowledged_cumulative", Instant[].class)));
             })
@@ -229,7 +230,7 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportRequestState> getLiveImports() {
+  public ImmutableList<ImportRequestState> getUnstartedImports() {
     return jdbi
         .withHandle(
             h ->
@@ -259,8 +260,7 @@ public final class Ktdb {
                       AND import_request.vendor_key = vendor_import_state.vendor_key
                     )
                     WHERE import_request.vendor = 'hostfully' AND (
-                      import_request.most_recent_terminated IS NULL OR
-                      import_request.most_recent_terminated <> true
+                      import_request.most_recent_terminated IS NULL
                     )
                     ORDER BY import_request.created_ts DESC
                     """)

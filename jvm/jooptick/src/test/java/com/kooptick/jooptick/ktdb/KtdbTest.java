@@ -420,7 +420,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   void updateImport_success() {
     clock.freeze();
     assertThat(
-            ktdbAll.getLiveImports().stream()
+            ktdbAll.getUnstartedImports().stream()
                 .map(ImportRequestState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
@@ -430,14 +430,16 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     ktdbAll.updateImport(expected);
 
     final ImmutableSet<ImportState> result =
-        ktdbAll.getLiveImports().stream().map(ImportRequestState::state).collect(toImmutableSet());
+        ktdbAll.getUnstartedImports().stream()
+            .map(ImportRequestState::state)
+            .collect(toImmutableSet());
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }
 
   @Test
   void updateImport_successThenFailure_succeededEverFieldIsStillTrue() {
     assertThat(
-            ktdbAll.getLiveImports().stream()
+            ktdbAll.getUnstartedImports().stream()
                 .map(ImportRequestState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))

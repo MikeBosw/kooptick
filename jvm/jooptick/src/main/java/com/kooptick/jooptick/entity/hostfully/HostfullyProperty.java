@@ -23,8 +23,8 @@ public record HostfullyProperty(
 
   public HostfullyProperty {
     checkArgument(blob.isEmpty() || blob.get().containsKey("name"));
-    this.leads = leads.map(l -> ImmutableList.sortedCopyOf(HasId::compare, l));
-    this.orders = orders.map(o -> ImmutableList.sortedCopyOf(HasId::compare, o));
+    leads = leads.map(l -> ImmutableList.sortedCopyOf(HasId::compare, l));
+    orders = orders.map(o -> ImmutableList.sortedCopyOf(HasId::compare, o));
   }
 
   public HostfullyProperty(HostfullyPropertyId id) {

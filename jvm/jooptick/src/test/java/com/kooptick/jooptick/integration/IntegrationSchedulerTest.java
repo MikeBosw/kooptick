@@ -88,7 +88,7 @@ class IntegrationSchedulerTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__success() throws InterruptedException {
-    when(ktdb.getLiveImports())
+    when(ktdb.getUnstartedImports())
         .thenReturn(ImmutableList.of(new ImportRequestState(REQUEST, BLANK_IMPORT_STATE, false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), DO_NOT_FAIL);
@@ -106,7 +106,7 @@ class IntegrationSchedulerTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__withTemporaryFailures__retrySucceeds() throws InterruptedException {
-    when(ktdb.getLiveImports())
+    when(ktdb.getUnstartedImports())
         .thenReturn(
             ImmutableList.of(
                 new ImportRequestState(
@@ -130,7 +130,7 @@ class IntegrationSchedulerTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__withUnrecoverableFailures__taskFails() throws InterruptedException {
-    when(ktdb.getLiveImports())
+    when(ktdb.getUnstartedImports())
         .thenReturn(
             ImmutableList.of(
                 new ImportRequestState(
