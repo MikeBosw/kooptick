@@ -67,6 +67,6 @@ public final class Jooptick extends ServerMain {
      instance and thus - because Cloud Runs can *only* be triggered via HTTP request - serves HTTP.
      (Internally, though, not over the internet.)
     */
-    return IGNITE.get() || !importBot.oneOffMode();
+    return IGNITE.get();
   }
 }

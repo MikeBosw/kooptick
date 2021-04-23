@@ -39,12 +39,7 @@ import javax.inject.Singleton;
    implement the above TL;DR and set the GCR port to 8181
 */
 
-/**
- * The component that performs data imports. If launched by JooptickIgnite, a single import is run.
- * Otherwise, imports for all users are run at some fixed interval. This latter mode is deprecated.
- *
- * <p>See {@link JooptickFlagz#ONE_OFF_RUN}.
- */
+/** The component that performs data imports. Runs a single import and then exits. */
 @Singleton
 public final class JooptickImportBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
@@ -86,9 +81,5 @@ public final class JooptickImportBot {
 
   public void stop() {
     this.integrationExecutor.stop();
-  }
-
-  public boolean oneOffMode() {
-    return JooptickFlagz.ONE_OFF_RUN.get();
   }
 }

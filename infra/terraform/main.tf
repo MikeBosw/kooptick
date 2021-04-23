@@ -92,6 +92,8 @@ resource "google_cloud_run_service" "jooptick" {
       containers {
         image = "gcr.io/kooptick/jooptick"
       }
+      container_concurrency = 1
+      timeout_seconds = 900
     }
 
     metadata {

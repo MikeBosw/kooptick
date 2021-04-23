@@ -6,11 +6,6 @@ import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
 final class JooptickFlagz {
-  @FlagInfo(
-      name = "one_off",
-      help = "whether to run in one-off mode: refresh a single Kooptian's data once, then exit")
-  static final Flag<Boolean> ONE_OFF_RUN = Flagz.valueOf(false);
-
   @FlagInfo(name = "refresh_request_id", help = "the id of the refresh request to service")
   static final Flag<String> REFRESH_REQUEST_ID =
       Flagz.valueOf("").withValidator(s -> s.isEmpty() || !UUID.fromString(s).toString().isEmpty());
