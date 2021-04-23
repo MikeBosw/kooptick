@@ -49,16 +49,16 @@ import javax.inject.Singleton;
 public final class JooptickImportBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private final IntegrationScheduler integrationScheduler;
+  private final IntegrationExecutor integrationExecutor;
   private final TimeZoneService timeZoneService;
   private final VendorFetchScheduler vendorFetchScheduler;
 
   @Inject
   JooptickImportBot(
-      IntegrationScheduler integrationScheduler,
+      IntegrationExecutor integrationExecutor,
       TimeZoneService timeZoneService,
       VendorFetchScheduler vendorFetchScheduler) {
-    this.integrationScheduler = integrationScheduler;
+    this.integrationExecutor = integrationExecutor;
     this.timeZoneService = timeZoneService;
     this.vendorFetchScheduler = vendorFetchScheduler;
   }
@@ -77,7 +77,7 @@ public final class JooptickImportBot {
       throw e;
     }
     try {
-      integrationScheduler.start();
+      integrationExecutor.start();
     } catch (RuntimeException e) {
       logger.atSevere().log("could not start integration scheduler.");
       throw e;
@@ -85,7 +85,7 @@ public final class JooptickImportBot {
   }
 
   public void stop() {
-    this.integrationScheduler.stop();
+    this.integrationExecutor.stop();
   }
 
   public boolean oneOffMode() {

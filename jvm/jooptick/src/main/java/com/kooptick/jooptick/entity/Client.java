@@ -16,7 +16,7 @@ public record Client(
     Optional<BigDecimal> commissionRate) {
 
   public Client {
-    this.commissionRate = commissionRate.map(BigDecimal::stripTrailingZeros);
+    commissionRate = commissionRate.map(BigDecimal::stripTrailingZeros);
   }
 
   public Client cloneWithId(UUID id) {

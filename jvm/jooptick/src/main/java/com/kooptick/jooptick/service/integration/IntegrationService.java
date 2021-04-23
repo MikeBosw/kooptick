@@ -3,7 +3,7 @@ package com.kooptick.jooptick.service.integration;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Singleton;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
-import com.kooptick.jooptick.integration.IntegrationScheduler;
+import com.kooptick.jooptick.integration.IntegrationExecutor;
 import com.worthworth.scaffold.common.process.Shutdown;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
@@ -15,11 +15,11 @@ import javax.inject.Inject;
 public final class IntegrationService {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ScheduledExecutorService service;
-  private final IntegrationScheduler scheduler;
+  private final IntegrationExecutor scheduler;
   private final Shutdown shutdown;
 
   @Inject
-  IntegrationService(IntegrationScheduler scheduler, Shutdown shutdown) {
+  IntegrationService(IntegrationExecutor scheduler, Shutdown shutdown) {
     this.scheduler = scheduler;
     this.shutdown = shutdown;
     service =

@@ -15,7 +15,7 @@ import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationStepper;
-import com.kooptick.jooptick.integration.IntegrationScheduler;
+import com.kooptick.jooptick.integration.IntegrationExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -79,7 +79,7 @@ final class HostfullySingleImportTool {
     var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     EventBus bus = injector.getInstance(EventBus.class);
     bus.register(this);
-    IntegrationScheduler scheduler = injector.getInstance(IntegrationScheduler.class);
+    IntegrationExecutor scheduler = injector.getInstance(IntegrationExecutor.class);
     scheduler.start();
     while (this.result == null) {
       Thread.sleep(10);

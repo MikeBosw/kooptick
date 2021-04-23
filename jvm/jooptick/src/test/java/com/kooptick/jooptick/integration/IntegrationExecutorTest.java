@@ -3,7 +3,7 @@ package com.kooptick.jooptick.integration;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.truth.Truth.assertThat;
-import static com.kooptick.jooptick.integration.IntegrationScheduler.createFailureNotificationKey;
+import static com.kooptick.jooptick.integration.IntegrationExecutor.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -39,7 +39,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-class IntegrationSchedulerTest {
+class IntegrationExecutorTest {
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final boolean FAIL_AT_FIRST = true;
@@ -53,7 +53,7 @@ class IntegrationSchedulerTest {
   private KooptianNotifier kooptianNotifier;
   private AdminNotifier adminNotifier;
   private FakeIntegrationStepper stepper;
-  private IntegrationScheduler scheduler;
+  private IntegrationExecutor scheduler;
   private EventBus bus;
   private VendorFetchScheduler vendorScheduler;
 
@@ -74,8 +74,8 @@ class IntegrationSchedulerTest {
     when(ktdb.getImportsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
-  private IntegrationScheduler createScheduler(FakeIntegrationStepper stepper) {
-    return new IntegrationScheduler(
+  private IntegrationExecutor createScheduler(FakeIntegrationStepper stepper) {
+    return new IntegrationExecutor(
         ktdb,
         ImmutableSet.of(stepper),
         kooptianNotifier,

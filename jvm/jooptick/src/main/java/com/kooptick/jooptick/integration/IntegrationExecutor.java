@@ -58,7 +58,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class IntegrationScheduler {
+public final class IntegrationExecutor {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private static final int IMPORT_RUNNER_COUNT = 8;
@@ -88,7 +88,7 @@ public final class IntegrationScheduler {
   private final ConcurrentMap<UUID, String> taskletOwnerById = Maps.newConcurrentMap();
 
   @Inject
-  IntegrationScheduler(
+  IntegrationExecutor(
       Ktdb ktdb,
       ImmutableSet<IntegrationStepper> steppers,
       KooptianNotifier kooptianNotifier,
