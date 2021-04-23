@@ -1,4 +1,4 @@
-FROM openjdk:14-jdk-alpine
+FROM openjdk:16-jdk-alpine
 WORKDIR /usr/src/app
 COPY jooptick.jar /usr/src/app
 COPY docker-entrypoint.sh /usr/src/app
