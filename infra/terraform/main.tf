@@ -14,8 +14,6 @@ terraform {
 }
 
 provider "google" {
-  version = "3.5.0"
-
   credentials = file("terraform-credentials.json.secret")
 
   project = "kooptick"
@@ -30,7 +28,7 @@ resource "google_compute_network" "vpc_network" {
 
 resource "google_compute_instance" "vm_instance" {
   name         = "ktlb-001"
-  machine_type = "g1-small"
+  machine_type = "n1-standard-1"
   tags = ["ssh","http","https"]
 
   boot_disk {
@@ -38,6 +36,7 @@ resource "google_compute_instance" "vm_instance" {
       image = "ubuntu-os-cloud/ubuntu-2004-lts"
       size = 20
     }
+    auto_delete = false
   }
 
   network_interface {
@@ -82,4 +81,55 @@ resource "google_compute_firewall" "allow-ssh" {
 
 output "vm-external-ip" {
   value =   google_compute_instance.vm_instance.network_interface.0.access_config.0.nat_ip
+}
+
+resource "google_cloud_run_service" "jooptick" {
+  name     = "cloudrun-srv"
+  location = "us-central1"
+
+  template {
+    spec {
+      containers {
+        image = "gcr.io/kooptick/jooptick"
+      }
+    }
+
+    metadata {
+      annotations = {
+        "autoscaling.knative.dev/maxScale"      = "1000"
+        "run.googleapis.com/cloudsql-instances" = google_sql_database_instance.default.connection_name
+        "run.googleapis.com/client-name"        = "terraform"
+      }
+    }
+  }
+}
+
+data "google_iam_policy" "noauth" {
+  binding {
+    role = "roles/run.invoker"
+    members = [
+      "allUsers",
+    ]
+  }
+}
+
+resource "google_cloud_run_service_iam_policy" "noauth" {
+  location    = google_cloud_run_service.jooptick.location
+  project     = google_cloud_run_service.jooptick.project
+  service     = google_cloud_run_service.jooptick.name
+
+  policy_data = data.google_iam_policy.noauth.policy_data
+}
+
+resource "google_sql_database_instance" "default" {
+  name = "ktdb-production"
+  database_version = "POSTGRES_13"
+  settings {
+    tier = "db-custom-1-3840"
+    maintenance_window {
+      day = 1
+      hour = 0
+    }
+    replication_type = ""
+  }
 }
