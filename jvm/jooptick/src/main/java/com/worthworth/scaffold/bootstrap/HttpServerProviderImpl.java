@@ -10,6 +10,8 @@ import org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpServerFactory;
 @Singleton
 final class HttpServerProviderImpl implements Provider<HttpServer> {
   private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("PORT", "8181"));
+
+  @SuppressWarnings("HttpUrlsUsage")
   private static final URI API_URI = URI.create("http://0.0.0.0:%s/api/v1".formatted(PORT));
 
   private final JerseyConfig jersey;
