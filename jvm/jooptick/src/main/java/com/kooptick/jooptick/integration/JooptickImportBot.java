@@ -36,7 +36,7 @@ import javax.inject.Singleton;
  TL;DR: set the GCR process's max concurrency to 1 and max request/response time to 15 minutes.
 
  TODO JooptickIgnite iter
-   implement the above TL;DR and set the GCR port to 8181
+   implement the above TL;DR
 */
 
 /** The component that performs data imports. Runs a single import and then exits. */

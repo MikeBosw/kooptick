@@ -23,6 +23,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
+import com.kooptick.jooptick.entity.integration.ImportRefresh;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestId;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -36,13 +38,32 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
+import org.jetbrains.annotations.NotNull;
 
-public final class EntityTestSupport {
+public final class TestEntities {
 
   public static final UUID UUID_0 = new UUID(0, 0);
   public static final UUID UUID_1 = new UUID(0, 1);
 
   public static final Kooptian SOMEBODY = new Kooptian(UUID_0, "somebody", "kooptian");
+  public static final Kooptian SOMEBODY_ELSE = new Kooptian(UUID_1, "somebody_else", "kooptian");
+
+  public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
+  public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
+
+  public static final ImportRefreshRequest REFRESH_REQUEST =
+      new ImportRefreshRequest(
+          new ImportRefresh.ImportRefreshRequestId(TestEntities.UUID_0),
+          TestEntities.SOMEBODY,
+          Vendor.HOSTFULLY,
+          Optional.of(HOSTFULLY_API_KEY));
+
+  public static final ImportRefreshRequest REFRESH_REQUEST_2 =
+      new ImportRefreshRequest(
+          new ImportRefresh.ImportRefreshRequestId(TestEntities.UUID_1),
+          TestEntities.SOMEBODY_ELSE,
+          Vendor.HOSTFULLY,
+          Optional.of(HOSTFULLY_API_KEY_2));
 
   public static final Client CLIENT =
       new Client(
@@ -98,12 +119,18 @@ public final class EntityTestSupport {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)));
 
-  public static ImportState createImportState(UUID requestId) {
+  public static ImportState createInProgressImportState(UUID requestId) {
+    String key = HOSTFULLY_API_KEY.apiKey();
+    return createInProgressImportState(requestId, key);
+  }
+
+  @NotNull
+  public static ImportState createInProgressImportState(UUID requestId, String key) {
     return new ImportState(
         new ImportRequestId(requestId),
         0L,
         Vendor.HOSTFULLY,
-        "",
+        key,
         ImportStatus.IN_PROGRESS,
         new ImportHistory(ImmutableList.of("because I failed this one time")),
         ImportSuccess.NON_SUCCESS,

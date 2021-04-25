@@ -12,6 +12,8 @@ public final class KtdbTestSupport {
           "booking",
           "booking_valuation_revision",
           "booking_valuation",
+          "import_refresh_history",
+          "import_refresh_request",
           "import_request",
           "invoice_activity_revision",
           "invoice_activity",

@@ -97,7 +97,7 @@
       <dependency>
         <groupId>org.glassfish.jersey</groupId>
         <artifactId>jersey-bom</artifactId>
-        <version>2.33</version>
+        <version>3.0.1</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -108,7 +108,7 @@
     <dependency>
       <artifactId>flogger</artifactId>
       <groupId>com.google.flogger</groupId>
-      <version>0.5.1</version>
+      <version>0.6</version>
     </dependency>
     <dependency>
       <artifactId>gson</artifactId>
@@ -118,17 +118,17 @@
     <dependency>
       <artifactId>guava</artifactId>
       <groupId>com.google.guava</groupId>
-      <version>29.0-jre</version>
+      <version>30.1.1-jre</version>
     </dependency>
     <dependency>
       <artifactId>guice</artifactId>
       <groupId>com.google.inject</groupId>
-      <version>4.2.3</version>
+      <version>5.0.1</version>
     </dependency>
     <dependency>
       <groupId>com.google.inject.extensions</groupId>
       <artifactId>guice-assistedinject</artifactId>
-      <version>4.2.3</version>
+      <version>5.0.1</version>
     </dependency>
     <dependency>
       <artifactId>jaxb-api</artifactId>
@@ -168,22 +168,22 @@
     <dependency>
       <artifactId>jdbi3-core</artifactId>
       <groupId>org.jdbi</groupId>
-      <version>3.14.4</version>
+      <version>3.20.0</version>
     </dependency>
     <dependency>
       <artifactId>jdbi3-gson2</artifactId>
       <groupId>org.jdbi</groupId>
-      <version>3.14.4</version>
+      <version>3.20.0</version>
     </dependency>
     <dependency>
       <artifactId>jdbi3-postgres</artifactId>
       <groupId>org.jdbi</groupId>
-      <version>3.14.4</version>
+      <version>3.20.0</version>
     </dependency>
     <dependency>
       <artifactId>jaxb-runtime</artifactId>
       <groupId>org.glassfish.jaxb</groupId>
-      <version>2.3.3</version>
+      <version>3.0.0</version>
     </dependency>
     <dependency>
       <groupId>org.glassfish.jersey.containers</groupId>
@@ -196,7 +196,7 @@
     <dependency>
       <groupId>org.glassfish.hk2</groupId>
       <artifactId>guice-bridge</artifactId>
-      <version>2.5.0</version>
+      <version>3.0.1</version>
     </dependency>
     <dependency>
       <groupId>javax.servlet</groupId>
@@ -231,7 +231,7 @@
     <dependency>
       <groupId>com.google.maps</groupId>
       <artifactId>google-maps-services</artifactId>
-      <version>0.15.0</version>
+      <version>0.18.0</version>
     </dependency>
     <!-- including this jar at compile-time scope suppresses some slf4j error -->
     <dependency>
@@ -255,7 +255,7 @@
     <dependency>
       <artifactId>flogger-system-backend</artifactId>
       <groupId>com.google.flogger</groupId>
-      <version>0.5.1</version>
+      <version>0.6</version>
       <scope>runtime</scope>
     </dependency>
     <!-- org.reflection:reflections is required by flagz -->
@@ -268,7 +268,7 @@
     <dependency>
       <artifactId>postgresql</artifactId>
       <groupId>org.postgresql</groupId>
-      <version>42.2.16.jre7</version>
+      <version>42.2.20.jre7</version>
       <scope>runtime</scope>
     </dependency>
     <!-- various libraries expect an slf4j binding -->
@@ -281,7 +281,7 @@
     <dependency>
       <groupId>org.glassfish.grizzly</groupId>
       <artifactId>grizzly-http-servlet</artifactId>
-      <version>2.4.4</version>
+      <version>3.0.0</version>
       <scope>runtime</scope>
     </dependency>
 
@@ -289,43 +289,43 @@
     <dependency>
       <artifactId>truth</artifactId>
       <groupId>com.google.truth</groupId>
-      <version>1.0.1</version>
+      <version>1.1.2</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <artifactId>truth-java8-extension</artifactId>
       <groupId>com.google.truth.extensions</groupId>
-      <version>1.0.1</version>
+      <version>1.1.2</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <artifactId>junit-jupiter-api</artifactId>
       <groupId>org.junit.jupiter</groupId>
       <scope>test</scope>
-      <version>5.7.0</version>
+      <version>5.8.0-M1</version>
     </dependency>
     <dependency>
       <artifactId>junit-jupiter-engine</artifactId>
       <groupId>org.junit.jupiter</groupId>
       <scope>test</scope>
-      <version>5.7.0</version>
+      <version>5.8.0-M1</version>
     </dependency>
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
-      <version>3.5.11</version>
+      <version>3.9.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-inline</artifactId>
-      <version>3.5.11</version>
+      <version>3.9.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <artifactId>mockito-junit-jupiter</artifactId>
       <groupId>org.mockito</groupId>
-      <version>3.5.11</version>
+      <version>3.9.0</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

@@ -26,6 +26,7 @@ if [ "${ENV:-}" = "dev" ] ; then
     --fall_back_to_real_http \
     --use_simulated_hostfully \
     --fake_time_zone_service_response=America/Chicago \
+    --ignite="${IGNITE:-false}"
     "$@" &
   child=$!
 else

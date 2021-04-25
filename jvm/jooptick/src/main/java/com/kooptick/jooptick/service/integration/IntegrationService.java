@@ -32,9 +32,10 @@ public final class IntegrationService {
             });
   }
 
-  public ImportSuccess run(String requestId) {
-    ImportSuccess result = scheduler.runRequest(UUID.fromString(requestId));
-    logger.atInfo().log("import request %s: %s", requestId, result.name());
+  public ImportSuccess run(String refreshRequestId) {
+    logger.atInfo().log("import refresh request %s: %s", refreshRequestId);
+    ImportSuccess result = scheduler.runRequest(UUID.fromString(refreshRequestId));
+    logger.atInfo().log("import refresh result: %s", result.name());
     logger.atInfo().log("will initiate shutdown in 3 seconds");
     service.schedule(shutdown::initiate, 3, TimeUnit.SECONDS);
     return result;

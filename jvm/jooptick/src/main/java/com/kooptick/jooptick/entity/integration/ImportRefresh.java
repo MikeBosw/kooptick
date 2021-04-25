@@ -18,7 +18,7 @@ public record ImportRefresh(
     ImportRefreshRequest request,
     ImportRefreshState state,
     ImportRequest target,
-    boolean firstTimeImport,
+    boolean isFirstTimeImport,
     ImmutableList<Instant> acks) {
   public record ImportRefreshRequest(
       ImportRefreshRequestId requestId,
@@ -26,6 +26,7 @@ public record ImportRefresh(
       Vendor vendor,
       Optional<HostfullyCredentials> credentialsHostfully) {}
 
+  /** @param whenAcked when Jooptick Ignite instance has acked this request. */
   public record ImportRefreshState(
       Instant whenRequested,
       Optional<Instant> whenAcked,
@@ -34,7 +35,8 @@ public record ImportRefresh(
       Optional<String> rejectionRemark) {
 
     public ImportRefreshState(Instant whenRequested, Instant whenAcked) {
-      this(whenRequested, Optional.of(whenAcked), Optional.empty(), false, Optional.empty());
+      this(
+          whenRequested, Optional.ofNullable(whenAcked), Optional.empty(), false, Optional.empty());
     }
 
     public ImportRefreshState {

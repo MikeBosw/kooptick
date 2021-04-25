@@ -1,5 +1,11 @@
 # Kooptick
 
+## Development
+
+Use `./sh/dev/start.sh` and `./sh/dev/stop.sh`.
+
+## Roadmap
+
 ### Missing Regression Test Assertions
 
 * Updating a booking's dates in Hostfully results in changes on the Kooptick side.

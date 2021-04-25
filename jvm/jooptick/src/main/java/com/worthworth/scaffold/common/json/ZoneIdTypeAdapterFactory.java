@@ -12,9 +12,9 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.time.ZoneId;
 
-final class ZoneIdAdapterFactory implements TypeAdapterFactory {
+final class ZoneIdTypeAdapterFactory implements TypeAdapterFactory {
   public static TypeAdapterFactory create() {
-    return new ZoneIdAdapterFactory();
+    return new ZoneIdTypeAdapterFactory();
   }
 
   @Override

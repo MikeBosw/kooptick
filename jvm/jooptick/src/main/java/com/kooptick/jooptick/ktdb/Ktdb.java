@@ -64,6 +64,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.generic.GenericType;
 import org.jdbi.v3.core.result.RowView;
 import org.jdbi.v3.core.statement.PreparedBatch;
 import org.jdbi.v3.core.statement.Query;
@@ -102,35 +103,33 @@ public final class Ktdb {
   }
 
   private ImmutableList<ImportRefresh> getRefreshes(Handle h, Optional<ImportRefreshRequestId> id) {
-    Query query =
-        h.createQuery(
-            """
-            SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
-              role, ir.created_ts as target_created_ts, ir.id as target_id,
-              irh.when_acknowledged_cumulative, ir.most_recent_attempt_ts
-            FROM import_refresh_request r
-            INNER JOIN kooptian k on r.kooptian_id = k.id
-            INNER JOIN import_request ir on (
-              r.kooptian_id = ir.kooptian_id
-              and r.vendor = ir.vendor
-              and r.vendor_key = ir.vendor_key
-            )
-            INNER JOIN import_refresh_history irh on (
-              ir.kooptian_id = irh.kooptian_id
-              and ir.vendor = irh.vendor
-              and ir.vendor_key = irh.vendor_key
-            )
-            """
-                .concat(
-                    id.isPresent()
-                        ? """
-              WHERE r.id = :id
-            """
-                        : """
-              WHERE when_acknowledged IS NOT NULL
-                AND when_terminated IS NULL
-                AND r.vendor = 'hostfully'
-            """));
+    String sql =
+        """
+        SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
+          role, ir.created_ts as target_created_ts, ir.id as target_id,
+          irh.when_acknowledged_cumulative, ir.most_recent_attempt_ts
+        FROM import_refresh_request r
+        INNER JOIN kooptian k on r.kooptian_id = k.id
+        INNER JOIN import_request ir on (
+          r.kooptian_id = ir.kooptian_id
+          and r.vendor = ir.vendor
+          and r.vendor_key = ir.vendor_key
+        )
+        LEFT JOIN import_refresh_history irh on (
+          ir.kooptian_id = irh.kooptian_id
+          and ir.vendor = irh.vendor
+          and ir.vendor_key = irh.vendor_key
+        )
+        """
+            .concat(
+                id.isPresent()
+                    ? """
+                  WHERE r.id = :id
+                """
+                    : ("""
+                      WHERE r.vendor = 'hostfully'
+                    """));
+    Query query = h.createQuery(sql);
     return (id.isPresent() ? query.bind("id", id.get().value()) : query)
         .map(
             r -> {
@@ -158,7 +157,10 @@ public final class Ktdb {
                       Optional.of(credentials)),
                   r.getColumn("most_recent_attempt_ts", Instant.class) == null,
                   ImmutableList.copyOf(
-                      r.getColumn("when_acknowledged_cumulative", Instant[].class)));
+                      r.getColumn(
+                              "when_acknowledged_cumulative",
+                              new GenericType<Optional<Instant[]>>() {})
+                          .orElse(new Instant[] {})));
             })
         .collect(toImmutableList());
   }
@@ -230,6 +232,58 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
+  public ImmutableList<ImportRequestState> getUnderwayImports() {
+    return jdbi.withHandle(this::getUnderwayImports);
+  }
+
+  private ImmutableList<ImportRequestState> getUnderwayImports(Handle h) {
+    return h
+        .createQuery(
+            """
+        SELECT
+          kooptian_id,
+          kooptian.username,
+          kooptian.role,
+          import_request.id as request_id,
+          import_request.created_ts as created,
+          import_request.vendor,
+          import_request.vendor_key,
+          import_request.ever_succeeded,
+          import_request.version,
+          import_request.most_recent_succeeded,
+          import_request.most_recent_terminated,
+          import_request.most_recent_attempt_ts as last_import_attempt_ts,
+          import_request.past_failures::text,
+          vendor_import_state.blob::text as hostfully_blob,
+          vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+        FROM import_request
+        INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+        LEFT JOIN vendor_import_state ON (
+          import_request.vendor = vendor_import_state.vendor
+          AND import_request.vendor_key = vendor_import_state.vendor_key
+        )
+        WHERE import_request.vendor = 'hostfully' AND (
+          import_request.most_recent_attempt_ts IS NOT NULL
+          AND import_request.most_recent_terminated = FALSE
+        )
+        ORDER BY import_request.created_ts DESC
+        """)
+        .map(this::toImportStateRow)
+        .stream()
+        .map(
+            row ->
+                new ImportRequestState(
+                    new ImportRequest(
+                        new ImportRequestId(row.requestId),
+                        row.created,
+                        new Kooptian(row.kooptianId, row.username, row.role),
+                        Vendor.HOSTFULLY,
+                        Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
+                    row.state,
+                    row.succeededEver))
+        .collect(toImmutableList());
+  }
+
   public ImmutableList<ImportRequestState> getUnstartedImports() {
     return jdbi
         .withHandle(
@@ -260,7 +314,7 @@ public final class Ktdb {
                       AND import_request.vendor_key = vendor_import_state.vendor_key
                     )
                     WHERE import_request.vendor = 'hostfully' AND (
-                      import_request.most_recent_terminated IS NULL
+                      import_request.most_recent_attempt_ts IS NULL
                     )
                     ORDER BY import_request.created_ts DESC
                     """)
@@ -348,13 +402,16 @@ public final class Ktdb {
                       });
                   boolean didVendorStateChange =
                       didVendorStateChange(newState, oldState.map(ImportStateRow::state));
-                  if (newState.blobFromHostfully().isPresent()) {
-                    try {
-                      gson.toJson(newState.blobFromHostfully().get());
-                    } catch (Exception e) {
-                      logger.atSevere().withCause(e).log("fawk");
-                    }
-                  }
+                  newState
+                      .blobFromHostfully()
+                      .ifPresent(
+                          b -> {
+                            try {
+                              gson.toJson(b);
+                            } catch (Exception e) {
+                              logger.atSevere().withCause(e).log("could not serialize %s", b);
+                            }
+                          });
                   boolean succeeded = newState.successness() == ImportSuccess.SUCCESS;
                   if (didVendorStateChange || succeeded) {
                     // if we succeeded, we at least want to update the attempt timestamp.
@@ -548,10 +605,46 @@ ON CONFLICT DO UPDATE SET when_acknowledged_cumulative = :acks
                 }));
   }
 
-  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportRequest> targets) {
+  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportRefreshRequest> requests) {
+    checkArgument(
+        requests.stream().allMatch(r -> r.vendor() == Vendor.HOSTFULLY),
+        "only Hostfully vendor is supported: {}",
+        requests);
     // TODO JooptickIgnite iter
     //   add unit test: conflict with one Kooptian-created request doesn't fail rest of batch
-    throw new UnsupportedOperationException("Unimplemented method.");
+    jdbi.useHandle(
+        handle -> {
+          handle.useTransaction(
+              h -> {
+                ImmutableSet<Optional<HostfullyCredentials>> unfinished =
+                    getUnderwayImports(h).stream()
+                        .map(i -> i.request().credentialsHostfully())
+                        .collect(toImmutableSet());
+                PreparedBatch batch =
+                    h.prepareBatch(
+                        """
+                INSERT INTO import_refresh_request (id, vendor, vendor_key, kooptian_id)
+                VALUES (:id, :vendor, :vendor_key, :kooptian_id)
+                ON CONFLICT DO NOTHING
+                """);
+                for (ImportRefreshRequest r : requests) {
+                  if (unfinished.contains(r.credentialsHostfully())) {
+                    logger.atWarning().log(
+                        "not inserting refresh request %s because an import is already in progress"
+                            + " for the requested API key",
+                        r.requestId());
+                    continue;
+                  }
+                  batch
+                      .bind("id", r.requestId().id())
+                      .bind("vendor", r.vendor().toString().toLowerCase())
+                      .bind("vendor_key", r.credentialsHostfully().orElseThrow().apiKey())
+                      .bind("kooptian_id", r.kooptian().id())
+                      .add();
+                }
+                batch.execute();
+              });
+        });
   }
 
   public class WithAdmin {
@@ -634,7 +727,7 @@ SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_
                   (owner, client) ->
                       z.useTransaction(
                           ht -> {
-                            var existing =
+                            Optional<Client> existing =
                                 ht
                                     .createQuery(
                                         """
@@ -855,10 +948,10 @@ hostfully_id
           h ->
               h.useTransaction(
                   t -> {
-                    var existingBookingByLeadId =
+                    ImmutableMap<HostfullyLeadId, FromDb.BookingHostfully> existingBookingByLeadId =
                         getBookingsHostfully(h, realty).stream()
                             .collect(toImmutableMap(e -> e.lead().id(), e -> e));
-                    var newBookingByLeadId =
+                    ImmutableMap<HostfullyLeadId, FromDb.BookingHostfully> newBookingByLeadId =
                         bookingByLeadAndOrder.entrySet().stream()
                             .map(
                                 e ->
@@ -880,7 +973,7 @@ hostfully_id
                         kooptian);
 
                     {
-                      var leadBatch =
+                      PreparedBatch leadBatch =
                           t.prepareBatch(
                               """
                     INSERT INTO hostfully_booking_lead (hostfully_id, blob)
@@ -907,7 +1000,7 @@ hostfully_id
                       leadBatch.execute();
                     }
                     {
-                      var orderBatch =
+                      PreparedBatch orderBatch =
                           t.prepareBatch(
                               """
 INSERT INTO hostfully_booking_order (hostfully_id, blob, hostfully_lead_id)
@@ -920,7 +1013,7 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
                                 if (e.getValue().order().isEmpty()) {
                                   return false;
                                 }
-                                var oldOrder =
+                                Optional<FromDb.BookingHostfully> oldOrder =
                                     Optional.ofNullable(existingBookingByLeadId.get(e.getKey()));
                                 return didOrderChange(
                                     oldOrder,
@@ -929,8 +1022,8 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
                               })
                           .forEach(
                               e -> {
-                                var order = e.getValue().order().orElseThrow();
-                                var orderId = order.orderId();
+                                HostfullyOrder order = e.getValue().order().orElseThrow();
+                                Optional<HostfullyOrderId> orderId = order.orderId();
                                 orderBatch
                                     .bind("hostfully_id", orderId.map(HostfullyOrderId::id))
                                     .bind("blob", order.blob().toString())
@@ -944,7 +1037,7 @@ ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = 
                       }
                     }
                     {
-                      var bookingBatch =
+                      PreparedBatch bookingBatch =
                           t.prepareBatch(
                               """
 -- noinspection SqlInsertValues
@@ -991,8 +1084,8 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
 """);
                       newBookingByLeadId.forEach(
                           (key, value) -> {
-                            var booking = value.booking();
-                            var normalized = normalizedBooking(value);
+                            Booking booking = value.booking();
+                            HostfullyBookingNormalized normalized = normalizedBooking(value);
                             bookingBatch
                                 .bind("id", booking.id())
                                 .bind("start_ts", booking.start())

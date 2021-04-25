@@ -15,7 +15,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.common.testing.EntityTestSupport;
+import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
@@ -44,9 +44,9 @@ class IntegrationExecutorTest {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final boolean FAIL_AT_FIRST = true;
   private static final boolean DO_NOT_FAIL = false;
-  private static final ImportRequest REQUEST = EntityTestSupport.createRequest(new UUID(0, 0));
+  private static final ImportRequest REQUEST = TestEntities.createRequest(new UUID(0, 0));
   private static final ImportState BLANK_IMPORT_STATE =
-      EntityTestSupport.createImportState(new UUID(0, 0));
+      TestEntities.createInProgressImportState(new UUID(0, 0));
 
   private Ktdb ktdb;
   private FakeClock clock;
@@ -110,8 +110,8 @@ class IntegrationExecutorTest {
         .thenReturn(
             ImmutableList.of(
                 new ImportRequestState(
-                    EntityTestSupport.createRequest(new UUID(0, 0)),
-                    EntityTestSupport.createImportState(new UUID(0, 0)),
+                    TestEntities.createRequest(new UUID(0, 0)),
+                    TestEntities.createInProgressImportState(new UUID(0, 0)),
                     false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), FAIL_AT_FIRST);
@@ -134,8 +134,8 @@ class IntegrationExecutorTest {
         .thenReturn(
             ImmutableList.of(
                 new ImportRequestState(
-                    EntityTestSupport.createRequest(new UUID(0, 0)),
-                    EntityTestSupport.createImportState(new UUID(0, 0)),
+                    TestEntities.createRequest(new UUID(0, 0)),
+                    TestEntities.createInProgressImportState(new UUID(0, 0)),
                     false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(4), FAIL_AT_FIRST);

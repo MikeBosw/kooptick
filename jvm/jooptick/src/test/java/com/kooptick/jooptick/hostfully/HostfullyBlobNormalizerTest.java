@@ -2,15 +2,15 @@ package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.truth.Truth8.assertThat;
-import static com.kooptick.jooptick.common.testing.EntityTestSupport.SOMEBODY;
-import static com.kooptick.jooptick.common.testing.EntityTestSupport.createRequest;
+import static com.kooptick.jooptick.common.testing.TestEntities.SOMEBODY;
+import static com.kooptick.jooptick.common.testing.TestEntities.createRequest;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.io.CharStreams;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
-import com.kooptick.jooptick.common.testing.EntityTestSupport;
+import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -98,11 +98,11 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     var jean = getOwner(blob, "47c4a4a1-7e88-469b-be11-e9f13be2cad4");
     HostfullyImportBlob blob1 = withOwnerReplaced(blob, renee, jean);
     HostfullyImportBlob blob2 = withOwnerReplaced(blob, jean, renee);
-    normalizer.migrate(createRequest(EntityTestSupport.UUID_0), blob1);
+    normalizer.migrate(createRequest(TestEntities.UUID_0), blob1);
     Optional<Realty> before = Optional.ofNullable(ktdb.getRealtiesHostfully().get(esplanade.id()));
     assertThat(before.flatMap(Realty::client).map(Client::firstName)).hasValue("Jean");
 
-    normalizer.migrate(createRequest(EntityTestSupport.UUID_0), blob2);
+    normalizer.migrate(createRequest(TestEntities.UUID_0), blob2);
     Optional<Realty> result = Optional.ofNullable(ktdb.getRealtiesHostfully().get(esplanade.id()));
 
     assertThat(result.flatMap(Realty::client).map(Client::firstName)).hasValue("Renee");

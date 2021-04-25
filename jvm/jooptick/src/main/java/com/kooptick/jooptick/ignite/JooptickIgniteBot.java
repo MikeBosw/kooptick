@@ -6,9 +6,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
-import com.kooptick.jooptick.entity.integration.ImportRequest;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -17,6 +17,7 @@ import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -96,37 +97,32 @@ public final class JooptickIgniteBot {
 
   private void enqueueRegularRefreshesSafely() {
     try {
-      try {
-        enqueueRegularRefreshes();
-      } catch (Exception e) {
-        logger.atSevere().withCause(e).log("error enqueuing auto-refreshes; waiting 5s to resume");
-        Thread.sleep(Duration.ofSeconds(5).toMillis());
-      }
-    } catch (InterruptedException e) {
-      logger.atInfo().log("interrupted; terminating auto-refresh service");
-      autoRefreshExecutor.shutdown();
+      enqueueRegularRefreshes();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("error enqueuing auto-refreshes");
     }
   }
 
   private void pollRefreshRequestsSafely() {
     try {
-      try {
-        pollAndHandleAll();
-      } catch (Exception e) {
-        logger.atSevere().withCause(e).log("error polling requests; waiting 5s before resuming");
-        Thread.sleep(Duration.ofSeconds(5).toMillis());
-      }
-    } catch (InterruptedException e) {
-      logger.atInfo().log("interrupted; terminating request poll service");
-      requestPollExecutor.shutdown();
+      pollAndHandleAll();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("error polling requests");
     }
   }
 
   private void enqueueRegularRefreshes() {
-    ImmutableList<ImportRequest> overdue =
+    ImmutableList<ImportRefreshRequest> overdue =
         ktdb.getLiteImportsTerminatedBefore(clock.rightNow().minus(Duration.ofHours(12))).stream()
             .filter(ImportRequestState::succeededEver)
             .map(ImportRequestState::request)
+            .map(
+                r ->
+                    new ImportRefreshRequest(
+                        new ImportRefreshRequestId(UUID.randomUUID()),
+                        r.kooptian(),
+                        r.vendor(),
+                        r.credentialsHostfully()))
             .collect(toImmutableList());
     ktdb.insertRefreshRequestsIfAbsent(overdue);
   }
@@ -143,10 +139,10 @@ public final class JooptickIgniteBot {
       return;
     }
     if (state.whenAcked().isPresent()) {
-      if (state.whenAcked().get().isBefore(clock.rightNow().minus(Duration.ofHours(1)))) {
+      if (state.whenAcked().get().isBefore(clock.rightNow().minus(Duration.ofMinutes(15)))) {
         notifier.tell(
-            new NotificationKey("refresh taking over an hour"),
-            "data refresh for %s has taken over an hour".formatted(request.kooptian()),
+            new NotificationKey("refresh taking too long"),
+            "data refresh for %s has taken over 15 minutes".formatted(request.kooptian()),
             request);
         ktdb.updateRefreshState(
             new ImportRefreshUpdate(

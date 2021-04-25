@@ -69,6 +69,7 @@ services:
       DB_HOST: ${DB_HOST}
       DB_PASS: ${DB_PASS}
       GOOGLE_TIME_ZONE_API_KEY: ${GOOGLE_TIME_ZONE_API_KEY}
+      IGNITE: ${JT_IGNITE_MODE}
   fooptick:
     build:
       context: ../jvm/jooptick/docker/run-fooptick

@@ -19,6 +19,7 @@ import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequest;
@@ -678,33 +679,32 @@ public final class IntegrationExecutor {
   public ImportSuccess runRequest(UUID requestId) {
     try {
       ImportRefresh refresh =
-          db.getRefreshes().stream()
-              .filter(r -> r.request().requestId().value().equals(requestId))
-              .findAny()
+          db.getRefresh(new ImportRefreshRequestId(requestId))
               .orElseThrow(
                   () -> new RuntimeException("no such refresh request: %s".formatted(requestId)));
+      Optional<Instant> whenAcked = refresh.state().whenAcked();
+      if (whenAcked.isEmpty()) {
+        throw new RuntimeException(("Jooptick Ignite has not yet acked %s".formatted(requestId)));
+      }
       ImportRefreshRequest request = refresh.request();
       ImportRefreshState state = refresh.state();
       checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
       final ImportRequest target = refresh.target();
       if (db.isImportInProgress(target)) {
-        Instant now = clock.rightNow();
-        db.updateRefreshState(
-            new ImportRefreshUpdate(
-                refresh,
-                state
-                    .withWhenAcked(state.whenAcked().orElse(now))
-                    .withRejection(now, "Refresh is already underway.")));
         // this should absolutely never happen - it means that somehow an import was started for
         // these credentials via some mechanism other than the logic inside this method, or that
         // a bug in this method's logic is causing double-runs.
+        Instant now = clock.rightNow();
+        db.updateRefreshState(
+            new ImportRefreshUpdate(
+                refresh, state.withRejection(now, "Refresh is already underway.")));
         adminNotifier.tell(
             new NotificationKey("duplicate Jooptick one-off launch"),
             "it appears that we've double-launched Jooptick for %s".formatted(request.kooptian()),
             request);
         return ImportSuccess.NON_SUCCESS;
       }
-      boolean isRerun = !refresh.firstTimeImport();
+      boolean isRerun = !refresh.isFirstTimeImport();
       return runAndAwait(target, isRerun)
           .map(ImportState::successness)
           .orElse(ImportSuccess.NON_SUCCESS);

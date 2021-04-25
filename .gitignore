@@ -9,3 +9,4 @@ var/
 jvm/out
 scrap.sql
 scrap.json
+pom.xml.versionsBackup

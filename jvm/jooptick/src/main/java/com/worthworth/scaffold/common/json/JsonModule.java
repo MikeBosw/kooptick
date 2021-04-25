@@ -11,8 +11,8 @@ public class JsonModule extends AbstractModule {
   @Provides
   Gson provideGson() {
     return new GsonBuilder()
-        .registerTypeAdapterFactory(ZoneIdAdapterFactory.create())
-        .registerTypeAdapterFactory(OptionalAdapterFactory.create())
+        .registerTypeAdapterFactory(ZoneIdTypeAdapterFactory.create())
+        .registerTypeAdapterFactory(OptionalTypeAdapterFactory.create())
         .registerTypeAdapterFactory(RecordTypeAdapterFactory.create())
         .registerTypeAdapterFactory(ImmutableJsonAdapterFactory.create())
         .registerTypeAdapterFactory(ImmutableCollectionAdapterFactory.create())
