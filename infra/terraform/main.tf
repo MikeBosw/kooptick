@@ -93,7 +93,8 @@ resource "google_cloud_run_service" "jooptick" {
         image = "gcr.io/kooptick/jooptick"
       }
       container_concurrency = 1
-      timeout_seconds = 900
+      // for some reason, terraform won't let me use this attribute, so it'll be 300.
+      // timeout_seconds = 900
     }
 
     metadata {
