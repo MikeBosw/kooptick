@@ -1,0 +1,89 @@
+package com.kooptick.jooptick.integration;
+
+import com.google.common.flogger.FluentLogger;
+import com.google.gson.Gson;
+import com.kooptick.jooptick.endpoint.jooptick.JooptickHttp;
+import com.kooptick.jooptick.entity.integration.ImportRefresh;
+import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.worthworth.scaffold.bootstrap.Modules;
+import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
+import com.worthworth.scaffold.common.http.server.Endpoint;
+import com.worthworth.scaffold.endpoint.echo.EchoHttp;
+import com.worthworth.scaffold.entity.Echo;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import javax.inject.Inject;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
+
+public final class JooptickClient {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
+  @FlagInfo(name = "jooptick_url", help = "the URL of the Jooptick service")
+  private static final Flag<String> JOOPTICK_URL =
+      Flagz.valueOf("").withValidator(s -> !s.isBlank());
+
+  private record JooptickResponse(String body, int status) {}
+
+  private final HttpClient http;
+  private final GcpAuth auth;
+  private final Gson gson;
+
+  @Inject
+  JooptickClient(HttpClient http, GcpAuth auth, Gson gson) {
+    this.http = http;
+    this.auth = auth;
+    this.gson = gson;
+  }
+
+  public ImportSuccess refresh(ImportRefresh.ImportRefreshRequest request) {
+    JooptickResponse response = request(request.requestId().value().toString(), JooptickHttp.class);
+    return gson.fromJson(response.body(), ImportSuccess.class);
+  }
+
+  public Echo echo(Echo message) {
+    JooptickResponse response = request(message, EchoHttp.class);
+    return gson.fromJson(response.body(), Echo.class);
+  }
+
+  private JooptickResponse request(Object content, Class<? extends Endpoint> endpoint) {
+    HttpResponse<String> response;
+    try {
+      URI url = URI.create(JOOPTICK_URL.get()).resolve(Endpoint.path(endpoint));
+      HttpRequest httpRequest =
+          auth.withAuthHeader(
+                  url,
+                  HttpRequest.newBuilder()
+                      .uri(url)
+                      .timeout(Duration.ofMinutes(15))
+                      .header("Content-Type", "application/json")
+                      .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(content))))
+              .build();
+      response = http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+    } catch (IOException | InterruptedException e) {
+      throw new RuntimeException(e);
+    }
+    if (response.statusCode() != 200) {
+      logger.atSevere().log(
+          "%s(%s) returned an HTTP %s: \n%s",
+          endpoint.getSimpleName(), content, response.statusCode(), response.body());
+    } else {
+      logger.atInfo().log(
+          "%s(%s) returned an HTTP 200: %s", endpoint.getSimpleName(), content, response.body());
+    }
+    return new JooptickResponse(response.body(), response.statusCode());
+  }
+
+  public static void main(String[] args) {
+    JooptickClient jooptick =
+        Modules.injector(Env.PROD, App.CLI_TOOL).getInstance(JooptickClient.class);
+    jooptick.echo(new Echo("hello, world"));
+  }
+}

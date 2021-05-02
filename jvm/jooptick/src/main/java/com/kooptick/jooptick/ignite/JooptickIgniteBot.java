@@ -14,6 +14,7 @@ import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -59,6 +60,7 @@ public final class JooptickIgniteBot {
   private final WallClock clock;
   private final RefreshIgnition ignition;
   private final AdminNotifier notifier;
+  private final GcpAuth auth;
 
   @Inject
   JooptickIgniteBot(
@@ -66,12 +68,14 @@ public final class JooptickIgniteBot {
       RefreshLimiter limiter,
       WallClock clock,
       RefreshIgnition ignition,
-      AdminNotifier notifier) {
+      AdminNotifier notifier,
+      GcpAuth auth) {
     this.ktdb = ktdb;
     this.limiter = limiter;
     this.clock = clock;
     this.ignition = ignition;
     this.notifier = notifier;
+    this.auth = auth;
     requestPollExecutor =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
@@ -93,6 +97,7 @@ public final class JooptickIgniteBot {
         this::pollRefreshRequestsSafely, 0, 500, TimeUnit.MILLISECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
         this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
+    auth.init();
     logger.atInfo().log("started Jooptick Ignite");
   }
 

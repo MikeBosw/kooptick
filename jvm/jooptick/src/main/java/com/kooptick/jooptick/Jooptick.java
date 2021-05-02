@@ -1,5 +1,5 @@
 /*
- * Copyright notice: this file is an altered copy of Chutzpah Boi LLC's "Scaffold" software.
+ * Copyright notice: this file is an altered copy of Loop Athena LLC's "Scaffold" software.
  *
  * For license details, see: jvm/jooptick/src/main/java/com/worthworth/scaffold/LICENSE.md
  */
