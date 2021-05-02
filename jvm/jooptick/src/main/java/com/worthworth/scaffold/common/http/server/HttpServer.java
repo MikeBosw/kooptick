@@ -50,13 +50,16 @@ public final class HttpServer {
     logger.atInfo().log("listening on port %s", API_PORT.get());
     port(API_PORT.get());
     notFound(this::serveNotFound);
+    get("/", (req, rep) -> "");
+    get("", (req, rep) -> "");
     for (Endpoint endpoint : config.endpoints()) {
       for (String path : paths(endpoint)) {
         options(path, (req, rep) -> "");
         get(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, GET));
         post(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, POST));
       }
-      logger.atInfo().log("registered /%s endpoint", endpoint.path());
+      logger.atInfo().log(
+          "registered %s endpoint at /%s", endpoint.getClass().getSimpleName(), endpoint.path());
     }
     after(cors);
   }

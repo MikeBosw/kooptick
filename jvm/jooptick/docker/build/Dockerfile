@@ -1,4 +1,4 @@
-FROM openjdk:14-jdk-alpine
+FROM openjdk:16-jdk-alpine
 RUN apk add --no-cache curl tar bash
 ARG MAVEN_VERSION=3.6.3
 RUN mkdir -p /usr/share/maven && \

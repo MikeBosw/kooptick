@@ -10,6 +10,10 @@ variable "db_pass" {
   type=string
 }
 
+variable "google_timezone_api_key" {
+  type=string
+}
+
 terraform {
   required_providers {
     google = {
@@ -26,9 +30,25 @@ provider "google" {
   zone    = "us-central1-a"
 }
 
+provider "google-beta" {
+  credentials = file("terraform-credentials.json.secret")
+
+  project = "kooptick"
+  region  = "us-central1"
+  zone    = "us-central1-a"
+}
+
 resource "google_compute_network" "vpc_network" {
   name = "kooptick"
   routing_mode = "GLOBAL"
+}
+
+resource "google_vpc_access_connector" "default" {
+  provider = google-beta
+  name = "kooptick-serverless-vpc"
+  network = google_compute_network.vpc_network.name
+  region = "us-central1"
+  ip_cidr_range = "10.8.0.0/28"
 }
 
 resource "google_compute_instance" "vm_instance" {
@@ -89,7 +109,7 @@ output "vm-external-ip" {
 }
 
 resource "google_cloud_run_service" "jooptick" {
-  name     = "cloudrun-srv"
+  name     = "jooptick-gcr"
   location = "us-central1"
 
   template {
@@ -98,16 +118,20 @@ resource "google_cloud_run_service" "jooptick" {
         image = "gcr.io/kooptick/jooptick"
         env {
           name = "DB_HOST"
-          value = "google_sql_database_instance.default.ip_address"
+          value = google_sql_database_instance.default.first_ip_address
         }
         env {
           name = "DB_PASS"
           value = var.db_pass
         }
+        env {
+          name = "GOOGLE_TIME_ZONE_API_KEY"
+          value = var.google_timezone_api_key
+        }
       }
       container_concurrency = 1
       // for some reason, terraform won't let me use this attribute, so it'll be 300.
-      // timeout_seconds = 900
+      # timeout_seconds = 900
     }
 
     metadata {
@@ -115,6 +139,7 @@ resource "google_cloud_run_service" "jooptick" {
         "autoscaling.knative.dev/maxScale"      = "1000"
         "run.googleapis.com/cloudsql-instances" = google_sql_database_instance.default.connection_name
         "run.googleapis.com/client-name"        = "terraform"
+        "run.googleapis.com/vpc-access-connector" = google_vpc_access_connector.default.name
       }
     }
   }
@@ -138,14 +163,14 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
 }
 
 resource "google_sql_database_instance" "default" {
-  name = "ktdb-production"
   database_version = "POSTGRES_13"
+  name             = "kooptick-db-production"
+
   settings {
-    tier = "db-custom-1-3840"
     maintenance_window {
       day = 1
       hour = 0
     }
-    replication_type = ""
+    tier             = "db-custom-4-26624"
   }
 }
