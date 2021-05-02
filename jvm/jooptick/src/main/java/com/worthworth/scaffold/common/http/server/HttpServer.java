@@ -1,0 +1,108 @@
+package com.worthworth.scaffold.common.http.server;
+
+import static com.worthworth.scaffold.common.http.server.Verb.GET;
+import static com.worthworth.scaffold.common.http.server.Verb.POST;
+import static spark.Spark.after;
+import static spark.Spark.get;
+import static spark.Spark.notFound;
+import static spark.Spark.options;
+import static spark.Spark.port;
+import static spark.Spark.post;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.flogger.FluentLogger;
+import com.google.gson.Gson;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import javax.servlet.http.HttpServletResponse;
+import javax.ws.rs.core.StreamingOutput;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
+import spark.Request;
+import spark.Response;
+import spark.Spark;
+
+@Singleton
+public final class HttpServer {
+
+  @FlagInfo(name = "api_port", help = "the service's API port (if serving HTTP)")
+  private static final Flag<Integer> API_PORT = Flagz.valueOf(8181);
+
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
+  private final HttpServerConfig config;
+  private final Gson gson;
+  private final CorsFilter cors;
+
+  @Inject
+  HttpServer(HttpServerConfig config, Gson gson, CorsFilter cors) {
+    this.config = config;
+    this.gson = gson;
+    this.cors = cors;
+  }
+
+  public void start() {
+    logger.atInfo().log("listening on port %s", API_PORT.get());
+    port(API_PORT.get());
+    notFound(this::serveNotFound);
+    for (Endpoint endpoint : config.endpoints()) {
+      for (String path : paths(endpoint)) {
+        options(path, (req, rep) -> "");
+        get(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, GET));
+        post(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, POST));
+      }
+      logger.atInfo().log("registered /%s endpoint", endpoint);
+    }
+    after(cors);
+  }
+
+  private static ImmutableList<String> paths(Endpoint endpoint) {
+    return ImmutableList.of(
+        "/api/v1/%s".formatted(endpoint.path()),
+        "/api/v1/%s/".formatted(endpoint.path()),
+        "/api/v1/%s/%s".formatted(endpoint.path(), endpoint.pathParam()));
+  }
+
+  public void stop() {
+    Spark.stop();
+  }
+
+  private Object dispatch(Endpoint endpoint, Request req, Response rep, Verb verb) {
+    VerbType verbType =
+        req.params(endpoint.pathParam()) == null ? VerbType.INTRANSITIVE : VerbType.TRANSITIVE;
+    if (!endpoint.handles(verb, verbType)) {
+      return serveNotFound(req, rep);
+    }
+    try {
+      Object result = endpoint.handle(req, rep);
+      if (result instanceof StreamingOutput output) {
+        output.write(rep.raw().getOutputStream());
+        return rep.raw();
+      }
+      if (result instanceof HttpServletResponse) {
+        return result;
+      }
+      return gson.toJson(result);
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log(
+          "an exception is propagating to the client in response to: %s",
+          """
+          {"path": %s, "params": %s, "body": %s}
+          """
+              .formatted(
+                  gson.toJson(req.pathInfo()), gson.toJson(req.params()), gson.toJson(req.body())));
+      rep.status(500);
+      return """
+          {"error": %s}""".formatted(gson.toJson(e.getMessage()));
+    }
+  }
+
+  private String serveNotFound(Request req, Response rep) {
+    rep.type("application/json");
+    rep.status(404);
+    return """
+        {"error": "not found: %s"}
+        """.formatted(req.pathInfo());
+  }
+}

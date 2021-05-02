@@ -35,8 +35,8 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
   scheduled (once a day) Jooptick runs, might need to issue requests to itself via that table. that
   approach would, courtesy of postgres, guarantee the Kooptian and JooptickManager couldn't race.
 
-- it is assumed that only one JooptickManager instance ever runs at one time. otherwise there would
-  be race conditions in pollAndHandleAll. if we want it to scale horizontally we'll need to shard.
+- it is assumed that only one JooptickIgniteBot ever runs at one time. otherwise there would be race
+  conditions in pollAndHandleAll. if we want it to scale horizontally we'll need to shard.
 
 - a Kooptian must only be permitted to delete refresh requests once the request has been handled. as
   such, the backend must have exclusive permission to update the request's when_terminated column.
@@ -57,7 +57,7 @@ public final class JooptickIgniteBot {
   private final Ktdb ktdb;
   private final RefreshLimiter limiter;
   private final WallClock clock;
-  private final ServerlessIgnition ignition;
+  private final RefreshIgnition ignition;
   private final AdminNotifier notifier;
 
   @Inject
@@ -65,7 +65,7 @@ public final class JooptickIgniteBot {
       Ktdb ktdb,
       RefreshLimiter limiter,
       WallClock clock,
-      ServerlessIgnition ignition,
+      RefreshIgnition ignition,
       AdminNotifier notifier) {
     this.ktdb = ktdb;
     this.limiter = limiter;

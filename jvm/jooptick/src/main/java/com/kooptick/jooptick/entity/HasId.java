@@ -10,6 +10,10 @@ public interface HasId<T extends Comparable<T>> {
     return ComparisonChain.start().compare(a.id(), b.id()).result();
   }
 
+  default String string() {
+    return id().toString();
+  }
+
   /**
    * A self-comparable version of {@link HasId}. Separate from HasId because not all entities with
    * ids want their {@link Object#equals} to be true just because their ids are the same.

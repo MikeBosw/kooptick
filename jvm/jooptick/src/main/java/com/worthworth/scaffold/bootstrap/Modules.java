@@ -7,6 +7,10 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
+import com.kooptick.jooptick.endpoint.FooptickHttpModule;
+import com.kooptick.jooptick.endpoint.JooptickHttpModule;
+import com.kooptick.jooptick.endpoint.NoHttpModule;
+import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
@@ -69,18 +73,27 @@ public final class Modules {
 
   private static Iterable<Module> modules(Env env, App app, Module... customModules) {
     return Iterables.concat(
-        getCommonModules(env, app), getBusinessModules(env), Arrays.asList(customModules));
+        getCommonModules(env, app), getBusinessModules(env, app), Arrays.asList(customModules));
   }
 
-  private static ImmutableList<Module> getBusinessModules(Env env) {
+  private static ImmutableList<Module> getBusinessModules(Env env, App app) {
     if (USE_SIMULATED_HOSTFULLY.get() && (env != Env.TEST && env != Env.DEV)) {
       throw new IllegalStateException("cannot use simulated Hostfully in " + env);
+    }
+    Module endpointModule;
+    if (app == App.FOOPTICK) {
+      endpointModule = new FooptickHttpModule();
+    } else if (app == App.JOOPTICK && !JooptickFlagz.IGNITE.get()) {
+      endpointModule = new JooptickHttpModule();
+    } else {
+      endpointModule = new NoHttpModule();
     }
     return ImmutableList.of(
         new EchoServiceModule(),
         new IntegrationModule(),
         new HostfullyIntegrationModule(),
         new IntegrationServiceModule(),
+        endpointModule,
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
             : new HostfullyClientModule());

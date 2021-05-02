@@ -610,8 +610,6 @@ ON CONFLICT DO UPDATE SET when_acknowledged_cumulative = :acks
         requests.stream().allMatch(r -> r.vendor() == Vendor.HOSTFULLY),
         "only Hostfully vendor is supported: {}",
         requests);
-    // TODO JooptickIgnite iter
-    //   add unit test: conflict with one Kooptian-created request doesn't fail rest of batch
     jdbi.useHandle(
         handle -> {
           handle.useTransaction(

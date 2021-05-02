@@ -2,10 +2,10 @@ package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.http.server.HttpServer;
 import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
-import org.glassfish.grizzly.http.server.HttpServer;
 
 /**
  * Kooptick's version of Cloud Functions. Barring some surprise cost, we were going to run our own

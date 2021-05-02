@@ -1,7 +1,6 @@
 package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -49,6 +48,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -67,6 +67,7 @@ public final class IntegrationExecutor {
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
   private final ExecutorService importExecutor;
+  private final ScheduledExecutorService shutdownExecutor;
   private final ExecutorService importDbWriter;
   private final ImmutableMap<Vendor, IntegrationStepper> stepperByVendor;
   private final AtomicReference<ImportTask> taskState;
@@ -127,14 +128,28 @@ public final class IntegrationExecutor {
             });
     everyLoop = new ConcurrentLinkedQueue<>();
     taskState = new AtomicReference<>();
+    shutdownExecutor =
+        Executors.newSingleThreadScheduledExecutor(
+            r -> {
+              Thread thread = new Thread(r);
+              thread.setName("shutdown-initiator");
+              thread.setDaemon(true);
+              return thread;
+            });
   }
 
   public void start() {
-    checkState(
-        !JooptickFlagz.REFRESH_REQUEST_ID.get().isBlank(), "must specify refresh request id");
     runTaskletsToCompletion();
     persistForever();
+    shutdownIfNoRequests();
     logger.atInfo().log("initialized");
+  }
+
+  private void shutdownIfNoRequests() {
+    shutdownExecutor.schedule(
+        this::stop,
+        Duration.ofMinutes(14).plus(Duration.ofSeconds(30)).toMillis(),
+        TimeUnit.MILLISECONDS);
   }
 
   private void runTaskletsToCompletion() {

@@ -1,15 +1,10 @@
 package com.kooptick.jooptick.integration;
 
-import java.util.UUID;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
 final class JooptickFlagz {
-  @FlagInfo(name = "refresh_request_id", help = "the id of the refresh request to service")
-  static final Flag<String> REFRESH_REQUEST_ID =
-      Flagz.valueOf("").withValidator(s -> s.isEmpty() || !UUID.fromString(s).toString().isEmpty());
-
   @FlagInfo(
       name = "import_rerun_interval_minutes",
       help =

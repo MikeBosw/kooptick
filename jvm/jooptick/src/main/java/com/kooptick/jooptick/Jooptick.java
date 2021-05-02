@@ -5,20 +5,16 @@
  */
 package com.kooptick.jooptick;
 
+import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
 import com.kooptick.jooptick.integration.JooptickImportBot;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.http.server.HttpServer;
 import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.main.ServerMain;
 import javax.inject.Inject;
-import org.flagz.Flag;
-import org.flagz.FlagInfo;
-import org.flagz.Flagz;
-import org.glassfish.grizzly.http.server.HttpServer;
 
 public final class Jooptick extends ServerMain {
-  @FlagInfo(name = "ignite", help = "if true, run Jooptick Ignite instead of regular Jooptick")
-  private static final Flag<Boolean> IGNITE = Flagz.valueOf(false);
 
   private final JooptickImportBot importBot;
   private final JooptickIgniteBot igniteBot;
@@ -40,7 +36,7 @@ public final class Jooptick extends ServerMain {
 
   @Override
   protected void initBeforeServerStart() {
-    if (IGNITE.get()) {
+    if (JooptickFlagz.IGNITE.get()) {
       igniteBot.start();
     } else {
       importBot.start();
@@ -49,7 +45,7 @@ public final class Jooptick extends ServerMain {
 
   @Override
   protected void stop() {
-    if (IGNITE.get()) {
+    if (JooptickFlagz.IGNITE.get()) {
       igniteBot.stop();
     } else {
       importBot.stop();
@@ -67,6 +63,6 @@ public final class Jooptick extends ServerMain {
      instance and thus - because Cloud Runs can *only* be triggered via HTTP request - serves HTTP.
      (Internally, though, not over the internet.)
     */
-    return IGNITE.get();
+    return JooptickFlagz.IGNITE.get();
   }
 }
