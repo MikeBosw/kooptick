@@ -20,19 +20,12 @@ import javax.inject.Singleton;
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.core.StreamingOutput;
 import org.eclipse.jetty.http.HttpStatus;
-import org.flagz.Flag;
-import org.flagz.FlagInfo;
-import org.flagz.Flagz;
 import spark.Request;
 import spark.Response;
 import spark.Spark;
 
 @Singleton
 public final class HttpServer {
-
-  @FlagInfo(name = "api_port", help = "the service's API port (if serving HTTP)")
-  private static final Flag<Integer> API_PORT = Flagz.valueOf(8181);
-
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final HttpServerConfig config;
@@ -47,8 +40,8 @@ public final class HttpServer {
   }
 
   public void start() {
-    logger.atInfo().log("listening on port %s", API_PORT.get());
-    port(API_PORT.get());
+    logger.atInfo().log("listening on port %s", config.port());
+    port(config.port());
     notFound(this::serveNotFound);
     get("/", this::healthCheck);
     get("", this::healthCheck);
