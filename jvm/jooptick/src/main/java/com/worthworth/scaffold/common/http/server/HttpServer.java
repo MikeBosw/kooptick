@@ -50,8 +50,8 @@ public final class HttpServer {
     logger.atInfo().log("listening on port %s", API_PORT.get());
     port(API_PORT.get());
     notFound(this::serveNotFound);
-    get("/", (req, rep) -> "");
-    get("", (req, rep) -> "");
+    get("/", this::healthCheck);
+    get("", this::healthCheck);
     for (Endpoint endpoint : config.endpoints()) {
       for (String path : paths(endpoint)) {
         options(path, (req, rep) -> "");
@@ -62,6 +62,11 @@ public final class HttpServer {
           "registered %s endpoint at /%s", endpoint.getClass().getSimpleName(), endpoint.path());
     }
     after(cors);
+  }
+
+  private Object healthCheck(Request request, Response response) {
+    logger.atInfo().log("health check request received from %s: %s", request.ip(), string(request));
+    return "";
   }
 
   private static ImmutableList<String> paths(Endpoint endpoint) {
@@ -80,7 +85,7 @@ public final class HttpServer {
         req.params(endpoint.pathParam()) == null ? VerbType.INTRANSITIVE : VerbType.TRANSITIVE;
     if (!endpoint.handles(verb, verbType)) {
       logger.atWarning().log(
-          "invalid request sent to endpoint %s: %s", endpoint.path(), toString(req));
+          "invalid request sent to endpoint %s: %s", endpoint.path(), string(req));
       return serveNotFound(req, rep);
     }
     try {
@@ -100,16 +105,16 @@ public final class HttpServer {
         rep.status(HttpStatus.INTERNAL_SERVER_ERROR_500);
       }
       if (e instanceof ReadableException) {
-        logger.atSevere().log("returning %s to request %s", e.getMessage(), toString(req));
+        logger.atSevere().log("returning %s to request %s", e.getMessage(), string(req));
       } else {
-        logger.atSevere().withCause(e).log("return error response to %s", toString(req));
+        logger.atSevere().withCause(e).log("return error response to %s", string(req));
       }
       return """
           {"error": %s}""".formatted(gson.toJson(e.getMessage()));
     }
   }
 
-  private String toString(Request req) {
+  private String string(Request req) {
     return """
         {"verb": %s, "path": %s, "params": %s, "body": %s}
         """
@@ -121,7 +126,7 @@ public final class HttpServer {
   }
 
   private String serveNotFound(Request req, Response rep) {
-    logger.atInfo().log("404: %s", toString(req));
+    logger.atInfo().log("404: %s", string(req));
     rep.type("application/json");
     rep.status(404);
     return """
