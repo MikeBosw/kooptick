@@ -16,8 +16,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.integration.ImportTask;
-import com.worthworth.scaffold.common.error.HumanReadableException;
 import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.json.Json;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -54,13 +54,13 @@ final class HostfullyClient {
     public HostfullyAgency getAgency() throws RateLimitException {
       var agencies = http.get("/agencies", credentials).getAsJsonArray();
       if (agencies.size() > 1) {
-        throw new HumanReadableException(
+        throw new ReadableException(
             "This Hostfully account has more than one agency. Multi-agency accounts are not yet"
                 + " supported. Coming soon!",
             "user %s has %s agencies: %s".formatted(kooptian, agencies.size(), agencies));
       }
       if (agencies.size() == 0) {
-        throw new HumanReadableException(
+        throw new ReadableException(
             "This Hostfully account has no agencies.",
             "user %s has %s agencies: %s".formatted(kooptian, agencies.size(), agencies));
       }

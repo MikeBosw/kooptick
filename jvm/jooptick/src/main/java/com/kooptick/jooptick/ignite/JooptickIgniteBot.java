@@ -93,6 +93,7 @@ public final class JooptickIgniteBot {
         this::pollRefreshRequestsSafely, 0, 500, TimeUnit.MILLISECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
         this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
+    logger.atInfo().log("started Jooptick Ignite");
   }
 
   private void enqueueRegularRefreshesSafely() {

@@ -34,11 +34,13 @@ public final class IntegrationService {
   }
 
   public ImportSuccess run(ImportRefreshRequestId refreshRequestId) {
-    logger.atInfo().log("import refresh request %s: %s", refreshRequestId);
-    ImportSuccess result = scheduler.runRequest(refreshRequestId);
-    logger.atInfo().log("import refresh result: %s", result.name());
-    logger.atInfo().log("will initiate shutdown in 3 seconds");
-    service.schedule(shutdown::initiate, 3, TimeUnit.SECONDS);
-    return result;
+    try {
+      logger.atInfo().log("import refresh request %s: %s", refreshRequestId);
+      ImportSuccess result = scheduler.runRequest(refreshRequestId);
+      logger.atInfo().log("import refresh result: %s", result.name());
+      return result;
+    } finally {
+      service.schedule(shutdown::initiate, 1, TimeUnit.SECONDS);
+    }
   }
 }

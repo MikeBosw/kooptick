@@ -8,8 +8,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.error.HumanReadableException;
 import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.thread.RateLimit;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.io.IOException;
@@ -85,8 +85,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
               HttpResponse.BodyHandlers.ofString());
       if (response.statusCode() == HttpStatus.SC_FORBIDDEN
           || response.statusCode() == HttpStatus.SC_UNAUTHORIZED) {
-        throw new HumanReadableException(
-            "This API key does not appear to be valid.", response.body());
+        throw new ReadableException("This API key does not appear to be valid.", response.body());
       }
       if (response.statusCode() >= 400) {
         logger.atSevere().log("failed GET of %s; body: %s", url, response.body());

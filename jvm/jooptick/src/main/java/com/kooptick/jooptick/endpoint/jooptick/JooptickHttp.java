@@ -40,7 +40,7 @@ public final class JooptickHttp implements Endpoint {
   }
 
   @Override
-  public Object handle(Request request, Response response) throws Exception {
+  public Object handle(Request request, Response response) {
     return refresh(gson.fromJson(request.body(), ImportRefreshRequestId.class));
   }
 }

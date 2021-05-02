@@ -55,25 +55,26 @@ public final class Shutdown {
     onShutdown.stream().parallel().forEach(Runnable::run);
     logger.atInfo().log("ran all shutdown ceremonies; exiting");
     var stubborn = getStubbornThreads(Thread.currentThread());
-    if (stubborn.size() > 0) {
-      logger.atInfo().log(
-          "waiting 3s for %s thread%s that %s yet to shut down: %s",
-          stubborn.size(),
-          stubborn.size() == 1 ? "" : "s",
-          stubborn.size() == 1 ? "has" : "have",
-          stubborn);
-      try {
-        Thread.sleep(3000);
-      } catch (InterruptedException ignored) {
-      }
-      if (getStubbornThreads(Thread.currentThread()).size() > 0) {
-        logger.atSevere().log(
-            "%s thread%s failed to shut down; will exit by force: %s",
-            stubborn.size(), stubborn.size() == 1 ? "" : "s", stubborn);
-        System.exit(1);
-      } else {
-        logger.atInfo().log("stubborn threads exited of their own accord");
-      }
+    if (stubborn.size() <= 0) {
+      return;
+    }
+    logger.atInfo().log(
+        "waiting 3s for %s thread%s that %s yet to shut down: %s",
+        stubborn.size(),
+        stubborn.size() == 1 ? "" : "s",
+        stubborn.size() == 1 ? "has" : "have",
+        stubborn);
+    try {
+      Thread.sleep(3000);
+    } catch (InterruptedException ignored) {
+    }
+    if (getStubbornThreads(Thread.currentThread()).size() > 0) {
+      logger.atSevere().log(
+          "%s thread%s failed to shut down; will exit by force: %s",
+          stubborn.size(), stubborn.size() == 1 ? "" : "s", stubborn);
+      System.exit(1);
+    } else {
+      logger.atInfo().log("stubborn threads exited of their own accord");
     }
   }
 

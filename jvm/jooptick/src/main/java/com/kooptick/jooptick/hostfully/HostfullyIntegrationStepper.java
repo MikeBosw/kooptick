@@ -24,9 +24,9 @@ import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.integration.IntegrationStepper;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
-import com.worthworth.scaffold.common.error.HumanReadableException;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.json.Json;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -287,7 +287,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
                     .flatMap(HostfullyImportBlob::agency)
                     .orElseThrow());
     if (properties.isEmpty()) {
-      throw new HumanReadableException(
+      throw new ReadableException(
           "This Hostfully account does not have any properties.", init.toString());
     }
     return t ->

@@ -32,9 +32,10 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
-import com.worthworth.scaffold.common.error.HumanReadableException;
+import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -482,7 +483,7 @@ public final class IntegrationExecutor {
       ImportRequest request, ImportTasklet tasklet, Exception e) {
     if (e instanceof MichaelException me) {
       adminNotifier.tell(me.getKey(), me.getDetail());
-    } else if (e instanceof HumanReadableException he) {
+    } else if (e instanceof ReadableException he) {
       // human-readable exceptions are intended to stop the import and require some action.
       kooptianNotifier.tell(request.kooptian(), he.getMessage());
     } else {
@@ -499,12 +500,12 @@ public final class IntegrationExecutor {
     return (t) -> {
       var hiatus = Ordering.natural().max(t.waitUntil().orElse(whenToRetry), whenToRetry);
       String errorDetail =
-          e instanceof HumanReadableException he
+          e instanceof ReadableException he
               ? he.getMessage()
               : "%s: %s: %s"
                   .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
       var importState = t.importState().withFailure(errorDetail);
-      if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof HumanReadableException) {
+      if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof ReadableException) {
         adminNotifier.tell(
             createFailureNotificationKey(request),
             "%s is aborting task %s due to max failures limit or HumanReadableException: %s"
@@ -649,40 +650,35 @@ public final class IntegrationExecutor {
   }
 
   public ImportSuccess runRequest(ImportRefreshRequestId requestId) {
-    try {
-      ImportRefresh refresh =
-          db.getRefresh(requestId)
-              .orElseThrow(
-                  () -> new RuntimeException("no such refresh request: %s".formatted(requestId)));
-      Optional<Instant> whenAcked = refresh.state().whenAcked();
-      if (whenAcked.isEmpty()) {
-        throw new RuntimeException(("Jooptick Ignite has not yet acked %s".formatted(requestId)));
-      }
-      ImportRefreshRequest request = refresh.request();
-      ImportRefreshState state = refresh.state();
-      checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
-      final ImportRequest target = refresh.target();
-      if (db.isImportInProgress(target)) {
-        // this should absolutely never happen - it means that somehow an import was started for
-        // these credentials via some mechanism other than the logic inside this method, or that
-        // a bug in this method's logic is causing double-runs.
-        Instant now = clock.rightNow();
-        db.updateRefreshState(
-            new ImportRefreshUpdate(
-                refresh, state.withRejection(now, "Refresh is already underway.")));
-        adminNotifier.tell(
-            new NotificationKey("duplicate Jooptick one-off launch"),
-            "it appears that we've double-launched Jooptick for %s".formatted(request.kooptian()),
-            request);
-        return ImportSuccess.NON_SUCCESS;
-      }
-      boolean isRerun = !refresh.isFirstTimeImport();
-      return runAndAwait(target, isRerun)
-          .map(ImportState::successness)
-          .orElse(ImportSuccess.NON_SUCCESS);
-    } finally {
-      this.stop();
+    ImportRefresh refresh =
+        db.getRefresh(requestId)
+            .orElseThrow(() -> ClientException.saying("no such refresh request: %s", requestId));
+    Optional<Instant> whenAcked = refresh.state().whenAcked();
+    if (whenAcked.isEmpty()) {
+      throw ClientException.saying("Jooptick Ignite has not yet acked %s", requestId);
     }
+    ImportRefreshRequest request = refresh.request();
+    ImportRefreshState state = refresh.state();
+    checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
+    final ImportRequest target = refresh.target();
+    if (db.isImportInProgress(target)) {
+      // this should absolutely never happen - it means that somehow an import was started for
+      // these credentials via some mechanism other than the logic inside this method, or that
+      // a bug in this method's logic is causing double-runs.
+      Instant now = clock.rightNow();
+      db.updateRefreshState(
+          new ImportRefreshUpdate(
+              refresh, state.withRejection(now, "Refresh is already underway.")));
+      adminNotifier.tell(
+          new NotificationKey("duplicate Jooptick one-off launch"),
+          "it appears that we've double-launched Jooptick for %s".formatted(request.kooptian()),
+          request);
+      return ImportSuccess.NON_SUCCESS;
+    }
+    boolean isRerun = !refresh.isFirstTimeImport();
+    return runAndAwait(target, isRerun)
+        .map(ImportState::successness)
+        .orElse(ImportSuccess.NON_SUCCESS);
   }
 
   /**

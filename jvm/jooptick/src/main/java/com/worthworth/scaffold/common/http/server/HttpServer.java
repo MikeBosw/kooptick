@@ -12,11 +12,14 @@ import static spark.Spark.post;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.worthworth.scaffold.common.error.ClientException;
+import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.json.Json;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.core.StreamingOutput;
+import org.eclipse.jetty.http.HttpStatus;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
@@ -88,9 +91,16 @@ public final class HttpServer {
       }
       return gson.toJson(result);
     } catch (Exception e) {
-      logger.atSevere().withCause(e).log(
-          "an exception is propagating to the client in response to %s", toString(req));
-      rep.status(500);
+      if (e instanceof ClientException) {
+        rep.status(HttpStatus.BAD_REQUEST_400);
+      } else {
+        rep.status(HttpStatus.INTERNAL_SERVER_ERROR_500);
+      }
+      if (e instanceof ReadableException) {
+        logger.atSevere().log("returning %s to request %s", e.getMessage(), toString(req));
+      } else {
+        logger.atSevere().withCause(e).log("return error response to %s", toString(req));
+      }
       return """
           {"error": %s}""".formatted(gson.toJson(e.getMessage()));
     }
