@@ -1,8 +1,13 @@
 variable "gce_ssh_user" {
   default="mb"
 }
+
 variable "gce_ssh_pub_key_file" {
   default="~/.ssh/kooptick-llc.0.pub"
+}
+
+variable "db_pass" {
+  type=string
 }
 
 terraform {
@@ -91,6 +96,14 @@ resource "google_cloud_run_service" "jooptick" {
     spec {
       containers {
         image = "gcr.io/kooptick/jooptick"
+        env {
+          name = "DB_HOST"
+          value = "google_sql_database_instance.default.ip_address"
+        }
+        env {
+          name = "DB_PASS"
+          value = var.db_pass
+        }
       }
       container_concurrency = 1
       // for some reason, terraform won't let me use this attribute, so it'll be 300.
