@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.util.Optional;
 
 public final class Json {
@@ -63,6 +64,15 @@ public final class Json {
       JsonElement element = object.get(property).deepCopy();
       return element.isJsonNull() ? Optional.empty() : Optional.of(element);
     };
+  }
+
+  public static boolean isJson(String string) {
+    try {
+      JsonParser.parseString(string);
+      return true;
+    } catch (JsonSyntaxException e) {
+      return false;
+    }
   }
 
   public interface SafeGetter {

@@ -24,10 +24,14 @@ public interface Endpoint extends Route {
   }
 
   default String path() {
-    return this.getClass().getDeclaredAnnotation(Path.class).value();
+    return path(this.getClass());
   }
 
   default String mimeType() {
     return "application/json";
+  }
+
+  static String path(Class<? extends Endpoint> endpoint) {
+    return endpoint.getDeclaredAnnotation(Path.class).value();
   }
 }

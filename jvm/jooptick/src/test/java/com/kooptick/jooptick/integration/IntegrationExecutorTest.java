@@ -55,7 +55,6 @@ class IntegrationExecutorTest {
   private FakeIntegrationStepper stepper;
   private IntegrationExecutor scheduler;
   private EventBus bus;
-  private VendorFetchScheduler vendorScheduler;
 
   @BeforeAll
   static void beforeAll() {
@@ -70,19 +69,12 @@ class IntegrationExecutorTest {
     kooptianNotifier = Mockito.mock(KooptianNotifier.class);
     adminNotifier = Mockito.mock(AdminNotifier.class);
     bus = Mockito.mock(EventBus.class);
-    vendorScheduler = new VendorFetchScheduler(clock, ktdb);
     when(ktdb.getImportsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
   private IntegrationExecutor createScheduler(FakeIntegrationStepper stepper) {
     return new IntegrationExecutor(
-        ktdb,
-        ImmutableSet.of(stepper),
-        kooptianNotifier,
-        adminNotifier,
-        clock,
-        bus,
-        vendorScheduler);
+        ktdb, ImmutableSet.of(stepper), kooptianNotifier, adminNotifier, clock, bus);
   }
 
   @SuppressWarnings("BusyWait")

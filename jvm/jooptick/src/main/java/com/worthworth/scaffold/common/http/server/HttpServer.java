@@ -12,6 +12,7 @@ import static spark.Spark.post;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.worthworth.scaffold.common.json.Json;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletResponse;
@@ -52,7 +53,7 @@ public final class HttpServer {
         get(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, GET));
         post(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, POST));
       }
-      logger.atInfo().log("registered /%s endpoint", endpoint);
+      logger.atInfo().log("registered /%s endpoint", endpoint.path());
     }
     after(cors);
   }
@@ -72,6 +73,8 @@ public final class HttpServer {
     VerbType verbType =
         req.params(endpoint.pathParam()) == null ? VerbType.INTRANSITIVE : VerbType.TRANSITIVE;
     if (!endpoint.handles(verb, verbType)) {
+      logger.atWarning().log(
+          "invalid request sent to endpoint %s: %s", endpoint.path(), toString(req));
       return serveNotFound(req, rep);
     }
     try {
@@ -86,19 +89,26 @@ public final class HttpServer {
       return gson.toJson(result);
     } catch (Exception e) {
       logger.atSevere().withCause(e).log(
-          "an exception is propagating to the client in response to: %s",
-          """
-          {"path": %s, "params": %s, "body": %s}
-          """
-              .formatted(
-                  gson.toJson(req.pathInfo()), gson.toJson(req.params()), gson.toJson(req.body())));
+          "an exception is propagating to the client in response to %s", toString(req));
       rep.status(500);
       return """
           {"error": %s}""".formatted(gson.toJson(e.getMessage()));
     }
   }
 
+  private String toString(Request req) {
+    return """
+        {"verb": %s, "path": %s, "params": %s, "body": %s}
+        """
+        .formatted(
+            gson.toJson(req.requestMethod()),
+            gson.toJson(req.pathInfo()),
+            gson.toJson(req.params()),
+            Json.isJson(req.body()) ? req.body() : gson.toJson(req.body()));
+  }
+
   private String serveNotFound(Request req, Response rep) {
+    logger.atInfo().log("404: %s", toString(req));
     rep.type("application/json");
     rep.status(404);
     return """

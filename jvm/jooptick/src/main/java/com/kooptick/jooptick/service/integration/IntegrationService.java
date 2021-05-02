@@ -2,10 +2,10 @@ package com.kooptick.jooptick.service.integration;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Singleton;
+import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.IntegrationExecutor;
 import com.worthworth.scaffold.common.process.Shutdown;
-import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -30,11 +30,12 @@ public final class IntegrationService {
               t.setDaemon(true);
               return t;
             });
+    shutdown.addCeremony("halt %s".formatted(scheduler), scheduler::stop);
   }
 
-  public ImportSuccess run(String refreshRequestId) {
+  public ImportSuccess run(ImportRefreshRequestId refreshRequestId) {
     logger.atInfo().log("import refresh request %s: %s", refreshRequestId);
-    ImportSuccess result = scheduler.runRequest(UUID.fromString(refreshRequestId));
+    ImportSuccess result = scheduler.runRequest(refreshRequestId);
     logger.atInfo().log("import refresh result: %s", result.name());
     logger.atInfo().log("will initiate shutdown in 3 seconds");
     service.schedule(shutdown::initiate, 3, TimeUnit.SECONDS);

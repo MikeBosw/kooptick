@@ -15,7 +15,6 @@ import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
-import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
@@ -48,7 +47,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -67,7 +65,6 @@ public final class IntegrationExecutor {
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
   private final ExecutorService importExecutor;
-  private final ScheduledExecutorService shutdownExecutor;
   private final ExecutorService importDbWriter;
   private final ImmutableMap<Vendor, IntegrationStepper> stepperByVendor;
   private final AtomicReference<ImportTask> taskState;
@@ -76,7 +73,6 @@ public final class IntegrationExecutor {
   private final WallClock clock;
   private final ConcurrentLinkedQueue<Future<?>> everyLoop;
   private final EventBus bus;
-  private final VendorFetchScheduler vendorScheduler;
   private final ReentrantLock importTaskAvailabilityLock = new ReentrantLock();
   private final Condition importTaskAvailable = importTaskAvailabilityLock.newCondition();
 
@@ -96,8 +92,7 @@ public final class IntegrationExecutor {
       KooptianNotifier kooptianNotifier,
       AdminNotifier adminNotifier,
       WallClock clock,
-      EventBus bus,
-      VendorFetchScheduler vendorScheduler) {
+      EventBus bus) {
     this.db = ktdb;
     this.stepperByVendor =
         ImmutableMap.copyOf(
@@ -106,7 +101,6 @@ public final class IntegrationExecutor {
     this.adminNotifier = adminNotifier;
     this.clock = clock;
     this.bus = bus;
-    this.vendorScheduler = vendorScheduler;
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
         Executors.newFixedThreadPool(
@@ -128,28 +122,12 @@ public final class IntegrationExecutor {
             });
     everyLoop = new ConcurrentLinkedQueue<>();
     taskState = new AtomicReference<>();
-    shutdownExecutor =
-        Executors.newSingleThreadScheduledExecutor(
-            r -> {
-              Thread thread = new Thread(r);
-              thread.setName("shutdown-initiator");
-              thread.setDaemon(true);
-              return thread;
-            });
   }
 
   public void start() {
     runTaskletsToCompletion();
     persistForever();
-    shutdownIfNoRequests();
     logger.atInfo().log("initialized");
-  }
-
-  private void shutdownIfNoRequests() {
-    shutdownExecutor.schedule(
-        this::stop,
-        Duration.ofMinutes(14).plus(Duration.ofSeconds(30)).toMillis(),
-        TimeUnit.MILLISECONDS);
   }
 
   private void runTaskletsToCompletion() {
@@ -161,7 +139,8 @@ public final class IntegrationExecutor {
                 boolean shouldSleepUntilWork = true;
                 while (true) {
                   try {
-                    if (taskState.get().importState().status() == ImportStatus.TERMINATED) {
+                    if (taskState.get() != null
+                        && taskState.get().importState().status() == ImportStatus.TERMINATED) {
                       logger.atInfo().log(
                           "worker %s exiting because task terminated: %s",
                           workerId, taskState.get());
@@ -370,38 +349,16 @@ public final class IntegrationExecutor {
           Thread.currentThread(), tasklet.id(), owner, tasklet);
     }
     // This thread will now be occupied by running the tasklet.
-    var transformation = runTaskletAndGetTransformer(request, tasklet);
+    ImportTaskTransformer transformation = runTaskletAndGetTransformer(request, tasklet);
     // Assuming the task hasn't already been terminated, let's now update it.
-    ImportTask ourTaskUpdate =
-        taskState.updateAndGet(
-            (t) -> {
-              // here, somehow, we sometimes resurrect tasklets. how?
-              // this operation is atomic with respect to other task-updating threads.
-              // however --- it could be running without having a CLAIM on the parent task.
-              // even so, other threads seemingly can't jump in the middle here and alter the parent
-              // task's tasklets either until this transformation has completed or before it began.
-              ImportTask result = transformation.transform(t);
-              if (result.importState().status() == ImportStatus.TERMINATED
-                  && result.waitUntil().orElse(Instant.MIN).isBefore(clock.rightNow())) {
-                logger.atInfo().log(
-                    "%s pausing successful import for %s minutes by adding a hiatus to it",
-                    Thread.currentThread().getName(),
-                    JooptickFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get());
-                return result.withHiatus(
-                    clock
-                        .rightNow()
-                        .plus(
-                            Duration.ofMinutes(JooptickFlagz.IMPORT_RERUN_INTERVAL_MINUTES.get())));
-              }
-              return result;
-            });
+    ImportTask ourTaskUpdate = taskState.updateAndGet(transformation::transform);
     // Let the import persistence thread know there's something new to persist.
     if (ourTaskUpdate == null) {
       logger.atInfo().log(
           "%s ran tasklet and was going to apply transformation but the parent task terminated: %s",
           Thread.currentThread().getName(), tasklet);
     } else {
-      var ourStateUpdate = ourTaskUpdate.importState();
+      ImportState ourStateUpdate = ourTaskUpdate.importState();
       stateToPersistByRequest.compute(
           request,
           (ignored, latestState) -> {
@@ -646,7 +603,7 @@ public final class IntegrationExecutor {
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
     ImportTask taskToClaim = taskState.get();
-    if (taskToClaim.availability() != TaskAvailability.AVAILABLE) {
+    if (taskToClaim == null || taskToClaim.availability() != TaskAvailability.AVAILABLE) {
       return Optional.empty();
     }
     var taskClaimAttempted = taskToClaim.withAvailability(TaskAvailability.CLAIMED);
@@ -691,10 +648,10 @@ public final class IntegrationExecutor {
     return Optional.of(task);
   }
 
-  public ImportSuccess runRequest(UUID requestId) {
+  public ImportSuccess runRequest(ImportRefreshRequestId requestId) {
     try {
       ImportRefresh refresh =
-          db.getRefresh(new ImportRefreshRequestId(requestId))
+          db.getRefresh(requestId)
               .orElseThrow(
                   () -> new RuntimeException("no such refresh request: %s".formatted(requestId)));
       Optional<Instant> whenAcked = refresh.state().whenAcked();
@@ -761,40 +718,22 @@ public final class IntegrationExecutor {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
     // level means we have a race condition. such logic really should live inside Jooptick Ignite.
-    ImportState stateToUse;
-    HostfullyCredentials credentials = request.credentialsHostfully().orElseThrow();
-    Duration untilNextFetch = vendorScheduler.untilNextFetch(credentials);
-    boolean canDoVendorFetch = vendorScheduler.acquirePermissionToFetch(credentials);
-    if (canDoVendorFetch) {
-      // removing the Hostfully blob will cause the Hostfully integration stepper to re-fetch.
-      stateToUse = state.withoutBlobFromHostfully();
-    } else {
-      stateToUse = state;
-    }
-    final VendorFetchHint vendorFetchHint =
-        canDoVendorFetch ? VendorFetchHint.WITH_FETCH : VendorFetchHint.SKIP_FETCH;
     boolean enqueued =
-        taskState.compareAndSet(null, new ImportTask(request, stateToUse, vendorFetchHint));
+        taskState.compareAndSet(null, new ImportTask(request, state, VendorFetchHint.WITH_FETCH));
     if (!enqueued) {
       throw new IllegalStateException("a task has already been enqueued");
     }
     if (isRerun) {
       logger.atInfo().log(
           "enqueued an import rerun for %s (history and blob omitted): %s",
-          request.kooptian(), stateToUse.withoutFailures().withoutBlobFromHostfully());
+          request.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
     } else {
       logger.atInfo().log("enqueued a first-time import for %s", request.kooptian());
     }
     logger.atInfo().log(
         "enqueued an import for %s (history and blob omitted): %s",
-        request.kooptian(), stateToUse.withoutFailures().withoutBlobFromHostfully());
-    if (vendorFetchHint == VendorFetchHint.SKIP_FETCH) {
-      logger.atInfo().log(
-          "vendor re-fetch denied for %s; will update Kooptian info only; next fetch in: %s",
-          request.kooptian(), untilNextFetch);
-    } else {
-      logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
-    }
+        request.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
+    logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
     signalImportWork(ImportWorkerAudience.JUST_ONE);
   }
 

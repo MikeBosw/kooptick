@@ -1,12 +1,14 @@
 package com.kooptick.jooptick.ignite;
 
 import static com.google.common.base.Preconditions.checkState;
+import static com.kooptick.jooptick.flagz.JooptickFlagz.IGNITE;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.endpoint.jooptick.JooptickHttp;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.worthworth.scaffold.common.http.server.Endpoint;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -15,6 +17,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import javax.inject.Inject;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
@@ -29,8 +32,9 @@ final class RefreshIgnition {
   private final HttpClient http;
   private final Gson gson;
 
+  @Inject
   RefreshIgnition(HttpClient http, Gson gson) {
-    checkState(!JOOPTICK_URL.get().isEmpty());
+    checkState(!(IGNITE.get() && JOOPTICK_URL.get().isEmpty()));
     httpExecutor = Executors.newCachedThreadPool();
     this.http = http;
     this.gson = gson;
@@ -44,7 +48,8 @@ final class RefreshIgnition {
             response =
                 http.send(
                     HttpRequest.newBuilder(
-                            URI.create(JOOPTICK_URL.get()).resolve(JooptickHttp.PATH))
+                            URI.create(JOOPTICK_URL.get())
+                                .resolve(Endpoint.path(JooptickHttp.class)))
                         .timeout(Duration.ofMinutes(15))
                         .header("Content-Type", "application/json")
                         .POST(

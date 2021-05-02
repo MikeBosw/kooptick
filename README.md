@@ -20,6 +20,8 @@ Use `./sh/dev/start.sh` and `./sh/dev/stop.sh`.
 * Button for refreshing management fee on invoice page - but only when data has changed 
 
 ### Fine-grained todos
+* handle Hostfully throttling intelligently by counting the number of queries it takes to do a 
+  refresh, per key. or at least surface Hostfully blockage to the UI.
 * landing page: "I like how at the end the line 'Include bookings for any date range.' phases in. 
   But I waited a second thinking another line would pop up. It's kind of an abrupt ending. And then 
   you have to scroll all the way back up to register."

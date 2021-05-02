@@ -71,6 +71,11 @@ public record ImportRefresh(
     public UUID id() {
       return value;
     }
+
+    @Override
+    public String toString() {
+      return string();
+    }
   }
 
   public record ImportRefreshUpdate(ImportRefresh from, ImportRefreshState to) {

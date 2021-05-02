@@ -46,16 +46,11 @@ public final class JooptickImportBot {
 
   private final IntegrationExecutor integrationExecutor;
   private final TimeZoneService timeZoneService;
-  private final VendorFetchScheduler vendorFetchScheduler;
 
   @Inject
-  JooptickImportBot(
-      IntegrationExecutor integrationExecutor,
-      TimeZoneService timeZoneService,
-      VendorFetchScheduler vendorFetchScheduler) {
+  JooptickImportBot(IntegrationExecutor integrationExecutor, TimeZoneService timeZoneService) {
     this.integrationExecutor = integrationExecutor;
     this.timeZoneService = timeZoneService;
-    this.vendorFetchScheduler = vendorFetchScheduler;
   }
 
   public void start() {
@@ -63,12 +58,6 @@ public final class JooptickImportBot {
       timeZoneService.init();
     } catch (RuntimeException e) {
       logger.atSevere().log("could not start time zone service");
-      throw e;
-    }
-    try {
-      vendorFetchScheduler.start();
-    } catch (RuntimeException e) {
-      logger.atSevere().log("could not start integration scheduler.");
       throw e;
     }
     try {
