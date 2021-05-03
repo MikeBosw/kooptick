@@ -9,6 +9,7 @@ import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
+import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.http.server.Endpoint;
 import com.worthworth.scaffold.endpoint.echo.EchoHttp;
 import com.worthworth.scaffold.entity.Echo;
@@ -82,6 +83,7 @@ public final class JooptickClient {
   }
 
   public static void main(String[] args) {
+    Flags.initFlagz(args);
     JooptickClient jooptick =
         Modules.injector(Env.PROD, App.CLI_TOOL).getInstance(JooptickClient.class);
     jooptick.echo(new Echo("hello, world"));
