@@ -44,7 +44,8 @@ public final class CorsFilter implements Filter {
     }
     if (env == Env.PROD && !ACCEPTABLE_PROD_ORIGINS.contains(origin)) {
       logger.atInfo().log(
-          "denying CORS to origin %s, request=%s, headers=%s", origin, req, req.headers());
+          "denying CORS to origin \"%s\", request=%s, headers=%s",
+          origin, req.pathInfo(), req.headers());
       return;
     }
     logger.atInfo().log("adding CORS headers to response to %s", origin);
