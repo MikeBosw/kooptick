@@ -9,6 +9,7 @@ import javax.inject.Singleton;
 import javax.ws.rs.ext.Provider;
 import spark.Filter;
 import spark.Request;
+import spark.Response;
 
 @Provider
 @Singleton
@@ -27,13 +28,15 @@ public final class CorsFilter implements Filter {
   }
 
   private static boolean isPreflightRequest(Request req) {
-    return req.headers("Origin") != null && req.requestMethod().equalsIgnoreCase("OPTIONS");
+    return req.requestMethod().equalsIgnoreCase("OPTIONS");
   }
 
   @Override
-  public void handle(Request req, spark.Response res) {
+  public void handle(Request req, Response res) {
     if (isPreflightRequest(req)) {
-      logger.atInfo().log("received CORS sniff from origin=%s", req.headers("Origin"));
+      logger.atInfo().log(
+          "received CORS sniff from origin=%s, all headers=%s",
+          req.headers("Origin"), req.headers());
     }
     String origin = Strings.nullToEmpty(req.headers("Origin"));
     if (env == Env.DEV && !ACCEPTABLE_DEV_ORIGINS.contains(origin)) {
