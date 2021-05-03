@@ -19,7 +19,7 @@ public final class AdminNotifier {
   }
 
   public void tell(NotificationKey key, String detail, Object... forLogging) {
-    logger.atSevere().log(
+    logger.atSevere().atMostEvery(1, TimeUnit.MINUTES).log(
         "tell admin: %s, detail: %s, debug info: %s", key, detail, Arrays.toString(forLogging));
     if (env != Env.PROD) {
       return;
