@@ -2,6 +2,7 @@ package com.kooptick.jooptick.integration;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.google.inject.Injector;
 import com.kooptick.jooptick.endpoint.jooptick.JooptickHttp;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -84,8 +85,8 @@ public final class JooptickClient {
 
   public static void main(String[] args) {
     Flags.initFlagz(args);
-    JooptickClient jooptick =
-        Modules.injector(Env.PROD, App.CLI_TOOL).getInstance(JooptickClient.class);
-    jooptick.echo(new Echo("hello, world"));
+    Injector injector = Modules.injector(Env.PROD, App.CLI_TOOL);
+    injector.getInstance(GcpAuth.class).init();
+    injector.getInstance(JooptickClient.class).echo(new Echo("hello, world"));
   }
 }
