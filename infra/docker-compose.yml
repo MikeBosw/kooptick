@@ -75,3 +75,5 @@ services:
       context: ../jvm/jooptick/docker/run-fooptick
     environment:
       ENV: ${ENV}
+    ports:
+      - "8181:8181"
