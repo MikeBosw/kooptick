@@ -22,7 +22,14 @@ final class RefreshIgnition {
   public void launchJooptick(ImportRefreshRequest request) {
     httpExecutor.submit(
         () -> {
-          ImportSuccess result = jooptick.refresh(request);
+          ImportSuccess result;
+          try {
+            logger.atInfo().log("requesting refresh %s", request.requestId().string());
+            result = jooptick.refresh(request);
+          } catch (Exception e) {
+            logger.atSevere().withCause(e).log("failed to start refresh %s", request.requestId());
+            return;
+          }
           if (result == ImportSuccess.SUCCESS) {
             logger.atInfo().log("refresh %s succeeded", request.requestId().string());
           } else {

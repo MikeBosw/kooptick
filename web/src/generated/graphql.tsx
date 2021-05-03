@@ -9,8 +9,8 @@ export type Scalars = {
   Boolean: boolean
   Int: number
   Float: number
+  _int8: any
   _text: any
-  _timestamptz: any
   jsonb: any
   numeric: any
   timestamptz: any
@@ -62,6 +62,19 @@ export type StringComparisonExp = {
   readonly _similar?: Maybe<Scalars["String"]>
 }
 
+/** expression to compare columns of type _int8. All fields are combined with logical 'AND'. */
+export type Int8ComparisonExp = {
+  readonly _eq?: Maybe<Scalars["_int8"]>
+  readonly _gt?: Maybe<Scalars["_int8"]>
+  readonly _gte?: Maybe<Scalars["_int8"]>
+  readonly _in?: Maybe<ReadonlyArray<Scalars["_int8"]>>
+  readonly _is_null?: Maybe<Scalars["Boolean"]>
+  readonly _lt?: Maybe<Scalars["_int8"]>
+  readonly _lte?: Maybe<Scalars["_int8"]>
+  readonly _neq?: Maybe<Scalars["_int8"]>
+  readonly _nin?: Maybe<ReadonlyArray<Scalars["_int8"]>>
+}
+
 /** expression to compare columns of type _text. All fields are combined with logical 'AND'. */
 export type TextComparisonExp = {
   readonly _eq?: Maybe<Scalars["_text"]>
@@ -73,19 +86,6 @@ export type TextComparisonExp = {
   readonly _lte?: Maybe<Scalars["_text"]>
   readonly _neq?: Maybe<Scalars["_text"]>
   readonly _nin?: Maybe<ReadonlyArray<Scalars["_text"]>>
-}
-
-/** expression to compare columns of type _timestamptz. All fields are combined with logical 'AND'. */
-export type TimestamptzComparisonExp = {
-  readonly _eq?: Maybe<Scalars["_timestamptz"]>
-  readonly _gt?: Maybe<Scalars["_timestamptz"]>
-  readonly _gte?: Maybe<Scalars["_timestamptz"]>
-  readonly _in?: Maybe<ReadonlyArray<Scalars["_timestamptz"]>>
-  readonly _is_null?: Maybe<Scalars["Boolean"]>
-  readonly _lt?: Maybe<Scalars["_timestamptz"]>
-  readonly _lte?: Maybe<Scalars["_timestamptz"]>
-  readonly _neq?: Maybe<Scalars["_timestamptz"]>
-  readonly _nin?: Maybe<ReadonlyArray<Scalars["_timestamptz"]>>
 }
 
 /**
@@ -6181,7 +6181,7 @@ export type ImportRefreshHistory = {
   readonly kooptian_id: Scalars["uuid"]
   readonly vendor: Scalars["String"]
   readonly vendor_key: Scalars["String"]
-  readonly when_acknowledged_cumulative: Scalars["_timestamptz"]
+  readonly when_acknowledged_cumulative: Scalars["_int8"]
 }
 
 /** aggregated selection of "import_refresh_history" */
@@ -6227,7 +6227,7 @@ export type ImportRefreshHistoryBoolExp = {
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
   readonly vendor_key?: Maybe<StringComparisonExp>
-  readonly when_acknowledged_cumulative?: Maybe<TimestamptzComparisonExp>
+  readonly when_acknowledged_cumulative?: Maybe<Int8ComparisonExp>
 }
 
 /** unique or primary key constraints on table "import_refresh_history" */
@@ -6242,7 +6242,7 @@ export type ImportRefreshHistoryInsertInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_acknowledged_cumulative?: Maybe<Scalars["_timestamptz"]>
+  readonly when_acknowledged_cumulative?: Maybe<Scalars["_int8"]>
 }
 
 /** aggregate max on columns */
@@ -6330,7 +6330,7 @@ export type ImportRefreshHistorySetInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
-  readonly when_acknowledged_cumulative?: Maybe<Scalars["_timestamptz"]>
+  readonly when_acknowledged_cumulative?: Maybe<Scalars["_int8"]>
 }
 
 /** update columns of table "import_refresh_history" */
@@ -6346,7 +6346,7 @@ export enum ImportRefreshHistoryUpdateColumn {
 }
 
 /**
- * One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. It also enforces that only one refresh request exists at a time for each API key. The frontend can only create and delete requests and can specify only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian must *not* be permitted to delete a request if the backend hasn't yet marked it as terminated.
+ * One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. It also enforces that only one refresh request exists at a time for each API key. The frontend can only create and delete requests and can specify only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian is *not* permitted by Hasura to delete a request if the backend hasn't yet marked it as terminated.
  *
  *
  * columns and relationships of "import_refresh_request"
@@ -17552,6 +17552,13 @@ export type InsertImportRequestMutation = { readonly __typename?: "mutation_root
       >
     }
   >
+  readonly insert_import_refresh_request?: Maybe<
+    { readonly __typename?: "import_refresh_request_mutation_response" } & {
+      readonly returning: ReadonlyArray<
+        { readonly __typename?: "import_refresh_request" } & Pick<ImportRefreshRequest, "id">
+      >
+    }
+  >
 }
 
 export type InitInvoicesQueryVariables = Exact<{
@@ -19000,6 +19007,11 @@ export type StreamImportStateSubscriptionResult = Apollo.SubscriptionResult<
 export const InsertImportRequestDocument = gql`
   mutation InsertImportRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
     insert_import_request(objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
+      returning {
+        id
+      }
+    }
+    insert_import_refresh_request(objects: { vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
       returning {
         id
       }

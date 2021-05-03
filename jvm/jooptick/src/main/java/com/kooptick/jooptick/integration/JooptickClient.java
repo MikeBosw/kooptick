@@ -1,5 +1,7 @@
 package com.kooptick.jooptick.integration;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
@@ -46,7 +48,10 @@ public final class JooptickClient {
   }
 
   public ImportSuccess refresh(ImportRefresh.ImportRefreshRequest request) {
-    JooptickResponse response = request(request.requestId().value().toString(), JooptickHttp.class);
+    JooptickResponse response = request(request.requestId(), JooptickHttp.class);
+    if (response.status() != 200) {
+      return ImportSuccess.NON_SUCCESS;
+    }
     return gson.fromJson(response.body(), ImportSuccess.class);
   }
 
@@ -56,6 +61,7 @@ public final class JooptickClient {
   }
 
   private JooptickResponse request(Object content, Class<? extends Endpoint> endpoint) {
+    checkState(!JOOPTICK_URL.get().isBlank(), "must specify --jooptick_url");
     HttpResponse<String> response;
     try {
       URI url = URI.create(JOOPTICK_URL.get()).resolve(Endpoint.path(endpoint));

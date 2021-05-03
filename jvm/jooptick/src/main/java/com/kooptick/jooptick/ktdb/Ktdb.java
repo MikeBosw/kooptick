@@ -57,6 +57,7 @@ import java.sql.ResultSet;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -156,11 +157,13 @@ public final class Ktdb {
                       Vendor.HOSTFULLY,
                       Optional.of(credentials)),
                   r.getColumn("most_recent_attempt_ts", Instant.class) == null,
-                  ImmutableList.copyOf(
-                      r.getColumn(
-                              "when_acknowledged_cumulative",
-                              new GenericType<Optional<Instant[]>>() {})
-                          .orElse(new Instant[] {})));
+                  Arrays.stream(
+                          r.getColumn(
+                                  "when_acknowledged_cumulative",
+                                  new GenericType<Optional<Long[]>>() {})
+                              .orElse(new Long[] {}))
+                      .map(Instant::ofEpochMilli)
+                      .collect(toImmutableList()));
             })
         .collect(toImmutableList());
   }
@@ -575,10 +578,10 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
                   h.createUpdate(
                           """
 UPDATE import_refresh_request SET
-  when_acknowledged = :when_acked,
-  when_terminated = :when_terminated,
-  rejection_remark = :rejection_remark,
-  did_succeed = :did_succeed
+when_acknowledged = :when_acked,
+when_terminated = :when_terminated,
+rejection_remark = :rejection_remark,
+did_succeed = :did_succeed
 WHERE id = :id
 """)
                       .bind("id", update.from().request().requestId().value())
@@ -591,13 +594,18 @@ WHERE id = :id
                           """
 INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
 VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
-ON CONFLICT DO UPDATE SET when_acknowledged_cumulative = :acks
+ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
 """)
                       .bind("kooptian_id", update.from().request().kooptian().id())
                       .bind(
                           "vendor_key",
                           update.from().request().credentialsHostfully().orElseThrow().apiKey())
-                      .bind("acks", update.getAckHistory(Duration.ofDays(3)))
+                      .bindArray(
+                          "acks",
+                          Long.class,
+                          update.getAckHistory(Duration.ofDays(3)).stream()
+                              .map(Instant::toEpochMilli)
+                              .collect(toImmutableList()))
                       .execute();
                   return getRefreshes(h, Optional.of(update.from().request().requestId())).stream()
                       .findAny()
@@ -623,7 +631,7 @@ ON CONFLICT DO UPDATE SET when_acknowledged_cumulative = :acks
                         """
                 INSERT INTO import_refresh_request (id, vendor, vendor_key, kooptian_id)
                 VALUES (:id, :vendor, :vendor_key, :kooptian_id)
-                ON CONFLICT DO NOTHING
+                ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
                 """);
                 for (ImportRefreshRequest r : requests) {
                   if (unfinished.contains(r.credentialsHostfully())) {
