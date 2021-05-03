@@ -2,7 +2,7 @@ package com.worthworth.scaffold.common.http.server;
 
 import static com.worthworth.scaffold.common.http.server.Verb.GET;
 import static com.worthworth.scaffold.common.http.server.Verb.POST;
-import static spark.Spark.after;
+import static spark.Spark.before;
 import static spark.Spark.get;
 import static spark.Spark.notFound;
 import static spark.Spark.options;
@@ -45,6 +45,7 @@ public final class HttpServer {
     notFound(this::serveNotFound);
     get("/", this::healthCheck);
     get("", this::healthCheck);
+    before(cors);
     for (Endpoint endpoint : config.endpoints()) {
       for (String path : paths(endpoint)) {
         options(path, (req, rep) -> "");
@@ -54,7 +55,6 @@ public final class HttpServer {
       logger.atInfo().log(
           "registered %s endpoint at /%s", endpoint.getClass().getSimpleName(), endpoint.path());
     }
-    after(cors);
   }
 
   private Object healthCheck(Request request, Response response) {
