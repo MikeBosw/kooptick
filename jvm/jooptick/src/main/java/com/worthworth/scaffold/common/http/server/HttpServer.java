@@ -48,7 +48,7 @@ public final class HttpServer {
     before(cors);
     for (Endpoint endpoint : config.endpoints()) {
       for (String path : paths(endpoint)) {
-        options(path, (req, rep) -> "");
+        options(path, (req, rep) -> "OK");
         get(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, GET));
         post(path, endpoint.mimeType(), (req, rep) -> dispatch(endpoint, req, rep, POST));
       }
