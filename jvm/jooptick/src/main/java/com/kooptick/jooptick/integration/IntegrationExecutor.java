@@ -362,7 +362,7 @@ public final class IntegrationExecutor {
       ImportState ourStateUpdate = ourTaskUpdate.importState();
       stateToPersistByRequest.compute(
           request,
-          (ignored, latestState) -> {
+          (key, latestState) -> {
             ImportState otherState;
             if (latestState == null) {
               otherState = null;
@@ -686,7 +686,7 @@ public final class IntegrationExecutor {
    */
   private Optional<ImportState> runAndAwait(ImportRequest target, boolean isRerun) {
     Optional<ImportState> lastState = db.getImportState(target);
-    CountDownLatch latch = new CountDownLatch(1);
+    CountDownLatch finished = new CountDownLatch(1);
     AtomicReference<ImportState> termination = new AtomicReference<>();
     class ImportTerminationListener {
       @Subscribe
@@ -695,7 +695,7 @@ public final class IntegrationExecutor {
           return;
         }
         termination.compareAndSet(null, event.task().importState());
-        latch.countDown();
+        finished.countDown();
       }
     }
     bus.register(new ImportTerminationListener());
@@ -703,7 +703,12 @@ public final class IntegrationExecutor {
     // namely, the import could finish before the listener had a chance to register itself.
     enqueue(target, lastState.orElseThrow(), isRerun);
     try {
-      latch.await();
+      finished.await();
+      while (!stateToPersistByRequest.get(target).persisted()) {
+        logger.atInfo().log("import finished, now waiting for results to be persisted");
+        //noinspection BusyWait
+        Thread.sleep(1000);
+      }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
