@@ -60,14 +60,13 @@ public final class JooptickClient {
     try {
       URI url = URI.create(JOOPTICK_URL.get()).resolve(Endpoint.path(endpoint));
       HttpRequest httpRequest =
-          auth.withAuthHeader(
-                  url,
-                  HttpRequest.newBuilder()
-                      .uri(url)
-                      .timeout(Duration.ofMinutes(15))
-                      .header("Content-Type", "application/json")
-                      .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(content))))
+          auth.withAuthHeader(url, HttpRequest.newBuilder())
+              .header("Content-Type", "application/json")
+              .uri(url)
+              .timeout(Duration.ofMinutes(15))
+              .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(content)))
               .build();
+      logger.atFine().log("sending request: %s", httpRequest);
       response = http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
     } catch (IOException | InterruptedException e) {
       throw new RuntimeException(e);
@@ -77,7 +76,7 @@ public final class JooptickClient {
           "%s(%s) returned an HTTP %s: \n%s",
           endpoint.getSimpleName(), content, response.statusCode(), response.body());
     } else {
-      logger.atInfo().log(
+      logger.atFine().log(
           "%s(%s) returned an HTTP 200: %s", endpoint.getSimpleName(), content, response.body());
     }
     return new JooptickResponse(response.body(), response.statusCode());
