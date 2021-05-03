@@ -47,6 +47,12 @@ public final class JooptickClient {
     this.gson = gson;
   }
 
+  public void init() {
+    this.auth.init();
+    this.echo(new Echo("ping"));
+    logger.atInfo().log("started, and connectivity confirmed");
+  }
+
   public ImportSuccess refresh(ImportRefresh.ImportRefreshRequest request) {
     JooptickResponse response = request(request.requestId(), JooptickHttp.class);
     if (response.status() != 200) {

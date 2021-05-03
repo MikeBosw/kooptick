@@ -26,13 +26,16 @@ if [ "${ENV:-}" = "dev" ] ; then
     --fall_back_to_real_http \
     --use_simulated_hostfully \
     --fake_time_zone_service_response=America/Chicago \
-    --ignite="${IGNITE:-false}"
+    --ignite="${IGNITE:-false}" \
+    --jooptick_url='http://localhost:8181/api/v1/' \
     "$@" &
   child=$!
 else
   java --enable-preview -jar /usr/src/app/jooptick.jar \
     --db_host="${DB_HOST}" \
     --db_pass="${DB_PASS}" \
+    --ignite="${IGNITE:-false}" \
+    --jooptick_url='https://jooptick-gcr-6ttnw25r3q-uc.a.run.app/api/v1/' \
     "$@" &
   child=$!
 fi

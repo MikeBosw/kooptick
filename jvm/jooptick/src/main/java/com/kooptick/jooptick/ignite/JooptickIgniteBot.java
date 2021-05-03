@@ -11,6 +11,7 @@ import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
+import com.kooptick.jooptick.integration.JooptickClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
@@ -61,6 +62,7 @@ public final class JooptickIgniteBot {
   private final RefreshIgnition ignition;
   private final AdminNotifier notifier;
   private final GcpAuth auth;
+  private final JooptickClient jooptick;
 
   @Inject
   JooptickIgniteBot(
@@ -69,13 +71,15 @@ public final class JooptickIgniteBot {
       WallClock clock,
       RefreshIgnition ignition,
       AdminNotifier notifier,
-      GcpAuth auth) {
+      GcpAuth auth,
+      JooptickClient jooptick) {
     this.ktdb = ktdb;
     this.limiter = limiter;
     this.clock = clock;
     this.ignition = ignition;
     this.notifier = notifier;
     this.auth = auth;
+    this.jooptick = jooptick;
     requestPollExecutor =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
@@ -98,6 +102,7 @@ public final class JooptickIgniteBot {
     autoRefreshExecutor.scheduleWithFixedDelay(
         this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
     auth.init();
+    jooptick.init();
     logger.atInfo().log("started Jooptick Ignite");
   }
 
