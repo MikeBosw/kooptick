@@ -45,7 +45,7 @@ public final class CorsFilter implements Filter {
     if (env == Env.PROD && !ACCEPTABLE_PROD_ORIGINS.contains(origin)) {
       return;
     }
-    logger.atFine().log("adding CORS headers to response to %s", origin);
+    logger.atInfo().log("adding CORS headers to response to %s", origin);
     res.header("Access-Control-Allow-Origin", origin);
     res.header("Access-Control-Allow-Headers", "Content-Type,Authorization");
     res.header("Access-Control-Allow-Credentials", "true");
