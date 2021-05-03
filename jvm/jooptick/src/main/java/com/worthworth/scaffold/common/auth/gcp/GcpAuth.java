@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nullable;
+import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
@@ -20,7 +21,8 @@ public final class GcpAuth {
   @Nullable private volatile GoogleCredentials credentials;
   private final Env env;
 
-  public GcpAuth(Env env) {
+  @Inject
+  GcpAuth(Env env) {
     this.env = env;
   }
 
