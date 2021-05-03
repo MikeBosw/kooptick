@@ -33,7 +33,7 @@ public final class CorsFilter implements Filter {
   @Override
   public void handle(Request req, spark.Response res) {
     if (isPreflightRequest(req)) {
-      logger.atFine().log("received CORS sniff from origin=%s", req.headers("Origin"));
+      logger.atInfo().log("received CORS sniff from origin=%s", req.headers("Origin"));
     }
     String origin = Strings.nullToEmpty(req.headers("Origin"));
     if (env == Env.DEV && !ACCEPTABLE_DEV_ORIGINS.contains(origin)) {
