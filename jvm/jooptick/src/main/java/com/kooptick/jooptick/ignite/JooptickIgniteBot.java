@@ -123,6 +123,10 @@ public final class JooptickIgniteBot {
   }
 
   private void enqueueRegularRefreshes() {
+    // TODO JooptickIgnite iter
+    if (System.currentTimeMillis() > 0) {
+      return;
+    }
     ImmutableList<ImportRefreshRequest> overdue =
         ktdb.getLiteImportsTerminatedBefore(clock.rightNow().minus(Duration.ofHours(12))).stream()
             .filter(ImportRequestState::succeededEver)
