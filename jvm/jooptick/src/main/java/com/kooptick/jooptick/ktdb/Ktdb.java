@@ -46,8 +46,8 @@ import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
@@ -399,7 +399,7 @@ public final class Ktdb {
                       existing -> {
                         if (existing.state.version() > newState.version()) {
                           throw new MichaelException(
-                              new NotificationKey("tried to decrement import state version"),
+                              new AlertKey("tried to decrement import state version"),
                               "existing: %s, attempted: %s".formatted(existing, newState));
                         }
                       });

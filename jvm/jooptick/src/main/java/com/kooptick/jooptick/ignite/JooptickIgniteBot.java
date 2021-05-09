@@ -4,6 +4,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
@@ -13,12 +14,13 @@ import com.kooptick.jooptick.entity.integration.ImportRequestState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
 import com.kooptick.jooptick.integration.JooptickClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.kooptick.jooptick.notify.admin.AdminNotifier;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
+import com.worthworth.scaffold.common.alert.admin.entity.Alert;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -123,12 +125,8 @@ public final class JooptickIgniteBot {
   }
 
   private void enqueueRegularRefreshes() {
-    // TODO JooptickIgnite iter
-    if (System.currentTimeMillis() > 0) {
-      return;
-    }
     ImmutableList<ImportRefreshRequest> overdue =
-        ktdb.getLiteImportsTerminatedBefore(clock.rightNow().minus(Duration.ofHours(12))).stream()
+        ktdb.getLiteImportsTerminatedBefore(clock.ago(Duration.ofHours(12))).stream()
             .filter(ImportRequestState::succeededEver)
             .map(ImportRequestState::request)
             .map(
@@ -153,12 +151,18 @@ public final class JooptickIgniteBot {
     if (state.whenEnded().isPresent()) {
       return;
     }
+    Kooptian kooptian = request.kooptian();
     if (state.whenAcked().isPresent()) {
-      if (state.whenAcked().get().isBefore(clock.rightNow().minus(Duration.ofMinutes(15)))) {
-        notifier.tell(
-            new NotificationKey("refresh taking too long"),
-            "data refresh for %s has taken over 15 minutes".formatted(request.kooptian()),
-            request);
+      if (state.whenAcked().get().isBefore(clock.ago(Duration.ofMinutes(15)))) {
+        long minutesRun =
+            Duration.between(state.whenAcked().get(), clock.rightNow()).get(ChronoUnit.MINUTES);
+        notifier.send(
+            Alert.builder()
+                .about("refresh taking too long")
+                .saying("refresh for %s has taken %s minutes", kooptian, minutesRun)
+                .withDebugInfo(request));
+        // ASSUMPTION: Jooptick Import Bot runs no longer than 15 minutes at a time. If we got here,
+        // it means the last import attempt ran out of time and died. Need to resume it.
         ktdb.updateRefreshState(
             new ImportRefreshUpdate(
                 refresh, state.withRejection(now, "Refresh is taking longer than expected.")));
@@ -179,11 +183,13 @@ public final class JooptickIgniteBot {
       // this should absolutely never happen - it means that somehow an import was started for
       // these credentials via some mechanism other than the logic inside this method, or that
       // a bug in this method's logic is causing double-runs.
-      notifier.tell(
-          new NotificationKey("duplicate data refresh attempted"),
-          "found a pending refresh request for %s, but their import is already running"
-              .formatted(request.kooptian()),
-          request);
+      Alert.builder()
+          .about("duplicate data refresh attempted")
+          .saying(
+              "found a pending refresh request for %s, but their import is already running",
+              kooptian)
+          .withDebugInfo(request)
+          .send(notifier);
       return;
     }
     // this prevents us from double-servicing a request / double-launching an import.

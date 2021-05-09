@@ -1,8 +1,10 @@
-package com.kooptick.jooptick.notify.admin;
+package com.worthworth.scaffold.common.alert.admin;
 
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.alert.admin.entity.Alert;
+import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.alert.admin.entity.AdminAlertSender;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
@@ -15,12 +17,12 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class AdminNotifier {
+public final class AdminNotifier implements AdminAlertSender {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Env env;
   private final WallClock clock;
-  private final ConcurrentMap<NotificationKey, Instant> alertTsByTopic;
-  private final ConcurrentMap<NotificationKey, Instant> logTsByTopic;
+  private final ConcurrentMap<AlertKey, Instant> alertTsByTopic;
+  private final ConcurrentMap<AlertKey, Instant> logTsByTopic;
 
   @Inject
   AdminNotifier(Env env, WallClock clock) {
@@ -30,7 +32,11 @@ public final class AdminNotifier {
     logTsByTopic = Maps.newConcurrentMap();
   }
 
-  public void tell(NotificationKey key, String detail, Object... forLogging) {
+  public void send(Alert alert) {
+    send(alert.key(), alert.detail(), alert.forLogging());
+  }
+
+  public void send(AlertKey key, String detail, Object... forLogging) {
     Instant oneMinuteAgo = clock.rightNow().minus(Duration.of(1, ChronoUnit.MINUTES));
     if (logTsByTopic.get(key).isBefore(oneMinuteAgo)) {
       logger.atSevere().log(

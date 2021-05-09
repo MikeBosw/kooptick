@@ -22,8 +22,9 @@ import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.entity.integration.ImportTasklet.ImportStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.integration.IntegrationStepper;
-import com.kooptick.jooptick.notify.admin.AdminNotifier;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
+import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
+import com.worthworth.scaffold.common.alert.admin.entity.Alert;
+import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.error.ReadableException;
@@ -221,7 +222,7 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
       owner = hostfully.withCredentials(init).getOwner(propertyWithoutOwner);
     } catch (WrongNumberOfOwnersException e) {
       throw new MichaelException(
-          NotificationKey.of(
+          AlertKey.of(
               "could not determine owner of one or more property for %s"
                   .formatted(e.getKooptian())),
           "task:\n%s\nproperty:\n%s\nowners found:\n%s"
@@ -235,12 +236,11 @@ public final class HostfullyIntegrationStepper implements IntegrationStepper {
   ImportStateTransformer initTimeZone(ImportTask task, HostfullyProperty property) {
     var timeZoneId = getTimeZoneId(property);
     if (timeZoneId.isEmpty()) {
-      adminNotifier.tell(
-          NotificationKey.of(
-              "could not determine time zone for %s's property"
-                  .formatted(task.request().kooptian())),
-          "" + property,
-          property.blob());
+      Alert.builder()
+          .about("could not determine time zone for %s's property", task.request().kooptian())
+          .saying("%s", property)
+          .withDebugInfo(property.blob())
+          .send(adminNotifier);
     }
     return t -> stateWithPropertyUpdated(t, property.withTimeZone(new TimeZoneResult(timeZoneId)));
   }

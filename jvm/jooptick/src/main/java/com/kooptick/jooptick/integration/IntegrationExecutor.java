@@ -29,9 +29,10 @@ import com.kooptick.jooptick.entity.integration.ImportTask.TaskAvailability;
 import com.kooptick.jooptick.entity.integration.ImportTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.kooptick.jooptick.notify.admin.AdminNotifier;
-import com.kooptick.jooptick.notify.admin.entity.NotificationKey;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
+import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
+import com.worthworth.scaffold.common.alert.admin.entity.Alert;
+import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
 import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
@@ -452,22 +453,24 @@ public final class IntegrationExecutor {
         // tasklet ran successfully, but whatever the result it got, there's something wrong with
         // the logic for applying that result to the task. abort. the import will never succeed.
         logger.atSevere().withCause(e).log("%s: %s failed to update task state", request, tasklet);
-        var errorDetail =
-            "tasklet %s's transform threw a %s: %s: %s"
-                .formatted(
-                    tasklet.name(),
-                    e.getClass(),
-                    e.getMessage(),
-                    Throwables.getStackTraceAsString(e));
-        adminNotifier.tell(
-            NotificationKey.of(
-                "import tasklet for %s failed to transform task state"
-                    .formatted(request.kooptian().username())),
-            errorDetail);
+        Alert.builder()
+            .about(
+                "import tasklet for %s failed to transform task state",
+                request.kooptian().username())
+            .saying(
+                "tasklet %s's transform threw a %s: %s: %s",
+                tasklet.name(), e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e))
+            .send(adminNotifier);
         taskletTerminatedById.put(tasklet.id(), true);
         return task.withImportState(
                 task.importState()
-                    .withFailure(errorDetail)
+                    .withFailure(
+                        "tasklet %s's transform threw a %s: %s: %s"
+                            .formatted(
+                                tasklet.name(),
+                                e.getClass(),
+                                e.getMessage(),
+                                Throwables.getStackTraceAsString(e)))
                     .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
             .withTaskletRemoved(tasklet);
       }
@@ -482,7 +485,7 @@ public final class IntegrationExecutor {
   private ImportTaskTransformer getErrorTransformer(
       ImportRequest request, ImportTasklet tasklet, Exception e) {
     if (e instanceof MichaelException me) {
-      adminNotifier.tell(me.getKey(), me.getDetail());
+      adminNotifier.send(new Alert(me.getKey(), me.getDetail()));
     } else if (e instanceof ReadableException he) {
       // human-readable exceptions are intended to stop the import and require some action.
       kooptianNotifier.tell(request.kooptian(), he.getMessage());
@@ -506,10 +509,12 @@ public final class IntegrationExecutor {
                   .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
       var importState = t.importState().withFailure(errorDetail);
       if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof ReadableException) {
-        adminNotifier.tell(
-            createFailureNotificationKey(request),
-            "%s is aborting task %s due to max failures limit or HumanReadableException: %s"
-                .formatted(Thread.currentThread().getName(), request.toString(), errorDetail));
+        Alert.builder()
+            .about(createFailureNotificationKey(request))
+            .saying(
+                "%s is aborting task %s due to max failures limit or HumanReadableException: %s",
+                Thread.currentThread().getName(), request.toString(), errorDetail)
+            .send(adminNotifier);
         taskletTerminatedById.put(tasklet.id(), true);
         return t.withImportState(
                 importState.withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
@@ -530,8 +535,8 @@ public final class IntegrationExecutor {
   }
 
   @VisibleForTesting
-  static NotificationKey createFailureNotificationKey(ImportRequest request) {
-    return NotificationKey.of(
+  static AlertKey createFailureNotificationKey(ImportRequest request) {
+    return AlertKey.of(
         "import %s failed for %s".formatted(request.id().value(), request.kooptian().username()));
   }
 
@@ -669,10 +674,11 @@ public final class IntegrationExecutor {
       db.updateRefreshState(
           new ImportRefreshUpdate(
               refresh, state.withRejection(now, "Refresh is already underway.")));
-      adminNotifier.tell(
-          new NotificationKey("duplicate Jooptick one-off launch"),
-          "it appears that we've double-launched Jooptick for %s".formatted(request.kooptian()),
-          request);
+      adminNotifier.send(
+          Alert.builder()
+              .about("duplicate Jooptick one-off launch")
+              .saying("it appears that we've double-launched Jooptick for %s", request.kooptian())
+              .withDebugInfo(request));
       return ImportSuccess.NON_SUCCESS;
     }
     boolean isRerun = !refresh.isFirstTimeImport();

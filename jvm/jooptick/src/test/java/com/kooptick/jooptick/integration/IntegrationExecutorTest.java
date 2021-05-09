@@ -23,8 +23,8 @@ import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.kooptick.jooptick.notify.admin.AdminNotifier;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
+import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
 import com.worthworth.scaffold.common.logging.Logging;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
@@ -141,7 +141,7 @@ class IntegrationExecutorTest {
     scheduler.stop();
 
     assertThat(stepper.preparationCompletions).hasSize(15);
-    verify(adminNotifier, atLeastOnce()).tell(eq(createFailureNotificationKey(REQUEST)), any());
+    verify(adminNotifier, atLeastOnce()).send(eq(createFailureNotificationKey(REQUEST)), any());
   }
 
   private static record Phases(int phases) {}
