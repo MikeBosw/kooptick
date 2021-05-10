@@ -20,7 +20,8 @@ public record ImportState(
     Optional<HostfullyImportBlob> blobFromHostfully,
     HostfullySummary hostfullySummary,
     Optional<Instant> lastVendorFetch,
-    Optional<Instant> lastImportTermination) {
+    Optional<Instant> lastImportTermination,
+    Instant lastUpdate) {
 
   private static final ImportHistory NO_FAILURES = new ImportHistory(ImmutableList.of());
 
@@ -39,7 +40,8 @@ public record ImportState(
       ImportSuccess successness,
       Optional<HostfullyImportBlob> blobFromHostfully,
       Optional<Instant> lastVendorFetch,
-      Optional<Instant> lastImportAttempt) {
+      Optional<Instant> lastImportAttempt,
+      Instant lastUpdate) {
     this(
         requestId,
         version,
@@ -51,10 +53,12 @@ public record ImportState(
         blobFromHostfully,
         new HostfullySummary(blobFromHostfully),
         lastVendorFetch,
-        lastImportAttempt);
+        lastImportAttempt,
+        lastUpdate);
   }
 
-  public static ImportState blank(ImportRequestId requestId, Vendor vendor, String vendorKey) {
+  public static ImportState blank(
+      ImportRequestId requestId, Vendor vendor, String vendorKey, Instant now) {
     return new ImportState(
         requestId,
         0L,
@@ -65,7 +69,8 @@ public record ImportState(
         ImportSuccess.NON_SUCCESS,
         noHostfullyBlob(),
         Optional.empty(),
-        Optional.empty());
+        Optional.empty(),
+        now);
   }
 
   private static Optional<HostfullyImportBlob> noHostfullyBlob() {
@@ -83,7 +88,8 @@ public record ImportState(
         successness,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination);
+        lastImportTermination,
+        lastUpdate);
   }
 
   public ImportState withStatus(ImportSuccess successness, ImportStatus status) {
@@ -97,7 +103,8 @@ public record ImportState(
         successness,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination);
+        lastImportTermination,
+        lastUpdate);
   }
 
   public ImportState withBlobFromHostfully(HostfullyImportBlob blobFromHostfully) {
@@ -111,7 +118,8 @@ public record ImportState(
         successness,
         Optional.of(blobFromHostfully),
         lastVendorFetch,
-        lastImportTermination);
+        lastImportTermination,
+        lastUpdate);
   }
 
   /**
@@ -129,7 +137,8 @@ public record ImportState(
         ImportSuccess.NON_SUCCESS,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination);
+        lastImportTermination,
+        lastUpdate);
   }
 
   public ImportState withoutBlobFromHostfully() {
@@ -143,7 +152,8 @@ public record ImportState(
         successness,
         Optional.empty(),
         lastVendorFetch,
-        lastImportTermination);
+        lastImportTermination,
+        lastUpdate);
   }
 
   public ImportState withoutFailures() {
@@ -157,6 +167,7 @@ public record ImportState(
         successness,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination);
+        lastImportTermination,
+        lastUpdate);
   }
 }

@@ -1,10 +1,8 @@
-package com.kooptick.jooptick.endpoint.jooptick;
+package com.kooptick.jooptick.integration.endpoint;
 
-import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
-import com.kooptick.jooptick.service.integration.IntegrationService;
 import com.worthworth.scaffold.common.http.server.Endpoint;
 import com.worthworth.scaffold.common.http.server.Verb;
 import com.worthworth.scaffold.common.http.server.VerbType;
@@ -16,21 +14,17 @@ import spark.Response;
 
 @Path("refresh")
 public final class JooptickHttp implements Endpoint {
-
-  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-
-  private final IntegrationService service;
+  private final JooptickHttpService service;
   private final Gson gson;
 
   @Inject
-  public JooptickHttp(IntegrationService service, Gson gson) {
+  public JooptickHttp(JooptickHttpService service, Gson gson) {
     this.service = service;
     this.gson = gson;
   }
 
   @POST
   public ImportSuccess refresh(ImportRefreshRequestId requestId) {
-    logger.atInfo().log("refresh request received: %s".formatted(requestId));
     return service.run(requestId);
   }
 

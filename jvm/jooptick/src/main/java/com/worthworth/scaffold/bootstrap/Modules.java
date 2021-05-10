@@ -8,15 +8,14 @@ import com.google.inject.Module;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
-import com.kooptick.jooptick.endpoint.fooptick.FooptickHttpModule;
-import com.kooptick.jooptick.endpoint.jooptick.JooptickHttpModule;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
+import com.kooptick.jooptick.fooptick.endpoint.FooptickHttpModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
 import com.kooptick.jooptick.integration.IntegrationModule;
+import com.kooptick.jooptick.integration.endpoint.JooptickHttpModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
-import com.kooptick.jooptick.service.integration.IntegrationServiceModule;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.EnvModule;
@@ -93,7 +92,6 @@ public final class Modules {
         new EchoServiceModule(),
         new IntegrationModule(),
         new HostfullyIntegrationModule(),
-        new IntegrationServiceModule(),
         endpointModule,
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()

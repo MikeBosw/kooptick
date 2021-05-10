@@ -3,7 +3,7 @@ package com.kooptick.jooptick.integration;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.truth.Truth.assertThat;
-import static com.kooptick.jooptick.integration.IntegrationExecutor.createFailureNotificationKey;
+import static com.kooptick.jooptick.integration.JooptickImportExecutor.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -28,6 +28,7 @@ import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
 import com.worthworth.scaffold.common.logging.Logging;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -39,7 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-class IntegrationExecutorTest {
+class JooptickImportExecutorTest {
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final boolean FAIL_AT_FIRST = true;
@@ -53,7 +54,7 @@ class IntegrationExecutorTest {
   private KooptianNotifier kooptianNotifier;
   private AdminNotifier adminNotifier;
   private FakeIntegrationStepper stepper;
-  private IntegrationExecutor scheduler;
+  private JooptickImportExecutor scheduler;
   private EventBus bus;
 
   @BeforeAll
@@ -72,8 +73,8 @@ class IntegrationExecutorTest {
     when(ktdb.getImportsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
-  private IntegrationExecutor createScheduler(FakeIntegrationStepper stepper) {
-    return new IntegrationExecutor(
+  private JooptickImportExecutor createScheduler(FakeIntegrationStepper stepper) {
+    return new JooptickImportExecutor(
         ktdb, ImmutableSet.of(stepper), kooptianNotifier, adminNotifier, clock, bus);
   }
 
@@ -220,7 +221,8 @@ class IntegrationExecutorTest {
                   s.successness(),
                   s.blobFromHostfully(),
                   Optional.empty(),
-                  Optional.empty());
+                  Optional.empty(),
+                  Instant.EPOCH);
             };
           });
     }

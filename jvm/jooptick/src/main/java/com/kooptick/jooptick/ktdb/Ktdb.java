@@ -199,7 +199,9 @@ public final class Ktdb {
                       import_request.most_recent_attempt_ts as last_import_attempt_ts,
                       import_request.past_failures::text,
                       vendor_import_state.blob::text as hostfully_blob,
-                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+                      GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                        as last_update_ts
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN vendor_import_state ON (
@@ -258,7 +260,9 @@ public final class Ktdb {
           import_request.most_recent_attempt_ts as last_import_attempt_ts,
           import_request.past_failures::text,
           vendor_import_state.blob::text as hostfully_blob,
-          vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+          vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+          GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+            as last_update_ts
         FROM import_request
         INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
         LEFT JOIN vendor_import_state ON (
@@ -309,7 +313,9 @@ public final class Ktdb {
                       import_request.most_recent_attempt_ts as last_import_attempt_ts,
                       import_request.past_failures::text,
                       vendor_import_state.blob::text as hostfully_blob,
-                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+                      GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                        as last_update_ts
                     FROM import_request
                     INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
                     LEFT JOIN vendor_import_state ON (
@@ -356,6 +362,7 @@ public final class Ktdb {
         Optional.ofNullable(row.getColumn("last_import_attempt_ts", Instant.class));
     boolean lastImportSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
     boolean lastImportTerminated = row.getColumn("most_recent_terminated", Boolean.class);
+    Instant lastUpdate = row.getColumn("last_update_ts", Instant.class);
     ImportStatus status =
         lastImportAttempted.isEmpty()
             ? ImportStatus.NOT_YET_STARTED
@@ -382,7 +389,8 @@ public final class Ktdb {
             lastImportSucceeded ? ImportSuccess.SUCCESS : ImportSuccess.NON_SUCCESS,
             blobFromHostfully,
             lastFetchAttempted,
-            lastImportAttempted),
+            lastImportAttempted,
+            lastUpdate),
         everSucceeded);
   }
 
@@ -590,6 +598,20 @@ WHERE id = :id
                       .bind("rejection_remark", update.to().rejectionRemark())
                       .bind("did_succeed", update.to().didSucceed())
                       .execute();
+                  if (update.to().whenEnded().isPresent()) {
+                    h.createUpdate(
+                            """
+  UPDATE import_request SET
+  most_recent_terminated = :when_terminated,
+  most_recent_succeeded = :did_succeed,
+  most_recent_summary = :rejection_remark
+  WHERE vendor_key = :vendor_key
+  """)
+                        .bind("when_terminated", update.to().whenEnded())
+                        .bind("did_succeed", update.to().didSucceed())
+                        .bind("rejection_remark", update.to().rejectionRemark())
+                        .execute();
+                  }
                   h.createUpdate(
                           """
 INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
@@ -619,38 +641,37 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
         "only Hostfully vendor is supported: {}",
         requests);
     jdbi.useHandle(
-        handle -> {
-          handle.useTransaction(
-              h -> {
-                ImmutableSet<Optional<HostfullyCredentials>> unfinished =
-                    getUnderwayImports(h).stream()
-                        .map(i -> i.request().credentialsHostfully())
-                        .collect(toImmutableSet());
-                PreparedBatch batch =
-                    h.prepareBatch(
-                        """
-                INSERT INTO import_refresh_request (id, vendor, vendor_key, kooptian_id)
-                VALUES (:id, :vendor, :vendor_key, :kooptian_id)
-                ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
-                """);
-                for (ImportRefreshRequest r : requests) {
-                  if (unfinished.contains(r.credentialsHostfully())) {
-                    logger.atWarning().log(
-                        "not inserting refresh request %s because an import is already in progress"
-                            + " for the requested API key",
-                        r.requestId());
-                    continue;
+        handle ->
+            handle.useTransaction(
+                h -> {
+                  ImmutableSet<Optional<HostfullyCredentials>> unfinished =
+                      getUnderwayImports(h).stream()
+                          .map(i -> i.request().credentialsHostfully())
+                          .collect(toImmutableSet());
+                  PreparedBatch batch =
+                      h.prepareBatch(
+                          """
+              INSERT INTO import_refresh_request (id, vendor, vendor_key, kooptian_id)
+              VALUES (:id, :vendor, :vendor_key, :kooptian_id)
+              ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
+              """);
+                  for (ImportRefreshRequest r : requests) {
+                    if (unfinished.contains(r.credentialsHostfully())) {
+                      logger.atWarning().log(
+                          "not inserting refresh request %s because an import is already in"
+                              + " progress for the requested API key",
+                          r.requestId());
+                      continue;
+                    }
+                    batch
+                        .bind("id", r.requestId().id())
+                        .bind("vendor", r.vendor().toString().toLowerCase())
+                        .bind("vendor_key", r.credentialsHostfully().orElseThrow().apiKey())
+                        .bind("kooptian_id", r.kooptian().id())
+                        .add();
                   }
-                  batch
-                      .bind("id", r.requestId().id())
-                      .bind("vendor", r.vendor().toString().toLowerCase())
-                      .bind("vendor_key", r.credentialsHostfully().orElseThrow().apiKey())
-                      .bind("kooptian_id", r.kooptian().id())
-                      .add();
-                }
-                batch.execute();
-              });
-        });
+                  batch.execute();
+                }));
   }
 
   public class WithAdmin {
@@ -1392,6 +1413,49 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImportStateRow::state);
   }
 
+  public Optional<ImportState> getImportState(ImportRefreshRequest request) {
+    checkArgument(request.vendor() == Vendor.HOSTFULLY, "only Hostfully is supported");
+    return jdbi.withHandle(
+            h -> getImportStateByVendorKey(h, request.credentialsHostfully().orElseThrow()))
+        .map(ImportStateRow::state);
+  }
+
+  private Optional<ImportStateRow> getImportStateByVendorKey(
+      Handle h, HostfullyCredentials credentials) {
+    return h.createQuery(
+            """
+
+        SELECT
+          kooptian_id,
+          kooptian.username,
+          kooptian.role,
+          import_request.id as request_id,
+          import_request.created_ts as created,
+          import_request.vendor,
+          import_request.vendor_key,
+          import_request.ever_succeeded,
+          import_request.version,
+          import_request.most_recent_succeeded,
+          import_request.most_recent_terminated,
+          import_request.most_recent_attempt_ts as last_import_attempt_ts,
+          import_request.past_failures::text,
+          vendor_import_state.blob::text as hostfully_blob,
+          vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+          GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                        as last_update_ts
+        FROM import_request
+        INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+        LEFT JOIN vendor_import_state ON (
+          import_request.vendor = vendor_import_state.vendor
+          AND import_request.vendor_key = vendor_import_state.vendor_key
+        )
+        WHERE import_request.vendor_key = :vendor_key
+        """)
+        .bind("vendor_key", credentials.apiKey())
+        .map(this::toImportStateRow)
+        .findOne();
+  }
+
   private Optional<ImportStateRow> getImportState(Handle h, ImportRequestId requestId) {
     return h.createQuery(
             """
@@ -1411,7 +1475,9 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
               import_request.most_recent_attempt_ts as last_import_attempt_ts,
               import_request.past_failures::text,
               vendor_import_state.blob::text as hostfully_blob,
-              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts
+              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                        as last_update_ts
             FROM import_request
             INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
             LEFT JOIN vendor_import_state ON (

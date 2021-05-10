@@ -148,7 +148,8 @@ public final class TestEntities {
                 Optional.empty())),
         new HostfullySummary(0, null, 0, null),
         Optional.of(Instant.EPOCH),
-        Optional.of(Instant.EPOCH));
+        Optional.of(Instant.EPOCH),
+        Instant.EPOCH);
   }
 
   public static ImportRequest createRequest(UUID id) {

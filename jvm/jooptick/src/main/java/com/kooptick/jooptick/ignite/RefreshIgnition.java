@@ -3,7 +3,7 @@ package com.kooptick.jooptick.ignite;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
-import com.kooptick.jooptick.integration.JooptickClient;
+import com.kooptick.jooptick.integration.JooptickImportClient;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.inject.Inject;
@@ -11,10 +11,10 @@ import javax.inject.Inject;
 final class RefreshIgnition {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ExecutorService httpExecutor;
-  private final JooptickClient jooptick;
+  private final JooptickImportClient jooptick;
 
   @Inject
-  RefreshIgnition(JooptickClient jooptick) {
+  RefreshIgnition(JooptickImportClient jooptick) {
     this.jooptick = jooptick;
     httpExecutor = Executors.newCachedThreadPool();
   }

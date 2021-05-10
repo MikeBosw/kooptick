@@ -59,10 +59,10 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class IntegrationExecutor {
+public final class JooptickImportExecutor {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private static final int IMPORT_RUNNER_COUNT = 8;
+  private static final int TASKLET_RUNNER_COUNT = 8;
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
   private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
@@ -88,7 +88,7 @@ public final class IntegrationExecutor {
   private final ConcurrentMap<UUID, String> taskletOwnerById = Maps.newConcurrentMap();
 
   @Inject
-  IntegrationExecutor(
+  JooptickImportExecutor(
       Ktdb ktdb,
       ImmutableSet<IntegrationStepper> steppers,
       KooptianNotifier kooptianNotifier,
@@ -106,7 +106,7 @@ public final class IntegrationExecutor {
     AtomicInteger importThreadCount = new AtomicInteger();
     this.importExecutor =
         Executors.newFixedThreadPool(
-            IMPORT_RUNNER_COUNT,
+            TASKLET_RUNNER_COUNT,
             r -> {
               var t = new Thread(r);
               t.setName("import-runner-%d".formatted(importThreadCount.incrementAndGet()));
@@ -133,7 +133,7 @@ public final class IntegrationExecutor {
   }
 
   private void runTaskletsToCompletion() {
-    for (int i = 0; i < IMPORT_RUNNER_COUNT; i++) {
+    for (int i = 0; i < TASKLET_RUNNER_COUNT; i++) {
       int workerId = i + 1;
       Future<?> loop =
           this.importExecutor.submit(
@@ -660,6 +660,7 @@ public final class IntegrationExecutor {
             .orElseThrow(() -> ClientException.saying("no such refresh request: %s", requestId));
     Optional<Instant> whenAcked = refresh.state().whenAcked();
     if (whenAcked.isEmpty()) {
+      // this request isn't sanctioned and shouldn't have been requested yet. probably a bug.
       throw ClientException.saying("Jooptick Ignite has not yet acked %s", requestId);
     }
     ImportRefreshRequest request = refresh.request();
@@ -704,9 +705,9 @@ public final class IntegrationExecutor {
         finished.countDown();
       }
     }
+    // have to register the listener before we enqueue the import. otherwise, the import could have
+    // finished before the listener had the chance to register itself. then we'd wait forever.
     bus.register(new ImportTerminationListener());
-    // have to register the listener before we enqueue the import, else there's a race condition.
-    // namely, the import could finish before the listener had a chance to register itself.
     enqueue(target, lastState.orElseThrow(), isRerun);
     try {
       finished.await();

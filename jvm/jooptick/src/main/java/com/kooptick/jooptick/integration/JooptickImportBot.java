@@ -30,10 +30,13 @@ import javax.inject.Singleton;
 
  To work around the first obstacle we have no choice but to make JooptickImportBot an HTTP server.
  The second one is simply a matter of configuration: we can set the max requests per instance. The
- third is also a matter of configuration: we can set the max processing time. (More than 15 minutes
- won't work because GCR claims the right to kill any process after that duration.)
+ third is partly a matter of configuration: we can set the max processing time. But more than 15
+ minutes won't work because GCR claims the right to kill any process after that duration, and in any
+ case, the network connection between JooptickIgnite and JooptickImport could easily fail, so we
+ need to build some resiliency against JooptickImport services dying or becoming lost.
 
- TL;DR: set the GCR process's max concurrency to 1 and max request/response time to 15 minutes.
+ TL;DR: we set the GCR process's max concurrency to 1 and expect to resurrect import attempts when
+ they take longer than 5 minutes.
 */
 
 /** The component that performs data imports. Runs a single import and then exits. */
@@ -41,12 +44,12 @@ import javax.inject.Singleton;
 public final class JooptickImportBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private final IntegrationExecutor integrationExecutor;
+  private final JooptickImportExecutor importExecutor;
   private final TimeZoneService timeZoneService;
 
   @Inject
-  JooptickImportBot(IntegrationExecutor integrationExecutor, TimeZoneService timeZoneService) {
-    this.integrationExecutor = integrationExecutor;
+  JooptickImportBot(JooptickImportExecutor importExecutor, TimeZoneService timeZoneService) {
+    this.importExecutor = importExecutor;
     this.timeZoneService = timeZoneService;
   }
 
@@ -58,7 +61,7 @@ public final class JooptickImportBot {
       throw e;
     }
     try {
-      integrationExecutor.start();
+      importExecutor.start();
     } catch (RuntimeException e) {
       logger.atSevere().log("could not start integration scheduler.");
       throw e;
@@ -66,6 +69,6 @@ public final class JooptickImportBot {
   }
 
   public void stop() {
-    this.integrationExecutor.stop();
+    this.importExecutor.stop();
   }
 }

@@ -15,7 +15,7 @@ import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationStepper;
-import com.kooptick.jooptick.integration.IntegrationExecutor;
+import com.kooptick.jooptick.integration.JooptickImportExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -79,7 +79,7 @@ final class HostfullySingleImportTool {
     var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     EventBus bus = injector.getInstance(EventBus.class);
     bus.register(this);
-    IntegrationExecutor scheduler = injector.getInstance(IntegrationExecutor.class);
+    JooptickImportExecutor scheduler = injector.getInstance(JooptickImportExecutor.class);
     scheduler.start();
     while (this.result == null) {
       Thread.sleep(10);
@@ -93,7 +93,10 @@ final class HostfullySingleImportTool {
     var stepper = injector.getInstance(HostfullyIntegrationStepper.class);
     var state =
         ImportState.blank(
-            request.id(), Vendor.HOSTFULLY, request.credentialsHostfully().orElseThrow().apiKey());
+            request.id(),
+            Vendor.HOSTFULLY,
+            request.credentialsHostfully().orElseThrow().apiKey(),
+            Instant.now());
     var task =
         new ImportTask(request, state, ImportTask.VendorFetchHint.WITH_FETCH)
             .withAvailability(ImportTask.TaskAvailability.CLAIMED)

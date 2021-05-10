@@ -11,8 +11,9 @@ import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshReque
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
 import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportRequestState;
+import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
-import com.kooptick.jooptick.integration.JooptickClient;
+import com.kooptick.jooptick.integration.JooptickImportClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
 import com.worthworth.scaffold.common.alert.admin.entity.Alert;
@@ -64,7 +65,7 @@ public final class JooptickIgniteBot {
   private final RefreshIgnition ignition;
   private final AdminNotifier notifier;
   private final GcpAuth auth;
-  private final JooptickClient jooptick;
+  private final JooptickImportClient jooptick;
 
   @Inject
   JooptickIgniteBot(
@@ -74,7 +75,7 @@ public final class JooptickIgniteBot {
       RefreshIgnition ignition,
       AdminNotifier notifier,
       GcpAuth auth,
-      JooptickClient jooptick) {
+      JooptickImportClient jooptick) {
     this.ktdb = ktdb;
     this.limiter = limiter;
     this.clock = clock;
@@ -152,22 +153,47 @@ public final class JooptickIgniteBot {
       return;
     }
     Kooptian kooptian = request.kooptian();
+    boolean resurrection;
     if (state.whenAcked().isPresent()) {
-      if (state.whenAcked().get().isBefore(clock.ago(Duration.ofMinutes(15)))) {
-        long minutesRun =
-            Duration.between(state.whenAcked().get(), clock.rightNow()).get(ChronoUnit.MINUTES);
-        notifier.send(
-            Alert.builder()
-                .about("refresh taking too long")
-                .saying("refresh for %s has taken %s minutes", kooptian, minutesRun)
-                .withDebugInfo(request));
-        // ASSUMPTION: Jooptick Import Bot runs no longer than 15 minutes at a time. If we got here,
-        // it means the last import attempt ran out of time and died. Need to resume it.
-        ktdb.updateRefreshState(
-            new ImportRefreshUpdate(
-                refresh, state.withRejection(now, "Refresh is taking longer than expected.")));
+      // ASSUMPTION: Jooptick Import Bot runs no longer than 15 minutes at a time. If we got
+      // here, it means the last import attempt ran out of time and died. Need to resume it.
+      long minutesRun =
+          Duration.between(state.whenAcked().get(), clock.rightNow()).get(ChronoUnit.MINUTES);
+      ImportState importState = ktdb.getImportState(request).orElseThrow();
+      if (state.whenAcked().get().isBefore(clock.ago(Duration.ofMinutes(60)))) {
+        // this is just way too long. abort as soon as the existing attempt has finished.
+        // make sure it's been at least 15 minutes since the last update so that we know JT is dead.
+        if (importState.lastUpdate().isBefore(clock.ago(Duration.ofMinutes(15)))) {
+          Alert.builder()
+              .about("refresh aborting after >= 45 minutes")
+              .saying(
+                  "refresh %s is being aborted because it has taken %s minutes",
+                  refresh, minutesRun)
+              .withDebugInfo(request, importState)
+              .send(notifier);
+          // TODO JooptickIgnite Iter
+          //   confirm that this refresh state update stops the import from being refreshed for 12h.
+          ktdb.updateRefreshState(
+              new ImportRefreshUpdate(refresh, state.withRejection(now, "Refresh took too long.")));
+        }
+        return;
       }
-      return;
+      if (state.whenAcked().get().isBefore(clock.ago(Duration.ofMinutes(15)))) {
+        if (importState.lastUpdate().isBefore(clock.ago(Duration.ofMinutes(15)))) {
+          Alert.builder()
+              .about("refresh taking too long")
+              .saying("refresh for %s has taken %s minutes", kooptian, minutesRun)
+              .withDebugInfo(request)
+              .send(notifier);
+          resurrection = true;
+        } else {
+          return;
+        }
+      } else {
+        return;
+      }
+    } else {
+      resurrection = false;
     }
     ImportRefreshState stateWithAck = state.withWhenAcked(now);
     RefreshRejection rejection = limiter.canRefresh(refresh.acks());
@@ -176,7 +202,7 @@ public final class JooptickIgniteBot {
           new ImportRefreshUpdate(refresh, stateWithAck.withRejection(now, rejection.remark())));
       return;
     }
-    if (ktdb.isImportInProgress(refresh.target())) {
+    if (!resurrection && ktdb.isImportInProgress(refresh.target())) {
       ktdb.updateRefreshState(
           new ImportRefreshUpdate(
               refresh, stateWithAck.withRejection(now, "Refresh is already underway.")));

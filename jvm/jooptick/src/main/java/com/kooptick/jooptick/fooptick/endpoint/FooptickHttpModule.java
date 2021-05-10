@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.endpoint.fooptick;
+package com.kooptick.jooptick.fooptick.endpoint;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.AbstractModule;

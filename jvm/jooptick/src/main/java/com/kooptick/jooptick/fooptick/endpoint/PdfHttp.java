@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.endpoint.fooptick;
+package com.kooptick.jooptick.fooptick.endpoint;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.common.io.ByteStreams;

@@ -5,7 +5,7 @@ import static com.google.common.base.Preconditions.checkState;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
-import com.kooptick.jooptick.endpoint.jooptick.JooptickHttp;
+import com.kooptick.jooptick.integration.endpoint.JooptickHttp;
 import com.kooptick.jooptick.entity.integration.ImportRefresh;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.worthworth.scaffold.bootstrap.Modules;
@@ -27,7 +27,7 @@ import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
-public final class JooptickClient {
+public final class JooptickImportClient {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @FlagInfo(name = "jooptick_url", help = "the URL of the Jooptick service")
@@ -41,7 +41,7 @@ public final class JooptickClient {
   private final Gson gson;
 
   @Inject
-  JooptickClient(HttpClient http, GcpAuth auth, Gson gson) {
+  JooptickImportClient(HttpClient http, GcpAuth auth, Gson gson) {
     this.http = http;
     this.auth = auth;
     this.gson = gson;
@@ -98,6 +98,6 @@ public final class JooptickClient {
     Flags.initFlagz(args);
     Injector injector = Modules.injector(Env.PROD, App.CLI_TOOL);
     injector.getInstance(GcpAuth.class).init();
-    injector.getInstance(JooptickClient.class).echo(new Echo("hello, world"));
+    injector.getInstance(JooptickImportClient.class).echo(new Echo("hello, world"));
   }
 }
