@@ -13,8 +13,8 @@ import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
 @Singleton
-class RefreshLimiter {
-  enum RefreshRejection {
+class AttemptLimits {
+  enum AttemptRejection {
     NONE(),
     TOO_MANY_IN_24H("Too many refreshes in the past day."),
     TOO_MANY_IN_60M("Too many refreshes in the past hour.");
@@ -22,12 +22,12 @@ class RefreshLimiter {
     private final String remark;
     private final boolean isPresent;
 
-    RefreshRejection() {
+    AttemptRejection() {
       this.remark = "";
       this.isPresent = false;
     }
 
-    RefreshRejection(String remark) {
+    AttemptRejection(String remark) {
       this.remark = remark;
       this.isPresent = true;
     }
@@ -55,19 +55,19 @@ class RefreshLimiter {
   private final WallClock clock;
 
   @Inject
-  RefreshLimiter(WallClock clock) {
+  AttemptLimits(WallClock clock) {
     this.clock = clock;
   }
 
-  public RefreshRejection canRefresh(ImmutableList<Instant> pastRuns) {
+  public AttemptRejection canRefresh(ImmutableList<Instant> pastRuns) {
     long past24h = pastRuns.stream().filter(t -> t.isAfter(clock.ago(Duration.ofDays(1)))).count();
     long past60m = pastRuns.stream().filter(t -> t.isAfter(clock.ago(Duration.ofHours(1)))).count();
     if (past24h >= MAX_MANUAL_REFRESHES_24H.get()) {
-      return RefreshRejection.TOO_MANY_IN_24H;
+      return AttemptRejection.TOO_MANY_IN_24H;
     }
     if (past60m >= MAX_MANUAL_REFRESHES_60M.get()) {
-      return RefreshRejection.TOO_MANY_IN_60M;
+      return AttemptRejection.TOO_MANY_IN_60M;
     }
-    return RefreshRejection.NONE;
+    return AttemptRejection.NONE;
   }
 }

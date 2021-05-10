@@ -34,8 +34,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
 import com.kooptick.jooptick.entity.integration.ImportSpec;
 import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
@@ -97,11 +95,12 @@ public final class Ktdb {
     return jdbi.withHandle(h -> getRefreshes(h, Optional.empty()));
   }
 
-  public Optional<ImportAttempt> getRefresh(ImportRefreshRequestId id) {
+  public Optional<ImportAttempt> getRefresh(ImportAttempt.RequestId id) {
     return jdbi.withHandle(h -> getRefreshes(h, Optional.of(id))).stream().findAny();
   }
 
-  private ImmutableList<ImportAttempt> getRefreshes(Handle h, Optional<ImportRefreshRequestId> id) {
+  private ImmutableList<ImportAttempt> getRefreshes(
+      Handle h, Optional<ImportAttempt.RequestId> id) {
     String sql =
         """
         SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
@@ -141,7 +140,7 @@ public final class Ktdb {
                   new HostfullyCredentials(r.getColumn("vendor_key", String.class));
               return new ImportAttempt(
                   new ImportAttempt.Request(
-                      new ImportRefreshRequestId(r.getColumn("id", UUID.class)),
+                      new ImportAttempt.RequestId(r.getColumn("id", UUID.class)),
                       kooptian,
                       Vendor.HOSTFULLY,
                       Optional.of(credentials),
@@ -562,11 +561,11 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
 
   /**
    * Performs the given update, changing the refresh's state in the database from {@link
-   * ImportRefreshUpdate#from()} to {@link ImportRefreshUpdate#to()}. Only succeeds if the update's
-   * {@link ImportRefreshUpdate#from()} state still matches what's in the database. Otherwise,
-   * throws a {@link StateOutOfDateException}.
+   * ImportAttempt.Update#from()} to {@link ImportAttempt.Update#to()}. Only succeeds if the
+   * update's {@link ImportAttempt.Update#from()} state still matches what's in the database.
+   * Otherwise, throws a {@link StateOutOfDateException}.
    */
-  public ImportAttempt updateRefreshState(ImportRefreshUpdate update)
+  public ImportAttempt updateRefreshState(ImportAttempt.Update update)
       throws StateOutOfDateException {
     return jdbi.withHandle(
         z ->

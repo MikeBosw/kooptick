@@ -16,8 +16,6 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportSpec;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
@@ -650,7 +648,7 @@ public final class JooptickImportExecutor {
     return Optional.of(task);
   }
 
-  public ImportSuccess runRequest(ImportRefreshRequestId requestId) {
+  public ImportSuccess runRequest(ImportAttempt.RequestId requestId) {
     ImportAttempt refresh =
         db.getRefresh(requestId)
             .orElseThrow(() -> ClientException.saying("no such refresh request: %s", requestId));
@@ -669,7 +667,7 @@ public final class JooptickImportExecutor {
       // a bug in this method's logic is causing double-runs.
       Instant now = clock.rightNow();
       db.updateRefreshState(
-          new ImportRefreshUpdate(
+          new ImportAttempt.Update(
               refresh, state.withRejection(now, "Refresh is already underway.")));
       adminNotifier.send(
           Alert.builder()

@@ -1,7 +1,7 @@
 package com.kooptick.jooptick.integration.endpoint;
 
 import com.google.gson.Gson;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.worthworth.scaffold.common.http.server.Endpoint;
 import com.worthworth.scaffold.common.http.server.Verb;
@@ -24,7 +24,7 @@ public final class JooptickHttp implements Endpoint {
   }
 
   @POST
-  public ImportSuccess refresh(ImportRefreshRequestId requestId) {
+  public ImportSuccess refresh(ImportAttempt.RequestId requestId) {
     return service.run(requestId);
   }
 
@@ -35,6 +35,6 @@ public final class JooptickHttp implements Endpoint {
 
   @Override
   public Object handle(Request request, Response response) {
-    return refresh(gson.fromJson(request.body(), ImportRefreshRequestId.class));
+    return refresh(gson.fromJson(request.body(), ImportAttempt.RequestId.class));
   }
 }

@@ -26,11 +26,18 @@ public record ImportAttempt(
   }
 
   public record Request(
-      ImportRefreshRequestId requestId,
+      RequestId requestId,
       Kooptian kooptian,
       Vendor vendor,
       Optional<HostfullyCredentials> credentialsHostfully,
       Origin origin) {}
+
+  public record Result(ImportStatus status, ImportSuccess success) {
+    public Result {
+      checkArgument(!(success == ImportSuccess.SUCCESS && status != ImportStatus.TERMINATED));
+      checkArgument(status != ImportStatus.NOT_YET_STARTED);
+    }
+  }
 
   /** @param whenAcked when Jooptick Ignite instance has acked this request. */
   public record State(
@@ -71,8 +78,7 @@ public record ImportAttempt(
     }
   }
 
-  public record ImportRefreshRequestId(UUID value)
-      implements ComparableById<UUID, ImportRefreshRequestId> {
+  public record RequestId(UUID value) implements ComparableById<UUID, RequestId> {
     @Override
     public UUID id() {
       return value;
@@ -84,8 +90,8 @@ public record ImportAttempt(
     }
   }
 
-  public record ImportRefreshUpdate(ImportAttempt from, State to) {
-    public ImportRefreshUpdate {
+  public record Update(ImportAttempt from, State to) {
+    public Update {
       checkArgument(to.whenAcked().isPresent());
       checkArgument(from.acks.stream().noneMatch(t -> t.isAfter(to.whenAcked().orElseThrow())));
     }

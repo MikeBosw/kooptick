@@ -52,7 +52,7 @@ public final class TestEntities {
 
   public static final ImportAttempt.Request REFRESH_REQUEST =
       new ImportAttempt.Request(
-          new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_0),
+          new ImportAttempt.RequestId(TestEntities.UUID_0),
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY),
@@ -60,7 +60,7 @@ public final class TestEntities {
 
   public static final ImportAttempt.Request REFRESH_REQUEST_2 =
       new ImportAttempt.Request(
-          new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_1),
+          new ImportAttempt.RequestId(TestEntities.UUID_1),
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY_2),

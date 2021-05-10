@@ -6,7 +6,6 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.endpoint.JooptickHttp;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -22,6 +21,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Optional;
 import javax.inject.Inject;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
@@ -53,12 +53,12 @@ public final class JooptickImportClient {
     logger.atInfo().log("started, and connectivity confirmed");
   }
 
-  public ImportSuccess refresh(ImportAttempt.Request request) {
+  public Optional<ImportAttempt.Result> refresh(ImportAttempt.Request request) {
     JooptickResponse response = request(request.requestId(), JooptickHttp.class);
     if (response.status() != 200) {
-      return ImportSuccess.NON_SUCCESS;
+      return Optional.empty();
     }
-    return gson.fromJson(response.body(), ImportSuccess.class);
+    return Optional.of(gson.fromJson(response.body(), ImportAttempt.Result.class));
   }
 
   public Echo echo(Echo message) {

@@ -2,7 +2,7 @@ package com.kooptick.jooptick.integration.endpoint;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Singleton;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.RequestId;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.JooptickImportExecutor;
 import com.worthworth.scaffold.common.process.Shutdown;
@@ -35,7 +35,7 @@ public final class JooptickHttpService {
     shutdown.addCeremony("halt %s".formatted(scheduler), scheduler::stop);
   }
 
-  public ImportSuccess run(ImportRefreshRequestId refreshRequestId) {
+  public ImportSuccess run(RequestId refreshRequestId) {
     try {
       if (!unused.compareAndSet(true, false)) {
         logger.atSevere().log("this Jooptick instance has already serviced a request");
