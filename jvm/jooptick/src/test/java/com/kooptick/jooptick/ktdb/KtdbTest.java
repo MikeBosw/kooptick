@@ -17,8 +17,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.integration.ImportRefresh;
-import com.kooptick.jooptick.entity.integration.ImportRequestState;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -601,7 +601,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     clock.freeze();
     assertThat(
             ktdbAll.getUnstartedImports().stream()
-                .map(ImportRequestState::state)
+                .map(ImportSpecAndState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
@@ -611,7 +611,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
 
     final ImmutableSet<ImportState> result =
         ktdbAll.getUnderwayImports().stream()
-            .map(ImportRequestState::state)
+            .map(ImportSpecAndState::state)
             .collect(toImmutableSet());
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
   }
@@ -620,7 +620,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
   void updateImport_successThenFailure_succeededEverFieldIsStillTrue() {
     assertThat(
             ktdbAll.getUnstartedImports().stream()
-                .map(ImportRequestState::state)
+                .map(ImportSpecAndState::state)
                 .map(ImportState::status)
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
@@ -655,15 +655,15 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
   void insertRefreshRequestsIfAbsent__success() {
     ktdbAll.insertRefreshRequestsIfAbsent(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
 
-    ImmutableList<ImportRefresh> refreshes = ktdbAll.getRefreshes();
-    Optional<ImportRefresh> refresh =
+    ImmutableList<ImportAttempt> refreshes = ktdbAll.getRefreshes();
+    Optional<ImportAttempt> refresh =
         ktdbAll.getRefresh(TestEntities.REFRESH_REQUEST_2.requestId());
 
-    assertThat(refreshes.stream().map(ImportRefresh::request).collect(toImmutableList()))
+    assertThat(refreshes.stream().map(ImportAttempt::request).collect(toImmutableList()))
         .containsExactlyElementsIn(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
-    assertThat(refresh.map(ImportRefresh::request)).hasValue(TestEntities.REFRESH_REQUEST_2);
+    assertThat(refresh.map(ImportAttempt::request)).hasValue(TestEntities.REFRESH_REQUEST_2);
     assertThat(
-            refreshes.stream().collect(toImmutableMap(r1 -> r1, ImportRefresh::isFirstTimeImport)))
+            refreshes.stream().collect(toImmutableMap(r1 -> r1, ImportAttempt::isFirstTimeImport)))
         .containsExactlyEntriesIn(refreshes.stream().collect(toImmutableMap(r -> r, r -> true)));
     assertThat(refreshes.stream().collect(toImmutableMap(r1 -> r1, r -> r.state().whenAcked())))
         .containsExactlyEntriesIn(
@@ -681,9 +681,9 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
             TestEntities.REFRESH_REQUEST,
             TestEntities.REFRESH_REQUEST_2));
 
-    ImmutableList<ImportRefresh> refreshes = ktdbAll.getRefreshes();
+    ImmutableList<ImportAttempt> refreshes = ktdbAll.getRefreshes();
 
-    assertThat(refreshes.stream().map(ImportRefresh::request).collect(toImmutableList()))
+    assertThat(refreshes.stream().map(ImportAttempt::request).collect(toImmutableList()))
         .containsExactlyElementsIn(
             ImmutableList.of(TestEntities.REFRESH_REQUEST, TestEntities.REFRESH_REQUEST_2));
   }

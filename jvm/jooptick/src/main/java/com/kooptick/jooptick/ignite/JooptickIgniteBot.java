@@ -5,12 +5,12 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.integration.ImportRefresh;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
-import com.kooptick.jooptick.entity.integration.ImportRequestState;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptState;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
+import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
 import com.kooptick.jooptick.integration.JooptickImportClient;
@@ -126,13 +126,13 @@ public final class JooptickIgniteBot {
   }
 
   private void enqueueRegularRefreshes() {
-    ImmutableList<ImportRefreshRequest> overdue =
+    ImmutableList<ImportAttemptRequest> overdue =
         ktdb.getLiteImportsTerminatedBefore(clock.ago(Duration.ofHours(12))).stream()
-            .filter(ImportRequestState::succeededEver)
-            .map(ImportRequestState::request)
+            .filter(ImportSpecAndState::succeededEver)
+            .map(ImportSpecAndState::request)
             .map(
                 r ->
-                    new ImportRefreshRequest(
+                    new ImportAttemptRequest(
                         new ImportRefreshRequestId(UUID.randomUUID()),
                         r.kooptian(),
                         r.vendor(),
@@ -145,10 +145,10 @@ public final class JooptickIgniteBot {
     ktdb.getRefreshes().forEach(this::handleRefresh);
   }
 
-  private void handleRefresh(ImportRefresh refresh) {
+  private void handleRefresh(ImportAttempt refresh) {
     Instant now = clock.rightNow();
-    ImportRefreshRequest request = refresh.request();
-    ImportRefreshState state = refresh.state();
+    ImportAttemptRequest request = refresh.request();
+    ImportAttemptState state = refresh.state();
     if (state.whenEnded().isPresent()) {
       return;
     }
@@ -195,7 +195,7 @@ public final class JooptickIgniteBot {
     } else {
       resurrection = false;
     }
-    ImportRefreshState stateWithAck = state.withWhenAcked(now);
+    ImportAttemptState stateWithAck = state.withWhenAcked(now);
     RefreshRejection rejection = limiter.canRefresh(refresh.acks());
     if (rejection.isPresent()) {
       ktdb.updateRefreshState(
@@ -220,7 +220,7 @@ public final class JooptickIgniteBot {
     }
     // this prevents us from double-servicing a request / double-launching an import.
     // does not work if we ever have multiple JooptickIgnite instances!
-    ImportRefresh refreshWithAck =
+    ImportAttempt refreshWithAck =
         ktdb.updateRefreshState(new ImportRefreshUpdate(refresh, stateWithAck));
     try {
       ignition.launchJooptick(request);

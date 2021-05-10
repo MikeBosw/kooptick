@@ -7,8 +7,8 @@ import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.entity.integration.ImportRequest;
-import com.kooptick.jooptick.entity.integration.ImportRequestId;
+import com.kooptick.jooptick.entity.integration.ImportSpec;
+import com.kooptick.jooptick.entity.integration.ImportSpecId;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -47,8 +47,8 @@ final class HostfullySingleImportTool {
     var ktdb = injector.getInstance(Ktdb.class);
     var kooptian = ktdb.findKooptian("mb@kooptick.com").orElseThrow();
     var request =
-        new ImportRequest(
-            new ImportRequestId(new UUID(0, 0)),
+        new ImportSpec(
+            new ImportSpecId(new UUID(0, 0)),
             Instant.now(),
             kooptian,
             Vendor.HOSTFULLY,
@@ -88,7 +88,7 @@ final class HostfullySingleImportTool {
     return this.result;
   }
 
-  private ImportTask runSingleThreaded(ImportRequest request) throws RateLimitException {
+  private ImportTask runSingleThreaded(ImportSpec request) throws RateLimitException {
     var injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     var stepper = injector.getInstance(HostfullyIntegrationStepper.class);
     var state =

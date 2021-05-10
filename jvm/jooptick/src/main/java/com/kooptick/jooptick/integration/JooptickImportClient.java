@@ -5,9 +5,9 @@ import static com.google.common.base.Preconditions.checkState;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
-import com.kooptick.jooptick.integration.endpoint.JooptickHttp;
-import com.kooptick.jooptick.entity.integration.ImportRefresh;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.integration.endpoint.JooptickHttp;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -53,7 +53,7 @@ public final class JooptickImportClient {
     logger.atInfo().log("started, and connectivity confirmed");
   }
 
-  public ImportSuccess refresh(ImportRefresh.ImportRefreshRequest request) {
+  public ImportSuccess refresh(ImportAttempt.ImportAttemptRequest request) {
     JooptickResponse response = request(request.requestId(), JooptickHttp.class);
     if (response.status() != 200) {
       return ImportSuccess.NON_SUCCESS;

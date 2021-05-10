@@ -22,11 +22,11 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
-import com.kooptick.jooptick.entity.integration.ImportRefresh;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
-import com.kooptick.jooptick.entity.integration.ImportRequest;
-import com.kooptick.jooptick.entity.integration.ImportRequestId;
+import com.kooptick.jooptick.entity.integration.ImportSpec;
+import com.kooptick.jooptick.entity.integration.ImportSpecId;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -51,16 +51,16 @@ public final class TestEntities {
   public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
 
-  public static final ImportRefreshRequest REFRESH_REQUEST =
-      new ImportRefreshRequest(
-          new ImportRefresh.ImportRefreshRequestId(TestEntities.UUID_0),
+  public static final ImportAttemptRequest REFRESH_REQUEST =
+      new ImportAttemptRequest(
+          new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_0),
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY));
 
-  public static final ImportRefreshRequest REFRESH_REQUEST_2 =
-      new ImportRefreshRequest(
-          new ImportRefresh.ImportRefreshRequestId(TestEntities.UUID_1),
+  public static final ImportAttemptRequest REFRESH_REQUEST_2 =
+      new ImportAttemptRequest(
+          new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_1),
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY_2));
@@ -127,7 +127,7 @@ public final class TestEntities {
   @NotNull
   public static ImportState createInProgressImportState(UUID requestId, String key) {
     return new ImportState(
-        new ImportRequestId(requestId),
+        new ImportSpecId(requestId),
         0L,
         Vendor.HOSTFULLY,
         key,
@@ -152,9 +152,9 @@ public final class TestEntities {
         Instant.EPOCH);
   }
 
-  public static ImportRequest createRequest(UUID id) {
-    return new ImportRequest(
-        new ImportRequestId(id),
+  public static ImportSpec createRequest(UUID id) {
+    return new ImportSpec(
+        new ImportSpecId(id),
         Instant.now(),
         SOMEBODY,
         Vendor.HOSTFULLY,

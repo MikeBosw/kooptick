@@ -3,10 +3,10 @@ package com.kooptick.jooptick.entity.integration;
 import com.google.common.base.Objects;
 import com.google.common.collect.ComparisonChain;
 
-public record ImportRequestState(ImportRequest request, ImportState state, boolean succeededEver)
-    implements Comparable<ImportRequestState> {
+public record ImportSpecAndState(ImportSpec request, ImportState state, boolean succeededEver)
+    implements Comparable<ImportSpecAndState> {
   @Override
-  public int compareTo(ImportRequestState o) {
+  public int compareTo(ImportSpecAndState o) {
     return ComparisonChain.start().compare(request, o.request).result();
   }
 
@@ -18,7 +18,7 @@ public record ImportRequestState(ImportRequest request, ImportState state, boole
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    ImportRequestState that = (ImportRequestState) o;
+    ImportSpecAndState that = (ImportSpecAndState) o;
     return Objects.equal(request, that.request);
   }
 

@@ -33,15 +33,15 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptState;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
-import com.kooptick.jooptick.entity.integration.ImportRefresh;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
-import com.kooptick.jooptick.entity.integration.ImportRequest;
-import com.kooptick.jooptick.entity.integration.ImportRequestId;
-import com.kooptick.jooptick.entity.integration.ImportRequestState;
+import com.kooptick.jooptick.entity.integration.ImportSpec;
+import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
+import com.kooptick.jooptick.entity.integration.ImportSpecId;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -86,7 +86,7 @@ public final class Ktdb {
     this.clock = clock;
   }
 
-  public boolean isImportInProgress(ImportRequest request) {
+  public boolean isImportInProgress(ImportSpec request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     return this.of(request.kooptian())
         .getImportStateHostfully(request.credentialsHostfully().orElseThrow())
@@ -95,15 +95,15 @@ public final class Ktdb {
         .equals(ImportStatus.IN_PROGRESS);
   }
 
-  public ImmutableList<ImportRefresh> getRefreshes() {
+  public ImmutableList<ImportAttempt> getRefreshes() {
     return jdbi.withHandle(h -> getRefreshes(h, Optional.empty()));
   }
 
-  public Optional<ImportRefresh> getRefresh(ImportRefreshRequestId id) {
+  public Optional<ImportAttempt> getRefresh(ImportRefreshRequestId id) {
     return jdbi.withHandle(h -> getRefreshes(h, Optional.of(id))).stream().findAny();
   }
 
-  private ImmutableList<ImportRefresh> getRefreshes(Handle h, Optional<ImportRefreshRequestId> id) {
+  private ImmutableList<ImportAttempt> getRefreshes(Handle h, Optional<ImportRefreshRequestId> id) {
     String sql =
         """
         SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
@@ -141,17 +141,17 @@ public final class Ktdb {
                       r.getColumn("role", String.class));
               HostfullyCredentials credentials =
                   new HostfullyCredentials(r.getColumn("vendor_key", String.class));
-              return new ImportRefresh(
-                  new ImportRefreshRequest(
+              return new ImportAttempt(
+                  new ImportAttemptRequest(
                       new ImportRefreshRequestId(r.getColumn("id", UUID.class)),
                       kooptian,
                       Vendor.HOSTFULLY,
                       Optional.of(credentials)),
-                  new ImportRefreshState(
+                  new ImportAttemptState(
                       r.getColumn("when_requested", Instant.class),
                       r.getColumn("when_acknowledged", Instant.class)),
-                  new ImportRequest(
-                      new ImportRequestId(r.getColumn("target_id", UUID.class)),
+                  new ImportSpec(
+                      new ImportSpecId(r.getColumn("target_id", UUID.class)),
                       r.getColumn("target_created_ts", Instant.class),
                       kooptian,
                       Vendor.HOSTFULLY,
@@ -168,16 +168,16 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time) {
+  public ImmutableList<ImportSpecAndState> getImportsTerminatedBefore(Instant time) {
     return getImportsTerminatedBefore(time, false);
   }
 
   /** Same as {@link #getImportsTerminatedBefore} but omits the massive vendor blobs. */
-  public ImmutableList<ImportRequestState> getLiteImportsTerminatedBefore(Instant time) {
+  public ImmutableList<ImportSpecAndState> getLiteImportsTerminatedBefore(Instant time) {
     return getImportsTerminatedBefore(time, true);
   }
 
-  private ImmutableList<ImportRequestState> getImportsTerminatedBefore(Instant time, boolean lite) {
+  private ImmutableList<ImportSpecAndState> getImportsTerminatedBefore(Instant time, boolean lite) {
     return jdbi
         .withHandle(
             h ->
@@ -223,9 +223,9 @@ public final class Ktdb {
         .stream()
         .map(
             row ->
-                new ImportRequestState(
-                    new ImportRequest(
-                        new ImportRequestId(row.requestId),
+                new ImportSpecAndState(
+                    new ImportSpec(
+                        new ImportSpecId(row.requestId),
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
@@ -237,11 +237,11 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportRequestState> getUnderwayImports() {
+  public ImmutableList<ImportSpecAndState> getUnderwayImports() {
     return jdbi.withHandle(this::getUnderwayImports);
   }
 
-  private ImmutableList<ImportRequestState> getUnderwayImports(Handle h) {
+  private ImmutableList<ImportSpecAndState> getUnderwayImports(Handle h) {
     return h
         .createQuery(
             """
@@ -279,9 +279,9 @@ public final class Ktdb {
         .stream()
         .map(
             row ->
-                new ImportRequestState(
-                    new ImportRequest(
-                        new ImportRequestId(row.requestId),
+                new ImportSpecAndState(
+                    new ImportSpec(
+                        new ImportSpecId(row.requestId),
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
@@ -291,7 +291,7 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportRequestState> getUnstartedImports() {
+  public ImmutableList<ImportSpecAndState> getUnstartedImports() {
     return jdbi
         .withHandle(
             h ->
@@ -333,9 +333,9 @@ public final class Ktdb {
         .stream()
         .map(
             row ->
-                new ImportRequestState(
-                    new ImportRequest(
-                        new ImportRequestId(row.requestId),
+                new ImportSpecAndState(
+                    new ImportSpec(
+                        new ImportSpecId(row.requestId),
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
@@ -380,7 +380,7 @@ public final class Ktdb {
         created,
         credentials,
         new ImportState(
-            new ImportRequestId(requestId),
+            new ImportSpecId(requestId),
             version,
             Vendor.HOSTFULLY,
             credentials.apiKey(),
@@ -565,13 +565,13 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
    * {@link ImportRefreshUpdate#from()} state still matches what's in the database. Otherwise,
    * throws a {@link StateOutOfDateException}.
    */
-  public ImportRefresh updateRefreshState(ImportRefreshUpdate update)
+  public ImportAttempt updateRefreshState(ImportRefreshUpdate update)
       throws StateOutOfDateException {
     return jdbi.withHandle(
         z ->
             z.inTransaction(
                 h -> {
-                  ImportRefresh asInDb =
+                  ImportAttempt asInDb =
                       getRefresh(update.from().request().requestId()).orElseThrow();
                   if (!asInDb.state().equals(update.from().state())) {
                     logger.atSevere().log(
@@ -598,7 +598,7 @@ WHERE id = :id
                       .bind("rejection_remark", update.to().rejectionRemark())
                       .bind("did_succeed", update.to().didSucceed())
                       .execute();
-                  if (update.to().whenEnded().isPresent()) {
+                  if (update.to().didSucceed() || update.to().rejectionRemark().isPresent()) {
                     h.createUpdate(
                             """
   UPDATE import_request SET
@@ -635,7 +635,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                 }));
   }
 
-  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportRefreshRequest> requests) {
+  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportAttemptRequest> requests) {
     checkArgument(
         requests.stream().allMatch(r -> r.vendor() == Vendor.HOSTFULLY),
         "only Hostfully vendor is supported: {}",
@@ -655,7 +655,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
               VALUES (:id, :vendor, :vendor_key, :kooptian_id)
               ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
               """);
-                  for (ImportRefreshRequest r : requests) {
+                  for (ImportAttemptRequest r : requests) {
                     if (unfinished.contains(r.credentialsHostfully())) {
                       logger.atWarning().log(
                           "not inserting refresh request %s because an import is already in"
@@ -675,7 +675,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
   }
 
   public class WithAdmin {
-    public void destroyRequestIfPresent(ImportRequest request) {
+    public void destroyRequestIfPresent(ImportSpec request) {
       jdbi.useHandle(
           z ->
               z.useTransaction(
@@ -700,7 +700,7 @@ DELETE FROM vendor_import_state WHERE vendor = :vendor AND vendor_key = :vendor_
                   }));
     }
 
-    public void createRequest(ImportRequest request) {
+    public void createRequest(ImportSpec request) {
       jdbi.useHandle(
           h ->
               h.createUpdate(
@@ -727,7 +727,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
       return getImportRequestHostfully(credentials).flatMap(Ktdb.this::getImportState);
     }
 
-    public Optional<ImportRequest> getImportRequestHostfully(HostfullyCredentials credentials) {
+    public Optional<ImportSpec> getImportRequestHostfully(HostfullyCredentials credentials) {
       return jdbi.withHandle(
           h ->
               h.createQuery(
@@ -737,8 +737,8 @@ SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_
                   .bind("vendor_key", credentials.apiKey())
                   .map(
                       r ->
-                          new ImportRequest(
-                              new ImportRequestId(r.getColumn("id", UUID.class)),
+                          new ImportSpec(
+                              new ImportSpecId(r.getColumn("id", UUID.class)),
                               r.getColumn("created_ts", Instant.class),
                               kooptian,
                               Vendor.HOSTFULLY,
@@ -1403,17 +1403,17 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       return jdbi.withHandle(h -> getRealtyHostfully(h, id));
     }
 
-    public Optional<HostfullyImportBlob> getHostfullyBlob(ImportRequest request) {
+    public Optional<HostfullyImportBlob> getHostfullyBlob(ImportSpec request) {
       return jdbi.withHandle(h -> getImportState(h, request.id()))
           .flatMap(i -> i.state().blobFromHostfully());
     }
   }
 
-  public Optional<ImportState> getImportState(ImportRequest request) {
+  public Optional<ImportState> getImportState(ImportSpec request) {
     return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImportStateRow::state);
   }
 
-  public Optional<ImportState> getImportState(ImportRefreshRequest request) {
+  public Optional<ImportState> getImportState(ImportAttemptRequest request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "only Hostfully is supported");
     return jdbi.withHandle(
             h -> getImportStateByVendorKey(h, request.credentialsHostfully().orElseThrow()))
@@ -1456,7 +1456,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
         .findOne();
   }
 
-  private Optional<ImportStateRow> getImportState(Handle h, ImportRequestId requestId) {
+  private Optional<ImportStateRow> getImportState(Handle h, ImportSpecId requestId) {
     return h.createQuery(
             """
 

@@ -1,7 +1,7 @@
 package com.kooptick.jooptick.integration.endpoint;
 
 import com.google.gson.Gson;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.worthworth.scaffold.common.http.server.Endpoint;
 import com.worthworth.scaffold.common.http.server.Verb;

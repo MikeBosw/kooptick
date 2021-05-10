@@ -12,14 +12,13 @@ import java.util.Optional;
 /** An in-memory-only entity used to track whether anyone is currently working on this import. */
 public record ImportTask(
     TaskAvailability availability,
-    ImportRequest request,
+    ImportSpec request,
     ImportState importState,
     Optional<Instant> waitUntil,
     ImmutableList<ImportTasklet> tasklets,
     VendorFetchHint vendorFetchHint) {
 
-  public ImportTask(
-      ImportRequest request, ImportState importState, VendorFetchHint vendorFetchHint) {
+  public ImportTask(ImportSpec request, ImportState importState, VendorFetchHint vendorFetchHint) {
     this(
         TaskAvailability.AVAILABLE,
         request,

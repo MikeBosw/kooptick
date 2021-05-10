@@ -14,49 +14,49 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-public record ImportRefresh(
-    ImportRefreshRequest request,
-    ImportRefreshState state,
-    ImportRequest target,
+public record ImportAttempt(
+    ImportAttemptRequest request,
+    ImportAttemptState state,
+    ImportSpec target,
     boolean isFirstTimeImport,
     ImmutableList<Instant> acks) {
-  public record ImportRefreshRequest(
+  public record ImportAttemptRequest(
       ImportRefreshRequestId requestId,
       Kooptian kooptian,
       Vendor vendor,
       Optional<HostfullyCredentials> credentialsHostfully) {}
 
   /** @param whenAcked when Jooptick Ignite instance has acked this request. */
-  public record ImportRefreshState(
+  public record ImportAttemptState(
       Instant whenRequested,
       Optional<Instant> whenAcked,
       Optional<Instant> whenEnded,
       boolean didSucceed,
       Optional<String> rejectionRemark) {
 
-    public ImportRefreshState(Instant whenRequested, Instant whenAcked) {
+    public ImportAttemptState(Instant whenRequested, Instant whenAcked) {
       this(
           whenRequested, Optional.ofNullable(whenAcked), Optional.empty(), false, Optional.empty());
     }
 
-    public ImportRefreshState {
+    public ImportAttemptState {
       checkArgument(!(whenAcked.isEmpty() && whenEnded.isPresent()));
       checkArgument(!(whenAcked.isEmpty() && rejectionRemark.isPresent()));
       checkArgument(!(whenEnded.isEmpty() && rejectionRemark.isPresent()));
     }
 
-    public ImportRefreshState withWhenAcked(Instant whenAcked) {
-      return new ImportRefreshState(
+    public ImportAttemptState withWhenAcked(Instant whenAcked) {
+      return new ImportAttemptState(
           whenRequested, Optional.of(whenAcked), whenEnded, didSucceed, rejectionRemark);
     }
 
-    public ImportRefreshState withWhenEnded(Instant whenEnded) {
-      return new ImportRefreshState(
+    public ImportAttemptState withWhenEnded(Instant whenEnded) {
+      return new ImportAttemptState(
           whenRequested, whenAcked, Optional.of(whenEnded), didSucceed, rejectionRemark);
     }
 
-    public ImportRefreshState withRejection(Instant whenTerminated, String rejectionRemark) {
-      return new ImportRefreshState(
+    public ImportAttemptState withRejection(Instant whenTerminated, String rejectionRemark) {
+      return new ImportAttemptState(
           whenRequested,
           whenAcked,
           Optional.of(whenTerminated),
@@ -78,7 +78,7 @@ public record ImportRefresh(
     }
   }
 
-  public record ImportRefreshUpdate(ImportRefresh from, ImportRefreshState to) {
+  public record ImportRefreshUpdate(ImportAttempt from, ImportAttemptState to) {
     public ImportRefreshUpdate {
       checkArgument(to.whenAcked().isPresent());
       checkArgument(from.acks.stream().noneMatch(t -> t.isAfter(to.whenAcked().orElseThrow())));

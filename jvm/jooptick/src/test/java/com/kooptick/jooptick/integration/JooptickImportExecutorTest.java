@@ -17,8 +17,8 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.integration.ImportRequest;
-import com.kooptick.jooptick.entity.integration.ImportRequestState;
+import com.kooptick.jooptick.entity.integration.ImportSpec;
+import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
@@ -45,7 +45,7 @@ class JooptickImportExecutorTest {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final boolean FAIL_AT_FIRST = true;
   private static final boolean DO_NOT_FAIL = false;
-  private static final ImportRequest REQUEST = TestEntities.createRequest(new UUID(0, 0));
+  private static final ImportSpec REQUEST = TestEntities.createRequest(new UUID(0, 0));
   private static final ImportState BLANK_IMPORT_STATE =
       TestEntities.createInProgressImportState(new UUID(0, 0));
 
@@ -82,7 +82,7 @@ class JooptickImportExecutorTest {
   @Test
   void start_stop__success() throws InterruptedException {
     when(ktdb.getUnstartedImports())
-        .thenReturn(ImmutableList.of(new ImportRequestState(REQUEST, BLANK_IMPORT_STATE, false)))
+        .thenReturn(ImmutableList.of(new ImportSpecAndState(REQUEST, BLANK_IMPORT_STATE, false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeIntegrationStepper(new Phases(3), DO_NOT_FAIL);
     scheduler = createScheduler(stepper);
@@ -102,7 +102,7 @@ class JooptickImportExecutorTest {
     when(ktdb.getUnstartedImports())
         .thenReturn(
             ImmutableList.of(
-                new ImportRequestState(
+                new ImportSpecAndState(
                     TestEntities.createRequest(new UUID(0, 0)),
                     TestEntities.createInProgressImportState(new UUID(0, 0)),
                     false)))
@@ -126,7 +126,7 @@ class JooptickImportExecutorTest {
     when(ktdb.getUnstartedImports())
         .thenReturn(
             ImmutableList.of(
-                new ImportRequestState(
+                new ImportSpecAndState(
                     TestEntities.createRequest(new UUID(0, 0)),
                     TestEntities.createInProgressImportState(new UUID(0, 0)),
                     false)))

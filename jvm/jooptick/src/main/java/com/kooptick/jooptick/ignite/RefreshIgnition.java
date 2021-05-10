@@ -1,7 +1,7 @@
 package com.kooptick.jooptick.ignite;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.JooptickImportClient;
 import java.util.concurrent.ExecutorService;
@@ -19,7 +19,7 @@ final class RefreshIgnition {
     httpExecutor = Executors.newCachedThreadPool();
   }
 
-  public void launchJooptick(ImportRefreshRequest request) {
+  public void launchJooptick(ImportAttemptRequest request) {
     httpExecutor.submit(
         () -> {
           ImportSuccess result;

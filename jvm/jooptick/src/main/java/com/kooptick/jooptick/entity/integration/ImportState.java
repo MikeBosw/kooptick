@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 public record ImportState(
-    ImportRequestId requestId,
+    ImportSpecId requestId,
     Long version,
     Vendor vendor,
     String vendorKey,
@@ -31,7 +31,7 @@ public record ImportState(
   }
 
   public ImportState(
-      ImportRequestId requestId,
+      ImportSpecId requestId,
       Long version,
       Vendor vendor,
       String vendorKey,
@@ -58,7 +58,7 @@ public record ImportState(
   }
 
   public static ImportState blank(
-      ImportRequestId requestId, Vendor vendor, String vendorKey, Instant now) {
+      ImportSpecId requestId, Vendor vendor, String vendorKey, Instant now) {
     return new ImportState(
         requestId,
         0L,

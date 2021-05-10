@@ -10,14 +10,14 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import java.time.Instant;
 import java.util.Optional;
 
-public record ImportRequest(
-    ImportRequestId id,
+public record ImportSpec(
+    ImportSpecId id,
     Instant created,
     Kooptian kooptian,
     Vendor vendor,
     Optional<HostfullyCredentials> credentialsHostfully)
-    implements Comparable<ImportRequest> {
-  public ImportRequest {
+    implements Comparable<ImportSpec> {
+  public ImportSpec {
     checkArgument(credentialsHostfully.isPresent() == (vendor == Vendor.HOSTFULLY));
   }
 
@@ -35,7 +35,7 @@ public record ImportRequest(
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    ImportRequest that = (ImportRequest) o;
+    ImportSpec that = (ImportSpec) o;
     return Objects.equal(id, that.id);
   }
 
@@ -45,7 +45,7 @@ public record ImportRequest(
   }
 
   @Override
-  public int compareTo(ImportRequest o) {
+  public int compareTo(ImportSpec o) {
     if (id.equals(o.id())) {
       return 0;
     }

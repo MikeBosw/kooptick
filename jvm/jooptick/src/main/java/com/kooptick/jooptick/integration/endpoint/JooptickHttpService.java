@@ -2,7 +2,7 @@ package com.kooptick.jooptick.integration.endpoint;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Singleton;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.JooptickImportExecutor;
 import com.worthworth.scaffold.common.process.Shutdown;

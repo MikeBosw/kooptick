@@ -15,12 +15,12 @@ import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
-import com.kooptick.jooptick.entity.integration.ImportRefresh;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequest;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshRequestId;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshState;
-import com.kooptick.jooptick.entity.integration.ImportRefresh.ImportRefreshUpdate;
-import com.kooptick.jooptick.entity.integration.ImportRequest;
+import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptState;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
+import com.kooptick.jooptick.entity.integration.ImportSpec;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.entity.integration.ImportStatus;
 import com.kooptick.jooptick.entity.integration.ImportSuccess;
@@ -65,7 +65,7 @@ public final class JooptickImportExecutor {
   private static final int TASKLET_RUNNER_COUNT = 8;
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
-  private final ConcurrentMap<ImportRequest, PersistableImportState> stateToPersistByRequest;
+  private final ConcurrentMap<ImportSpec, PersistableImportState> stateToPersistByRequest;
   private final ExecutorService importExecutor;
   private final ExecutorService importDbWriter;
   private final ImmutableMap<Vendor, IntegrationStepper> stepperByVendor;
@@ -404,7 +404,7 @@ public final class JooptickImportExecutor {
 
   /** Performs the next step this task needs. Does not update the task's status in the database. */
   private ImportTaskTransformer runTaskletAndGetTransformer(
-      ImportRequest request, ImportTasklet tasklet) {
+      ImportSpec request, ImportTasklet tasklet) {
     logger.atInfo().log(
         "%s is running this tasklet: %s", Thread.currentThread().getName(), tasklet.name());
     ImportTasklet.ImportStateTransformer transformer;
@@ -435,9 +435,7 @@ public final class JooptickImportExecutor {
   }
 
   private ImportTaskTransformer getSuccessTransformer(
-      ImportRequest request,
-      ImportTasklet tasklet,
-      ImportTasklet.ImportStateTransformer transformer) {
+      ImportSpec request, ImportTasklet tasklet, ImportTasklet.ImportStateTransformer transformer) {
     return task -> {
       if (task.importState().status() == ImportStatus.TERMINATED) {
         logger.atInfo().atMostEvery(1, TimeUnit.SECONDS).log(
@@ -483,7 +481,7 @@ public final class JooptickImportExecutor {
   }
 
   private ImportTaskTransformer getErrorTransformer(
-      ImportRequest request, ImportTasklet tasklet, Exception e) {
+      ImportSpec request, ImportTasklet tasklet, Exception e) {
     if (e instanceof MichaelException me) {
       adminNotifier.send(new Alert(me.getKey(), me.getDetail()));
     } else if (e instanceof ReadableException he) {
@@ -535,7 +533,7 @@ public final class JooptickImportExecutor {
   }
 
   @VisibleForTesting
-  static AlertKey createFailureNotificationKey(ImportRequest request) {
+  static AlertKey createFailureNotificationKey(ImportSpec request) {
     return AlertKey.of(
         "import %s failed for %s".formatted(request.id().value(), request.kooptian().username()));
   }
@@ -556,16 +554,16 @@ public final class JooptickImportExecutor {
             () -> {
               while (true) {
                 try {
-                  for (Map.Entry<ImportRequest, PersistableImportState> entry :
+                  for (Map.Entry<ImportSpec, PersistableImportState> entry :
                       stateToPersistByRequest.entrySet()) {
-                    ImportRequest importRequest = entry.getKey();
+                    ImportSpec importSpec = entry.getKey();
                     PersistableImportState pis = entry.getValue();
                     ImportState stateToPersist = pis.state();
                     if (!pis.persisted()) {
                       persistPersistently(stateToPersist);
                       // mark this state as persisted (if it's still the latest state... else no-op)
                       stateToPersistByRequest.compute(
-                          importRequest,
+                          importSpec,
                           (ignored, someState) -> {
                             if (someState == null) {
                               return pis.withPersisted();
@@ -655,7 +653,7 @@ public final class JooptickImportExecutor {
   }
 
   public ImportSuccess runRequest(ImportRefreshRequestId requestId) {
-    ImportRefresh refresh =
+    ImportAttempt refresh =
         db.getRefresh(requestId)
             .orElseThrow(() -> ClientException.saying("no such refresh request: %s", requestId));
     Optional<Instant> whenAcked = refresh.state().whenAcked();
@@ -663,10 +661,10 @@ public final class JooptickImportExecutor {
       // this request isn't sanctioned and shouldn't have been requested yet. probably a bug.
       throw ClientException.saying("Jooptick Ignite has not yet acked %s", requestId);
     }
-    ImportRefreshRequest request = refresh.request();
-    ImportRefreshState state = refresh.state();
+    ImportAttemptRequest request = refresh.request();
+    ImportAttemptState state = refresh.state();
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
-    final ImportRequest target = refresh.target();
+    final ImportSpec target = refresh.target();
     if (db.isImportInProgress(target)) {
       // this should absolutely never happen - it means that somehow an import was started for
       // these credentials via some mechanism other than the logic inside this method, or that
@@ -691,7 +689,7 @@ public final class JooptickImportExecutor {
   /**
    * Returns the import's final state, or {@link Optional#empty()} if the import did not terminate.
    */
-  private Optional<ImportState> runAndAwait(ImportRequest target, boolean isRerun) {
+  private Optional<ImportState> runAndAwait(ImportSpec target, boolean isRerun) {
     Optional<ImportState> lastState = db.getImportState(target);
     CountDownLatch finished = new CountDownLatch(1);
     AtomicReference<ImportState> termination = new AtomicReference<>();
@@ -722,7 +720,7 @@ public final class JooptickImportExecutor {
     return Optional.ofNullable(termination.get());
   }
 
-  private void enqueue(ImportRequest request, ImportState state, boolean isRerun) {
+  private void enqueue(ImportSpec request, ImportState state, boolean isRerun) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
     // level means we have a race condition. such logic really should live inside Jooptick Ignite.
