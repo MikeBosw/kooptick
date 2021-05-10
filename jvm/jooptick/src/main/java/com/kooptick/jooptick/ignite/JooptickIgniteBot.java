@@ -6,10 +6,10 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptState;
 import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.Request;
+import com.kooptick.jooptick.entity.integration.ImportAttempt.State;
 import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
 import com.kooptick.jooptick.entity.integration.ImportState;
 import com.kooptick.jooptick.ignite.RefreshLimiter.RefreshRejection;
@@ -126,13 +126,13 @@ public final class JooptickIgniteBot {
   }
 
   private void enqueueRegularRefreshes() {
-    ImmutableList<ImportAttemptRequest> overdue =
+    ImmutableList<Request> overdue =
         ktdb.getLiteImportsTerminatedBefore(clock.ago(Duration.ofHours(12))).stream()
             .filter(ImportSpecAndState::succeededEver)
             .map(ImportSpecAndState::request)
             .map(
                 r ->
-                    new ImportAttemptRequest(
+                    new Request(
                         new ImportRefreshRequestId(UUID.randomUUID()),
                         r.kooptian(),
                         r.vendor(),
@@ -148,8 +148,8 @@ public final class JooptickIgniteBot {
 
   private void handleRefresh(ImportAttempt refresh) {
     Instant now = clock.rightNow();
-    ImportAttemptRequest request = refresh.request();
-    ImportAttemptState state = refresh.state();
+    Request request = refresh.request();
+    State state = refresh.state();
     if (state.whenEnded().isPresent()) {
       return;
     }
@@ -196,7 +196,7 @@ public final class JooptickIgniteBot {
     } else {
       resurrection = false;
     }
-    ImportAttemptState stateWithAck = state.withWhenAcked(now);
+    State stateWithAck = state.withWhenAcked(now);
     RefreshRejection rejection = limiter.canRefresh(refresh.acks());
     if (rejection.isPresent()) {
       ktdb.updateRefreshState(

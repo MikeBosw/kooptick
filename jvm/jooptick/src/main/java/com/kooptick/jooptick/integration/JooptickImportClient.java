@@ -53,7 +53,7 @@ public final class JooptickImportClient {
     logger.atInfo().log("started, and connectivity confirmed");
   }
 
-  public ImportSuccess refresh(ImportAttempt.ImportAttemptRequest request) {
+  public ImportSuccess refresh(ImportAttempt.Request request) {
     JooptickResponse response = request(request.requestId(), JooptickHttp.class);
     if (response.status() != 200) {
       return ImportSuccess.NON_SUCCESS;

@@ -34,8 +34,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptState;
 import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
@@ -142,7 +140,7 @@ public final class Ktdb {
               HostfullyCredentials credentials =
                   new HostfullyCredentials(r.getColumn("vendor_key", String.class));
               return new ImportAttempt(
-                  new ImportAttemptRequest(
+                  new ImportAttempt.Request(
                       new ImportRefreshRequestId(r.getColumn("id", UUID.class)),
                       kooptian,
                       Vendor.HOSTFULLY,
@@ -150,7 +148,7 @@ public final class Ktdb {
                       r.getColumn("requested_by_ignite", Boolean.class)
                           ? ImportAttempt.Origin.IGNITE
                           : ImportAttempt.Origin.KOOPTIAN),
-                  new ImportAttemptState(
+                  new ImportAttempt.State(
                       r.getColumn("when_requested", Instant.class),
                       r.getColumn("when_acknowledged", Instant.class)),
                   new ImportSpec(
@@ -638,7 +636,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                 }));
   }
 
-  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportAttemptRequest> requests) {
+  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportAttempt.Request> requests) {
     checkArgument(
         requests.stream().allMatch(r -> r.vendor() == Vendor.HOSTFULLY),
         "only Hostfully vendor is supported: {}",
@@ -658,7 +656,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
               VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
               ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
               """);
-                  for (ImportAttemptRequest r : requests) {
+                  for (ImportAttempt.Request r : requests) {
                     if (unfinished.contains(r.credentialsHostfully())) {
                       logger.atWarning().log(
                           "not inserting refresh request %s because an import is already in"
@@ -1419,7 +1417,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImportStateRow::state);
   }
 
-  public Optional<ImportState> getImportState(ImportAttemptRequest request) {
+  public Optional<ImportState> getImportState(ImportAttempt.Request request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "only Hostfully is supported");
     return jdbi.withHandle(
             h -> getImportStateByVendorKey(h, request.credentialsHostfully().orElseThrow()))

@@ -16,8 +16,6 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptState;
 import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshRequestId;
 import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportRefreshUpdate;
 import com.kooptick.jooptick.entity.integration.ImportSpec;
@@ -661,8 +659,8 @@ public final class JooptickImportExecutor {
       // this request isn't sanctioned and shouldn't have been requested yet. probably a bug.
       throw ClientException.saying("Jooptick Ignite has not yet acked %s", requestId);
     }
-    ImportAttemptRequest request = refresh.request();
-    ImportAttemptState state = refresh.state();
+    ImportAttempt.Request request = refresh.request();
+    ImportAttempt.State state = refresh.state();
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
     final ImportSpec target = refresh.target();
     if (db.isImportInProgress(target)) {

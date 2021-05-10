@@ -23,7 +23,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportAttempt.ImportAttemptRequest;
 import com.kooptick.jooptick.entity.integration.ImportHistory;
 import com.kooptick.jooptick.entity.integration.ImportSpec;
 import com.kooptick.jooptick.entity.integration.ImportSpecId;
@@ -51,16 +50,16 @@ public final class TestEntities {
   public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
 
-  public static final ImportAttemptRequest REFRESH_REQUEST =
-      new ImportAttemptRequest(
+  public static final ImportAttempt.Request REFRESH_REQUEST =
+      new ImportAttempt.Request(
           new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_0),
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY),
           ImportAttempt.Origin.KOOPTIAN);
 
-  public static final ImportAttemptRequest REFRESH_REQUEST_2 =
-      new ImportAttemptRequest(
+  public static final ImportAttempt.Request REFRESH_REQUEST_2 =
+      new ImportAttempt.Request(
           new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_1),
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
