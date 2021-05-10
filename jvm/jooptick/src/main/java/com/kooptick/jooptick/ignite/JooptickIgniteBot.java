@@ -136,7 +136,8 @@ public final class JooptickIgniteBot {
                         new ImportRefreshRequestId(UUID.randomUUID()),
                         r.kooptian(),
                         r.vendor(),
-                        r.credentialsHostfully()))
+                        r.credentialsHostfully(),
+                        ImportAttempt.Origin.IGNITE))
             .collect(toImmutableList());
     ktdb.insertRefreshRequestsIfAbsent(overdue);
   }

@@ -56,14 +56,16 @@ public final class TestEntities {
           new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_0),
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
-          Optional.of(HOSTFULLY_API_KEY));
+          Optional.of(HOSTFULLY_API_KEY),
+          ImportAttempt.Origin.KOOPTIAN);
 
   public static final ImportAttemptRequest REFRESH_REQUEST_2 =
       new ImportAttemptRequest(
           new ImportAttempt.ImportRefreshRequestId(TestEntities.UUID_1),
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
-          Optional.of(HOSTFULLY_API_KEY_2));
+          Optional.of(HOSTFULLY_API_KEY_2),
+          ImportAttempt.Origin.KOOPTIAN);
 
   public static final Client CLIENT =
       new Client(

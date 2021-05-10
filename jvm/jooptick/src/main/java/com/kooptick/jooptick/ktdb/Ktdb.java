@@ -146,7 +146,10 @@ public final class Ktdb {
                       new ImportRefreshRequestId(r.getColumn("id", UUID.class)),
                       kooptian,
                       Vendor.HOSTFULLY,
-                      Optional.of(credentials)),
+                      Optional.of(credentials),
+                      r.getColumn("requested_by_ignite", Boolean.class)
+                          ? ImportAttempt.Origin.IGNITE
+                          : ImportAttempt.Origin.KOOPTIAN),
                   new ImportAttemptState(
                       r.getColumn("when_requested", Instant.class),
                       r.getColumn("when_acknowledged", Instant.class)),
@@ -651,8 +654,8 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                   PreparedBatch batch =
                       h.prepareBatch(
                           """
-              INSERT INTO import_refresh_request (id, vendor, vendor_key, kooptian_id)
-              VALUES (:id, :vendor, :vendor_key, :kooptian_id)
+              INSERT INTO import_refresh_request (id, vendor, vendor_key, kooptian_id, requested_by_ignite)
+              VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
               ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
               """);
                   for (ImportAttemptRequest r : requests) {
@@ -668,6 +671,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                         .bind("vendor", r.vendor().toString().toLowerCase())
                         .bind("vendor_key", r.credentialsHostfully().orElseThrow().apiKey())
                         .bind("kooptian_id", r.kooptian().id())
+                        .bind("requested_by_ignite", r.origin() == ImportAttempt.Origin.IGNITE)
                         .add();
                   }
                   batch.execute();
@@ -875,6 +879,8 @@ ON CONFLICT (id) DO UPDATE SET management_rate = :management_rate
                       PreparedBatch realtyInsertBatch =
                           t.prepareBatch(
                               """
+-- there is a stored procedure that inserts the missing hostfully_revision column for us.
+-- noinspection SqlInsertValues
 INSERT INTO realty (
 id,
 kooptian_id,

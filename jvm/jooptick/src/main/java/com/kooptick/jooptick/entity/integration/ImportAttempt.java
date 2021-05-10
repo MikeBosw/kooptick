@@ -20,11 +20,17 @@ public record ImportAttempt(
     ImportSpec target,
     boolean isFirstTimeImport,
     ImmutableList<Instant> acks) {
+  public enum Origin {
+    KOOPTIAN,
+    IGNITE
+  }
+
   public record ImportAttemptRequest(
       ImportRefreshRequestId requestId,
       Kooptian kooptian,
       Vendor vendor,
-      Optional<HostfullyCredentials> credentialsHostfully) {}
+      Optional<HostfullyCredentials> credentialsHostfully,
+      Origin origin) {}
 
   /** @param whenAcked when Jooptick Ignite instance has acked this request. */
   public record ImportAttemptState(
