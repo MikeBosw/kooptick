@@ -6,12 +6,17 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
-import com.kooptick.jooptick.integration.JooptickImportClient;
+import com.kooptick.jooptick.integration.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
+import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -46,43 +51,40 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
 @Singleton
 public final class JooptickIgniteBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private final ExecutorService importCleaner;
   private final ScheduledExecutorService requestPollExecutor;
   private final ScheduledExecutorService autoRefreshExecutor;
   private final Ktdb ktdb;
   private final WallClock clock;
   private final GcpAuth auth;
-  private final JooptickImportClient jooptick;
+  private final JooptickHttpClient jooptick;
   private final AttemptOverseer overseer;
+  private volatile boolean cleanedUp;
+  private final Shutdown shutdown;
 
   @Inject
   JooptickIgniteBot(
       Ktdb ktdb,
       WallClock clock,
       GcpAuth auth,
-      JooptickImportClient jooptick,
-      AttemptOverseer overseer) {
+      JooptickHttpClient jooptick,
+      AttemptOverseer overseer,
+      Shutdown shutdown) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.auth = auth;
     this.jooptick = jooptick;
     this.overseer = overseer;
+    this.shutdown = shutdown;
+    importCleaner = Executors.newSingleThreadExecutor(r -> new Thread(r, "import-cleaner"));
     requestPollExecutor =
-        Executors.newSingleThreadScheduledExecutor(
-            r -> {
-              Thread thread = new Thread(r);
-              thread.setName("request-poll");
-              return thread;
-            });
+        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "request-poll"));
     autoRefreshExecutor =
-        Executors.newSingleThreadScheduledExecutor(
-            r -> {
-              Thread thread = new Thread(r);
-              thread.setName("import-auto-refresh");
-              return thread;
-            });
+        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "import-auto-refresh"));
   }
 
   public void start() {
+    importCleaner.submit(this::cleanUpImportsSafely);
     requestPollExecutor.scheduleWithFixedDelay(
         this::pollRefreshRequestsSafely, 0, 1, TimeUnit.SECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
@@ -92,9 +94,57 @@ public final class JooptickIgniteBot {
     logger.atInfo().log("started Jooptick Ignite");
   }
 
+  private void cleanUpImportsSafely() {
+    try {
+      cleanUpImports();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("initiating shutdown because clean-up failed");
+      shutdown.initiate();
+    }
+  }
+
+  private void cleanUpImports() {
+    ImmutableList<ImportAttempt> attempts = ktdb.getImportAttempts();
+    Optional<Instant> maxDeadline =
+        attempts.stream()
+            .map(a -> a.state().deadline())
+            .filter(Optional::isPresent)
+            .map(Optional::get)
+            .max(Comparator.naturalOrder());
+    if (maxDeadline.isPresent()) {
+      if (maxDeadline.get().isAfter(clock.rightNow())) {
+        Duration waitTime = Duration.between(clock.rightNow(), maxDeadline.get().plusSeconds(3));
+        logger.atInfo().log("waiting %s to clean up stale imports and import attempts");
+        try {
+          Thread.sleep(waitTime.toMillis());
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new RuntimeException("interrupted when trying to clean up import state");
+        }
+      }
+    }
+    ktdb.getImportAttempts().stream()
+        .filter(a -> a.state().whenEnded().isEmpty())
+        .forEach(
+            attempt -> {
+              logger.atInfo().log("marking overdue import attempt as terminated: %s", attempt);
+              ktdb.updateAttemptState(
+                  new ImportAttempt.Update(
+                      attempt, attempt.state().withWhenEnded(clock.rightNow())));
+            });
+    ktdb.getUnderwayImports()
+        .forEach(
+            integration -> {
+              logger.atInfo().log("marking overdue import as terminated: %s", integration);
+              ktdb.updateImport(integration.state().withFailure("timed out"));
+            });
+    logger.atInfo().log("clean-up is complete; ready to service requests");
+    cleanedUp = true;
+  }
+
   private void enqueueRegularRefreshesSafely() {
     try {
-      enqueueRegularRefreshes();
+      enqueueRefreshAttempts();
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("error enqueuing auto-refreshes");
     }
@@ -108,7 +158,10 @@ public final class JooptickIgniteBot {
     }
   }
 
-  private void enqueueRegularRefreshes() {
+  private void enqueueRefreshAttempts() {
+    if (!cleanedUp) {
+      return;
+    }
     ImmutableList<ImportAttempt.Request> overdue =
         ktdb.getLiteImportsTerminatedBefore(clock.ago(Duration.ofHours(12))).stream()
             .filter(ImportSpecAndState::succeededEver)
@@ -126,7 +179,12 @@ public final class JooptickIgniteBot {
   }
 
   private void pollAndHandleAll() {
-    ktdb.getRefreshes().forEach(overseer::handleAttempt);
+    if (!cleanedUp) {
+      return;
+    }
+    ktdb.getImportAttempts().stream()
+        .filter(a -> a.state().whenEnded().isEmpty())
+        .forEach(overseer::handleAttempt);
   }
 
   public void stop() {}

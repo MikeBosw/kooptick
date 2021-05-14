@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.integration;
+package com.kooptick.jooptick.integration.endpoint.client;
 
 import static com.google.common.base.Preconditions.checkState;
 
@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.integration.endpoint.JooptickHttp;
+import com.kooptick.jooptick.integration.endpoint.entity.JooptickRequest;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -21,27 +22,28 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 import javax.inject.Inject;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
-public final class JooptickImportClient {
+public final class JooptickHttpClient {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @FlagInfo(name = "jooptick_url", help = "the URL of the Jooptick service")
   private static final Flag<String> JOOPTICK_URL =
       Flagz.valueOf("").withValidator(s -> !s.isBlank());
 
-  private record JooptickResponse(String body, int status) {}
+  private record Response(String body, int status) {}
 
   private final HttpClient http;
   private final GcpAuth auth;
   private final Gson gson;
 
   @Inject
-  JooptickImportClient(HttpClient http, GcpAuth auth, Gson gson) {
+  JooptickHttpClient(HttpClient http, GcpAuth auth, Gson gson) {
     this.http = http;
     this.auth = auth;
     this.gson = gson;
@@ -53,8 +55,9 @@ public final class JooptickImportClient {
     logger.atInfo().log("started, and connectivity confirmed");
   }
 
-  public Optional<ImportAttempt.Result> refresh(ImportAttempt.Request request) {
-    JooptickResponse response = request(request.requestId(), JooptickHttp.class);
+  public Optional<ImportAttempt.Result> refresh(ImportAttempt.Request request, Instant timeout) {
+    Response response =
+        request(new JooptickRequest(request.requestId(), timeout), JooptickHttp.class);
     if (response.status() != 200) {
       return Optional.empty();
     }
@@ -62,11 +65,11 @@ public final class JooptickImportClient {
   }
 
   public Echo echo(Echo message) {
-    JooptickResponse response = request(message, EchoHttp.class);
+    Response response = request(message, EchoHttp.class);
     return gson.fromJson(response.body(), Echo.class);
   }
 
-  private JooptickResponse request(Object content, Class<? extends Endpoint> endpoint) {
+  private Response request(Object content, Class<? extends Endpoint> endpoint) {
     checkState(!JOOPTICK_URL.get().isBlank(), "must specify --jooptick_url");
     HttpResponse<String> response;
     try {
@@ -91,13 +94,13 @@ public final class JooptickImportClient {
       logger.atFine().log(
           "%s(%s) returned an HTTP 200: %s", endpoint.getSimpleName(), content, response.body());
     }
-    return new JooptickResponse(response.body(), response.statusCode());
+    return new Response(response.body(), response.statusCode());
   }
 
   public static void main(String[] args) {
     Flags.initFlagz(args);
     Injector injector = Modules.injector(Env.PROD, App.CLI_TOOL);
     injector.getInstance(GcpAuth.class).init();
-    injector.getInstance(JooptickImportClient.class).echo(new Echo("hello, world"));
+    injector.getInstance(JooptickHttpClient.class).echo(new Echo("hello, world"));
   }
 }

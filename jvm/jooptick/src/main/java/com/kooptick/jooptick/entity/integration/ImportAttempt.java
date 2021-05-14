@@ -32,46 +32,71 @@ public record ImportAttempt(
       Optional<HostfullyCredentials> credentialsHostfully,
       Origin origin) {}
 
-  public record Result(ImportStatus status, ImportSuccess success) {
+  public enum Status {
+    NOT_STARTED,
+    MORE_TO_DO,
+    TERMINAL,
+  }
+
+  public enum ServiceProblem {
+    NONE,
+    TEMPORARILY_UNAVAILABLE,
+    TIMEOUT_TOO_TIGHT,
+    BUG,
+  }
+
+  public record Result(
+      Status status, ServiceProblem serviceProblem, Optional<ImportSuccess> success) {
     public Result {
-      checkArgument(!(success == ImportSuccess.SUCCESS && status != ImportStatus.TERMINATED));
-      checkArgument(status != ImportStatus.NOT_YET_STARTED);
+      // if this attempt is in a non-terminal state, we can't have succeeded.
+      checkArgument(status == Status.TERMINAL || success.orElse(null) != ImportSuccess.SUCCESS);
     }
   }
 
-  /** @param whenAcked when Jooptick Ignite instance has acked this request. */
   public record State(
       Instant whenRequested,
-      Optional<Instant> whenAcked,
+      Optional<Instant> whenAckedByIgnite,
+      Optional<Instant> deadline,
       Optional<Instant> whenEnded,
       boolean didSucceed,
       Optional<String> rejectionRemark) {
 
-    public State(Instant whenRequested, Instant whenAcked) {
-      this(
-          whenRequested, Optional.ofNullable(whenAcked), Optional.empty(), false, Optional.empty());
+    public State(Instant whenRequested, Optional<Instant> whenAcked, Optional<Instant> deadline) {
+      this(whenRequested, whenAcked, deadline, Optional.empty(), false, Optional.empty());
     }
 
     public State {
-      checkArgument(!(whenAcked.isEmpty() && whenEnded.isPresent()));
-      checkArgument(!(whenAcked.isEmpty() && rejectionRemark.isPresent()));
+      checkArgument(!(whenAckedByIgnite.isEmpty() && whenEnded.isPresent()));
+      checkArgument(!(whenAckedByIgnite.isEmpty() && rejectionRemark.isPresent()));
+      checkArgument(!(whenAckedByIgnite.isPresent() && deadline.isEmpty()));
       checkArgument(!(whenEnded.isEmpty() && rejectionRemark.isPresent()));
     }
 
-    public State withWhenAcked(Instant whenAcked) {
+    public State withWhenAcked(Instant whenAcked, Instant deadline) {
       return new State(
-          whenRequested, Optional.of(whenAcked), whenEnded, didSucceed, rejectionRemark);
+          whenRequested,
+          Optional.of(whenAcked),
+          Optional.of(deadline),
+          whenEnded,
+          didSucceed,
+          rejectionRemark);
     }
 
     public State withWhenEnded(Instant whenEnded) {
       return new State(
-          whenRequested, whenAcked, Optional.of(whenEnded), didSucceed, rejectionRemark);
+          whenRequested,
+          whenAckedByIgnite,
+          deadline,
+          Optional.of(whenEnded),
+          didSucceed,
+          rejectionRemark);
     }
 
     public State withRejection(Instant whenTerminated, String rejectionRemark) {
       return new State(
           whenRequested,
-          whenAcked,
+          whenAckedByIgnite,
+          deadline,
           Optional.of(whenTerminated),
           didSucceed,
           Optional.of(rejectionRemark));
@@ -92,12 +117,13 @@ public record ImportAttempt(
 
   public record Update(ImportAttempt from, State to) {
     public Update {
-      checkArgument(to.whenAcked().isPresent());
-      checkArgument(from.acks.stream().noneMatch(t -> t.isAfter(to.whenAcked().orElseThrow())));
+      checkArgument(to.whenAckedByIgnite().isPresent());
+      checkArgument(
+          from.acks.stream().noneMatch(t -> t.isAfter(to.whenAckedByIgnite().orElseThrow())));
     }
 
     public ImmutableList<Instant> getAckHistory(Duration maxHistorySpan) {
-      Instant now = to.whenAcked().orElseThrow();
+      Instant now = to.whenAckedByIgnite().orElseThrow();
       return Stream.concat(
               from.acks().stream().filter(t -> t.isAfter(now.minus(maxHistorySpan))),
               Stream.of(now))

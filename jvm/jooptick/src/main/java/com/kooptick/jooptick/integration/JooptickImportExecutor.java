@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -14,7 +15,6 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.event.ImportTerminated;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.entity.integration.ImportSpec;
 import com.kooptick.jooptick.entity.integration.ImportState;
@@ -24,6 +24,7 @@ import com.kooptick.jooptick.entity.integration.ImportTask;
 import com.kooptick.jooptick.entity.integration.ImportTask.TaskAvailability;
 import com.kooptick.jooptick.entity.integration.ImportTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.integration.ImportTasklet;
+import com.kooptick.jooptick.integration.entity.ImportTerminated;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
 import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
@@ -62,9 +63,11 @@ public final class JooptickImportExecutor {
   private static final int MAX_TASK_FAILURES = 16;
   private final Ktdb db;
   private final ConcurrentMap<ImportSpec, PersistableImportState> stateToPersistByRequest;
+  private final AtomicReference<ImportState> lastPersisted;
   private final ExecutorService importExecutor;
   private final ExecutorService importDbWriter;
   private final ImmutableMap<Vendor, IntegrationStepper> stepperByVendor;
+  private final AtomicReference<Instant> taskTimeout;
   private final AtomicReference<ImportTask> taskState;
   private final KooptianNotifier kooptianNotifier;
   private final AdminNotifier adminNotifier;
@@ -110,6 +113,7 @@ public final class JooptickImportExecutor {
               return t;
             });
     stateToPersistByRequest = Maps.newConcurrentMap();
+    lastPersisted = new AtomicReference<>();
     importDbWriter =
         Executors.newSingleThreadExecutor(
             r -> {
@@ -120,6 +124,7 @@ public final class JooptickImportExecutor {
             });
     everyLoop = new ConcurrentLinkedQueue<>();
     taskState = new AtomicReference<>();
+    taskTimeout = new AtomicReference<>();
   }
 
   public void start() {
@@ -144,8 +149,18 @@ public final class JooptickImportExecutor {
                           workerId, taskState.get());
                       break;
                     }
+                    // hideous though it is, I'm duplicating these four lines before and after the
+                    // waitForImportWork in case of some issue with locking.
+                    if (taskTimeout.get() != null && clock.rightNow().isAfter(taskTimeout.get())) {
+                      logger.atInfo().log("worker %s exiting due to timeout", workerId);
+                      break;
+                    }
                     if (shouldSleepUntilWork) {
                       waitForImportWork();
+                    }
+                    if (taskTimeout.get() != null && clock.rightNow().isAfter(taskTimeout.get())) {
+                      logger.atInfo().log("worker %s exiting due to timeout", workerId);
+                      break;
                     }
                     // spending of CPU cycles is opt-in, not opt-out. our assumption is that there
                     // is no point iterating again until notified of further work to do. when we
@@ -156,7 +171,6 @@ public final class JooptickImportExecutor {
                       // there are no imports pending, or they are being handled by other threads.
                       continue;
                     }
-
                     ImportTask task;
                     {
                       // this whole block is a terrible hack to get past some race condition where
@@ -189,7 +203,6 @@ public final class JooptickImportExecutor {
                         taskState.updateAndGet(t -> t.withAvailability(TaskAvailability.AVAILABLE));
                       }
                     }
-
                     if (task.tasklets().isEmpty()) {
                       // This import is waiting for us to give it its next batch of tasklets.
                       ImmutableList.Builder<ImportTasklet> nextStepsBuilder =
@@ -545,10 +558,16 @@ public final class JooptickImportExecutor {
 
   @SuppressWarnings("BusyWait")
   private void persistForever() {
+    checkState(taskTimeout.get() != null, "need to set a timeout first");
     everyLoop.add(
         this.importDbWriter.submit(
             () -> {
               while (true) {
+                if (clock.rightNow().isAfter(taskTimeout.get())) {
+                  logger.atInfo().log("terminating persistence loop due to timeout");
+                  Thread.currentThread().interrupt();
+                  break;
+                }
                 try {
                   for (Map.Entry<ImportSpec, PersistableImportState> entry :
                       stateToPersistByRequest.entrySet()) {
@@ -592,6 +611,13 @@ public final class JooptickImportExecutor {
     while (true) {
       try {
         db.updateImport(importState);
+        lastPersisted.updateAndGet(
+            (otherState) -> {
+              if (otherState.version() > importState.version()) {
+                logger.atSevere().log("it seems like more than one thread is persisting state!");
+              }
+              return importState;
+            });
         break;
       } catch (Exception exception) {
         logger.atSevere().withCause(exception).log(
@@ -602,6 +628,10 @@ public final class JooptickImportExecutor {
   }
 
   private Optional<ImportTask> claimAvailableUnterminatedTask() {
+    // do not start new work if we're within 1 second of the timeout
+    if (clock.rightNow().isAfter(taskTimeout.get().minus(Duration.ofSeconds(1)))) {
+      return Optional.empty();
+    }
     ImportTask taskToClaim = taskState.get();
     if (taskToClaim == null || taskToClaim.availability() != TaskAvailability.AVAILABLE) {
       return Optional.empty();
@@ -648,81 +678,96 @@ public final class JooptickImportExecutor {
     return Optional.of(task);
   }
 
-  public ImportSuccess runRequest(ImportAttempt.RequestId requestId) {
+  public ImportAttempt.Result runRequest(ImportAttempt.RequestId requestId, Instant timeout) {
     ImportAttempt refresh =
-        db.getRefresh(requestId)
+        db.getImportAttempt(requestId)
             .orElseThrow(() -> ClientException.saying("no such refresh request: %s", requestId));
-    Optional<Instant> whenAcked = refresh.state().whenAcked();
+    Optional<Instant> whenAcked = refresh.state().whenAckedByIgnite();
     if (whenAcked.isEmpty()) {
       // this request isn't sanctioned and shouldn't have been requested yet. probably a bug.
       throw ClientException.saying("Jooptick Ignite has not yet acked %s", requestId);
     }
     ImportAttempt.Request request = refresh.request();
-    ImportAttempt.State state = refresh.state();
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
     final ImportSpec target = refresh.target();
     if (db.isImportInProgress(target)) {
-      // this should absolutely never happen - it means that somehow an import was started for
-      // these credentials via some mechanism other than the logic inside this method, or that
-      // a bug in this method's logic is causing double-runs.
-      Instant now = clock.rightNow();
-      db.updateRefreshState(
-          new ImportAttempt.Update(
-              refresh, state.withRejection(now, "Refresh is already underway.")));
-      adminNotifier.send(
-          Alert.builder()
-              .about("duplicate Jooptick one-off launch")
-              .saying("it appears that we've double-launched Jooptick for %s", request.kooptian())
-              .withDebugInfo(request));
-      return ImportSuccess.NON_SUCCESS;
+      logger.atInfo().log("resuming incomplete import: %s", request);
     }
     boolean isRerun = !refresh.isFirstTimeImport();
-    return runAndAwait(target, isRerun)
-        .map(ImportState::successness)
-        .orElse(ImportSuccess.NON_SUCCESS);
+    Optional<ImportState> importState = runAndAwait(target, isRerun, timeout);
+    if (importState.isEmpty()) {
+      logger.atSevere().log("no import state was returned from runAndAwait; request = %s", request);
+      return new ImportAttempt.Result(
+          ImportAttempt.Status.NOT_STARTED, ImportAttempt.ServiceProblem.BUG, Optional.empty());
+    }
+    if (importState.get().status() != ImportStatus.TERMINATED) {
+      return new ImportAttempt.Result(
+          ImportAttempt.Status.MORE_TO_DO, ImportAttempt.ServiceProblem.NONE, Optional.empty());
+    }
+    return new ImportAttempt.Result(
+        ImportAttempt.Status.TERMINAL,
+        ImportAttempt.ServiceProblem.NONE,
+        Optional.of(importState.get().successness()));
   }
 
   /**
    * Returns the import's final state, or {@link Optional#empty()} if the import did not terminate.
    */
-  private Optional<ImportState> runAndAwait(ImportSpec target, boolean isRerun) {
+  private Optional<ImportState> runAndAwait(ImportSpec target, boolean isRerun, Instant timeout) {
     Optional<ImportState> lastState = db.getImportState(target);
     CountDownLatch finished = new CountDownLatch(1);
-    AtomicReference<ImportState> termination = new AtomicReference<>();
     class ImportTerminationListener {
       @Subscribe
       public void onTermination(ImportTerminated event) {
         if (!event.task().request().equals(target)) {
           return;
         }
-        termination.compareAndSet(null, event.task().importState());
         finished.countDown();
       }
     }
     // have to register the listener before we enqueue the import. otherwise, the import could have
     // finished before the listener had the chance to register itself. then we'd wait forever.
     bus.register(new ImportTerminationListener());
-    enqueue(target, lastState.orElseThrow(), isRerun);
+    // also have to wake up if we hit the timeout.
+    Thread signaler =
+        new Thread(
+            () -> {
+              try {
+                Thread.sleep(Duration.between(clock.rightNow(), timeout.plusMillis(10)).toMillis());
+                signalImportWork(ImportWorkerAudience.EVERYONE);
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+              }
+              finished.countDown();
+            },
+            "timeout signaler");
+    signaler.setDaemon(true);
+    signaler.start();
+    enqueue(target, lastState.orElseThrow(), isRerun, timeout);
     try {
       finished.await();
-      while (!stateToPersistByRequest.get(target).persisted()) {
-        logger.atInfo().log("import finished, now waiting for results to be persisted");
+      while (clock.rightNow().isBefore(timeout)
+          && !stateToPersistByRequest.get(target).persisted()) {
+        logger.atInfo().log("import ceased, now waiting for results to be persisted");
         //noinspection BusyWait
         Thread.sleep(1000);
       }
+      // give the database some buffer to persist the final state
+      Thread.sleep(2000);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
-    return Optional.ofNullable(termination.get());
+    return Optional.ofNullable(lastPersisted.get());
   }
 
-  private void enqueue(ImportSpec request, ImportState state, boolean isRerun) {
+  private void enqueue(ImportSpec request, ImportState state, boolean isRerun, Instant timeout) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
     // level means we have a race condition. such logic really should live inside Jooptick Ignite.
+    boolean timeBoxed = taskTimeout.compareAndSet(null, timeout);
     boolean enqueued =
         taskState.compareAndSet(null, new ImportTask(request, state, VendorFetchHint.WITH_FETCH));
-    if (!enqueued) {
+    if (!timeBoxed || !enqueued) {
       throw new IllegalStateException("a task has already been enqueued");
     }
     if (isRerun) {

@@ -91,20 +91,20 @@ public final class Ktdb {
         .equals(ImportStatus.IN_PROGRESS);
   }
 
-  public ImmutableList<ImportAttempt> getRefreshes() {
-    return jdbi.withHandle(h -> getRefreshes(h, Optional.empty()));
+  public ImmutableList<ImportAttempt> getImportAttempts() {
+    return jdbi.withHandle(h -> getImportAttempts(h, Optional.empty()));
   }
 
-  public Optional<ImportAttempt> getRefresh(ImportAttempt.RequestId id) {
-    return jdbi.withHandle(h -> getRefreshes(h, Optional.of(id))).stream().findAny();
+  public Optional<ImportAttempt> getImportAttempt(ImportAttempt.RequestId id) {
+    return jdbi.withHandle(h -> getImportAttempts(h, Optional.of(id))).stream().findAny();
   }
 
-  private ImmutableList<ImportAttempt> getRefreshes(
+  private ImmutableList<ImportAttempt> getImportAttempts(
       Handle h, Optional<ImportAttempt.RequestId> id) {
     String sql =
         """
-        SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, username,
-          role, ir.created_ts as target_created_ts, ir.id as target_id,
+        SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, deadline,
+          username, role, ir.created_ts as target_created_ts, ir.id as target_id,
           irh.when_acknowledged_cumulative, ir.most_recent_attempt_ts
         FROM import_refresh_request r
         INNER JOIN kooptian k on r.kooptian_id = k.id
@@ -149,7 +149,8 @@ public final class Ktdb {
                           : ImportAttempt.Origin.KOOPTIAN),
                   new ImportAttempt.State(
                       r.getColumn("when_requested", Instant.class),
-                      r.getColumn("when_acknowledged", Instant.class)),
+                      Optional.ofNullable(r.getColumn("when_acknowledged", Instant.class)),
+                      Optional.ofNullable(r.getColumn("deadline", Instant.class))),
                   new ImportSpec(
                       new ImportSpecId(r.getColumn("target_id", UUID.class)),
                       r.getColumn("target_created_ts", Instant.class),
@@ -565,14 +566,13 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
    * update's {@link ImportAttempt.Update#from()} state still matches what's in the database.
    * Otherwise, throws a {@link StateOutOfDateException}.
    */
-  public ImportAttempt updateRefreshState(ImportAttempt.Update update)
-      throws StateOutOfDateException {
-    return jdbi.withHandle(
+  public void updateAttemptState(ImportAttempt.Update update) throws StateOutOfDateException {
+    jdbi.useHandle(
         z ->
-            z.inTransaction(
+            z.useTransaction(
                 h -> {
                   ImportAttempt asInDb =
-                      getRefresh(update.from().request().requestId()).orElseThrow();
+                      getImportAttempt(update.from().request().requestId()).orElseThrow();
                   if (!asInDb.state().equals(update.from().state())) {
                     logger.atSevere().log(
                         "will not update refresh state because in-mem state is stale, id: %s",
@@ -593,7 +593,7 @@ did_succeed = :did_succeed
 WHERE id = :id
 """)
                       .bind("id", update.from().request().requestId().value())
-                      .bind("when_acked", update.to().whenAcked())
+                      .bind("when_acked", update.to().whenAckedByIgnite())
                       .bind("when_terminated", update.to().whenEnded())
                       .bind("rejection_remark", update.to().rejectionRemark())
                       .bind("did_succeed", update.to().didSucceed())
@@ -629,9 +629,6 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                               .map(Instant::toEpochMilli)
                               .collect(toImmutableList()))
                       .execute();
-                  return getRefreshes(h, Optional.of(update.from().request().requestId())).stream()
-                      .findAny()
-                      .orElseThrow();
                 }));
   }
 

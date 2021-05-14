@@ -655,9 +655,9 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
   void insertRefreshRequestsIfAbsent__success() {
     ktdbAll.insertRefreshRequestsIfAbsent(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
 
-    ImmutableList<ImportAttempt> refreshes = ktdbAll.getRefreshes();
+    ImmutableList<ImportAttempt> refreshes = ktdbAll.getImportAttempts();
     Optional<ImportAttempt> refresh =
-        ktdbAll.getRefresh(TestEntities.REFRESH_REQUEST_2.requestId());
+        ktdbAll.getImportAttempt(TestEntities.REFRESH_REQUEST_2.requestId());
 
     assertThat(refreshes.stream().map(ImportAttempt::request).collect(toImmutableList()))
         .containsExactlyElementsIn(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
@@ -665,7 +665,9 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
     assertThat(
             refreshes.stream().collect(toImmutableMap(r1 -> r1, ImportAttempt::isFirstTimeImport)))
         .containsExactlyEntriesIn(refreshes.stream().collect(toImmutableMap(r -> r, r -> true)));
-    assertThat(refreshes.stream().collect(toImmutableMap(r1 -> r1, r -> r.state().whenAcked())))
+    assertThat(
+            refreshes.stream()
+                .collect(toImmutableMap(r1 -> r1, r -> r.state().whenAckedByIgnite())))
         .containsExactlyEntriesIn(
             refreshes.stream().collect(toImmutableMap(r -> r, r -> Optional.empty())));
     assertThat(refreshes.stream().collect(toImmutableMap(r1 -> r1, r -> r.state().whenEnded())))
@@ -681,7 +683,7 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
             TestEntities.REFRESH_REQUEST,
             TestEntities.REFRESH_REQUEST_2));
 
-    ImmutableList<ImportAttempt> refreshes = ktdbAll.getRefreshes();
+    ImmutableList<ImportAttempt> refreshes = ktdbAll.getImportAttempts();
 
     assertThat(refreshes.stream().map(ImportAttempt::request).collect(toImmutableList()))
         .containsExactlyElementsIn(
