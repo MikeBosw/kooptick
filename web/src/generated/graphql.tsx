@@ -6353,6 +6353,7 @@ export enum ImportRefreshHistoryUpdateColumn {
  */
 export type ImportRefreshRequest = {
   readonly __typename?: "import_refresh_request"
+  readonly deadline?: Maybe<Scalars["timestamptz"]>
   readonly did_succeed: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
@@ -6360,6 +6361,7 @@ export type ImportRefreshRequest = {
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
+  readonly needs_resurrection: Scalars["Boolean"]
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly requested_by_ignite: Scalars["Boolean"]
   readonly vendor: Scalars["String"]
@@ -6408,11 +6410,13 @@ export type ImportRefreshRequestBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<Maybe<ImportRefreshRequestBoolExp>>>
   readonly _not?: Maybe<ImportRefreshRequestBoolExp>
   readonly _or?: Maybe<ReadonlyArray<Maybe<ImportRefreshRequestBoolExp>>>
+  readonly deadline?: Maybe<TimestamptzComparisonExp>
   readonly did_succeed?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly import_request?: Maybe<ImportRequestBoolExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly needs_resurrection?: Maybe<BooleanComparisonExp>
   readonly rejection_remark?: Maybe<StringComparisonExp>
   readonly requested_by_ignite?: Maybe<BooleanComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
@@ -6434,11 +6438,13 @@ export enum ImportRefreshRequestConstraint {
 
 /** input type for inserting data into table "import_refresh_request" */
 export type ImportRefreshRequestInsertInput = {
+  readonly deadline?: Maybe<Scalars["timestamptz"]>
   readonly did_succeed?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly import_request?: Maybe<ImportRequestObjRelInsertInput>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly needs_resurrection?: Maybe<Scalars["Boolean"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly requested_by_ignite?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
@@ -6451,6 +6457,7 @@ export type ImportRefreshRequestInsertInput = {
 /** aggregate max on columns */
 export type ImportRefreshRequestMaxFields = {
   readonly __typename?: "import_refresh_request_max_fields"
+  readonly deadline?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
@@ -6463,6 +6470,7 @@ export type ImportRefreshRequestMaxFields = {
 
 /** order by max() on columns of table "import_refresh_request" */
 export type ImportRefreshRequestMaxOrderBy = {
+  readonly deadline?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly rejection_remark?: Maybe<OrderBy>
@@ -6476,6 +6484,7 @@ export type ImportRefreshRequestMaxOrderBy = {
 /** aggregate min on columns */
 export type ImportRefreshRequestMinFields = {
   readonly __typename?: "import_refresh_request_min_fields"
+  readonly deadline?: Maybe<Scalars["timestamptz"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
@@ -6488,6 +6497,7 @@ export type ImportRefreshRequestMinFields = {
 
 /** order by min() on columns of table "import_refresh_request" */
 export type ImportRefreshRequestMinOrderBy = {
+  readonly deadline?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly rejection_remark?: Maybe<OrderBy>
@@ -6522,11 +6532,13 @@ export type ImportRefreshRequestOnConflict = {
 
 /** ordering options when selecting data from "import_refresh_request" */
 export type ImportRefreshRequestOrderBy = {
+  readonly deadline?: Maybe<OrderBy>
   readonly did_succeed?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly import_request?: Maybe<ImportRequestOrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
+  readonly needs_resurrection?: Maybe<OrderBy>
   readonly rejection_remark?: Maybe<OrderBy>
   readonly requested_by_ignite?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
@@ -6544,11 +6556,15 @@ export type ImportRefreshRequestPkColumnsInput = {
 /** select columns of table "import_refresh_request" */
 export enum ImportRefreshRequestSelectColumn {
   /** column name */
+  Deadline = "deadline",
+  /** column name */
   DidSucceed = "did_succeed",
   /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
+  /** column name */
+  NeedsResurrection = "needs_resurrection",
   /** column name */
   RejectionRemark = "rejection_remark",
   /** column name */
@@ -6567,9 +6583,11 @@ export enum ImportRefreshRequestSelectColumn {
 
 /** input type for updating data in table "import_refresh_request" */
 export type ImportRefreshRequestSetInput = {
+  readonly deadline?: Maybe<Scalars["timestamptz"]>
   readonly did_succeed?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly needs_resurrection?: Maybe<Scalars["Boolean"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly requested_by_ignite?: Maybe<Scalars["Boolean"]>
   readonly vendor?: Maybe<Scalars["String"]>
@@ -6582,11 +6600,15 @@ export type ImportRefreshRequestSetInput = {
 /** update columns of table "import_refresh_request" */
 export enum ImportRefreshRequestUpdateColumn {
   /** column name */
+  Deadline = "deadline",
+  /** column name */
   DidSucceed = "did_succeed",
   /** column name */
   Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
+  /** column name */
+  NeedsResurrection = "needs_resurrection",
   /** column name */
   RejectionRemark = "rejection_remark",
   /** column name */
@@ -6622,6 +6644,7 @@ export type ImportRequest = {
   readonly most_recent_succeeded: Scalars["Boolean"]
   readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
   readonly most_recent_terminated: Scalars["Boolean"]
+  readonly most_recent_update_ts: Scalars["timestamptz"]
   readonly past_failures: Scalars["jsonb"]
   readonly vendor: Scalars["String"]
   /** An object relationship */
@@ -6731,6 +6754,7 @@ export type ImportRequestBoolExp = {
   readonly most_recent_succeeded?: Maybe<BooleanComparisonExp>
   readonly most_recent_summary?: Maybe<JsonbComparisonExp>
   readonly most_recent_terminated?: Maybe<BooleanComparisonExp>
+  readonly most_recent_update_ts?: Maybe<TimestamptzComparisonExp>
   readonly past_failures?: Maybe<JsonbComparisonExp>
   readonly vendor?: Maybe<StringComparisonExp>
   readonly vendor_import_state?: Maybe<VendorImportStateBoolExp>
@@ -6780,6 +6804,7 @@ export type ImportRequestInsertInput = {
   readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
   readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
   readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
   readonly past_failures?: Maybe<Scalars["jsonb"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_import_state?: Maybe<VendorImportStateObjRelInsertInput>
@@ -6794,6 +6819,7 @@ export type ImportRequestMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
   readonly version?: Maybe<Scalars["Int"]>
@@ -6805,6 +6831,7 @@ export type ImportRequestMaxOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly most_recent_update_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
   readonly version?: Maybe<OrderBy>
@@ -6817,6 +6844,7 @@ export type ImportRequestMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
   readonly version?: Maybe<Scalars["Int"]>
@@ -6828,6 +6856,7 @@ export type ImportRequestMinOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly most_recent_update_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
   readonly version?: Maybe<OrderBy>
@@ -6866,6 +6895,7 @@ export type ImportRequestOrderBy = {
   readonly most_recent_succeeded?: Maybe<OrderBy>
   readonly most_recent_summary?: Maybe<OrderBy>
   readonly most_recent_terminated?: Maybe<OrderBy>
+  readonly most_recent_update_ts?: Maybe<OrderBy>
   readonly past_failures?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_import_state?: Maybe<VendorImportStateOrderBy>
@@ -6903,6 +6933,8 @@ export enum ImportRequestSelectColumn {
   /** column name */
   MostRecentTerminated = "most_recent_terminated",
   /** column name */
+  MostRecentUpdateTs = "most_recent_update_ts",
+  /** column name */
   PastFailures = "past_failures",
   /** column name */
   Vendor = "vendor",
@@ -6922,6 +6954,7 @@ export type ImportRequestSetInput = {
   readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
   readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
   readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
   readonly past_failures?: Maybe<Scalars["jsonb"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
@@ -6990,6 +7023,8 @@ export enum ImportRequestUpdateColumn {
   MostRecentSummary = "most_recent_summary",
   /** column name */
   MostRecentTerminated = "most_recent_terminated",
+  /** column name */
+  MostRecentUpdateTs = "most_recent_update_ts",
   /** column name */
   PastFailures = "past_failures",
   /** column name */
@@ -16656,6 +16691,7 @@ export type VendorImportState = {
   readonly vendor: Scalars["String"]
   readonly vendor_key: Scalars["String"]
   readonly version: Scalars["Int"]
+  readonly version_ts: Scalars["timestamptz"]
 }
 
 /**
@@ -17059,6 +17095,7 @@ export type VendorImportStateBoolExp = {
   readonly vendor?: Maybe<StringComparisonExp>
   readonly vendor_key?: Maybe<StringComparisonExp>
   readonly version?: Maybe<IntComparisonExp>
+  readonly version_ts?: Maybe<TimestamptzComparisonExp>
 }
 
 /** unique or primary key constraints on table "vendor_import_state" */
@@ -17098,6 +17135,7 @@ export type VendorImportStateInsertInput = {
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
   readonly version?: Maybe<Scalars["Int"]>
+  readonly version_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate max on columns */
@@ -17107,6 +17145,7 @@ export type VendorImportStateMaxFields = {
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
   readonly version?: Maybe<Scalars["Int"]>
+  readonly version_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** order by max() on columns of table "vendor_import_state" */
@@ -17115,6 +17154,7 @@ export type VendorImportStateMaxOrderBy = {
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
   readonly version?: Maybe<OrderBy>
+  readonly version_ts?: Maybe<OrderBy>
 }
 
 /** aggregate min on columns */
@@ -17124,6 +17164,7 @@ export type VendorImportStateMinFields = {
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
   readonly version?: Maybe<Scalars["Int"]>
+  readonly version_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** order by min() on columns of table "vendor_import_state" */
@@ -17132,6 +17173,7 @@ export type VendorImportStateMinOrderBy = {
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
   readonly version?: Maybe<OrderBy>
+  readonly version_ts?: Maybe<OrderBy>
 }
 
 /** response of any mutation on the table "vendor_import_state" */
@@ -17167,6 +17209,7 @@ export type VendorImportStateOrderBy = {
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
   readonly version?: Maybe<OrderBy>
+  readonly version_ts?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: "vendor_import_state" */
@@ -17198,6 +17241,8 @@ export enum VendorImportStateSelectColumn {
   VendorKey = "vendor_key",
   /** column name */
   Version = "version",
+  /** column name */
+  VersionTs = "version_ts",
 }
 
 /** input type for updating data in table "vendor_import_state" */
@@ -17210,6 +17255,7 @@ export type VendorImportStateSetInput = {
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
   readonly version?: Maybe<Scalars["Int"]>
+  readonly version_ts?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate stddev on columns */
@@ -17274,6 +17320,8 @@ export enum VendorImportStateUpdateColumn {
   VendorKey = "vendor_key",
   /** column name */
   Version = "version",
+  /** column name */
+  VersionTs = "version_ts",
 }
 
 /** aggregate var_pop on columns */

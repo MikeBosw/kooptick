@@ -739,6 +739,10 @@
               _eq: X-Hasura-User-Id
         - when_terminated:
             _is_null: false
+        - needs_resurrection:
+            _eq: false
+        - requested_by_ignite:
+            _eq: false
 - table:
     schema: public
     name: import_request
