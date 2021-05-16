@@ -26,7 +26,7 @@ final class AttemptIgnition {
   public void launchJooptick(
       ImportAttempt.Request request,
       Instant timeout,
-      BiConsumer<ImportAttempt.Request, ImportAttempt.Result> callback) {
+      BiConsumer<ImportAttempt.Request, Optional<ImportAttempt.Result>> onResult) {
     httpExecutor.submit(
         () -> {
           Optional<ImportAttempt.Result> result;
@@ -35,13 +35,13 @@ final class AttemptIgnition {
             result = jooptick.refresh(request, timeout);
           } catch (Exception e) {
             logger.atSevere().withCause(e).log("failed to start refresh %s", request.requestId());
+            onResult.accept(request, Optional.empty());
             return;
           }
           if (result.isEmpty()) {
             logger.atSevere().log("failed to start refresh %s", request.requestId());
-            return;
           }
-          callback.accept(request, result.get());
+          onResult.accept(request, result);
         });
   }
 }

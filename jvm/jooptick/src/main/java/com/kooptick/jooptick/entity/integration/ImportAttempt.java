@@ -59,10 +59,11 @@ public record ImportAttempt(
       Optional<Instant> deadline,
       Optional<Instant> whenEnded,
       boolean didSucceed,
-      Optional<String> rejectionRemark) {
+      Optional<String> rejectionRemark,
+      boolean needsResurrection) {
 
     public State(Instant whenRequested, Optional<Instant> whenAcked, Optional<Instant> deadline) {
-      this(whenRequested, whenAcked, deadline, Optional.empty(), false, Optional.empty());
+      this(whenRequested, whenAcked, deadline, Optional.empty(), false, Optional.empty(), false);
     }
 
     public State {
@@ -79,7 +80,8 @@ public record ImportAttempt(
           Optional.of(deadline),
           whenEnded,
           didSucceed,
-          rejectionRemark);
+          rejectionRemark,
+          false);
     }
 
     public State withWhenEnded(Instant whenEnded) {
@@ -89,7 +91,8 @@ public record ImportAttempt(
           deadline,
           Optional.of(whenEnded),
           didSucceed,
-          rejectionRemark);
+          rejectionRemark,
+          false);
     }
 
     public State withRejection(Instant whenTerminated, String rejectionRemark) {
@@ -99,7 +102,13 @@ public record ImportAttempt(
           deadline,
           Optional.of(whenTerminated),
           didSucceed,
-          Optional.of(rejectionRemark));
+          Optional.of(rejectionRemark),
+          false);
+    }
+
+    public State withNeedsResurrection() {
+      return new State(
+          whenRequested, whenAckedByIgnite, deadline, whenEnded, didSucceed, rejectionRemark, true);
     }
   }
 

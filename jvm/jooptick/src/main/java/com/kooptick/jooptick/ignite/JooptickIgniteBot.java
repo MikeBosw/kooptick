@@ -6,6 +6,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
+import com.kooptick.jooptick.entity.integration.ImportState;
+import com.kooptick.jooptick.entity.integration.ImportStatus;
+import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
@@ -16,7 +19,6 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -51,7 +53,7 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
 @Singleton
 public final class JooptickIgniteBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private final ExecutorService importCleaner;
+  private final ScheduledExecutorService importCleaner;
   private final ScheduledExecutorService requestPollExecutor;
   private final ScheduledExecutorService autoRefreshExecutor;
   private final Ktdb ktdb;
@@ -76,7 +78,8 @@ public final class JooptickIgniteBot {
     this.jooptick = jooptick;
     this.overseer = overseer;
     this.shutdown = shutdown;
-    importCleaner = Executors.newSingleThreadExecutor(r -> new Thread(r, "import-cleaner"));
+    importCleaner =
+        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "import-cleaner"));
     requestPollExecutor =
         Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "request-poll"));
     autoRefreshExecutor =
@@ -91,6 +94,7 @@ public final class JooptickIgniteBot {
         this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
     auth.init();
     jooptick.init();
+    overseer.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 
@@ -101,6 +105,10 @@ public final class JooptickIgniteBot {
       logger.atSevere().withCause(e).log("initiating shutdown because clean-up failed");
       shutdown.initiate();
     }
+  }
+
+  private void cleanUpSingleImport(ImportAttempt attempt) {
+    ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
   }
 
   private void cleanUpImports() {
@@ -127,16 +135,22 @@ public final class JooptickIgniteBot {
         .filter(a -> a.state().whenEnded().isEmpty())
         .forEach(
             attempt -> {
-              logger.atInfo().log("marking overdue import attempt as terminated: %s", attempt);
-              ktdb.updateAttemptState(
-                  new ImportAttempt.Update(
-                      attempt, attempt.state().withWhenEnded(clock.rightNow())));
+              if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
+                logger.atInfo().log("deleting overdue auto-scheduled import: %s", attempt);
+                ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
+              } else {
+                logger.atInfo().log("marking overdue import attempt as terminated: %s", attempt);
+                ImportAttempt.Update update =
+                    new ImportAttempt.Update(
+                        attempt, attempt.state().withWhenEnded(clock.rightNow()));
+                ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
+              }
             });
     ktdb.getUnderwayImports()
         .forEach(
-            integration -> {
-              logger.atInfo().log("marking overdue import as terminated: %s", integration);
-              ktdb.updateImport(integration.state().withFailure("timed out"));
+            i -> {
+              logger.atInfo().log("marking overdue import as terminated: %s", i);
+              ktdb.of(i.request().kooptian()).updateImport(i.state().withFailure("timed out"));
             });
     logger.atInfo().log("clean-up is complete; ready to service requests");
     cleanedUp = true;
@@ -175,17 +189,73 @@ public final class JooptickIgniteBot {
                         r.credentialsHostfully(),
                         ImportAttempt.Origin.IGNITE))
             .collect(toImmutableList());
-    ktdb.insertRefreshRequestsIfAbsent(overdue);
+    overdue.forEach(
+        request ->
+            ktdb.withWriteLock(
+                request.kooptian(),
+                db -> {
+                  ImportState importState = ktdb.getImportState(request).orElseThrow();
+                  if (importState.status() == ImportStatus.IN_PROGRESS) {
+                    // somebody *just* initiated an attempt, be it a separate thread or the
+                    // Kooptian.
+                    return;
+                  }
+                  db.insertAttemptRequestIfAbsent(request);
+                }));
   }
 
   private void pollAndHandleAll() {
     if (!cleanedUp) {
       return;
     }
-    ktdb.getImportAttempts().stream()
-        .filter(a -> a.state().whenEnded().isEmpty())
-        .forEach(overseer::handleAttempt);
+    // TODO JooptickIgnite iter: we have too much room for race conditions by letting multiple
+    //  threads update ImportAttempt state in the database at the same time. Un-fuck this somehow.
+    ktdb.getImportAttempts()
+        .forEach(
+            attempt ->
+                overseer.handleAttempt(
+                    attempt, (resultMaybe) -> handleResult(attempt, resultMaybe)));
   }
 
-  public void stop() {}
+  private void handleResult(ImportAttempt attempt, Optional<ImportAttempt.Result> resultMaybe) {
+    if (resultMaybe.isEmpty()) {
+      logger.atSevere().log("%s suffered an outage: %s", attempt.request());
+      Duration wait;
+      Optional<ImportAttempt> fromDb = ktdb.getImportAttempt(attempt.request().requestId());
+      if (fromDb.isEmpty()) {
+        return;
+      }
+      Instant deadline = fromDb.get().state().deadline().orElse(Instant.EPOCH);
+      if (clock.rightNow().isAfter(deadline.minus(Duration.ofSeconds(3)))) {
+        wait = Duration.ZERO;
+      } else {
+        wait = Duration.between(clock.rightNow(), deadline.plusSeconds(1));
+      }
+      importCleaner.schedule(
+          () -> cleanUpSingleImport(attempt), wait.toMillis(), TimeUnit.MILLISECONDS);
+      return;
+    }
+    ImportAttempt.Result result = resultMaybe.get();
+    if (result.status() != ImportAttempt.Status.MORE_TO_DO) {
+      if (result.success().orElse(null) == ImportSuccess.SUCCESS) {
+        logger.atInfo().log("%s succeeded: %s", attempt.request(), result);
+      } else {
+        logger.atSevere().log("%s failed: %s", attempt.request(), result);
+      }
+      if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
+        // this isn't strictly necessary, as the frontend should be doing it.
+        ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
+      }
+    }
+    logger.atInfo().log(
+        "%s partially completed; will try to resume import: %s", attempt.request(), result);
+
+    ImportAttempt.Update update =
+        new ImportAttempt.Update(attempt, attempt.state().withNeedsResurrection());
+    ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
+  }
+
+  public void stop() {
+    overseer.stop();
+  }
 }

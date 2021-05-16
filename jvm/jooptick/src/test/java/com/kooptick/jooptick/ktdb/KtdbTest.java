@@ -607,7 +607,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
     final ImportState expected = TestEntities.createInProgressImportState(requestId);
 
-    ktdbAll.updateImport(expected);
+    ktdbAll.of(TestEntities.SOMEBODY).updateImport(expected);
 
     final ImmutableSet<ImportState> result =
         ktdbAll.getUnderwayImports().stream()
@@ -631,8 +631,8 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         TestEntities.createInProgressImportState(requestId)
             .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED);
 
-    ktdbAll.updateImport(success);
-    ktdbAll.updateImport(failure);
+    ktdbAll.of(TestEntities.SOMEBODY).updateImport(success);
+    ktdbAll.of(TestEntities.SOMEBODY).updateImport(failure);
 
     var result =
         jdbi.withHandle(
@@ -653,7 +653,7 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
 
   @Test
   void insertRefreshRequestsIfAbsent__success() {
-    ktdbAll.insertRefreshRequestsIfAbsent(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
+    ktdbAll.of(TestEntities.SOMEBODY).insertAttemptRequestIfAbsent(TestEntities.REFRESH_REQUEST_2);
 
     ImmutableList<ImportAttempt> refreshes = ktdbAll.getImportAttempts();
     Optional<ImportAttempt> refresh =
@@ -677,11 +677,11 @@ SELECT ever_succeeded FROM import_request WHERE id = :request_id
 
   @Test
   void insertRefreshRequestsIfAbsent__oneIsRedundant_otherStillSucceeds() {
-    ktdbAll.insertRefreshRequestsIfAbsent(
-        ImmutableList.of(
-            TestEntities.REFRESH_REQUEST,
-            TestEntities.REFRESH_REQUEST,
-            TestEntities.REFRESH_REQUEST_2));
+    ktdbAll.of(TestEntities.SOMEBODY).insertAttemptRequestIfAbsent(TestEntities.REFRESH_REQUEST);
+    ktdbAll.of(TestEntities.SOMEBODY).insertAttemptRequestIfAbsent(TestEntities.REFRESH_REQUEST);
+    ktdbAll
+        .of(TestEntities.SOMEBODY_ELSE)
+        .insertAttemptRequestIfAbsent(TestEntities.REFRESH_REQUEST_2);
 
     ImmutableList<ImportAttempt> refreshes = ktdbAll.getImportAttempts();
 

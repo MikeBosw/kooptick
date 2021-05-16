@@ -575,7 +575,7 @@ public final class JooptickImportExecutor {
                     PersistableImportState pis = entry.getValue();
                     ImportState stateToPersist = pis.state();
                     if (!pis.persisted()) {
-                      persistPersistently(stateToPersist);
+                      persistPersistently(importSpec, stateToPersist);
                       // mark this state as persisted (if it's still the latest state... else no-op)
                       stateToPersistByRequest.compute(
                           importSpec,
@@ -607,10 +607,11 @@ public final class JooptickImportExecutor {
    * Persists this task if its last-persisted state is older than its current state. Blocks forever.
    */
   @SuppressWarnings("BusyWait")
-  private void persistPersistently(ImportState importState) throws InterruptedException {
+  private void persistPersistently(ImportSpec importSpec, ImportState importState)
+      throws InterruptedException {
     while (true) {
       try {
-        db.updateImport(importState);
+        db.of(importSpec.kooptian()).updateImport(importState);
         lastPersisted.updateAndGet(
             (otherState) -> {
               if (otherState.version() > importState.version()) {
