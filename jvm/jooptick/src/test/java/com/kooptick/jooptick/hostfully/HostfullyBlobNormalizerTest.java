@@ -38,7 +38,7 @@ class HostfullyBlobNormalizerTest {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("");
   private Jdbi jdbi;
-  private Ktdb.WithKooptian ktdb;
+  private Ktdb.DbOfKooptian ktdb;
   private Gson gson;
   private HostfullyBlobNormalizer normalizer;
 

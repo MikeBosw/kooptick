@@ -62,6 +62,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -90,9 +91,28 @@ public final class Ktdb {
     lockByKooptian = Maps.newConcurrentMap();
   }
 
-  public void withWriteLock(Kooptian kooptian, Consumer<WithKooptian> command) {
-    WithKooptian withKooptian = of(kooptian);
-    withKooptian.useLock(() -> command.accept(withKooptian));
+  public interface UseWriteLock {
+    void run(Consumer<DbOfKooptian> command);
+  }
+
+  public interface WithWriteLock {
+    <T> T run(Function<DbOfKooptian, T> command);
+  }
+
+  @SuppressWarnings("unused")
+  public UseWriteLock useWriteLock(Kooptian kooptian) {
+    DbOfKooptian kk = of(kooptian);
+    return command -> kk.useLock(() -> command.accept(kk));
+  }
+
+  public WithWriteLock withWriteLock(Kooptian kooptian) {
+    DbOfKooptian kk = of(kooptian);
+    return new WithWriteLock() {
+      @Override
+      public <T> T run(Function<DbOfKooptian, T> command) {
+        return command.apply(kk);
+      }
+    };
   }
 
   public boolean isImportInProgress(ImportSpec request) {
@@ -483,16 +503,8 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
     return new WithAdmin();
   }
 
-  public WithKooptian of(Kooptian kooptian) {
-    return new WithKooptian(kooptian);
-  }
-
-  public void insertRefreshRequestsIfAbsent(ImmutableList<ImportAttempt.Request> requests) {
-    checkArgument(
-        requests.stream().allMatch(r -> r.vendor() == Vendor.HOSTFULLY),
-        "only Hostfully vendor is supported: {}",
-        requests);
-    requests.forEach(r -> of(r.kooptian()).insertAttemptRequestIfAbsent(r));
+  public DbOfKooptian of(Kooptian kooptian) {
+    return new DbOfKooptian(kooptian);
   }
 
   public class WithAdmin {
@@ -537,14 +549,14 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
     }
   }
 
-  public class WithKooptian {
+  public class DbOfKooptian {
     private final Kooptian kooptian;
 
-    private WithKooptian(Kooptian kooptian) {
+    private DbOfKooptian(Kooptian kooptian) {
       this.kooptian = kooptian;
     }
 
-    public void run(Consumer<WithKooptian> cmd) {
+    public void run(Consumer<DbOfKooptian> cmd) {
       useLock(() -> cmd.accept(this));
     }
 
@@ -571,6 +583,10 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
     public Optional<ImportState> getImportStateHostfully(HostfullyCredentials credentials) {
       return withLock(
           () -> getImportRequestHostfully(credentials).flatMap(Ktdb.this::getImportState));
+    }
+
+    public Optional<ImportAttempt> getImportAttempt(ImportAttempt.Request request) {
+      return withLock(() -> Ktdb.this.getImportAttempt(request.requestId()));
     }
 
     public void updateImport(ImportState newState) {
@@ -670,21 +686,24 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
      * ImportAttempt.Update#from()} to {@link ImportAttempt.Update#to()}. Only succeeds if the
      * update's {@link ImportAttempt.Update#from()} state still matches what's in the database.
      * Otherwise, throws a {@link StateOutOfDateException}.
+     *
+     * @return the updated attempt
      */
-    public void updateAttemptState(ImportAttempt.Update update) throws StateOutOfDateException {
+    public ImportAttempt updateAttemptState(ImportAttempt.Update update)
+        throws StateOutOfDateException {
       // this is because I don't have a good overview of how the various updates interact.
       // it simplifies the reasoning if we know that only Jooptick Ignite (and, in a limited way,
       // the frontend) is doing updates to the import attempt state.
       checkState(JooptickFlagz.IGNITE.get(), "can only update attempts from Jooptick Ignite");
       checkArgument(update.from().request().kooptian().equals(kooptian));
-      useLock(
+      return withLock(
           () ->
-              jdbi.useHandle(
+              jdbi.withHandle(
                   z ->
-                      z.useTransaction(
+                      z.inTransaction(
                           h -> {
                             ImportAttempt asInDb =
-                                getImportAttempt(update.from().request().requestId()).orElseThrow();
+                                getImportAttempt(update.from().request()).orElseThrow();
                             if (!asInDb.state().equals(update.from().state())) {
                               logger.atSevere().log(
                                   "will not update refresh state because in-mem state is stale, id:"
@@ -754,6 +773,11 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                                         .map(Instant::toEpochMilli)
                                         .collect(toImmutableList()))
                                 .execute();
+                            return getImportAttempts(
+                                    h, Optional.of(update.from().request().requestId()))
+                                .stream()
+                                .findAny()
+                                .orElseThrow();
                           })));
     }
 
@@ -1480,13 +1504,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                   .flatMap(i -> i.state().blobFromHostfully()));
     }
 
-    public void insertAttemptRequestIfAbsent(ImportAttempt.Request r) {
+    public boolean insertAttemptRequestIfAbsent(ImportAttempt.Request r) {
       checkArgument(r.kooptian().equals(this.kooptian));
-      useLock(
+      return withLock(
           () ->
-              jdbi.useHandle(
+              jdbi.withHandle(
                   handle ->
-                      handle.useTransaction(
+                      handle.inTransaction(
                           h -> {
                             ImmutableSet<Optional<HostfullyCredentials>> unfinished =
                                 getUnderwayImports(h).stream()
@@ -1497,24 +1521,28 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                                   "not inserting refresh request %s because an import is already in"
                                       + " progress for the requested API key",
                                   r.requestId());
-                              return;
+                              return false;
                             }
-                            h.createUpdate(
-                                    """
-                INSERT INTO import_refresh_request (
-                  id, vendor, vendor_key, kooptian_id, requested_by_ignite
-                )
-                VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
-                ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
-                """)
-                                .bind("id", r.requestId().id())
-                                .bind("vendor", r.vendor().toString().toLowerCase())
-                                .bind("vendor_key", r.credentialsHostfully().orElseThrow().apiKey())
-                                .bind("kooptian_id", r.kooptian().id())
-                                .bind(
-                                    "requested_by_ignite",
-                                    r.origin() == ImportAttempt.Origin.IGNITE)
-                                .execute();
+                            int modified =
+                                h.createUpdate(
+                                        """
+                                    INSERT INTO import_refresh_request (
+                                      id, vendor, vendor_key, kooptian_id, requested_by_ignite
+                                    )
+                                    VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
+                                    ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
+                                    """)
+                                    .bind("id", r.requestId().id())
+                                    .bind("vendor", r.vendor().toString().toLowerCase())
+                                    .bind(
+                                        "vendor_key",
+                                        r.credentialsHostfully().orElseThrow().apiKey())
+                                    .bind("kooptian_id", r.kooptian().id())
+                                    .bind(
+                                        "requested_by_ignite",
+                                        r.origin() == ImportAttempt.Origin.IGNITE)
+                                    .execute();
+                            return modified > 0;
                           })));
     }
 

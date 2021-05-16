@@ -1,14 +1,16 @@
 package com.kooptick.jooptick.ignite;
 
-import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
 import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
-import com.kooptick.jooptick.entity.integration.ImportState;
-import com.kooptick.jooptick.entity.integration.ImportStatus;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.integration.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
@@ -16,10 +18,9 @@ import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Comparator;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
@@ -40,9 +41,9 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
   conditions in pollAndHandleAll. if we want it to scale horizontally we'll need to shard.
 
 - a Kooptian must only be permitted to delete refresh requests once the request has been handled. as
-  such, the backend must have exclusive permission to update the request's when_terminated column.
-  the frontend could otherwise double-launch by requesting, deleting, and then re-requesting before
-  the first request's run had finished.
+  such, the backend must have exclusive permission to update the request's when_terminated column as
+  well as its needs_resurrection column. the frontend could otherwise double-launch by requesting,
+  deleting, and then re-requesting before the first request's run had finished.
 
  */
 
@@ -53,16 +54,18 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
 @Singleton
 public final class JooptickIgniteBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private final ScheduledExecutorService importCleaner;
+  private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
   private final ScheduledExecutorService autoRefreshExecutor;
   private final Ktdb ktdb;
   private final WallClock clock;
   private final GcpAuth auth;
   private final JooptickHttpClient jooptick;
-  private final AttemptOverseer overseer;
-  private volatile boolean cleanedUp;
+  private final AttemptStateMachine attempts;
+  private volatile boolean ready;
   private final Shutdown shutdown;
+  private final LinkedBlockingDeque<ImportAttempt.Request> needsAttention;
+  private final EventBus bus;
 
   @Inject
   JooptickIgniteBot(
@@ -70,192 +73,125 @@ public final class JooptickIgniteBot {
       WallClock clock,
       GcpAuth auth,
       JooptickHttpClient jooptick,
-      AttemptOverseer overseer,
-      Shutdown shutdown) {
+      AttemptStateMachine attempts,
+      Shutdown shutdown,
+      EventBus bus) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.auth = auth;
     this.jooptick = jooptick;
-    this.overseer = overseer;
+    this.attempts = attempts;
     this.shutdown = shutdown;
-    importCleaner =
-        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "import-cleaner"));
+    this.bus = bus;
+    mutator =
+        Executors.newSingleThreadScheduledExecutor(
+            r -> new Thread(r, "attempt-state-mutation-loop"));
     requestPollExecutor =
         Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "request-poll"));
     autoRefreshExecutor =
         Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "import-auto-refresh"));
+    needsAttention = new LinkedBlockingDeque<>();
   }
 
   public void start() {
-    importCleaner.submit(this::cleanUpImportsSafely);
+    bus.register(this);
+    mutator.submit(this::runStateMachineForeverSafely);
     requestPollExecutor.scheduleWithFixedDelay(
-        this::pollRefreshRequestsSafely, 0, 1, TimeUnit.SECONDS);
+        this::pollForNewKooptianRequestsSafely, 0, 1, TimeUnit.SECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
-        this::enqueueRegularRefreshesSafely, 0, 30, TimeUnit.SECONDS);
+        this::pollForImportsNeedingRefreshSafely, 0, 30, TimeUnit.SECONDS);
     auth.init();
     jooptick.init();
-    overseer.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 
-  private void cleanUpImportsSafely() {
+  private void runStateMachineForeverSafely() {
     try {
-      cleanUpImports();
+      attempts.reset();
+      ready = true;
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("initiating shutdown because clean-up failed");
       shutdown.initiate();
+      return;
     }
-  }
-
-  private void cleanUpSingleImport(ImportAttempt attempt) {
-    ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
-  }
-
-  private void cleanUpImports() {
-    ImmutableList<ImportAttempt> attempts = ktdb.getImportAttempts();
-    Optional<Instant> maxDeadline =
-        attempts.stream()
-            .map(a -> a.state().deadline())
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .max(Comparator.naturalOrder());
-    if (maxDeadline.isPresent()) {
-      if (maxDeadline.get().isAfter(clock.rightNow())) {
-        Duration waitTime = Duration.between(clock.rightNow(), maxDeadline.get().plusSeconds(3));
-        logger.atInfo().log("waiting %s to clean up stale imports and import attempts");
+    while (true) {
+      try {
+        ImportAttempt.Request request = needsAttention.take();
         try {
-          Thread.sleep(waitTime.toMillis());
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
-          throw new RuntimeException("interrupted when trying to clean up import state");
+          boolean shouldPutBack = attempts.step(request);
+          if (shouldPutBack) {
+            needsAttention.add(request);
+          }
+        } catch (Exception e) {
+          logger.atSevere().withCause(e).log("failed to iterate on %s; pausing for 10s", request);
+          // This wait is the exception, not the rule. It's not a busy-wait problem.
+          //noinspection BusyWait
+          Thread.sleep(Duration.ofSeconds(10).toMillis());
         }
+      } catch (InterruptedException e) {
+        logger.atInfo().log("attempt state mutation loop exiting due to interrupt");
+        Thread.currentThread().interrupt();
+        break;
       }
     }
-    ktdb.getImportAttempts().stream()
-        .filter(a -> a.state().whenEnded().isEmpty())
-        .forEach(
-            attempt -> {
-              if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
-                logger.atInfo().log("deleting overdue auto-scheduled import: %s", attempt);
-                ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
-              } else {
-                logger.atInfo().log("marking overdue import attempt as terminated: %s", attempt);
-                ImportAttempt.Update update =
-                    new ImportAttempt.Update(
-                        attempt, attempt.state().withWhenEnded(clock.rightNow()));
-                ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
-              }
-            });
-    ktdb.getUnderwayImports()
-        .forEach(
-            i -> {
-              logger.atInfo().log("marking overdue import as terminated: %s", i);
-              ktdb.of(i.request().kooptian()).updateImport(i.state().withFailure("timed out"));
-            });
-    logger.atInfo().log("clean-up is complete; ready to service requests");
-    cleanedUp = true;
   }
 
-  private void enqueueRegularRefreshesSafely() {
+  private void pollForImportsNeedingRefreshSafely() {
     try {
-      enqueueRefreshAttempts();
+      pollForImportsNeedingRefresh();
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("error enqueuing auto-refreshes");
     }
   }
 
-  private void pollRefreshRequestsSafely() {
+  private void pollForNewKooptianRequestsSafely() {
     try {
-      pollAndHandleAll();
+      pollForNewKooptianRequests();
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("error polling requests");
     }
   }
 
-  private void enqueueRefreshAttempts() {
-    if (!cleanedUp) {
+  private void pollForImportsNeedingRefresh() {
+    // we do 11 hours to ensure that nobody's data is ever older than 12 hours. if we did 12h, then
+    // a 10-minute outage (e.g. due to deployment or routine maintenance) could lead to a 24h wait.
+    // our SLA is 1 refresh per 24 hours, so we're aiming for 2x that (or a little bit more).
+    Instant elevenHoursAgo = clock.ago(Duration.ofHours(11));
+    ImmutableList<ImportSpecAndState> imports = ktdb.getLiteImportsTerminatedBefore(elevenHoursAgo);
+    if (imports.isEmpty()) {
       return;
     }
-    ImmutableList<ImportAttempt.Request> overdue =
-        ktdb.getLiteImportsTerminatedBefore(clock.ago(Duration.ofHours(12))).stream()
-            .filter(ImportSpecAndState::succeededEver)
-            .map(ImportSpecAndState::request)
-            .map(
-                r ->
-                    new ImportAttempt.Request(
-                        new ImportAttempt.RequestId(UUID.randomUUID()),
-                        r.kooptian(),
-                        r.vendor(),
-                        r.credentialsHostfully(),
-                        ImportAttempt.Origin.IGNITE))
-            .collect(toImmutableList());
-    overdue.forEach(
-        request ->
-            ktdb.withWriteLock(
-                request.kooptian(),
-                db -> {
-                  ImportState importState = ktdb.getImportState(request).orElseThrow();
-                  if (importState.status() == ImportStatus.IN_PROGRESS) {
-                    // somebody *just* initiated an attempt, be it a separate thread or the
-                    // Kooptian.
-                    return;
-                  }
-                  db.insertAttemptRequestIfAbsent(request);
-                }));
+    ImmutableSet<Kooptian> kooptiansWithAttempts =
+        ktdb.getImportAttempts().stream()
+            .map(a -> a.request().kooptian())
+            .collect(toImmutableSet());
+    imports.stream()
+        .map(ImportSpecAndState::request)
+        .filter(request -> !kooptiansWithAttempts.contains(request.kooptian()))
+        .map(
+            request ->
+                new ImportAttempt.Request(
+                    new ImportAttempt.RequestId(UUID.randomUUID()),
+                    request.kooptian(),
+                    request.vendor(),
+                    request.credentialsHostfully(),
+                    ImportAttempt.Origin.IGNITE))
+        .forEach(needsAttention::add);
   }
 
-  private void pollAndHandleAll() {
-    if (!cleanedUp) {
+  private void pollForNewKooptianRequests() {
+    if (!ready) {
       return;
     }
-    // TODO JooptickIgnite iter: we have too much room for race conditions by letting multiple
-    //  threads update ImportAttempt state in the database at the same time. Un-fuck this somehow.
-    ktdb.getImportAttempts()
-        .forEach(
-            attempt ->
-                overseer.handleAttempt(
-                    attempt, (resultMaybe) -> handleResult(attempt, resultMaybe)));
+    ktdb.getImportAttempts().stream()
+        .filter(a -> a.state().whenAckedByIgnite().isEmpty())
+        .map(ImportAttempt::request)
+        .forEach(needsAttention::add);
   }
 
-  private void handleResult(ImportAttempt attempt, Optional<ImportAttempt.Result> resultMaybe) {
-    if (resultMaybe.isEmpty()) {
-      logger.atSevere().log("%s suffered an outage: %s", attempt.request());
-      Duration wait;
-      Optional<ImportAttempt> fromDb = ktdb.getImportAttempt(attempt.request().requestId());
-      if (fromDb.isEmpty()) {
-        return;
-      }
-      Instant deadline = fromDb.get().state().deadline().orElse(Instant.EPOCH);
-      if (clock.rightNow().isAfter(deadline.minus(Duration.ofSeconds(3)))) {
-        wait = Duration.ZERO;
-      } else {
-        wait = Duration.between(clock.rightNow(), deadline.plusSeconds(1));
-      }
-      importCleaner.schedule(
-          () -> cleanUpSingleImport(attempt), wait.toMillis(), TimeUnit.MILLISECONDS);
-      return;
-    }
-    ImportAttempt.Result result = resultMaybe.get();
-    if (result.status() != ImportAttempt.Status.MORE_TO_DO) {
-      if (result.success().orElse(null) == ImportSuccess.SUCCESS) {
-        logger.atInfo().log("%s succeeded: %s", attempt.request(), result);
-      } else {
-        logger.atSevere().log("%s failed: %s", attempt.request(), result);
-      }
-      if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
-        // this isn't strictly necessary, as the frontend should be doing it.
-        ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
-      }
-    }
-    logger.atInfo().log(
-        "%s partially completed; will try to resume import: %s", attempt.request(), result);
-
-    ImportAttempt.Update update =
-        new ImportAttempt.Update(attempt, attempt.state().withNeedsResurrection());
-    ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
-  }
-
-  public void stop() {
-    overseer.stop();
+  @Subscribe
+  void onNeedsAttention(AttemptNeedsAttention event) {
+    // this happens when there's in-memory knowledge that hasn't yet hit the database. top priority.
+    needsAttention.addFirst(event.request());
   }
 }

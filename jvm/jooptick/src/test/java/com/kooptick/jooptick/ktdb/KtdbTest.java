@@ -40,7 +40,7 @@ class KtdbTest {
   private Jdbi jdbi;
   private UUID requestId;
   private FakeClock clock;
-  private Ktdb.WithKooptian ktdb;
+  private Ktdb.DbOfKooptian ktdb;
 
   @BeforeEach
   void setUp() {

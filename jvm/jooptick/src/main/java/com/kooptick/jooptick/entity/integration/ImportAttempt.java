@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 public record ImportAttempt(
@@ -62,6 +63,10 @@ public record ImportAttempt(
       Optional<String> rejectionRemark,
       boolean needsResurrection) {
 
+    private static final boolean NO_RESURRECTION = false;
+    private static final boolean SUCCEEDED = true;
+    private static final boolean FAILED = false;
+
     public State(Instant whenRequested, Optional<Instant> whenAcked, Optional<Instant> deadline) {
       this(whenRequested, whenAcked, deadline, Optional.empty(), false, Optional.empty(), false);
     }
@@ -71,17 +76,19 @@ public record ImportAttempt(
       checkArgument(!(whenAckedByIgnite.isEmpty() && rejectionRemark.isPresent()));
       checkArgument(!(whenAckedByIgnite.isPresent() && deadline.isEmpty()));
       checkArgument(!(whenEnded.isEmpty() && rejectionRemark.isPresent()));
+      checkArgument(!(needsResurrection && didSucceed));
+      checkArgument(!(needsResurrection && rejectionRemark.isPresent()));
     }
 
-    public State withWhenAcked(Instant whenAcked, Instant deadline) {
+    public State withNewAck(Instant whenAcked, Instant deadline) {
       return new State(
           whenRequested,
           Optional.of(whenAcked),
           Optional.of(deadline),
-          whenEnded,
+          Optional.empty(),
           didSucceed,
           rejectionRemark,
-          false);
+          NO_RESURRECTION);
     }
 
     public State withWhenEnded(Instant whenEnded) {
@@ -92,7 +99,29 @@ public record ImportAttempt(
           Optional.of(whenEnded),
           didSucceed,
           rejectionRemark,
-          false);
+          NO_RESURRECTION);
+    }
+
+    public State withFailure(Instant whenEnded) {
+      return new State(
+          whenRequested,
+          whenAckedByIgnite,
+          deadline,
+          Optional.of(whenEnded),
+          FAILED,
+          rejectionRemark,
+          NO_RESURRECTION);
+    }
+
+    public State withSuccess(Instant whenEnded) {
+      return new State(
+          whenRequested,
+          whenAckedByIgnite,
+          deadline,
+          Optional.of(whenEnded),
+          SUCCEEDED,
+          rejectionRemark,
+          NO_RESURRECTION);
     }
 
     public State withRejection(Instant whenTerminated, String rejectionRemark) {
@@ -103,7 +132,7 @@ public record ImportAttempt(
           Optional.of(whenTerminated),
           didSucceed,
           Optional.of(rejectionRemark),
-          false);
+          NO_RESURRECTION);
     }
 
     public State withNeedsResurrection() {
@@ -138,5 +167,9 @@ public record ImportAttempt(
               Stream.of(now))
           .collect(toImmutableList());
     }
+  }
+
+  public Update update(Function<State, State> update) {
+    return new Update(this, update.apply(this.state));
   }
 }

@@ -3,6 +3,7 @@
 1. `WithKooptian#updateAttemptState`: inter-service races
 2. `WithKooptian#*Attempt*`: intra-Ignite races
 3. Is it the frontend or Ignite deleting attempts from the db?
+4. Are we handling DB outages? If not with sophistication, at least by shutting down.
 
 ## Context
 
