@@ -61,7 +61,7 @@ public final class JooptickIgniteBot {
   private final WallClock clock;
   private final GcpAuth auth;
   private final JooptickHttpClient jooptick;
-  private final AttemptStateMachine attempts;
+  private final AttemptStateMachine stateMachine;
   private volatile boolean ready;
   private final Shutdown shutdown;
   private final LinkedBlockingDeque<ImportAttempt.Request> needsAttention;
@@ -73,14 +73,14 @@ public final class JooptickIgniteBot {
       WallClock clock,
       GcpAuth auth,
       JooptickHttpClient jooptick,
-      AttemptStateMachine attempts,
+      AttemptStateMachine stateMachine,
       Shutdown shutdown,
       EventBus bus) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.auth = auth;
     this.jooptick = jooptick;
-    this.attempts = attempts;
+    this.stateMachine = stateMachine;
     this.shutdown = shutdown;
     this.bus = bus;
     mutator =
@@ -107,7 +107,7 @@ public final class JooptickIgniteBot {
 
   private void runStateMachineForeverSafely() {
     try {
-      attempts.reset();
+      stateMachine.reset();
       ready = true;
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("initiating shutdown because clean-up failed");
@@ -118,7 +118,7 @@ public final class JooptickIgniteBot {
       try {
         ImportAttempt.Request request = needsAttention.take();
         try {
-          boolean shouldPutBack = attempts.step(request);
+          boolean shouldPutBack = stateMachine.step(request);
           if (shouldPutBack) {
             needsAttention.add(request);
           }
@@ -153,11 +153,8 @@ public final class JooptickIgniteBot {
   }
 
   private void pollForImportsNeedingRefresh() {
-    // we do 11 hours to ensure that nobody's data is ever older than 12 hours. if we did 12h, then
-    // a 10-minute outage (e.g. due to deployment or routine maintenance) could lead to a 24h wait.
-    // our SLA is 1 refresh per 24 hours, so we're aiming for 2x that (or a little bit more).
-    Instant elevenHoursAgo = clock.ago(Duration.ofHours(11));
-    ImmutableList<ImportSpecAndState> imports = ktdb.getLiteImportsTerminatedBefore(elevenHoursAgo);
+    Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
+    ImmutableList<ImportSpecAndState> imports = ktdb.getLiteImportsTerminatedBefore(nHoursAgo);
     if (imports.isEmpty()) {
       return;
     }
