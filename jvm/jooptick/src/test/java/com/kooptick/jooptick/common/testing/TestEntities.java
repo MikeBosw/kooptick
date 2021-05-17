@@ -43,12 +43,30 @@ public final class TestEntities {
 
   public static final UUID UUID_0 = new UUID(0, 0);
   public static final UUID UUID_1 = new UUID(0, 1);
+  public static final UUID UUID_20 = new UUID(20, 1);
+  public static final UUID UUID_21 = new UUID(21, 1);
 
   public static final Kooptian SOMEBODY = new Kooptian(UUID_0, "somebody", "kooptian");
   public static final Kooptian SOMEBODY_ELSE = new Kooptian(UUID_1, "somebody_else", "kooptian");
 
   public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
+
+  public static final ImportSpec IMPORT_SPEC_1 =
+      new ImportSpec(
+          new ImportSpecId(UUID_20),
+          Instant.EPOCH,
+          TestEntities.SOMEBODY,
+          Vendor.HOSTFULLY,
+          Optional.of(TestEntities.HOSTFULLY_API_KEY));
+
+  public static final ImportSpec IMPORT_SPEC_2 =
+      new ImportSpec(
+          new ImportSpecId(UUID_21),
+          Instant.EPOCH,
+          TestEntities.SOMEBODY_ELSE,
+          Vendor.HOSTFULLY,
+          Optional.of(TestEntities.HOSTFULLY_API_KEY_2));
 
   public static final ImportAttempt.Request REFRESH_REQUEST =
       new ImportAttempt.Request(
@@ -176,6 +194,22 @@ public final class TestEntities {
         state.lastVendorFetch(),
         state.lastImportTermination(),
         lastUpdate);
+  }
+
+  public static ImportState withTerminationTs(ImportState state, Instant terminationTs) {
+    return new ImportState(
+        state.requestId(),
+        state.version(),
+        state.vendor(),
+        state.vendorKey(),
+        state.status(),
+        state.history(),
+        state.successness(),
+        state.blobFromHostfully(),
+        state.hostfullySummary(),
+        state.lastVendorFetch(),
+        Optional.of(terminationTs),
+        state.lastUpdate());
   }
 
   public static final class Hostfully {

@@ -35,5 +35,6 @@ public final class KtdbTestSupport {
           "hostfully_realty",
           "kooptian_revision",
           "kooptian",
-          "vendor_import_state");
+          "vendor_import_state",
+          "time_zone");
 }

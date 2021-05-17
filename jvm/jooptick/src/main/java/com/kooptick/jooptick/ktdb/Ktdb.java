@@ -45,6 +45,7 @@ import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
@@ -79,14 +80,16 @@ public final class Ktdb {
   private final Jdbi jdbi;
   private final Gson gson;
   private final App app;
+  private final Env env;
   private final WallClock clock;
   private final ConcurrentMap<Kooptian, ReentrantLock> lockByKooptian;
 
   @Inject
-  Ktdb(Jdbi jdbi, Gson gson, App app, WallClock clock) {
+  Ktdb(Jdbi jdbi, Gson gson, App app, Env env, WallClock clock) {
     this.jdbi = jdbi;
     this.gson = gson;
     this.app = app;
+    this.env = env;
     this.clock = clock;
     lockByKooptian = Maps.newConcurrentMap();
   }
@@ -499,7 +502,9 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
   }
 
   public WithAdmin admin() {
-    checkState(app == App.CLI_TOOL, "cannot run admin ktdb commands except from the command-line");
+    checkState(
+        app == App.CLI_TOOL || env == Env.TEST,
+        "cannot run admin ktdb commands except from the command-line");
     return new WithAdmin();
   }
 
@@ -600,7 +605,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                     z.useTransaction(
                         ht -> {
                           Optional<ImportStateRow> oldState =
-                              getImportState(ht, newState.requestId());
+                              Ktdb.this.getImportState(ht, newState.requestId());
                           oldState.ifPresent(
                               existing -> {
                                 if (existing.state.version() > newState.version()) {
@@ -694,8 +699,11 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
       // this is because I don't trust my own overview of how the various updates might interact.
       // we simplify the reasoning if we know that only Jooptick Ignite and - in specific, limited
       // ways - the frontend are mutating attempts.
-      checkState(JooptickFlagz.IGNITE.get(), "can only update attempts from Jooptick Ignite");
+      checkState(
+          JooptickFlagz.IGNITE.get() || env == Env.TEST,
+          "can only update attempts from Jooptick Ignite");
       checkArgument(update.from().request().kooptian().equals(kooptian));
+      checkArgument(update.from().request().vendor() == Vendor.HOSTFULLY);
       return withLock(
           () ->
               jdbi.withHandle(
@@ -711,8 +719,6 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                                   update.from().request().requestId());
                               logger.atSevere().log("stale state of %s: %s", update.from().state());
                               logger.atSevere().log("fresh state of %s: %s", asInDb.state());
-                              // TODO JooptickIgnite iter
-                              //   add unit test: sequence of updates confirming this doesn't happen
                               // it is a bug if this ever happens, not something to code for.
                               throw new StateOutOfDateException();
                             }
@@ -735,20 +741,28 @@ WHERE id = :id
                                 .bind("deadline", update.to().deadline())
                                 .bind("needs_resurrection", update.to().needsResurrection())
                                 .execute();
+                            String vendorKey =
+                                update
+                                    .from()
+                                    .request()
+                                    .credentialsHostfully()
+                                    .orElseThrow()
+                                    .apiKey();
                             if (update.to().didSucceed()
                                 || update.to().rejectionRemark().isPresent()) {
-                              h.createUpdate(
-                                      """
-UPDATE import_request SET
-most_recent_terminated = :when_terminated,
-most_recent_succeeded = :did_succeed,
-most_recent_summary = :rejection_remark
-WHERE vendor_key = :vendor_key
-""")
-                                  .bind("when_terminated", update.to().whenEnded())
-                                  .bind("did_succeed", update.to().didSucceed())
-                                  .bind("rejection_remark", update.to().rejectionRemark())
-                                  .execute();
+                              ImportState oldState =
+                                  getImportState(update.from().request()).orElseThrow();
+                              if (update.to().didSucceed()) {
+                                updateImport(
+                                    oldState.withStatus(
+                                        ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
+                              } else {
+                                updateImport(
+                                    oldState
+                                        .withStatus(
+                                            ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED)
+                                        .withFailure(update.to().rejectionRemark().orElseThrow()));
+                              }
                             }
                             h.createUpdate(
                                     """
@@ -757,14 +771,7 @@ VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
 ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
 """)
                                 .bind("kooptian_id", update.from().request().kooptian().id())
-                                .bind(
-                                    "vendor_key",
-                                    update
-                                        .from()
-                                        .request()
-                                        .credentialsHostfully()
-                                        .orElseThrow()
-                                        .apiKey())
+                                .bind("vendor_key", vendorKey)
                                 .bindArray(
                                     "acks",
                                     Long.class,
@@ -778,6 +785,12 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                                 .findAny()
                                 .orElseThrow();
                           })));
+    }
+
+    private Optional<ImportState> getImportState(ImportAttempt.Request request) {
+      checkArgument(request.kooptian().equals(kooptian));
+      checkArgument(request.vendor() == Vendor.HOSTFULLY);
+      return getImportStateHostfully(request.credentialsHostfully().orElseThrow());
     }
 
     public Optional<ImportSpec> getImportRequestHostfully(HostfullyCredentials credentials) {
@@ -1500,11 +1513,12 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
-              jdbi.withHandle(h -> getImportState(h, req.id()))
+              jdbi.withHandle(h -> Ktdb.this.getImportState(h, req.id()))
                   .flatMap(i -> i.state().blobFromHostfully()));
     }
 
-    public boolean insertAttemptRequestIfAbsent(ImportAttempt.Request req) {
+    /** Returns true if the attempt was inserted, false otherwise. */
+    public boolean insertAttemptRequestUnlessPresent(ImportAttempt.Request req) {
       checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
@@ -1555,7 +1569,8 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       h.createUpdate("""
 DELETE FROM import_refresh_request WHERE id = :id
 """)
-                          .bind("id", attempt.request().requestId().id())));
+                          .bind("id", attempt.request().requestId().value())
+                          .execute()));
     }
   }
 

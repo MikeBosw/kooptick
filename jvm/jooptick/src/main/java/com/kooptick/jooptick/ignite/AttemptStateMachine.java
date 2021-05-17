@@ -205,7 +205,7 @@ final class AttemptStateMachine {
   }
 
   private Work create(DbOfKooptian db, ImportAttempt.Request request) {
-    return db.insertAttemptRequestIfAbsent(request)
+    return db.insertAttemptRequestUnlessPresent(request)
         ? Work.DO_MORE_WORK_ASAP
         : Work.NO_WORK_RIGHT_NOW;
   }
