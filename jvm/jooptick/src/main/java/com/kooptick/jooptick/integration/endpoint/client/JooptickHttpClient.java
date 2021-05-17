@@ -17,6 +17,7 @@ import com.worthworth.scaffold.common.http.server.Endpoint;
 import com.worthworth.scaffold.endpoint.echo.EchoHttp;
 import com.worthworth.scaffold.entity.Echo;
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -59,7 +60,8 @@ public final class JooptickHttpClient {
     }
   }
 
-  public Optional<ImportAttempt.Result> refresh(ImportAttempt.Request request, Instant timeout) {
+  public Optional<ImportAttempt.Result> refresh(ImportAttempt.Request request, Instant timeout)
+      throws ConnectException {
     Response response =
         request(new JooptickRequest(request.requestId(), timeout), JooptickHttp.class);
     if (response.status() != 200) {
@@ -69,11 +71,17 @@ public final class JooptickHttpClient {
   }
 
   public Echo echo(Echo message) {
-    Response response = request(message, EchoHttp.class);
+    Response response;
+    try {
+      response = request(message, EchoHttp.class);
+    } catch (ConnectException e) {
+      throw new RuntimeException(e);
+    }
     return gson.fromJson(response.body(), Echo.class);
   }
 
-  private Response request(Object content, Class<? extends Endpoint> endpoint) {
+  private Response request(Object content, Class<? extends Endpoint> endpoint)
+      throws ConnectException {
     checkState(!JOOPTICK_URL.get().isBlank(), "must specify --jooptick_url");
     HttpResponse<String> response;
     try {
@@ -87,6 +95,8 @@ public final class JooptickHttpClient {
               .build();
       logger.atFine().log("sending request: %s", httpRequest);
       response = http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+    } catch (ConnectException e) {
+      throw e;
     } catch (IOException | InterruptedException e) {
       throw new RuntimeException(e);
     }

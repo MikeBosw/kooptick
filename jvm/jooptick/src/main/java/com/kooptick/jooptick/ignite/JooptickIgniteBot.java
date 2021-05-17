@@ -114,6 +114,7 @@ public final class JooptickIgniteBot {
       shutdown.initiate();
       return;
     }
+    logger.atInfo().log("clean-up is complete; will now service requests");
     while (true) {
       try {
         ImportAttempt.Request request = needsAttention.take();

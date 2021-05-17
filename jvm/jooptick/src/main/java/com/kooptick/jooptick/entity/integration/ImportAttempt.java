@@ -50,7 +50,7 @@ public record ImportAttempt(
       Status status, ServiceProblem serviceProblem, Optional<ImportSuccess> success) {
     public Result {
       // if this attempt is in a non-terminal state, we can't have succeeded.
-      checkArgument(status == Status.TERMINAL || success.orElse(null) != ImportSuccess.SUCCESS);
+      checkArgument(status == Status.TERMINAL || success.orElseThrow() != ImportSuccess.SUCCESS);
     }
   }
 

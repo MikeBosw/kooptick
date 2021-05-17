@@ -98,7 +98,6 @@ final class AttemptStateMachine {
               ktdb.of(i.request().kooptian())
                   .updateImport(i.state().withTerminalFailure("timed out", clock.rightNow()));
             });
-    logger.atInfo().log("clean-up is complete; ready to service requests");
     resetComplete = true;
   }
 

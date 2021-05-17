@@ -2,7 +2,9 @@ package com.kooptick.jooptick.ignite;
 
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.integration.ImportSuccess;
 import com.kooptick.jooptick.integration.endpoint.client.JooptickHttpClient;
+import java.net.ConnectException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -33,6 +35,13 @@ final class AttemptIgnition {
           try {
             logger.atInfo().log("requesting refresh %s", request.requestId().string());
             result = jooptick.refresh(request, timeout);
+          } catch (ConnectException e) {
+            result =
+                Optional.of(
+                    new ImportAttempt.Result(
+                        ImportAttempt.Status.NOT_STARTED,
+                        ImportAttempt.ServiceProblem.TEMPORARILY_UNAVAILABLE,
+                        Optional.of(ImportSuccess.NON_SUCCESS)));
           } catch (Exception e) {
             logger.atSevere().withCause(e).log("failed to start refresh %s", request.requestId());
             onResult.accept(request, Optional.empty());
