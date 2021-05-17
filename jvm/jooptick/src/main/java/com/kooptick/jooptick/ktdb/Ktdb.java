@@ -137,8 +137,8 @@ public final class Ktdb {
     String sql =
         """
         SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, deadline,
-          needs_resurrection, username, role, ir.created_ts as target_created_ts,
-          ir.id as target_id, irh.when_acknowledged_cumulative, ir.most_recent_attempt_ts
+          requested_by_ignite, needs_resurrection, username, role, irh.when_acknowledged_cumulative,
+          ir.created_ts as target_created_ts, ir.id as target_id, ir.most_recent_attempt_ts
         FROM import_refresh_request r
         INNER JOIN kooptian k on r.kooptian_id = k.id
         INNER JOIN import_request ir on (
@@ -691,9 +691,9 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
      */
     public ImportAttempt updateAttemptState(ImportAttempt.Update update)
         throws StateOutOfDateException {
-      // this is because I don't have a good overview of how the various updates interact.
-      // it simplifies the reasoning if we know that only Jooptick Ignite (and, in a limited way,
-      // the frontend) is doing updates to the import attempt state.
+      // this is because I don't trust my own overview of how the various updates might interact.
+      // we simplify the reasoning if we know that only Jooptick Ignite and - in specific, limited
+      // ways - the frontend are mutating attempts.
       checkState(JooptickFlagz.IGNITE.get(), "can only update attempts from Jooptick Ignite");
       checkArgument(update.from().request().kooptian().equals(kooptian));
       return withLock(
@@ -713,8 +713,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                               logger.atSevere().log("fresh state of %s: %s", asInDb.state());
                               // TODO JooptickIgnite iter
                               //   add unit test: sequence of updates confirming this doesn't happen
-                              // it is a bug if this exception ever gets thrown, not something to
-                              // code for.
+                              // it is a bug if this ever happens, not something to code for.
                               throw new StateOutOfDateException();
                             }
                             h.createUpdate(
@@ -1497,15 +1496,16 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       return withLock(() -> jdbi.withHandle(h -> getRealtyHostfully(h, id)));
     }
 
-    public Optional<HostfullyImportBlob> getHostfullyBlob(ImportSpec request) {
+    public Optional<HostfullyImportBlob> getHostfullyBlob(ImportSpec req) {
+      checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
-              jdbi.withHandle(h -> getImportState(h, request.id()))
+              jdbi.withHandle(h -> getImportState(h, req.id()))
                   .flatMap(i -> i.state().blobFromHostfully()));
     }
 
-    public boolean insertAttemptRequestIfAbsent(ImportAttempt.Request r) {
-      checkArgument(r.kooptian().equals(this.kooptian));
+    public boolean insertAttemptRequestIfAbsent(ImportAttempt.Request req) {
+      checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
               jdbi.withHandle(
@@ -1516,11 +1516,11 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                                 getUnderwayImports(h).stream()
                                     .map(i -> i.request().credentialsHostfully())
                                     .collect(toImmutableSet());
-                            if (unfinished.contains(r.credentialsHostfully())) {
+                            if (unfinished.contains(req.credentialsHostfully())) {
                               logger.atWarning().log(
                                   "not inserting refresh request %s because an import is already in"
                                       + " progress for the requested API key",
-                                  r.requestId());
+                                  req.requestId());
                               return false;
                             }
                             int modified =
@@ -1530,17 +1530,17 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                                       id, vendor, vendor_key, kooptian_id, requested_by_ignite
                                     )
                                     VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
-                                    ON CONFLICT (vendor, vendor_key, kooptian_id) DO NOTHING
+                                    ON CONFLICT (vendor, vendor_key) DO NOTHING
                                     """)
-                                    .bind("id", r.requestId().id())
-                                    .bind("vendor", r.vendor().toString().toLowerCase())
+                                    .bind("id", req.requestId().id())
+                                    .bind("vendor", req.vendor().toString().toLowerCase())
                                     .bind(
                                         "vendor_key",
-                                        r.credentialsHostfully().orElseThrow().apiKey())
-                                    .bind("kooptian_id", r.kooptian().id())
+                                        req.credentialsHostfully().orElseThrow().apiKey())
+                                    .bind("kooptian_id", req.kooptian().id())
                                     .bind(
                                         "requested_by_ignite",
-                                        r.origin() == ImportAttempt.Origin.IGNITE)
+                                        req.origin() == ImportAttempt.Origin.IGNITE)
                                     .execute();
                             return modified > 0;
                           })));
@@ -1561,49 +1561,6 @@ DELETE FROM import_refresh_request WHERE id = :id
 
   public Optional<ImportState> getImportState(ImportSpec request) {
     return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImportStateRow::state);
-  }
-
-  public Optional<ImportState> getImportState(ImportAttempt.Request request) {
-    checkArgument(request.vendor() == Vendor.HOSTFULLY, "only Hostfully is supported");
-    return jdbi.withHandle(
-            h -> getImportStateByVendorKey(h, request.credentialsHostfully().orElseThrow()))
-        .map(ImportStateRow::state);
-  }
-
-  private Optional<ImportStateRow> getImportStateByVendorKey(
-      Handle h, HostfullyCredentials credentials) {
-    return h.createQuery(
-            """
-
-        SELECT
-          kooptian_id,
-          kooptian.username,
-          kooptian.role,
-          import_request.id as request_id,
-          import_request.created_ts as created,
-          import_request.vendor,
-          import_request.vendor_key,
-          import_request.ever_succeeded,
-          import_request.version,
-          import_request.most_recent_succeeded,
-          import_request.most_recent_terminated,
-          import_request.most_recent_attempt_ts as last_import_attempt_ts,
-          import_request.past_failures::text,
-          vendor_import_state.blob::text as hostfully_blob,
-          vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-          GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-                        as last_update_ts
-        FROM import_request
-        INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-        LEFT JOIN vendor_import_state ON (
-          import_request.vendor = vendor_import_state.vendor
-          AND import_request.vendor_key = vendor_import_state.vendor_key
-        )
-        WHERE import_request.vendor_key = :vendor_key
-        """)
-        .bind("vendor_key", credentials.apiKey())
-        .map(this::toImportStateRow)
-        .findOne();
   }
 
   private Optional<ImportStateRow> getImportState(Handle h, ImportSpecId requestId) {

@@ -162,6 +162,22 @@ public final class TestEntities {
         Optional.of(new HostfullyCredentials("")));
   }
 
+  public static ImportState withUpdateTs(ImportState state, Instant lastUpdate) {
+    return new ImportState(
+        state.requestId(),
+        state.version(),
+        state.vendor(),
+        state.vendorKey(),
+        state.status(),
+        state.history(),
+        state.successness(),
+        state.blobFromHostfully(),
+        state.hostfullySummary(),
+        state.lastVendorFetch(),
+        state.lastImportTermination(),
+        lastUpdate);
+  }
+
   public static final class Hostfully {
     public static final HostfullyOwner OWNER =
         new HostfullyOwner(

@@ -194,4 +194,10 @@ public final class JooptickIgniteBot {
     // this happens when there's in-memory knowledge that hasn't yet hit the database. top priority.
     needsAttention.addFirst(event.request());
   }
+
+  public void stop() {
+    requestPollExecutor.shutdownNow();
+    autoRefreshExecutor.shutdownNow();
+    mutator.shutdownNow();
+  }
 }
