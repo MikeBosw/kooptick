@@ -176,7 +176,11 @@ public final class JooptickIgniteBot {
                     request.vendor(),
                     request.credentialsHostfully(),
                     ImportAttempt.Origin.IGNITE))
-        .forEach(needsAttention::add);
+        .forEach(
+            r -> {
+              logger.atInfo().log("enqueuing refresh attempt for attention: %s", r);
+              needsAttention.add(r);
+            });
   }
 
   private void pollForNewKooptianRequests() {
@@ -184,13 +188,28 @@ public final class JooptickIgniteBot {
       return;
     }
     ktdb.getImportAttempts().stream()
-        .filter(a -> a.state().whenAckedByIgnite().isEmpty())
-        .map(ImportAttempt::request)
-        .forEach(needsAttention::add);
+        .filter(
+            a ->
+                a.state().whenAckedByIgnite().isEmpty()
+                    || (a.state()
+                            .deadline()
+                            .map(d -> clock.rightNow().isAfter(d.plusSeconds(1)))
+                            .orElseThrow()
+                        && a.state().whenEnded().isEmpty()))
+        .forEach(
+            a -> {
+              if (a.state().whenAckedByIgnite().isEmpty()) {
+                logger.atInfo().log("enqueuing new attempt for attention: %s", a.request());
+              } else {
+                logger.atWarning().log("enqueuing stalled attempt for attention: %s", a.request());
+              }
+              needsAttention.add(a.request());
+            });
   }
 
   @Subscribe
   void onNeedsAttention(AttemptNeedsAttention event) {
+    logger.atInfo().log("enqueuing attempt for attention ASAP: %s", event.request());
     // this happens when there's in-memory knowledge that hasn't yet hit the database. top priority.
     needsAttention.addFirst(event.request());
   }

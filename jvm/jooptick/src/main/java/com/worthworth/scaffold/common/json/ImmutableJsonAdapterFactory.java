@@ -13,8 +13,6 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 
-
-@SuppressWarnings("rawtypes")
 public class ImmutableJsonAdapterFactory implements TypeAdapterFactory {
   private ImmutableJsonAdapterFactory() {}
 
@@ -31,7 +29,8 @@ public class ImmutableJsonAdapterFactory implements TypeAdapterFactory {
     return (TypeAdapter<T>) createImpl(gson, (TypeToken<ImmutableJsonElement>) type);
   }
 
-  private TypeAdapter<ImmutableJsonElement> createImpl(Gson gson, TypeToken<ImmutableJsonElement> type) {
+  private TypeAdapter<ImmutableJsonElement> createImpl(
+      Gson gson, TypeToken<ImmutableJsonElement> type) {
     TypeAdapter<JsonElement> gsonAdapter = getGsonAdapter(gson, type);
 
     return new TypeAdapter<>() {

@@ -139,8 +139,9 @@ public final class Ktdb {
       Handle h, Optional<ImportAttempt.RequestId> id) {
     String sql =
         """
-        SELECT r.id, when_requested, when_acknowledged, r.vendor_key, r.kooptian_id, deadline,
-          requested_by_ignite, needs_resurrection, username, role, irh.when_acknowledged_cumulative,
+        SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
+          r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
+          r.needs_resurrection, username, role, irh.when_acknowledged_cumulative,
           ir.created_ts as target_created_ts, ir.id as target_id, ir.most_recent_attempt_ts
         FROM import_refresh_request r
         INNER JOIN kooptian k on r.kooptian_id = k.id
@@ -186,7 +187,11 @@ public final class Ktdb {
                   new ImportAttempt.State(
                       r.getColumn("when_requested", Instant.class),
                       Optional.ofNullable(r.getColumn("when_acknowledged", Instant.class)),
-                      Optional.ofNullable(r.getColumn("deadline", Instant.class))),
+                      Optional.ofNullable(r.getColumn("deadline", Instant.class)),
+                      Optional.ofNullable(r.getColumn("when_terminated", Instant.class)),
+                      r.getColumn("did_succeed", Boolean.class),
+                      Optional.ofNullable(r.getColumn("rejection_remark", String.class)),
+                      r.getColumn("needs_resurrection", Boolean.class)),
                   new ImportSpec(
                       new ImportSpecId(r.getColumn("target_id", UUID.class)),
                       r.getColumn("target_created_ts", Instant.class),
@@ -758,10 +763,9 @@ WHERE id = :id
                                         ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
                               } else {
                                 updateImport(
-                                    oldState
-                                        .withStatus(
-                                            ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED)
-                                        .withFailure(update.to().rejectionRemark().orElseThrow()));
+                                    oldState.withTerminalFailure(
+                                        update.to().rejectionRemark().orElseThrow(),
+                                        clock.rightNow()));
                               }
                             }
                             h.createUpdate(

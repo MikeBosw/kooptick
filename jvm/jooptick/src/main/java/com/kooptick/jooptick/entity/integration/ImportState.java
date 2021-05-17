@@ -77,6 +77,7 @@ public record ImportState(
     return Optional.empty();
   }
 
+  /** Multiple failures are permitted before the import is considered terminated. */
   public ImportState withFailure(String failure) {
     return new ImportState(
         requestId,
@@ -89,6 +90,21 @@ public record ImportState(
         blobFromHostfully,
         lastVendorFetch,
         lastImportTermination,
+        lastUpdate);
+  }
+
+  public ImportState withTerminalFailure(String failure, Instant termination) {
+    return new ImportState(
+        requestId,
+        version + 1,
+        vendor,
+        vendorKey,
+        ImportStatus.TERMINATED,
+        history.withFailure(failure),
+        ImportSuccess.NON_SUCCESS,
+        blobFromHostfully,
+        lastVendorFetch,
+        Optional.of(termination),
         lastUpdate);
   }
 

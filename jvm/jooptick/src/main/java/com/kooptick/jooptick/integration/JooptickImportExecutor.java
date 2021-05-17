@@ -1,7 +1,6 @@
 package com.kooptick.jooptick.integration;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -161,6 +160,9 @@ public final class JooptickImportExecutor {
                     if (taskTimeout.get() != null && clock.rightNow().isAfter(taskTimeout.get())) {
                       logger.atInfo().log("worker %s exiting due to timeout", workerId);
                       break;
+                    } else if (taskTimeout.get() == null || taskState.get() == null) {
+                      shouldSleepUntilWork = true;
+                      continue;
                     }
                     // spending of CPU cycles is opt-in, not opt-out. our assumption is that there
                     // is no point iterating again until notified of further work to do. when we
@@ -471,14 +473,14 @@ public final class JooptickImportExecutor {
         taskletTerminatedById.put(tasklet.id(), true);
         return task.withImportState(
                 task.importState()
-                    .withFailure(
+                    .withTerminalFailure(
                         "tasklet %s's transform threw a %s: %s: %s"
                             .formatted(
                                 tasklet.name(),
                                 e.getClass(),
                                 e.getMessage(),
-                                Throwables.getStackTraceAsString(e)))
-                    .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED))
+                                Throwables.getStackTraceAsString(e)),
+                        clock.rightNow()))
             .withTaskletRemoved(tasklet);
       }
       logger.atInfo().log(
@@ -558,12 +560,11 @@ public final class JooptickImportExecutor {
 
   @SuppressWarnings("BusyWait")
   private void persistForever() {
-    checkState(taskTimeout.get() != null, "need to set a timeout first");
     everyLoop.add(
         this.importDbWriter.submit(
             () -> {
               while (true) {
-                if (clock.rightNow().isAfter(taskTimeout.get())) {
+                if (taskTimeout.get() != null && clock.rightNow().isAfter(taskTimeout.get())) {
                   logger.atInfo().log("terminating persistence loop due to timeout");
                   Thread.currentThread().interrupt();
                   break;
@@ -614,7 +615,7 @@ public final class JooptickImportExecutor {
         db.of(importSpec.kooptian()).updateImport(importState);
         lastPersisted.updateAndGet(
             (otherState) -> {
-              if (otherState.version() > importState.version()) {
+              if (otherState != null && otherState.version() > importState.version()) {
                 logger.atSevere().log("it seems like more than one thread is persisting state!");
               }
               return importState;
@@ -790,7 +791,10 @@ public final class JooptickImportExecutor {
       importTaskAvailabilityLock.lock();
       // the 15-second cap is a safety measure against below-capacity work throughput, whether due
       // to deadlock, insufficient signaling, or some other bug I'm not thinking of.
-      importTaskAvailable.await(15, TimeUnit.SECONDS);
+      boolean found = importTaskAvailable.await(15, TimeUnit.SECONDS);
+      if (!found) {
+        logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log("awaiting work");
+      }
     } finally {
       importTaskAvailabilityLock.unlock();
     }

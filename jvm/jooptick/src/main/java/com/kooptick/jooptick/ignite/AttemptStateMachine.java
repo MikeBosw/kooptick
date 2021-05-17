@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -33,6 +34,7 @@ final class AttemptStateMachine {
   private final EventBus bus;
   private final ConcurrentMap<ImportAttempt.Request, Outcome> outcomeByRequest;
   private volatile boolean resetComplete;
+  private final AtomicReference<Thread> ownerThread;
 
   @Inject
   AttemptStateMachine(Ktdb ktdb, WallClock clock, AttemptIgnition ignition, EventBus bus) {
@@ -41,6 +43,7 @@ final class AttemptStateMachine {
     this.ignition = ignition;
     this.bus = bus;
     outcomeByRequest = Maps.newConcurrentMap();
+    ownerThread = new AtomicReference<>();
   }
 
   private static ImportState getImportState(DbOfKooptian db, ImportAttempt.Request request) {
@@ -60,7 +63,7 @@ final class AttemptStateMachine {
     if (maxDeadline.isPresent()) {
       if (maxDeadline.get().isAfter(clock.rightNow())) {
         Duration waitTime = Duration.between(clock.rightNow(), maxDeadline.get().plusSeconds(3));
-        logger.atInfo().log("waiting %s to clean up stale imports and import attempts");
+        logger.atInfo().log("waiting %s to clean up stale imports and import attempts", waitTime);
         try {
           Thread.sleep(waitTime.toMillis());
         } catch (InterruptedException e) {
@@ -77,10 +80,14 @@ final class AttemptStateMachine {
                 logger.atInfo().log("deleting overdue auto-scheduled import: %s", attempt);
                 ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
               } else {
-                logger.atInfo().log("marking overdue import attempt as terminated: %s", attempt);
+                logger.atInfo().log("marking overdue import attempt as failed: %s", attempt);
                 ImportAttempt.Update update =
                     new ImportAttempt.Update(
-                        attempt, attempt.state().withWhenEnded(clock.rightNow()));
+                        attempt,
+                        attempt
+                            .state()
+                            .withNewAck(clock.rightNow(), clock.rightNow().plusSeconds(1))
+                            .withRejection(clock.rightNow(), "The import did not succeed."));
                 ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
               }
             });
@@ -88,7 +95,8 @@ final class AttemptStateMachine {
         .forEach(
             i -> {
               logger.atInfo().log("marking overdue import as terminated: %s", i);
-              ktdb.of(i.request().kooptian()).updateImport(i.state().withFailure("timed out"));
+              ktdb.of(i.request().kooptian())
+                  .updateImport(i.state().withTerminalFailure("timed out", clock.rightNow()));
             });
     logger.atInfo().log("clean-up is complete; ready to service requests");
     resetComplete = true;
@@ -101,6 +109,9 @@ final class AttemptStateMachine {
    */
   public boolean step(ImportAttempt.Request request) {
     checkState(resetComplete, "need to run reset first");
+    if (!ownerThread.compareAndSet(null, Thread.currentThread())) {
+      checkState(ownerThread.get() == Thread.currentThread(), "got called by more than 1 thread!");
+    }
     return ktdb.withWriteLock(request.kooptian()).run(db -> step(db, request));
   }
 
@@ -114,9 +125,9 @@ final class AttemptStateMachine {
           case INSERTION -> create(db, request);
           case REMOVAL -> remove(db, attempt.orElseThrow());
           case INITIATION, RESURRECTION -> ignite(db, attempt.orElseThrow());
-          case MARK_FOR_RESURRECTION -> markResurrectionReady(db, attempt.orElseThrow());
-          case MARK_FAILURE -> markFailure(db, attempt.orElseThrow());
-          case MARK_SUCCESS -> markSuccess(db, attempt.orElseThrow());
+          case MARK_OF_RESURRECTION_READINESS -> markResurrectionReady(db, attempt.orElseThrow());
+          case MARK_OF_FAILURE -> markFailure(db, attempt.orElseThrow());
+          case MARK_OF_SUCCESS -> markSuccess(db, attempt.orElseThrow());
         }
         == Work.DO_MORE_WORK_ASAP;
   }
@@ -136,11 +147,11 @@ final class AttemptStateMachine {
         case UNKNOWN:
           break;
         case PARTIAL:
-          return Need.MARK_FOR_RESURRECTION;
+          return Need.MARK_OF_RESURRECTION_READINESS;
         case FAILURE:
-          return Need.MARK_FAILURE;
+          return Need.MARK_OF_FAILURE;
         case SUCCESS:
-          return Need.MARK_SUCCESS;
+          return Need.MARK_OF_SUCCESS;
       }
     }
     if (attempt.state().whenAckedByIgnite().isEmpty()) {
@@ -165,15 +176,15 @@ final class AttemptStateMachine {
               // this could happen if an internal network outage caused the HTTP request to fail,
               // but the attempt kept on going and ultimately succeeded.
               logger.atInfo().log(
-                  "will remove an attempt that seemed to die half-way through... yet succeeded"
-                      + " (network outage?): %s",
+                  "will mark successful an attempt that seemed to die half-way through... yet "
+                      + "succeeded (network outage?): %s",
                   attempt);
-              return Need.MARK_SUCCESS;
+              return Need.MARK_OF_SUCCESS;
             }
           }
           logger.atInfo().log(
               "will mark for resurrection a Kooptian attempt that suffered an outage: %s", attempt);
-          return Need.MARK_FOR_RESURRECTION;
+          return Need.MARK_OF_RESURRECTION_READINESS;
         } else {
           logger.atInfo().log("will remove JooptickIgnite attempt: %s", attempt);
           // this has much the same effect as resurrection except that there will be up to 30s delay
@@ -183,7 +194,7 @@ final class AttemptStateMachine {
         }
       }
       // this import is presumably still running; if not (outage), we'll know after the deadline.
-      logger.atInfo().log("will do nothing for attempt %s; it is still underway", attempt.state());
+      logger.atInfo().log("will ignore attempt; it is underway or suffered an outage: %s", attempt);
       return Need.NONE;
     }
     if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
@@ -191,7 +202,7 @@ final class AttemptStateMachine {
       return Need.REMOVAL;
     } else {
       // the frontend cleans up its own attempts.
-      logger.atInfo().log("will do nothing for terminated Kooptian attempt: %s", attempt);
+      logger.atInfo().log("will ignore terminated Kooptian attempt; fe will prune: %s", attempt);
       return Need.NONE;
     }
   }
@@ -201,7 +212,7 @@ final class AttemptStateMachine {
     checkState(!attempt.state().didSucceed(), "can't mark resurrection-ready if already succeeded");
     db.updateAttemptState(
         attempt.update(s -> s.withWhenEnded(clock.rightNow()).withNeedsResurrection()));
-    return Work.NO_WORK_RIGHT_NOW;
+    return Work.DO_MORE_WORK_ASAP;
   }
 
   private Work create(DbOfKooptian db, ImportAttempt.Request request) {
@@ -281,9 +292,9 @@ final class AttemptStateMachine {
     REMOVAL,
     RESURRECTION,
     INITIATION,
-    MARK_FOR_RESURRECTION,
-    MARK_FAILURE,
-    MARK_SUCCESS,
+    MARK_OF_RESURRECTION_READINESS,
+    MARK_OF_FAILURE,
+    MARK_OF_SUCCESS,
   }
 
   private enum Work {

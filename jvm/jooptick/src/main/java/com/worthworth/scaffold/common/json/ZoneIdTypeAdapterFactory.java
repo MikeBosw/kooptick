@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.time.ZoneId;
 
 final class ZoneIdTypeAdapterFactory implements TypeAdapterFactory {
+  private ZoneIdTypeAdapterFactory() {}
+
   public static TypeAdapterFactory create() {
     return new ZoneIdTypeAdapterFactory();
   }

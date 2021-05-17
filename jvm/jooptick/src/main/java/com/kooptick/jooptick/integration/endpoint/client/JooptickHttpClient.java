@@ -51,8 +51,12 @@ public final class JooptickHttpClient {
 
   public void init() {
     this.auth.init();
-    this.echo(new Echo("ping"));
-    logger.atInfo().log("started, and connectivity confirmed");
+    try {
+      this.echo(new Echo("ping"));
+      logger.atInfo().log("started, and connectivity confirmed");
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("started, but connectivity was not confirmed");
+    }
   }
 
   public Optional<ImportAttempt.Result> refresh(ImportAttempt.Request request, Instant timeout) {

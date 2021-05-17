@@ -24,6 +24,22 @@ final class RecordTypeAdapterFactory implements TypeAdapterFactory {
     return new RecordTypeAdapterFactory();
   }
 
+  private static ImmutableMap<String, Object> mapArgByName(
+      JsonReader reader, ImmutableList<RecordComponent> components, Gson gson) throws IOException {
+    var argTypeByName =
+        components.stream()
+            .collect(
+                toImmutableMap(RecordComponent::getName, c -> TypeToken.get(c.getGenericType())));
+    ImmutableMap.Builder<String, Object> argsMapBuilder = ImmutableMap.builder();
+    reader.beginObject();
+    while (reader.hasNext()) {
+      String name = reader.nextName();
+      argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
+    }
+    reader.endObject();
+    return argsMapBuilder.build();
+  }
+
   @Override
   public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
     @SuppressWarnings("unchecked")
@@ -71,21 +87,5 @@ final class RecordTypeAdapterFactory implements TypeAdapterFactory {
         }
       }
     };
-  }
-
-  private static ImmutableMap<String, Object> mapArgByName(
-      JsonReader reader, ImmutableList<RecordComponent> components, Gson gson) throws IOException {
-    var argTypeByName =
-        components.stream()
-            .collect(
-                toImmutableMap(RecordComponent::getName, c -> TypeToken.get(c.getGenericType())));
-    ImmutableMap.Builder<String, Object> argsMapBuilder = ImmutableMap.builder();
-    reader.beginObject();
-    while (reader.hasNext()) {
-      String name = reader.nextName();
-      argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
-    }
-    reader.endObject();
-    return argsMapBuilder.build();
   }
 }

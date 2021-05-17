@@ -12,23 +12,9 @@ import java.lang.reflect.Type;
 import java.util.Optional;
 import javax.annotation.Nullable;
 
+/** For Java 16 compatibility, until / unless Gson fixes it. */
 final class OptionalTypeAdapterFactory implements TypeAdapterFactory {
-  public static class ImitationOptional<T> {
-    @SuppressWarnings("FieldMayBeFinal")
-    private volatile T value;
-
-    public ImitationOptional(@Nullable T value) {
-      this.value = value;
-    }
-
-    static <E> ImitationOptional<E> copyOf(Optional<E> optional) {
-      return new ImitationOptional<>(optional.orElse(null));
-    }
-
-    Optional<T> toOptional() {
-      return Optional.ofNullable(value);
-    }
-  }
+  private OptionalTypeAdapterFactory() {}
 
   public static TypeAdapterFactory create() {
     return new OptionalTypeAdapterFactory();
@@ -48,6 +34,23 @@ final class OptionalTypeAdapterFactory implements TypeAdapterFactory {
     @SuppressWarnings("rawtypes")
     OptionalTypeAdapter optionalTypeAdapter = new OptionalTypeAdapter(adapter);
     return optionalTypeAdapter;
+  }
+
+  public static class ImitationOptional<T> {
+    @SuppressWarnings("FieldMayBeFinal")
+    private volatile T value;
+
+    public ImitationOptional(@Nullable T value) {
+      this.value = value;
+    }
+
+    static <E> ImitationOptional<E> copyOf(Optional<E> optional) {
+      return new ImitationOptional<>(optional.orElse(null));
+    }
+
+    Optional<T> toOptional() {
+      return Optional.ofNullable(value);
+    }
   }
 
   private static class OptionalTypeAdapter<E> extends TypeAdapter<Optional<E>> {

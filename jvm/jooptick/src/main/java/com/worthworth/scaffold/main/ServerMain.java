@@ -2,6 +2,7 @@ package com.worthworth.scaffold.main;
 
 import static com.google.common.base.Preconditions.checkState;
 
+import com.google.common.flogger.FluentLogger;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.EnvFlagz;
@@ -15,7 +16,7 @@ import javax.inject.Singleton;
 /** Extend this class and then call {@link #run} from your main method. */
 @Singleton
 public abstract class ServerMain {
-
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final Object lock = new Object();
   private static ServerMain main;
   private final HttpServer server;
@@ -40,7 +41,13 @@ public abstract class ServerMain {
 
   final void start() {
     shutdown.addCeremony("stop %s".formatted(this), this::stop);
-    initBeforeServerStart();
+    try {
+      initBeforeServerStart();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("error on startup; shutting down");
+      shutdown.initiate();
+      return;
+    }
     if (!skipHttpStart()) {
       shutdown.addCeremony("stop the HTTP server", server::stop);
       server.start();
