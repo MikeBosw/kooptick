@@ -160,7 +160,8 @@ public final class Ktdb {
                                         .orElse(new Long[] {}))
                                 .map(Instant::ofEpochMilli)
                                 .collect(toImmutableList())))
-                .first());
+                .findFirst()
+                .orElse(new ImpAttempt.History(ImmutableList.of())));
   }
 
   private ImmutableList<ImpAttempt> getImpAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {

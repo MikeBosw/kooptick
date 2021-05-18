@@ -159,8 +159,13 @@ final class AttemptStateMachine {
           logger.atInfo().log("will mark attempt as ready for resurrection: %s", attempt);
           return Need.MARK_OF_RESURRECTION_READINESS;
         case FAILURE:
-          logger.atInfo().log("will mark attempt as failed: %s", attempt);
-          return Need.MARK_OF_FAILURE;
+          if (attempt.request().origin().isKooptian()) {
+            logger.atInfo().log("will mark attempt as failed: %s", attempt);
+            return Need.MARK_OF_FAILURE;
+          } else {
+            logger.atInfo().log("will remove attempt: %s", attempt);
+            return Need.REMOVAL;
+          }
         case SUCCESS:
           logger.atInfo().log("will mark attempt as successful: %s", attempt);
           return Need.MARK_OF_SUCCESS;
@@ -179,25 +184,20 @@ final class AttemptStateMachine {
       if (clock.rightNow().isAfter(deadline.orElseThrow().plusSeconds(1))) {
         logger.atSevere().log("seems an attempt died half-way through: %s", attempt);
         if (attempt.request().origin() == ImpAttempt.Origin.KOOPTIAN) {
-          if (impState
-              .lastImpTermination()
-              .map(i -> i.isAfter(attempt.state().whenRequested()))
-              .orElse(false)) {
-            // source of confusion: note that ImpState != ImpAttempt.State
-            if (impState.successness() == ImpSuccess.SUCCESS) {
-              // this could happen if an internal network outage caused the HTTP request to fail,
-              // but the attempt kept on going and ultimately succeeded.
-              logger.atInfo().log(
-                  "will mark successful an attempt that seemed to die half-way through... yet "
-                      + "succeeded (network outage?): %s",
-                  attempt);
-              return Need.MARK_OF_SUCCESS;
-            }
+          if (isAttemptSecretlySuccessful(attempt, impState)) {
+            // this could happen if an internal network outage caused the HTTP request to fail,
+            // but the attempt kept on going and ultimately succeeded.
+            logger.atInfo().log(
+                "will mark successful an attempt that seemed to die half-way through... yet "
+                    + "succeeded (network outage?): %s",
+                attempt);
+            return Need.MARK_OF_SUCCESS;
           }
           logger.atInfo().log(
               "will mark for resurrection a Kooptian attempt that suffered an outage: %s", attempt);
           return Need.MARK_OF_RESURRECTION_READINESS;
         } else {
+          // whether the attempt was successful or unsuccessful, we just need to delete it.
           logger.atInfo().log("will remove JooptickIgnite attempt: %s", attempt);
           // this has much the same effect as resurrection except that there will be up to 30s delay
           // while we wait for the refresh auto-scheduling loop to detect an out-of-date import that
@@ -205,7 +205,8 @@ final class AttemptStateMachine {
           return Need.REMOVAL;
         }
       }
-      // this import is presumably still running; if not (outage), we'll know after the deadline.
+      // this import *may* still be running; if not (outage), we'll know after the deadline.
+      // do not trust isAttemptSecretlySuccessful until the deadline has been met.
       logger.atInfo().log("will ignore attempt; it is underway or suffered an outage: %s", attempt);
       return Need.NONE;
     }
@@ -217,6 +218,17 @@ final class AttemptStateMachine {
       logger.atInfo().log("will ignore terminated Kooptian attempt; fe will prune: %s", attempt);
       return Need.NONE;
     }
+  }
+
+  private static boolean isAttemptSecretlySuccessful(ImpAttempt attempt, ImpState impState) {
+    // this could happen if JooptickImp completed and the only failure was in its response to us.
+    // a source of confusion: note that ImpState != ImpAttempt.State
+    return attempt.state().whenEnded().isEmpty()
+        && impState
+            .lastImpTermination()
+            .map(i -> i.isAfter(attempt.state().whenRequested()))
+            .orElse(false)
+        && impState.successness() == ImpSuccess.SUCCESS;
   }
 
   private Work markResurrectionReady(DbOfKooptian db, ImpAttempt attempt) {

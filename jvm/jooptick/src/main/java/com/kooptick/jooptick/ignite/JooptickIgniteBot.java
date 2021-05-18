@@ -101,6 +101,8 @@ public final class JooptickIgniteBot {
         this::pollForNewKooptianRequestsSafely, 0, 1, TimeUnit.SECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
         this::pollForImpsNeedingRefreshSafely, 0, 30, TimeUnit.SECONDS);
+    autoRefreshExecutor.scheduleWithFixedDelay(
+        this::pollForAttemptsNeedingCleanupSafely, 0, 29, TimeUnit.SECONDS);
     auth.init();
     jooptick.init();
     logger.atInfo().log("started Jooptick Ignite");
@@ -126,7 +128,7 @@ public final class JooptickIgniteBot {
             needsAttention.add(request);
           }
         } catch (Exception e) {
-          logger.atSevere().withCause(e).log("failed to iterate on %s; pausing for 10s", request);
+          logger.atSevere().withCause(e).log("failed to iterate; pausing for 10s: %s", request);
           // This wait is the exception, not the rule. It's not a busy-wait problem.
           //noinspection BusyWait
           Thread.sleep(Duration.ofSeconds(10).toMillis());
@@ -151,8 +153,39 @@ public final class JooptickIgniteBot {
     try {
       pollForNewKooptianRequests();
     } catch (Exception e) {
-      logger.atSevere().withCause(e).log("error polling requests");
+      logger.atSevere().withCause(e).log("error polling for new Kooptian requests");
     }
+  }
+
+  private void pollForAttemptsNeedingCleanupSafely() {
+    try {
+      pollForAttemptsNeedingCleanup();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("error polling for attempts needing cleanup");
+    }
+  }
+
+  private void pollForAttemptsNeedingCleanup() {
+    ImmutableSet<ImpAttempt.Request> inNeedOfCleanup =
+        ktdb.getImpAttempts().stream()
+            .filter(attempt -> attempt.request().origin().isIgnite())
+            .filter(
+                attempt ->
+                    attempt
+                        .state()
+                        .deadline()
+                        .map(d -> clock.rightNow().isAfter(d.plusSeconds(1)))
+                        .orElse(false))
+            .map(ImpAttempt::request)
+            .collect(toImmutableSet());
+    if (inNeedOfCleanup.isEmpty()) {
+      logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log("no imp attempts are due for clean-up");
+    }
+    inNeedOfCleanup.forEach(
+        request -> {
+          logger.atInfo().log("enqueuing request because it is due for clean-up: %s", request);
+          needsAttention.add(request);
+        });
   }
 
   private void pollForImpsNeedingRefresh() {
@@ -223,7 +256,6 @@ public final class JooptickIgniteBot {
     logger.atInfo().log("enqueuing attempt for attention ASAP: %s", event.request());
     // this happens when there's in-memory knowledge that hasn't yet hit the database. top priority.
     needsAttention.addFirst(event.request());
-    logger.atInfo().log("enqueued attempt for attention ASAP: %s", event.request());
   }
 
   public void stop() {
