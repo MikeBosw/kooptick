@@ -8,6 +8,7 @@ import com.google.common.collect.Maps;
 import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpAttempt.Request;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
@@ -29,30 +30,31 @@ final class AttemptStateMachine {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;
-  private final AtomicBoolean resetStarted = new AtomicBoolean();
   private final AttemptIgnition ignition;
   private final EventBus bus;
-  private final ConcurrentMap<ImpAttempt.Request, Outcome> outcomeByRequest;
-  private volatile boolean resetComplete;
-  private final AtomicReference<Thread> ownerThread;
+  private final AttemptLimits limits;
+  private final ConcurrentMap<Request, Outcome> outcomeByRequest = Maps.newConcurrentMap();
+  private final AtomicReference<Thread> ownerThread = new AtomicReference<>();
+  private final AtomicBoolean initStarted = new AtomicBoolean();
+  private volatile boolean initComplete;
 
   @Inject
-  AttemptStateMachine(Ktdb ktdb, WallClock clock, AttemptIgnition ignition, EventBus bus) {
+  AttemptStateMachine(
+      Ktdb ktdb, WallClock clock, AttemptIgnition ignition, EventBus bus, AttemptLimits limits) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.ignition = ignition;
     this.bus = bus;
-    outcomeByRequest = Maps.newConcurrentMap();
-    ownerThread = new AtomicReference<>();
+    this.limits = limits;
   }
 
-  private static ImpState getImpState(DbOfKooptian db, ImpAttempt.Request request) {
+  private static ImpState getImpState(DbOfKooptian db, Request request) {
     return db.getImpStateHostfully(request.credentialsHostfully().orElseThrow()).orElseThrow();
   }
 
   /** This happens before anything else. It must be called exactly once, prior to {@link #step}. */
-  void reset() {
-    checkState(resetStarted.compareAndSet(false, true), "reset already underway or completed");
+  void init() {
+    checkState(initStarted.compareAndSet(false, true), "reset already underway or completed");
     ImmutableList<ImpAttempt> attempts = ktdb.getImpAttempts();
     Optional<Instant> maxDeadline =
         attempts.stream()
@@ -73,11 +75,12 @@ final class AttemptStateMachine {
       }
     }
     ktdb.getImpAttempts().stream()
-        .filter(a -> a.state().whenEnded().isEmpty())
+        .filter(a -> a.state().whenEnded().isEmpty() || a.request().origin().isIgnite())
         .forEach(
             attempt -> {
               if (attempt.request().origin() == ImpAttempt.Origin.IGNITE) {
-                logger.atInfo().log("deleting overdue auto-scheduled import: %s", attempt);
+                // if needed, we will reschedule this almost immediately.
+                logger.atInfo().log("deleting auto-scheduled import: %s", attempt);
                 ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
               } else {
                 logger.atInfo().log("marking overdue import attempt as failed: %s", attempt);
@@ -91,6 +94,8 @@ final class AttemptStateMachine {
                 ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
               }
             });
+    // now that we know all attempts have been terminated permanently or removed, we can safely mark
+    // every import previously underway as having failed.
     ktdb.getUnderwayImps()
         .forEach(
             i -> {
@@ -98,23 +103,23 @@ final class AttemptStateMachine {
               ktdb.of(i.request().kooptian())
                   .updateImp(i.state().withTerminalFailure("timed out", clock.rightNow()));
             });
-    resetComplete = true;
+    initComplete = true;
   }
 
   /**
    * Returns whether this request should be re-enqueued immediately for further work.
    *
-   * <p>Precondition: by the time this method has been called, {@link #reset} must have been called.
+   * <p>Precondition: by the time this method has been called, {@link #init} must have been called.
    */
-  public boolean step(ImpAttempt.Request request) {
-    checkState(resetComplete, "need to run reset first");
+  public boolean step(Request request) {
+    checkState(initComplete, "need to run reset first");
     if (!ownerThread.compareAndSet(null, Thread.currentThread())) {
       checkState(ownerThread.get() == Thread.currentThread(), "got called by more than 1 thread!");
     }
     return ktdb.withWriteLock(request.kooptian()).run(db -> step(db, request));
   }
 
-  private boolean step(DbOfKooptian db, ImpAttempt.Request request) {
+  private boolean step(DbOfKooptian db, Request request) {
     ImpState impState = getImpState(db, request);
     NeedAndAttempt needAndAttempt = getNeed(request, impState);
     Need need = needAndAttempt.need();
@@ -123,7 +128,7 @@ final class AttemptStateMachine {
           case NONE -> Work.NO_WORK_RIGHT_NOW;
           case INSERTION -> create(db, request);
           case REMOVAL -> remove(db, attempt.orElseThrow());
-          case INITIATION, RESURRECTION -> ignite(db, attempt.orElseThrow());
+          case INITIATION, RESURRECTION -> igniteOrReject(db, attempt.orElseThrow());
           case MARK_OF_RESURRECTION_READINESS -> markResurrectionReady(db, attempt.orElseThrow());
           case MARK_OF_FAILURE -> markFailure(db, attempt.orElseThrow());
           case MARK_OF_SUCCESS -> markSuccess(db, attempt.orElseThrow());
@@ -131,9 +136,14 @@ final class AttemptStateMachine {
         == Work.DO_MORE_WORK_ASAP;
   }
 
-  private NeedAndAttempt getNeed(ImpAttempt.Request request, ImpState impState) {
-    Optional<ImpAttempt> attemptMaybe = ktdb.getImpAttempt(request.requestId());
+  private NeedAndAttempt getNeed(Request request, ImpState impState) {
+    Optional<ImpAttempt> attemptMaybe = ktdb.getImpAttempt(request);
     if (attemptMaybe.isEmpty()) {
+      if (request.origin().isKooptian()) {
+        logger.atInfo().log("will ignore attempt because it was deleted by frontend: %s", request);
+        return new NeedAndAttempt(Need.NONE, Optional.empty());
+      }
+      logger.atInfo().log("will create attempt: %s", request);
       return new NeedAndAttempt(Need.INSERTION, Optional.empty());
     }
     return new NeedAndAttempt(getNeed(attemptMaybe.get(), impState), attemptMaybe);
@@ -146,10 +156,13 @@ final class AttemptStateMachine {
         case UNKNOWN:
           break;
         case PARTIAL:
+          logger.atInfo().log("will mark attempt as ready for resurrection: %s", attempt);
           return Need.MARK_OF_RESURRECTION_READINESS;
         case FAILURE:
+          logger.atInfo().log("will mark attempt as failed: %s", attempt);
           return Need.MARK_OF_FAILURE;
         case SUCCESS:
+          logger.atInfo().log("will mark attempt as successful: %s", attempt);
           return Need.MARK_OF_SUCCESS;
       }
     }
@@ -214,13 +227,27 @@ final class AttemptStateMachine {
     return Work.DO_MORE_WORK_ASAP;
   }
 
-  private Work create(DbOfKooptian db, ImpAttempt.Request request) {
+  private Work create(DbOfKooptian db, Request request) {
     return db.insertAttemptRequestUnlessPresent(request)
         ? Work.DO_MORE_WORK_ASAP
         : Work.NO_WORK_RIGHT_NOW;
   }
 
-  private Work ignite(DbOfKooptian db, ImpAttempt attempt) {
+  private Work igniteOrReject(DbOfKooptian db, ImpAttempt attempt) {
+    AttemptLimits.Rejection rejection = getRateLimitRejection(attempt);
+    if (rejection.isPresent()) {
+      logger.atInfo().log("will not start attempt because %s: %s", rejection.remarkLog(), attempt);
+      Instant now = clock.rightNow();
+      if (attempt.request().origin().isKooptian()) {
+        // every ack contributes to the rate limit, which means this rejection does too. fine w me.
+        db.updateAttemptState(
+            attempt.update(s -> s.withNewAck(now, now).withRejection(now, rejection.remark())));
+      } else {
+        // does not contribute to the rate limit. since this attempt came from us, we prefer that.
+        db.deleteAttemptIfPresent(attempt);
+      }
+      return Work.NO_WORK_RIGHT_NOW;
+    }
     ImpAttempt.Update update =
         attempt.update(
             s ->
@@ -233,7 +260,12 @@ final class AttemptStateMachine {
     return Work.NO_WORK_RIGHT_NOW;
   }
 
-  private void onResult(ImpAttempt.Request request, Optional<ImpAttempt.Result> result) {
+  private AttemptLimits.Rejection getRateLimitRejection(ImpAttempt attempt) {
+    return limits.canAttempt(
+        ktdb.getImpAttemptHistory(attempt.request().kooptian(), attempt.request().vendor()).acks());
+  }
+
+  private void onResult(Request request, Optional<ImpAttempt.Result> result) {
     Outcome outcome = inferOutcome(result);
     switch (outcome) {
       case UNKNOWN -> logger.atSevere().log("got no result (outage?) for: %s", request);

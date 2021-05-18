@@ -15,6 +15,7 @@ import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
 import com.worthworth.scaffold.common.process.Shutdown;
+import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -107,20 +108,21 @@ public final class JooptickIgniteBot {
 
   private void runStateMachineForeverSafely() {
     try {
-      stateMachine.reset();
+      stateMachine.init();
       ready = true;
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("initiating shutdown because clean-up failed");
       shutdown.initiate();
       return;
     }
-    logger.atInfo().log("clean-up is complete; will now service requests");
+    logger.atInfo().log("init is complete; will now service requests");
     while (true) {
       try {
         ImpAttempt.Request request = needsAttention.take();
         try {
           boolean shouldPutBack = stateMachine.step(request);
           if (shouldPutBack) {
+            logger.atInfo().log("enqueuing attempt for further attention");
             needsAttention.add(request);
           }
         } catch (Exception e) {
@@ -154,9 +156,17 @@ public final class JooptickIgniteBot {
   }
 
   private void pollForImpsNeedingRefresh() {
+    if (!ready) {
+      Threads.sleepInterruptibly(Duration.ofSeconds(3));
+      if (!ready) {
+        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("waiting for init to complete");
+        return;
+      }
+    }
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
     ImmutableList<ImpSpecAndState> imports = ktdb.getLiteImpsTerminatedBefore(nHoursAgo);
     if (imports.isEmpty()) {
+      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no imps need a refresh right now");
       return;
     }
     ImmutableSet<Kooptian> kooptiansWithAttempts =
@@ -181,9 +191,14 @@ public final class JooptickIgniteBot {
 
   private void pollForNewKooptianRequests() {
     if (!ready) {
-      return;
+      Threads.sleepInterruptibly(Duration.ofSeconds(3));
+      if (!ready) {
+        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("waiting for init to complete");
+        return;
+      }
     }
     ktdb.getImpAttempts().stream()
+        .filter(a -> a.request().origin().isKooptian())
         .filter(
             a ->
                 a.state().whenAckedByIgnite().isEmpty()
@@ -208,6 +223,7 @@ public final class JooptickIgniteBot {
     logger.atInfo().log("enqueuing attempt for attention ASAP: %s", event.request());
     // this happens when there's in-memory knowledge that hasn't yet hit the database. top priority.
     needsAttention.addFirst(event.request());
+    logger.atInfo().log("enqueued attempt for attention ASAP: %s", event.request());
   }
 
   public void stop() {

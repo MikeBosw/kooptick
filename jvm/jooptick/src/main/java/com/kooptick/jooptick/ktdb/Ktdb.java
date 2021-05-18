@@ -131,8 +131,36 @@ public final class Ktdb {
     return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
   }
 
+  public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
+    return getImpAttempt(request.requestId());
+  }
+
   public Optional<ImpAttempt> getImpAttempt(ImpAttempt.RequestId id) {
     return jdbi.withHandle(h -> getImpAttempts(h, Optional.of(id))).stream().findAny();
+  }
+
+  public ImpAttempt.History getImpAttemptHistory(Kooptian kooptian, Vendor vendor) {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery(
+                    """
+        SELECT irh.when_acknowledged_cumulative
+        FROM import_refresh_history irh
+        WHERE irh.vendor = :vendor AND irh.kooptian_id = :kooptian_id
+        """)
+                .bind("vendor", vendor.name().toLowerCase())
+                .bind("kooptian_id", kooptian.id())
+                .map(
+                    r ->
+                        new ImpAttempt.History(
+                            Arrays.stream(
+                                    r.getColumn(
+                                            "when_acknowledged_cumulative",
+                                            new GenericType<Optional<Long[]>>() {})
+                                        .orElse(new Long[] {}))
+                                .map(Instant::ofEpochMilli)
+                                .collect(toImmutableList())))
+                .first());
   }
 
   private ImmutableList<ImpAttempt> getImpAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {

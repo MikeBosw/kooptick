@@ -14,7 +14,7 @@ import org.flagz.Flagz;
 
 @Singleton
 class AttemptLimits {
-  enum AttemptRejection {
+  enum Rejection {
     NONE(),
     TOO_MANY_IN_24H("Too many refreshes in the past day."),
     TOO_MANY_IN_60M("Too many refreshes in the past hour.");
@@ -22,12 +22,12 @@ class AttemptLimits {
     private final String remark;
     private final boolean isPresent;
 
-    AttemptRejection() {
+    Rejection() {
       this.remark = "";
       this.isPresent = false;
     }
 
-    AttemptRejection(String remark) {
+    Rejection(String remark) {
       this.remark = remark;
       this.isPresent = true;
     }
@@ -35,6 +35,12 @@ class AttemptLimits {
     public String remark() {
       checkState(this.isPresent, "no rejection remark because this was a non-rejection");
       return remark;
+    }
+
+    public String remarkLog() {
+      String remark = remark();
+      return remark.substring(0, 1).toLowerCase()
+          + (remark.endsWith(".") ? remark.substring(0, remark.length() - 1) : remark).substring(1);
     }
 
     public boolean isPresent() {
@@ -59,15 +65,15 @@ class AttemptLimits {
     this.clock = clock;
   }
 
-  public AttemptRejection canRefresh(ImmutableList<Instant> pastRuns) {
+  public Rejection canAttempt(ImmutableList<Instant> pastRuns) {
     long past24h = pastRuns.stream().filter(t -> t.isAfter(clock.ago(Duration.ofDays(1)))).count();
     long past60m = pastRuns.stream().filter(t -> t.isAfter(clock.ago(Duration.ofHours(1)))).count();
     if (past24h >= MAX_MANUAL_REFRESHES_24H.get()) {
-      return AttemptRejection.TOO_MANY_IN_24H;
+      return Rejection.TOO_MANY_IN_24H;
     }
     if (past60m >= MAX_MANUAL_REFRESHES_60M.get()) {
-      return AttemptRejection.TOO_MANY_IN_60M;
+      return Rejection.TOO_MANY_IN_60M;
     }
-    return AttemptRejection.NONE;
+    return Rejection.NONE;
   }
 }

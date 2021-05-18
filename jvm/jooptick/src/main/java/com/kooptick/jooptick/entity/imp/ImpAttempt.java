@@ -23,7 +23,15 @@ public record ImpAttempt(
     ImmutableList<Instant> acks) {
   public enum Origin {
     KOOPTIAN,
-    IGNITE
+    IGNITE;
+
+    public boolean isIgnite() {
+      return this == IGNITE;
+    }
+
+    public boolean isKooptian() {
+      return this == KOOPTIAN;
+    }
   }
 
   public record Request(
@@ -167,6 +175,8 @@ public record ImpAttempt(
           .collect(toImmutableList());
     }
   }
+
+  public record History(ImmutableList<Instant> acks) {}
 
   public Update update(Function<State, State> update) {
     return new Update(this, update.apply(this.state));
