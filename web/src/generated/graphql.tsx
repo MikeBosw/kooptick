@@ -17540,6 +17540,50 @@ export type StreamClientsSubscription = { readonly __typename?: "subscription_ro
   >
 }
 
+export type InitImportRefreshRequestQueryVariables = Exact<{
+  kooptian_id: Scalars["uuid"]
+}>
+
+export type InitImportRefreshRequestQuery = { readonly __typename?: "query_root" } & {
+  readonly import_refresh_request: ReadonlyArray<
+    { readonly __typename?: "import_refresh_request" } & Pick<
+      ImportRefreshRequest,
+      | "id"
+      | "did_succeed"
+      | "needs_resurrection"
+      | "rejection_remark"
+      | "deadline"
+      | "when_requested"
+      | "when_terminated"
+      | "when_acknowledged"
+      | "requested_by_ignite"
+    >
+  >
+}
+
+export type StreamImportRefreshRequestSubscriptionVariables = Exact<{
+  kooptian_id: Scalars["uuid"]
+}>
+
+export type StreamImportRefreshRequestSubscription = {
+  readonly __typename?: "subscription_root"
+} & {
+  readonly import_refresh_request: ReadonlyArray<
+    { readonly __typename?: "import_refresh_request" } & Pick<
+      ImportRefreshRequest,
+      | "id"
+      | "did_succeed"
+      | "needs_resurrection"
+      | "rejection_remark"
+      | "deadline"
+      | "when_requested"
+      | "when_terminated"
+      | "when_acknowledged"
+      | "requested_by_ignite"
+    >
+  >
+}
+
 export type StreamBookingCountSubscriptionVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -17600,6 +17644,22 @@ export type InsertImportRequestMutation = { readonly __typename?: "mutation_root
       >
     }
   >
+  readonly insert_import_refresh_request?: Maybe<
+    { readonly __typename?: "import_refresh_request_mutation_response" } & {
+      readonly returning: ReadonlyArray<
+        { readonly __typename?: "import_refresh_request" } & Pick<ImportRefreshRequest, "id">
+      >
+    }
+  >
+}
+
+export type InsertImportRefreshRequestMutationVariables = Exact<{
+  vendorKey: Scalars["String"]
+  kooptianId: Scalars["uuid"]
+  id: Scalars["uuid"]
+}>
+
+export type InsertImportRefreshRequestMutation = { readonly __typename?: "mutation_root" } & {
   readonly insert_import_refresh_request?: Maybe<
     { readonly __typename?: "import_refresh_request_mutation_response" } & {
       readonly returning: ReadonlyArray<
@@ -18953,6 +19013,119 @@ export function useStreamClientsSubscription(
 }
 export type StreamClientsSubscriptionHookResult = ReturnType<typeof useStreamClientsSubscription>
 export type StreamClientsSubscriptionResult = Apollo.SubscriptionResult<StreamClientsSubscription>
+export const InitImportRefreshRequestDocument = gql`
+  query InitImportRefreshRequest($kooptian_id: uuid!) {
+    import_refresh_request(where: { kooptian_id: { _eq: $kooptian_id } }) {
+      id
+      did_succeed
+      needs_resurrection
+      rejection_remark
+      deadline
+      when_requested
+      when_terminated
+      when_acknowledged
+      requested_by_ignite
+    }
+  }
+`
+
+/**
+ * __useInitImportRefreshRequestQuery__
+ *
+ * To run a query within a React component, call `useInitImportRefreshRequestQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitImportRefreshRequestQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitImportRefreshRequestQuery({
+ *   variables: {
+ *      kooptian_id: // value for 'kooptian_id'
+ *   },
+ * });
+ */
+export function useInitImportRefreshRequestQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitImportRefreshRequestQuery,
+    InitImportRefreshRequestQueryVariables
+  >
+) {
+  return Apollo.useQuery<InitImportRefreshRequestQuery, InitImportRefreshRequestQueryVariables>(
+    InitImportRefreshRequestDocument,
+    baseOptions
+  )
+}
+export function useInitImportRefreshRequestLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitImportRefreshRequestQuery,
+    InitImportRefreshRequestQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<InitImportRefreshRequestQuery, InitImportRefreshRequestQueryVariables>(
+    InitImportRefreshRequestDocument,
+    baseOptions
+  )
+}
+export type InitImportRefreshRequestQueryHookResult = ReturnType<
+  typeof useInitImportRefreshRequestQuery
+>
+export type InitImportRefreshRequestLazyQueryHookResult = ReturnType<
+  typeof useInitImportRefreshRequestLazyQuery
+>
+export type InitImportRefreshRequestQueryResult = Apollo.QueryResult<
+  InitImportRefreshRequestQuery,
+  InitImportRefreshRequestQueryVariables
+>
+export const StreamImportRefreshRequestDocument = gql`
+  subscription StreamImportRefreshRequest($kooptian_id: uuid!) {
+    import_refresh_request(where: { kooptian_id: { _eq: $kooptian_id } }) {
+      id
+      did_succeed
+      needs_resurrection
+      rejection_remark
+      deadline
+      when_requested
+      when_terminated
+      when_acknowledged
+      requested_by_ignite
+    }
+  }
+`
+
+/**
+ * __useStreamImportRefreshRequestSubscription__
+ *
+ * To run a query within a React component, call `useStreamImportRefreshRequestSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamImportRefreshRequestSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamImportRefreshRequestSubscription({
+ *   variables: {
+ *      kooptian_id: // value for 'kooptian_id'
+ *   },
+ * });
+ */
+export function useStreamImportRefreshRequestSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamImportRefreshRequestSubscription,
+    StreamImportRefreshRequestSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamImportRefreshRequestSubscription,
+    StreamImportRefreshRequestSubscriptionVariables
+  >(StreamImportRefreshRequestDocument, baseOptions)
+}
+export type StreamImportRefreshRequestSubscriptionHookResult = ReturnType<
+  typeof useStreamImportRefreshRequestSubscription
+>
+export type StreamImportRefreshRequestSubscriptionResult = Apollo.SubscriptionResult<
+  StreamImportRefreshRequestSubscription
+>
 export const StreamBookingCountDocument = gql`
   subscription StreamBookingCount($username: String!) {
     hostfully_booking_order_aggregate(
@@ -19108,6 +19281,60 @@ export type InsertImportRequestMutationResult = Apollo.MutationResult<InsertImpo
 export type InsertImportRequestMutationOptions = Apollo.BaseMutationOptions<
   InsertImportRequestMutation,
   InsertImportRequestMutationVariables
+>
+export const InsertImportRefreshRequestDocument = gql`
+  mutation InsertImportRefreshRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
+    insert_import_refresh_request(objects: { vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
+      returning {
+        id
+      }
+    }
+  }
+`
+export type InsertImportRefreshRequestMutationFn = Apollo.MutationFunction<
+  InsertImportRefreshRequestMutation,
+  InsertImportRefreshRequestMutationVariables
+>
+
+/**
+ * __useInsertImportRefreshRequestMutation__
+ *
+ * To run a mutation, you first call `useInsertImportRefreshRequestMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useInsertImportRefreshRequestMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [insertImportRefreshRequestMutation, { data, loading, error }] = useInsertImportRefreshRequestMutation({
+ *   variables: {
+ *      vendorKey: // value for 'vendorKey'
+ *      kooptianId: // value for 'kooptianId'
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useInsertImportRefreshRequestMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    InsertImportRefreshRequestMutation,
+    InsertImportRefreshRequestMutationVariables
+  >
+) {
+  return Apollo.useMutation<
+    InsertImportRefreshRequestMutation,
+    InsertImportRefreshRequestMutationVariables
+  >(InsertImportRefreshRequestDocument, baseOptions)
+}
+export type InsertImportRefreshRequestMutationHookResult = ReturnType<
+  typeof useInsertImportRefreshRequestMutation
+>
+export type InsertImportRefreshRequestMutationResult = Apollo.MutationResult<
+  InsertImportRefreshRequestMutation
+>
+export type InsertImportRefreshRequestMutationOptions = Apollo.BaseMutationOptions<
+  InsertImportRefreshRequestMutation,
+  InsertImportRefreshRequestMutationVariables
 >
 export const InitInvoicesDocument = gql`
   query InitInvoices($username: String!) {

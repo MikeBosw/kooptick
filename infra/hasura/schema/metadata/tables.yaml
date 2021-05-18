@@ -715,16 +715,18 @@
   - role: kooptian
     permission:
       columns:
+      - deadline
       - did_succeed
-      - requested_by_ignite
+      - id
+      - kooptian_id
+      - needs_resurrection
       - rejection_remark
+      - requested_by_ignite
+      - vendor
       - vendor_key
       - when_acknowledged
       - when_requested
       - when_terminated
-      - id
-      - kooptian_id
-      - vendor
       filter:
         kooptian:
           username:
