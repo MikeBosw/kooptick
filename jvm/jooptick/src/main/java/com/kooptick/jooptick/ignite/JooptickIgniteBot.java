@@ -168,13 +168,19 @@ public final class JooptickIgniteBot {
   private void pollForAttemptsNeedingCleanup() {
     ImmutableSet<ImpAttempt.Request> inNeedOfCleanup =
         ktdb.getImpAttempts().stream()
-            .filter(attempt -> attempt.request().origin().isIgnite())
             .filter(
                 attempt ->
                     attempt
                         .state()
                         .deadline()
-                        .map(d -> clock.rightNow().isAfter(d.plusSeconds(1)))
+                        .map(
+                            d ->
+                                clock
+                                    .rightNow()
+                                    .isAfter(
+                                        attempt.request().origin().isIgnite()
+                                            ? d.plusSeconds(1)
+                                            : d.plusSeconds(120)))
                         .orElse(false))
             .map(ImpAttempt::request)
             .collect(toImmutableSet());

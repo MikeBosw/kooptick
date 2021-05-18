@@ -214,7 +214,12 @@ final class AttemptStateMachine {
       logger.atInfo().log("will remove terminated JooptickIgnite attempt: %s", attempt);
       return Need.REMOVAL;
     } else {
-      // the frontend cleans up its own attempts.
+      // the frontend cleans up its own attempts...
+      if (clock.rightNow().isAfter(attempt.state().whenEnded().get().plusSeconds(120))) {
+        // ...within 120 seconds. or else!
+        logger.atInfo().log("will remove Kooptian attempt that frontend didn't prune: %s", attempt);
+        return Need.REMOVAL;
+      }
       logger.atInfo().log("will ignore terminated Kooptian attempt; fe will prune: %s", attempt);
       return Need.NONE;
     }
