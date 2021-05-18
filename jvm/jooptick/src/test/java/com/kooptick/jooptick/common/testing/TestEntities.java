@@ -11,7 +11,7 @@ import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
@@ -22,13 +22,13 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportHistory;
-import com.kooptick.jooptick.entity.integration.ImportSpec;
-import com.kooptick.jooptick.entity.integration.ImportSpecId;
-import com.kooptick.jooptick.entity.integration.ImportState;
-import com.kooptick.jooptick.entity.integration.ImportStatus;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpHistory;
+import com.kooptick.jooptick.entity.imp.ImpSpec;
+import com.kooptick.jooptick.entity.imp.ImpSpecId;
+import com.kooptick.jooptick.entity.imp.ImpState;
+import com.kooptick.jooptick.entity.imp.ImpStatus;
+import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.worthworth.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -52,37 +52,37 @@ public final class TestEntities {
   public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
 
-  public static final ImportSpec IMPORT_SPEC_1 =
-      new ImportSpec(
-          new ImportSpecId(UUID_20),
+  public static final ImpSpec IMPORT_SPEC_1 =
+      new ImpSpec(
+          new ImpSpecId(UUID_20),
           Instant.EPOCH,
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(TestEntities.HOSTFULLY_API_KEY));
 
-  public static final ImportSpec IMPORT_SPEC_2 =
-      new ImportSpec(
-          new ImportSpecId(UUID_21),
+  public static final ImpSpec IMPORT_SPEC_2 =
+      new ImpSpec(
+          new ImpSpecId(UUID_21),
           Instant.EPOCH,
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
           Optional.of(TestEntities.HOSTFULLY_API_KEY_2));
 
-  public static final ImportAttempt.Request REFRESH_REQUEST =
-      new ImportAttempt.Request(
-          new ImportAttempt.RequestId(TestEntities.UUID_0),
+  public static final ImpAttempt.Request REFRESH_REQUEST =
+      new ImpAttempt.Request(
+          new ImpAttempt.RequestId(TestEntities.UUID_0),
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY),
-          ImportAttempt.Origin.KOOPTIAN);
+          ImpAttempt.Origin.KOOPTIAN);
 
-  public static final ImportAttempt.Request REFRESH_REQUEST_2 =
-      new ImportAttempt.Request(
-          new ImportAttempt.RequestId(TestEntities.UUID_1),
+  public static final ImpAttempt.Request REFRESH_REQUEST_2 =
+      new ImpAttempt.Request(
+          new ImpAttempt.RequestId(TestEntities.UUID_1),
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY_2),
-          ImportAttempt.Origin.KOOPTIAN);
+          ImpAttempt.Origin.KOOPTIAN);
 
   public static final Client CLIENT =
       new Client(
@@ -138,23 +138,23 @@ public final class TestEntities {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)));
 
-  public static ImportState createInProgressImportState(UUID requestId) {
+  public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();
     return createInProgressImportState(requestId, key);
   }
 
   @NotNull
-  public static ImportState createInProgressImportState(UUID requestId, String key) {
-    return new ImportState(
-        new ImportSpecId(requestId),
+  public static ImpState createInProgressImportState(UUID requestId, String key) {
+    return new ImpState(
+        new ImpSpecId(requestId),
         0L,
         Vendor.HOSTFULLY,
         key,
-        ImportStatus.IN_PROGRESS,
-        new ImportHistory(ImmutableList.of("because I failed this one time")),
-        ImportSuccess.NON_SUCCESS,
+        ImpStatus.IN_PROGRESS,
+        new ImpHistory(ImmutableList.of("because I failed this one time")),
+        ImpSuccess.NON_SUCCESS,
         Optional.of(
-            new HostfullyImportBlob(
+            new HostfullyImpBlob(
                 Optional.of(
                     new HostfullyAgency(
                         JsonParser.parseString(
@@ -171,17 +171,17 @@ public final class TestEntities {
         Instant.EPOCH);
   }
 
-  public static ImportSpec createRequest(UUID id) {
-    return new ImportSpec(
-        new ImportSpecId(id),
+  public static ImpSpec createRequest(UUID id) {
+    return new ImpSpec(
+        new ImpSpecId(id),
         Instant.now(),
         SOMEBODY,
         Vendor.HOSTFULLY,
         Optional.of(new HostfullyCredentials("")));
   }
 
-  public static ImportState withUpdateTs(ImportState state, Instant lastUpdate) {
-    return new ImportState(
+  public static ImpState withUpdateTs(ImpState state, Instant lastUpdate) {
+    return new ImpState(
         state.requestId(),
         state.version(),
         state.vendor(),
@@ -196,8 +196,8 @@ public final class TestEntities {
         lastUpdate);
   }
 
-  public static ImportState withTerminationTs(ImportState state, Instant terminationTs) {
-    return new ImportState(
+  public static ImpState withTerminationTs(ImpState state, Instant terminationTs) {
+    return new ImpState(
         state.requestId(),
         state.version(),
         state.vendor(),

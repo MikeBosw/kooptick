@@ -19,12 +19,12 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportSpec;
-import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
-import com.kooptick.jooptick.entity.integration.ImportState;
-import com.kooptick.jooptick.entity.integration.ImportStatus;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpSpec;
+import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
+import com.kooptick.jooptick.entity.imp.ImpState;
+import com.kooptick.jooptick.entity.imp.ImpStatus;
+import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -111,17 +111,17 @@ class KtdbTest {
 
   @Test
   void destroyRequestIfPresent_success() {
-    ImmutableSet<ImportSpec> precondition =
+    ImmutableSet<ImpSpec> precondition =
         ktdbAll.getUnstartedImports().stream()
-            .map(ImportSpecAndState::request)
+            .map(ImpSpecAndState::request)
             .filter(request -> request.equals(TestEntities.IMPORT_SPEC_1))
             .collect(toImmutableSet());
     assertThat(precondition).containsExactlyElementsIn(ImmutableSet.of(TestEntities.IMPORT_SPEC_1));
 
     ktdbAll.admin().destroyRequestIfPresent(TestEntities.IMPORT_SPEC_1);
-    ImmutableSet<ImportSpec> result =
+    ImmutableSet<ImpSpec> result =
         ktdbAll.getUnstartedImports().stream()
-            .map(ImportSpecAndState::request)
+            .map(ImpSpecAndState::request)
             .filter(request -> request.equals(TestEntities.IMPORT_SPEC_1))
             .collect(toImmutableSet());
 
@@ -614,17 +614,17 @@ class KtdbTest {
     clock.freeze();
     assertThat(
             ktdbAll.getUnstartedImports().stream()
-                .map(ImportSpecAndState::state)
-                .map(ImportState::status)
+                .map(ImpSpecAndState::state)
+                .map(ImpState::status)
                 .collect(toImmutableSet()))
-        .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
-    final ImportState expected = TestEntities.createInProgressImportState(REQUEST_ID_1);
+        .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
+    final ImpState expected = TestEntities.createInProgressImportState(REQUEST_ID_1);
 
     k1db.updateImport(expected);
 
-    final ImmutableSet<ImportState> result =
+    final ImmutableSet<ImpState> result =
         ktdbAll.getUnderwayImports().stream()
-            .map(ImportSpecAndState::state)
+            .map(ImpSpecAndState::state)
             .map(i -> TestEntities.withUpdateTs(i, expected.lastUpdate()))
             .collect(toImmutableSet());
     assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
@@ -634,16 +634,16 @@ class KtdbTest {
   void updateImport_successThenFailure_succeededEverFieldIsStillTrue() {
     assertThat(
             ktdbAll.getUnstartedImports().stream()
-                .map(ImportSpecAndState::state)
-                .map(ImportState::status)
+                .map(ImpSpecAndState::state)
+                .map(ImpState::status)
                 .collect(toImmutableSet()))
-        .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
-    final ImportState success =
+        .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
+    final ImpState success =
         TestEntities.createInProgressImportState(REQUEST_ID_1)
-            .withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
-    final ImportState failure =
+            .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+    final ImpState failure =
         TestEntities.createInProgressImportState(REQUEST_ID_1)
-            .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED);
+            .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
 
     k1db.updateImport(success);
     k1db.updateImport(failure);
@@ -651,7 +651,7 @@ class KtdbTest {
         ktdbAll.getImportsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
             .filter(i -> i.request().id().value().equals(REQUEST_ID_1))
             .findAny()
-            .map(ImportSpecAndState::succeededEver);
+            .map(ImpSpecAndState::succeededEver);
 
     assertThat(result).hasValue(true);
   }
@@ -660,16 +660,16 @@ class KtdbTest {
   void getImportStateHostfully_success() {
     assertThat(
             ktdbAll.getUnstartedImports().stream()
-                .map(ImportSpecAndState::state)
-                .map(ImportState::status)
+                .map(ImpSpecAndState::state)
+                .map(ImpState::status)
                 .collect(toImmutableSet()))
-        .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
-    final ImportState success =
+        .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
+    final ImpState success =
         TestEntities.createInProgressImportState(REQUEST_ID_1)
-            .withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
-    final ImportState failure =
+            .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+    final ImpState failure =
         TestEntities.createInProgressImportState(REQUEST_ID_1)
-            .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED);
+            .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
     k1db.updateImport(success);
     // here I'm forcing the termination timestamp to a known value for test reliability.
     clock.rightNow();
@@ -678,13 +678,12 @@ class KtdbTest {
     k1db.updateImport(failure);
     clock.thaw();
 
-    Optional<ImportState> result = k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY);
+    Optional<ImpState> result = k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY);
 
     assertThat(result)
         .hasValue(
             TestEntities.withTerminationTs(
-                TestEntities.withUpdateTs(
-                    failure, result.map(ImportState::lastUpdate).orElseThrow()),
+                TestEntities.withUpdateTs(failure, result.map(ImpState::lastUpdate).orElseThrow()),
                 terminationTs));
   }
 
@@ -692,26 +691,26 @@ class KtdbTest {
   void getImportsTerminatedBefore_comparedToGetLiteImportsTerminatedBefore_sameStuff() {
     assertThat(
             ktdbAll.getUnstartedImports().stream()
-                .map(ImportSpecAndState::state)
-                .map(ImportState::status)
+                .map(ImpSpecAndState::state)
+                .map(ImpState::status)
                 .collect(toImmutableSet()))
-        .containsExactlyElementsIn(ImmutableSet.of(ImportStatus.NOT_YET_STARTED));
-    final ImportState success =
+        .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
+    final ImpState success =
         TestEntities.createInProgressImportState(REQUEST_ID_1)
-            .withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED);
-    final ImportState failure =
+            .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+    final ImpState failure =
         TestEntities.createInProgressImportState(REQUEST_ID_1)
-            .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED);
+            .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
     k1db.updateImport(success);
     k1db.updateImport(failure);
 
-    ImmutableSet<ImportSpec> resultA =
+    ImmutableSet<ImpSpec> resultA =
         ktdbAll.getImportsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
-            .map(ImportSpecAndState::request)
+            .map(ImpSpecAndState::request)
             .collect(toImmutableSet());
-    ImmutableSet<ImportSpec> resultB =
+    ImmutableSet<ImpSpec> resultB =
         ktdbAll.getLiteImportsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
-            .map(ImportSpecAndState::request)
+            .map(ImpSpecAndState::request)
             .collect(toImmutableSet());
 
     assertThat(resultA).containsExactlyElementsIn(resultB);
@@ -721,15 +720,14 @@ class KtdbTest {
   void insertAttemptRequestIfAbsent__success() {
     k2db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST_2);
 
-    ImmutableList<ImportAttempt> attempts = ktdbAll.getImportAttempts();
-    Optional<ImportAttempt> refresh =
+    ImmutableList<ImpAttempt> attempts = ktdbAll.getImportAttempts();
+    Optional<ImpAttempt> refresh =
         ktdbAll.getImportAttempt(TestEntities.REFRESH_REQUEST_2.requestId());
 
-    assertThat(attempts.stream().map(ImportAttempt::request).collect(toImmutableList()))
+    assertThat(attempts.stream().map(ImpAttempt::request).collect(toImmutableList()))
         .containsExactlyElementsIn(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
-    assertThat(refresh.map(ImportAttempt::request)).hasValue(TestEntities.REFRESH_REQUEST_2);
-    assertThat(
-            attempts.stream().collect(toImmutableMap(r1 -> r1, ImportAttempt::isFirstTimeImport)))
+    assertThat(refresh.map(ImpAttempt::request)).hasValue(TestEntities.REFRESH_REQUEST_2);
+    assertThat(attempts.stream().collect(toImmutableMap(r1 -> r1, ImpAttempt::isFirstTimeImport)))
         .containsExactlyEntriesIn(attempts.stream().collect(toImmutableMap(r -> r, r -> true)));
     assertThat(
             attempts.stream().collect(toImmutableMap(r1 -> r1, r -> r.state().whenAckedByIgnite())))
@@ -746,9 +744,9 @@ class KtdbTest {
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
     k2db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST_2);
 
-    ImmutableList<ImportAttempt> refreshes = ktdbAll.getImportAttempts();
+    ImmutableList<ImpAttempt> refreshes = ktdbAll.getImportAttempts();
 
-    assertThat(refreshes.stream().map(ImportAttempt::request).collect(toImmutableList()))
+    assertThat(refreshes.stream().map(ImpAttempt::request).collect(toImmutableList()))
         .containsExactlyElementsIn(
             ImmutableList.of(TestEntities.REFRESH_REQUEST, TestEntities.REFRESH_REQUEST_2));
   }
@@ -756,12 +754,12 @@ class KtdbTest {
   @Test
   void updateAttemptRequest__success() {
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
-    ImportAttempt attempt = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
-    ImportAttempt.Update update =
+    ImpAttempt attempt = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
+    ImpAttempt.Update update =
         attempt.update(
             s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132)));
 
-    ImportAttempt.State result = k1db.updateAttemptState(update).state();
+    ImpAttempt.State result = k1db.updateAttemptState(update).state();
 
     assertThat(result).isEqualTo(update.to());
   }
@@ -770,23 +768,23 @@ class KtdbTest {
   void updateAttemptRequest_withRejection_importStatusChanges() {
     clock.freeze();
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
-    ImportAttempt initial = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
-    ImportAttempt intermediate =
+    ImpAttempt initial = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
+    ImpAttempt intermediate =
         k1db.updateAttemptState(
             initial.update(
                 s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132))));
     k1db.updateImport(TestEntities.createInProgressImportState(REQUEST_ID_1));
-    ImportState importPrecondition =
+    ImpState importPrecondition =
         k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
-    assertThat(importPrecondition.status() == ImportStatus.IN_PROGRESS);
+    assertThat(importPrecondition.status() == ImpStatus.IN_PROGRESS);
 
     k1db.updateAttemptState(intermediate.update(s -> s.withRejection(clock.rightNow(), "nooo")));
-    ImportState result = k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
+    ImpState result = k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
 
     assertThat(result)
         .isEqualTo(
             importPrecondition
-                .withStatus(ImportSuccess.NON_SUCCESS, ImportStatus.TERMINATED)
+                .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED)
                 .withFailure("nooo"));
   }
 
@@ -794,31 +792,31 @@ class KtdbTest {
   void updateAttemptRequest_withSuccessStatus_importStatusChanges() {
     clock.freeze();
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
-    ImportAttempt initial = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
-    ImportAttempt intermediate =
+    ImpAttempt initial = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
+    ImpAttempt intermediate =
         k1db.updateAttemptState(
             initial.update(
                 s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132))));
     k1db.updateImport(TestEntities.createInProgressImportState(REQUEST_ID_1));
-    ImportState importPrecondition =
+    ImpState importPrecondition =
         k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
-    assertThat(importPrecondition.status() == ImportStatus.IN_PROGRESS);
-    assertThat(importPrecondition.successness() != ImportSuccess.SUCCESS);
+    assertThat(importPrecondition.status() == ImpStatus.IN_PROGRESS);
+    assertThat(importPrecondition.successness() != ImpSuccess.SUCCESS);
 
     k1db.updateAttemptState(intermediate.update(s -> s.withSuccess(clock.rightNow())));
-    ImportState result = k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
+    ImpState result = k1db.getImportStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
 
     assertThat(result)
-        .isEqualTo(importPrecondition.withStatus(ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
+        .isEqualTo(importPrecondition.withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
   }
 
   @Test
   void deleteAttemptIfPresent_success() {
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
-    ImportAttempt attempt = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
+    ImpAttempt attempt = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
 
     k1db.deleteAttemptIfPresent(attempt);
-    Optional<ImportAttempt> result = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST);
+    Optional<ImpAttempt> result = k1db.getImportAttempt(TestEntities.REFRESH_REQUEST);
 
     assertThat(result).isEmpty();
   }

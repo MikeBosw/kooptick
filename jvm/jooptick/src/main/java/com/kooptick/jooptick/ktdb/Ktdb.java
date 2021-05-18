@@ -24,7 +24,7 @@ import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyBookingNormalized;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
@@ -34,14 +34,14 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportHistory;
-import com.kooptick.jooptick.entity.integration.ImportSpec;
-import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
-import com.kooptick.jooptick.entity.integration.ImportSpecId;
-import com.kooptick.jooptick.entity.integration.ImportState;
-import com.kooptick.jooptick.entity.integration.ImportStatus;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpHistory;
+import com.kooptick.jooptick.entity.imp.ImpSpec;
+import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
+import com.kooptick.jooptick.entity.imp.ImpSpecId;
+import com.kooptick.jooptick.entity.imp.ImpState;
+import com.kooptick.jooptick.entity.imp.ImpStatus;
+import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
@@ -118,25 +118,24 @@ public final class Ktdb {
     };
   }
 
-  public boolean isImportInProgress(ImportSpec request) {
+  public boolean isImportInProgress(ImpSpec request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     return this.of(request.kooptian())
         .getImportStateHostfully(request.credentialsHostfully().orElseThrow())
-        .map(ImportState::status)
-        .orElse(ImportStatus.NOT_YET_STARTED)
-        .equals(ImportStatus.IN_PROGRESS);
+        .map(ImpState::status)
+        .orElse(ImpStatus.NOT_YET_STARTED)
+        .equals(ImpStatus.IN_PROGRESS);
   }
 
-  public ImmutableList<ImportAttempt> getImportAttempts() {
+  public ImmutableList<ImpAttempt> getImportAttempts() {
     return jdbi.withHandle(h -> getImportAttempts(h, Optional.empty()));
   }
 
-  public Optional<ImportAttempt> getImportAttempt(ImportAttempt.RequestId id) {
+  public Optional<ImpAttempt> getImportAttempt(ImpAttempt.RequestId id) {
     return jdbi.withHandle(h -> getImportAttempts(h, Optional.of(id))).stream().findAny();
   }
 
-  private ImmutableList<ImportAttempt> getImportAttempts(
-      Handle h, Optional<ImportAttempt.RequestId> id) {
+  private ImmutableList<ImpAttempt> getImportAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {
     String sql =
         """
         SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
@@ -175,16 +174,16 @@ public final class Ktdb {
                       r.getColumn("role", String.class));
               HostfullyCredentials credentials =
                   new HostfullyCredentials(r.getColumn("vendor_key", String.class));
-              return new ImportAttempt(
-                  new ImportAttempt.Request(
-                      new ImportAttempt.RequestId(r.getColumn("id", UUID.class)),
+              return new ImpAttempt(
+                  new ImpAttempt.Request(
+                      new ImpAttempt.RequestId(r.getColumn("id", UUID.class)),
                       kooptian,
                       Vendor.HOSTFULLY,
                       Optional.of(credentials),
                       r.getColumn("requested_by_ignite", Boolean.class)
-                          ? ImportAttempt.Origin.IGNITE
-                          : ImportAttempt.Origin.KOOPTIAN),
-                  new ImportAttempt.State(
+                          ? ImpAttempt.Origin.IGNITE
+                          : ImpAttempt.Origin.KOOPTIAN),
+                  new ImpAttempt.State(
                       r.getColumn("when_requested", Instant.class),
                       Optional.ofNullable(r.getColumn("when_acknowledged", Instant.class)),
                       Optional.ofNullable(r.getColumn("deadline", Instant.class)),
@@ -192,8 +191,8 @@ public final class Ktdb {
                       r.getColumn("did_succeed", Boolean.class),
                       Optional.ofNullable(r.getColumn("rejection_remark", String.class)),
                       r.getColumn("needs_resurrection", Boolean.class)),
-                  new ImportSpec(
-                      new ImportSpecId(r.getColumn("target_id", UUID.class)),
+                  new ImpSpec(
+                      new ImpSpecId(r.getColumn("target_id", UUID.class)),
                       r.getColumn("target_created_ts", Instant.class),
                       kooptian,
                       Vendor.HOSTFULLY,
@@ -210,16 +209,16 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportSpecAndState> getImportsTerminatedBefore(Instant time) {
+  public ImmutableList<ImpSpecAndState> getImportsTerminatedBefore(Instant time) {
     return getImportsTerminatedBefore(time, false);
   }
 
   /** Same as {@link #getImportsTerminatedBefore} but omits the massive vendor blobs. */
-  public ImmutableList<ImportSpecAndState> getLiteImportsTerminatedBefore(Instant time) {
+  public ImmutableList<ImpSpecAndState> getLiteImportsTerminatedBefore(Instant time) {
     return getImportsTerminatedBefore(time, true);
   }
 
-  private ImmutableList<ImportSpecAndState> getImportsTerminatedBefore(Instant time, boolean lite) {
+  private ImmutableList<ImpSpecAndState> getImportsTerminatedBefore(Instant time, boolean lite) {
     return jdbi
         .withHandle(
             h ->
@@ -265,9 +264,9 @@ public final class Ktdb {
         .stream()
         .map(
             row ->
-                new ImportSpecAndState(
-                    new ImportSpec(
-                        new ImportSpecId(row.requestId),
+                new ImpSpecAndState(
+                    new ImpSpec(
+                        new ImpSpecId(row.requestId),
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
@@ -279,11 +278,11 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportSpecAndState> getUnderwayImports() {
+  public ImmutableList<ImpSpecAndState> getUnderwayImports() {
     return jdbi.withHandle(this::getUnderwayImports);
   }
 
-  private ImmutableList<ImportSpecAndState> getUnderwayImports(Handle h) {
+  private ImmutableList<ImpSpecAndState> getUnderwayImports(Handle h) {
     return h
         .createQuery(
             """
@@ -321,9 +320,9 @@ public final class Ktdb {
         .stream()
         .map(
             row ->
-                new ImportSpecAndState(
-                    new ImportSpec(
-                        new ImportSpecId(row.requestId),
+                new ImpSpecAndState(
+                    new ImpSpec(
+                        new ImpSpecId(row.requestId),
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
@@ -333,7 +332,7 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImportSpecAndState> getUnstartedImports() {
+  public ImmutableList<ImpSpecAndState> getUnstartedImports() {
     return jdbi
         .withHandle(
             h ->
@@ -375,9 +374,9 @@ public final class Ktdb {
         .stream()
         .map(
             row ->
-                new ImportSpecAndState(
-                    new ImportSpec(
-                        new ImportSpecId(row.requestId),
+                new ImpSpecAndState(
+                    new ImpSpec(
+                        new ImpSpecId(row.requestId),
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
@@ -387,7 +386,7 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  private ImportStateRow toImportStateRow(RowView row) {
+  private ImpStateRow toImportStateRow(RowView row) {
     UUID requestId = row.getColumn("request_id", UUID.class);
     String role = row.getColumn("role", String.class);
     String username = row.getColumn("username", String.class);
@@ -405,30 +404,30 @@ public final class Ktdb {
     boolean lastImportSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
     boolean lastImportTerminated = row.getColumn("most_recent_terminated", Boolean.class);
     Instant lastUpdate = row.getColumn("last_update_ts", Instant.class);
-    ImportStatus status =
+    ImpStatus status =
         lastImportAttempted.isEmpty()
-            ? ImportStatus.NOT_YET_STARTED
-            : lastImportTerminated ? ImportStatus.TERMINATED : ImportStatus.IN_PROGRESS;
-    ImportHistory history =
-        gson.fromJson(row.getColumn("past_failures", String.class), ImportHistory.class);
-    Optional<HostfullyImportBlob> blobFromHostfully =
+            ? ImpStatus.NOT_YET_STARTED
+            : lastImportTerminated ? ImpStatus.TERMINATED : ImpStatus.IN_PROGRESS;
+    ImpHistory history =
+        gson.fromJson(row.getColumn("past_failures", String.class), ImpHistory.class);
+    Optional<HostfullyImpBlob> blobFromHostfully =
         Optional.ofNullable(row.getColumn("hostfully_blob", String.class))
-            .map(s -> gson.fromJson(s, HostfullyImportBlob.class));
-    return new ImportStateRow(
+            .map(s -> gson.fromJson(s, HostfullyImpBlob.class));
+    return new ImpStateRow(
         kooptianId,
         username,
         role,
         requestId,
         created,
         credentials,
-        new ImportState(
-            new ImportSpecId(requestId),
+        new ImpState(
+            new ImpSpecId(requestId),
             version,
             Vendor.HOSTFULLY,
             credentials.apiKey(),
             status,
             history,
-            lastImportSucceeded ? ImportSuccess.SUCCESS : ImportSuccess.NON_SUCCESS,
+            lastImportSucceeded ? ImpSuccess.SUCCESS : ImpSuccess.NON_SUCCESS,
             blobFromHostfully,
             lastFetchAttempted,
             lastImportAttempted,
@@ -436,7 +435,7 @@ public final class Ktdb {
         everSucceeded);
   }
 
-  private Boolean didVendorStateChange(ImportState state, Optional<ImportState> oldState) {
+  private Boolean didVendorStateChange(ImpState state, Optional<ImpState> oldState) {
     return oldState
         .map(
             s ->
@@ -518,7 +517,7 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
   }
 
   public class WithAdmin {
-    public void destroyRequestIfPresent(ImportSpec request) {
+    public void destroyRequestIfPresent(ImpSpec request) {
       jdbi.useHandle(
           z ->
               z.useTransaction(
@@ -543,7 +542,7 @@ DELETE FROM vendor_import_state WHERE vendor = :vendor AND vendor_key = :vendor_
                   }));
     }
 
-    public void createRequest(ImportSpec request) {
+    public void createRequest(ImpSpec request) {
       jdbi.useHandle(
           h ->
               h.createUpdate(
@@ -590,16 +589,16 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
       }
     }
 
-    public Optional<ImportState> getImportStateHostfully(HostfullyCredentials credentials) {
+    public Optional<ImpState> getImportStateHostfully(HostfullyCredentials credentials) {
       return withLock(
           () -> getImportRequestHostfully(credentials).flatMap(Ktdb.this::getImportState));
     }
 
-    public Optional<ImportAttempt> getImportAttempt(ImportAttempt.Request request) {
+    public Optional<ImpAttempt> getImportAttempt(ImpAttempt.Request request) {
       return withLock(() -> Ktdb.this.getImportAttempt(request.requestId()));
     }
 
-    public void updateImport(ImportState newState) {
+    public void updateImport(ImpState newState) {
       useLock(
           () -> {
             logger.atInfo().log(
@@ -609,7 +608,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                 z ->
                     z.useTransaction(
                         ht -> {
-                          Optional<ImportStateRow> oldState =
+                          Optional<ImpStateRow> oldState =
                               Ktdb.this.getImportState(ht, newState.requestId());
                           oldState.ifPresent(
                               existing -> {
@@ -620,7 +619,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                                 }
                               });
                           boolean didVendorStateChange =
-                              didVendorStateChange(newState, oldState.map(ImportStateRow::state));
+                              didVendorStateChange(newState, oldState.map(ImpStateRow::state));
                           newState
                               .blobFromHostfully()
                               .ifPresent(
@@ -632,7 +631,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                                           "could not serialize %s", b);
                                     }
                                   });
-                          boolean succeeded = newState.successness() == ImportSuccess.SUCCESS;
+                          boolean succeeded = newState.successness() == ImpSuccess.SUCCESS;
                           if (didVendorStateChange || succeeded) {
                             // if we succeeded, we at least want to update the attempt timestamp.
                             Instant mostRecentAttempt =
@@ -657,7 +656,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                                 .bind("vendor", newState.vendor().toString().toLowerCase())
                                 .bind("vendor_key", newState.vendorKey())
                                 .bind("blob", newState.blobFromHostfully().map(gson::toJson))
-                                .bind("terminated", newState.status() == ImportStatus.TERMINATED)
+                                .bind("terminated", newState.status() == ImpStatus.TERMINATED)
                                 .bind("succeeded", succeeded)
                                 .bind("most_recent_attempt_ts", mostRecentAttempt)
                                 .execute();
@@ -681,7 +680,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
   """)
                               .bind("request_id", newState.requestId().value())
                               .bind("now", clock.rightNow())
-                              .bind("terminated", newState.status() == ImportStatus.TERMINATED)
+                              .bind("terminated", newState.status() == ImpStatus.TERMINATED)
                               .bind("succeeded", succeeded)
                               .bind("summary", gson.toJson(newState.hostfullySummary()))
                               .bind("past_failures", gson.toJson(newState.history()))
@@ -693,14 +692,13 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
 
     /**
      * Performs the given update, changing the refresh's state in the database from {@link
-     * ImportAttempt.Update#from()} to {@link ImportAttempt.Update#to()}. Only succeeds if the
-     * update's {@link ImportAttempt.Update#from()} state still matches what's in the database.
-     * Otherwise, throws a {@link StateOutOfDateException}.
+     * ImpAttempt.Update#from()} to {@link ImpAttempt.Update#to()}. Only succeeds if the update's
+     * {@link ImpAttempt.Update#from()} state still matches what's in the database. Otherwise,
+     * throws a {@link StateOutOfDateException}.
      *
      * @return the updated attempt
      */
-    public ImportAttempt updateAttemptState(ImportAttempt.Update update)
-        throws StateOutOfDateException {
+    public ImpAttempt updateAttemptState(ImpAttempt.Update update) throws StateOutOfDateException {
       // this is because I don't trust my own overview of how the various updates might interact.
       // we simplify the reasoning if we know that only Jooptick Ignite and - in specific, limited
       // ways - the frontend are mutating attempts.
@@ -715,7 +713,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                   z ->
                       z.inTransaction(
                           h -> {
-                            ImportAttempt asInDb =
+                            ImpAttempt asInDb =
                                 getImportAttempt(update.from().request()).orElseThrow();
                             if (!asInDb.state().equals(update.from().state())) {
                               logger.atSevere().log(
@@ -755,12 +753,11 @@ WHERE id = :id
                                     .apiKey();
                             if (update.to().didSucceed()
                                 || update.to().rejectionRemark().isPresent()) {
-                              ImportState oldState =
+                              ImpState oldState =
                                   getImportState(update.from().request()).orElseThrow();
                               if (update.to().didSucceed()) {
                                 updateImport(
-                                    oldState.withStatus(
-                                        ImportSuccess.SUCCESS, ImportStatus.TERMINATED));
+                                    oldState.withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
                               } else {
                                 updateImport(
                                     oldState.withTerminalFailure(
@@ -791,13 +788,13 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                           })));
     }
 
-    private Optional<ImportState> getImportState(ImportAttempt.Request request) {
+    private Optional<ImpState> getImportState(ImpAttempt.Request request) {
       checkArgument(request.kooptian().equals(kooptian));
       checkArgument(request.vendor() == Vendor.HOSTFULLY);
       return getImportStateHostfully(request.credentialsHostfully().orElseThrow());
     }
 
-    public Optional<ImportSpec> getImportRequestHostfully(HostfullyCredentials credentials) {
+    public Optional<ImpSpec> getImportRequestHostfully(HostfullyCredentials credentials) {
       return withLock(
           () ->
               jdbi.withHandle(
@@ -809,8 +806,8 @@ SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_
                           .bind("vendor_key", credentials.apiKey())
                           .map(
                               r ->
-                                  new ImportSpec(
-                                      new ImportSpecId(r.getColumn("id", UUID.class)),
+                                  new ImpSpec(
+                                      new ImpSpecId(r.getColumn("id", UUID.class)),
                                       r.getColumn("created_ts", Instant.class),
                                       kooptian,
                                       Vendor.HOSTFULLY,
@@ -1513,7 +1510,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       return withLock(() -> jdbi.withHandle(h -> getRealtyHostfully(h, id)));
     }
 
-    public Optional<HostfullyImportBlob> getHostfullyBlob(ImportSpec req) {
+    public Optional<HostfullyImpBlob> getHostfullyBlob(ImpSpec req) {
       checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
@@ -1522,7 +1519,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     }
 
     /** Returns true if the attempt was inserted, false otherwise. */
-    public boolean insertAttemptRequestUnlessPresent(ImportAttempt.Request req) {
+    public boolean insertAttemptRequestUnlessPresent(ImpAttempt.Request req) {
       checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
@@ -1558,13 +1555,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                                     .bind("kooptian_id", req.kooptian().id())
                                     .bind(
                                         "requested_by_ignite",
-                                        req.origin() == ImportAttempt.Origin.IGNITE)
+                                        req.origin() == ImpAttempt.Origin.IGNITE)
                                     .execute();
                             return modified > 0;
                           })));
     }
 
-    public void deleteAttemptIfPresent(ImportAttempt attempt) {
+    public void deleteAttemptIfPresent(ImpAttempt attempt) {
       checkArgument(attempt.request().kooptian().equals(kooptian));
       useLock(
           () ->
@@ -1578,11 +1575,11 @@ DELETE FROM import_refresh_request WHERE id = :id
     }
   }
 
-  public Optional<ImportState> getImportState(ImportSpec request) {
-    return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImportStateRow::state);
+  public Optional<ImpState> getImportState(ImpSpec request) {
+    return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImpStateRow::state);
   }
 
-  private Optional<ImportStateRow> getImportState(Handle h, ImportSpecId requestId) {
+  private Optional<ImpStateRow> getImportState(Handle h, ImpSpecId requestId) {
     return h.createQuery(
             """
 
@@ -1659,13 +1656,13 @@ DELETE FROM import_refresh_request WHERE id = :id
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
 
-  private record ImportStateRow(
+  private record ImpStateRow(
       UUID kooptianId,
       String username,
       String role,
       UUID requestId,
       Instant created,
       HostfullyCredentials credentials,
-      ImportState state,
+      ImpState state,
       boolean succeededEver) {}
 }

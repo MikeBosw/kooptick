@@ -8,10 +8,10 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportSpecAndState;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
-import com.kooptick.jooptick.integration.endpoint.client.JooptickHttpClient;
+import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
 import com.worthworth.scaffold.common.process.Shutdown;
@@ -64,7 +64,7 @@ public final class JooptickIgniteBot {
   private final AttemptStateMachine stateMachine;
   private volatile boolean ready;
   private final Shutdown shutdown;
-  private final LinkedBlockingDeque<ImportAttempt.Request> needsAttention;
+  private final LinkedBlockingDeque<ImpAttempt.Request> needsAttention;
   private final EventBus bus;
 
   @Inject
@@ -117,7 +117,7 @@ public final class JooptickIgniteBot {
     logger.atInfo().log("clean-up is complete; will now service requests");
     while (true) {
       try {
-        ImportAttempt.Request request = needsAttention.take();
+        ImpAttempt.Request request = needsAttention.take();
         try {
           boolean shouldPutBack = stateMachine.step(request);
           if (shouldPutBack) {
@@ -155,7 +155,7 @@ public final class JooptickIgniteBot {
 
   private void pollForImportsNeedingRefresh() {
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
-    ImmutableList<ImportSpecAndState> imports = ktdb.getLiteImportsTerminatedBefore(nHoursAgo);
+    ImmutableList<ImpSpecAndState> imports = ktdb.getLiteImportsTerminatedBefore(nHoursAgo);
     if (imports.isEmpty()) {
       return;
     }
@@ -164,16 +164,16 @@ public final class JooptickIgniteBot {
             .map(a -> a.request().kooptian())
             .collect(toImmutableSet());
     imports.stream()
-        .map(ImportSpecAndState::request)
+        .map(ImpSpecAndState::request)
         .filter(request -> !kooptiansWithAttempts.contains(request.kooptian()))
         .map(
             request ->
-                new ImportAttempt.Request(
-                    new ImportAttempt.RequestId(UUID.randomUUID()),
+                new ImpAttempt.Request(
+                    new ImpAttempt.RequestId(UUID.randomUUID()),
                     request.kooptian(),
                     request.vendor(),
                     request.credentialsHostfully(),
-                    ImportAttempt.Origin.IGNITE))
+                    ImpAttempt.Origin.IGNITE))
         .forEach(
             r -> {
               logger.atInfo().log("enqueuing refresh attempt for attention: %s", r);

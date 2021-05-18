@@ -14,7 +14,7 @@ import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImportBlob;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
@@ -92,12 +92,12 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     if (blobAsString == null) {
       return;
     }
-    HostfullyImportBlob blob = gson.fromJson(blobAsString, HostfullyImportBlob.class);
+    HostfullyImpBlob blob = gson.fromJson(blobAsString, HostfullyImpBlob.class);
     var esplanade = getEsplanadeProperty(blob);
     var renee = getOwner(blob, "61b8d46d-82fe-413a-b0b7-6bc2c6f51bed");
     var jean = getOwner(blob, "47c4a4a1-7e88-469b-be11-e9f13be2cad4");
-    HostfullyImportBlob blob1 = withOwnerReplaced(blob, renee, jean);
-    HostfullyImportBlob blob2 = withOwnerReplaced(blob, jean, renee);
+    HostfullyImpBlob blob1 = withOwnerReplaced(blob, renee, jean);
+    HostfullyImpBlob blob2 = withOwnerReplaced(blob, jean, renee);
     normalizer.migrate(createRequest(TestEntities.UUID_0), blob1);
     Optional<Realty> before = Optional.ofNullable(ktdb.getRealtiesHostfully().get(esplanade.id()));
     assertThat(before.flatMap(Realty::client).map(Client::firstName)).hasValue("Jean");
@@ -108,7 +108,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
     assertThat(result.flatMap(Realty::client).map(Client::firstName)).hasValue("Renee");
   }
 
-  private HostfullyProperty getEsplanadeProperty(HostfullyImportBlob blob) {
+  private HostfullyProperty getEsplanadeProperty(HostfullyImpBlob blob) {
     return blob.properties()
         .flatMap(
             properties ->
@@ -127,8 +127,8 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
         .orElseThrow();
   }
 
-  private HostfullyImportBlob withOwnerReplaced(
-      HostfullyImportBlob blob, HostfullyOwner renee, HostfullyOwner jean) {
+  private HostfullyImpBlob withOwnerReplaced(
+      HostfullyImpBlob blob, HostfullyOwner renee, HostfullyOwner jean) {
     return blob.withProperties(
         blob.properties()
             .map(
@@ -150,7 +150,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
             .orElse(ImmutableList.of()));
   }
 
-  private HostfullyOwner getOwner(HostfullyImportBlob blob, String s) {
+  private HostfullyOwner getOwner(HostfullyImpBlob blob, String s) {
     return blob.owners()
         .flatMap(
             owners ->

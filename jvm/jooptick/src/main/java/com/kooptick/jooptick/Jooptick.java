@@ -7,7 +7,7 @@ package com.kooptick.jooptick;
 
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
-import com.kooptick.jooptick.integration.JooptickImportBot;
+import com.kooptick.jooptick.imp.JooptickImpBot;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.http.server.HttpServer;
 import com.worthworth.scaffold.common.process.Shutdown;
@@ -16,15 +16,12 @@ import javax.inject.Inject;
 
 public final class Jooptick extends ServerMain {
 
-  private final JooptickImportBot importBot;
+  private final JooptickImpBot importBot;
   private final JooptickIgniteBot igniteBot;
 
   @Inject
   Jooptick(
-      HttpServer server,
-      Shutdown shutdown,
-      JooptickImportBot importBot,
-      JooptickIgniteBot igniteBot) {
+      HttpServer server, Shutdown shutdown, JooptickImpBot importBot, JooptickIgniteBot igniteBot) {
     super(server, shutdown);
     this.importBot = importBot;
     this.igniteBot = igniteBot;

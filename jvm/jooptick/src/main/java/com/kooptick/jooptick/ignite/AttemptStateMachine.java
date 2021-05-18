@@ -7,9 +7,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportState;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpState;
+import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.Ktdb.DbOfKooptian;
@@ -32,7 +32,7 @@ final class AttemptStateMachine {
   private final AtomicBoolean resetStarted = new AtomicBoolean();
   private final AttemptIgnition ignition;
   private final EventBus bus;
-  private final ConcurrentMap<ImportAttempt.Request, Outcome> outcomeByRequest;
+  private final ConcurrentMap<ImpAttempt.Request, Outcome> outcomeByRequest;
   private volatile boolean resetComplete;
   private final AtomicReference<Thread> ownerThread;
 
@@ -46,14 +46,14 @@ final class AttemptStateMachine {
     ownerThread = new AtomicReference<>();
   }
 
-  private static ImportState getImportState(DbOfKooptian db, ImportAttempt.Request request) {
+  private static ImpState getImportState(DbOfKooptian db, ImpAttempt.Request request) {
     return db.getImportStateHostfully(request.credentialsHostfully().orElseThrow()).orElseThrow();
   }
 
   /** This happens before anything else. It must be called exactly once, prior to {@link #step}. */
   void reset() {
     checkState(resetStarted.compareAndSet(false, true), "reset already underway or completed");
-    ImmutableList<ImportAttempt> attempts = ktdb.getImportAttempts();
+    ImmutableList<ImpAttempt> attempts = ktdb.getImportAttempts();
     Optional<Instant> maxDeadline =
         attempts.stream()
             .map(a -> a.state().deadline())
@@ -76,13 +76,13 @@ final class AttemptStateMachine {
         .filter(a -> a.state().whenEnded().isEmpty())
         .forEach(
             attempt -> {
-              if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
+              if (attempt.request().origin() == ImpAttempt.Origin.IGNITE) {
                 logger.atInfo().log("deleting overdue auto-scheduled import: %s", attempt);
                 ktdb.of(attempt.request().kooptian()).deleteAttemptIfPresent(attempt);
               } else {
                 logger.atInfo().log("marking overdue import attempt as failed: %s", attempt);
-                ImportAttempt.Update update =
-                    new ImportAttempt.Update(
+                ImpAttempt.Update update =
+                    new ImpAttempt.Update(
                         attempt,
                         attempt
                             .state()
@@ -106,7 +106,7 @@ final class AttemptStateMachine {
    *
    * <p>Precondition: by the time this method has been called, {@link #reset} must have been called.
    */
-  public boolean step(ImportAttempt.Request request) {
+  public boolean step(ImpAttempt.Request request) {
     checkState(resetComplete, "need to run reset first");
     if (!ownerThread.compareAndSet(null, Thread.currentThread())) {
       checkState(ownerThread.get() == Thread.currentThread(), "got called by more than 1 thread!");
@@ -114,11 +114,11 @@ final class AttemptStateMachine {
     return ktdb.withWriteLock(request.kooptian()).run(db -> step(db, request));
   }
 
-  private boolean step(DbOfKooptian db, ImportAttempt.Request request) {
-    ImportState importState = getImportState(db, request);
-    NeedAndAttempt needAndAttempt = getNeed(request, importState);
+  private boolean step(DbOfKooptian db, ImpAttempt.Request request) {
+    ImpState impState = getImportState(db, request);
+    NeedAndAttempt needAndAttempt = getNeed(request, impState);
     Need need = needAndAttempt.need();
-    Optional<ImportAttempt> attempt = needAndAttempt.attempt();
+    Optional<ImpAttempt> attempt = needAndAttempt.attempt();
     return switch (need) {
           case NONE -> Work.NO_WORK_RIGHT_NOW;
           case INSERTION -> create(db, request);
@@ -131,15 +131,15 @@ final class AttemptStateMachine {
         == Work.DO_MORE_WORK_ASAP;
   }
 
-  private NeedAndAttempt getNeed(ImportAttempt.Request request, ImportState importState) {
-    Optional<ImportAttempt> attemptMaybe = ktdb.getImportAttempt(request.requestId());
+  private NeedAndAttempt getNeed(ImpAttempt.Request request, ImpState impState) {
+    Optional<ImpAttempt> attemptMaybe = ktdb.getImportAttempt(request.requestId());
     if (attemptMaybe.isEmpty()) {
       return new NeedAndAttempt(Need.INSERTION, Optional.empty());
     }
-    return new NeedAndAttempt(getNeed(attemptMaybe.get(), importState), attemptMaybe);
+    return new NeedAndAttempt(getNeed(attemptMaybe.get(), impState), attemptMaybe);
   }
 
-  private Need getNeed(ImportAttempt attempt, ImportState importState) {
+  private Need getNeed(ImpAttempt attempt, ImpState impState) {
     Outcome outcome = outcomeByRequest.remove(attempt.request());
     if (outcome != null) {
       switch (outcome) {
@@ -165,13 +165,13 @@ final class AttemptStateMachine {
       Optional<Instant> deadline = attempt.state().deadline();
       if (clock.rightNow().isAfter(deadline.orElseThrow().plusSeconds(1))) {
         logger.atSevere().log("seems an attempt died half-way through: %s", attempt);
-        if (attempt.request().origin() == ImportAttempt.Origin.KOOPTIAN) {
-          if (importState
+        if (attempt.request().origin() == ImpAttempt.Origin.KOOPTIAN) {
+          if (impState
               .lastImportTermination()
               .map(i -> i.isAfter(attempt.state().whenRequested()))
               .orElse(false)) {
-            // source of confusion: note that ImportState != Attempt.State
-            if (importState.successness() == ImportSuccess.SUCCESS) {
+            // source of confusion: note that ImpState != ImpAttempt.State
+            if (impState.successness() == ImpSuccess.SUCCESS) {
               // this could happen if an internal network outage caused the HTTP request to fail,
               // but the attempt kept on going and ultimately succeeded.
               logger.atInfo().log(
@@ -196,7 +196,7 @@ final class AttemptStateMachine {
       logger.atInfo().log("will ignore attempt; it is underway or suffered an outage: %s", attempt);
       return Need.NONE;
     }
-    if (attempt.request().origin() == ImportAttempt.Origin.IGNITE) {
+    if (attempt.request().origin() == ImpAttempt.Origin.IGNITE) {
       logger.atInfo().log("will remove terminated JooptickIgnite attempt: %s", attempt);
       return Need.REMOVAL;
     } else {
@@ -206,7 +206,7 @@ final class AttemptStateMachine {
     }
   }
 
-  private Work markResurrectionReady(DbOfKooptian db, ImportAttempt attempt) {
+  private Work markResurrectionReady(DbOfKooptian db, ImpAttempt attempt) {
     // we don't resurrect individual attempts that succeeded. we delete them and create new ones.
     checkState(!attempt.state().didSucceed(), "can't mark resurrection-ready if already succeeded");
     db.updateAttemptState(
@@ -214,26 +214,26 @@ final class AttemptStateMachine {
     return Work.DO_MORE_WORK_ASAP;
   }
 
-  private Work create(DbOfKooptian db, ImportAttempt.Request request) {
+  private Work create(DbOfKooptian db, ImpAttempt.Request request) {
     return db.insertAttemptRequestUnlessPresent(request)
         ? Work.DO_MORE_WORK_ASAP
         : Work.NO_WORK_RIGHT_NOW;
   }
 
-  private Work ignite(DbOfKooptian db, ImportAttempt attempt) {
-    ImportAttempt.Update update =
+  private Work ignite(DbOfKooptian db, ImpAttempt attempt) {
+    ImpAttempt.Update update =
         attempt.update(
             s ->
                 s.withNewAck(
                     clock.rightNow(),
                     clock.rightNow().plusSeconds(Flags.ATTEMPT_TIMEOUT_SEC.get())));
-    ImportAttempt updated = db.updateAttemptState(update);
+    ImpAttempt updated = db.updateAttemptState(update);
     ignition.launchJooptick(
         attempt.request(), updated.state().deadline().orElseThrow(), this::onResult);
     return Work.NO_WORK_RIGHT_NOW;
   }
 
-  private void onResult(ImportAttempt.Request request, Optional<ImportAttempt.Result> result) {
+  private void onResult(ImpAttempt.Request request, Optional<ImpAttempt.Result> result) {
     Outcome outcome = inferOutcome(result);
     switch (outcome) {
       case UNKNOWN -> logger.atSevere().log("got no result (outage?) for: %s", request);
@@ -250,16 +250,16 @@ final class AttemptStateMachine {
     bus.post(new AttemptNeedsAttention(request));
   }
 
-  private Outcome inferOutcome(Optional<ImportAttempt.Result> resultMaybe) {
+  private Outcome inferOutcome(Optional<ImpAttempt.Result> resultMaybe) {
     if (resultMaybe.isEmpty()) {
       return Outcome.UNKNOWN;
     }
-    ImportAttempt.Result result = resultMaybe.get();
-    if (result.status() == ImportAttempt.Status.MORE_TO_DO) {
+    ImpAttempt.Result result = resultMaybe.get();
+    if (result.status() == ImpAttempt.Status.MORE_TO_DO) {
       return Outcome.PARTIAL;
     } else if (result.success().isPresent()) {
-      ImportSuccess successness = result.success().get();
-      if (successness == ImportSuccess.NON_SUCCESS) {
+      ImpSuccess successness = result.success().get();
+      if (successness == ImpSuccess.NON_SUCCESS) {
         return Outcome.FAILURE;
       } else {
         return Outcome.SUCCESS;
@@ -268,19 +268,19 @@ final class AttemptStateMachine {
     throw new IllegalStateException("unrecognized result state: %s".formatted(resultMaybe));
   }
 
-  private Work remove(DbOfKooptian db, ImportAttempt attempt) {
+  private Work remove(DbOfKooptian db, ImpAttempt attempt) {
     db.deleteAttemptIfPresent(attempt);
     return Work.NO_WORK_RIGHT_NOW;
   }
 
-  private Work markFailure(DbOfKooptian db, ImportAttempt attempt) {
-    ImportAttempt.Update update = attempt.update(s -> s.withFailure(clock.rightNow()));
+  private Work markFailure(DbOfKooptian db, ImpAttempt attempt) {
+    ImpAttempt.Update update = attempt.update(s -> s.withFailure(clock.rightNow()));
     db.updateAttemptState(update);
     return Work.NO_WORK_RIGHT_NOW;
   }
 
-  private Work markSuccess(DbOfKooptian db, ImportAttempt attempt) {
-    ImportAttempt.Update update = attempt.update(s -> s.withSuccess(clock.rightNow()));
+  private Work markSuccess(DbOfKooptian db, ImpAttempt attempt) {
+    ImpAttempt.Update update = attempt.update(s -> s.withSuccess(clock.rightNow()));
     db.updateAttemptState(update);
     return Work.NO_WORK_RIGHT_NOW;
   }
@@ -308,7 +308,7 @@ final class AttemptStateMachine {
     UNKNOWN,
   }
 
-  private record NeedAndAttempt(Need need, Optional<ImportAttempt> attempt) {
+  private record NeedAndAttempt(Need need, Optional<ImpAttempt> attempt) {
     private NeedAndAttempt {
       checkArgument((need == Need.INSERTION) == attempt.isEmpty());
     }

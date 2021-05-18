@@ -13,8 +13,8 @@ import com.kooptick.jooptick.fooptick.endpoint.FooptickHttpModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
-import com.kooptick.jooptick.integration.IntegrationModule;
-import com.kooptick.jooptick.integration.endpoint.JooptickHttpModule;
+import com.kooptick.jooptick.imp.ImpModule;
+import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -90,7 +90,7 @@ public final class Modules {
     }
     return ImmutableList.of(
         new EchoServiceModule(),
-        new IntegrationModule(),
+        new ImpModule(),
         new HostfullyIntegrationModule(),
         endpointModule,
         USE_SIMULATED_HOSTFULLY.get()

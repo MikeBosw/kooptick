@@ -1,0 +1,356 @@
+package com.kooptick.jooptick.hostfully;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.TimeZoneResult;
+import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
+import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
+import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.entity.imp.ImpState;
+import com.kooptick.jooptick.entity.imp.ImpStatus;
+import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.imp.ImpTask;
+import com.kooptick.jooptick.entity.imp.ImpTasklet;
+import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
+import com.kooptick.jooptick.geo.TimeZoneService;
+import com.kooptick.jooptick.imp.ImpStepper;
+import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
+import com.worthworth.scaffold.common.alert.admin.entity.Alert;
+import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.error.MichaelException;
+import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.error.ReadableException;
+import com.worthworth.scaffold.common.json.Json;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.Optional;
+import java.util.TimeZone;
+import java.util.function.Predicate;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+@Singleton
+public final class HostfullyImpStepper implements ImpStepper {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private final HostfullyClient hostfully;
+  private final HostfullyBlobNormalizer normalizer;
+  private final AdminNotifier adminNotifier;
+  private final TimeZoneService timeZoneService;
+
+  @Inject
+  HostfullyImpStepper(
+      HostfullyClient hostfully,
+      HostfullyBlobNormalizer normalizer,
+      AdminNotifier adminNotifier,
+      TimeZoneService timeZoneService) {
+    this.hostfully = hostfully;
+    this.normalizer = normalizer;
+    this.adminNotifier = adminNotifier;
+    this.timeZoneService = timeZoneService;
+  }
+
+  private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
+      ImpTask task, HostfullyProperty propertyUpdated) {
+    var propertyById =
+        toPropertyById(
+            task.impState().blobFromHostfully().orElseThrow().properties().orElseThrow());
+    checkArgument(propertyById.containsKey(propertyUpdated.id()));
+    var result =
+        propertyById.entrySet().stream()
+            .map(e -> e.getKey().equals(propertyUpdated.id()) ? propertyUpdated : e.getValue())
+            .collect(toImmutableList());
+    assert result.stream()
+        .map(HostfullyProperty::id)
+        .collect(toImmutableSet())
+        .equals(
+            task.impState().blobFromHostfully().orElseThrow().properties().orElseThrow().stream()
+                .map(HostfullyProperty::id)
+                .collect(toImmutableSet()));
+    return result;
+  }
+
+  private static ImmutableMap<HostfullyPropertyId, HostfullyProperty> toPropertyById(
+      ImmutableList<HostfullyProperty> properties) {
+    var propertyByIdBuilder = ImmutableMap.<HostfullyPropertyId, HostfullyProperty>builder();
+    for (var property : properties) {
+      propertyByIdBuilder.put(property.id(), property);
+    }
+    return propertyByIdBuilder.build();
+  }
+
+  private static ImpState stateWithPropertyUpdated(
+      ImpTask task, HostfullyProperty propertyUpdated) {
+    HostfullyImpBlob hostfullyBlobUpdated =
+        task.impState()
+            .blobFromHostfully()
+            .orElseThrow()
+            .withProperties(propertiesWithUpdate(task, propertyUpdated));
+    return task.impState().withBlobFromHostfully(hostfullyBlobUpdated);
+  }
+
+  private static ImmutableList<ImpTasklet> getPropertyTasklets(
+      ImpTask task,
+      Predicate<HostfullyProperty> filter,
+      ImpStateTransformerPropertyFunction function,
+      String description) {
+    return task.impState().blobFromHostfully().orElseThrow().properties().orElseThrow().stream()
+        .filter(filter)
+        .collect(toImmutableList())
+        .stream()
+        .map(
+            property ->
+                createStep(
+                    (t) -> function.prepareTransformation(t, property),
+                    ("%s of %s").formatted(description, property),
+                    task))
+        .collect(toImmutableList());
+  }
+
+  private static ImpTasklet createStep(
+      ImpStateTransformerFunction step, String type, ImpTask task) {
+    return new ImpTasklet(
+        "%s for %s".formatted(type, task.request().kooptian()),
+        () -> step.prepareTransformation(task));
+  }
+
+  @Override
+  public Vendor vendor() {
+    return Vendor.HOSTFULLY;
+  }
+
+  @Override
+  public ImmutableList<ImpTasklet> getNextSteps(ImpTask task) {
+    checkArgument(task.impState().status() != ImpStatus.TERMINATED);
+    checkArgument(
+        task.availability() != ImpTask.TaskAvailability.AVAILABLE,
+        "cannot proceed with an integration that nobody has claimed");
+    if (task.vendorFetchHint() == ImpTask.VendorFetchHint.SKIP_FETCH
+        && task.impState().lastImportTermination().isPresent()
+        && task.impState().lastVendorFetch().isPresent()) {
+      // skipping a Hostfully fetch may - or may not - mean we should skip the ETL part. that is,
+      // the part where we take the Hostfully data and turn it into Kooptick data.
+      Instant lastImport = task.impState().lastImportTermination().get();
+      Instant lastFetch = task.impState().lastVendorFetch().get();
+      if (lastFetch.isBefore(lastImport)) {
+        // we are not going to fetch new vendor data and we already incorporated the previous
+        // fetch successfully. skip this import until it's time to fetch from the vendor again.
+        logger.atInfo().log(
+            "nothing to do for %s because data is up to date", task.request().kooptian());
+        return ImmutableList.of(createStep(this::completeWithNoOp, "do nothing at all", task));
+      }
+    }
+    var unfinished =
+        task.tasklets().stream().filter(t -> t.result().isEmpty()).collect(toImmutableList());
+    if (!unfinished.isEmpty()) {
+      return unfinished;
+    }
+    var hostfullyBlobMaybe = task.impState().blobFromHostfully();
+    if (hostfullyBlobMaybe.flatMap(HostfullyImpBlob::agency).isEmpty()) {
+      return ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task));
+    }
+    var hostfullyBlob = hostfullyBlobMaybe.get();
+    if (hostfullyBlob.owners().isEmpty()) {
+      return ImmutableList.of(createStep(this::initHostfullyOwners, "get owners", task));
+    }
+    if (hostfullyBlob.properties().isEmpty()) {
+      return ImmutableList.of(
+          createStep(this::initHostfullyPropertyUids, "get property ids", task));
+    }
+    {
+      var tasklets =
+          getPropertyTasklets(task, p -> p.owner().isEmpty(), this::initOwner, "get owner");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
+    }
+    {
+      var tasklets =
+          getPropertyTasklets(
+              task, p -> p.blob().isEmpty(), this::initHostfullyPropertyBlob, "get property blob");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
+    }
+    {
+      var tasklets =
+          getPropertyTasklets(
+              task, p -> p.timeZone().isEmpty(), this::initTimeZone, "get time zone");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
+    }
+    {
+      var tasklets =
+          getPropertyTasklets(task, p -> p.leads().isEmpty(), this::initLeads, "get leads");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
+    }
+    {
+      var tasklets =
+          getPropertyTasklets(task, p -> p.orders().isEmpty(), this::initOrders, "get orders");
+      if (!tasklets.isEmpty()) {
+        return tasklets;
+      }
+    }
+    return ImmutableList.of(createStep(this::complete, "normalize completed import", task));
+  }
+
+  ImpStateTransformer complete(ImpTask init) {
+    normalizer.migrate(init.request(), init.impState().blobFromHostfully().orElseThrow());
+    return (t) -> t.impState().withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+  }
+
+  ImpStateTransformer completeWithNoOp(@SuppressWarnings("unused") ImpTask ignored) {
+    return (t) -> t.impState().withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+  }
+
+  ImpStateTransformer initOwner(ImpTask init, HostfullyProperty propertyWithoutOwner)
+      throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully owner for %s, property %s", init.request(), propertyWithoutOwner);
+    Optional<HostfullyOwner> owner;
+    try {
+      owner = hostfully.withCredentials(init).getOwner(propertyWithoutOwner);
+    } catch (WrongNumberOfOwnersException e) {
+      throw new MichaelException(
+          AlertKey.of(
+              "could not determine owner of one or more property for %s"
+                  .formatted(e.getKooptian())),
+          "task:\n%s\nproperty:\n%s\nowners found:\n%s"
+              .formatted(init, e.getProperty(), e.getOwners()));
+    }
+    return t ->
+        stateWithPropertyUpdated(
+            t, propertyWithoutOwner.withOwner(new HostfullyOwnerOrNobody(owner)));
+  }
+
+  ImpStateTransformer initTimeZone(ImpTask task, HostfullyProperty property) {
+    var timeZoneId = getTimeZoneId(property);
+    if (timeZoneId.isEmpty()) {
+      Alert.builder()
+          .about("could not determine time zone for %s's property", task.request().kooptian())
+          .saying("%s", property)
+          .withDebugInfo(property.blob())
+          .send(adminNotifier);
+    }
+    return t -> stateWithPropertyUpdated(t, property.withTimeZone(new TimeZoneResult(timeZoneId)));
+  }
+
+  ImpStateTransformer initOrders(ImpTask task, HostfullyProperty propertyWithoutOrders)
+      throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully property orders for %s, property %s",
+        task.request(), propertyWithoutOrders);
+    var orders = hostfully.withCredentials(task).getOrders(propertyWithoutOrders);
+    return t -> stateWithPropertyUpdated(t, propertyWithoutOrders.withOrders(orders));
+  }
+
+  ImpStateTransformer initLeads(ImpTask task, HostfullyProperty propertyWithoutLeads)
+      throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully property leads for %s, property %s",
+        task.request(), propertyWithoutLeads);
+    var leads = hostfully.withCredentials(task).getLeads(propertyWithoutLeads);
+    return t -> stateWithPropertyUpdated(t, propertyWithoutLeads.withLeads(leads));
+  }
+
+  private ImpStateTransformer initHostfullyPropertyBlob(
+      ImpTask task, HostfullyProperty propertyUnblobbed) throws RateLimitException {
+    logger.atFine().log(
+        "initializing Hostfully property blob for %s, property %s",
+        task.request(), propertyUnblobbed);
+    var propertyWithBlob = hostfully.withCredentials(task).getPropertyWithBlob(propertyUnblobbed);
+    return t -> stateWithPropertyUpdated(t, propertyWithBlob);
+  }
+
+  ImpStateTransformer initHostfullyPropertyUids(ImpTask init) throws RateLimitException {
+    checkArgument(
+        init.impState().blobFromHostfully().isPresent()
+            && init.impState().blobFromHostfully().get().agency().isPresent()
+            && init.impState().blobFromHostfully().get().properties().isEmpty());
+    logger.atFine().log("initializing Hostfully property UIDs for %s", init.request());
+    var properties =
+        hostfully
+            .withCredentials(init)
+            .getProperties(
+                init.impState()
+                    .blobFromHostfully()
+                    .flatMap(HostfullyImpBlob::agency)
+                    .orElseThrow());
+    if (properties.isEmpty()) {
+      throw new ReadableException(
+          "This Hostfully account does not have any properties.", init.toString());
+    }
+    return t ->
+        t.impState()
+            .withBlobFromHostfully(
+                t.impState().blobFromHostfully().orElseThrow().withProperties(properties));
+  }
+
+  ImpStateTransformer initHostfullyAgency(ImpTask init) throws RateLimitException {
+    checkArgument(
+        init.impState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
+    logger.atFine().log("initializing Hostfully agency for %s", init.request());
+    var agency = hostfully.withCredentials(init).getAgency();
+    return t ->
+        t.impState()
+            .withBlobFromHostfully(
+                t.impState()
+                    .blobFromHostfully()
+                    .map(b -> b.withAgency(agency))
+                    .orElse(
+                        new HostfullyImpBlob(
+                            Optional.of(agency), Optional.empty(), Optional.empty())));
+  }
+
+  ImpStateTransformer initHostfullyOwners(ImpTask task) throws RateLimitException {
+    checkArgument(
+        task.impState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
+    logger.atFine().log("initializing Hostfully owners for %s", task.request());
+    var agency = task.impState().blobFromHostfully().orElseThrow().agency().orElseThrow();
+    var owners = hostfully.withCredentials(task).getOwners(agency);
+    return t ->
+        t.impState()
+            .withBlobFromHostfully(
+                t.impState().blobFromHostfully().orElseThrow().withOwners(owners));
+  }
+
+  private Optional<ZoneId> getTimeZoneId(HostfullyProperty property) {
+    var latStr = Json.from(property.blob().orElseThrow()).getString("latitude");
+    var lngStr = Json.from(property.blob().orElseThrow()).getString("longitude");
+    if (latStr.isEmpty() || lngStr.isEmpty()) {
+      logger.atSevere().log(
+          "%s is missing a latitude and/or longitude: (%s, %s)", property, latStr, lngStr);
+      return Optional.empty();
+    }
+    double lat, lng;
+    try {
+      lat = Double.parseDouble(latStr.get());
+      lng = Double.parseDouble(lngStr.get());
+    } catch (RuntimeException e) {
+      logger.atSevere().withCause(e).log(
+          "%s has non-double latitude and/or longitude: (%s, %s)",
+          property, latStr.get(), lngStr.get());
+      return Optional.empty();
+    }
+    return timeZoneService.getTimeZone(lat, lng).map(TimeZone::toZoneId);
+  }
+
+  private interface ImpStateTransformerFunction {
+    ImpStateTransformer prepareTransformation(ImpTask task) throws RateLimitException;
+  }
+
+  private interface ImpStateTransformerPropertyFunction {
+    ImpStateTransformer prepareTransformation(ImpTask task, HostfullyProperty property)
+        throws RateLimitException;
+  }
+}

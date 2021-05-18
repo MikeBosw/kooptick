@@ -1,8 +1,8 @@
 package com.kooptick.jooptick.ignite;
 
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.worthworth.scaffold.entity.event.EventBusEvent;
 
 final class Entities {
-  record AttemptNeedsAttention(ImportAttempt.Request request) implements EventBusEvent {}
+  record AttemptNeedsAttention(ImpAttempt.Request request) implements EventBusEvent {}
 }

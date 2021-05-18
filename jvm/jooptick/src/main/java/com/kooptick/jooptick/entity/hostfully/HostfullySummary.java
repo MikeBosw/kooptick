@@ -11,7 +11,7 @@ public record HostfullySummary(
     int propertiesFetched,
     @Nullable Integer bookingsToCreate) {
 
-  public HostfullySummary(Optional<HostfullyImportBlob> blob) {
+  public HostfullySummary(Optional<HostfullyImpBlob> blob) {
     this(
         countOwnersFetched(blob),
         countPropertiesToFetch(blob),
@@ -20,7 +20,7 @@ public record HostfullySummary(
   }
 
   @Nullable
-  private static Integer countBookingsToCreate(Optional<HostfullyImportBlob> blob) {
+  private static Integer countBookingsToCreate(Optional<HostfullyImpBlob> blob) {
     if (blob.isEmpty()) {
       return null;
     }
@@ -36,8 +36,8 @@ public record HostfullySummary(
     return count.orElse(null);
   }
 
-  private static int countPropertiesFetched(Optional<HostfullyImportBlob> blob) {
-    return blob.flatMap(HostfullyImportBlob::properties)
+  private static int countPropertiesFetched(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(HostfullyImpBlob::properties)
         .map(
             p ->
                 p.stream()
@@ -52,11 +52,11 @@ public record HostfullySummary(
   }
 
   @Nullable
-  private static Integer countPropertiesToFetch(Optional<HostfullyImportBlob> blob) {
-    return blob.flatMap(HostfullyImportBlob::properties).map(Collection::size).orElse(null);
+  private static Integer countPropertiesToFetch(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(HostfullyImpBlob::properties).map(Collection::size).orElse(null);
   }
 
-  private static int countOwnersFetched(Optional<HostfullyImportBlob> blob) {
+  private static int countOwnersFetched(Optional<HostfullyImpBlob> blob) {
     return blob.flatMap(b -> b.owners().map(AbstractCollection::size)).orElse(0);
   }
 }

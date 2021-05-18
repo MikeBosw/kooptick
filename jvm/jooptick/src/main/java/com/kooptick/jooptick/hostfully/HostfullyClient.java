@@ -15,7 +15,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.integration.ImportTask;
+import com.kooptick.jooptick.entity.imp.ImpTask;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.json.Json;
@@ -32,7 +32,7 @@ final class HostfullyClient {
     this.http = http;
   }
 
-  public WithCredentials withCredentials(ImportTask task) {
+  public WithCredentials withCredentials(ImpTask task) {
     return withCredentials(
         task.request().kooptian(), task.request().credentialsHostfully().orElseThrow());
   }

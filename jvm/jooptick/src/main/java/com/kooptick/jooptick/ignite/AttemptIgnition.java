@@ -1,9 +1,9 @@
 package com.kooptick.jooptick.ignite;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.entity.integration.ImportAttempt;
-import com.kooptick.jooptick.entity.integration.ImportSuccess;
-import com.kooptick.jooptick.integration.endpoint.client.JooptickHttpClient;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
+import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import java.net.ConnectException;
 import java.time.Instant;
 import java.util.Optional;
@@ -26,22 +26,22 @@ final class AttemptIgnition {
   }
 
   public void launchJooptick(
-      ImportAttempt.Request request,
+      ImpAttempt.Request request,
       Instant timeout,
-      BiConsumer<ImportAttempt.Request, Optional<ImportAttempt.Result>> onResult) {
+      BiConsumer<ImpAttempt.Request, Optional<ImpAttempt.Result>> onResult) {
     httpExecutor.submit(
         () -> {
-          Optional<ImportAttempt.Result> result;
+          Optional<ImpAttempt.Result> result;
           try {
             logger.atInfo().log("requesting refresh %s", request.requestId().string());
             result = jooptick.refresh(request, timeout);
           } catch (ConnectException e) {
             result =
                 Optional.of(
-                    new ImportAttempt.Result(
-                        ImportAttempt.Status.NOT_STARTED,
-                        ImportAttempt.ServiceProblem.TEMPORARILY_UNAVAILABLE,
-                        Optional.of(ImportSuccess.NON_SUCCESS)));
+                    new ImpAttempt.Result(
+                        ImpAttempt.Status.NOT_STARTED,
+                        ImpAttempt.ServiceProblem.TEMPORARILY_UNAVAILABLE,
+                        Optional.of(ImpSuccess.NON_SUCCESS)));
           } catch (Exception e) {
             logger.atSevere().withCause(e).log("failed to start refresh %s", request.requestId());
             onResult.accept(request, Optional.empty());
