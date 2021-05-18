@@ -46,14 +46,14 @@ final class AttemptStateMachine {
     ownerThread = new AtomicReference<>();
   }
 
-  private static ImpState getImportState(DbOfKooptian db, ImpAttempt.Request request) {
-    return db.getImportStateHostfully(request.credentialsHostfully().orElseThrow()).orElseThrow();
+  private static ImpState getImpState(DbOfKooptian db, ImpAttempt.Request request) {
+    return db.getImpStateHostfully(request.credentialsHostfully().orElseThrow()).orElseThrow();
   }
 
   /** This happens before anything else. It must be called exactly once, prior to {@link #step}. */
   void reset() {
     checkState(resetStarted.compareAndSet(false, true), "reset already underway or completed");
-    ImmutableList<ImpAttempt> attempts = ktdb.getImportAttempts();
+    ImmutableList<ImpAttempt> attempts = ktdb.getImpAttempts();
     Optional<Instant> maxDeadline =
         attempts.stream()
             .map(a -> a.state().deadline())
@@ -72,7 +72,7 @@ final class AttemptStateMachine {
         }
       }
     }
-    ktdb.getImportAttempts().stream()
+    ktdb.getImpAttempts().stream()
         .filter(a -> a.state().whenEnded().isEmpty())
         .forEach(
             attempt -> {
@@ -91,12 +91,12 @@ final class AttemptStateMachine {
                 ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
               }
             });
-    ktdb.getUnderwayImports()
+    ktdb.getUnderwayImps()
         .forEach(
             i -> {
               logger.atInfo().log("marking overdue import as terminated: %s", i);
               ktdb.of(i.request().kooptian())
-                  .updateImport(i.state().withTerminalFailure("timed out", clock.rightNow()));
+                  .updateImp(i.state().withTerminalFailure("timed out", clock.rightNow()));
             });
     resetComplete = true;
   }
@@ -115,7 +115,7 @@ final class AttemptStateMachine {
   }
 
   private boolean step(DbOfKooptian db, ImpAttempt.Request request) {
-    ImpState impState = getImportState(db, request);
+    ImpState impState = getImpState(db, request);
     NeedAndAttempt needAndAttempt = getNeed(request, impState);
     Need need = needAndAttempt.need();
     Optional<ImpAttempt> attempt = needAndAttempt.attempt();
@@ -132,7 +132,7 @@ final class AttemptStateMachine {
   }
 
   private NeedAndAttempt getNeed(ImpAttempt.Request request, ImpState impState) {
-    Optional<ImpAttempt> attemptMaybe = ktdb.getImportAttempt(request.requestId());
+    Optional<ImpAttempt> attemptMaybe = ktdb.getImpAttempt(request.requestId());
     if (attemptMaybe.isEmpty()) {
       return new NeedAndAttempt(Need.INSERTION, Optional.empty());
     }
@@ -167,7 +167,7 @@ final class AttemptStateMachine {
         logger.atSevere().log("seems an attempt died half-way through: %s", attempt);
         if (attempt.request().origin() == ImpAttempt.Origin.KOOPTIAN) {
           if (impState
-              .lastImportTermination()
+              .lastImpTermination()
               .map(i -> i.isAfter(attempt.state().whenRequested()))
               .orElse(false)) {
             // source of confusion: note that ImpState != ImpAttempt.State

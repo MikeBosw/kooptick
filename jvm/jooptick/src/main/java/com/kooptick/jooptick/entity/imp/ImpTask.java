@@ -29,13 +29,11 @@ public record ImpTask(
   }
 
   public ImpTask withAvailability(TaskAvailability taskAvailability) {
-    return new ImpTask(
-        taskAvailability, request, impState, waitUntil, tasklets, vendorFetchHint);
+    return new ImpTask(taskAvailability, request, impState, waitUntil, tasklets, vendorFetchHint);
   }
 
-  public ImpTask withImportState(ImpState newImpState) {
-    return new ImpTask(
-        availability, request, newImpState, waitUntil, tasklets, vendorFetchHint);
+  public ImpTask withImpState(ImpState newImpState) {
+    return new ImpTask(availability, request, newImpState, waitUntil, tasklets, vendorFetchHint);
   }
 
   public ImpTask withHiatus(Instant whenToRetry) {

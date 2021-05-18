@@ -20,7 +20,7 @@ public record ImpState(
     Optional<HostfullyImpBlob> blobFromHostfully,
     HostfullySummary hostfullySummary,
     Optional<Instant> lastVendorFetch,
-    Optional<Instant> lastImportTermination,
+    Optional<Instant> lastImpTermination,
     Instant lastUpdate) {
 
   private static final ImpHistory NO_FAILURES = new ImpHistory(ImmutableList.of());
@@ -40,7 +40,7 @@ public record ImpState(
       ImpSuccess successness,
       Optional<HostfullyImpBlob> blobFromHostfully,
       Optional<Instant> lastVendorFetch,
-      Optional<Instant> lastImportAttempt,
+      Optional<Instant> lastImpAttempt,
       Instant lastUpdate) {
     this(
         requestId,
@@ -53,12 +53,11 @@ public record ImpState(
         blobFromHostfully,
         new HostfullySummary(blobFromHostfully),
         lastVendorFetch,
-        lastImportAttempt,
+        lastImpAttempt,
         lastUpdate);
   }
 
-  public static ImpState blank(
-      ImpSpecId requestId, Vendor vendor, String vendorKey, Instant now) {
+  public static ImpState blank(ImpSpecId requestId, Vendor vendor, String vendorKey, Instant now) {
     return new ImpState(
         requestId,
         0L,
@@ -89,7 +88,7 @@ public record ImpState(
         successness,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination,
+        lastImpTermination,
         lastUpdate);
   }
 
@@ -119,7 +118,7 @@ public record ImpState(
         successness,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination,
+        lastImpTermination,
         lastUpdate);
   }
 
@@ -134,7 +133,7 @@ public record ImpState(
         successness,
         Optional.of(blobFromHostfully),
         lastVendorFetch,
-        lastImportTermination,
+        lastImpTermination,
         lastUpdate);
   }
 
@@ -153,7 +152,7 @@ public record ImpState(
         ImpSuccess.NON_SUCCESS,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination,
+        lastImpTermination,
         lastUpdate);
   }
 
@@ -168,7 +167,7 @@ public record ImpState(
         successness,
         Optional.empty(),
         lastVendorFetch,
-        lastImportTermination,
+        lastImpTermination,
         lastUpdate);
   }
 
@@ -183,7 +182,7 @@ public record ImpState(
         successness,
         blobFromHostfully,
         lastVendorFetch,
-        lastImportTermination,
+        lastImpTermination,
         lastUpdate);
   }
 }

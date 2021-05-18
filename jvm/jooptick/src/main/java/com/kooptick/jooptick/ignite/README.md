@@ -11,7 +11,7 @@
 
 `Ktdb#updateAttemptState` updates the import's state and is run from JooptickIgnite.
 
-We have to be quite confident that it's not running at the same time as JooptickImport.
+We have to be quite confident that it's not running at the same time as JooptickImp.
 
 ### `WithKooptian#*Attempt*`: intra-Ignite races 
 

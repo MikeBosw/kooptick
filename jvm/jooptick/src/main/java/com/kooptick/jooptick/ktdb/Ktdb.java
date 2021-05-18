@@ -118,24 +118,24 @@ public final class Ktdb {
     };
   }
 
-  public boolean isImportInProgress(ImpSpec request) {
+  public boolean isImpInProgress(ImpSpec request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     return this.of(request.kooptian())
-        .getImportStateHostfully(request.credentialsHostfully().orElseThrow())
+        .getImpStateHostfully(request.credentialsHostfully().orElseThrow())
         .map(ImpState::status)
         .orElse(ImpStatus.NOT_YET_STARTED)
         .equals(ImpStatus.IN_PROGRESS);
   }
 
-  public ImmutableList<ImpAttempt> getImportAttempts() {
-    return jdbi.withHandle(h -> getImportAttempts(h, Optional.empty()));
+  public ImmutableList<ImpAttempt> getImpAttempts() {
+    return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
   }
 
-  public Optional<ImpAttempt> getImportAttempt(ImpAttempt.RequestId id) {
-    return jdbi.withHandle(h -> getImportAttempts(h, Optional.of(id))).stream().findAny();
+  public Optional<ImpAttempt> getImpAttempt(ImpAttempt.RequestId id) {
+    return jdbi.withHandle(h -> getImpAttempts(h, Optional.of(id))).stream().findAny();
   }
 
-  private ImmutableList<ImpAttempt> getImportAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {
+  private ImmutableList<ImpAttempt> getImpAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {
     String sql =
         """
         SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
@@ -209,16 +209,16 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImpSpecAndState> getImportsTerminatedBefore(Instant time) {
-    return getImportsTerminatedBefore(time, false);
+  public ImmutableList<ImpSpecAndState> getImpsTerminatedBefore(Instant time) {
+    return getImpsTerminatedBefore(time, false);
   }
 
-  /** Same as {@link #getImportsTerminatedBefore} but omits the massive vendor blobs. */
-  public ImmutableList<ImpSpecAndState> getLiteImportsTerminatedBefore(Instant time) {
-    return getImportsTerminatedBefore(time, true);
+  /** Same as {@link #getImpsTerminatedBefore} but omits the massive vendor blobs. */
+  public ImmutableList<ImpSpecAndState> getLiteImpsTerminatedBefore(Instant time) {
+    return getImpsTerminatedBefore(time, true);
   }
 
-  private ImmutableList<ImpSpecAndState> getImportsTerminatedBefore(Instant time, boolean lite) {
+  private ImmutableList<ImpSpecAndState> getImpsTerminatedBefore(Instant time, boolean lite) {
     return jdbi
         .withHandle(
             h ->
@@ -258,7 +258,7 @@ public final class Ktdb {
                                 "vendor_import_state.blob::text",
                                 lite ? "null" : "vendor_import_state.blob::text"))
                     .bind("time", time)
-                    .map(this::toImportStateRow)
+                    .map(this::toImpStateRow)
                     .stream()
                     .collect(toImmutableList()))
         .stream()
@@ -278,11 +278,11 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImpSpecAndState> getUnderwayImports() {
-    return jdbi.withHandle(this::getUnderwayImports);
+  public ImmutableList<ImpSpecAndState> getUnderwayImps() {
+    return jdbi.withHandle(this::getUnderwayImps);
   }
 
-  private ImmutableList<ImpSpecAndState> getUnderwayImports(Handle h) {
+  private ImmutableList<ImpSpecAndState> getUnderwayImps(Handle h) {
     return h
         .createQuery(
             """
@@ -316,7 +316,7 @@ public final class Ktdb {
         )
         ORDER BY import_request.created_ts DESC
         """)
-        .map(this::toImportStateRow)
+        .map(this::toImpStateRow)
         .stream()
         .map(
             row ->
@@ -332,7 +332,7 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableList<ImpSpecAndState> getUnstartedImports() {
+  public ImmutableList<ImpSpecAndState> getUnstartedImps() {
     return jdbi
         .withHandle(
             h ->
@@ -368,7 +368,7 @@ public final class Ktdb {
                     )
                     ORDER BY import_request.created_ts DESC
                     """)
-                    .map(this::toImportStateRow)
+                    .map(this::toImpStateRow)
                     .stream()
                     .collect(toImmutableList()))
         .stream()
@@ -386,7 +386,7 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  private ImpStateRow toImportStateRow(RowView row) {
+  private ImpStateRow toImpStateRow(RowView row) {
     UUID requestId = row.getColumn("request_id", UUID.class);
     String role = row.getColumn("role", String.class);
     String username = row.getColumn("username", String.class);
@@ -399,15 +399,15 @@ public final class Ktdb {
     Long version = row.getColumn("version", Long.class);
     Optional<Instant> lastFetchAttempted =
         Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class));
-    Optional<Instant> lastImportAttempted =
+    Optional<Instant> lastImpAttempted =
         Optional.ofNullable(row.getColumn("last_import_attempt_ts", Instant.class));
-    boolean lastImportSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
-    boolean lastImportTerminated = row.getColumn("most_recent_terminated", Boolean.class);
+    boolean lastImpSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
+    boolean lastImpTerminated = row.getColumn("most_recent_terminated", Boolean.class);
     Instant lastUpdate = row.getColumn("last_update_ts", Instant.class);
     ImpStatus status =
-        lastImportAttempted.isEmpty()
+        lastImpAttempted.isEmpty()
             ? ImpStatus.NOT_YET_STARTED
-            : lastImportTerminated ? ImpStatus.TERMINATED : ImpStatus.IN_PROGRESS;
+            : lastImpTerminated ? ImpStatus.TERMINATED : ImpStatus.IN_PROGRESS;
     ImpHistory history =
         gson.fromJson(row.getColumn("past_failures", String.class), ImpHistory.class);
     Optional<HostfullyImpBlob> blobFromHostfully =
@@ -427,10 +427,10 @@ public final class Ktdb {
             credentials.apiKey(),
             status,
             history,
-            lastImportSucceeded ? ImpSuccess.SUCCESS : ImpSuccess.NON_SUCCESS,
+            lastImpSucceeded ? ImpSuccess.SUCCESS : ImpSuccess.NON_SUCCESS,
             blobFromHostfully,
             lastFetchAttempted,
-            lastImportAttempted,
+            lastImpAttempted,
             lastUpdate),
         everSucceeded);
   }
@@ -589,16 +589,15 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
       }
     }
 
-    public Optional<ImpState> getImportStateHostfully(HostfullyCredentials credentials) {
-      return withLock(
-          () -> getImportRequestHostfully(credentials).flatMap(Ktdb.this::getImportState));
+    public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
+      return withLock(() -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getImpState));
     }
 
-    public Optional<ImpAttempt> getImportAttempt(ImpAttempt.Request request) {
-      return withLock(() -> Ktdb.this.getImportAttempt(request.requestId()));
+    public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
+      return withLock(() -> Ktdb.this.getImpAttempt(request.requestId()));
     }
 
-    public void updateImport(ImpState newState) {
+    public void updateImp(ImpState newState) {
       useLock(
           () -> {
             logger.atInfo().log(
@@ -609,7 +608,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                     z.useTransaction(
                         ht -> {
                           Optional<ImpStateRow> oldState =
-                              Ktdb.this.getImportState(ht, newState.requestId());
+                              Ktdb.this.getImpState(ht, newState.requestId());
                           oldState.ifPresent(
                               existing -> {
                                 if (existing.state.version() > newState.version()) {
@@ -714,7 +713,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                       z.inTransaction(
                           h -> {
                             ImpAttempt asInDb =
-                                getImportAttempt(update.from().request()).orElseThrow();
+                                getImpAttempt(update.from().request()).orElseThrow();
                             if (!asInDb.state().equals(update.from().state())) {
                               logger.atSevere().log(
                                   "will not update refresh state because in-mem state is stale, id:"
@@ -754,12 +753,12 @@ WHERE id = :id
                             if (update.to().didSucceed()
                                 || update.to().rejectionRemark().isPresent()) {
                               ImpState oldState =
-                                  getImportState(update.from().request()).orElseThrow();
+                                  getImpState(update.from().request()).orElseThrow();
                               if (update.to().didSucceed()) {
-                                updateImport(
+                                updateImp(
                                     oldState.withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
                               } else {
-                                updateImport(
+                                updateImp(
                                     oldState.withTerminalFailure(
                                         update.to().rejectionRemark().orElseThrow(),
                                         clock.rightNow()));
@@ -780,7 +779,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                                         .map(Instant::toEpochMilli)
                                         .collect(toImmutableList()))
                                 .execute();
-                            return getImportAttempts(
+                            return getImpAttempts(
                                     h, Optional.of(update.from().request().requestId()))
                                 .stream()
                                 .findAny()
@@ -788,13 +787,13 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                           })));
     }
 
-    private Optional<ImpState> getImportState(ImpAttempt.Request request) {
+    private Optional<ImpState> getImpState(ImpAttempt.Request request) {
       checkArgument(request.kooptian().equals(kooptian));
       checkArgument(request.vendor() == Vendor.HOSTFULLY);
-      return getImportStateHostfully(request.credentialsHostfully().orElseThrow());
+      return getImpStateHostfully(request.credentialsHostfully().orElseThrow());
     }
 
-    public Optional<ImpSpec> getImportRequestHostfully(HostfullyCredentials credentials) {
+    public Optional<ImpSpec> getImpRequestHostfully(HostfullyCredentials credentials) {
       return withLock(
           () ->
               jdbi.withHandle(
@@ -1514,7 +1513,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       checkArgument(req.kooptian().equals(this.kooptian), "%s does not own %s", kooptian, req);
       return withLock(
           () ->
-              jdbi.withHandle(h -> Ktdb.this.getImportState(h, req.id()))
+              jdbi.withHandle(h -> Ktdb.this.getImpState(h, req.id()))
                   .flatMap(i -> i.state().blobFromHostfully()));
     }
 
@@ -1528,7 +1527,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       handle.inTransaction(
                           h -> {
                             ImmutableSet<Optional<HostfullyCredentials>> unfinished =
-                                getUnderwayImports(h).stream()
+                                getUnderwayImps(h).stream()
                                     .map(i -> i.request().credentialsHostfully())
                                     .collect(toImmutableSet());
                             if (unfinished.contains(req.credentialsHostfully())) {
@@ -1575,11 +1574,11 @@ DELETE FROM import_refresh_request WHERE id = :id
     }
   }
 
-  public Optional<ImpState> getImportState(ImpSpec request) {
-    return jdbi.withHandle(h -> getImportState(h, request.id())).map(ImpStateRow::state);
+  public Optional<ImpState> getImpState(ImpSpec request) {
+    return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
   }
 
-  private Optional<ImpStateRow> getImportState(Handle h, ImpSpecId requestId) {
+  private Optional<ImpStateRow> getImpState(Handle h, ImpSpecId requestId) {
     return h.createQuery(
             """
 
@@ -1610,7 +1609,7 @@ DELETE FROM import_refresh_request WHERE id = :id
             WHERE import_request.id = :import_request_id
             """)
         .bind("import_request_id", requestId.value())
-        .map(this::toImportStateRow)
+        .map(this::toImpStateRow)
         .findOne();
   }
 

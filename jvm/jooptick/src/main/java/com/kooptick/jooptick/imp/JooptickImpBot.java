@@ -6,14 +6,14 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 /*
- Some notes about the Google Cloud Run config required for JooptickImportBot to run correctly.
+ Some notes about the Google Cloud Run config required for JooptickImpBot to run correctly.
 
  A single import is fairly expensive in terms of memory and, to a lesser extent, CPU. In this
- regard it makes sense for each request to be fielded by its own JooptickImportBot instance.
+ regard it makes sense for each request to be fielded by its own JooptickImpBot instance.
 
  Jooptick's import is always slow, meaning that it takes a good minute, if not longer. If it takes
  even 10 seconds for the Cloud Run instance to spin up, that's not a huge deal. In this regard it
- again makes sense for the JooptickImportBot process to begin and end with a single request.
+ again makes sense for the JooptickImpBot process to begin and end with a single request.
 
  Furthermore, we are going to get requests only once in a while. On the high end, there might be 5
  or 10 requests from one especially busy and error-prone Kooptian during a single hour if the
@@ -28,12 +28,12 @@ import javax.inject.Singleton;
  that the process is considered ready for termination as soon as it sends an HTTP response and that
  the max request processing time by default is 5 minutes.
 
- To work around the first obstacle we have no choice but to make JooptickImportBot an HTTP server.
+ To work around the first obstacle we have no choice but to make JooptickImpBot an HTTP server.
  The second one is simply a matter of configuration: we can set the max requests per instance. The
  third is partly a matter of configuration: we can set the max processing time. But more than 15
  minutes won't work because GCR claims the right to kill any process after that duration, and in any
- case, the network connection between JooptickIgnite and JooptickImport could easily fail, so we
- need to build some resiliency against JooptickImport services dying or becoming lost.
+ case, the network connection between JooptickIgnite and JooptickImp could easily fail, so we
+ need to build some resiliency against JooptickImp services dying or becoming lost.
 
  TL;DR: we set the GCR process's max concurrency to 1 and expect to resurrect import attempts when
  they take longer than 5 minutes.

@@ -149,13 +149,13 @@ public final class JooptickImpExecutor {
                       break;
                     }
                     // hideous though it is, I'm duplicating these four lines before and after the
-                    // waitForImportWork in case of some issue with locking.
+                    // waitForImpWork in case of some issue with locking.
                     if (taskTimeout.get() != null && clock.rightNow().isAfter(taskTimeout.get())) {
                       logger.atInfo().log("worker %s exiting due to timeout", workerId);
                       break;
                     }
                     if (shouldSleepUntilWork) {
-                      waitForImportWork();
+                      waitForImpWork();
                     }
                     if (taskTimeout.get() != null && clock.rightNow().isAfter(taskTimeout.get())) {
                       logger.atInfo().log("worker %s exiting due to timeout", workerId);
@@ -207,8 +207,7 @@ public final class JooptickImpExecutor {
                     }
                     if (task.tasklets().isEmpty()) {
                       // This import is waiting for us to give it its next batch of tasklets.
-                      ImmutableList.Builder<ImpTasklet> nextStepsBuilder =
-                          ImmutableList.builder();
+                      ImmutableList.Builder<ImpTasklet> nextStepsBuilder = ImmutableList.builder();
                       try {
                         nextStepsBuilder.addAll(
                             getIntegrationStepper(task.request().vendor()).getNextSteps(task));
@@ -265,7 +264,7 @@ public final class JooptickImpExecutor {
                         // let's loop immediately in this case. we know there's more to be done.
                         shouldSleepUntilWork = false;
                         // also, let's awaken everyone in case we have enough tasklets to go around.
-                        signalImportWork(ImpWorkerAudience.EVERYONE);
+                        signalImpWork(ImpWorkerAudience.EVERYONE);
                       }
                       continue;
                     }
@@ -295,7 +294,7 @@ public final class JooptickImpExecutor {
                     // enough threads to handle the available work. if there really isn't any work,
                     // both threads will sleep immediately.
                     shouldSleepUntilWork = false;
-                    signalImportWork(ImpWorkerAudience.JUST_ONE);
+                    signalImpWork(ImpWorkerAudience.JUST_ONE);
                   } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     logger.atInfo().log(
@@ -414,8 +413,7 @@ public final class JooptickImpExecutor {
   }
 
   /** Performs the next step this task needs. Does not update the task's status in the database. */
-  private ImpTaskTransformer runTaskletAndGetTransformer(
-      ImpSpec request, ImpTasklet tasklet) {
+  private ImpTaskTransformer runTaskletAndGetTransformer(ImpSpec request, ImpTasklet tasklet) {
     logger.atInfo().log(
         "%s is running this tasklet: %s", Thread.currentThread().getName(), tasklet.name());
     ImpTasklet.ImpStateTransformer transformer;
@@ -428,8 +426,7 @@ public final class JooptickImpExecutor {
     return withCleanUp(getSuccessTransformer(request, tasklet, transformer), tasklet);
   }
 
-  private ImpTaskTransformer withCleanUp(
-      ImpTaskTransformer transformer, ImpTasklet tasklet) {
+  private ImpTaskTransformer withCleanUp(ImpTaskTransformer transformer, ImpTasklet tasklet) {
     return (t -> {
       try {
         return transformer.transform(t);
@@ -471,7 +468,7 @@ public final class JooptickImpExecutor {
                 tasklet.name(), e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e))
             .send(adminNotifier);
         taskletTerminatedById.put(tasklet.id(), true);
-        return task.withImportState(
+        return task.withImpState(
                 task.impState()
                     .withTerminalFailure(
                         "tasklet %s's transform threw a %s: %s: %s"
@@ -487,12 +484,11 @@ public final class JooptickImpExecutor {
           "%s returning task with tasklet %s removed",
           Thread.currentThread().getName(), tasklet.id());
       taskletTerminatedById.put(tasklet.id(), true);
-      return task.withImportState(newImpState).withTaskletRemoved(tasklet);
+      return task.withImpState(newImpState).withTaskletRemoved(tasklet);
     };
   }
 
-  private ImpTaskTransformer getErrorTransformer(
-      ImpSpec request, ImpTasklet tasklet, Exception e) {
+  private ImpTaskTransformer getErrorTransformer(ImpSpec request, ImpTasklet tasklet, Exception e) {
     if (e instanceof MichaelException me) {
       adminNotifier.send(new Alert(me.getKey(), me.getDetail()));
     } else if (e instanceof ReadableException he) {
@@ -525,8 +521,7 @@ public final class JooptickImpExecutor {
                 Thread.currentThread().getName(), request.toString(), errorDetail)
             .send(adminNotifier);
         taskletTerminatedById.put(tasklet.id(), true);
-        return t.withImportState(
-                importState.withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED))
+        return t.withImpState(importState.withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED))
             .withTaskletRemoved(tasklet);
       } else {
         logger.atInfo().log(
@@ -536,7 +531,7 @@ public final class JooptickImpExecutor {
             t.failures().size(),
             MAX_TASK_FAILURES,
             hiatus);
-        return t.withImportState(importState)
+        return t.withImpState(importState)
             .withHiatus(hiatus)
             .withTaskletUpdated(tasklet.withNoOwner());
       }
@@ -608,11 +603,10 @@ public final class JooptickImpExecutor {
    * Persists this task if its last-persisted state is older than its current state. Blocks forever.
    */
   @SuppressWarnings("BusyWait")
-  private void persistPersistently(ImpSpec impSpec, ImpState impState)
-      throws InterruptedException {
+  private void persistPersistently(ImpSpec impSpec, ImpState impState) throws InterruptedException {
     while (true) {
       try {
-        db.of(impSpec.kooptian()).updateImport(impState);
+        db.of(impSpec.kooptian()).updateImp(impState);
         lastPersisted.updateAndGet(
             (otherState) -> {
               if (otherState != null && otherState.version() > impState.version()) {
@@ -662,7 +656,7 @@ public final class JooptickImpExecutor {
     }
     // we got it
     ImpTask task =
-        taskClaimAttempted.withImportState(
+        taskClaimAttempted.withImpState(
             taskClaimAttempted
                 .impState()
                 .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS));
@@ -682,7 +676,7 @@ public final class JooptickImpExecutor {
 
   public ImpAttempt.Result runRequest(ImpAttempt.RequestId requestId, Instant timeout) {
     ImpAttempt refresh =
-        db.getImportAttempt(requestId)
+        db.getImpAttempt(requestId)
             .orElseThrow(() -> ClientException.saying("no such refresh request: %s", requestId));
     Optional<Instant> whenAcked = refresh.state().whenAckedByIgnite();
     if (whenAcked.isEmpty()) {
@@ -692,10 +686,10 @@ public final class JooptickImpExecutor {
     ImpAttempt.Request request = refresh.request();
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
     final ImpSpec target = refresh.target();
-    if (db.isImportInProgress(target)) {
+    if (db.isImpInProgress(target)) {
       logger.atInfo().log("resuming incomplete import: %s", request);
     }
-    boolean isRerun = !refresh.isFirstTimeImport();
+    boolean isRerun = !refresh.isFirstTimeImp();
     Optional<ImpState> importState = runAndAwait(target, isRerun, timeout);
     if (importState.isEmpty()) {
       logger.atSevere().log("no import state was returned from runAndAwait; request = %s", request);
@@ -716,7 +710,7 @@ public final class JooptickImpExecutor {
    * Returns the import's final state, or {@link Optional#empty()} if the import did not terminate.
    */
   private Optional<ImpState> runAndAwait(ImpSpec target, boolean isRerun, Instant timeout) {
-    Optional<ImpState> lastState = db.getImportState(target);
+    Optional<ImpState> lastState = db.getImpState(target);
     CountDownLatch finished = new CountDownLatch(1);
     class ImpTerminationListener {
       @Subscribe
@@ -736,7 +730,7 @@ public final class JooptickImpExecutor {
             () -> {
               try {
                 Thread.sleep(Duration.between(clock.rightNow(), timeout.plusMillis(10)).toMillis());
-                signalImportWork(ImpWorkerAudience.EVERYONE);
+                signalImpWork(ImpWorkerAudience.EVERYONE);
               } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
               }
@@ -783,10 +777,10 @@ public final class JooptickImpExecutor {
         "enqueued an import for %s (history and blob omitted): %s",
         request.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
     logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
-    signalImportWork(ImpWorkerAudience.JUST_ONE);
+    signalImpWork(ImpWorkerAudience.JUST_ONE);
   }
 
-  private void waitForImportWork() throws InterruptedException {
+  private void waitForImpWork() throws InterruptedException {
     try {
       importTaskAvailabilityLock.lock();
       // the 15-second cap is a safety measure against below-capacity work throughput, whether due
@@ -800,7 +794,7 @@ public final class JooptickImpExecutor {
     }
   }
 
-  private void signalImportWork(ImpWorkerAudience audience) {
+  private void signalImpWork(ImpWorkerAudience audience) {
     try {
       importTaskAvailabilityLock.lock();
       if (audience == ImpWorkerAudience.EVERYONE) {

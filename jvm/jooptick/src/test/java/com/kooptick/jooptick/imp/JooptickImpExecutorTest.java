@@ -70,7 +70,7 @@ class JooptickImpExecutorTest {
     kooptianNotifier = Mockito.mock(KooptianNotifier.class);
     adminNotifier = Mockito.mock(AdminNotifier.class);
     bus = Mockito.mock(EventBus.class);
-    when(ktdb.getImportsTerminatedBefore(any())).thenReturn(ImmutableList.of());
+    when(ktdb.getImpsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
   private JooptickImpExecutor createScheduler(FakeImpStepper stepper) {
@@ -81,7 +81,7 @@ class JooptickImpExecutorTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__success() throws InterruptedException {
-    when(ktdb.getUnstartedImports())
+    when(ktdb.getUnstartedImps())
         .thenReturn(ImmutableList.of(new ImpSpecAndState(REQUEST, BLANK_IMPORT_STATE, false)))
         .thenReturn(ImmutableList.of());
     stepper = new FakeImpStepper(new Phases(3), DO_NOT_FAIL);
@@ -99,7 +99,7 @@ class JooptickImpExecutorTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__withTemporaryFailures__retrySucceeds() throws InterruptedException {
-    when(ktdb.getUnstartedImports())
+    when(ktdb.getUnstartedImps())
         .thenReturn(
             ImmutableList.of(
                 new ImpSpecAndState(
@@ -123,7 +123,7 @@ class JooptickImpExecutorTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__withUnrecoverableFailures__taskFails() throws InterruptedException {
-    when(ktdb.getUnstartedImports())
+    when(ktdb.getUnstartedImps())
         .thenReturn(
             ImmutableList.of(
                 new ImpSpecAndState(

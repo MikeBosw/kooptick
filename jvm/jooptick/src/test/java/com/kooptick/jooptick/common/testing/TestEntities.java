@@ -192,7 +192,7 @@ public final class TestEntities {
         state.blobFromHostfully(),
         state.hostfullySummary(),
         state.lastVendorFetch(),
-        state.lastImportTermination(),
+        state.lastImpTermination(),
         lastUpdate);
   }
 

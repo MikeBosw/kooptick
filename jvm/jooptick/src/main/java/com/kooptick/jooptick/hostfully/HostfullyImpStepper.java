@@ -133,13 +133,13 @@ public final class HostfullyImpStepper implements ImpStepper {
         task.availability() != ImpTask.TaskAvailability.AVAILABLE,
         "cannot proceed with an integration that nobody has claimed");
     if (task.vendorFetchHint() == ImpTask.VendorFetchHint.SKIP_FETCH
-        && task.impState().lastImportTermination().isPresent()
+        && task.impState().lastImpTermination().isPresent()
         && task.impState().lastVendorFetch().isPresent()) {
       // skipping a Hostfully fetch may - or may not - mean we should skip the ETL part. that is,
       // the part where we take the Hostfully data and turn it into Kooptick data.
-      Instant lastImport = task.impState().lastImportTermination().get();
+      Instant lastImp = task.impState().lastImpTermination().get();
       Instant lastFetch = task.impState().lastVendorFetch().get();
-      if (lastFetch.isBefore(lastImport)) {
+      if (lastFetch.isBefore(lastImp)) {
         // we are not going to fetch new vendor data and we already incorporated the previous
         // fetch successfully. skip this import until it's time to fetch from the vendor again.
         logger.atInfo().log(
@@ -297,8 +297,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   ImpStateTransformer initHostfullyAgency(ImpTask init) throws RateLimitException {
-    checkArgument(
-        init.impState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
+    checkArgument(init.impState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
     logger.atFine().log("initializing Hostfully agency for %s", init.request());
     var agency = hostfully.withCredentials(init).getAgency();
     return t ->
@@ -313,8 +312,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   ImpStateTransformer initHostfullyOwners(ImpTask task) throws RateLimitException {
-    checkArgument(
-        task.impState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
+    checkArgument(task.impState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
     logger.atFine().log("initializing Hostfully owners for %s", task.request());
     var agency = task.impState().blobFromHostfully().orElseThrow().agency().orElseThrow();
     var owners = hostfully.withCredentials(task).getOwners(agency);

@@ -48,7 +48,7 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
  */
 
 /**
- * Launches one-off instances of JooptickImport, either in response to a Kooptian's data refresh
+ * Launches one-off instances of JooptickImp, either in response to a Kooptian's data refresh
  * request, because it's been 24 hours since the last refresh, or as part of a Kooptian's sign-up.
  */
 @Singleton
@@ -99,7 +99,7 @@ public final class JooptickIgniteBot {
     requestPollExecutor.scheduleWithFixedDelay(
         this::pollForNewKooptianRequestsSafely, 0, 1, TimeUnit.SECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
-        this::pollForImportsNeedingRefreshSafely, 0, 30, TimeUnit.SECONDS);
+        this::pollForImpsNeedingRefreshSafely, 0, 30, TimeUnit.SECONDS);
     auth.init();
     jooptick.init();
     logger.atInfo().log("started Jooptick Ignite");
@@ -137,9 +137,9 @@ public final class JooptickIgniteBot {
     }
   }
 
-  private void pollForImportsNeedingRefreshSafely() {
+  private void pollForImpsNeedingRefreshSafely() {
     try {
-      pollForImportsNeedingRefresh();
+      pollForImpsNeedingRefresh();
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("error enqueuing auto-refreshes");
     }
@@ -153,16 +153,14 @@ public final class JooptickIgniteBot {
     }
   }
 
-  private void pollForImportsNeedingRefresh() {
+  private void pollForImpsNeedingRefresh() {
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
-    ImmutableList<ImpSpecAndState> imports = ktdb.getLiteImportsTerminatedBefore(nHoursAgo);
+    ImmutableList<ImpSpecAndState> imports = ktdb.getLiteImpsTerminatedBefore(nHoursAgo);
     if (imports.isEmpty()) {
       return;
     }
     ImmutableSet<Kooptian> kooptiansWithAttempts =
-        ktdb.getImportAttempts().stream()
-            .map(a -> a.request().kooptian())
-            .collect(toImmutableSet());
+        ktdb.getImpAttempts().stream().map(a -> a.request().kooptian()).collect(toImmutableSet());
     imports.stream()
         .map(ImpSpecAndState::request)
         .filter(request -> !kooptiansWithAttempts.contains(request.kooptian()))
@@ -185,7 +183,7 @@ public final class JooptickIgniteBot {
     if (!ready) {
       return;
     }
-    ktdb.getImportAttempts().stream()
+    ktdb.getImpAttempts().stream()
         .filter(
             a ->
                 a.state().whenAckedByIgnite().isEmpty()

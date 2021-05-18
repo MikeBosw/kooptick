@@ -70,7 +70,7 @@ final class HostfullySingleImpTool {
   }
 
   @Subscribe
-  void handleImportTermination(ImpTerminated event) {
+  void handleImpTermination(ImpTerminated event) {
     this.result = event.task();
   }
 
@@ -100,13 +100,13 @@ final class HostfullySingleImpTool {
     var task =
         new ImpTask(request, state, ImpTask.VendorFetchHint.WITH_FETCH)
             .withAvailability(ImpTask.TaskAvailability.CLAIMED)
-            .withImportState(state.withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS));
+            .withImpState(state.withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS));
     var gson = new Gson();
     while (task.impState().status() != ImpStatus.TERMINATED) {
       var steps = stepper.getNextSteps(task);
       var newTask = task;
       for (ImpTasklet step : steps) {
-        newTask = task.withImportState(step.step().prepareTransformation().transform(task));
+        newTask = task.withImpState(step.step().prepareTransformation().transform(task));
         logger.atFiner().log("old task: %s", gson.toJson(task));
         logger.atFiner().log("new task: %s", gson.toJson(newTask));
       }

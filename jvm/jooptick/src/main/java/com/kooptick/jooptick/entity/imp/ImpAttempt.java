@@ -19,7 +19,7 @@ public record ImpAttempt(
     Request request,
     State state,
     ImpSpec target,
-    boolean isFirstTimeImport,
+    boolean isFirstTimeImp,
     ImmutableList<Instant> acks) {
   public enum Origin {
     KOOPTIAN,
@@ -46,8 +46,7 @@ public record ImpAttempt(
     BUG,
   }
 
-  public record Result(
-      Status status, ServiceProblem serviceProblem, Optional<ImpSuccess> success) {
+  public record Result(Status status, ServiceProblem serviceProblem, Optional<ImpSuccess> success) {
     public Result {
       // if this attempt is in a non-terminal state, we can't have succeeded.
       checkArgument(status == Status.TERMINAL || success.orElseThrow() != ImpSuccess.SUCCESS);
