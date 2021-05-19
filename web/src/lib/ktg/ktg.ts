@@ -122,13 +122,32 @@ export const getOrCreateKtgClient = (
     ssrMode,
     link: createLink(accessToken, onAuthError),
     cache: new InMemoryCache({
+      // a note about all these no-op merge policies. returning the incoming value has the same
+      // effect on the cache as if we didn't specify a merge function at all, but if we didn't,
+      // Apollo would also print a warning whenever a request got deleted.
       typePolicies: {
         Subscription: {
           fields: {
             import_refresh_request: {
               merge: (existing, incoming) => {
-                // has the same effect on the cache as if we didn't specify a merge function at all,
-                // but if we didn't, Apollo would print a warning whenever the request was deleted.
+                return incoming
+              },
+            },
+          },
+        },
+        Query: {
+          fields: {
+            import_refresh_request: {
+              merge: (existing, incoming) => {
+                return incoming
+              },
+            },
+          },
+        },
+        Mutation: {
+          fields: {
+            delete_import_refresh_request: {
+              merge: (existing, incoming) => {
                 return incoming
               },
             },

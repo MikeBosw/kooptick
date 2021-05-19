@@ -141,7 +141,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     }
     const state = Refreshes.getState(data.refresh)
     const secsAgo = data.refresh.when_terminated
-      ? Math.round(moment(data.refresh.when_terminated).diff(moment(), "seconds"))
+      ? Math.round(moment().diff(moment(data.refresh.when_terminated), "seconds"))
       : 0
     uhOh = state.name !== "succeeded" && state.name !== "underway"
     switch (state.name) {
@@ -176,6 +176,11 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     case "underway":
       title = "Your refresh is underway."
       messages.push("Kooptick is now loading your latest Hostfully info.")
+      messages.push(
+        `You began this refresh at ${moment(data.refresh.when_requested)
+          .toDate()
+          .toLocaleTimeString()}.`
+      )
       break
     case "slow":
       title = "Refresh is taking a while."
@@ -195,7 +200,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
       break
     case "succeeded":
       title = "Refresh completed just now."
-      messages.push(`Data was refreshed ${secsAgo} ${secsAgo === 1 ? "" : "s"} ago.`)
+      messages.push(`Data was refreshed ${secsAgo} ${secsAgo === 1 ? "" : "seconds"} ago.`)
       deleteOnClose = true
       break
     }

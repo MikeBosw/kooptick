@@ -1,5 +1,5 @@
 import { ImportRefreshRequest } from "../generated/graphql"
-import moment from "moment"
+import moment, { Moment } from "moment"
 
 export type Refresh = Omit<
   ImportRefreshRequest,
@@ -93,9 +93,17 @@ const getState = (refresh: Refresh): RefreshStatus => {
   return { name: didSucceed ? "succeeded" : "failed", readyToDelete }
 }
 
+const getDeletionTime = (refresh: Refresh): Moment | undefined => {
+  if (!["rejected", "didSucceed", "failed"].includes(getState(refresh).name)) {
+    return
+  }
+  return moment(refresh.when_terminated).add(2, "minutes")
+}
+
 export const Refreshes: {
   readonly equal: (a?: Refresh, b?: Refresh) => boolean
   readonly getState: (refresh: Refresh) => RefreshStatus
   /** Returns the Refresh without any extraneous (non-Refresh) properties. */
   readonly pure: (refresh: Refresh) => Refresh
-} = { equal, getState, pure }
+  readonly getDeletionTime: (refresh: Refresh) => Moment | undefined
+} = { equal, getState, pure, getDeletionTime }
