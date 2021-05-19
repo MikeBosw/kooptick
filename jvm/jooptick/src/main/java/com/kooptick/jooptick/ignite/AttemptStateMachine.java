@@ -361,7 +361,10 @@ final class AttemptStateMachine {
 
   private record NeedAndAttempt(Need need, Optional<ImpAttempt> attempt) {
     private NeedAndAttempt {
-      checkArgument((need == Need.INSERTION || need == Need.NONE) == attempt.isEmpty());
+      checkArgument(
+          (need == Need.INSERTION || need == Need.NONE) == attempt.isEmpty(),
+          "can't have need %s if attempt is empty",
+          need);
     }
   }
 }
