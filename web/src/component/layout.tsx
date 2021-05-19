@@ -289,8 +289,8 @@ const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className 
       <RefreshInfoBox open={showRefreshInfo} onClose={() => setShowRefreshInfo(false)} />
       <Gh>
         <RefreshButton showRefreshStatus={() => setShowRefreshInfo(true)} />
-        <SettingsButton />
         <HomeButton />
+        <SettingsButton />
       </Gh>
     </div>
   )
