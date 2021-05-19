@@ -169,7 +169,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
       title = "Refresh did not succeed."
       messages.push("An error occurred. Sorry!")
       messages.push("Kooptick support has been notified of this issue.")
-      messages.push("If this happens again, please email help@kooptick.com.")
+      messages.push("If it happens again, please email help@kooptick.com.")
       alert = { key: `refresh ${state.name}`, message: "refresh failed" }
       deleteOnClose = true
       break
