@@ -4,6 +4,7 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
+import com.kooptick.jooptick.imp.endpoint.entity.JooptickResponse;
 import java.net.ConnectException;
 import java.time.Instant;
 import java.util.Optional;
@@ -34,7 +35,7 @@ final class AttemptIgnition {
           Optional<ImpAttempt.Result> result;
           try {
             logger.atInfo().log("requesting refresh %s", request.requestId().string());
-            result = jooptick.refresh(request, timeout);
+            result = jooptick.refresh(request, timeout).map(JooptickResponse::result);
           } catch (ConnectException e) {
             result =
                 Optional.of(

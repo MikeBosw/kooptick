@@ -8,6 +8,7 @@ import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.imp.endpoint.JooptickHttp;
 import com.kooptick.jooptick.imp.endpoint.entity.JooptickRequest;
+import com.kooptick.jooptick.imp.endpoint.entity.JooptickResponse;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -60,14 +61,14 @@ public final class JooptickHttpClient {
     }
   }
 
-  public Optional<ImpAttempt.Result> refresh(ImpAttempt.Request request, Instant timeout)
+  public Optional<JooptickResponse> refresh(ImpAttempt.Request request, Instant timeout)
       throws ConnectException {
     Response response =
         request(new JooptickRequest(request.requestId(), timeout), JooptickHttp.class);
     if (response.status() != 200) {
       return Optional.empty();
     }
-    return Optional.of(gson.fromJson(response.body(), ImpAttempt.Result.class));
+    return Optional.of(gson.fromJson(response.body(), JooptickResponse.class));
   }
 
   public Echo echo(Echo message) {
