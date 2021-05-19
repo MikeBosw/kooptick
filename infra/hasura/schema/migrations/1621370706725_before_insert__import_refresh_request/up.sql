@@ -2,7 +2,6 @@ CREATE OR REPLACE FUNCTION before_insert__import_refresh_request() RETURNS TRIGG
 $function$
 BEGIN
     IF ((NEW.vendor IS NOT NULL AND NEW.kooptian_id IS NOT NULL AND NEW.vendor_key IS NULL)) THEN
-        /* Whenever Jooptick inserts a realty's client, bump the client revision to the latest. */
         SELECT import_request.vendor_key
         FROM import_request
         WHERE import_request.kooptian_id = NEW.kooptian_id
