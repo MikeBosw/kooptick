@@ -11,9 +11,15 @@ sh_import docker/docker_ps
 
 if [ "${1:-}" = "--reset" ]; then
   RESET=true
+  START=false
+  shift
+elif [ "${1:-}" = "--start" ]; then
+  RESET=false
+  START=true
   shift
 else
   RESET=false
+  START=false
 fi
 
 HERE=$(dirname "$0")
@@ -24,7 +30,9 @@ APP="jooptick-build"
 mkdir -p "${DST}"
 rm -rf "${DST}/src" "${DST}/lib" "${DST}/pom.xml"
 cp -R "${HERE}/build/docker-entrypoint.sh" "${SRC}/lib" "${SRC}/src" "${SRC}/pom.xml" "${DST}"
-if [ "${RESET}" = "true" ] ; then
+if [ "${START}" = "true" ] ; then
+  docker_compose up -d jooptick-build
+elif [ "${RESET}" = "true" ] ; then
   docker_compose build jooptick-build
   docker_compose kill jooptick-build
   docker_compose rm -f jooptick-build
