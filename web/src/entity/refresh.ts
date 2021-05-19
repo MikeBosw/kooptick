@@ -16,11 +16,18 @@ export type RefreshStatus =
 
 export type RefreshStatusName = RefreshStatus["name"]
 
-const equal = (a?: Refresh, b?: Refresh): boolean => {
-  if (!a || !b) {
-    return !a === !b
-  }
-  const pure = ({
+const pure = ({
+  deadline,
+  did_succeed,
+  id,
+  needs_resurrection,
+  rejection_remark,
+  requested_by_ignite,
+  when_acknowledged,
+  when_requested,
+  when_terminated,
+}: Refresh): Refresh => {
+  return {
     deadline,
     did_succeed,
     id,
@@ -30,18 +37,12 @@ const equal = (a?: Refresh, b?: Refresh): boolean => {
     when_acknowledged,
     when_requested,
     when_terminated,
-  }: Refresh): Refresh => {
-    return {
-      deadline,
-      did_succeed,
-      id,
-      needs_resurrection,
-      rejection_remark,
-      requested_by_ignite,
-      when_acknowledged,
-      when_requested,
-      when_terminated,
-    }
+  }
+}
+
+const equal = (a?: Refresh, b?: Refresh): boolean => {
+  if (!a || !b) {
+    return !a === !b
   }
   return JSON.stringify(pure(a)) === JSON.stringify(pure(b))
 }
@@ -95,4 +96,6 @@ const getState = (refresh: Refresh): RefreshStatus => {
 export const Refreshes: {
   readonly equal: (a?: Refresh, b?: Refresh) => boolean
   readonly getState: (refresh: Refresh) => RefreshStatus
-} = { equal, getState }
+  /** Returns the Refresh without any extraneous (non-Refresh) properties. */
+  readonly pure: (refresh: Refresh) => Refresh
+} = { equal, getState, pure }

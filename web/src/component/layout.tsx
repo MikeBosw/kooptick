@@ -24,7 +24,11 @@ import {
 import Gh from "./grid/gh"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import { joinTheTruthy } from "../lib/text/text"
-import { useCreateImportRefreshRequest, useImportRefreshStream } from "../lib/data/integration-ops"
+import {
+  useCreateImportRefreshRequest,
+  useDeleteImportRefreshRequest,
+  useImportRefreshStream,
+} from "../lib/data/integration-ops"
 import moment from "moment"
 import { Refreshes, RefreshStatusName } from "../entity/refresh"
 import Announce from "./announce/announce"
@@ -115,12 +119,14 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
 }) => {
   const { data, error } = useImportRefreshStream()
   const { alerter } = useAlerts()
+  const deleteImportRefreshRequest = useDeleteImportRefreshRequest()
   if (!error && !data?.refresh) {
     return <span />
   }
   let title: string
   let uhOh: boolean
   let alert: { key: string; message: string } | undefined
+  let deleteOnClose: boolean
   const messages: Array<string> = []
   if (error) {
     title = "Unable to refresh at this time."
@@ -128,6 +134,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     messages.push(error.message)
     alert = { key: "kooptian unable to query refreshes", message: error.message }
     uhOh = true
+    deleteOnClose = false
   } else {
     if (!data?.refresh) {
       return <span />
@@ -149,23 +156,26 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
           moment(data.refresh.when_requested).diff(moment(), "seconds")
         )}s`,
       }
+      deleteOnClose = true
       break
     case "rejected":
       title = "Refresh is not available just yet."
       messages.push(state.remark)
       alert = { key: "refresh rejected", message: state.remark }
+      deleteOnClose = true
       break
     case "failed":
     case "stuck":
       title = "Refresh did not succeed."
-      messages.push("An error occurred. Try again in a few seconds.")
+      messages.push("An error occurred. Please try again.")
       messages.push("Kooptick support has been notified of this issue.")
       messages.push("Please contact help@kooptick.com if the problem persists.")
       alert = { key: `refresh ${state.name}`, message: "refresh failed" }
+      deleteOnClose = true
       break
     case "underway":
-      title = "Refresh is underway."
-      messages.push("Kooptick has begun the data refresh.")
+      title = "Your refresh is underway."
+      messages.push("Kooptick is now loading your latest Hostfully info.")
       break
     case "slow":
       title = "Refresh is taking a while."
@@ -186,14 +196,21 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     case "succeeded":
       title = "Refresh completed just now."
       messages.push(`Data was refreshed ${secsAgo} ${secsAgo === 1 ? "" : "s"} ago.`)
+      deleteOnClose = true
       break
     }
   }
   if (alert) {
     alerter.tellAdmin(alert.key, alert.message, error)
   }
+  const doClose = () => {
+    if (deleteOnClose && data && data.refresh) {
+      deleteImportRefreshRequest(data.refresh).then()
+    }
+    onClose()
+  }
   return (
-    <Announce open={open} onClose={onClose} title={title} warning={uhOh}>
+    <Announce open={open} onClose={doClose} title={title} warning={uhOh}>
       <Gv>
         {messages.map((value, index) => (
           <div key={index}>
@@ -221,8 +238,6 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
   } else {
     state = Refreshes.getState(data.refresh).name
   }
-  const problem =
-    state === "error" || (state !== "underway" && state !== "succeeded" && state !== "ready")
   const hidden = state === "hidden"
   const onClick = () => {
     if (hidden) {
@@ -230,6 +245,7 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
     }
     if (state === "ready") {
       createImportRefreshRequest().then()
+      return
     }
     showRefreshStatus()
   }
