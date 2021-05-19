@@ -90,7 +90,9 @@ final class AttemptStateMachine {
                         attempt
                             .state()
                             .withNewAck(clock.rightNow(), clock.rightNow().plusSeconds(1))
-                            .withRejection(clock.rightNow(), "The import did not succeed."));
+                            .withRejection(
+                                clock.rightNow(),
+                                "Sorry! There was a problem refreshing. Please try again."));
                 ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
               }
             });

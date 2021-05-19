@@ -74,10 +74,6 @@ public record ImpAttempt(
     private static final boolean SUCCEEDED = true;
     private static final boolean FAILED = false;
 
-    public State(Instant whenRequested, Optional<Instant> whenAcked, Optional<Instant> deadline) {
-      this(whenRequested, whenAcked, deadline, Optional.empty(), false, Optional.empty(), false);
-    }
-
     public State {
       checkArgument(!(whenAckedByIgnite.isEmpty() && whenEnded.isPresent()));
       checkArgument(!(whenAckedByIgnite.isEmpty() && rejectionRemark.isPresent()));
@@ -170,7 +166,13 @@ public record ImpAttempt(
     public ImmutableList<Instant> getAckHistory(Duration maxHistorySpan) {
       Instant now = to.whenAckedByIgnite().orElseThrow();
       return Stream.concat(
-              from.acks().stream().filter(t -> t.isAfter(now.minus(maxHistorySpan))),
+              from.acks().stream()
+                  .filter(t -> t.isAfter(now.minus(maxHistorySpan)))
+                  // what we're saying here is that we only want to count one ack per attempt. if
+                  // we're updating an attempt's ack time, that's not a new ack, so take out the
+                  // original ack time from the history. assumes each attempt's ack time is unique.
+                  // if some tiny percentage of ack times somehow are the same, that's fine, though.
+                  .filter(t -> !Optional.of(t).equals(from.state().whenAckedByIgnite())),
               Stream.of(now))
           .collect(toImmutableList());
     }
