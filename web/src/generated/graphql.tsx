@@ -17541,7 +17541,7 @@ export type StreamClientsSubscription = { readonly __typename?: "subscription_ro
 }
 
 export type InitImportRefreshRequestQueryVariables = Exact<{
-  kooptian_id: Scalars["uuid"]
+  username: Scalars["String"]
 }>
 
 export type InitImportRefreshRequestQuery = { readonly __typename?: "query_root" } & {
@@ -17562,7 +17562,7 @@ export type InitImportRefreshRequestQuery = { readonly __typename?: "query_root"
 }
 
 export type StreamImportRefreshRequestSubscriptionVariables = Exact<{
-  kooptian_id: Scalars["uuid"]
+  username: Scalars["String"]
 }>
 
 export type StreamImportRefreshRequestSubscription = {
@@ -17654,7 +17654,6 @@ export type InsertImportRequestMutation = { readonly __typename?: "mutation_root
 }
 
 export type InsertImportRefreshRequestMutationVariables = Exact<{
-  vendorKey: Scalars["String"]
   kooptianId: Scalars["uuid"]
   id: Scalars["uuid"]
 }>
@@ -17663,9 +17662,30 @@ export type InsertImportRefreshRequestMutation = { readonly __typename?: "mutati
   readonly insert_import_refresh_request?: Maybe<
     { readonly __typename?: "import_refresh_request_mutation_response" } & {
       readonly returning: ReadonlyArray<
-        { readonly __typename?: "import_refresh_request" } & Pick<ImportRefreshRequest, "id">
+        { readonly __typename?: "import_refresh_request" } & Pick<
+          ImportRefreshRequest,
+          | "id"
+          | "did_succeed"
+          | "when_requested"
+          | "when_acknowledged"
+          | "when_terminated"
+          | "needs_resurrection"
+        >
       >
     }
+  >
+}
+
+export type DeleteImportRefreshRequestMutationVariables = Exact<{
+  id: Scalars["uuid"]
+}>
+
+export type DeleteImportRefreshRequestMutation = { readonly __typename?: "mutation_root" } & {
+  readonly delete_import_refresh_request?: Maybe<
+    { readonly __typename?: "import_refresh_request_mutation_response" } & Pick<
+      ImportRefreshRequestMutationResponse,
+      "affected_rows"
+    >
   >
 }
 
@@ -19014,8 +19034,8 @@ export function useStreamClientsSubscription(
 export type StreamClientsSubscriptionHookResult = ReturnType<typeof useStreamClientsSubscription>
 export type StreamClientsSubscriptionResult = Apollo.SubscriptionResult<StreamClientsSubscription>
 export const InitImportRefreshRequestDocument = gql`
-  query InitImportRefreshRequest($kooptian_id: uuid!) {
-    import_refresh_request(where: { kooptian_id: { _eq: $kooptian_id } }) {
+  query InitImportRefreshRequest($username: String!) {
+    import_refresh_request(where: { kooptian: { username: { _eq: $username } } }) {
       id
       did_succeed
       needs_resurrection
@@ -19041,7 +19061,7 @@ export const InitImportRefreshRequestDocument = gql`
  * @example
  * const { data, loading, error } = useInitImportRefreshRequestQuery({
  *   variables: {
- *      kooptian_id: // value for 'kooptian_id'
+ *      username: // value for 'username'
  *   },
  * });
  */
@@ -19078,8 +19098,8 @@ export type InitImportRefreshRequestQueryResult = Apollo.QueryResult<
   InitImportRefreshRequestQueryVariables
 >
 export const StreamImportRefreshRequestDocument = gql`
-  subscription StreamImportRefreshRequest($kooptian_id: uuid!) {
-    import_refresh_request(where: { kooptian_id: { _eq: $kooptian_id } }) {
+  subscription StreamImportRefreshRequest($username: String!) {
+    import_refresh_request(where: { kooptian: { username: { _eq: $username } } }) {
       id
       did_succeed
       needs_resurrection
@@ -19105,7 +19125,7 @@ export const StreamImportRefreshRequestDocument = gql`
  * @example
  * const { data, loading, error } = useStreamImportRefreshRequestSubscription({
  *   variables: {
- *      kooptian_id: // value for 'kooptian_id'
+ *      username: // value for 'username'
  *   },
  * });
  */
@@ -19283,10 +19303,15 @@ export type InsertImportRequestMutationOptions = Apollo.BaseMutationOptions<
   InsertImportRequestMutationVariables
 >
 export const InsertImportRefreshRequestDocument = gql`
-  mutation InsertImportRefreshRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
-    insert_import_refresh_request(objects: { vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
+  mutation InsertImportRefreshRequest($kooptianId: uuid!, $id: uuid!) {
+    insert_import_refresh_request(objects: { vendor: "hostfully", kooptian_id: $kooptianId }) {
       returning {
         id
+        did_succeed
+        when_requested
+        when_acknowledged
+        when_terminated
+        needs_resurrection
       }
     }
   }
@@ -19309,7 +19334,6 @@ export type InsertImportRefreshRequestMutationFn = Apollo.MutationFunction<
  * @example
  * const [insertImportRefreshRequestMutation, { data, loading, error }] = useInsertImportRefreshRequestMutation({
  *   variables: {
- *      vendorKey: // value for 'vendorKey'
  *      kooptianId: // value for 'kooptianId'
  *      id: // value for 'id'
  *   },
@@ -19335,6 +19359,56 @@ export type InsertImportRefreshRequestMutationResult = Apollo.MutationResult<
 export type InsertImportRefreshRequestMutationOptions = Apollo.BaseMutationOptions<
   InsertImportRefreshRequestMutation,
   InsertImportRefreshRequestMutationVariables
+>
+export const DeleteImportRefreshRequestDocument = gql`
+  mutation DeleteImportRefreshRequest($id: uuid!) {
+    delete_import_refresh_request(where: { id: { _eq: $id } }) {
+      affected_rows
+    }
+  }
+`
+export type DeleteImportRefreshRequestMutationFn = Apollo.MutationFunction<
+  DeleteImportRefreshRequestMutation,
+  DeleteImportRefreshRequestMutationVariables
+>
+
+/**
+ * __useDeleteImportRefreshRequestMutation__
+ *
+ * To run a mutation, you first call `useDeleteImportRefreshRequestMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteImportRefreshRequestMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteImportRefreshRequestMutation, { data, loading, error }] = useDeleteImportRefreshRequestMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteImportRefreshRequestMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    DeleteImportRefreshRequestMutation,
+    DeleteImportRefreshRequestMutationVariables
+  >
+) {
+  return Apollo.useMutation<
+    DeleteImportRefreshRequestMutation,
+    DeleteImportRefreshRequestMutationVariables
+  >(DeleteImportRefreshRequestDocument, baseOptions)
+}
+export type DeleteImportRefreshRequestMutationHookResult = ReturnType<
+  typeof useDeleteImportRefreshRequestMutation
+>
+export type DeleteImportRefreshRequestMutationResult = Apollo.MutationResult<
+  DeleteImportRefreshRequestMutation
+>
+export type DeleteImportRefreshRequestMutationOptions = Apollo.BaseMutationOptions<
+  DeleteImportRefreshRequestMutation,
+  DeleteImportRefreshRequestMutationVariables
 >
 export const InitInvoicesDocument = gql`
   query InitInvoices($username: String!) {

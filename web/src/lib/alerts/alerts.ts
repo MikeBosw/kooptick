@@ -18,6 +18,7 @@ let alerts: Alert[] = []
 
 export class Alerter {
   private readonly onChange: (alerts: ReadonlyArray<Alert>) => void
+  private readonly adminAlertById: Map<string, Alert> = new Map()
   private readonly getKooptian: () => Kooptian | undefined
 
   constructor(
@@ -41,8 +42,16 @@ export class Alerter {
   }
 
   tellAdmin(key: string, message: string, error?: Error): void {
+    if (this.adminAlertById.has(key)) {
+      return
+    }
+    this.adminAlertById.set(key, {
+      message: message,
+      severity: "error",
+      timestamp: new Date().getTime(),
+    })
     console.error(
-      `notifying admin: kooptian=${
+      `would notify admin: kooptian=${
         this.getKooptian()?.username || "[guest]"
       }, key=${key}, msg=${message}`,
       error

@@ -1,23 +1,62 @@
-import { gql, useMutation, useSubscription } from "@apollo/client"
+import { FetchResult, gql, useMutation, useSubscription } from "@apollo/client"
 import {
   BookingValuation,
+  DeleteImportRefreshRequestMutation,
+  DeleteImportRefreshRequestMutationVariables,
   ImportRequest,
+  InitImportRefreshRequestQuery,
+  InsertImportRefreshRequestMutation,
+  InsertImportRefreshRequestMutationVariables,
   InsertImportRequestMutation,
   InsertImportRequestMutationVariables,
   StreamBookingCountSubscription,
   StreamImportStateSubscription,
   VendorImportState,
 } from "../../generated/graphql"
-import { KtgResult } from "../ktg/ktg"
+import { KtgClient, KtgResult } from "../ktg/ktg"
 import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import uuid4 from "../uuid4"
-import { useAuth, useKooptian } from "../auth/auth-context"
+import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
+import { useStream } from "./data-ops"
+import { Refresh } from "../../entity/refresh"
 
 Arrays.extend()
 
 let cached: ImportOrNot | undefined
+
+const INIT_IMPORT_REFRESH_REQUEST = gql`
+  query InitImportRefreshRequest($username: String!) {
+    import_refresh_request(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      did_succeed
+      needs_resurrection
+      rejection_remark
+      deadline
+      when_requested
+      when_terminated
+      when_acknowledged
+      requested_by_ignite
+    }
+  }
+`
+
+const STREAM_IMPORT_REFRESH_REQUEST = gql`
+  subscription StreamImportRefreshRequest($username: String!) {
+    import_refresh_request(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      did_succeed
+      needs_resurrection
+      rejection_remark
+      deadline
+      when_requested
+      when_terminated
+      when_acknowledged
+      requested_by_ignite
+    }
+  }
+`
 
 const STREAM_BOOKING_COUNT = gql`
   subscription StreamBookingCount($username: String!) {
@@ -67,6 +106,33 @@ const INSERT_IMPORT_REQUEST = gql`
   }
 `
 
+const INSERT_IMPORT_REFRESH_REQUEST = gql`
+  mutation InsertImportRefreshRequest($kooptianId: uuid!, $id: uuid!) {
+    insert_import_refresh_request(objects: { vendor: "hostfully", kooptian_id: $kooptianId }) {
+      returning {
+        id
+        did_succeed
+        when_requested
+        when_acknowledged
+        when_terminated
+        needs_resurrection
+      }
+    }
+  }
+`
+
+const DELETE_IMPORT_REFRESH_REQUEST = gql`
+  mutation DeleteImportRefreshRequest($id: uuid!) {
+    delete_import_refresh_request(where: { id: { _eq: $id } }) {
+      affected_rows
+    }
+  }
+`
+
+export type ImportRefreshOrNot = {
+  readonly refresh: Refresh | undefined
+}
+
 export type ImportOrNot = {
   import?: {
     state: Pick<
@@ -84,6 +150,19 @@ export type ImportOrNot = {
 }
 
 export type HostfullyRequest = { apiKey: string }
+
+export const useImportRefreshStream = (): KtgResult<ImportRefreshOrNot> => {
+  return useStream<InitImportRefreshRequestQuery, ImportRefreshOrNot>(
+    "invoices",
+    INIT_IMPORT_REFRESH_REQUEST,
+    STREAM_IMPORT_REFRESH_REQUEST,
+    (info: InitImportRefreshRequestQuery) => {
+      return {
+        refresh: info.import_refresh_request.first(),
+      }
+    }
+  )
+}
 
 export const useImportStream = (): KtgResult<ImportOrNot> => {
   if (!process.browser) {
@@ -131,11 +210,17 @@ export const useImportStream = (): KtgResult<ImportOrNot> => {
 }
 
 export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promise<void>) => {
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return () => {
+      throw new Error("not signed in")
+    }
+  }
   const id = uuid4()
   const [update] = useMutation<InsertImportRequestMutation, InsertImportRequestMutationVariables>(
     INSERT_IMPORT_REQUEST
   )
-  const kooptianId = useKooptian().id
+  const kooptianId = kooptian?.id
   return async ({ apiKey: vendorKey }: HostfullyRequest) => {
     const { errors } = await update({
       variables: { kooptianId, id, vendorKey },
@@ -143,6 +228,90 @@ export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promis
         __typename: "mutation_root",
         insert_import_request: {
           returning: [{ id }],
+        },
+      },
+    })
+    if (errors) {
+      throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
+    }
+  }
+}
+
+export const deleteImportRefreshRequest = (
+  ktg: KtgClient,
+  { id }: Refresh
+): Promise<FetchResult<DeleteImportRefreshRequestMutation>> => {
+  return ktg.mutate<
+    DeleteImportRefreshRequestMutation,
+    DeleteImportRefreshRequestMutationVariables
+  >({
+    mutation: DELETE_IMPORT_REFRESH_REQUEST,
+    variables: { id },
+    optimisticResponse: {
+      __typename: "mutation_root",
+      delete_import_refresh_request: {
+        affected_rows: 1,
+      },
+    },
+  })
+}
+
+export const useDeleteImportRefreshRequest = (): ((refresh: Refresh) => Promise<void>) => {
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return () => {
+      throw new Error("not signed in")
+    }
+  }
+  const [update] = useMutation<
+    DeleteImportRefreshRequestMutation,
+    DeleteImportRefreshRequestMutationVariables
+  >(DELETE_IMPORT_REFRESH_REQUEST)
+  return async ({ id }) => {
+    const { errors } = await update({
+      variables: { id },
+      optimisticResponse: {
+        __typename: "mutation_root",
+        delete_import_refresh_request: {
+          affected_rows: 1,
+        },
+      },
+    })
+    if (errors) {
+      throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
+    }
+  }
+}
+
+export const useCreateImportRefreshRequest = (): (() => Promise<void>) => {
+  const { kooptian } = useAuth()
+  if (!kooptian) {
+    return () => {
+      throw new Error("not signed in")
+    }
+  }
+  const id = uuid4()
+  const [update] = useMutation<
+    InsertImportRefreshRequestMutation,
+    InsertImportRefreshRequestMutationVariables
+  >(INSERT_IMPORT_REFRESH_REQUEST)
+  const kooptianId = kooptian?.id
+  return async () => {
+    const { errors } = await update({
+      variables: { kooptianId, id },
+      optimisticResponse: {
+        __typename: "mutation_root",
+        insert_import_refresh_request: {
+          returning: [
+            {
+              id,
+              needs_resurrection: false,
+              when_requested: new Date().getTime(),
+              when_terminated: null,
+              when_acknowledged: null,
+              did_succeed: false,
+            },
+          ],
         },
       },
     })

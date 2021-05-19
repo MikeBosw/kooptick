@@ -6,7 +6,7 @@ import { AlertsProvider } from "../lib/alerts/alerts-context"
 import { ThemeProvider } from "@material-ui/styles"
 import theme from "../lib/theme"
 import { Auth, AuthState, createAuth } from "../lib/auth/auth"
-import { AuthProvider } from "../lib/auth/auth-context"
+import { AuthProvider, useAuth } from "../lib/auth/auth-context"
 import Head from "next/head"
 import { ApolloProvider } from "@apollo/client"
 import "react-dates/initialize"
@@ -18,6 +18,8 @@ import { ValuationStoreProvider } from "../lib/data/store/valuation-store-contex
 import { KtgClient } from "../lib/ktg/ktg"
 import { useInvoices } from "../lib/data/invoice-ops"
 import { useRealtyStream } from "../lib/data/realty-ops"
+import { RefreshManager } from "../lib/refresh/refresh-manager"
+import { useImportRefreshStream } from "../lib/data/integration-ops"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -27,6 +29,17 @@ const Preloader: React.FunctionComponent = () => {
   useInvoices()
   useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   return <span style={{ display: "none" }} />
+}
+
+const refreshManager = new RefreshManager()
+
+const WithData: React.FunctionComponent = ({ children }) => {
+  const { ktg } = useAuth()
+  const { data } = useImportRefreshStream()
+  if (ktg && data?.refresh) {
+    refreshManager.see(ktg, data.refresh)
+  }
+  return <span>{children}</span>
 }
 
 class Kooptick extends React.Component<
@@ -100,7 +113,9 @@ class Kooptick extends React.Component<
                   {ktg ? (
                     <ApolloProvider client={ktg}>
                       <Preloader />
-                      <Component {...pageProps} />
+                      <WithData>
+                        <Component {...pageProps} />
+                      </WithData>
                     </ApolloProvider>
                   ) : (
                     <Component {...pageProps} />

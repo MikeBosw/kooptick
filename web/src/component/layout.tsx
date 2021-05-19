@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useEffect } from "react"
+import React, { FunctionComponent, useEffect, useState } from "react"
 import { darken, fade, lighten, makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
@@ -7,14 +7,28 @@ import stylez from "../styles/Home.module.css"
 import Logo from "./logo"
 import { SignOutLink } from "./sign-in-up-out-link"
 import WhenReady from "./when-ready"
-import { Grid, LinearProgress, Theme } from "@material-ui/core"
+import { Grid, LinearProgress, Theme, Typography } from "@material-ui/core"
 import { useRouter } from "next/router"
 import { useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
-import { ArrowBack, ListAlt, Settings } from "@material-ui/icons"
+import {
+  ArrowBack,
+  Error,
+  HourglassEmpty,
+  ListAlt,
+  Settings,
+  Sync,
+  ThumbUp,
+  Warning,
+} from "@material-ui/icons"
 import Gh from "./grid/gh"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import { joinTheTruthy } from "../lib/text/text"
+import { useCreateImportRefreshRequest, useImportRefreshStream } from "../lib/data/integration-ops"
+import moment from "moment"
+import { Refreshes, RefreshStatusName } from "../entity/refresh"
+import Announce from "./announce/announce"
+import Gv from "./grid/gv"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -77,19 +91,180 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const classes = useStyles()
+const HomeButton: FunctionComponent = () => {
   const { goToRoute: goToDashboard } = useLoadingRouterWithLoadingKey("global-to-dashboard")
+  return (
+    <ContainedIconButton caption={"Home"} onClick={() => goToDashboard("/dashboard")}>
+      <ListAlt />
+    </ContainedIconButton>
+  )
+}
+
+const SettingsButton: FunctionComponent = () => {
   const { goToRoute: goToSettings } = useLoadingRouterWithLoadingKey("global-to-settings")
   return (
+    <ContainedIconButton caption={"Settings"} onClick={() => goToSettings("/settings")}>
+      <Settings />
+    </ContainedIconButton>
+  )
+}
+
+const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> = ({
+  open,
+  onClose,
+}) => {
+  const { data, error } = useImportRefreshStream()
+  const { alerter } = useAlerts()
+  if (!error && !data?.refresh) {
+    return <span />
+  }
+  let title: string
+  let uhOh: boolean
+  let alert: { key: string; message: string } | undefined
+  const messages: Array<string> = []
+  if (error) {
+    title = "Unable to refresh at this time."
+    messages.push("Please contact help@kooptick.com and include the message below.")
+    messages.push(error.message)
+    alert = { key: "kooptian unable to query refreshes", message: error.message }
+    uhOh = true
+  } else {
+    if (!data?.refresh) {
+      return <span />
+    }
+    const state = Refreshes.getState(data.refresh)
+    const secsAgo = data.refresh.when_terminated
+      ? Math.round(moment(data.refresh.when_terminated).diff(moment(), "seconds"))
+      : 0
+    uhOh = state.name !== "succeeded" && state.name !== "underway"
+    switch (state.name) {
+    case "ackOverdue":
+      title = "Progress is suspiciously slow."
+      messages.push("Refreshes may not be available right now.")
+      messages.push("Kooptick support has been notified of this issue.")
+      messages.push("If the problem persists, please email help@kooptick.com.")
+      alert = {
+        key: "refresh not acked fast enough",
+        message: `refresh not acked in ${Math.round(
+          moment(data.refresh.when_requested).diff(moment(), "seconds")
+        )}s`,
+      }
+      break
+    case "rejected":
+      title = "Refresh is not available just yet."
+      messages.push(state.remark)
+      alert = { key: "refresh rejected", message: state.remark }
+      break
+    case "failed":
+    case "stuck":
+      title = "Refresh did not succeed."
+      messages.push("An error occurred. Try again in a few seconds.")
+      messages.push("Kooptick support has been notified of this issue.")
+      messages.push("Please contact help@kooptick.com if the problem persists.")
+      alert = { key: `refresh ${state.name}`, message: "refresh failed" }
+      break
+    case "underway":
+      title = "Refresh is underway."
+      messages.push("Kooptick has begun the data refresh.")
+      break
+    case "slow":
+      title = "Refresh is taking a while."
+      messages.push("The refresh is taking a while, but is making progress.")
+      break
+    case "glacial":
+      title = "Refresh is taking way too long."
+      messages.push("The refresh is making progress, but it's taking a long time.")
+      messages.push("Please contact help@kooptick.com if the problem persists.")
+      messages.push("Kooptick support has been notified of this issue.")
+      alert = {
+        key: "refresh is taking a looong time",
+        message: `refresh has taken way too long (${Math.round(
+          moment(data.refresh.when_requested).diff(moment(), "seconds")
+        )}s)`,
+      }
+      break
+    case "succeeded":
+      title = "Refresh completed just now."
+      messages.push(`Data was refreshed ${secsAgo} ${secsAgo === 1 ? "" : "s"} ago.`)
+      break
+    }
+  }
+  if (alert) {
+    alerter.tellAdmin(alert.key, alert.message, error)
+  }
+  return (
+    <Announce open={open} onClose={onClose} title={title} warning={uhOh}>
+      <Gv>
+        {messages.map((value, index) => (
+          <div key={index}>
+            <Typography>{value}</Typography>
+          </div>
+        ))}
+      </Gv>
+    </Announce>
+  )
+}
+
+const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
+  showRefreshStatus,
+}) => {
+  const { data, error, loading } = useImportRefreshStream()
+  console.log("import refresh stream:", { data, error, loading })
+  const createImportRefreshRequest = useCreateImportRefreshRequest()
+  let state: "hidden" | "error" | "ready" | RefreshStatusName
+  if (loading) {
+    state = "hidden"
+  } else if (error) {
+    state = "error"
+  } else if (!data?.refresh) {
+    state = "ready"
+  } else {
+    state = Refreshes.getState(data.refresh).name
+  }
+  const problem =
+    state === "error" || (state !== "underway" && state !== "succeeded" && state !== "ready")
+  const hidden = state === "hidden"
+  const onClick = () => {
+    if (hidden) {
+      return
+    }
+    if (state === "ready") {
+      createImportRefreshRequest().then()
+    }
+    showRefreshStatus()
+  }
+  return (
+    <ContainedIconButton
+      color={"primary"}
+      hidden={hidden}
+      caption={hidden ? "" : "Refresh"}
+      onClick={onClick}
+    >
+      {state === "underway" ? (
+        <HourglassEmpty />
+      ) : state === "slow" || state === "ackOverdue" ? (
+        <Warning style={{ color: "rgb(255,200,0)" }} />
+      ) : state === "stuck" || state === "error" || state === "failed" || state === "glacial" ? (
+        <Error style={{ color: "orange" }} />
+      ) : state === "succeeded" ? (
+        <ThumbUp />
+      ) : (
+        <Sync />
+      )}
+    </ContainedIconButton>
+  )
+}
+
+const NavButtonsRight: FunctionComponent<{ className?: string }> = ({ className }) => {
+  const classes = useStyles()
+  const [showRefreshInfo, setShowRefreshInfo] = useState(false)
+  return (
     <div className={`${className} ${classes.navButtons}`}>
+      <RefreshInfoBox open={showRefreshInfo} onClose={() => setShowRefreshInfo(false)} />
       <Gh>
-        <ContainedIconButton caption={"Home"} onClick={() => goToDashboard("/dashboard")}>
-          <ListAlt />
-        </ContainedIconButton>
-        <ContainedIconButton caption={"Settings"} onClick={() => goToSettings("/settings")}>
-          <Settings />
-        </ContainedIconButton>
+        <RefreshButton showRefreshStatus={() => setShowRefreshInfo(true)} />
+        <SettingsButton />
+        <HomeButton />
       </Gh>
     </div>
   )
