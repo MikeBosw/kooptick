@@ -108,7 +108,9 @@ const INSERT_IMPORT_REQUEST = gql`
 
 const INSERT_IMPORT_REFRESH_REQUEST = gql`
   mutation InsertImportRefreshRequest($kooptianId: uuid!, $id: uuid!) {
-    insert_import_refresh_request(objects: { vendor: "hostfully", kooptian_id: $kooptianId }) {
+    insert_import_refresh_request(
+      objects: { id: $id, vendor: "hostfully", kooptian_id: $kooptianId }
+    ) {
       returning {
         id
         did_succeed
@@ -153,7 +155,7 @@ export type HostfullyRequest = { apiKey: string }
 
 export const useImportRefreshStream = (): KtgResult<ImportRefreshOrNot> => {
   return useStream<InitImportRefreshRequestQuery, ImportRefreshOrNot>(
-    "invoices",
+    "import-refreshes",
     INIT_IMPORT_REFRESH_REQUEST,
     STREAM_IMPORT_REFRESH_REQUEST,
     (info: InitImportRefreshRequestQuery) => {
@@ -295,10 +297,12 @@ export const useCreateImportRefreshRequest = (): (() => Promise<void>) => {
     InsertImportRefreshRequestMutation,
     InsertImportRefreshRequestMutationVariables
   >(INSERT_IMPORT_REFRESH_REQUEST)
-  const kooptianId = kooptian?.id
+  const kooptianId = kooptian.id
   return async () => {
+    const variables = { kooptianId, id }
+    console.log("insert_import_refresh_request variables:", variables)
     const { errors } = await update({
-      variables: { kooptianId, id },
+      variables,
       optimisticResponse: {
         __typename: "mutation_root",
         insert_import_refresh_request: {
@@ -316,7 +320,7 @@ export const useCreateImportRefreshRequest = (): (() => Promise<void>) => {
       },
     })
     if (errors) {
-      throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
+      throw new Error(`error starting refresh: ${JsonSafe.stringify(errors)}`)
     }
   }
 }

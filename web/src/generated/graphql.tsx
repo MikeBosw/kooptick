@@ -19304,7 +19304,9 @@ export type InsertImportRequestMutationOptions = Apollo.BaseMutationOptions<
 >
 export const InsertImportRefreshRequestDocument = gql`
   mutation InsertImportRefreshRequest($kooptianId: uuid!, $id: uuid!) {
-    insert_import_refresh_request(objects: { vendor: "hostfully", kooptian_id: $kooptianId }) {
+    insert_import_refresh_request(
+      objects: { id: $id, vendor: "hostfully", kooptian_id: $kooptianId }
+    ) {
       returning {
         id
         did_succeed

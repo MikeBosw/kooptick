@@ -101,7 +101,7 @@ const BookingValuationView: React.FunctionComponent<{
         onBeginEdit={() => setActive("net-income-formula")}
       />
       <Gh>
-        <ContainedTextButton onClick={reset}>Reset to Default</ContainedTextButton>
+        <ContainedTextButton onClick={reset}>Reset</ContainedTextButton>
       </Gh>
     </Gv>
   )

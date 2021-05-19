@@ -13,8 +13,15 @@ export class RefreshManager {
     if (Refreshes.equal(this.state.refresh, refresh)) {
       return
     }
+    console.log("new refresh state:", refresh)
     if (Refreshes.getState(refresh).readyToDelete) {
-      deleteImportRefreshRequest(ktg, refresh).then()
+      deleteImportRefreshRequest(ktg, refresh)
+        .then(() => {
+          console.log("deleted refresh attempt", refresh)
+        })
+        .catch((e) => {
+          console.error("failed to delete refresh", refresh, "due to:", e)
+        })
     }
   }
 }

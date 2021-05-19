@@ -167,9 +167,9 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     case "failed":
     case "stuck":
       title = "Refresh did not succeed."
-      messages.push("An error occurred. Please try again.")
+      messages.push("An error occurred. Sorry!")
       messages.push("Kooptick support has been notified of this issue.")
-      messages.push("Please contact help@kooptick.com if the problem persists.")
+      messages.push("If this happens again, please email help@kooptick.com.")
       alert = { key: `refresh ${state.name}`, message: "refresh failed" }
       deleteOnClose = true
       break
@@ -184,7 +184,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     case "glacial":
       title = "Refresh is taking way too long."
       messages.push("The refresh is making progress, but it's taking a long time.")
-      messages.push("Please contact help@kooptick.com if the problem persists.")
+      messages.push("If this happens again, please email help@kooptick.com.")
       messages.push("Kooptick support has been notified of this issue.")
       alert = {
         key: "refresh is taking a looong time",
@@ -226,7 +226,6 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
   showRefreshStatus,
 }) => {
   const { data, error, loading } = useImportRefreshStream()
-  console.log("import refresh stream:", { data, error, loading })
   const createImportRefreshRequest = useCreateImportRefreshRequest()
   let state: "hidden" | "error" | "ready" | RefreshStatusName
   if (loading) {
@@ -244,7 +243,13 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
       return
     }
     if (state === "ready") {
-      createImportRefreshRequest().then()
+      createImportRefreshRequest()
+        .then(() => {
+          console.log("submitted new refresh request")
+        })
+        .catch((e) => {
+          console.log("got this error:", e)
+        })
       return
     }
     showRefreshStatus()
@@ -260,8 +265,8 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
         <HourglassEmpty />
       ) : state === "slow" || state === "ackOverdue" ? (
         <Warning style={{ color: "rgb(255,200,0)" }} />
-      ) : state === "stuck" || state === "error" || state === "failed" || state === "glacial" ? (
-        <Error style={{ color: "orange" }} />
+      ) : ["stuck", "error", "failed", "glacial", "rejected"].includes(state) ? (
+        <Error style={{ color: "rgb(255,155,0)" }} />
       ) : state === "succeeded" ? (
         <ThumbUp />
       ) : (

@@ -39,11 +39,11 @@
 }
 
 .footer {
-  z-index: 10000;
+  z-index: 9000;
 }
 
 .footer a, .footer span, .footer div, .footer img {
-  z-index: 11000;
+  z-index: 9001;
 }
 
 .footer img {

@@ -18,7 +18,6 @@ import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
-import { HostfullyBookingLeadRevision, InvoiceBookingRevision } from "../../generated/graphql"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -124,6 +123,17 @@ export const getOrCreateKtgClient = (
     link: createLink(accessToken, onAuthError),
     cache: new InMemoryCache({
       typePolicies: {
+        Subscription: {
+          fields: {
+            import_refresh_request: {
+              merge: (existing, incoming) => {
+                // has the same effect on the cache as if we didn't specify a merge function at all,
+                // but if we didn't, Apollo would print a warning whenever the request was deleted.
+                return incoming
+              },
+            },
+          },
+        },
         activity_revision: {
           keyFields: ["id", "revision"],
         },
@@ -184,8 +194,6 @@ export type KtgAbsence =
     }
 
 export type KtgResult<T> = KtgResultWithData<T> | KtgAbsence
-
-export type Mutator<T> = [mutate: () => void, result: KtgResult<T>]
 
 export const isReady = <T>(r: KtgResult<T>): r is KtgResultWithData<T> => {
   return !!r.data && !r.error && !r.loading
