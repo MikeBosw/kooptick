@@ -43,10 +43,7 @@ const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty
             <Gh left>{"To edit the Cleaning Fee, you'll need to set it in Hostfully."}</Gh>
             <span />
             <span />
-            <Gh left>
-              Then you can load your change here using the <Sync color={"secondary"} /> (refresh)
-              button.
-            </Gh>
+            <Gh left>Then you can load your change using the refresh button at the top right.</Gh>
           </Gv>
         </span>
       </Announce>

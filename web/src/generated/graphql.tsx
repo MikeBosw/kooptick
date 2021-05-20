@@ -18474,6 +18474,120 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
   >
 }
 
+export type InitRealtiesOfClientQueryVariables = Exact<{
+  username: Scalars["String"]
+  clientId: Scalars["uuid"]
+}>
+
+export type InitRealtiesOfClientQuery = { readonly __typename?: "query_root" } & {
+  readonly realty: ReadonlyArray<
+    { readonly __typename?: "realty" } & Pick<
+      Realty,
+      "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+    > & {
+        readonly client_version?: Maybe<
+          { readonly __typename?: "client_revision" } & Pick<
+            ClientRevision,
+            | "id"
+            | "revision"
+            | "email"
+            | "first_name"
+            | "last_name"
+            | "phone_number"
+            | "management_rate"
+          >
+        >
+        readonly bookings: ReadonlyArray<
+          { readonly __typename?: "booking" } & Pick<
+            Booking,
+            | "id"
+            | "start_ts"
+            | "end_ts"
+            | "status"
+            | "guest_first_name"
+            | "guest_last_name"
+            | "revenue_cents"
+            | "named_fees"
+          > & {
+              readonly hostfully_booking_lead_version?: Maybe<
+                { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
+                  HostfullyBookingLeadRevision,
+                  "hostfully_id" | "revision"
+                > & {
+                    status: HostfullyBookingLeadRevision["blob"]
+                    firstName: HostfullyBookingLeadRevision["blob"]
+                    lastName: HostfullyBookingLeadRevision["blob"]
+                  }
+              >
+              readonly hostfully_booking_order_version?: Maybe<
+                { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
+                  HostfullyBookingOrderRevision,
+                  "hostfully_lead_id" | "revision" | "blob"
+                >
+              >
+            }
+        >
+      }
+  >
+}
+
+export type StreamRealtiesOfClientSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  clientId: Scalars["uuid"]
+}>
+
+export type StreamRealtiesOfClientSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly realty: ReadonlyArray<
+    { readonly __typename?: "realty" } & Pick<
+      Realty,
+      "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+    > & {
+        readonly client_version?: Maybe<
+          { readonly __typename?: "client_revision" } & Pick<
+            ClientRevision,
+            | "id"
+            | "revision"
+            | "email"
+            | "first_name"
+            | "last_name"
+            | "phone_number"
+            | "management_rate"
+          >
+        >
+        readonly bookings: ReadonlyArray<
+          { readonly __typename?: "booking" } & Pick<
+            Booking,
+            | "id"
+            | "start_ts"
+            | "end_ts"
+            | "status"
+            | "guest_first_name"
+            | "guest_last_name"
+            | "revenue_cents"
+            | "named_fees"
+          > & {
+              readonly hostfully_booking_lead_version?: Maybe<
+                { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
+                  HostfullyBookingLeadRevision,
+                  "hostfully_id" | "revision"
+                > & {
+                    status: HostfullyBookingLeadRevision["blob"]
+                    firstName: HostfullyBookingLeadRevision["blob"]
+                    lastName: HostfullyBookingLeadRevision["blob"]
+                  }
+              >
+              readonly hostfully_booking_order_version?: Maybe<
+                { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
+                  HostfullyBookingOrderRevision,
+                  "hostfully_lead_id" | "revision" | "blob"
+                >
+              >
+            }
+        >
+      }
+  >
+}
+
 export type InitImportEverSucceededQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -20674,6 +20788,209 @@ export function useStreamRealtiesSubscription(
 }
 export type StreamRealtiesSubscriptionHookResult = ReturnType<typeof useStreamRealtiesSubscription>
 export type StreamRealtiesSubscriptionResult = Apollo.SubscriptionResult<StreamRealtiesSubscription>
+export const InitRealtiesOfClientDocument = gql`
+  query InitRealtiesOfClient($username: String!, $clientId: uuid!) {
+    realty(
+      where: {
+        kooptian: { username: { _eq: $username } }
+        client_version: { id: { _eq: $clientId } }
+      }
+    ) {
+      id
+      address
+      name
+      time_zone_id
+      archived
+      cleaningFeeCents
+      client_version {
+        id
+        revision
+        email
+        first_name
+        last_name
+        phone_number
+        management_rate
+      }
+      bookings(
+        where: {
+          hostfully_booking_lead_version: {
+            _not: {
+              _or: [
+                { blob: { _contains: { status: "BLOCKED" } } }
+                { blob: { _contains: { status: "DECLINED" } } }
+                { blob: { _contains: { status: "CLOSED_HOLD" } } }
+              ]
+            }
+          }
+        }
+      ) {
+        id
+        start_ts
+        end_ts
+        status
+        guest_first_name
+        guest_last_name
+        revenue_cents
+        named_fees
+        hostfully_booking_lead_version {
+          hostfully_id
+          revision
+          status: blob(path: "status")
+          firstName: blob(path: "firstName")
+          lastName: blob(path: "lastName")
+        }
+        hostfully_booking_order_version {
+          hostfully_lead_id
+          revision
+          blob
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useInitRealtiesOfClientQuery__
+ *
+ * To run a query within a React component, call `useInitRealtiesOfClientQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtiesOfClientQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtiesOfClientQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      clientId: // value for 'clientId'
+ *   },
+ * });
+ */
+export function useInitRealtiesOfClientQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitRealtiesOfClientQuery,
+    InitRealtiesOfClientQueryVariables
+  >
+) {
+  return Apollo.useQuery<InitRealtiesOfClientQuery, InitRealtiesOfClientQueryVariables>(
+    InitRealtiesOfClientDocument,
+    baseOptions
+  )
+}
+export function useInitRealtiesOfClientLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitRealtiesOfClientQuery,
+    InitRealtiesOfClientQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<InitRealtiesOfClientQuery, InitRealtiesOfClientQueryVariables>(
+    InitRealtiesOfClientDocument,
+    baseOptions
+  )
+}
+export type InitRealtiesOfClientQueryHookResult = ReturnType<typeof useInitRealtiesOfClientQuery>
+export type InitRealtiesOfClientLazyQueryHookResult = ReturnType<
+  typeof useInitRealtiesOfClientLazyQuery
+>
+export type InitRealtiesOfClientQueryResult = Apollo.QueryResult<
+  InitRealtiesOfClientQuery,
+  InitRealtiesOfClientQueryVariables
+>
+export const StreamRealtiesOfClientDocument = gql`
+  subscription StreamRealtiesOfClient($username: String!, $clientId: uuid!) {
+    realty(
+      where: {
+        kooptian: { username: { _eq: $username } }
+        client_version: { id: { _eq: $clientId } }
+      }
+    ) {
+      id
+      address
+      name
+      time_zone_id
+      archived
+      cleaningFeeCents
+      client_version {
+        id
+        revision
+        email
+        first_name
+        last_name
+        phone_number
+        management_rate
+      }
+      bookings(
+        where: {
+          hostfully_booking_lead_version: {
+            _not: {
+              _or: [
+                { blob: { _contains: { status: "BLOCKED" } } }
+                { blob: { _contains: { status: "DECLINED" } } }
+                { blob: { _contains: { status: "CLOSED_HOLD" } } }
+              ]
+            }
+          }
+        }
+      ) {
+        id
+        start_ts
+        end_ts
+        status
+        guest_first_name
+        guest_last_name
+        revenue_cents
+        named_fees
+        hostfully_booking_lead_version {
+          hostfully_id
+          revision
+          status: blob(path: "status")
+          firstName: blob(path: "firstName")
+          lastName: blob(path: "lastName")
+        }
+        hostfully_booking_order_version {
+          hostfully_lead_id
+          revision
+          blob
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamRealtiesOfClientSubscription__
+ *
+ * To run a query within a React component, call `useStreamRealtiesOfClientSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamRealtiesOfClientSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamRealtiesOfClientSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      clientId: // value for 'clientId'
+ *   },
+ * });
+ */
+export function useStreamRealtiesOfClientSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamRealtiesOfClientSubscription,
+    StreamRealtiesOfClientSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamRealtiesOfClientSubscription,
+    StreamRealtiesOfClientSubscriptionVariables
+  >(StreamRealtiesOfClientDocument, baseOptions)
+}
+export type StreamRealtiesOfClientSubscriptionHookResult = ReturnType<
+  typeof useStreamRealtiesOfClientSubscription
+>
+export type StreamRealtiesOfClientSubscriptionResult = Apollo.SubscriptionResult<
+  StreamRealtiesOfClientSubscription
+>
 export const InitImportEverSucceededDocument = gql`
   query InitImportEverSucceeded($username: String!) {
     import_request(where: { kooptian: { username: { _eq: $username } } }) {

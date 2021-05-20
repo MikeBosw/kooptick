@@ -30,7 +30,6 @@ import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import { getBooking } from "../../../../lib/ktg/ktg-invoice"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import uuid4 from "../../../../lib/uuid4"
-import { useRealtyStream } from "../../../../lib/data/realty-ops"
 
 Arrays.extend()
 
@@ -44,15 +43,15 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
+const getInvoice = (id: string | string[] | undefined) => {
+  return (data: KooptianInvoices) =>
+    data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
+}
+
 const InvoiceView: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
   const { id } = router.query
-  // although we don't need this data on page load, we do need it if the kooptian adds a booking.
-  // apparently this stream can take some time to load so let's preempt the possible booking action.
-  useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
-  const getInvoice = (data: KooptianInvoices) =>
-    data?.invoices.find((i) => i.id === id) || InvoiceCompositeRenderMeta.missing()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
   const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
@@ -142,7 +141,7 @@ const InvoiceView: React.FunctionComponent = () => {
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
                   useStream={useInvoices}
-                  getEntity={getInvoice}
+                  getEntity={getInvoice(id)}
                   component={InvoiceAttributeEditor}
                 />
                 <div />
@@ -151,7 +150,7 @@ const InvoiceView: React.FunctionComponent = () => {
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
                   useStream={useInvoices}
-                  getEntity={getInvoice}
+                  getEntity={getInvoice(id)}
                   component={InvoiceSummary}
                 />
               </Gh>
@@ -244,7 +243,7 @@ const InvoiceView: React.FunctionComponent = () => {
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
                   useStream={useInvoices}
-                  getEntity={getInvoice}
+                  getEntity={getInvoice(id)}
                   component={InvoiceViewBookings}
                   componentProps={{
                     onEdit: (b) => selectBookingToEdit(b),
@@ -273,7 +272,7 @@ const InvoiceView: React.FunctionComponent = () => {
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
                 useStream={useInvoices}
-                getEntity={getInvoice}
+                getEntity={getInvoice(id)}
                 component={InvoiceSelectActivities}
                 componentProps={{
                   show: showSelectAdjustments,
@@ -283,7 +282,7 @@ const InvoiceView: React.FunctionComponent = () => {
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
                 useStream={useInvoices}
-                getEntity={getInvoice}
+                getEntity={getInvoice(id)}
                 component={InvoiceViewActivities}
                 componentProps={{
                   disabled: showSelectAdjustments,

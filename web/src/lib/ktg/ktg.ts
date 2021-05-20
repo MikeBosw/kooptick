@@ -18,6 +18,7 @@ import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
+import { persistCache, persistCacheSync } from "apollo3-cache-persist"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -118,76 +119,86 @@ export const getOrCreateKtgClient = (
   if (ssrMode) {
     throw new Error("should not be trying to execute this on the server")
   }
+  const cache = new InMemoryCache({
+    // a note about all these no-op merge policies. returning the incoming value has the same
+    // effect on the cache as if we didn't specify a merge function at all, but if we didn't,
+    // Apollo would also print a warning whenever a request got deleted.
+    typePolicies: {
+      Subscription: {
+        fields: {
+          import_refresh_request: {
+            merge: (existing, incoming) => {
+              return incoming
+            },
+          },
+        },
+      },
+      Query: {
+        fields: {
+          import_refresh_request: {
+            merge: (existing, incoming) => {
+              return incoming
+            },
+          },
+        },
+      },
+      Mutation: {
+        fields: {
+          delete_import_refresh_request: {
+            merge: (existing, incoming) => {
+              return incoming
+            },
+          },
+        },
+      },
+      activity_revision: {
+        keyFields: ["id", "revision"],
+      },
+      booking_revision: {
+        keyFields: ["id", "revision"],
+      },
+      booking_valuation_revision: {
+        keyFields: ["id", "revision"],
+      },
+      realty_revision: {
+        keyFields: ["id", "revision"],
+      },
+      client_revision: {
+        keyFields: ["id", "revision"],
+      },
+      invoice_revision: {
+        keyFields: ["id", "revision"],
+      },
+      invoice_booking_revision: {
+        keyFields: ["id", "revision"],
+      },
+      hostfully_booking_lead_revision: {
+        keyFields: ["hostfully_id", "revision"],
+      },
+      hostfully_booking_order_revision: {
+        keyFields: ["hostfully_lead_id", "revision"],
+      },
+      hostfully_client_revision: {
+        keyFields: ["hostfully_id", "revision"],
+      },
+      hostfully_realty_revision: {
+        keyFields: ["hostfully_id", "revision"],
+      },
+    },
+  })
+  if (process.browser) {
+    persistCache({ cache, storage: window.localStorage })
+      .then(() => {
+        console.log("cache restored")
+      })
+      .catch((e) => {
+        console.log("could not restore cache:", e)
+      })
+  }
   const ktg = new ApolloClient({
     ssrMode,
     link: createLink(accessToken, onAuthError),
-    cache: new InMemoryCache({
-      // a note about all these no-op merge policies. returning the incoming value has the same
-      // effect on the cache as if we didn't specify a merge function at all, but if we didn't,
-      // Apollo would also print a warning whenever a request got deleted.
-      typePolicies: {
-        Subscription: {
-          fields: {
-            import_refresh_request: {
-              merge: (existing, incoming) => {
-                return incoming
-              },
-            },
-          },
-        },
-        Query: {
-          fields: {
-            import_refresh_request: {
-              merge: (existing, incoming) => {
-                return incoming
-              },
-            },
-          },
-        },
-        Mutation: {
-          fields: {
-            delete_import_refresh_request: {
-              merge: (existing, incoming) => {
-                return incoming
-              },
-            },
-          },
-        },
-        activity_revision: {
-          keyFields: ["id", "revision"],
-        },
-        booking_revision: {
-          keyFields: ["id", "revision"],
-        },
-        booking_valuation_revision: {
-          keyFields: ["id", "revision"],
-        },
-        realty_revision: {
-          keyFields: ["id", "revision"],
-        },
-        client_revision: {
-          keyFields: ["id", "revision"],
-        },
-        invoice_revision: {
-          keyFields: ["id", "revision"],
-        },
-        invoice_booking_revision: {
-          keyFields: ["id", "revision"],
-        },
-        hostfully_booking_lead_revision: {
-          keyFields: ["hostfully_id", "revision"],
-        },
-        hostfully_booking_order_revision: {
-          keyFields: ["hostfully_lead_id", "revision"],
-        },
-        hostfully_client_revision: {
-          keyFields: ["hostfully_id", "revision"],
-        },
-        hostfully_realty_revision: {
-          keyFields: ["hostfully_id", "revision"],
-        },
-      },
-    }).restore({}),
+    cache,
   })
   globalApolloClient = ktg
   globalAccessToken = accessToken

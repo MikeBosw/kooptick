@@ -29,7 +29,7 @@ import uuid4 from "../../../../lib/uuid4"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { be } from "../../../../lib/nulls"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
-import { useRealtyStream } from "../../../../lib/data/realty-ops"
+import { useRealtyStream, useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import Arrays from "../../../../lib/arrays"
 import { Autocomplete } from "@material-ui/lab"
@@ -57,7 +57,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
 }> = ({ show, entity: invoice, onCancel }) => {
   const meta = ActivityCompositeMeta.create()
   // we do want the latest realties when we're selecting activities to add.
-  const { data: realties } = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
+  const { data: realties } = useRealtyStreamOfClient("FOR_SELECTING_NEW_BOOKINGS")(invoice.client)
   const clientRealties = realties?.realties
     .filter((r) => r.client?.id === invoice.client.id)
     .map((r) => r.realty)

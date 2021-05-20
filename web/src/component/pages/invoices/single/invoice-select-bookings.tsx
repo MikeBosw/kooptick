@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react"
-import { RealtyBookings, useRealtyStream } from "../../../../lib/data/realty-ops"
+import {
+  RealtyBookings,
+  useRealtyStream,
+  useRealtyStreamOfClient,
+} from "../../../../lib/data/realty-ops"
 import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking, { isCancellation } from "../../../../entity/booking"
 import { be, beOrElse } from "../../../../lib/nulls"
@@ -37,7 +41,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   invoiceId: string
 }> = ({ show, invoiceId, onSave, onCancel }) => {
   // we do want the latest realties and the latest bookings when we're selecting bookings to add.
-  const realtyStream = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
+  const getRealtyStream = useRealtyStreamOfClient("FOR_SELECTING_NEW_BOOKINGS")
   const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
   const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
@@ -50,6 +54,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const { data: prefs } = useKooptianPrefs()
   const valuationStore = useValuationStore()
   const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
+  const realtyStream = getRealtyStream(invoiceMaybe?.client)
   const defaultRealtyBookings = realtyStream.data?.realties
     .filter((r) => r.client?.id === invoiceMaybe?.client.id)
     .first()

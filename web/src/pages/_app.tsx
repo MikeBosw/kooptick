@@ -30,6 +30,7 @@ const FAKE_APOLLO: KtgClient = {} as KtgClient
 const Preloader: React.FunctionComponent = () => {
   // kick off the two large data fetches in anticipation of the Kooptian's next possible moves.
   useInvoices()
+  // because sometimes this runs on an invoices page
   useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   return <span style={{ display: "none" }} />
 }

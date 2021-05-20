@@ -18,12 +18,17 @@ type SubscriptionFor<InitQuery extends { readonly __typename?: "query_root" }> =
   "__typename"
 > & { readonly __typename?: "subscription_root" }
 
-export const useStream = <InitQuery extends { readonly __typename?: "query_root" }, T>(
-  name: string,
-  init: TypedDocumentNode<InitQuery, { username: string }>,
-  stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
-  transform: (data: InitQuery, kooptian: Kooptian) => T
-): KtgResult<T> => {
+export const useStream = <
+  InitQuery extends { readonly __typename?: "query_root" },
+  T,
+  V = Record<string, never>
+>(
+    name: string,
+    init: TypedDocumentNode<InitQuery, V>,
+    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
+    transform: (data: InitQuery, kooptian: Kooptian) => T,
+    variables?: V
+  ): KtgResult<T> => {
   if (!process.browser) {
     return { loading: true }
   }
@@ -32,21 +37,20 @@ export const useStream = <InitQuery extends { readonly __typename?: "query_root"
     return { loading: false, error: NOT_SIGNED_IN }
   }
   const [subscribed, setSubscribed] = useState(false)
-  const { data: info, error, loading, subscribeToMore } = useQuery<InitQuery, { username: string }>(
-    init,
-    {
-      variables: { username: kooptian.username },
-      fetchPolicy: "cache-first",
-    }
-  )
+  const { username } = kooptian
+  const variablesToUse = ({ username, ...variables } as unknown) as V & { username: string }
+  const { data: info, error, loading, subscribeToMore } = useQuery<
+    InitQuery,
+    V & { username: string }
+  >(init, { variables: variablesToUse, fetchPolicy: "cache-first" })
   useEffect(() => {
     if (subscribed) {
       return
     }
     console.log(`subscribing to ${name} stream`)
-    subscribeToMore<SubscriptionFor<InitQuery>, { username: string }>({
+    subscribeToMore<SubscriptionFor<InitQuery>, V & { username: string }>({
       document: stream,
-      variables: { username: kooptian.username },
+      variables: variablesToUse,
       updateQuery: (previousQueryResult, { subscriptionData }) => {
         if (!subscriptionData.data) {
           return previousQueryResult
