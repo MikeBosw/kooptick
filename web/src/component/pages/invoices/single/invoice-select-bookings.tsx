@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react"
-import {
-  RealtyBookings,
-  useRealtyStream,
-  useRealtyStreamOfClient,
-} from "../../../../lib/data/realty-ops"
+import { RealtyBookings, useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking, { isCancellation } from "../../../../entity/booking"
 import { be, beOrElse } from "../../../../lib/nulls"

@@ -21,8 +21,8 @@ export class LoadingGate {
         } else {
           if (new Date().getTime() - lastLoading > 2000) {
             console.log("still loading:", {
-              fullScreen: Array.from(this.awaiting.fullScreen),
-              overlay: Array.from(this.awaiting.overlay),
+              fullScreen: JSON.stringify(Array.from(this.awaiting.fullScreen)),
+              overlay: JSON.stringify(Array.from(this.awaiting.overlay)),
             })
           }
           if (new Date().getTime() - lastLoading > 30000) {

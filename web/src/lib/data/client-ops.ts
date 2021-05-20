@@ -69,29 +69,95 @@ const STREAM_CLIENTS = gql`
   }
 `
 
+const INIT_CLIENT = gql`
+  query InitClient($username: String!, $id: uuid!) {
+    client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
+      email
+      first_name
+      id
+      last_name
+      phone_number
+      prefs
+      management_rate
+      realties_aggregate {
+        aggregate {
+          count
+        }
+      }
+      booking_valuation_version {
+        id
+        named_fee_formulas
+        net_income_formula
+        is_default
+        field_names
+        isPlaceholder
+      }
+    }
+  }
+`
+
+const STREAM_CLIENT = gql`
+  subscription StreamClient($username: String!, $id: uuid!) {
+    client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
+      email
+      first_name
+      id
+      last_name
+      phone_number
+      prefs
+      management_rate
+      realties_aggregate {
+        aggregate {
+          count
+        }
+      }
+      booking_valuation_version {
+        id
+        named_fee_formulas
+        net_income_formula
+        is_default
+        field_names
+        isPlaceholder
+      }
+    }
+  }
+`
+
+const mapToClients = (data: InitClientsQuery, kooptian: Kooptian) => {
+  const clients = data.client.filter((c) => c.realties_aggregate?.aggregate?.count || 0)
+  return {
+    clients: clients
+      .map((c) => clientFromKtg(c))
+      .sortStable((a, b) => {
+        return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+      }),
+    kooptian,
+    bookingValuationByClientId: new Map(
+      clients
+        .filter((c) => !!c.booking_valuation_version)
+        .map((c) => [c.id, bookingValuationFromKtg(be(c.booking_valuation_version), "validate")])
+    ),
+  }
+}
+
 export const useClientStream = (): KtgResult<KooptianClients> => {
   return useStream<InitClientsQuery, KooptianClients>(
     "clients",
     INIT_CLIENTS,
     STREAM_CLIENTS,
-    (data, kooptian) => {
-      const clients = data.client.filter((c) => c.realties_aggregate?.aggregate?.count || 0)
-      return {
-        clients: clients
-          .map((c) => clientFromKtg(c))
-          .sortStable((a, b) => {
-            return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
-          }),
-        kooptian,
-        bookingValuationByClientId: new Map(
-          clients
-            .filter((c) => !!c.booking_valuation_version)
-            .map((c) => [
-              c.id,
-              bookingValuationFromKtg(be(c.booking_valuation_version), "validate"),
-            ])
-        ),
-      }
-    }
+    mapToClients
+  )
+}
+
+export const useClientStreamOf = (id?: string): KtgResult<KooptianClients> => {
+  if (!id) {
+    return { loading: true }
+  }
+  return useStream<InitClientsQuery, KooptianClients, { id: string }>(
+    `client_${id}`,
+    INIT_CLIENT,
+    STREAM_CLIENT,
+    mapToClients,
+    { id }
   )
 }

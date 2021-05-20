@@ -3,7 +3,7 @@ import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import ClientRenderMeta from "../../../entity-render/client-render"
-import { useClientStream } from "../../../../lib/data/client-ops"
+import { useClientStreamOf } from "../../../../lib/data/client-ops"
 import { Card, CardContent, CardHeader, Typography } from "@material-ui/core"
 
 import { makeStyles } from "@material-ui/core/styles"
@@ -11,7 +11,7 @@ import Gv from "../../../grid/gv"
 import EntityView from "../../../entity-view/entity-view"
 import RealtyCompositeRenderMeta from "../../../entity-render/realty-render"
 import { getRealties } from "../../../../lib/ktg/ktg-realty"
-import { useRealtyStream } from "../../../../lib/data/realty-ops"
+import { useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import Gh from "../../../grid/gh"
 import WithEntity from "../../../entity-view/with-entity"
 import { getClient } from "../../../../lib/ktg/ktg-client"
@@ -44,11 +44,14 @@ const ClientManagementRateEditor: React.FunctionComponent<{
 const ClientPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
-  const { id } = router.query
+  const { id: idFromRouter } = router.query
+  const id = typeof idFromRouter === "string" ? idFromRouter : undefined
   const missing = ClientRenderMeta.missing()
   const valuationStore = useValuationStore()
+  const { data: clients } = useClientStreamOf(id)
   const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
-  if (!defaultValuation) {
+  const client = clients?.clients.first()
+  if (!defaultValuation || !client) {
     return <span />
   }
   return (
@@ -62,7 +65,7 @@ const ClientPage: React.FunctionComponent = () => {
                 <EntityViewSingle
                   meta={ClientRenderMeta.create()}
                   getEntity={(data) => data.clients.find((c) => c.id === id) || missing}
-                  useStream={useClientStream}
+                  useStream={() => useClientStreamOf(id)}
                   fields={["name", "phoneNumber", "email"]}
                   update={async () => undefined}
                   embed
@@ -72,7 +75,7 @@ const ClientPage: React.FunctionComponent = () => {
                 <div>
                   <WithEntity
                     meta={ClientRenderMeta.create()}
-                    useStream={useClientStream}
+                    useStream={() => useClientStreamOf(id)}
                     getEntity={(data) => getClient(data, `${id}`)}
                     component={ClientManagementRateEditor}
                     toComponentProps={(data) => ({
@@ -93,7 +96,7 @@ const ClientPage: React.FunctionComponent = () => {
                   data.realties.map((r) => r.client).find((c) => c?.id === id) || missing
                 }
                 meta={RealtyCompositeRenderMeta.create()}
-                useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
+                useStream={() => useRealtyStreamOfClient("NOT_FOR_INVOICING")(client)}
                 getEntities={(data) => getRealties(data)?.filter((r) => r.client?.id === id)}
               />
             </Gv>

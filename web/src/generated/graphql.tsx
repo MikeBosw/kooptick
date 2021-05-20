@@ -17540,6 +17540,74 @@ export type StreamClientsSubscription = { readonly __typename?: "subscription_ro
   >
 }
 
+export type InitClientQueryVariables = Exact<{
+  username: Scalars["String"]
+  id: Scalars["uuid"]
+}>
+
+export type InitClientQuery = { readonly __typename?: "query_root" } & {
+  readonly client: ReadonlyArray<
+    { readonly __typename?: "client" } & Pick<
+      Client,
+      "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs" | "management_rate"
+    > & {
+        readonly realties_aggregate: { readonly __typename?: "realty_aggregate" } & {
+          readonly aggregate?: Maybe<
+            { readonly __typename?: "realty_aggregate_fields" } & Pick<
+              RealtyAggregateFields,
+              "count"
+            >
+          >
+        }
+        readonly booking_valuation_version?: Maybe<
+          { readonly __typename?: "booking_valuation_revision" } & Pick<
+            BookingValuationRevision,
+            | "id"
+            | "named_fee_formulas"
+            | "net_income_formula"
+            | "is_default"
+            | "field_names"
+            | "isPlaceholder"
+          >
+        >
+      }
+  >
+}
+
+export type StreamClientSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  id: Scalars["uuid"]
+}>
+
+export type StreamClientSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly client: ReadonlyArray<
+    { readonly __typename?: "client" } & Pick<
+      Client,
+      "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs" | "management_rate"
+    > & {
+        readonly realties_aggregate: { readonly __typename?: "realty_aggregate" } & {
+          readonly aggregate?: Maybe<
+            { readonly __typename?: "realty_aggregate_fields" } & Pick<
+              RealtyAggregateFields,
+              "count"
+            >
+          >
+        }
+        readonly booking_valuation_version?: Maybe<
+          { readonly __typename?: "booking_valuation_revision" } & Pick<
+            BookingValuationRevision,
+            | "id"
+            | "named_fee_formulas"
+            | "net_income_formula"
+            | "is_default"
+            | "field_names"
+            | "isPlaceholder"
+          >
+        >
+      }
+  >
+}
+
 export type InitImportRefreshRequestQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -19195,6 +19263,123 @@ export function useStreamClientsSubscription(
 }
 export type StreamClientsSubscriptionHookResult = ReturnType<typeof useStreamClientsSubscription>
 export type StreamClientsSubscriptionResult = Apollo.SubscriptionResult<StreamClientsSubscription>
+export const InitClientDocument = gql`
+  query InitClient($username: String!, $id: uuid!) {
+    client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
+      email
+      first_name
+      id
+      last_name
+      phone_number
+      prefs
+      management_rate
+      realties_aggregate {
+        aggregate {
+          count
+        }
+      }
+      booking_valuation_version {
+        id
+        named_fee_formulas
+        net_income_formula
+        is_default
+        field_names
+        isPlaceholder
+      }
+    }
+  }
+`
+
+/**
+ * __useInitClientQuery__
+ *
+ * To run a query within a React component, call `useInitClientQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitClientQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitClientQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useInitClientQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitClientQuery, InitClientQueryVariables>
+) {
+  return Apollo.useQuery<InitClientQuery, InitClientQueryVariables>(InitClientDocument, baseOptions)
+}
+export function useInitClientLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitClientQuery, InitClientQueryVariables>
+) {
+  return Apollo.useLazyQuery<InitClientQuery, InitClientQueryVariables>(
+    InitClientDocument,
+    baseOptions
+  )
+}
+export type InitClientQueryHookResult = ReturnType<typeof useInitClientQuery>
+export type InitClientLazyQueryHookResult = ReturnType<typeof useInitClientLazyQuery>
+export type InitClientQueryResult = Apollo.QueryResult<InitClientQuery, InitClientQueryVariables>
+export const StreamClientDocument = gql`
+  subscription StreamClient($username: String!, $id: uuid!) {
+    client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
+      email
+      first_name
+      id
+      last_name
+      phone_number
+      prefs
+      management_rate
+      realties_aggregate {
+        aggregate {
+          count
+        }
+      }
+      booking_valuation_version {
+        id
+        named_fee_formulas
+        net_income_formula
+        is_default
+        field_names
+        isPlaceholder
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamClientSubscription__
+ *
+ * To run a query within a React component, call `useStreamClientSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamClientSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamClientSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useStreamClientSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamClientSubscription,
+    StreamClientSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<StreamClientSubscription, StreamClientSubscriptionVariables>(
+    StreamClientDocument,
+    baseOptions
+  )
+}
+export type StreamClientSubscriptionHookResult = ReturnType<typeof useStreamClientSubscription>
+export type StreamClientSubscriptionResult = Apollo.SubscriptionResult<StreamClientSubscription>
 export const InitImportRefreshRequestDocument = gql`
   query InitImportRefreshRequest($username: String!) {
     import_refresh_request(where: { kooptian: { username: { _eq: $username } } }) {

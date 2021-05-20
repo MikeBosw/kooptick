@@ -155,7 +155,7 @@ export type HostfullyRequest = { apiKey: string }
 
 export const useImportRefreshStream = (): KtgResult<ImportRefreshOrNot> => {
   return useStream<InitImportRefreshRequestQuery, ImportRefreshOrNot>(
-    "import-refreshes",
+    "import_refreshes",
     INIT_IMPORT_REFRESH_REQUEST,
     STREAM_IMPORT_REFRESH_REQUEST,
     (info: InitImportRefreshRequestQuery) => {

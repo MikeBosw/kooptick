@@ -303,7 +303,10 @@ const mapToRealties = (
  */
 export const useRealtyStreamOfClient = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  iUnderstandThisIs: "FOR_SELECTING_NEW_BOOKINGS" | "FOR_SELECTING_NEW_ACTIVITIES"
+  iUnderstandThisIs:
+    | "FOR_SELECTING_NEW_BOOKINGS"
+    | "FOR_SELECTING_NEW_ACTIVITIES"
+    | "NOT_FOR_INVOICING"
 ): ((client?: Client) => KtgResult<KooptianRealties>) => {
   return (client) => {
     if (!client) {
