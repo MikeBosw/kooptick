@@ -21,6 +21,7 @@ import { useRealtyStream } from "../lib/data/realty-ops"
 import { RefreshManager } from "../lib/refresh/refresh-manager"
 import { useImportRefreshStream } from "../lib/data/integration-ops"
 import { OnboardManager } from "../lib/onboard/onboard-manager"
+import router from "next/router"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -105,6 +106,8 @@ class Kooptick extends React.Component<
   render(): JSX.Element {
     const { Component, pageProps } = this.props
     const ktg: KtgClient | undefined = process.browser ? this.state.authState.ktg : FAKE_APOLLO
+    const justLanded =
+      process.browser && (["", "/"].includes(router.asPath) || ["", "/"].includes(router.pathname))
     return (
       <React.Fragment>
         <Head>
@@ -117,7 +120,7 @@ class Kooptick extends React.Component<
                 <ValuationStoreProvider>
                   {ktg ? (
                     <ApolloProvider client={ktg}>
-                      <Preloader />
+                      {!justLanded && <Preloader />}
                       <DataObservers />
                       <Component {...pageProps} />
                     </ApolloProvider>

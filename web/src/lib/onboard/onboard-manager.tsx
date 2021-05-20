@@ -25,7 +25,7 @@ const STREAM_EVER_IMPORTED = gql`
 
 export const OnboardManager: React.FunctionComponent = () => {
   const { data } = useStream<InitImportEverSucceededQuery, "yes" | "no" | undefined>(
-    "import_ever_succeeded",
+    "import-ever-succeeded",
     INIT_EVER_IMPORTED,
     STREAM_EVER_IMPORTED,
     (data) => {
