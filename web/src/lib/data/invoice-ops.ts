@@ -6,7 +6,10 @@ import {
   CreateInvoiceBatchMutationVariables,
   CreateInvoiceMutation,
   CreateInvoiceMutationVariables,
+  GetInvoiceQuery,
+  GetInvoiceQueryVariables,
   InitInvoicesQuery,
+  InitInvoicesQueryVariables,
   UpdateInvoiceMutation,
   UpdateInvoiceMutationVariables,
 } from "../../generated/graphql"
@@ -19,7 +22,7 @@ import Client from "../../entity/client"
 import Arrays from "../arrays"
 import JsonSafe from "../json-safe"
 import { useAlerts } from "../alerts/alerts-context"
-import { AlertError } from "../alerts/alerts"
+import { Alerter, AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import { useStream } from "./data-ops"
 import ActivityComposite from "../../entity/activity-composite"
@@ -238,10 +241,120 @@ const STREAM_INVOICES = gql`
 `
 
 const QUERY_ONE = gql`
-  query GetInvoice($id: uuid!) {
-    invoice(where: { id: { _eq: $id } }) {
+  query GetInvoice($username: String!, $id: uuid!) {
+    invoice(
+      where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
+    ) {
       name
       archived
+      deleted
+      id
+      date
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking_version {
+          id
+          revision
+          revision_ts
+          end_ts
+          start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
+          }
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
+            blob
+          }
+        }
+        id
+        booking_valuation_version {
+          field_names
+          id
+          revision
+          named_fee_formulas
+          net_income_formula
+          is_default
+          isPlaceholder
+        }
+      }
+      invoice_valuation_version {
+        id
+        revision
+        formula
+        isDefault
+      }
+      default_booking_valuation_version {
+        field_names
+        id
+        revision
+        is_default
+        named_fee_formulas
+        net_income_formula
+        isPlaceholder
+      }
+    }
+  }
+`
+
+const SUBSCRIBE_ONE = gql`
+  subscription StreamInvoice($username: String!, $id: uuid!) {
+    invoice(
+      where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
+    ) {
+      name
+      archived
+      deleted
       id
       date
       client_version {
@@ -643,7 +756,15 @@ export const useUpdateInvoice = (): ((
           invoiceId: old.id,
           invoiceValuationId: updated.valuation.id,
         },
-        refetchQueries: [{ query: QUERY_ONE, variables: { id: updated.id } }],
+        refetchQueries: [
+          {
+            query: QUERY_ONE,
+            variables: {
+              username: kooptian.username,
+              id: updated.id,
+            },
+          },
+        ],
         awaitRefetchQueries: true,
       })
     } catch (e) {
@@ -775,6 +896,34 @@ export const useCreateInvoice = (): ((
   }
 }
 
+const mapToInvoices = (info: InitInvoicesQuery, alerter: Alerter) => {
+  try {
+    return invoicesFromKtg(be(info).invoice, "validate")
+  } catch (e) {
+    if (e instanceof AlertError) {
+      alerter.tellAdmin(e.key, e.message, e.cause)
+    }
+    return invoicesFromKtg(be(info).invoice, "skipValidation")
+  }
+}
+
+export const useInvoiceStreamOf = (invoiceId: string): KtgResult<KooptianInvoices> => {
+  const { alerter } = useAlerts()
+  return useStream<GetInvoiceQuery, KooptianInvoices, GetInvoiceQueryVariables>(
+    "invoices",
+    QUERY_ONE,
+    SUBSCRIBE_ONE,
+    (info: GetInvoiceQuery, kooptian: Kooptian) => {
+      const invoices = mapToInvoices(info, alerter)
+      return {
+        invoices,
+        kooptian,
+      }
+    },
+    { id: invoiceId }
+  )
+}
+
 export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<KooptianInvoices> => {
   const { alerter } = useAlerts()
   return useStream<InitInvoicesQuery, KooptianInvoices>(
@@ -782,15 +931,7 @@ export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<Koopti
     INIT_INVOICES,
     STREAM_INVOICES,
     (info: InitInvoicesQuery, kooptian: Kooptian) => {
-      let invoices: ReadonlyArray<InvoiceComposite>
-      try {
-        invoices = invoicesFromKtg(be(info).invoice, "validate")
-      } catch (e) {
-        if (e instanceof AlertError) {
-          alerter.tellAdmin(e.key, e.message, e.cause)
-        }
-        invoices = invoicesFromKtg(be(info).invoice, "skipValidation")
-      }
+      const invoices = mapToInvoices(info, alerter)
       return {
         invoices: invoices.filter((i) => includeDeleted || !i.deleted),
         kooptian,

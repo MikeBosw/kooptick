@@ -18028,12 +18028,152 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
 }
 
 export type GetInvoiceQueryVariables = Exact<{
+  username: Scalars["String"]
   id: Scalars["uuid"]
 }>
 
 export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
   readonly invoice: ReadonlyArray<
-    { readonly __typename?: "invoice" } & Pick<Invoice, "name" | "archived" | "id" | "date"> & {
+    { readonly __typename?: "invoice" } & Pick<
+      Invoice,
+      "name" | "archived" | "deleted" | "id" | "date"
+    > & {
+        readonly client_version?: Maybe<
+          { readonly __typename?: "client_revision" } & Pick<
+            ClientRevision,
+            | "email"
+            | "first_name"
+            | "last_name"
+            | "mailing_address"
+            | "phone_number"
+            | "management_rate"
+            | "id"
+            | "revision"
+          > & {
+              readonly kooptian?: Maybe<
+                { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
+              >
+            }
+        >
+        readonly invoice_activities: ReadonlyArray<
+          { readonly __typename?: "invoice_activity" } & Pick<
+            InvoiceActivity,
+            "deleted_from_invoice" | "happened_ts"
+          > & {
+              readonly realty_version?: Maybe<
+                { readonly __typename?: "realty_revision" } & Pick<
+                  RealtyRevision,
+                  | "address"
+                  | "name"
+                  | "time_zone_id"
+                  | "id"
+                  | "revision"
+                  | "cleaningFeeCents"
+                  | "archived"
+                >
+              >
+              readonly activity: { readonly __typename?: "activity" } & Pick<
+                Activity,
+                "name" | "cost_cents" | "details" | "id"
+              >
+            }
+        >
+        readonly invoice_bookings: ReadonlyArray<
+          { readonly __typename?: "invoice_booking" } & Pick<
+            InvoiceBooking,
+            "deleted_from_invoice" | "id"
+          > & {
+              readonly booking_version?: Maybe<
+                { readonly __typename?: "booking_revision" } & Pick<
+                  BookingRevision,
+                  | "id"
+                  | "revision"
+                  | "revision_ts"
+                  | "end_ts"
+                  | "start_ts"
+                  | "status"
+                  | "guest_first_name"
+                  | "guest_last_name"
+                  | "revenue_cents"
+                  | "named_fees"
+                > & {
+                    readonly realty_version?: Maybe<
+                      { readonly __typename?: "realty_revision" } & Pick<
+                        RealtyRevision,
+                        | "address"
+                        | "name"
+                        | "time_zone_id"
+                        | "id"
+                        | "revision"
+                        | "cleaningFeeCents"
+                        | "archived"
+                      >
+                    >
+                    readonly hostfully_booking_lead_version?: Maybe<
+                      { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
+                        HostfullyBookingLeadRevision,
+                        "hostfully_id" | "revision"
+                      > & {
+                          status: HostfullyBookingLeadRevision["blob"]
+                          firstName: HostfullyBookingLeadRevision["blob"]
+                          lastName: HostfullyBookingLeadRevision["blob"]
+                        }
+                    >
+                    readonly hostfully_booking_order_version?: Maybe<
+                      { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
+                        HostfullyBookingOrderRevision,
+                        "hostfully_lead_id" | "revision" | "blob"
+                      >
+                    >
+                  }
+              >
+              readonly booking_valuation_version?: Maybe<
+                { readonly __typename?: "booking_valuation_revision" } & Pick<
+                  BookingValuationRevision,
+                  | "field_names"
+                  | "id"
+                  | "revision"
+                  | "named_fee_formulas"
+                  | "net_income_formula"
+                  | "is_default"
+                  | "isPlaceholder"
+                >
+              >
+            }
+        >
+        readonly invoice_valuation_version?: Maybe<
+          { readonly __typename?: "invoice_valuation_revision" } & Pick<
+            InvoiceValuationRevision,
+            "id" | "revision" | "formula" | "isDefault"
+          >
+        >
+        readonly default_booking_valuation_version?: Maybe<
+          { readonly __typename?: "booking_valuation_revision" } & Pick<
+            BookingValuationRevision,
+            | "field_names"
+            | "id"
+            | "revision"
+            | "is_default"
+            | "named_fee_formulas"
+            | "net_income_formula"
+            | "isPlaceholder"
+          >
+        >
+      }
+  >
+}
+
+export type StreamInvoiceSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  id: Scalars["uuid"]
+}>
+
+export type StreamInvoiceSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly invoice: ReadonlyArray<
+    { readonly __typename?: "invoice" } & Pick<
+      Invoice,
+      "name" | "archived" | "deleted" | "id" | "date"
+    > & {
         readonly client_version?: Maybe<
           { readonly __typename?: "client_revision" } & Pick<
             ClientRevision,
@@ -20037,10 +20177,13 @@ export function useStreamInvoicesSubscription(
 export type StreamInvoicesSubscriptionHookResult = ReturnType<typeof useStreamInvoicesSubscription>
 export type StreamInvoicesSubscriptionResult = Apollo.SubscriptionResult<StreamInvoicesSubscription>
 export const GetInvoiceDocument = gql`
-  query GetInvoice($id: uuid!) {
-    invoice(where: { id: { _eq: $id } }) {
+  query GetInvoice($username: String!, $id: uuid!) {
+    invoice(
+      where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
+    ) {
       name
       archived
+      deleted
       id
       date
       client_version {
@@ -20152,6 +20295,7 @@ export const GetInvoiceDocument = gql`
  * @example
  * const { data, loading, error } = useGetInvoiceQuery({
  *   variables: {
+ *      username: // value for 'username'
  *      id: // value for 'id'
  *   },
  * });
@@ -20172,6 +20316,143 @@ export function useGetInvoiceLazyQuery(
 export type GetInvoiceQueryHookResult = ReturnType<typeof useGetInvoiceQuery>
 export type GetInvoiceLazyQueryHookResult = ReturnType<typeof useGetInvoiceLazyQuery>
 export type GetInvoiceQueryResult = Apollo.QueryResult<GetInvoiceQuery, GetInvoiceQueryVariables>
+export const StreamInvoiceDocument = gql`
+  subscription StreamInvoice($username: String!, $id: uuid!) {
+    invoice(
+      where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
+    ) {
+      name
+      archived
+      deleted
+      id
+      date
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking_version {
+          id
+          revision
+          revision_ts
+          end_ts
+          start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
+          }
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
+            blob
+          }
+        }
+        id
+        booking_valuation_version {
+          field_names
+          id
+          revision
+          named_fee_formulas
+          net_income_formula
+          is_default
+          isPlaceholder
+        }
+      }
+      invoice_valuation_version {
+        id
+        revision
+        formula
+        isDefault
+      }
+      default_booking_valuation_version {
+        field_names
+        id
+        revision
+        is_default
+        named_fee_formulas
+        net_income_formula
+        isPlaceholder
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamInvoiceSubscription__
+ *
+ * To run a query within a React component, call `useStreamInvoiceSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamInvoiceSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamInvoiceSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useStreamInvoiceSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamInvoiceSubscription,
+    StreamInvoiceSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<StreamInvoiceSubscription, StreamInvoiceSubscriptionVariables>(
+    StreamInvoiceDocument,
+    baseOptions
+  )
+}
+export type StreamInvoiceSubscriptionHookResult = ReturnType<typeof useStreamInvoiceSubscription>
+export type StreamInvoiceSubscriptionResult = Apollo.SubscriptionResult<StreamInvoiceSubscription>
 export const CreateInvoiceDocument = gql`
   mutation CreateInvoice(
     $clientId: uuid!

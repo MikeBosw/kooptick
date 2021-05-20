@@ -27,6 +27,7 @@ import { toBooking, toBookingComposite } from "../../../../entity/booking-compos
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import { toSentenceCase } from "../../../../lib/text/text"
 import Gh from "../../../grid/gh"
+import InvoiceComposite from "../../../../entity/invoice-composite"
 
 Arrays.extend()
 
@@ -34,26 +35,23 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   show: boolean
   onSave: () => void
   onCancel: () => void
-  invoiceId: string
-}> = ({ show, invoiceId, onSave, onCancel }) => {
+  entity: InvoiceComposite
+}> = ({ show, entity: invoice, onSave, onCancel }) => {
   // we do want the latest realties and the latest bookings when we're selecting bookings to add.
   const getRealtyStream = useRealtyStreamOfClient("FOR_SELECTING_NEW_BOOKINGS")
   const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
-  const invoiceMaybe = invoiceStream.data?.invoices.find((i) => i.id === invoiceId)
   const bookingMeta = BookingRenderMeta.create()
   const bookingCompositeMeta = BookingCompositeRenderMeta.create()
-  const persistedSelection = invoiceMaybe?.bookings.map((b) => toBooking(b, bookingMeta)) || []
+  const persistedSelection = invoice.bookings.map((b) => toBooking(b, bookingMeta)) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
   const { data: prefs } = useKooptianPrefs()
   const valuationStore = useValuationStore()
   const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
-  const realtyStream = getRealtyStream(invoiceMaybe?.client)
-  const defaultRealtyBookings = realtyStream.data?.realties
-    .filter((r) => r.client?.id === invoiceMaybe?.client.id)
-    .first()
+  const realtyStream = getRealtyStream(invoice.client)
+  const defaultRealtyBookings = realtyStream.data?.realties.first()
   const realtySelection = realtyBookings || defaultRealtyBookings
   const [statusFilter, setStatusFilter] = useState<"cancel" | "normal">("normal")
   useEffect(() => {
@@ -96,7 +94,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   if (
     !isReady(realtyStream) ||
     !isReady(invoiceStream) ||
-    !invoiceMaybe ||
+    !invoice ||
     !defaultRealtyBookings ||
     !realtySelection ||
     !prefs ||
@@ -105,7 +103,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     console.log("invoice-select-bookings: not ready:", {
       realtyStream,
       invoiceStream,
-      invoiceMaybe,
+      invoiceMaybe: invoice,
       defaultRealtyBookings,
       realtySelection,
       prefs,
@@ -113,7 +111,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     })
     return <span />
   }
-  const invoice = be(invoiceMaybe)
   const onSaveClick = (selection: readonly Booking[]) => {
     setSelection(selection)
     setShouldSave(true)
