@@ -19,6 +19,7 @@ import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
 import { persistCache, persistCacheSync } from "apollo3-cache-persist"
+import { IS_DEV } from "../env/env"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -187,13 +188,21 @@ export const getOrCreateKtgClient = (
     },
   })
   if (process.browser) {
-    persistCache({ cache, storage: window.localStorage, debounce: 12000, maxSize: 1048576 * 64 })
-      .then(() => {
-        console.log("cache restored")
+    if (IS_DEV) {
+      persistCache({
+        cache,
+        storage: window.localStorage,
+        debounce: 12000,
+        maxSize: 1048576 * 64,
+        debug: true,
       })
-      .catch((e) => {
-        console.log("could not restore cache:", e)
-      })
+        .then(() => {
+          console.log("cache restored")
+        })
+        .catch((e) => {
+          console.log("could not restore cache:", e)
+        })
+    }
   }
   const ktg = new ApolloClient({
     ssrMode,
