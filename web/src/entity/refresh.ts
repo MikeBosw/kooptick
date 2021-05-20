@@ -8,10 +8,10 @@ export type Refresh = Omit<
 
 export type RefreshStatus =
   | {
-      name: "ackOverdue" | "stuck" | "underway" | "slow" | "glacial"
+      name: "stuck" | "underway" | "slow" | "glacial"
       readyToDelete?: false
     }
-  | { name: "failed" | "succeeded"; readyToDelete: boolean }
+  | { name: "ackOverdue" | "failed" | "succeeded"; readyToDelete: boolean }
   | { name: "rejected"; readyToDelete: boolean; remark: string }
 
 export type RefreshStatusName = RefreshStatus["name"]
@@ -63,7 +63,10 @@ const getState = (refresh: Refresh): RefreshStatus => {
   const deadline = tsDeadline && moment(tsDeadline)
   if (!whenAcknowledged || !deadline) {
     if (whenRequested.isBefore(moment().subtract(10, "seconds"))) {
-      return { name: "ackOverdue" }
+      return {
+        name: "ackOverdue",
+        readyToDelete: whenRequested.isBefore(moment().subtract(2, "minutes")),
+      }
     } else {
       return { name: "underway" }
     }
@@ -93,17 +96,20 @@ const getState = (refresh: Refresh): RefreshStatus => {
   return { name: didSucceed ? "succeeded" : "failed", readyToDelete }
 }
 
-const getDeletionTime = (refresh: Refresh): Moment | undefined => {
+const getReviewTime = (refresh: Refresh): Moment | undefined => {
+  if (!refresh.when_acknowledged) {
+    return moment(refresh.when_requested).add(11, "seconds")
+  }
   if (!["rejected", "didSucceed", "failed"].includes(getState(refresh).name)) {
     return
   }
-  return moment(refresh.when_terminated).add(2, "minutes")
+  return moment(refresh.when_terminated).add(121, "seconds")
 }
 
 export const Refreshes: {
   readonly equal: (a?: Refresh, b?: Refresh) => boolean
-  readonly getState: (refresh: Refresh) => RefreshStatus
+  readonly getStatus: (refresh: Refresh) => RefreshStatus
   /** Returns the Refresh without any extraneous (non-Refresh) properties. */
   readonly pure: (refresh: Refresh) => Refresh
-  readonly getDeletionTime: (refresh: Refresh) => Moment | undefined
-} = { equal, getState, pure, getDeletionTime }
+  readonly getReviewTime: (refresh: Refresh) => Moment | undefined
+} = { equal, getStatus: getState, pure, getReviewTime }

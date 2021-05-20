@@ -19,26 +19,33 @@ export class RefreshManager {
       clearTimeout(this.timeoutId)
       this.timeoutId = undefined
     }
-    console.log("new refresh state:", refresh)
-    if (Refreshes.getState(refresh).readyToDelete) {
-      this.deleteRefresh(ktg, refresh)
+    console.log(`new refresh state ${Refreshes.getStatus(refresh)}:`, refresh)
+    this.state.refresh = refresh
+    if (Refreshes.getStatus(refresh).readyToDelete) {
+      this.deleteRefreshIfReady(ktg, refresh)
     } else {
-      const whenToDelete = Refreshes.getDeletionTime(refresh)
-      if (whenToDelete) {
-        const timeout = whenToDelete.diff(moment(), "milliseconds")
+      const whenToReview = Refreshes.getReviewTime(refresh)
+      if (whenToReview) {
+        const timeout = whenToReview.diff(moment(), "milliseconds")
         console.log(
-          "will delete",
+          "will review",
           refresh,
-          `at ${whenToDelete.toDate().toLocaleTimeString()} in ${timeout}ms`
+          `at ${whenToReview.toDate().toLocaleTimeString()} in ${timeout}ms`
         )
         window.setTimeout(() => {
-          this.deleteRefresh(ktg, refresh)
+          this.deleteRefreshIfReady(ktg, refresh)
         }, timeout)
       }
     }
   }
 
-  private deleteRefresh(ktg: KtgClient, refresh: Refresh) {
+  private deleteRefreshIfReady(ktg: KtgClient, refresh: Refresh) {
+    if (!Refreshes.equal(this.state.refresh, refresh)) {
+      return
+    }
+    if (!Refreshes.getStatus(refresh).readyToDelete) {
+      return
+    }
     deleteImportRefreshRequest(ktg, refresh)
       .then(() => {
         console.log("deleted refresh attempt", refresh)

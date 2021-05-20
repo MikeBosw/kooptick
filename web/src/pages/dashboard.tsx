@@ -6,8 +6,6 @@ import { makeStyles } from "@material-ui/core/styles"
 import { MIDPOINT_COLOR } from "../lib/theme"
 import Gv from "../component/grid/gv"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
-import { useRealtyStream } from "../lib/data/realty-ops"
-import { useInvoices } from "../lib/data/invoice-ops"
 
 const styles = () => ({
   midColorIconButton: {

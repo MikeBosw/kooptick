@@ -26,7 +26,7 @@ import { KooptianPrefs } from "../../../../entity/kooptian-prefs"
 import { EntityMeta } from "../../../../entity/entity"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useRouter } from "next/router"
-import { useLoadingRouter } from "../../../../lib/route/loading-router"
+import { useLoadingRouterWithLoadingKey } from "../../../../lib/route/loading-router"
 import { useCreateInvoiceBatch, useInvoices } from "../../../../lib/data/invoice-ops"
 import InvoiceComposite, { InvoiceCompositeMeta } from "../../../../entity/invoice-composite"
 import { InvoiceValuation } from "../../../../entity/invoice-valuation"
@@ -153,7 +153,7 @@ const BatchReviewView: React.FunctionComponent<{
   const createInvoiceBatch = useCreateInvoiceBatch()
   const [isCreating, setIsCreating] = useState(false)
   const [didCreate, setDidCreate] = useState(false)
-  const goToInvoices = useLoadingRouter("/invoices#view")
+  const { goToRoute } = useLoadingRouterWithLoadingKey("from-create-batch-to-invoices-view")
   useLoadingOverlayEffect("creating-multiple-invoices", isCreating, [isCreating])
   const { alerter } = useAlerts()
   const bookingsInRangeAsArray = Array.from(bookingsInRange)
@@ -242,7 +242,7 @@ const BatchReviewView: React.FunctionComponent<{
                 <ContainedTextButton
                   color={didCreate ? "primary" : "secondary"}
                   disabled={isCreating || (!didCreate && !invoiceCount)}
-                  onClick={didCreate ? goToInvoices : doCreate}
+                  onClick={didCreate ? () => goToRoute("/invoices#view") : doCreate}
                 >
                   {didCreate ? "Continue" : "Create"}
                 </ContainedTextButton>
@@ -264,8 +264,7 @@ const BatchDateRangeView: React.FunctionComponent<{
 }> = ({ startDate, endDate, setStartDate, setEndDate, bookingsInRange }) => {
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
-  const goToReview = useLoadingRouter("/invoices/create-batch/review")
-
+  const { goToRoute } = useLoadingRouterWithLoadingKey("batch-date-range-view to batch-review")
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
       return endDate || moment().startOf("month")
@@ -321,7 +320,11 @@ const BatchDateRangeView: React.FunctionComponent<{
               </div>
             </Gh>
             <Gh>
-              <ContainedTextButton onClick={goToReview} color={"secondary"} disabled={false}>
+              <ContainedTextButton
+                onClick={() => goToRoute("/invoices/create-batch/review")}
+                color={"secondary"}
+                disabled={false}
+              >
                 Review
               </ContainedTextButton>
             </Gh>

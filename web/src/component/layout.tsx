@@ -9,7 +9,7 @@ import { SignOutLink } from "./sign-in-up-out-link"
 import WhenReady from "./when-ready"
 import { Grid, LinearProgress, Theme, Typography } from "@material-ui/core"
 import { useRouter } from "next/router"
-import { useLoadingGate } from "../lib/loading/loading-context"
+import { useLoadingEffect, useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
 import {
   ArrowBack,
@@ -118,6 +118,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
   onClose,
 }) => {
   const { data, error } = useImportRefreshStream()
+  const { loading, signingIn } = useAuth()
   const { alerter } = useAlerts()
   const deleteImportRefreshRequest = useDeleteImportRefreshRequest()
   if (!error && !data?.refresh) {
@@ -136,73 +137,77 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     uhOh = true
     deleteOnClose = false
   } else {
-    if (!data?.refresh) {
-      return <span />
-    }
-    const state = Refreshes.getState(data.refresh)
-    const secsAgo = data.refresh.when_terminated
-      ? Math.round(moment().diff(moment(data.refresh.when_terminated), "seconds"))
-      : 0
-    uhOh = state.name !== "succeeded" && state.name !== "underway"
-    switch (state.name) {
-    case "ackOverdue":
-      title = "Progress is suspiciously slow."
-      messages.push("Refreshes may not be available right now.")
-      messages.push("Kooptick support has been notified of this issue.")
-      messages.push("If the problem persists, please email help@kooptick.com.")
-      alert = {
-        key: "refresh not acked fast enough",
-        message: `refresh not acked in ${Math.round(
-          moment(data.refresh.when_requested).diff(moment(), "seconds")
-        )}s`,
+    if (!data?.refresh || loading || signingIn) {
+      title = "Loading Kooptick."
+      messages.push("Kooptick is loading right now.")
+      messages.push("Once it has finished, you can use the refresh feature.")
+      uhOh = false
+    } else {
+      const state = Refreshes.getStatus(data.refresh)
+      const secsAgo = data.refresh.when_terminated
+        ? Math.round(moment().diff(moment(data.refresh.when_terminated), "seconds"))
+        : 0
+      uhOh = state.name !== "succeeded" && state.name !== "underway"
+      switch (state.name) {
+      case "ackOverdue":
+        title = "Progress is suspiciously slow."
+        messages.push("Refreshes may not be available right now.")
+        messages.push("Kooptick support has been notified of this issue.")
+        messages.push("If the problem persists, please email help@kooptick.com.")
+        alert = {
+          key: "refresh not acked fast enough",
+          message: `refresh not acked in ${Math.round(
+            moment().diff(moment(data.refresh.when_requested), "seconds")
+          )}s`,
+        }
+        deleteOnClose = true
+        break
+      case "rejected":
+        title = "Refresh is not available just yet."
+        messages.push(state.remark)
+        alert = { key: "refresh rejected", message: state.remark }
+        deleteOnClose = true
+        break
+      case "failed":
+      case "stuck":
+        title = "Refresh did not succeed."
+        messages.push("An error occurred. Sorry!")
+        messages.push("Kooptick support has been notified of this issue.")
+        messages.push("If it happens again, please email help@kooptick.com.")
+        alert = { key: `refresh ${state.name}`, message: "refresh failed" }
+        deleteOnClose = true
+        break
+      case "underway":
+        title = "Your refresh is underway."
+        messages.push("Kooptick is now loading your latest Hostfully info.")
+        messages.push(
+          `You began this refresh at ${moment(data.refresh.when_requested)
+            .toDate()
+            .toLocaleTimeString()}.`
+        )
+        break
+      case "slow":
+        title = "Refresh is taking a while."
+        messages.push("The refresh is taking a while, but is making progress.")
+        break
+      case "glacial":
+        title = "Refresh is taking way too long."
+        messages.push("The refresh is making progress, but it's taking a long time.")
+        messages.push("If this happens again, please email help@kooptick.com.")
+        messages.push("Kooptick support has been notified of this issue.")
+        alert = {
+          key: "refresh is taking a looong time",
+          message: `refresh has taken way too long (${Math.round(
+            moment(data.refresh.when_requested).diff(moment(), "seconds")
+          )}s)`,
+        }
+        break
+      case "succeeded":
+        title = "Refresh completed just now."
+        messages.push(`Data was refreshed ${secsAgo} ${secsAgo === 1 ? "" : "seconds"} ago.`)
+        deleteOnClose = true
+        break
       }
-      deleteOnClose = true
-      break
-    case "rejected":
-      title = "Refresh is not available just yet."
-      messages.push(state.remark)
-      alert = { key: "refresh rejected", message: state.remark }
-      deleteOnClose = true
-      break
-    case "failed":
-    case "stuck":
-      title = "Refresh did not succeed."
-      messages.push("An error occurred. Sorry!")
-      messages.push("Kooptick support has been notified of this issue.")
-      messages.push("If it happens again, please email help@kooptick.com.")
-      alert = { key: `refresh ${state.name}`, message: "refresh failed" }
-      deleteOnClose = true
-      break
-    case "underway":
-      title = "Your refresh is underway."
-      messages.push("Kooptick is now loading your latest Hostfully info.")
-      messages.push(
-        `You began this refresh at ${moment(data.refresh.when_requested)
-          .toDate()
-          .toLocaleTimeString()}.`
-      )
-      break
-    case "slow":
-      title = "Refresh is taking a while."
-      messages.push("The refresh is taking a while, but is making progress.")
-      break
-    case "glacial":
-      title = "Refresh is taking way too long."
-      messages.push("The refresh is making progress, but it's taking a long time.")
-      messages.push("If this happens again, please email help@kooptick.com.")
-      messages.push("Kooptick support has been notified of this issue.")
-      alert = {
-        key: "refresh is taking a looong time",
-        message: `refresh has taken way too long (${Math.round(
-          moment(data.refresh.when_requested).diff(moment(), "seconds")
-        )}s)`,
-      }
-      break
-    case "succeeded":
-      title = "Refresh completed just now."
-      messages.push(`Data was refreshed ${secsAgo} ${secsAgo === 1 ? "" : "seconds"} ago.`)
-      deleteOnClose = true
-      break
     }
   }
   if (alert) {
@@ -232,21 +237,17 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
 }) => {
   const { data, error, loading } = useImportRefreshStream()
   const createImportRefreshRequest = useCreateImportRefreshRequest()
-  let state: "hidden" | "error" | "ready" | RefreshStatusName
+  let state: "disabled" | "error" | "ready" | RefreshStatusName
   if (loading) {
-    state = "hidden"
+    state = "disabled"
   } else if (error) {
     state = "error"
   } else if (!data?.refresh) {
     state = "ready"
   } else {
-    state = Refreshes.getState(data.refresh).name
+    state = Refreshes.getStatus(data.refresh).name
   }
-  const hidden = state === "hidden"
   const onClick = () => {
-    if (hidden) {
-      return
-    }
     if (state === "ready") {
       createImportRefreshRequest()
         .then(() => {
@@ -260,13 +261,8 @@ const RefreshButton: FunctionComponent<{ showRefreshStatus: () => void }> = ({
     showRefreshStatus()
   }
   return (
-    <ContainedIconButton
-      color={"primary"}
-      hidden={hidden}
-      caption={hidden ? "" : "Refresh"}
-      onClick={onClick}
-    >
-      {state === "underway" ? (
+    <ContainedIconButton color={"primary"} caption={"Refresh"} onClick={onClick}>
+      {state === "underway" || state === "disabled" ? (
         <HourglassEmpty />
       ) : state === "slow" || state === "ackOverdue" ? (
         <Warning style={{ color: "rgb(255,200,0)" }} />
@@ -324,6 +320,7 @@ const Layout: React.FunctionComponent<{
   const signedIn = !!kooptian && !!ktg
   const router = useRouter()
   const authIsMissing = (restricted || signingIn) && !signedIn
+  useLoadingEffect("loading-auth", authIsMissing && loadingAuth, [authIsMissing, loadingAuth])
   useEffect(() => {
     if (restricted && !loadingAuth && !signingIn && !signedIn) {
       console.log("cannot access this page when logged out; redirecting")
@@ -339,7 +336,7 @@ const Layout: React.FunctionComponent<{
       noControls={noControls}
       showLoadingOverlay={!showFullScreenLoading && showOverlayLoading}
     >
-      <WhenReady loading={showFullScreenLoading || (authIsMissing && loadingAuth)}>
+      <WhenReady loading={showFullScreenLoading}>
         <span className={showLoggedInFrame ? classes.layout : classes.layoutNoHeader}>
           {!authIsMissing && children}
           {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
