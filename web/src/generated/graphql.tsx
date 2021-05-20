@@ -18496,6 +18496,32 @@ export type StreamImportEverSucceededSubscription = {
   >
 }
 
+export type InitLandingImportStateQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitLandingImportStateQuery = { readonly __typename?: "query_root" } & {
+  readonly import_request: ReadonlyArray<
+    { readonly __typename?: "import_request" } & Pick<
+      ImportRequest,
+      "id" | "ever_succeeded" | "most_recent_terminated"
+    >
+  >
+}
+
+export type StreamLandingImportStateSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamLandingImportStateSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly import_request: ReadonlyArray<
+    { readonly __typename?: "import_request" } & Pick<
+      ImportRequest,
+      "id" | "ever_succeeded" | "most_recent_terminated"
+    >
+  >
+}
+
 export const InsertOrGetKooptianDocument = gql`
   mutation InsertOrGetKooptian($username: String!, $prefs: jsonb!) {
     insert_kooptian(
@@ -20744,4 +20770,105 @@ export type StreamImportEverSucceededSubscriptionHookResult = ReturnType<
 >
 export type StreamImportEverSucceededSubscriptionResult = Apollo.SubscriptionResult<
   StreamImportEverSucceededSubscription
+>
+export const InitLandingImportStateDocument = gql`
+  query InitLandingImportState($username: String!) {
+    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      ever_succeeded
+      most_recent_terminated
+    }
+  }
+`
+
+/**
+ * __useInitLandingImportStateQuery__
+ *
+ * To run a query within a React component, call `useInitLandingImportStateQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitLandingImportStateQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitLandingImportStateQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitLandingImportStateQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitLandingImportStateQuery,
+    InitLandingImportStateQueryVariables
+  >
+) {
+  return Apollo.useQuery<InitLandingImportStateQuery, InitLandingImportStateQueryVariables>(
+    InitLandingImportStateDocument,
+    baseOptions
+  )
+}
+export function useInitLandingImportStateLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitLandingImportStateQuery,
+    InitLandingImportStateQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<InitLandingImportStateQuery, InitLandingImportStateQueryVariables>(
+    InitLandingImportStateDocument,
+    baseOptions
+  )
+}
+export type InitLandingImportStateQueryHookResult = ReturnType<
+  typeof useInitLandingImportStateQuery
+>
+export type InitLandingImportStateLazyQueryHookResult = ReturnType<
+  typeof useInitLandingImportStateLazyQuery
+>
+export type InitLandingImportStateQueryResult = Apollo.QueryResult<
+  InitLandingImportStateQuery,
+  InitLandingImportStateQueryVariables
+>
+export const StreamLandingImportStateDocument = gql`
+  subscription StreamLandingImportState($username: String!) {
+    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      ever_succeeded
+      most_recent_terminated
+    }
+  }
+`
+
+/**
+ * __useStreamLandingImportStateSubscription__
+ *
+ * To run a query within a React component, call `useStreamLandingImportStateSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamLandingImportStateSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamLandingImportStateSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamLandingImportStateSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamLandingImportStateSubscription,
+    StreamLandingImportStateSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamLandingImportStateSubscription,
+    StreamLandingImportStateSubscriptionVariables
+  >(StreamLandingImportStateDocument, baseOptions)
+}
+export type StreamLandingImportStateSubscriptionHookResult = ReturnType<
+  typeof useStreamLandingImportStateSubscription
+>
+export type StreamLandingImportStateSubscriptionResult = Apollo.SubscriptionResult<
+  StreamLandingImportStateSubscription
 >

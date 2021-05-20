@@ -4,7 +4,6 @@ import { SignInUpLink } from "../component/sign-in-up-out-link"
 import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
-import { useImportStream } from "../lib/data/integration-ops"
 import WhenReady from "../component/when-ready"
 import { Divider, Fade, Grid, Theme } from "@material-ui/core"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
@@ -17,6 +16,10 @@ import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../lib/screen"
 import { useRouter } from "next/router"
 import { Onboarded } from "../lib/onboard/onboarded"
+import gql from "graphql-tag"
+import { InitLandingImportStateQuery } from "../generated/graphql"
+import { useStream } from "../lib/data/data-ops"
+import { KtgResult } from "../lib/ktg/ktg"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -46,13 +49,42 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-function Home(): JSX.Element {
-  return (
-    <Layout restricted={false}>
-      <HomeElement />
-    </Layout>
-  )
+const INIT_LANDING_IMPORT_STATE = gql`
+  query InitLandingImportState($username: String!) {
+    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      ever_succeeded
+      most_recent_terminated
+    }
+  }
+`
+
+const STREAM_LANDING_IMPORT_STATE = gql`
+  subscription StreamLandingImportState($username: String!) {
+    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      ever_succeeded
+      most_recent_terminated
+    }
+  }
+`
+
+const useLandingImportStream = (): KtgResult<
+  { id: string; ever_succeeded: boolean; most_recent_terminated: boolean } | undefined
+> => {
+  return useStream<
+    InitLandingImportStateQuery,
+    { id: string; ever_succeeded: boolean; most_recent_terminated: boolean } | undefined
+  >("landing_import_state", INIT_LANDING_IMPORT_STATE, STREAM_LANDING_IMPORT_STATE, (data) => {
+    return data.import_request.first()
+  })
 }
+
+const Home = (): JSX.Element => (
+  <Layout restricted={false}>
+    <HomeElement />
+  </Layout>
+)
 
 const HomeElement = (): JSX.Element => {
   const classes = useStyles()
@@ -90,14 +122,13 @@ const HomeElement = (): JSX.Element => {
 }
 
 const SignedInElement: React.FunctionComponent = () => {
-  const { data, error, loading } = useImportStream()
+  const { data: importState, error, loading } = useLandingImportStream()
   const router = useLoadingRouterWithLoadingKey("from-landing-page-to-default-page")
   const routerNext = useRouter()
   useEffect(() => {
     if (error || loading) {
       return
     }
-    const importState = data?.import?.state
     if (importState?.ever_succeeded || Onboarded.getHint() === "onboarded") {
       if (
         routerNext.pathname.startsWith("/onboard") ||
@@ -108,10 +139,10 @@ const SignedInElement: React.FunctionComponent = () => {
         routerNext
           .push("/dashboard")
           .then(() => {
-            console.log("went from landing page to dashboard")
+            console.log("(index) went from landing page to dashboard")
           })
           .catch(() => {
-            console.error("failed to go from landing page to dashboard")
+            console.error("(index) failed to go from landing page to dashboard")
           })
       }
     } else {
@@ -126,7 +157,7 @@ const SignedInElement: React.FunctionComponent = () => {
       router.goToRoute("/onboard/start")
       return
     }
-  }, [data, error, loading])
+  }, [importState, error, loading])
   return (
     <WhenReady error={error} loading={true}>
       <span />

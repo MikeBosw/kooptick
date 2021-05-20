@@ -116,9 +116,8 @@ class Kooptick extends React.Component<
           console.log("navigating to dashboard")
           router
             .push("/dashboard")
-            .then(() => console.log("went from landing to dashboard"))
-            .catch((error) => console.error("failed to reach dashboard from landing", error))
-          return <span />
+            .then(() => console.log("(_app) went from landing page to dashboard"))
+            .catch((error) => console.error("(_app) failed to reach dashboard from landing", error))
         } else {
           console.log({ justLanded, hintedSignIn, hintedOnboarding })
         }

@@ -4,6 +4,7 @@ import { useStream } from "../data/data-ops"
 import { InitImportEverSucceededQuery } from "../../generated/graphql"
 import Arrays from "../arrays"
 import { Onboarded } from "./onboarded"
+import { KtgResult } from "../ktg/ktg"
 
 Arrays.extend()
 
@@ -23,9 +24,9 @@ const STREAM_EVER_IMPORTED = gql`
   }
 `
 
-export const OnboardManager: React.FunctionComponent = () => {
-  const { data } = useStream<InitImportEverSucceededQuery, "yes" | "no" | undefined>(
-    "import-ever-succeeded",
+const useOnboardedStream = (): KtgResult<"onboarded" | "new" | undefined> =>
+  useStream<InitImportEverSucceededQuery, "onboarded" | "new" | undefined>(
+    "import_ever_succeeded",
     INIT_EVER_IMPORTED,
     STREAM_EVER_IMPORTED,
     (data) => {
@@ -33,10 +34,13 @@ export const OnboardManager: React.FunctionComponent = () => {
       if (everSucceeded !== true && everSucceeded !== false) {
         return undefined
       }
-      return everSucceeded ? "yes" : "no"
+      return everSucceeded ? "onboarded" : "new"
     }
   )
-  if (data === "yes") {
+
+export const OnboardManager: React.FunctionComponent = () => {
+  const { data } = useOnboardedStream()
+  if (data === "onboarded") {
     if (Onboarded.getHint() !== "onboarded") {
       console.log("marking kooptian as onboarded for faster landing page load")
       Onboarded.mark()
