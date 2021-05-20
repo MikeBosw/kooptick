@@ -15,6 +15,6 @@ export const Onboarded = class {
     if (!process.browser) {
       return
     }
-    Cookies.set(HINT_COOKIE, HINT_ONBOARDED, 1)
+    Cookies.set(HINT_COOKIE, HINT_ONBOARDED, 7)
   }
 }

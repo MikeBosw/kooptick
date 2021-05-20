@@ -77,7 +77,7 @@ class AuthImpl implements Auth {
       }
       console.info("auth status:", { kooptian: s.kooptian, pending: s.loading })
       if (s.kooptian) {
-        Cookies.set(HINT_COOKIE, HINT_SIGNED_IN, 1)
+        Cookies.set(HINT_COOKIE, HINT_SIGNED_IN, 7)
       }
       this._state = s
       this.onAuthChange(s)

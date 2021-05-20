@@ -104,6 +104,7 @@ const SignedInElement: React.FunctionComponent = () => {
         routerNext.pathname === "/" ||
         routerNext.pathname === ""
       ) {
+        console.log("navigating to dashboard")
         routerNext
           .push("/dashboard")
           .then(() => {
