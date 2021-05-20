@@ -18474,6 +18474,28 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
   >
 }
 
+export type InitImportEverSucceededQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitImportEverSucceededQuery = { readonly __typename?: "query_root" } & {
+  readonly import_request: ReadonlyArray<
+    { readonly __typename?: "import_request" } & Pick<ImportRequest, "ever_succeeded">
+  >
+}
+
+export type StreamImportEverSucceededSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamImportEverSucceededSubscription = {
+  readonly __typename?: "subscription_root"
+} & {
+  readonly import_request: ReadonlyArray<
+    { readonly __typename?: "import_request" } & Pick<ImportRequest, "ever_succeeded">
+  >
+}
+
 export const InsertOrGetKooptianDocument = gql`
   mutation InsertOrGetKooptian($username: String!, $prefs: jsonb!) {
     insert_kooptian(
@@ -20626,3 +20648,100 @@ export function useStreamRealtiesSubscription(
 }
 export type StreamRealtiesSubscriptionHookResult = ReturnType<typeof useStreamRealtiesSubscription>
 export type StreamRealtiesSubscriptionResult = Apollo.SubscriptionResult<StreamRealtiesSubscription>
+export const InitImportEverSucceededDocument = gql`
+  query InitImportEverSucceeded($username: String!) {
+    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+      ever_succeeded
+    }
+  }
+`
+
+/**
+ * __useInitImportEverSucceededQuery__
+ *
+ * To run a query within a React component, call `useInitImportEverSucceededQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitImportEverSucceededQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitImportEverSucceededQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitImportEverSucceededQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitImportEverSucceededQuery,
+    InitImportEverSucceededQueryVariables
+  >
+) {
+  return Apollo.useQuery<InitImportEverSucceededQuery, InitImportEverSucceededQueryVariables>(
+    InitImportEverSucceededDocument,
+    baseOptions
+  )
+}
+export function useInitImportEverSucceededLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitImportEverSucceededQuery,
+    InitImportEverSucceededQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<InitImportEverSucceededQuery, InitImportEverSucceededQueryVariables>(
+    InitImportEverSucceededDocument,
+    baseOptions
+  )
+}
+export type InitImportEverSucceededQueryHookResult = ReturnType<
+  typeof useInitImportEverSucceededQuery
+>
+export type InitImportEverSucceededLazyQueryHookResult = ReturnType<
+  typeof useInitImportEverSucceededLazyQuery
+>
+export type InitImportEverSucceededQueryResult = Apollo.QueryResult<
+  InitImportEverSucceededQuery,
+  InitImportEverSucceededQueryVariables
+>
+export const StreamImportEverSucceededDocument = gql`
+  subscription StreamImportEverSucceeded($username: String!) {
+    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+      ever_succeeded
+    }
+  }
+`
+
+/**
+ * __useStreamImportEverSucceededSubscription__
+ *
+ * To run a query within a React component, call `useStreamImportEverSucceededSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamImportEverSucceededSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamImportEverSucceededSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamImportEverSucceededSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamImportEverSucceededSubscription,
+    StreamImportEverSucceededSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamImportEverSucceededSubscription,
+    StreamImportEverSucceededSubscriptionVariables
+  >(StreamImportEverSucceededDocument, baseOptions)
+}
+export type StreamImportEverSucceededSubscriptionHookResult = ReturnType<
+  typeof useStreamImportEverSucceededSubscription
+>
+export type StreamImportEverSucceededSubscriptionResult = Apollo.SubscriptionResult<
+  StreamImportEverSucceededSubscription
+>

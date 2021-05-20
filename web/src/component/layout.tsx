@@ -118,7 +118,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
   onClose,
 }) => {
   const { data, error } = useImportRefreshStream()
-  const { loading, signingIn } = useAuth()
+  const { loading: loadingAuth, signingIn } = useAuth()
   const { alerter } = useAlerts()
   const deleteImportRefreshRequest = useDeleteImportRefreshRequest()
   if (!error && !data?.refresh) {
@@ -129,7 +129,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
   let alert: { key: string; message: string } | undefined
   let deleteOnClose: boolean
   const messages: Array<string> = []
-  if (error) {
+  if (error && !loadingAuth && !signingIn) {
     title = "Unable to refresh at this time."
     messages.push("Please contact help@kooptick.com and include the message below.")
     messages.push(error.message)
@@ -137,7 +137,7 @@ const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> 
     uhOh = true
     deleteOnClose = false
   } else {
-    if (!data?.refresh || loading || signingIn) {
+    if (!data?.refresh || loadingAuth || signingIn) {
       title = "Loading Kooptick."
       messages.push("Kooptick is loading right now.")
       messages.push("Once it has finished, you can use the refresh feature.")
@@ -309,8 +309,9 @@ const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }
 
 const Layout: React.FunctionComponent<{
   restricted: boolean
+  optimisticAuth?: boolean
   noControls?: boolean
-}> = ({ restricted, noControls, children }) => {
+}> = ({ restricted, optimisticAuth, noControls, children }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { kooptian, ktg, loading: loadingAuth, signingIn } = useAuth()
@@ -320,7 +321,11 @@ const Layout: React.FunctionComponent<{
   const signedIn = !!kooptian && !!ktg
   const router = useRouter()
   const authIsMissing = (restricted || signingIn) && !signedIn
-  useLoadingEffect("loading-auth", authIsMissing && loadingAuth, [authIsMissing, loadingAuth])
+  useLoadingEffect("loading-auth", !optimisticAuth && authIsMissing && loadingAuth, [
+    optimisticAuth,
+    authIsMissing,
+    loadingAuth,
+  ])
   useEffect(() => {
     if (restricted && !loadingAuth && !signingIn && !signedIn) {
       console.log("cannot access this page when logged out; redirecting")

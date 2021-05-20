@@ -16,6 +16,7 @@ import VisibilitySensor from "react-visibility-sensor"
 import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../lib/screen"
 import { useRouter } from "next/router"
+import { Onboarded } from "../lib/onboard/onboarded"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -97,13 +98,20 @@ const SignedInElement: React.FunctionComponent = () => {
       return
     }
     const importState = data?.import?.state
-    if (importState?.ever_succeeded) {
+    if (importState?.ever_succeeded || Onboarded.getHint() === "onboarded") {
       if (
         routerNext.pathname.startsWith("/onboard") ||
         routerNext.pathname === "/" ||
         routerNext.pathname === ""
       ) {
-        router.goToRoute("/dashboard")
+        routerNext
+          .push("/dashboard")
+          .then(() => {
+            console.log("went from landing page to dashboard")
+          })
+          .catch(() => {
+            console.error("failed to go from landing page to dashboard")
+          })
       }
     } else {
       if (importState?.id && !importState.ever_succeeded && !importState.most_recent_terminated) {

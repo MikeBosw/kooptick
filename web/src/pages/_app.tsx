@@ -20,6 +20,7 @@ import { useInvoices } from "../lib/data/invoice-ops"
 import { useRealtyStream } from "../lib/data/realty-ops"
 import { RefreshManager } from "../lib/refresh/refresh-manager"
 import { useImportRefreshStream } from "../lib/data/integration-ops"
+import { OnboardManager } from "../lib/onboard/onboard-manager"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -39,7 +40,11 @@ const DataObservers: React.FunctionComponent = () => {
   if (ktg && data?.refresh) {
     refreshManager.see(ktg, data.refresh)
   }
-  return <span />
+  return (
+    <span>
+      <OnboardManager />
+    </span>
+  )
 }
 
 class Kooptick extends React.Component<

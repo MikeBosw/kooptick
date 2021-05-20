@@ -25,7 +25,7 @@ const DashboardPage: React.FunctionComponent = () => {
   const goToRealties = () => goToRoute("/realties")
   const goToClients = () => goToRoute("/clients")
   return (
-    <Layout restricted={true}>
+    <Layout restricted={true} optimisticAuth={true}>
       <Gv>
         <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
           <Assignment />
