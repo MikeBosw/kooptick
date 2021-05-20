@@ -7,6 +7,7 @@ import gql from "graphql-tag"
 import { InsertOrGetKooptianMutation } from "../../generated/graphql"
 import { AUTH0_BYPASS } from "./auth-dev"
 import { createEmptyKooptianPrefs } from "../../entity/kooptian-prefs"
+import { Cookies } from "../cookies"
 
 const AUTH0_AUDIENCE = `${process.env.NEXT_PUBLIC_AUTH0_AUDIENCE}`
 
@@ -43,6 +44,22 @@ export interface Auth {
 
 const SIGN_OUT_HASH = "sign-out"
 const AUTH_HASH = "auth"
+const HINT_COOKIE = "auth-hint"
+const HINT_SIGNED_IN = "signed-in"
+
+function isLoading() {
+  if (!process.browser) {
+    return true
+  }
+  return window.location.hash === `#${AUTH_HASH}` || Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN
+}
+
+function isSigningIn() {
+  if (!process.browser) {
+    return false
+  }
+  return window.location.hash === `#${AUTH_HASH}` || Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN
+}
 
 class AuthImpl implements Auth {
   onAuthChange: (state: AuthState) => void
@@ -59,11 +76,14 @@ class AuthImpl implements Auth {
         return
       }
       console.info("auth status:", { kooptian: s.kooptian, pending: s.loading })
+      if (s.kooptian) {
+        Cookies.set(HINT_COOKIE, HINT_SIGNED_IN, 1)
+      }
       this._state = s
       this.onAuthChange(s)
     }
-    const loading = !process.browser || window.location.hash === `#${AUTH_HASH}`
-    const signingIn = process.browser && window.location.hash === `#${AUTH_HASH}`
+    const loading = isLoading()
+    const signingIn = isSigningIn()
     this._state = { auth: this, loading, signingIn }
   }
 
@@ -116,6 +136,7 @@ class AuthImpl implements Auth {
       return
     }
     console.log("signing out", this._state.kooptian?.username || "due to error")
+    Cookies.remove(HINT_COOKIE)
     if (!this.auth0) {
       console.log("no auth0, nothing will be done")
     }

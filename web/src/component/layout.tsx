@@ -325,7 +325,7 @@ const Layout: React.FunctionComponent<{
   const router = useRouter()
   const authIsMissing = (restricted || signingIn) && !signedIn
   useEffect(() => {
-    if (authIsMissing && !loadingAuth) {
+    if (restricted && !loadingAuth && !signingIn && !signedIn) {
       console.log("cannot access this page when logged out; redirecting")
       router.push("/").then()
     }
@@ -419,7 +419,7 @@ const Main: React.FunctionComponent<{
           <SignOutLink />
         ) : (
           <span style={{ color: "white" }}>
-            {footerText || "Invoices for impatient property managers."}
+            {footerText || "Invoices for busy property managers."}
           </span>
         )}
       </footer>

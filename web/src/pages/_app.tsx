@@ -33,13 +33,13 @@ const Preloader: React.FunctionComponent = () => {
 
 const refreshManager = new RefreshManager()
 
-const WithData: React.FunctionComponent = ({ children }) => {
+const DataObservers: React.FunctionComponent = () => {
   const { ktg } = useAuth()
   const { data } = useImportRefreshStream()
   if (ktg && data?.refresh) {
     refreshManager.see(ktg, data.refresh)
   }
-  return <span>{children}</span>
+  return <span />
 }
 
 class Kooptick extends React.Component<
@@ -113,9 +113,8 @@ class Kooptick extends React.Component<
                   {ktg ? (
                     <ApolloProvider client={ktg}>
                       <Preloader />
-                      <WithData>
-                        <Component {...pageProps} />
-                      </WithData>
+                      <DataObservers />
+                      <Component {...pageProps} />
                     </ApolloProvider>
                   ) : (
                     <Component {...pageProps} />

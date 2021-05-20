@@ -15,6 +15,7 @@ import VisibilitySensor from "react-visibility-sensor"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { useCramped } from "../lib/screen"
+import { useRouter } from "next/router"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -90,13 +91,20 @@ const HomeElement = (): JSX.Element => {
 const SignedInElement: React.FunctionComponent = () => {
   const { data, error, loading } = useImportStream()
   const router = useLoadingRouterWithLoadingKey("from-landing-page-to-default-page")
+  const routerNext = useRouter()
   useEffect(() => {
     if (error || loading) {
       return
     }
     const importState = data?.import?.state
     if (importState?.ever_succeeded) {
-      router.goToRoute("/dashboard")
+      if (
+        routerNext.pathname.startsWith("/onboard") ||
+        routerNext.pathname === "/" ||
+        routerNext.pathname === ""
+      ) {
+        router.goToRoute("/dashboard")
+      }
     } else {
       if (importState?.id && !importState.ever_succeeded && !importState.most_recent_terminated) {
         router.goToRoute("/onboard/await")
