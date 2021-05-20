@@ -39,6 +39,7 @@ export interface Auth {
   signIn: () => Promise<void>
   signUp: () => Promise<void>
   signOut: () => void
+  getHint: () => "signed-in" | undefined
   init: () => Promise<Auth0Client | undefined>
 }
 
@@ -88,6 +89,13 @@ class AuthImpl implements Auth {
   }
 
   private _state: AuthState
+
+  getHint(): "signed-in" | undefined {
+    if (!process.browser) {
+      return undefined
+    }
+    return Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN ? HINT_SIGNED_IN : undefined
+  }
 
   get state(): AuthState {
     return this._state

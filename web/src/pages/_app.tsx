@@ -22,6 +22,7 @@ import { RefreshManager } from "../lib/refresh/refresh-manager"
 import { useImportRefreshStream } from "../lib/data/integration-ops"
 import { OnboardManager } from "../lib/onboard/onboard-manager"
 import router from "next/router"
+import { Onboarded } from "../lib/onboard/onboarded"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -106,8 +107,23 @@ class Kooptick extends React.Component<
   render(): JSX.Element {
     const { Component, pageProps } = this.props
     const ktg: KtgClient | undefined = process.browser ? this.state.authState.ktg : FAKE_APOLLO
-    const justLanded =
-      process.browser && (["", "/"].includes(router.asPath) || ["", "/"].includes(router.pathname))
+    if (process.browser) {
+      const justLanded = ["", "/"].includes(router.asPath) || ["", "/"].includes(router.pathname)
+      const hintedSignIn = this.state.authState.auth.getHint() === "signed-in"
+      const hintedOnboarding = Onboarded.getHint() === "onboarded"
+      if (justLanded) {
+        if (hintedSignIn && hintedOnboarding) {
+          console.log("navigating to dashboard")
+          router
+            .push("/dashboard")
+            .then(() => console.log("went from landing to dashboard"))
+            .catch((error) => console.error("failed to reach dashboard from landing", error))
+          return <span />
+        } else {
+          console.log({ justLanded, hintedSignIn, hintedOnboarding })
+        }
+      }
+    }
     return (
       <React.Fragment>
         <Head>
@@ -120,7 +136,7 @@ class Kooptick extends React.Component<
                 <ValuationStoreProvider>
                   {ktg ? (
                     <ApolloProvider client={ktg}>
-                      {!justLanded && <Preloader />}
+                      <Preloader />
                       <DataObservers />
                       <Component {...pageProps} />
                     </ApolloProvider>
