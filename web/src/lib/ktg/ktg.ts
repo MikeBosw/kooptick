@@ -187,7 +187,7 @@ export const getOrCreateKtgClient = (
     },
   })
   if (process.browser) {
-    persistCache({ cache, storage: window.localStorage })
+    persistCache({ cache, storage: window.localStorage, debounce: 12000, maxSize: 1048576 * 64 })
       .then(() => {
         console.log("cache restored")
       })
