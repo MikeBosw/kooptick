@@ -8,7 +8,7 @@ import { EntityField, EntityRendered } from "../../entity/entity"
 import Gv from "../grid/gv"
 import { be } from "../../lib/nulls"
 import Gh from "../grid/gh"
-import { useInvoices, useUpdateInvoice } from "../../lib/data/invoice-ops"
+import { useInvoiceStreamOf, useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import ManagementRateEditorGotcha from "../booking-valuation/management-rate-editor-gotcha"
 
@@ -85,7 +85,7 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
     setTriggerUpdate(false)
     return () => clearTimeout(timeout)
   }, [isUpdating, isUpdatingDirection, entity, invoice, valuation])
-  const { data: invoices } = useInvoices()
+  const { data: invoices } = useInvoiceStreamOf(invoice.id)
 
   if (!invoices) {
     return <span />

@@ -27,7 +27,7 @@ export const useStream = <
     init: TypedDocumentNode<InitQuery, V>,
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
     transform: (data: InitQuery, kooptian: Kooptian) => T,
-    variables?: V
+    variables?: Omit<V, "username">
   ): KtgResult<T> => {
   if (!process.browser) {
     return { loading: true }

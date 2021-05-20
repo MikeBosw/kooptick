@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { RealtyBookings, useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
-import { useInvoices, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking, { isCancellation } from "../../../../entity/booking"
 import { be, beOrElse } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
@@ -39,7 +39,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
 }> = ({ show, entity: invoice, onSave, onCancel }) => {
   // we do want the latest realties and the latest bookings when we're selecting bookings to add.
   const getRealtyStream = useRealtyStreamOfClient("FOR_SELECTING_NEW_BOOKINGS")
-  const invoiceStream = useInvoices()
   const updateInvoice = useUpdateInvoice()
   const bookingMeta = BookingRenderMeta.create()
   const bookingCompositeMeta = BookingCompositeRenderMeta.create()
@@ -93,7 +92,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
 
   if (
     !isReady(realtyStream) ||
-    !isReady(invoiceStream) ||
     !invoice ||
     !defaultRealtyBookings ||
     !realtySelection ||
@@ -102,8 +100,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   ) {
     console.log("invoice-select-bookings: not ready:", {
       realtyStream,
-      invoiceStream,
-      invoiceMaybe: invoice,
+      invoice,
       defaultRealtyBookings,
       realtySelection,
       prefs,

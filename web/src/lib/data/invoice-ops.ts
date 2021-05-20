@@ -910,7 +910,7 @@ const mapToInvoices = (info: InitInvoicesQuery, alerter: Alerter) => {
 export const useInvoiceStreamOf = (invoiceId: string): KtgResult<KooptianInvoices> => {
   const { alerter } = useAlerts()
   return useStream<GetInvoiceQuery, KooptianInvoices, GetInvoiceQueryVariables>(
-    "invoices",
+    `invoice-${invoiceId}`,
     QUERY_ONE,
     SUBSCRIBE_ONE,
     (info: GetInvoiceQuery, kooptian: Kooptian) => {
