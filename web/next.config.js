@@ -4,8 +4,8 @@ const { getGitHash } = require("./build-id")
 module.exports = {
   // Target must be serverless to work with next-on-netlify
   target: "serverless",
-  generateBuildId: () => getGitHash(),
+  generateBuildId: () => process.env.COMMIT_REF || getGitHash(),
   env: {
-    NEXT_PUBLIC_BUILD_ID: getGitHash(),
+    NEXT_PUBLIC_BUILD_ID: process.env.COMMIT_REF || getGitHash(),
   },
 }
