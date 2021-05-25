@@ -45,6 +45,11 @@ export const OnboardManager: React.FunctionComponent = () => {
       console.log("marking kooptian as onboarded for faster landing page load")
       Onboarded.mark()
     }
+  } else {
+    if (Onboarded.getHint() === "onboarded") {
+      console.log("kooptian previously marked as onboarded has not in fact been onboarded")
+      Onboarded.unmark()
+    }
   }
   return <span />
 }

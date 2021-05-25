@@ -17,4 +17,11 @@ export const Onboarded = class {
     }
     Cookies.set(HINT_COOKIE, HINT_ONBOARDED, 7)
   }
+
+  public static unmark(): void {
+    if (!process.browser) {
+      return
+    }
+    Cookies.remove(HINT_COOKIE)
+  }
 }

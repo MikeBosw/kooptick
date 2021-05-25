@@ -9,7 +9,6 @@ import {
   GetInvoiceQuery,
   GetInvoiceQueryVariables,
   InitInvoicesQuery,
-  InitInvoicesQueryVariables,
   UpdateInvoiceMutation,
   UpdateInvoiceMutationVariables,
 } from "../../generated/graphql"

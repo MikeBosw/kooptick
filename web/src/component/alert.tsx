@@ -9,6 +9,9 @@ import Gh from "./grid/gh"
 
 const useStyles = makeStyles(() => ({
   alertBox: {},
+  snackbar: {
+    zIndex: 10000,
+  },
 }))
 
 const AlertBox = (props: AlertProps) => <MuiAlert elevation={6} variant="filled" {...props} />
@@ -24,7 +27,12 @@ const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
   }
 
   return (
-    <Snackbar open={open} autoHideDuration={10000} onClose={handleClose}>
+    <Snackbar
+      className={classes.snackbar}
+      open={open}
+      autoHideDuration={10000}
+      onClose={handleClose}
+    >
       <AlertBox className={classes.alertBox} onClose={handleClose} severity={alert.severity}>
         <Gv>
           {alert.message.split("\n").map((s, i) => (

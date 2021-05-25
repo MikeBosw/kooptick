@@ -187,23 +187,6 @@ export const getOrCreateKtgClient = (
       },
     },
   })
-  if (process.browser) {
-    if (IS_DEV) {
-      persistCache({
-        cache,
-        storage: window.localStorage,
-        debounce: 12000,
-        maxSize: 1048576 * 64,
-        debug: true,
-      })
-        .then(() => {
-          console.log("cache restored")
-        })
-        .catch((e) => {
-          console.log("could not restore cache:", e)
-        })
-    }
-  }
   const ktg = new ApolloClient({
     ssrMode,
     link: createLink(accessToken, onAuthError),
