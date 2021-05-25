@@ -17,7 +17,6 @@ import { LoadingGate } from "../lib/loading/loading"
 import { ValuationStoreProvider } from "../lib/data/store/valuation-store-context"
 import { KtgClient } from "../lib/ktg/ktg"
 import { useInvoices } from "../lib/data/invoice-ops"
-import { useRealtyStream } from "../lib/data/realty-ops"
 import { RefreshManager } from "../lib/refresh/refresh-manager"
 import { useImportRefreshStream } from "../lib/data/integration-ops"
 import { OnboardManager } from "../lib/onboard/onboard-manager"
@@ -27,8 +26,10 @@ import { Onboarded } from "../lib/onboard/onboarded"
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
 
+console.log("build id:", process.env.NEXT_PUBLIC_BUILD_ID)
+
 const Preloader: React.FunctionComponent = () => {
-  // kick off the two large data fetches in anticipation of the Kooptian's next possible moves.
+  // kick off any large data fetches in anticipation of the Kooptian's next possible moves.
   useInvoices()
   return <span style={{ display: "none" }} />
 }
