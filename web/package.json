@@ -22,7 +22,7 @@
     "@material-ui/icons": "^4.9.1",
     "@material-ui/lab": "^4.0.0-alpha.56",
     "@material-ui/pickers": "^3.2.10",
-    "@netlify/plugin-nextjs": "^3.3.0",
+    "@netlify/plugin-nextjs": "^3.3.1",
     "@types/js-cookie": "^2.2.6",
     "@types/mathjs": "^6.0.5",
     "@types/react-dates": "^21.8.0",
