@@ -26,7 +26,9 @@ import { Onboarded } from "../lib/onboard/onboarded"
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
 
-console.log("build id:", process.env.NEXT_PUBLIC_BUILD_ID)
+if (process.browser) {
+  console.log("build id:", process.env.NEXT_PUBLIC_BUILD_ID)
+}
 
 const Preloader: React.FunctionComponent = () => {
   // kick off any large data fetches in anticipation of the Kooptian's next possible moves.
