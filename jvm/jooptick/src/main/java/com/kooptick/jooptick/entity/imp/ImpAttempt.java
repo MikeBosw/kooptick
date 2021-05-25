@@ -57,7 +57,7 @@ public record ImpAttempt(
   public record Result(Status status, ServiceProblem serviceProblem, Optional<ImpSuccess> success) {
     public Result {
       // if this attempt is in a non-terminal state, we can't have succeeded.
-      checkArgument(status == Status.TERMINAL || success.orElseThrow() != ImpSuccess.SUCCESS);
+      checkArgument(status == Status.TERMINAL || success.orElse(null) != ImpSuccess.SUCCESS);
     }
   }
 
