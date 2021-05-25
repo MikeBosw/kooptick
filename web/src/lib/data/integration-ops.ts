@@ -5,11 +5,13 @@ import {
   DeleteImportRefreshRequestMutationVariables,
   ImportRequest,
   InitImportRefreshRequestQuery,
+  InitImportStateQuery,
   InsertImportRefreshRequestMutation,
   InsertImportRefreshRequestMutationVariables,
   InsertImportRequestMutation,
   InsertImportRequestMutationVariables,
   StreamBookingCountSubscription,
+  StreamImportStateHeavySubscription,
   StreamImportStateSubscription,
   VendorImportState,
 } from "../../generated/graphql"
@@ -24,7 +26,7 @@ import { Refresh } from "../../entity/refresh"
 
 Arrays.extend()
 
-let cached: ImportOrNot | undefined
+let cached: HeavyImportOrNot | undefined
 
 const INIT_IMPORT_REFRESH_REQUEST = gql`
   query InitImportRefreshRequest($username: String!) {
@@ -70,8 +72,8 @@ const STREAM_BOOKING_COUNT = gql`
   }
 `
 
-const STREAM_IMPORT_STATE = gql`
-  subscription StreamImportState($username: String!) {
+const STREAM_IMPORT_STATE_HEAVY = gql`
+  subscription StreamImportStateHeavy($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
@@ -83,6 +85,44 @@ const STREAM_IMPORT_STATE = gql`
         vendor_import_state {
           blob
         }
+      }
+      booking_valuations {
+        is_default
+      }
+    }
+  }
+`
+
+const INIT_IMPORT_STATE = gql`
+  query InitImportState($username: String!) {
+    kooptian(where: { username: { _eq: $username } }) {
+      import_requests(limit: 1, order_by: { created_ts: desc }) {
+        created_ts
+        id
+        ever_succeeded
+        most_recent_attempt_ts
+        most_recent_terminated
+        most_recent_succeeded
+        most_recent_summary
+      }
+      booking_valuations {
+        is_default
+      }
+    }
+  }
+`
+
+const STREAM_IMPORT_STATE = gql`
+  subscription StreamImportState($username: String!) {
+    kooptian(where: { username: { _eq: $username } }) {
+      import_requests(limit: 1, order_by: { created_ts: desc }) {
+        created_ts
+        id
+        ever_succeeded
+        most_recent_attempt_ts
+        most_recent_terminated
+        most_recent_succeeded
+        most_recent_summary
       }
       booking_valuations {
         is_default
@@ -135,7 +175,7 @@ export type ImportRefreshOrNot = {
   readonly refresh: Refresh | undefined
 }
 
-export type ImportOrNot = {
+export type HeavyImportOrNot = {
   import?: {
     state: Pick<
       ImportRequest,
@@ -166,7 +206,18 @@ export const useImportRefreshStream = (): KtgResult<ImportRefreshOrNot> => {
   )
 }
 
+type ImportOrNot = { import?: InitImportStateQuery["kooptian"][0]["import_requests"][0] }
+
 export const useImportStream = (): KtgResult<ImportOrNot> => {
+  return useStream<InitImportStateQuery, ImportOrNot>(
+    "import_request_lite",
+    INIT_IMPORT_STATE,
+    STREAM_IMPORT_STATE,
+    (info) => ({ import: info.kooptian.first()?.import_requests.first() })
+  )
+}
+
+export const useHeavyImportStream = (): KtgResult<HeavyImportOrNot> => {
   if (!process.browser) {
     return { loading: true }
   }
@@ -175,8 +226,8 @@ export const useImportStream = (): KtgResult<ImportOrNot> => {
     return { loading: false, error: NOT_SIGNED_IN }
   }
   const { data: importData, error: importError, loading: importLoading } = useSubscription<
-    StreamImportStateSubscription
-  >(STREAM_IMPORT_STATE, { variables: { username: kooptian.username } })
+    StreamImportStateHeavySubscription
+  >(STREAM_IMPORT_STATE_HEAVY, { variables: { username: kooptian.username } })
   const { data: bookingData, error: bookingError, loading: bookingLoading } = useSubscription<
     StreamBookingCountSubscription
   >(STREAM_BOOKING_COUNT, { variables: { username: kooptian.username } })
@@ -201,7 +252,7 @@ export const useImportStream = (): KtgResult<ImportOrNot> => {
   if (!importState) {
     return { data: {}, loading: false }
   }
-  const data: ImportOrNot = {
+  const data: HeavyImportOrNot = {
     import: {
       state: importState,
       bookingCount: bookingData?.hostfully_booking_order_aggregate.aggregate?.count || 0,

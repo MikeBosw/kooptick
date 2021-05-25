@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/router"
-import { useImportStream } from "../../lib/data/integration-ops"
+import { useHeavyImportStream } from "../../lib/data/integration-ops"
 import {
   Card,
   CardContent,
@@ -36,7 +36,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
 }) => {
   const classes = useStyles()
   const router = useRouter()
-  const { data, loading } = useImportStream()
+  const { data, loading } = useHeavyImportStream()
   const [initializedPrefs, setInitializedPrefs] = useState(false)
   const createKooptianPrefsIfAbsent = useCreateKooptianPrefsIfAbsent()
   const valuationStore = useValuationStore()

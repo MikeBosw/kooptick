@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useImportStream } from "../../lib/data/integration-ops"
+import { useHeavyImportStream } from "../../lib/data/integration-ops"
 import {
   Accordion,
   AccordionDetails,
@@ -30,7 +30,7 @@ import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boolean }> = ({
   firstTime,
 }) => {
-  const { data, loading: loadingImport } = useImportStream()
+  const { data, loading: loadingImport } = useHeavyImportStream()
   const { goToRoute } = useLoadingRouterWithLoadingKey(
     "integration-accounting-page-to-dashboard-page"
   )

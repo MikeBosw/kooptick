@@ -1,5 +1,5 @@
 import React from "react"
-import { useImportStream } from "../../lib/data/integration-ops"
+import { useHeavyImportStream } from "../../lib/data/integration-ops"
 import { Button, Card, CardContent, CardHeader, Typography } from "@material-ui/core"
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
@@ -18,7 +18,7 @@ import RealtyCompositeRenderMeta from "../entity-render/realty-render"
 export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boolean }> = ({
   asSettings,
 }) => {
-  const { data, loading: loadingImports } = useImportStream()
+  const { data, loading: loadingImports } = useHeavyImportStream()
   const router = useLoadingRouterWithLoadingKey("integration-verify-view-to-next-onboard-phase")
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()

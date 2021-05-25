@@ -1,5 +1,5 @@
 import React from "react"
-import { useImportStream } from "../../lib/data/integration-ops"
+import { useHeavyImportStream } from "../../lib/data/integration-ops"
 import { useRouter } from "next/router"
 import { IntegrationStartView } from "./integration-start-view"
 import { IntegrationAwaitView } from "./integration-await-view"
@@ -24,7 +24,7 @@ const fakeKey = makeFakeKey(16)
 let startedImport = false
 
 const IntegrationView: React.FunctionComponent = () => {
-  const { loading } = useImportStream()
+  const { loading } = useHeavyImportStream()
   const router = useRouter()
   const { pid } = router.query
   useLoadingEffect("integration-view", loading || !pid, [loading, pid])
