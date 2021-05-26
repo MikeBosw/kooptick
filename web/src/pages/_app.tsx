@@ -22,6 +22,7 @@ import { useImportRefreshStream } from "../lib/data/integration-ops"
 import { OnboardManager } from "../lib/onboard/onboard-manager"
 import router from "next/router"
 import { Onboarded } from "../lib/onboard/onboarded"
+import { useKooptianPrefs } from "../lib/data/kooptian-ops"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -33,6 +34,8 @@ if (process.browser) {
 const Preloader: React.FunctionComponent = () => {
   // kick off any large data fetches in anticipation of the Kooptian's next possible moves.
   useInvoices()
+  // kick off any near-ubiquitous data fetches too
+  useKooptianPrefs()
   return <span style={{ display: "none" }} />
 }
 

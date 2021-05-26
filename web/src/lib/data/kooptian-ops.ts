@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client"
-import { KtgResult } from "../ktg/ktg"
+import { NamedKtgResult } from "../ktg/ktg"
 import {
   CreatePrefsIfAbsentMutation,
   InitPrefsQuery,
@@ -67,13 +67,10 @@ export const useCreateKooptianPrefsIfAbsent = (): (() => Promise<void>) => {
   }
 }
 
-export const useKooptianPrefs = (): KtgResult<KooptianPrefs> => {
-  return useStream<InitPrefsQuery, KooptianPrefs>(
-    "prefs",
-    INIT_PREFS,
-    STREAM_PREFS,
-    (data) => data.kooptian.map((k) => k.prefs).first() || createEmptyKooptianPrefs()
-  )
+export const useKooptianPrefs = (): NamedKtgResult<KooptianPrefs> => {
+  return useStream<InitPrefsQuery, KooptianPrefs>("prefs", INIT_PREFS, STREAM_PREFS, (data) => {
+    return data.kooptian.map((k) => k.prefs).first() || createEmptyKooptianPrefs()
+  })
 }
 
 export const useUpdateKooptianPrefs = (): ((

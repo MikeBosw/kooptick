@@ -1,12 +1,12 @@
 import React, { FunctionComponent, useState } from "react"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../lib/data/kooptian-ops"
-import { useLoadingEffect } from "../../../lib/loading/loading-context"
 import { KooptianPrefs } from "../../../entity/kooptian-prefs"
 import { Card, CardContent, CardHeader, Theme, Typography } from "@material-ui/core"
 import Gv from "../../grid/gv"
 import Gh from "../../grid/gh"
 import TextFieldWithActions from "../../text-field-with-actions/text-field-with-actions"
 import { makeStyles } from "@material-ui/core/styles"
+import WithKtgResult from "../../stream-view/stream-view"
 
 const useStyles = makeStyles((theme: Theme) => ({
   logoTextField: {},
@@ -16,23 +16,16 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const BrandingView: FunctionComponent = () => {
+const BrandingViewWithPrefs: FunctionComponent<{ data: KooptianPrefs }> = ({ data: prefs }) => {
   const classes = useStyles()
   const updatePrefs = useUpdateKooptianPrefs()
-  const { data: prefs } = useKooptianPrefs()
-  const [logo, setLogo] = useState(prefs?.invoices.logo || "")
+  const [logo, setLogo] = useState(prefs.invoices.logo || "")
   const [cacheBuster, setCacheBuster] = useState(Date.now())
   const [logoError, setLogoError] = useState(false)
-  useLoadingEffect("branding-view", !prefs, [!prefs])
+  // there is some heinous bug where the prefs suddenly become undefined once updated
   const startInEditModeAndGrabFocus = !!window && window.location.hash === "#logo"
 
-  if (!prefs) {
-    return <span />
-  }
   const onSave = async (logo: string) => {
-    if (!prefs) {
-      return
-    }
     const newPrefs: KooptianPrefs = { ...prefs, invoices: { ...prefs.invoices, logo } }
     await updatePrefs(newPrefs)
     setLogoError(false)
@@ -83,6 +76,17 @@ const BrandingView: FunctionComponent = () => {
         </Gv>
       </CardContent>
     </Card>
+  )
+}
+
+const BrandingView: FunctionComponent = () => {
+  const [prefs, setPrefs] = useState<KooptianPrefs | undefined>()
+  return (
+    <WithKtgResult
+      useStream={useKooptianPrefs}
+      component={BrandingViewWithPrefs}
+      cache={{ set: setPrefs, get: () => prefs }}
+    />
   )
 }
 

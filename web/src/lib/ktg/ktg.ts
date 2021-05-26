@@ -18,8 +18,6 @@ import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
-import { persistCache, persistCacheSync } from "apollo3-cache-persist"
-import { IS_DEV } from "../env/env"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -39,9 +37,9 @@ const isServerError: (
 }
 
 const createErrorLink = (onAuthError: (e: ServerError) => void) => {
-  return onError(({ networkError }) => {
+  return onError(({ operation: { query, variables }, networkError }) => {
     if (networkError) {
-      console.error("network error: ", JsonSafe.stringify(networkError))
+      console.error("network error: ", JsonSafe.stringify(networkError), { query, variables })
     }
     const serverError = isServerError(networkError)
     if (serverError?.statusCode === 401 || serverError?.statusCode === 403) {
@@ -216,6 +214,10 @@ export type KtgAbsence =
     }
 
 export type KtgResult<T> = KtgResultWithData<T> | KtgAbsence
+
+export type NamedKtgResult<T> = KtgResult<T> & {
+  name: string
+}
 
 export const isReady = <T>(r: KtgResult<T>): r is KtgResultWithData<T> => {
   return !!r.data && !r.error && !r.loading

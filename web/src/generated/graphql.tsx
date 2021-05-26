@@ -18624,6 +18624,7 @@ export type CreatePrefsIfAbsentMutation = { readonly __typename?: "mutation_root
 
 export type InitRealtiesQueryVariables = Exact<{
   username: Scalars["String"]
+  where?: Maybe<RealtyBoolExp>
 }>
 
 export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
@@ -18680,6 +18681,7 @@ export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
 
 export type StreamRealtiesSubscriptionVariables = Exact<{
   username: Scalars["String"]
+  where?: Maybe<RealtyBoolExp>
 }>
 
 export type StreamRealtiesSubscription = { readonly __typename?: "subscription_root" } & {
@@ -18732,6 +18734,22 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
         >
       }
   >
+}
+
+export type InitRealtyClientCheckQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitRealtyClientCheckQuery = { readonly __typename?: "query_root" } & {
+  readonly realty: ReadonlyArray<{ readonly __typename?: "realty" } & Pick<Realty, "client_id">>
+}
+
+export type StreamRealtyClientCheckSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamRealtyClientCheckSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly realty: ReadonlyArray<{ readonly __typename?: "realty" } & Pick<Realty, "client_id">>
 }
 
 export type InitRealtiesOfClientQueryVariables = Exact<{
@@ -21237,8 +21255,8 @@ export type CreatePrefsIfAbsentMutationOptions = Apollo.BaseMutationOptions<
   CreatePrefsIfAbsentMutationVariables
 >
 export const InitRealtiesDocument = gql`
-  query InitRealties($username: String!) {
-    realty(where: { kooptian: { username: { _eq: $username } } }) {
+  query InitRealties($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       id
       address
       name
@@ -21305,6 +21323,7 @@ export const InitRealtiesDocument = gql`
  * const { data, loading, error } = useInitRealtiesQuery({
  *   variables: {
  *      username: // value for 'username'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -21331,8 +21350,8 @@ export type InitRealtiesQueryResult = Apollo.QueryResult<
   InitRealtiesQueryVariables
 >
 export const StreamRealtiesDocument = gql`
-  subscription StreamRealties($username: String!) {
-    realty(where: { kooptian: { username: { _eq: $username } } }) {
+  subscription StreamRealties($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       id
       address
       name
@@ -21399,6 +21418,7 @@ export const StreamRealtiesDocument = gql`
  * const { data, loading, error } = useStreamRealtiesSubscription({
  *   variables: {
  *      username: // value for 'username'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -21415,6 +21435,101 @@ export function useStreamRealtiesSubscription(
 }
 export type StreamRealtiesSubscriptionHookResult = ReturnType<typeof useStreamRealtiesSubscription>
 export type StreamRealtiesSubscriptionResult = Apollo.SubscriptionResult<StreamRealtiesSubscription>
+export const InitRealtyClientCheckDocument = gql`
+  query InitRealtyClientCheck($username: String!) {
+    realty(where: { archived: { _eq: false }, kooptian: { username: { _eq: $username } } }) {
+      client_id
+    }
+  }
+`
+
+/**
+ * __useInitRealtyClientCheckQuery__
+ *
+ * To run a query within a React component, call `useInitRealtyClientCheckQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtyClientCheckQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtyClientCheckQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitRealtyClientCheckQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitRealtyClientCheckQuery,
+    InitRealtyClientCheckQueryVariables
+  >
+) {
+  return Apollo.useQuery<InitRealtyClientCheckQuery, InitRealtyClientCheckQueryVariables>(
+    InitRealtyClientCheckDocument,
+    baseOptions
+  )
+}
+export function useInitRealtyClientCheckLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitRealtyClientCheckQuery,
+    InitRealtyClientCheckQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<InitRealtyClientCheckQuery, InitRealtyClientCheckQueryVariables>(
+    InitRealtyClientCheckDocument,
+    baseOptions
+  )
+}
+export type InitRealtyClientCheckQueryHookResult = ReturnType<typeof useInitRealtyClientCheckQuery>
+export type InitRealtyClientCheckLazyQueryHookResult = ReturnType<
+  typeof useInitRealtyClientCheckLazyQuery
+>
+export type InitRealtyClientCheckQueryResult = Apollo.QueryResult<
+  InitRealtyClientCheckQuery,
+  InitRealtyClientCheckQueryVariables
+>
+export const StreamRealtyClientCheckDocument = gql`
+  subscription StreamRealtyClientCheck($username: String!) {
+    realty(where: { archived: { _eq: false }, kooptian: { username: { _eq: $username } } }) {
+      client_id
+    }
+  }
+`
+
+/**
+ * __useStreamRealtyClientCheckSubscription__
+ *
+ * To run a query within a React component, call `useStreamRealtyClientCheckSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamRealtyClientCheckSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamRealtyClientCheckSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamRealtyClientCheckSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamRealtyClientCheckSubscription,
+    StreamRealtyClientCheckSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamRealtyClientCheckSubscription,
+    StreamRealtyClientCheckSubscriptionVariables
+  >(StreamRealtyClientCheckDocument, baseOptions)
+}
+export type StreamRealtyClientCheckSubscriptionHookResult = ReturnType<
+  typeof useStreamRealtyClientCheckSubscription
+>
+export type StreamRealtyClientCheckSubscriptionResult = Apollo.SubscriptionResult<
+  StreamRealtyClientCheckSubscription
+>
 export const InitRealtiesOfClientDocument = gql`
   query InitRealtiesOfClient($username: String!, $clientId: uuid!) {
     realty(

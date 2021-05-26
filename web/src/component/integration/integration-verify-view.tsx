@@ -4,11 +4,16 @@ import { Button, Card, CardContent, CardHeader, Typography } from "@material-ui/
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
-import { KooptianRealties, useRealtyStream } from "../../lib/data/realty-ops"
+import {
+  KooptianRealties,
+  RealtyClientCheck,
+  useRealtyClientCheckStream,
+  useRealtyStream,
+} from "../../lib/data/realty-ops"
 import { UnownedRealtiesView } from "../realties/realties-view"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
-import RealtyComposite, { toRealtyComposite } from "../../entity/realty-composite"
+import RealtyComposite from "../../entity/realty-composite"
 import { useKooptian } from "../../lib/auth/auth-context"
 import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 import { getRealties } from "../../lib/ktg/ktg-realty"
@@ -24,13 +29,10 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
   const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
-  const { data: realtyData } = useRealtyStream("NOT_FOR_INVOICES")
+  const { data: realtyData } = useRealtyClientCheckStream()
   const meta = RealtyCompositeRenderMeta.create()
-  const realtiesMissingClients: readonly RealtyComposite[] = (
-    realtyData?.realties.filter((r) => !r.realty.archived && !r.client) || []
-  ).map((r) => {
-    return toRealtyComposite(r.realty, r.client, meta)
-  })
+  const realtiesMissingClients: RealtyClientCheck["realties"] =
+    realtyData?.realties.filter((r) => !r.client_id) || []
   const complete = !!realtyData && !realtiesMissingClients.length
   const kooptian = useKooptian()
   const loading =
@@ -38,12 +40,14 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
     !defaultBookingValuation ||
     !defaultDisbursementValuation ||
     !defaultChargebackValuation
-  useLoadingEffect("integration-verify-view", loading, [
-    loadingImports,
-    defaultBookingValuation,
-    defaultDisbursementValuation,
-    defaultChargebackValuation,
-  ])
+  if (!asSettings) {
+    useLoadingEffect("integration-verify-view", loading, [
+      loadingImports,
+      defaultBookingValuation,
+      defaultDisbursementValuation,
+      defaultChargebackValuation,
+    ])
+  }
 
   const numMissing = realtiesMissingClients.length
   if (loading || !realtyData || !kooptian) {
@@ -86,15 +90,17 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             {numMissing ? (
               <UnownedRealtiesView />
             ) : (
-              <EntityView<RealtyComposite, KooptianRealties>
-                useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
-                getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !!r.client)}
-                fields={["name", "client"]}
-                meta={meta}
-                embed
-                untitled
-                onRowClick={() => undefined}
-              />
+              !asSettings && (
+                <EntityView<RealtyComposite, KooptianRealties>
+                  useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
+                  getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !!r.client)}
+                  fields={["name", "client"]}
+                  meta={meta}
+                  embed
+                  untitled
+                  onRowClick={() => undefined}
+                />
+              )
             )}
             <Gh>
               {!asSettings && (

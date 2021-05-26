@@ -1,6 +1,11 @@
 import { gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
-import { InitRealtiesOfClientQuery, InitRealtiesQuery } from "../../generated/graphql"
+import {
+  InitRealtiesOfClientQuery,
+  InitRealtiesQuery,
+  InitRealtyClientCheckQuery,
+  RealtyBoolExp,
+} from "../../generated/graphql"
 import Client from "../../entity/client"
 import Realty from "../../entity/realty"
 import Booking from "../../entity/booking"
@@ -11,8 +16,8 @@ import { realtyFromKtg } from "./transform/realty-transform"
 import { useStream } from "./data-ops"
 
 const INIT_REALTIES = gql`
-  query InitRealties($username: String!) {
-    realty(where: { kooptian: { username: { _eq: $username } } }) {
+  query InitRealties($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       id
       address
       name
@@ -67,8 +72,8 @@ const INIT_REALTIES = gql`
 `
 
 const STREAM_REALTIES = gql`
-  subscription StreamRealties($username: String!) {
-    realty(where: { kooptian: { username: { _eq: $username } } }) {
+  subscription StreamRealties($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       id
       address
       name
@@ -118,6 +123,21 @@ const STREAM_REALTIES = gql`
           blob
         }
       }
+    }
+  }
+`
+
+const INIT_REALTY_CLIENT_CHECK = gql`
+  query InitRealtyClientCheck($username: String!) {
+    realty(where: { archived: { _eq: false }, kooptian: { username: { _eq: $username } } }) {
+      client_id
+    }
+  }
+`
+const STREAM_REALTY_CLIENT_CHECK = gql`
+  subscription StreamRealtyClientCheck($username: String!) {
+    realty(where: { archived: { _eq: false }, kooptian: { username: { _eq: $username } } }) {
+      client_id
     }
   }
 `
@@ -322,22 +342,38 @@ export const useRealtyStreamOfClient = (
   }
 }
 
+export type RealtyClientCheck = { readonly realties: InitRealtyClientCheckQuery["realty"] }
+
+export const useRealtyClientCheckStream = (): KtgResult<RealtyClientCheck> => {
+  return useStream<InitRealtyClientCheckQuery, RealtyClientCheck>(
+    "realty_client_check",
+    INIT_REALTY_CLIENT_CHECK,
+    STREAM_REALTY_CLIENT_CHECK,
+    (data) => ({
+      realties: data.realty,
+    })
+  )
+}
+
 /**
  * @param iUnderstandThisIs a reminder that invoices normally need to rely on *versioned* realty
  * data rather than the latest realty data
+ * @param where an optional filter
  */
 export const useRealtyStream = (
-  iUnderstandThisIs: "NOT_FOR_INVOICES" | "AN_EXCEPTION_TO_THE_INVOICES_RULE"
+  iUnderstandThisIs: "NOT_FOR_INVOICES" | "AN_EXCEPTION_TO_THE_INVOICES_RULE",
+  where: RealtyBoolExp = {}
 ): KtgResult<KooptianRealties> => {
   if (iUnderstandThisIs === "NOT_FOR_INVOICES") {
     if (process.browser && window.location.pathname.indexOf("invoice") >= 0) {
       console.warn("using realty stream on an invoice page;", iUnderstandThisIs)
     }
   }
-  return useStream<InitRealtiesQuery, KooptianRealties>(
+  return useStream<InitRealtiesQuery, KooptianRealties, { where: RealtyBoolExp }>(
     "all_realties",
     INIT_REALTIES,
     STREAM_REALTIES,
-    mapToRealties
+    mapToRealties,
+    { where }
   )
 }

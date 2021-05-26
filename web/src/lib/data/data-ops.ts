@@ -1,12 +1,12 @@
 import { Omit } from "@material-ui/core"
 import { TypedDocumentNode, useMutation, useQuery } from "@apollo/client"
-import { KtgResult } from "../ktg/ktg"
+import { NamedKtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { useEffect, useState } from "react"
-import { be } from "../nulls"
 import JsonSafe from "../json-safe"
 import Kooptian from "../../entity/kooptian"
+import { IS_DEV } from "../env/env"
 
 // According to apollographql.com/docs/angular/features/subscriptions/#when-to-use-subscriptions, we
 // should not be using a subscription by itself. "In most cases, intermittent polling or manual
@@ -28,14 +28,15 @@ export const useStream = <
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
     transform: (data: InitQuery, kooptian: Kooptian) => T,
     variables?: Omit<V, "username">
-  ): KtgResult<T> => {
+  ): NamedKtgResult<T> => {
   if (!process.browser) {
-    return { loading: true }
+    return { name, loading: true }
   }
-  const { kooptian } = useAuth()
+  const { kooptian, ktg } = useAuth()
   if (!kooptian) {
-    return { loading: false, error: NOT_SIGNED_IN }
+    return { name, loading: false, error: NOT_SIGNED_IN }
   }
+  const [everHadData, setEverHadData] = useState(false)
   const [subscribed, setSubscribed] = useState(false)
   const { username } = kooptian
   const variablesToUse = ({ username, ...variables } as unknown) as V & { username: string }
@@ -44,8 +45,27 @@ export const useStream = <
     V & { username: string }
   >(init, { variables: variablesToUse, fetchPolicy: "cache-first" })
   useEffect(() => {
+    if (!everHadData && !!info) {
+      setEverHadData(true)
+    }
+    if (IS_DEV && everHadData && !info) {
+      console.warn(`previously had data for ${name}, now don't:`, { info, error, loading })
+    }
+  }, [info])
+  useEffect(() => {
     if (subscribed) {
       return
+    }
+    if (IS_DEV && name === "prefs" && ktg) {
+      ktg.cache.watch({
+        id: name,
+        variables: variablesToUse,
+        query: init,
+        callback: (diff) => {
+          console.log(`${name} diff detected:`, diff)
+        },
+        optimistic: true,
+      })
     }
     console.log(`subscribing to ${name} stream`)
     subscribeToMore<SubscriptionFor<InitQuery>, V & { username: string }>({
@@ -65,17 +85,17 @@ export const useStream = <
     setSubscribed(true)
   }, [subscribed])
   if (error) {
-    return { error, loading: false }
+    return { name, error, loading: false }
   }
   if (loading) {
-    return { error, loading }
+    return { name, error, loading }
   }
   if (!info) {
-    console.warn(`it's weird that data (${name}) would be ${info} with`, { error, loading })
-    return { loading: true }
+    // maybe this happens when the query is initiated for the very first time?
+    return { name, loading: true }
   }
   const data = transform(info, kooptian)
-  return { data, error, loading }
+  return { name, data, error, loading }
 }
 
 type UpdateVars<T> = { kooptian_id?: string; username?: string; value: T }

@@ -57,21 +57,23 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           : undefined
   )
   console.log("default direction:", defaultDirection)
-  useLoadingEffect(
-    "integration-accounting-view",
-    loadingImport ||
-      !defaultBookingValuation ||
-      !defaultDisbursementValuation ||
-      !defaultChargebackValuation ||
-      !prefs,
-    [
-      loadingImport,
-      defaultBookingValuation,
-      defaultDisbursementValuation,
-      defaultChargebackValuation,
-      prefs,
-    ]
-  )
+  if (firstTime) {
+    useLoadingEffect(
+      "integration-accounting-view",
+      loadingImport ||
+        !defaultBookingValuation ||
+        !defaultDisbursementValuation ||
+        !defaultChargebackValuation ||
+        !prefs,
+      [
+        loadingImport,
+        defaultBookingValuation,
+        defaultDisbursementValuation,
+        defaultChargebackValuation,
+        prefs,
+      ]
+    )
+  }
   const computeDirection = (hasChargeback: boolean, hasDisbursement: boolean) => {
     return hasChargeback && hasDisbursement
       ? "both"

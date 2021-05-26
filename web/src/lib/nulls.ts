@@ -1,6 +1,6 @@
-export const be = <T>(value?: T | null | undefined): T => {
+export const be = <T>(value: T | null | undefined, desc?: string): T => {
   if (value === null || value === undefined) {
-    throw new Error("not present")
+    throw new Error(`not present${desc ? ": " + desc : ""}`)
   }
   return value
 }

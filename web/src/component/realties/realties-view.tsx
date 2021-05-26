@@ -66,7 +66,10 @@ const getInitialState = (clientData: KooptianClients | undefined) => {
 }
 export const UnownedRealtiesView: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data: dataRealties } = useRealtyStream("NOT_FOR_INVOICES")
+  const { data: dataRealties } = useRealtyStream("NOT_FOR_INVOICES", {
+    archived: { _eq: false },
+    client_id: { _is_null: true },
+  })
   if (!dataRealties) {
     return <span />
   }
@@ -93,7 +96,12 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
     <EntityView<RealtyComposite, KooptianRealties, RealtyComposite, HideShowState>
       untitled
       embed
-      useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
+      useStream={() =>
+        useRealtyStream("NOT_FOR_INVOICES", {
+          archived: { _eq: false },
+          client_id: { _is_null: true },
+        })
+      }
       getEntities={(d) => getRealties(d, meta)?.filter((r) => !r.archived && !r.client)}
       fields={["name", "client"]}
       meta={meta}
