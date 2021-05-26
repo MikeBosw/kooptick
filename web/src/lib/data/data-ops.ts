@@ -70,7 +70,10 @@ export const useStream = <
   if (loading) {
     return { error, loading }
   }
-  const data = transform(be(info), kooptian)
+  if (!info) {
+    return { loading: true }
+  }
+  const data = transform(info, kooptian)
   return { data, error, loading }
 }
 
