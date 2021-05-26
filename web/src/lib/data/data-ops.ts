@@ -71,6 +71,7 @@ export const useStream = <
     return { error, loading }
   }
   if (!info) {
+    console.warn(`it's weird that data (${name}) would be ${info} with`, { error, loading })
     return { loading: true }
   }
   const data = transform(info, kooptian)

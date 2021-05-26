@@ -1,5 +1,5 @@
 import React from "react"
-import { useHeavyImportStream } from "../../lib/data/integration-ops"
+import { useImportStream } from "../../lib/data/integration-ops"
 import { Button, Card, CardContent, CardHeader, Typography } from "@material-ui/core"
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
@@ -18,7 +18,7 @@ import RealtyCompositeRenderMeta from "../entity-render/realty-render"
 export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boolean }> = ({
   asSettings,
 }) => {
-  const { data, loading: loadingImports } = useHeavyImportStream()
+  const { data, loading: loadingImports } = useImportStream()
   const router = useLoadingRouterWithLoadingKey("integration-verify-view-to-next-onboard-phase")
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
@@ -52,7 +52,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   if (asSettings && numMissing === 0) {
     return <span />
   }
-  const unstarted = !loading && !data?.import?.state
+  const unstarted = !loading && !data?.import
   const subheader = asSettings ? "" : "Step 2 out of 3"
 
   return (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useHeavyImportStream } from "../../lib/data/integration-ops"
+import { useImportStream } from "../../lib/data/integration-ops"
 import {
   Accordion,
   AccordionDetails,
@@ -30,7 +30,7 @@ import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boolean }> = ({
   firstTime,
 }) => {
-  const { data, loading: loadingImport } = useHeavyImportStream()
+  const { data, loading: loadingImport } = useImportStream()
   const { goToRoute } = useLoadingRouterWithLoadingKey(
     "integration-accounting-page-to-dashboard-page"
   )
@@ -95,7 +95,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   if (!prefs) {
     return <span />
   }
-  const unstarted = !loadingImport && !data?.import?.state
+  const unstarted = !loadingImport && !data?.import
   const onExpand = (view: "invoice" | "bookings", expanded: boolean) => {
     if (view === "invoice") {
       setInvoiceExpanded(expanded)
