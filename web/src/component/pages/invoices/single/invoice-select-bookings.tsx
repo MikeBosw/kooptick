@@ -10,6 +10,7 @@ import {
   AccordionSummary,
   FormControl,
   FormControlLabel,
+  LinearProgress,
   Radio,
   RadioGroup,
   TextField,
@@ -98,7 +99,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     !prefs ||
     !defaultValuation
   ) {
-    console.log("invoice-select-bookings: not ready:", {
+    console.log("invoice-select-bookings not ready; 1 or more of these are falsey:", {
       realtyStream,
       invoice,
       defaultRealtyBookings,
@@ -106,7 +107,11 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       prefs,
       defaultValuation,
     })
-    return <span />
+    return (
+      <Gv>
+        <LinearProgress variant="indeterminate" />
+      </Gv>
+    )
   }
   const onSaveClick = (selection: readonly Booking[]) => {
     setSelection(selection)
@@ -135,57 +140,68 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     <Accordion elevation={0} expanded={show}>
       <AccordionSummary className={stylez.zero} />
       <AccordionDetails>
-        <Gv>
-          {realtiesBelonging.length > 1 && (
-            <Autocomplete
-              renderInput={(props) => (
-                <TextField {...props} label={"Property"} variant={"outlined"} />
+        {!isReady(realtyStream) ||
+        !invoice ||
+        !defaultRealtyBookings ||
+        !realtySelection ||
+        !prefs ||
+        !defaultValuation ? (
+            <Gv>
+              <LinearProgress variant="indeterminate" />
+            </Gv>
+          ) : (
+            <Gv>
+              {realtiesBelonging.length > 1 && (
+                <Autocomplete
+                  renderInput={(props) => (
+                    <TextField {...props} label={"Property"} variant={"outlined"} />
+                  )}
+                  options={[...realtiesBelonging]}
+                  getOptionLabel={(r) => r.realty.name}
+                  getOptionSelected={(r) => r.realty.id === realtySelection.realty.id}
+                  blurOnSelect
+                  value={realtySelection}
+                  onChange={(_, value) => setRealtyBookings(value)}
+                  disableClearable
+                />
               )}
-              options={[...realtiesBelonging]}
-              getOptionLabel={(r) => r.realty.name}
-              getOptionSelected={(r) => r.realty.id === realtySelection.realty.id}
-              blurOnSelect
-              value={realtySelection}
-              onChange={(_, value) => setRealtyBookings(value)}
-              disableClearable
-            />
+              <Gh>
+                <FormControl component="fieldset">
+                  <RadioGroup row>
+                    <FormControlLabel
+                      control={
+                        <Radio onClick={showCancellations} checked={statusFilter === "normal"} />
+                      }
+                      label={"Non-Cancellations"}
+                    />
+                    <FormControlLabel
+                      control={
+                        <Radio onClick={hideCancellations} checked={statusFilter === "cancel"} />
+                      }
+                      label={"Cancellations"}
+                    />
+                  </RadioGroup>
+                </FormControl>
+              </Gh>
+              <EntitySelectByDate
+                filterOn={"start"}
+                meta={BookingRenderMeta.builder()
+                  .withRender("status", (s, booking) =>
+                    isCancellation(booking)
+                      ? "Canceled"
+                      : toSentenceCase(s.toLocaleLowerCase().replaceAll("_", " "))
+                  )
+                  .build()}
+                fields={["range", "guest", "status"]}
+                entities={bookings}
+                onSave={onSaveClick}
+                onCancel={onCancelClick}
+                isSaving={shouldSave}
+                verb={persistedSelection.length ? "add" : "include"}
+                obscured={!show}
+              />
+            </Gv>
           )}
-          <Gh>
-            <FormControl component="fieldset">
-              <RadioGroup row>
-                <FormControlLabel
-                  control={
-                    <Radio onClick={showCancellations} checked={statusFilter === "normal"} />
-                  }
-                  label={"Non-Cancellations"}
-                />
-                <FormControlLabel
-                  control={
-                    <Radio onClick={hideCancellations} checked={statusFilter === "cancel"} />
-                  }
-                  label={"Cancellations"}
-                />
-              </RadioGroup>
-            </FormControl>
-          </Gh>
-          <EntitySelectByDate
-            filterOn={"start"}
-            meta={BookingRenderMeta.builder()
-              .withRender("status", (s, booking) =>
-                isCancellation(booking)
-                  ? "Canceled"
-                  : toSentenceCase(s.toLocaleLowerCase().replaceAll("_", " "))
-              )
-              .build()}
-            fields={["range", "guest", "status"]}
-            entities={bookings}
-            onSave={onSaveClick}
-            onCancel={onCancelClick}
-            isSaving={shouldSave}
-            verb={persistedSelection.length ? "add" : "include"}
-            obscured={!show}
-          />
-        </Gv>
       </AccordionDetails>
     </Accordion>
   )

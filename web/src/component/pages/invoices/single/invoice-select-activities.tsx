@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   FormHelperText,
+  LinearProgress,
   TextField,
   Typography,
 } from "@material-ui/core"
@@ -22,7 +23,6 @@ import Gh from "../../../grid/gh"
 import ContainedTextButton from "../../../contained-text-button"
 import ActivityEditor, { renderActivity } from "../../../activity-editor/activity-editor"
 import { useActivityBases, useCreateActivityBase } from "../../../../lib/data/activity-ops"
-import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import uuid4 from "../../../../lib/uuid4"
@@ -67,13 +67,12 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const [needsReset, setNeedsReset] = useState(true)
   const [needsSelect, setNeedsSelect] = useState(false)
   const kooptian = useKooptian()
-  const { data: activityBasesUnfiltered, loading } = useActivityBases()
+  const { data: activityBasesUnfiltered } = useActivityBases()
   const createActivityBase = useCreateActivityBase(kooptian)
   const updateInvoice = useUpdateInvoice()
   const [creatingActivity, setCreatingActivity] = useState(false)
   const [realtySelection, setRealtySelection] = useState<Realty>()
   const { alerter } = useAlerts()
-  useLoadingEffect("invoice-select-activities", loading, [loading])
   useEffect(() => {
     if (show) {
       if (!needsReset) {
@@ -104,13 +103,12 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   }, [needsSelect])
 
   if (!realties || !activity || !activityRendered || !clientRealties) {
-    console.log("waiting for one or more of:", {
+    console.log("invoice-select-activities not ready; 1 or more of these are falsey:", {
       realties,
       activity,
       activityRendered,
       clientRealties,
     })
-    return <span />
   }
   const activityBaseMeta = ActivityBaseMeta.create()
   const activityBases = activityBasesUnfiltered?.filter(
@@ -162,81 +160,89 @@ const InvoiceSelectActivities: React.FunctionComponent<{
         <Gv>
           <Card variant={"outlined"} style={{ width: "100%" }}>
             <CardContent>
-              <Gv spacious>
-                {clientRealties.length && (
-                  <Autocomplete
-                    renderInput={(props) => (
-                      <TextField {...props} label={"Property"} variant={"outlined"} />
-                    )}
-                    options={[...clientRealties]}
-                    getOptionLabel={(r) => r.name}
-                    getOptionSelected={(r) => r.id === realtySelection?.id}
-                    blurOnSelect
-                    value={realtySelection || clientRealties.first()}
-                    onChange={(_, value) => setRealtySelection(value)}
-                    disableClearable
-                  />
-                )}
-                <Gh spread>
-                  <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
-                    {activity.name ? `Adding "${activity.name}"` : "Add Line Item"}
-                  </Typography>
-                  <Gh right>
-                    <ContainedTextButton
-                      color={"secondary"}
-                      onClick={add}
-                      disabled={creatingActivity}
-                    >
-                      Save
-                    </ContainedTextButton>
-                    <ContainedTextButton
-                      color={"primary"}
-                      onClick={cancel}
-                      disabled={creatingActivity}
-                    >
-                      Cancel
-                    </ContainedTextButton>
+              {!realties || !activity || !activityRendered || !clientRealties ? (
+                <Gv spacious>
+                  <LinearProgress variant="indeterminate" />
+                </Gv>
+              ) : (
+                <Gv spacious>
+                  {clientRealties.length && (
+                    <Autocomplete
+                      renderInput={(props) => (
+                        <TextField {...props} label={"Property"} variant={"outlined"} />
+                      )}
+                      options={[...clientRealties]}
+                      getOptionLabel={(r) => r.name}
+                      getOptionSelected={(r) => r.id === realtySelection?.id}
+                      blurOnSelect
+                      value={realtySelection || clientRealties.first()}
+                      onChange={(_, value) => setRealtySelection(value)}
+                      disableClearable
+                    />
+                  )}
+                  <Gh spread>
+                    <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                      {activity.name ? `Adding "${activity.name}"` : "Add Line Item"}
+                    </Typography>
+                    <Gh right>
+                      <ContainedTextButton
+                        color={"secondary"}
+                        onClick={add}
+                        disabled={creatingActivity}
+                      >
+                        Save
+                      </ContainedTextButton>
+                      <ContainedTextButton
+                        color={"primary"}
+                        onClick={cancel}
+                        disabled={creatingActivity}
+                      >
+                        Cancel
+                      </ContainedTextButton>
+                    </Gh>
                   </Gh>
-                </Gh>
-                <span />
-                <ActivityEditor
-                  activity={activity}
-                  setActivity={setActivity}
-                  activityRendered={activityRendered}
-                  setActivityRendered={setActivityRendered}
-                  nameRef={nameRef}
-                />
-                <FormHelperText>{"Tip: the \"Client Owes\" amount can be negative."}</FormHelperText>
-                {(activityBases?.length || undefined) && (
-                  <Gh>{"To reuse a past item, select it here."}</Gh>
-                )}
-                <EntitySelect
-                  meta={ActivityBaseMeta.create()}
-                  fields={["name", "costCents"]}
-                  entities={activityBases || []}
-                  onSave={(selections) => {
-                    const activityBase: ActivityBase = be(selections[0])
-                    const activityFields: {
-                      [k in keyof ActivityComposite]?: ActivityComposite[k]
-                    } = {
-                      name: activityBase.name,
-                      details: activityBase.details,
-                      costCents: activityBase.costCents,
-                    }
-                    const newActivity = { ...activity, ...activityFields }
-                    setActivity(newActivity)
-                    setActivityRendered(renderActivity(newActivity))
-                    const nameInput = nameRef.current
-                    if (nameInput) {
-                      nameInput.select()
-                    }
-                    setNeedsSelect(true)
-                  }}
-                  isSaving={false}
-                  obscured={!show}
-                  minimalist
-                />
-              </Gv>
+                  <span />
+                  <ActivityEditor
+                    activity={activity}
+                    setActivity={setActivity}
+                    activityRendered={activityRendered}
+                    setActivityRendered={setActivityRendered}
+                    nameRef={nameRef}
+                  />
+                  <FormHelperText>
+                    {"Tip: the \"Client Owes\" amount can be negative."}
+                  </FormHelperText>
+                  {(activityBases?.length || undefined) && (
+                    <Gh>{"To reuse a past item, select it here."}</Gh>
+                  )}
+                  <EntitySelect
+                    meta={ActivityBaseMeta.create()}
+                    fields={["name", "costCents"]}
+                    entities={activityBases || []}
+                    onSave={(selections) => {
+                      const activityBase: ActivityBase = be(selections[0])
+                      const activityFields: {
+                        [k in keyof ActivityComposite]?: ActivityComposite[k]
+                      } = {
+                        name: activityBase.name,
+                        details: activityBase.details,
+                        costCents: activityBase.costCents,
+                      }
+                      const newActivity = { ...activity, ...activityFields }
+                      setActivity(newActivity)
+                      setActivityRendered(renderActivity(newActivity))
+                      const nameInput = nameRef.current
+                      if (nameInput) {
+                        nameInput.select()
+                      }
+                      setNeedsSelect(true)
+                    }}
+                    isSaving={false}
+                    obscured={!show}
+                    minimalist
+                  />
+                </Gv>
+              )}
             </CardContent>
           </Card>
         </Gv>
