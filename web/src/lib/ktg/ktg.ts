@@ -18,10 +18,14 @@ import { onError } from "@apollo/client/link/error"
 import { ServerError } from "@apollo/client/link/utils"
 import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
+import { LocalStorageWrapper, persistCacheSync } from "apollo3-cache-persist"
+import { Cookies } from "../cookies"
 
 export type KtgState = { ktg: KtgClient }
 
 export type KtgClient = ApolloClient<NormalizedCacheObject>
+
+const USE_LOCAL_STORAGE_CACHE = "use_local_storage_cache"
 
 // This prevents the client from reinitializing between page transitions.
 let globalApolloClient: KtgClient | undefined
@@ -185,6 +189,13 @@ export const getOrCreateKtgClient = (
       },
     },
   })
+  if (process.browser && Cookies.get(USE_LOCAL_STORAGE_CACHE) === "yes") {
+    persistCacheSync({
+      cache,
+      storage: new LocalStorageWrapper(window.localStorage),
+      debounce: 10000,
+    })
+  }
   const ktg = new ApolloClient({
     ssrMode,
     link: createLink(accessToken, onAuthError),
