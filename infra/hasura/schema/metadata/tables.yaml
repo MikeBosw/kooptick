@@ -1182,6 +1182,57 @@
           invoice_id: id
 - table:
     schema: public
+    name: invoice_email
+  object_relationships:
+  - name: invoice
+    using:
+      foreign_key_constraint_on: invoice_id
+  - name: invoice_version
+    using:
+      manual_configuration:
+        remote_table:
+          schema: public
+          name: invoice_revision
+        column_mapping:
+          invoice_revision: revision
+          invoice_id: id
+  insert_permissions:
+  - role: kooptian
+    permission:
+      check:
+        invoice_version:
+          client:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+      columns:
+      - batch_id
+      - id
+      - invoice_id
+      - invoice_revision
+      backend_only: false
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - id
+      - invoice_id
+      - invoice_revision
+      - when_requested
+      - when_acked
+      - when_succeeded
+      - when_failed
+      - error_remark
+      - rejection_remark
+      - batch_id
+      filter:
+        invoice_version:
+          client:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+- table:
+    schema: public
     name: invoice_revision
   object_relationships:
   - name: client

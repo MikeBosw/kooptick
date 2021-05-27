@@ -9004,6 +9004,377 @@ export enum InvoiceConstraint {
   InvoicePkey = "invoice_pkey",
 }
 
+/**
+ * The RWH (RPC watering hole) for emailing of invoice PDFs to clients.
+ *
+ *
+ * columns and relationships of "invoice_email"
+ */
+export type InvoiceEmail = {
+  readonly __typename?: "invoice_email"
+  readonly batch_id: Scalars["uuid"]
+  readonly error_remark?: Maybe<Scalars["String"]>
+  readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly invoice: Invoice
+  readonly invoice_id: Scalars["uuid"]
+  readonly invoice_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly invoice_version?: Maybe<InvoiceRevision>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly when_acked?: Maybe<Scalars["timestamptz"]>
+  readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested: Scalars["timestamptz"]
+  readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregated selection of "invoice_email" */
+export type InvoiceEmailAggregate = {
+  readonly __typename?: "invoice_email_aggregate"
+  readonly aggregate?: Maybe<InvoiceEmailAggregateFields>
+  readonly nodes: ReadonlyArray<InvoiceEmail>
+}
+
+/** aggregate fields of "invoice_email" */
+export type InvoiceEmailAggregateFields = {
+  readonly __typename?: "invoice_email_aggregate_fields"
+  readonly avg?: Maybe<InvoiceEmailAvgFields>
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<InvoiceEmailMaxFields>
+  readonly min?: Maybe<InvoiceEmailMinFields>
+  readonly stddev?: Maybe<InvoiceEmailStddevFields>
+  readonly stddev_pop?: Maybe<InvoiceEmailStddevPopFields>
+  readonly stddev_samp?: Maybe<InvoiceEmailStddevSampFields>
+  readonly sum?: Maybe<InvoiceEmailSumFields>
+  readonly var_pop?: Maybe<InvoiceEmailVarPopFields>
+  readonly var_samp?: Maybe<InvoiceEmailVarSampFields>
+  readonly variance?: Maybe<InvoiceEmailVarianceFields>
+}
+
+/** aggregate fields of "invoice_email" */
+export type InvoiceEmailAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "invoice_email" */
+export type InvoiceEmailAggregateOrderBy = {
+  readonly avg?: Maybe<InvoiceEmailAvgOrderBy>
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<InvoiceEmailMaxOrderBy>
+  readonly min?: Maybe<InvoiceEmailMinOrderBy>
+  readonly stddev?: Maybe<InvoiceEmailStddevOrderBy>
+  readonly stddev_pop?: Maybe<InvoiceEmailStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<InvoiceEmailStddevSampOrderBy>
+  readonly sum?: Maybe<InvoiceEmailSumOrderBy>
+  readonly var_pop?: Maybe<InvoiceEmailVarPopOrderBy>
+  readonly var_samp?: Maybe<InvoiceEmailVarSampOrderBy>
+  readonly variance?: Maybe<InvoiceEmailVarianceOrderBy>
+}
+
+/** input type for inserting array relation for remote table "invoice_email" */
+export type InvoiceEmailArrRelInsertInput = {
+  readonly data: ReadonlyArray<InvoiceEmailInsertInput>
+  readonly on_conflict?: Maybe<InvoiceEmailOnConflict>
+}
+
+/** aggregate avg on columns */
+export type InvoiceEmailAvgFields = {
+  readonly __typename?: "invoice_email_avg_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "invoice_email" */
+export type InvoiceEmailAvgOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** Boolean expression to filter rows from the table "invoice_email". All fields are combined with a logical 'AND'. */
+export type InvoiceEmailBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<InvoiceEmailBoolExp>>>
+  readonly _not?: Maybe<InvoiceEmailBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<InvoiceEmailBoolExp>>>
+  readonly batch_id?: Maybe<UuidComparisonExp>
+  readonly error_remark?: Maybe<StringComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly invoice?: Maybe<InvoiceBoolExp>
+  readonly invoice_id?: Maybe<UuidComparisonExp>
+  readonly invoice_revision?: Maybe<IntComparisonExp>
+  readonly invoice_version?: Maybe<InvoiceRevisionBoolExp>
+  readonly rejection_remark?: Maybe<StringComparisonExp>
+  readonly when_acked?: Maybe<TimestamptzComparisonExp>
+  readonly when_failed?: Maybe<TimestamptzComparisonExp>
+  readonly when_requested?: Maybe<TimestamptzComparisonExp>
+  readonly when_succeeded?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "invoice_email" */
+export enum InvoiceEmailConstraint {
+  /** unique or primary key constraint */
+  InvoiceEmailPkey = "invoice_email_pkey",
+}
+
+/** input type for incrementing integer column in table "invoice_email" */
+export type InvoiceEmailIncInput = {
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "invoice_email" */
+export type InvoiceEmailInsertInput = {
+  readonly batch_id?: Maybe<Scalars["uuid"]>
+  readonly error_remark?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice?: Maybe<InvoiceObjRelInsertInput>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  readonly invoice_version?: Maybe<InvoiceRevisionObjRelInsertInput>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly when_acked?: Maybe<Scalars["timestamptz"]>
+  readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type InvoiceEmailMaxFields = {
+  readonly __typename?: "invoice_email_max_fields"
+  readonly batch_id?: Maybe<Scalars["uuid"]>
+  readonly error_remark?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly when_acked?: Maybe<Scalars["timestamptz"]>
+  readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by max() on columns of table "invoice_email" */
+export type InvoiceEmailMaxOrderBy = {
+  readonly batch_id?: Maybe<OrderBy>
+  readonly error_remark?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly invoice_id?: Maybe<OrderBy>
+  readonly invoice_revision?: Maybe<OrderBy>
+  readonly rejection_remark?: Maybe<OrderBy>
+  readonly when_acked?: Maybe<OrderBy>
+  readonly when_failed?: Maybe<OrderBy>
+  readonly when_requested?: Maybe<OrderBy>
+  readonly when_succeeded?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type InvoiceEmailMinFields = {
+  readonly __typename?: "invoice_email_min_fields"
+  readonly batch_id?: Maybe<Scalars["uuid"]>
+  readonly error_remark?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly when_acked?: Maybe<Scalars["timestamptz"]>
+  readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by min() on columns of table "invoice_email" */
+export type InvoiceEmailMinOrderBy = {
+  readonly batch_id?: Maybe<OrderBy>
+  readonly error_remark?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly invoice_id?: Maybe<OrderBy>
+  readonly invoice_revision?: Maybe<OrderBy>
+  readonly rejection_remark?: Maybe<OrderBy>
+  readonly when_acked?: Maybe<OrderBy>
+  readonly when_failed?: Maybe<OrderBy>
+  readonly when_requested?: Maybe<OrderBy>
+  readonly when_succeeded?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "invoice_email" */
+export type InvoiceEmailMutationResponse = {
+  readonly __typename?: "invoice_email_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<InvoiceEmail>
+}
+
+/** input type for inserting object relation for remote table "invoice_email" */
+export type InvoiceEmailObjRelInsertInput = {
+  readonly data: InvoiceEmailInsertInput
+  readonly on_conflict?: Maybe<InvoiceEmailOnConflict>
+}
+
+/** on conflict condition type for table "invoice_email" */
+export type InvoiceEmailOnConflict = {
+  readonly constraint: InvoiceEmailConstraint
+  readonly update_columns: ReadonlyArray<InvoiceEmailUpdateColumn>
+  readonly where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/** ordering options when selecting data from "invoice_email" */
+export type InvoiceEmailOrderBy = {
+  readonly batch_id?: Maybe<OrderBy>
+  readonly error_remark?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly invoice?: Maybe<InvoiceOrderBy>
+  readonly invoice_id?: Maybe<OrderBy>
+  readonly invoice_revision?: Maybe<OrderBy>
+  readonly invoice_version?: Maybe<InvoiceRevisionOrderBy>
+  readonly rejection_remark?: Maybe<OrderBy>
+  readonly when_acked?: Maybe<OrderBy>
+  readonly when_failed?: Maybe<OrderBy>
+  readonly when_requested?: Maybe<OrderBy>
+  readonly when_succeeded?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "invoice_email" */
+export type InvoiceEmailPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** select columns of table "invoice_email" */
+export enum InvoiceEmailSelectColumn {
+  /** column name */
+  BatchId = "batch_id",
+  /** column name */
+  ErrorRemark = "error_remark",
+  /** column name */
+  Id = "id",
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  InvoiceRevision = "invoice_revision",
+  /** column name */
+  RejectionRemark = "rejection_remark",
+  /** column name */
+  WhenAcked = "when_acked",
+  /** column name */
+  WhenFailed = "when_failed",
+  /** column name */
+  WhenRequested = "when_requested",
+  /** column name */
+  WhenSucceeded = "when_succeeded",
+}
+
+/** input type for updating data in table "invoice_email" */
+export type InvoiceEmailSetInput = {
+  readonly batch_id?: Maybe<Scalars["uuid"]>
+  readonly error_remark?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly when_acked?: Maybe<Scalars["timestamptz"]>
+  readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate stddev on columns */
+export type InvoiceEmailStddevFields = {
+  readonly __typename?: "invoice_email_stddev_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "invoice_email" */
+export type InvoiceEmailStddevOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type InvoiceEmailStddevPopFields = {
+  readonly __typename?: "invoice_email_stddev_pop_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "invoice_email" */
+export type InvoiceEmailStddevPopOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type InvoiceEmailStddevSampFields = {
+  readonly __typename?: "invoice_email_stddev_samp_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "invoice_email" */
+export type InvoiceEmailStddevSampOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type InvoiceEmailSumFields = {
+  readonly __typename?: "invoice_email_sum_fields"
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "invoice_email" */
+export type InvoiceEmailSumOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** update columns of table "invoice_email" */
+export enum InvoiceEmailUpdateColumn {
+  /** column name */
+  BatchId = "batch_id",
+  /** column name */
+  ErrorRemark = "error_remark",
+  /** column name */
+  Id = "id",
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  InvoiceRevision = "invoice_revision",
+  /** column name */
+  RejectionRemark = "rejection_remark",
+  /** column name */
+  WhenAcked = "when_acked",
+  /** column name */
+  WhenFailed = "when_failed",
+  /** column name */
+  WhenRequested = "when_requested",
+  /** column name */
+  WhenSucceeded = "when_succeeded",
+}
+
+/** aggregate var_pop on columns */
+export type InvoiceEmailVarPopFields = {
+  readonly __typename?: "invoice_email_var_pop_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_pop() on columns of table "invoice_email" */
+export type InvoiceEmailVarPopOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** aggregate var_samp on columns */
+export type InvoiceEmailVarSampFields = {
+  readonly __typename?: "invoice_email_var_samp_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_samp() on columns of table "invoice_email" */
+export type InvoiceEmailVarSampOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
+/** aggregate variance on columns */
+export type InvoiceEmailVarianceFields = {
+  readonly __typename?: "invoice_email_variance_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** order by variance() on columns of table "invoice_email" */
+export type InvoiceEmailVarianceOrderBy = {
+  readonly invoice_revision?: Maybe<OrderBy>
+}
+
 /** input type for incrementing integer column in table "invoice" */
 export type InvoiceIncInput = {
   readonly client_revision?: Maybe<Scalars["Int"]>
@@ -11398,6 +11769,10 @@ export type MutationRoot = {
   readonly delete_invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
   /** delete single row from the table: "invoice" */
   readonly delete_invoice_by_pk?: Maybe<Invoice>
+  /** delete data from the table: "invoice_email" */
+  readonly delete_invoice_email?: Maybe<InvoiceEmailMutationResponse>
+  /** delete single row from the table: "invoice_email" */
+  readonly delete_invoice_email_by_pk?: Maybe<InvoiceEmail>
   /** delete data from the table: "invoice_revision" */
   readonly delete_invoice_revision?: Maybe<InvoiceRevisionMutationResponse>
   /** delete single row from the table: "invoice_revision" */
@@ -11536,6 +11911,10 @@ export type MutationRoot = {
   readonly insert_invoice_booking_revision?: Maybe<InvoiceBookingRevisionMutationResponse>
   /** insert a single row into the table: "invoice_booking_revision" */
   readonly insert_invoice_booking_revision_one?: Maybe<InvoiceBookingRevision>
+  /** insert data into the table: "invoice_email" */
+  readonly insert_invoice_email?: Maybe<InvoiceEmailMutationResponse>
+  /** insert a single row into the table: "invoice_email" */
+  readonly insert_invoice_email_one?: Maybe<InvoiceEmail>
   /** insert a single row into the table: "invoice" */
   readonly insert_invoice_one?: Maybe<Invoice>
   /** insert data into the table: "invoice_revision" */
@@ -11680,6 +12059,10 @@ export type MutationRoot = {
   readonly update_invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
   /** update single row of the table: "invoice" */
   readonly update_invoice_by_pk?: Maybe<Invoice>
+  /** update data of the table: "invoice_email" */
+  readonly update_invoice_email?: Maybe<InvoiceEmailMutationResponse>
+  /** update single row of the table: "invoice_email" */
+  readonly update_invoice_email_by_pk?: Maybe<InvoiceEmail>
   /** update data of the table: "invoice_revision" */
   readonly update_invoice_revision?: Maybe<InvoiceRevisionMutationResponse>
   /** update single row of the table: "invoice_revision" */
@@ -11971,6 +12354,16 @@ export type MutationRootDeleteInvoiceBookingRevisionByPkArgs = {
 
 /** mutation root */
 export type MutationRootDeleteInvoiceByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteInvoiceEmailArgs = {
+  where: InvoiceEmailBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -12355,6 +12748,18 @@ export type MutationRootInsertInvoiceBookingRevisionArgs = {
 export type MutationRootInsertInvoiceBookingRevisionOneArgs = {
   object: InvoiceBookingRevisionInsertInput
   on_conflict?: Maybe<InvoiceBookingRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertInvoiceEmailArgs = {
+  objects: ReadonlyArray<InvoiceEmailInsertInput>
+  on_conflict?: Maybe<InvoiceEmailOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertInvoiceEmailOneArgs = {
+  object: InvoiceEmailInsertInput
+  on_conflict?: Maybe<InvoiceEmailOnConflict>
 }
 
 /** mutation root */
@@ -12954,6 +13359,20 @@ export type MutationRootUpdateInvoiceByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceEmailArgs = {
+  _inc?: Maybe<InvoiceEmailIncInput>
+  _set?: Maybe<InvoiceEmailSetInput>
+  where: InvoiceEmailBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceEmailByPkArgs = {
+  _inc?: Maybe<InvoiceEmailIncInput>
+  _set?: Maybe<InvoiceEmailSetInput>
+  pk_columns: InvoiceEmailPkColumnsInput
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceRevisionArgs = {
   _inc?: Maybe<InvoiceRevisionIncInput>
   _set?: Maybe<InvoiceRevisionSetInput>
@@ -13333,6 +13752,12 @@ export type QueryRoot = {
   readonly invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
   /** fetch data from the table: "invoice" using primary key columns */
   readonly invoice_by_pk?: Maybe<Invoice>
+  /** fetch data from the table: "invoice_email" */
+  readonly invoice_email: ReadonlyArray<InvoiceEmail>
+  /** fetch aggregated fields from the table: "invoice_email" */
+  readonly invoice_email_aggregate: InvoiceEmailAggregate
+  /** fetch data from the table: "invoice_email" using primary key columns */
+  readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
   /** fetch data from the table: "invoice_revision" */
   readonly invoice_revision: ReadonlyArray<InvoiceRevision>
   /** fetch aggregated fields from the table: "invoice_revision" */
@@ -13954,6 +14379,29 @@ export type QueryRootInvoiceBookingRevisionByPkArgs = {
 
 /** query root */
 export type QueryRootInvoiceByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** query root */
+export type QueryRootInvoiceEmailArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/** query root */
+export type QueryRootInvoiceEmailAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/** query root */
+export type QueryRootInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -15500,6 +15948,12 @@ export type SubscriptionRoot = {
   readonly invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
   /** fetch data from the table: "invoice" using primary key columns */
   readonly invoice_by_pk?: Maybe<Invoice>
+  /** fetch data from the table: "invoice_email" */
+  readonly invoice_email: ReadonlyArray<InvoiceEmail>
+  /** fetch aggregated fields from the table: "invoice_email" */
+  readonly invoice_email_aggregate: InvoiceEmailAggregate
+  /** fetch data from the table: "invoice_email" using primary key columns */
+  readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
   /** fetch data from the table: "invoice_revision" */
   readonly invoice_revision: ReadonlyArray<InvoiceRevision>
   /** fetch aggregated fields from the table: "invoice_revision" */
@@ -16121,6 +16575,29 @@ export type SubscriptionRootInvoiceBookingRevisionByPkArgs = {
 
 /** subscription root */
 export type SubscriptionRootInvoiceByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** subscription root */
+export type SubscriptionRootInvoiceEmailArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootInvoiceEmailAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
 }
 
