@@ -59,7 +59,7 @@ const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: stri
       return aTs < bTs ? -1 : aTs > bTs ? 1 : 0
     })
     .map((activityOrBooking) => {
-      const description = activityOrBooking.realty.address.concise
+      const description = activityOrBooking.realty.name
       // lastRealty = activityOrBooking.realty.name
       if (activityOrBooking.kind === "activityComposite") {
         const { costCents, name: activityName } = activityOrBooking
