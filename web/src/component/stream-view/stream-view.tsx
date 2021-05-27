@@ -20,6 +20,8 @@ export default function WithKtgResult<Data, Props extends { data: Data }>(
   props: {
     useStream: () => NamedKtgResult<Data>
     component: React.FunctionComponent<Props>
+    // if the anti-flicker measure I took in useStream doesn't introduce its own bugs, we can drop
+    // this parameter.
     indelible?: boolean
   } & ComponentPropsOrFn<Data, Props>
 ): ReactElement {

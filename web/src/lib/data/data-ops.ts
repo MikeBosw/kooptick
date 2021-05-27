@@ -37,7 +37,7 @@ export const useStream = <
   if (!kooptian) {
     return { name, loading: false, error: NOT_SIGNED_IN }
   }
-  const [everHadData, setEverHadData] = useState(false)
+  const [recentInfo, setRecentInfo] = useState<InitQuery>()
   const [subscribed, setSubscribed] = useState(false)
   const { username } = kooptian
   const variablesToUse = ({ username, ...variables } as unknown) as V & { username: string }
@@ -46,10 +46,10 @@ export const useStream = <
     V & { username: string }
   >(init, { variables: variablesToUse, fetchPolicy: "cache-first" })
   useEffect(() => {
-    if (!everHadData && !!info) {
-      setEverHadData(true)
+    if (info) {
+      setRecentInfo(info)
     }
-    if (IS_DEV && everHadData && !info) {
+    if (IS_DEV && recentInfo && !info) {
       console.warn(`previously had data for ${name}, now don't:`, { info, error, loading })
     }
   }, [info])
@@ -91,11 +91,19 @@ export const useStream = <
   if (loading) {
     return { name, error, loading }
   }
-  if (!info) {
-    // maybe this happens when the query is initiated for the very first time?
-    return { name, loading: true }
+  let data: T
+  if (info) {
+    data = transform(info, kooptian)
+  } else {
+    if (!recentInfo) {
+      // not loading, no error... and yet, no data. maybe this happens when the query is initiated
+      // the very first time? in any case, it does happen.
+      return { name, loading: true }
+    } else {
+      // this is just odd. I don't know how we go from having data to no data. use the most recent.
+      data = transform(recentInfo, kooptian)
+    }
   }
-  const data = transform(info, kooptian)
   return { name, data, error, loading }
 }
 
