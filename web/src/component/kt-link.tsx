@@ -1,5 +1,5 @@
 import React, { CSSProperties, MouseEventHandler } from "react"
-import { Button, ButtonProps, Link as MuiLink, Theme } from "@material-ui/core"
+import { Link as MuiLink, Theme } from "@material-ui/core"
 import Link from "next/link"
 import { makeStyles } from "@material-ui/core/styles"
 import { joinTheTruthy } from "../lib/text/text"
@@ -32,32 +32,6 @@ type KtLinkProps = {
   style?: CSSProperties
 }
 
-export const KtLinkButton: React.FunctionComponent<KtLinkProps & ButtonProps> = ({
-  href,
-  onClick,
-  children,
-  color,
-  loading,
-  style,
-  ...other
-}) => {
-  const classes = useStyles()
-  return (
-    <span style={style} className={loading ? classes.ktLinkLoading : classes.ktLink}>
-      <Link href={href}>
-        <Button
-          onClick={loading ? undefined : onClick}
-          color={color || "primary"}
-          className={loading ? classes.ktLinkLoading : classes.ktLink}
-          {...other}
-        >
-          {children}
-        </Button>
-      </Link>
-    </span>
-  )
-}
-
 export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   href,
   onClick,
@@ -70,14 +44,32 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   const className = loading
     ? classes.ktLinkLoading
     : joinTheTruthy([classes.ktLink, color === "secondary" ? classes.secondary : classes.primary])
+  const onClickIfNoSpecialKey: MouseEventHandler = (evt) => {
+    // propagation is what lets Next initiate a transition.
+    // default behavior is what lets the browser initiate a transition.
+    if (evt.metaKey || evt.altKey || evt.ctrlKey) {
+      // in this case, the Kooptian is attempting to open a new window/tab.
+      // do not let Next change the current page's location. (stop propagation.)
+      evt.stopPropagation()
+      return
+    } else {
+      // in this case, the Kooptian is doing a vanilla click, in which case Next should control it
+      // ...and the browser should not. (prevent default.)
+      evt.preventDefault()
+    }
+    if (onClick) {
+      onClick(evt)
+    }
+  }
   return (
     <span style={style} className={className}>
       <Link href={href}>
         <MuiLink
           underline={loading ? "none" : "hover"}
-          onClick={loading ? undefined : onClick}
+          onClick={loading ? undefined : onClickIfNoSpecialKey}
           color={color || "primary"}
           className={className}
+          href={href}
         >
           {children}
         </MuiLink>

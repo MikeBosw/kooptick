@@ -80,14 +80,7 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: KooptianPrefs }> = ({ dat
 }
 
 const BrandingView: FunctionComponent = () => {
-  const [prefs, setPrefs] = useState<KooptianPrefs | undefined>()
-  return (
-    <WithKtgResult
-      useStream={useKooptianPrefs}
-      component={BrandingViewWithPrefs}
-      cache={{ set: setPrefs, get: () => prefs }}
-    />
-  )
+  return <WithKtgResult useStream={useKooptianPrefs} component={BrandingViewWithPrefs} indelible />
 }
 
 export default BrandingView

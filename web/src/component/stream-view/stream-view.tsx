@@ -1,5 +1,5 @@
 import { isReady, NamedKtgResult } from "../../lib/ktg/ktg"
-import React, { ReactElement, useEffect } from "react"
+import React, { ReactElement, useEffect, useState } from "react"
 
 type ComponentPropsOrFn<Data, Props> =
   | {
@@ -11,27 +11,27 @@ type ComponentPropsOrFn<Data, Props> =
       toComponentProps?: (data: Data) => Omit<Props, "entity">
     }
 
-type KtgResultCache<Data> = {
-  readonly set: (data: Data) => void
-  readonly get: () => Data | undefined
-}
-
+/**
+ * @param props the "indelible" parameter aims to work around a bug that I haven't resolved yet.
+ *    Sometimes the result of a stream goes from present to absent to present again. When indelible
+ *    is true, the last value will be cached - and will be used - if the current value is absent.
+ */
 export default function WithKtgResult<Data, Props extends { data: Data }>(
   props: {
     useStream: () => NamedKtgResult<Data>
     component: React.FunctionComponent<Props>
-    cache?: KtgResultCache<Data>
+    indelible?: boolean
   } & ComponentPropsOrFn<Data, Props>
 ): ReactElement {
-  const { useStream, component: Child, componentProps, toComponentProps, cache } = props
+  const [cached, setCached] = useState<Data | undefined>()
+  const { useStream, component: Child, componentProps, toComponentProps, indelible } = props
   const resultFromDb = useStream()
   useEffect(() => {
-    if (!cache || !resultFromDb.data) {
+    if (!indelible || !resultFromDb.data) {
       return
     }
-    cache.set(resultFromDb.data)
+    setCached(resultFromDb.data)
   }, [resultFromDb.data])
-  const cached = cache?.get()
   let data: Data
   if (isReady(resultFromDb)) {
     data = resultFromDb.data

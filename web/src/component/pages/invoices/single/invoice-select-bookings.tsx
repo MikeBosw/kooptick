@@ -107,11 +107,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       prefs,
       defaultValuation,
     })
-    return (
-      <Gv>
-        <LinearProgress variant="indeterminate" />
-      </Gv>
-    )
   }
   const onSaveClick = (selection: readonly Booking[]) => {
     setSelection(selection)
@@ -120,13 +115,13 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const onCancelClick = () => {
     onCancel()
   }
-  const bookings = realtySelection.bookings
+  const bookings = (realtySelection?.bookings || [])
     .filter((b) => {
       // this view is for selecting new bookings to add, not toggling existing ones
       return persistedSelection.map((b) => b.id).indexOf(b.id) < 0
     })
     .filter((b) => (statusFilter === "cancel") === isCancellation(b))
-  const realtiesBelonging = realtyStream.data.realties.filter(
+  const realtiesBelonging = (realtyStream.data?.realties || []).filter(
     (r) => r.client?.id === invoice.client.id
   )
   const showCancellations = () => {

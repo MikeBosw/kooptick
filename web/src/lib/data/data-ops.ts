@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import JsonSafe from "../json-safe"
 import Kooptian from "../../entity/kooptian"
 import { IS_DEV } from "../env/env"
+import { Cookies } from "../cookies"
 
 // According to apollographql.com/docs/angular/features/subscriptions/#when-to-use-subscriptions, we
 // should not be using a subscription by itself. "In most cases, intermittent polling or manual
@@ -56,7 +57,7 @@ export const useStream = <
     if (subscribed) {
       return
     }
-    if (IS_DEV && name === "prefs" && ktg) {
+    if (IS_DEV && name === "prefs" && ktg && Cookies.get("LOG_APOLLO_CACHE_PREF_DIFFS")) {
       ktg.cache.watch({
         id: name,
         variables: variablesToUse,
