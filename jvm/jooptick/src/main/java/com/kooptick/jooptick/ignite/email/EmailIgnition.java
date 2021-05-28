@@ -90,6 +90,7 @@ final class EmailIgnition {
       logger.atInfo().log("not sending email because no credentials provided: %s", email);
       return;
     }
+    logger.atInfo().log("sending email: %s", email);
     // make sure this stuff is running inside a dedicated thread pool
     InternetAddress[] recipients = InternetAddress.parse(email.recipient());
     Properties props = new Properties();

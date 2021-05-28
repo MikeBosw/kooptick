@@ -76,6 +76,7 @@ final class EmailStateMachine {
     Instant now = clock.rightNow();
     if (outcome != null) {
       if (outcome.status() == EmailOutcome.Status.FAILURE) {
+        logger.atInfo().log("updating email state to failed: %s", email.id());
         db.updateEmailState(
             email.update(
                 e -> {
@@ -85,6 +86,7 @@ final class EmailStateMachine {
                       : withAck.withRejection(now, outcome.rejectionRemark().orElseThrow());
                 }));
       } else {
+        logger.atInfo().log("updating email state to succeeded: %s", email.id());
         db.updateEmailState(email.update(e -> e.withSuccess(now)));
       }
       return;
@@ -103,6 +105,7 @@ final class EmailStateMachine {
       outcomeByEmailId.put(ref, EmailOutcome.rejection(email, reject.remark()));
       return;
     }
+    logger.atInfo().log("updating email state to acked: %s", email.id());
     db.updateEmailState(email.update(e -> e.withAck(now)));
     emailExecutor.submit(
         () -> {

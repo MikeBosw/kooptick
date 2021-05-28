@@ -104,13 +104,20 @@ public final class JooptickIgniteEmail {
     }
     try {
       ImmutableList<InvoiceEmailKooptianHistory> emails = ktdb.getEmailsUnterminated();
+      if (emails.isEmpty()) {
+        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no emails are pending work");
+      }
       emails.stream()
           .filter(
               e ->
                   e.email().whenAckedByIgnite().isEmpty()
                       || e.email().whenRequested().isBefore(clock.rightNow().minus(MAX_EMAIL_WAIT)))
           .map(InvoiceEmailKooptianHistory::email)
-          .forEach(e -> inNeedOfAttention.add(new InvoiceEmailRef(e.id(), e.kooptian())));
+          .forEach(
+              e -> {
+                logger.atInfo().log("enqueuing email for attention: %s", e);
+                inNeedOfAttention.add(new InvoiceEmailRef(e.id(), e.kooptian()));
+              });
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("error polling for new email requests, waiting 15s");
       Threads.sleepInterruptibly(Duration.ofSeconds(15));
