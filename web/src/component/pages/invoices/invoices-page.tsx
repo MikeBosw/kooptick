@@ -91,8 +91,8 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
       icon = <Check />
       appropriatePromptTitle = "Invoice sent."
       appropriatePromptText = [
-        `This invoice went to ${invoice.client.email}`,
-        `The email was sent at ${status.when
+        `This invoice was sent to ${invoice.client.email}`,
+        `The email went out at ${status.when
           .toDate()
           .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
       ]
@@ -184,7 +184,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
           onCancel={onCancelEmail}
           title={emailPromptTitle}
         >
-          <Gv>
+          <Gv spacious>
             {emailPromptText.map((s, i) => (
               <div key={i}>{s}</div>
             ))}
