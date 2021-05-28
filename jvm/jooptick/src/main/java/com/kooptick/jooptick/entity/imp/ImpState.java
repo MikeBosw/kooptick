@@ -2,10 +2,12 @@ package com.kooptick.jooptick.entity.imp;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
+import com.worthworth.scaffold.common.Env;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -184,5 +186,22 @@ public record ImpState(
         lastVendorFetch,
         lastImpTermination,
         lastUpdate);
+  }
+
+  @VisibleForTesting
+  public ImpState setVersionAndLastUpdateForTest(Env env, long version, Instant when) {
+    checkArgument(env == Env.TEST);
+    return new ImpState(
+        requestId,
+        version,
+        vendor,
+        vendorKey,
+        status,
+        history,
+        successness,
+        blobFromHostfully,
+        lastVendorFetch,
+        lastImpTermination,
+        when);
   }
 }

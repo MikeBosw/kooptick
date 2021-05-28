@@ -165,7 +165,9 @@ FROM invoice_email e
 INNER JOIN invoice i on e.invoice_id = i.id
 INNER JOIN client c on i.client_id = c.id
 INNER JOIN kooptian k on c.kooptian_id = k.id
-LEFT JOIN req_rep_history rrh on e.id = rrh.invoice_email_id
+-- this left join should not increase the number of rows returned.
+-- the database should ensure that there is only one req_rep_history row with is_invoice_email=true.
+LEFT JOIN req_rep_history rrh on rrh.is_invoice_email
 WHERE when_acked IS NULL OR (
   when_failed IS NULL AND when_succeeded IS NULL
 )
@@ -1695,6 +1697,7 @@ rejection_remark = :rejection_remark,
 terminated = :terminated
 WHERE id = :id
 """)
+                                .bind("id", to.id().value())
                                 .bind("when_acked", to.whenAckedByIgnite())
                                 .bind("when_failed", to.whenFailed())
                                 .bind("when_succeeded", to.whenSucceeded())
@@ -1709,9 +1712,10 @@ WHERE id = :id
 INSERT INTO req_rep_history (kooptian_id, is_invoice_email, cumulative_acks) VALUES (
   :kooptian_id,
   true,
-  :cumulative_acks
+  :acks
 )
-ON CONFLICT DO UPDATE SET cumulative_acks = :acks;
+ON CONFLICT (kooptian_id, is_invoice_email) WHERE is_invoice_email
+DO UPDATE SET cumulative_acks = :acks;
 """)
                                   .bind("kooptian_id", kooptian.id())
                                   .bind("invoice_email_id", to.id())
@@ -1744,29 +1748,31 @@ ON CONFLICT DO UPDATE SET cumulative_acks = :acks;
     private Optional<InvoiceEmailKooptianHistory> getInvoiceEmail(Handle t, InvoiceEmailId id) {
       return t.createQuery(
               """
-          SELECT e.id,
-            c.email as recipient,
-            when_requested,
-            when_acked,
-            when_succeeded,
-            when_failed,
-            error_remark,
-            rejection_remark,
-            batch_id,
-            pdf_spec::text,
-            i.name,
-            k.id as k_id,
-            k.username as k_username,
-            k.role as k_role,
-            rrh.cumulative_acks
-          FROM invoice_email e
-          INNER JOIN invoice i on e.invoice_id = i.id
-          INNER JOIN client c on i.client_id = c.id
-          INNER JOIN kooptian k on c.kooptian_id = k.id
-          LEFT JOIN req_rep_history rrh on e.id = rrh.invoice_email_id
-          WHERE e.id = :email_id
+SELECT e.id,
+  c.email as recipient,
+  when_requested,
+  when_acked,
+  when_succeeded,
+  when_failed,
+  error_remark,
+  rejection_remark,
+  batch_id,
+  pdf_spec::text,
+  i.name,
+  k.id as k_id,
+  k.username as k_username,
+  k.role as k_role,
+  rrh.cumulative_acks
+FROM invoice_email e
+INNER JOIN invoice i on e.invoice_id = i.id
+INNER JOIN client c on i.client_id = c.id
+INNER JOIN kooptian k on c.kooptian_id = k.id
+-- this left join should not increase the number of rows returned.
+-- the database should ensure that there is only one req_rep_history row with is_invoice_email=true.
+LEFT JOIN req_rep_history rrh on rrh.is_invoice_email
+WHERE e.id = :id
           """)
-          .bind("email_id", id)
+          .bind("id", id.value())
           .map(Ktdb.this::rowToInvoiceEmail)
           .findFirst();
     }

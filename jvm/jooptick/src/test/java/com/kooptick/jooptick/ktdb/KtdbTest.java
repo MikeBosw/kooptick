@@ -15,6 +15,9 @@ import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
+import com.kooptick.jooptick.entity.email.InvoiceEmail;
+import com.kooptick.jooptick.entity.email.InvoiceEmailId;
+import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
@@ -110,16 +113,32 @@ class KtdbTest {
     assertThat(result).hasValue(TestEntities.SOMEBODY);
   }
 
+  @Test
   void getEmailsRequested_success() {
-    // TODO: cover getEmailsUnterminated
+    setUpInvoiceEmail();
+
+    ImmutableList<InvoiceEmailKooptianHistory> result = ktdbAll.getEmailsUnterminated();
+
+    assertThat(result).hasSize(1);
+    assertThat(result.get(0).history().acks()).isEmpty();
   }
 
+  @Test
   void updateEmails_success() {
-    // TODO: cover updateEmails
-  }
+    setUpInvoiceEmail();
+    InvoiceEmail.Update update =
+        k1db.getInvoiceEmail(new InvoiceEmailId(TestEntities.UUID_0))
+            .orElseThrow()
+            .email()
+            .update((e) -> e.withAck(Instant.EPOCH).withSuccess(Instant.EPOCH.plusSeconds(1)));
 
-  void updateEmails_ackAdded_cumulativeAckHistoryUpdated() {
-    // TODO: cover updateEmails impact on req_rep_history
+    k1db.updateEmailState(update);
+    Optional<InvoiceEmailKooptianHistory> result =
+        k1db.getInvoiceEmail(new InvoiceEmailId(TestEntities.UUID_0));
+
+    assertThat(result).isPresent();
+    assertThat(result.get().history().acks())
+        .containsExactlyElementsIn(ImmutableList.of(Instant.EPOCH));
   }
 
   @Test
@@ -798,7 +817,8 @@ class KtdbTest {
         .isEqualTo(
             importPrecondition
                 .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED)
-                .withFailure("nooo"));
+                .withFailure("nooo")
+                .setVersionAndLastUpdateForTest(Env.TEST, result.version(), result.lastUpdate()));
   }
 
   @Test
@@ -820,7 +840,10 @@ class KtdbTest {
     ImpState result = k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
 
     assertThat(result)
-        .isEqualTo(importPrecondition.withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
+        .isEqualTo(
+            importPrecondition
+                .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED)
+                .setVersionAndLastUpdateForTest(Env.TEST, result.version(), result.lastUpdate()));
   }
 
   @Test
@@ -885,5 +908,62 @@ class KtdbTest {
             h.createQuery("SELECT COUNT(*) FROM %s".formatted(table)).mapTo(Integer.class).stream()
                 .findFirst()
                 .orElseThrow());
+  }
+
+  private void setUpInvoiceEmail() {
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t -> {
+                  t.createUpdate(
+                          """
+INSERT INTO booking_valuation (id, net_income_formula, named_fee_formulas, field_names, kooptian_id)
+VALUES (:id, '{"x": 1}'::jsonb, '{"a": 5}'::jsonb, '{"someField"}'::text[], :kooptian_id);
+""")
+                      .bind("kooptian_id", TestEntities.SOMEBODY.id())
+                      .bind("id", TestEntities.UUID_0)
+                      .execute();
+                  t.createUpdate(
+                          """
+INSERT INTO invoice_valuation (id, formula, kooptian_id, is_default) VALUES (
+:id, '{"a":1}'::jsonb, :kooptian_id, true
+);
+""")
+                      .bind("id", TestEntities.UUID_0)
+                      .bind("kooptian_id", TestEntities.SOMEBODY.id())
+                      .execute();
+                  t.createUpdate(
+                          """
+-- noinspection SqlInsertValues
+INSERT INTO invoice (
+id,
+client_id,
+name,
+default_booking_valuation_id,
+invoice_valuation_id
+) VALUES (
+:id,
+:client_id,
+'some invoice',
+:id,
+:id
+)
+""")
+                      .bind("id", TestEntities.UUID_0)
+                      .bind("client_id", TestEntities.CLIENT.id())
+                      .execute();
+                  t.createUpdate(
+                          """
+-- noinspection SqlInsertValues
+INSERT INTO invoice_email (
+id, invoice_id, batch_id, pdf_spec, terminated
+) VALUES (
+:id, :id, :id, '{}'::jsonb, false
+)
+""")
+                      .bind("id", TestEntities.UUID_0)
+                      .execute();
+                }));
   }
 }

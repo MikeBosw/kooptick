@@ -22,7 +22,6 @@ import javax.inject.Singleton;
 public final class JooptickIgniteEmail {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final Duration MAX_EMAIL_WAIT = Duration.ofMinutes(10);
-  private volatile boolean initialized = false;
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
   private final BlockingDeque<InvoiceEmailRef> inNeedOfAttention;
@@ -30,6 +29,7 @@ public final class JooptickIgniteEmail {
   private final Ktdb ktdb;
   private final WallClock clock;
   private final Shutdown shutdown;
+  private volatile boolean initialized = false;
 
   @Inject
   JooptickIgniteEmail(

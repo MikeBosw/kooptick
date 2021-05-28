@@ -32,6 +32,11 @@ final class EmailIgnition {
   private static final String USERNAME = "service@kooptick.com";
   private static final AtomicReference<String> PASSWORD = new AtomicReference<>();
 
+  @Inject
+  EmailIgnition(Env env) {
+    PASSWORD.compareAndSet(null, getPasswordFromEnv(env));
+  }
+
   private static String getPasswordFromEnv(Env env) {
     String password = System.getenv().get("EMAIL_PASSWORD");
     if (password == null || password.isEmpty()) {
@@ -44,9 +49,24 @@ final class EmailIgnition {
     return password;
   }
 
-  @Inject
-  EmailIgnition(Env env) {
-    PASSWORD.compareAndSet(null, getPasswordFromEnv(env));
+  public static void main(String[] args) throws AddressException {
+    InvoiceEmail email =
+        new InvoiceEmail(
+            new InvoiceEmailId(UUID.randomUUID()),
+            "Test Invoice",
+            "hadius@gmail.com",
+            Instant.now().minusSeconds(1),
+            Optional.of(Instant.now()),
+            Optional.of(Instant.now()),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            new Kooptian(UUID.randomUUID(), "info@booknola.com", "kooptian"),
+            new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
+            Env.TEST,
+            InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
+
+    new EmailIgnition(Env.PROD).send(email);
   }
 
   /** @throws AddressException if the recipient email is invalid */
@@ -90,25 +110,5 @@ final class EmailIgnition {
     } catch (MessagingException e) {
       throw new RuntimeException(e);
     }
-  }
-
-  public static void main(String[] args) throws AddressException {
-    InvoiceEmail email =
-        new InvoiceEmail(
-            new InvoiceEmailId(UUID.randomUUID()),
-            "Test Invoice",
-            "hadius@gmail.com",
-            Instant.now().minusSeconds(1),
-            Optional.of(Instant.now()),
-            Optional.of(Instant.now()),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            new Kooptian(UUID.randomUUID(), "info@booknola.com", "kooptian"),
-            new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
-            Env.TEST,
-            InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
-
-    new EmailIgnition(Env.PROD).send(email);
   }
 }
