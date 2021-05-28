@@ -18688,6 +18688,30 @@ export type DeleteImportRefreshRequestMutation = { readonly __typename?: "mutati
   >
 }
 
+export type InsertInvoiceEmailMutationVariables = Exact<{
+  id: Scalars["uuid"]
+  batchId: Scalars["uuid"]
+  invoiceId: Scalars["uuid"]
+  invoiceRevision: Scalars["Int"]
+  pdfSpec: Scalars["jsonb"]
+}>
+
+export type InsertInvoiceEmailMutation = { readonly __typename?: "mutation_root" } & {
+  readonly insert_invoice_email_one?: Maybe<
+    { readonly __typename?: "invoice_email" } & Pick<
+      InvoiceEmail,
+      | "id"
+      | "when_requested"
+      | "when_acked"
+      | "when_failed"
+      | "when_succeeded"
+      | "rejection_remark"
+      | "error_remark"
+      | "invoice_revision"
+    >
+  >
+}
+
 export type InitInvoicesQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -21091,6 +21115,77 @@ export type DeleteImportRefreshRequestMutationResult = Apollo.MutationResult<
 export type DeleteImportRefreshRequestMutationOptions = Apollo.BaseMutationOptions<
   DeleteImportRefreshRequestMutation,
   DeleteImportRefreshRequestMutationVariables
+>
+export const InsertInvoiceEmailDocument = gql`
+  mutation InsertInvoiceEmail(
+    $id: uuid!
+    $batchId: uuid!
+    $invoiceId: uuid!
+    $invoiceRevision: Int!
+    $pdfSpec: jsonb!
+  ) {
+    insert_invoice_email_one(
+      object: {
+        id: $id
+        batch_id: $batchId
+        invoice_id: $invoiceId
+        invoice_revision: $invoiceRevision
+        pdf_spec: $pdfSpec
+      }
+    ) {
+      id
+      when_requested
+      when_acked
+      when_failed
+      when_succeeded
+      rejection_remark
+      error_remark
+      invoice_revision
+    }
+  }
+`
+export type InsertInvoiceEmailMutationFn = Apollo.MutationFunction<
+  InsertInvoiceEmailMutation,
+  InsertInvoiceEmailMutationVariables
+>
+
+/**
+ * __useInsertInvoiceEmailMutation__
+ *
+ * To run a mutation, you first call `useInsertInvoiceEmailMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useInsertInvoiceEmailMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [insertInvoiceEmailMutation, { data, loading, error }] = useInsertInvoiceEmailMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      batchId: // value for 'batchId'
+ *      invoiceId: // value for 'invoiceId'
+ *      invoiceRevision: // value for 'invoiceRevision'
+ *      pdfSpec: // value for 'pdfSpec'
+ *   },
+ * });
+ */
+export function useInsertInvoiceEmailMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    InsertInvoiceEmailMutation,
+    InsertInvoiceEmailMutationVariables
+  >
+) {
+  return Apollo.useMutation<InsertInvoiceEmailMutation, InsertInvoiceEmailMutationVariables>(
+    InsertInvoiceEmailDocument,
+    baseOptions
+  )
+}
+export type InsertInvoiceEmailMutationHookResult = ReturnType<typeof useInsertInvoiceEmailMutation>
+export type InsertInvoiceEmailMutationResult = Apollo.MutationResult<InsertInvoiceEmailMutation>
+export type InsertInvoiceEmailMutationOptions = Apollo.BaseMutationOptions<
+  InsertInvoiceEmailMutation,
+  InsertInvoiceEmailMutationVariables
 >
 export const InitInvoicesDocument = gql`
   query InitInvoices($username: String!) {

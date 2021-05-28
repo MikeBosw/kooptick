@@ -5,7 +5,16 @@ import { useInvoices, useUpdateInvoice } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import InvoiceCompositeRenderMeta from "../../entity-render/invoice-composite-render"
 import Gv from "../../grid/gv"
-import { Archive, DeleteForever, RestoreFromTrash, Send } from "@material-ui/icons"
+import {
+  Archive,
+  Check,
+  DeleteForever,
+  Error,
+  HourglassEmpty,
+  RestoreFromTrash,
+  Send,
+  Warning,
+} from "@material-ui/icons"
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
@@ -17,6 +26,10 @@ import Gh from "../../grid/gh"
 import Confirm from "../../confirm/confirm"
 import { InvoiceEmails } from "../../../entity/invoice-email"
 import Arrays from "../../../lib/arrays"
+import { useCreateInvoiceEmail } from "../../../lib/data/invoice-email-ops"
+import { useKooptianPrefs } from "../../../lib/data/kooptian-ops"
+import { useAlerts } from "../../../lib/alerts/alerts-context"
+import Announce from "../../announce/announce"
 
 Arrays.extend()
 
@@ -41,39 +54,142 @@ const useStyles = makeStyles((theme: Theme) => ({
 const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> = ({ invoice }) => {
   const [updating, setUpdating] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
-  const [emailPromptTitle, setEmailPromptTitle] = useState("")
-  const onClick: MouseEventHandler = (e) => {
-    e.stopPropagation() // do not navigate to the single-invoice view
-    const email = invoice.emails.first()
-    const status = email && InvoiceEmails.getStatus(email)
-    if (status?.name && status.name !== "succeeded") {
-      setEmailPromptTitle("")
-      setShowEmailPrompt(true)
+  const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
+  const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string>>([])
+  const { data: prefs } = useKooptianPrefs()
+  const createInvoiceEmail = useCreateInvoiceEmail()
+  const { alerter } = useAlerts()
+  const email = invoice.emails.first()
+  const status = email && InvoiceEmails.getStatus(email)
+  let caption: string
+  let showConfirm = false
+  let appropriatePromptTitle: string | undefined
+  let appropriatePromptText: ReadonlyArray<string> | undefined
+  let icon: JSX.Element
+  if (!email || !status) {
+    caption = "Send"
+    icon = <Send />
+  } else if (status.name === "succeeded") {
+    if (email?.invoice_revision === invoice.revision) {
+      caption = "Sent"
+      icon = <Check />
+      appropriatePromptTitle = "Invoice sent."
+      appropriatePromptText = [
+        `This invoice went to ${
+          invoice.client.email
+        } at ${status.when
+          .toDate()
+          .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
+      ]
     } else {
-      setUpdating(true)
+      caption = "Resend"
+      icon = <Send />
+      appropriatePromptTitle = "Resend this invoice?"
+      appropriatePromptText = [
+        `An older version of this invoice was sent to ${
+          invoice.client.email
+        } at ${status.when
+          .toDate()
+          .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
+      ]
+      showConfirm = true
+    }
+  } else if (status.name === "underway" || status.name === "slow") {
+    caption = "Sending"
+    icon = <HourglassEmpty />
+    appropriatePromptTitle = "Sending invoice."
+    if (status.name === "slow") {
+      appropriatePromptText = [
+        `This invoice is being sent to ${invoice.client.email}.`,
+        "It is taking a little longer than usual.",
+      ]
+    } else {
+      appropriatePromptText = [`This invoice is being sent to ${invoice.client.email}.`]
+    }
+  } else if (status.name === "glacial") {
+    caption = "Error"
+    icon = <Warning />
+    appropriatePromptTitle = "Progress is suspiciously slow."
+    appropriatePromptText = [
+      "This invoice is taking longer to send than it should.",
+      "Invoice emails may be temporarily unavailable.",
+      "If this keeps happening, please contact help@kooptick.com.",
+    ]
+  } else {
+    caption = "Unsent"
+    icon = <Error />
+    if (status.name === "rejected") {
+      appropriatePromptTitle = `Cannot send to ${invoice.client.email}.`
+      appropriatePromptText = [status.remark]
+    } else if (status.name === "failed") {
+      appropriatePromptTitle = "Email failed to send."
+      appropriatePromptText = [
+        `This invoice could not be sent to ${invoice.client.email}.`,
+        "Kooptick has been notified of this issue.",
+        "If this keeps happening, please email help@kooptick.com.",
+      ]
+      alerter.tellAdmin("email_failed_to_send", `email ${email} failed to send: ${status.remark}`)
     }
   }
-  const onConfirmEmail = () => {
-    setUpdating(true)
+  const onClick: MouseEventHandler = (e) => {
+    if (appropriatePromptTitle && appropriatePromptText) {
+      e.stopPropagation() // do not navigate to the single-invoice view
+      setEmailPromptTitle(appropriatePromptTitle)
+      setEmailPromptText(appropriatePromptText)
+      setShowEmailPrompt(true)
+    } else {
+      onConfirmEmail(e)
+    }
   }
-  const onCancelEmail = () => setShowEmailPrompt(false)
+  const onConfirmEmail: MouseEventHandler = (e) => {
+    e.stopPropagation() // omitting this leads to a page reload because we're inside the table
+    if (!prefs) {
+      return
+    }
+    setUpdating(true)
+    createInvoiceEmail(invoice, prefs)
+      .catch((e) =>
+        console.error("failed to create email request using", { invoice, prefs }, "due to", e)
+      )
+      .finally(() => setUpdating(false))
+  }
+  const onCancelEmail: MouseEventHandler = (e) => {
+    e.stopPropagation() // omitting this leads to a page reload because we're inside the table
+    setShowEmailPrompt(false)
+  }
   return (
     <span>
-      <Confirm
-        open={showEmailPrompt}
-        onConfirm={onConfirmEmail}
-        onCancel={onCancelEmail}
-        title={emailPromptTitle}
-      ></Confirm>
+      {showConfirm ? (
+        <Confirm
+          open={showEmailPrompt}
+          onConfirm={onConfirmEmail}
+          onCancel={onCancelEmail}
+          title={emailPromptTitle}
+        >
+          <Gv>
+            {emailPromptText.map((s, i) => (
+              <div key={i}>{s}</div>
+            ))}
+          </Gv>
+        </Confirm>
+      ) : (
+        <Announce open={showEmailPrompt} onClose={onCancelEmail} title={emailPromptTitle}>
+          <Gv>
+            {emailPromptText.map((s, i) => (
+              <div key={i}>{s}</div>
+            ))}
+          </Gv>
+        </Announce>
+      )}
       <ContainedIconButton
-        disabled={updating}
+        disabled={updating || !prefs}
         wee
         className={""}
         color={"primary"}
-        caption={"Send"}
+        caption={caption}
         onClick={onClick}
       >
-        <Send />
+        {icon}
       </ContainedIconButton>
     </span>
   )

@@ -31,7 +31,11 @@ type InvoicePdf = {
 
 Arrays.extend()
 
-const toInvoicePdf = (kooptian: Kooptian, invoice: InvoiceComposite, logo?: string): InvoicePdf => {
+export const toInvoicePdf = (
+  kooptian: Kooptian,
+  invoice: InvoiceComposite,
+  logo?: string
+): InvoicePdf => {
   const clientGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1) * n
   }

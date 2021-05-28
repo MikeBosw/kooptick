@@ -1,4 +1,4 @@
-import React from "react"
+import React, { MouseEventHandler } from "react"
 import Dialog from "@material-ui/core/Dialog"
 import DialogActions from "@material-ui/core/DialogActions"
 import DialogContent from "@material-ui/core/DialogContent"
@@ -28,14 +28,20 @@ const Transition = React.forwardRef(function Transition(
 
 const Announce: React.FunctionComponent<{
   open: boolean
-  onClose: () => void
+  onClose: MouseEventHandler
   title: string
   warning?: boolean
 }> = ({ title, children, open, onClose, warning }) => {
   const classes = useStyles()
   return (
     <div>
-      <Dialog open={open} TransitionComponent={Transition} keepMounted onClose={onClose}>
+      <Dialog
+        onBackdropClick={onClose}
+        open={open}
+        TransitionComponent={Transition}
+        onClose={onClose}
+        keepMounted
+      >
         <DialogTitle>
           <Gh left>
             {warning && <Warning className={classes.warning} />}
