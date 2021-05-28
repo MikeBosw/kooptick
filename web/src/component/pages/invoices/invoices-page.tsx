@@ -101,9 +101,8 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
       icon = <Send />
       appropriatePromptTitle = "Resend this invoice?"
       appropriatePromptText = [
-        `An older version of this invoice was sent to ${
-          invoice.client.email
-        } at ${status.when
+        `An older version of this invoice was sent to ${invoice.client.email}`,
+        `The email went out at ${status.when
           .toDate()
           .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
       ]
