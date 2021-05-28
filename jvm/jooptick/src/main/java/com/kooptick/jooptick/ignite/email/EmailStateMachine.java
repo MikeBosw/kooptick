@@ -1,11 +1,16 @@
 package com.kooptick.jooptick.ignite.email;
 
+import static com.kooptick.jooptick.ignite.email.Constants.MAX_EMAIL_WAIT;
+import static com.kooptick.jooptick.ignite.email.Constants.TEMPORARY_OUTAGE;
+
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
 import com.kooptick.jooptick.entity.email.KooptianEmailHistory;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.worthworth.scaffold.common.time.WallClock;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutorService;
@@ -13,16 +18,23 @@ import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import javax.mail.internet.AddressException;
 
 final class EmailStateMachine {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ConcurrentMap<InvoiceEmailRef, EmailOutcome> outcomeByEmailId;
   private final ExecutorService emailExecutor;
+  private final EmailIgnition emailIgnition;
+  private final EmailLimits limits;
   private final Ktdb ktdb;
+  private final WallClock clock;
 
-  EmailStateMachine(Ktdb ktdb) {
+  EmailStateMachine(EmailIgnition emailIgnition, Ktdb ktdb, WallClock clock, EmailLimits limits) {
+    this.emailIgnition = emailIgnition;
+    this.limits = limits;
     this.ktdb =
         ktdb; // this is the same as Executors.newCachedThreadPool() except that we bound threads to
+    this.clock = clock;
     // 16
     emailExecutor =
         new ThreadPoolExecutor(
@@ -55,8 +67,58 @@ final class EmailStateMachine {
       InvoiceEmail email,
       KooptianEmailHistory history,
       Consumer<InvoiceEmailRef> onNeedsFurtherAttention) {
-    // TODO: actually do stuff with the email
-    throw new UnsupportedOperationException("Unimplemented method.");
+    EmailOutcome outcome =
+        outcomeByEmailId.remove(new InvoiceEmailRef(email.id(), email.kooptian()));
+    Instant now = clock.rightNow();
+    if (outcome != null) {
+      if (outcome.status() == EmailOutcome.Status.FAILURE) {
+        db.updateEmailState(
+            email.update(
+                e -> {
+                  InvoiceEmail withAck = e.whenAckedByIgnite().isPresent() ? e : e.withAck(now);
+                  return outcome.errorRemark().isPresent()
+                      ? withAck.withError(now, outcome.errorRemark().get())
+                      : withAck.withRejection(now, outcome.rejectionRemark().orElseThrow());
+                }));
+      } else {
+        db.updateEmailState(email.update(e -> e.withSuccess(now)));
+      }
+      return;
+    }
+    if (email.whenAckedByIgnite().isPresent()) {
+      if (email.terminated() && email.whenRequested().isBefore(now.minus(MAX_EMAIL_WAIT))) {
+        logger.atSevere().log("marking email failed; it's been over %s: %s", MAX_EMAIL_WAIT, email);
+        db.updateEmailState(email.update((e) -> e.withError(now, TEMPORARY_OUTAGE)));
+      }
+      return;
+    }
+    InvoiceEmailRef ref = InvoiceEmailRef.from(email);
+    EmailLimits.Rejection reject = limits.canAttempt(history.acks());
+    if (reject.isPresent()) {
+      logger.atWarning().log("rejecting email because %s: %s", reject.remarkLog(), email);
+      outcomeByEmailId.put(ref, EmailOutcome.rejection(email, reject.remark()));
+      return;
+    }
+    db.updateEmailState(email.update(e -> e.withAck(now)));
+    emailExecutor.submit(
+        () -> {
+          try {
+            try {
+              emailIgnition.send(email);
+            } catch (AddressException e) {
+              logger.atSevere().log(
+                  "invoice can't be emailed due to invalid recipient address \"%s\": %s: %s",
+                  email.recipient(), email, e);
+              outcomeByEmailId.put(
+                  ref, EmailOutcome.rejection(email, "The client's email address is invalid."));
+            } catch (Exception e) {
+              logger.atSevere().withCause(e).log("invoice email attempt failed: %s", email);
+              outcomeByEmailId.put(ref, EmailOutcome.error(email, e.getMessage()));
+            }
+          } finally {
+            onNeedsFurtherAttention.accept(ref);
+          }
+        });
   }
 
   public void stop() {

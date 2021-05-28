@@ -45,8 +45,8 @@ class EmailLimits {
 
   enum Rejection {
     NONE(),
-    TOO_MANY_IN_24H("Too many refreshes in the past day."),
-    TOO_MANY_IN_60M("Too many refreshes in the past hour.");
+    TOO_MANY_IN_24H("Too many emails in the past day."),
+    TOO_MANY_IN_60M("Too many emails in the past hour.");
 
     private final String remark;
     private final boolean isPresent;

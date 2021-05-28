@@ -76,7 +76,6 @@ class KtdbTest {
                       .bind("id", TestEntities.SOMEBODY_ELSE.id())
                       .bind("username", TestEntities.SOMEBODY_ELSE.username())
                       .execute();
-                  // TODO: insert an invoice email request
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_1);
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_2);
                 }));
@@ -127,15 +126,16 @@ class KtdbTest {
   @Test
   void updateEmails_success() {
     setUpInvoiceEmail();
+    InvoiceEmailId id = new InvoiceEmailId(TestEntities.UUID_0);
+    assertThat(k1db.getInvoiceEmail(id).orElseThrow().history().acks()).isEmpty();
     InvoiceEmail.Update update =
-        k1db.getInvoiceEmail(new InvoiceEmailId(TestEntities.UUID_0))
+        k1db.getInvoiceEmail(id)
             .orElseThrow()
             .email()
             .update((e) -> e.withAck(Instant.EPOCH).withSuccess(Instant.EPOCH.plusSeconds(1)));
 
     k1db.updateEmailState(update);
-    Optional<InvoiceEmailKooptianHistory> result =
-        k1db.getInvoiceEmail(new InvoiceEmailId(TestEntities.UUID_0));
+    Optional<InvoiceEmailKooptianHistory> result = k1db.getInvoiceEmail(id);
 
     assertThat(result).isPresent();
     assertThat(result.get().history().acks())

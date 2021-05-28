@@ -1,6 +1,8 @@
 package com.kooptick.jooptick.ignite.email;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.kooptick.jooptick.ignite.email.Constants.MAX_EMAIL_WAIT;
+import static com.kooptick.jooptick.ignite.email.Constants.TEMPORARY_OUTAGE;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
@@ -21,7 +23,6 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteEmail {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private static final Duration MAX_EMAIL_WAIT = Duration.ofMinutes(10);
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
   private final BlockingDeque<InvoiceEmailRef> inNeedOfAttention;
@@ -47,7 +48,7 @@ public final class JooptickIgniteEmail {
     init();
     initialized = true;
     mutator.submit(this::runEmailServiceForever);
-    requestPollExecutor.scheduleWithFixedDelay(this::pollEmailRequests, 10, 30, TimeUnit.SECONDS);
+    requestPollExecutor.scheduleWithFixedDelay(this::pollEmailRequests, 10, 10, TimeUnit.SECONDS);
     logger.atInfo().log("started email service");
   }
 
@@ -85,13 +86,7 @@ public final class JooptickIgniteEmail {
         emailsBeforePurge.stream()
             .map(InvoiceEmailKooptianHistory::email)
             .filter(e -> e.whenRequested().isBefore(clock.rightNow().minus(MAX_EMAIL_WAIT)))
-            .map(
-                e ->
-                    e.update(
-                        (from) ->
-                            from.withRejection(
-                                clock.rightNow(),
-                                "This email could not be sent due to a temporary outage.")))
+            .map(e -> e.update((from) -> from.withRejection(clock.rightNow(), TEMPORARY_OUTAGE)))
             .collect(toImmutableList());
     ktdb.updateEmails(purges);
     initialized = true;
@@ -100,6 +95,13 @@ public final class JooptickIgniteEmail {
   }
 
   private void pollEmailRequests() {
+    if (!initialized) {
+      Threads.sleepInterruptibly(Duration.ofSeconds(3));
+      if (!initialized) {
+        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("waiting for init to complete");
+        return;
+      }
+    }
     try {
       ImmutableList<InvoiceEmailKooptianHistory> emails = ktdb.getEmailsUnterminated();
       emails.stream()

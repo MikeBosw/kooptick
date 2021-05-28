@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.stream.Stream;
 
 public record KooptianEmailHistory(Kooptian kooptian, ImmutableList<Instant> acks) {
-  public ImmutableList<Instant> getPartial(Instant now, Duration maxHistorySpan) {
+  public ImmutableList<Instant> withNewAck(Instant now, Duration maxHistorySpan) {
     return Stream.concat(
             acks.stream().filter(t -> t.isAfter(now.minus(maxHistorySpan))), Stream.of(now))
         .collect(toImmutableList());

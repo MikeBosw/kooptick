@@ -1706,7 +1706,10 @@ WHERE id = :id
                                 .bind("terminated", to.terminated())
                                 .execute();
                             if (update.from().whenAckedByIgnite().isEmpty()
-                                && update.to().whenAckedByIgnite().isPresent()) {
+                                && update.to().whenAckedByIgnite().isPresent()
+                                && update.to().rejectionRemark().isEmpty()) {
+                              // I think it's safe not to count rejections towards the rate limit.
+                              // It's definitely a better user experience.
                               t.createUpdate(
                                       """
 INSERT INTO req_rep_history (kooptian_id, is_invoice_email, cumulative_acks) VALUES (
@@ -1723,7 +1726,7 @@ DO UPDATE SET cumulative_acks = :acks;
                                       "acks",
                                       Long.class,
                                       history
-                                          .getPartial(clock.rightNow(), Duration.ofDays(3))
+                                          .withNewAck(clock.rightNow(), Duration.ofDays(3))
                                           .stream()
                                           .map(Instant::toEpochMilli)
                                           .collect(toImmutableList()))
