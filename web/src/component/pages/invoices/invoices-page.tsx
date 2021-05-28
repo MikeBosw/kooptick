@@ -53,12 +53,21 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> = ({ invoice }) => {
   const [updating, setUpdating] = useState(false)
+  const [clearUpdatingSoon, setClearUpdatingSoon] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
   const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string>>([])
   const { data: prefs } = useKooptianPrefs()
   const createInvoiceEmail = useCreateInvoiceEmail()
   const { alerter } = useAlerts()
+  useEffect(() => {
+    if (!clearUpdatingSoon) {
+      return
+    }
+    setClearUpdatingSoon(false)
+    const timeout = setTimeout(() => setUpdating(false), 5000)
+    return () => clearTimeout(timeout)
+  }, [clearUpdatingSoon])
   const email = invoice.emails.first()
   const status = email && InvoiceEmails.getStatus(email)
   let caption: string
@@ -148,10 +157,13 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     }
     setUpdating(true)
     createInvoiceEmail(invoice, prefs)
-      .catch((e) =>
+      .then(() => {
+        setClearUpdatingSoon(true)
+      })
+      .catch((e) => {
         console.error("failed to create email request using", { invoice, prefs }, "due to", e)
-      )
-      .finally(() => setUpdating(false))
+        setUpdating(false)
+      })
   }
   const onCancelEmail: MouseEventHandler = (e) => {
     e.stopPropagation() // omitting this leads to a page reload because we're inside the table
