@@ -90,7 +90,6 @@ final class EmailIgnition {
       logger.atInfo().log("not sending email because no credentials provided: %s", email);
       return;
     }
-    logger.atInfo().log("sending email: %s", email);
     // make sure this stuff is running inside a dedicated thread pool
     InternetAddress[] recipients = InternetAddress.parse(email.recipient());
     Properties props = new Properties();
@@ -110,7 +109,6 @@ final class EmailIgnition {
                 return new PasswordAuthentication(USERNAME, PASSWORD.get());
               }
             });
-
     Message message = new MimeMessage(session);
     try {
       // should use the agency name (in Mike's case, it'd be Book NOLA), not the Kooptian's username
@@ -137,6 +135,7 @@ final class EmailIgnition {
       Multipart multipart = new MimeMultipart();
       multipart.addBodyPart(mimeBodyPart);
       // now generate and attach the PDF
+      logger.atInfo().log("generating PDF for %s", email);
       MimeBodyPart attachment = new MimeBodyPart();
       DataSource source =
           new ByteArrayDataSource(pdfService.generate(email.pdfSpec()), "application/pdf");
@@ -146,6 +145,7 @@ final class EmailIgnition {
       multipart.addBodyPart(attachment);
       // now we should have both the message body and the PDF attachment ready
       message.setContent(multipart);
+      logger.atInfo().log("sending %s", email);
       Transport.send(message);
     } catch (MessagingException | IOException e) {
       throw new RuntimeException(e);

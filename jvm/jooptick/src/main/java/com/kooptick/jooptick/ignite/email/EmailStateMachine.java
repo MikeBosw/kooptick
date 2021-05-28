@@ -112,6 +112,7 @@ final class EmailStateMachine {
           try {
             try {
               emailIgnition.send(email);
+              logger.atInfo().log("sent email %s", email.id());
             } catch (AddressException e) {
               logger.atSevere().log(
                   "invoice can't be emailed due to invalid recipient address \"%s\": %s: %s",

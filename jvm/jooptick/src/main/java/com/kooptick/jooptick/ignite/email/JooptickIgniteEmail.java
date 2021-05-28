@@ -61,7 +61,12 @@ public final class JooptickIgniteEmail {
       try {
         InvoiceEmailRef ref = inNeedOfAttention.take();
         try {
-          stateMachine.step(ref, inNeedOfAttention::add);
+          stateMachine.step(
+              ref,
+              e -> {
+                logger.atInfo().log("re-enqueuing email for attention: %s", e);
+                inNeedOfAttention.add(new InvoiceEmailRef(e.id(), e.kooptian()));
+              });
         } catch (Exception e) {
           logger.atSevere().withCause(e).log("failed to attend to email; pausing for 10s: %s", ref);
           // This wait is the exception, not the rule. It's not a busy-wait problem.
