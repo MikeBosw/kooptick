@@ -19,6 +19,7 @@ public record InvoiceEmail(
     InvoiceEmailId id,
     String invoiceName,
     String recipient,
+    String recipientFirstName,
     Instant whenRequested,
     Optional<Instant> whenAckedByIgnite,
     Optional<Instant> whenSucceeded,
@@ -44,6 +45,7 @@ public record InvoiceEmail(
         },
         "cannot directly construct an InvoiceEmail for test purposes in %s",
         env);
+    recipientFirstName = recipientFirstName.replaceAll("[^a-zA-Z]", "");
   }
 
   public record Update(InvoiceEmail from, InvoiceEmail to) {
@@ -63,6 +65,7 @@ public record InvoiceEmail(
         id,
         invoiceName,
         recipient,
+        recipientFirstName,
         whenRequested,
         Optional.of(when),
         whenSucceeded,
@@ -82,6 +85,7 @@ public record InvoiceEmail(
         id,
         invoiceName,
         recipient,
+        recipientFirstName,
         whenRequested,
         whenAckedByIgnite,
         Optional.of(when),
@@ -101,6 +105,7 @@ public record InvoiceEmail(
         id,
         invoiceName,
         recipient,
+        recipientFirstName,
         whenRequested,
         whenAckedByIgnite,
         whenSucceeded,
@@ -124,6 +129,7 @@ public record InvoiceEmail(
         id,
         invoiceName,
         recipient,
+        recipientFirstName,
         whenRequested,
         whenAckedByIgnite,
         whenSucceeded,

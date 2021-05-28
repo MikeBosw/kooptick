@@ -21,6 +21,7 @@ import javax.activation.DataHandler;
 import javax.activation.DataSource;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.mail.Address;
 import javax.mail.Authenticator;
 import javax.mail.Message;
 import javax.mail.MessagingException;
@@ -68,6 +69,7 @@ final class EmailIgnition {
             new InvoiceEmailId(UUID.randomUUID()),
             "Test Invoice",
             "hadius@gmail.com",
+            "Michael",
             Instant.now().minusSeconds(1),
             Optional.of(Instant.now()),
             Optional.of(Instant.now()),
@@ -111,15 +113,25 @@ final class EmailIgnition {
     Message message = new MimeMessage(session);
     try {
       // should use the agency name (in Mike's case, it'd be Book NOLA), not the Kooptian's username
+      // ...or the Kooptian's full name.
       message.setFrom(
           new InternetAddress(
               "\"%s\" <service@kooptick.com>".formatted(email.kooptian().username())));
+      message.setReplyTo(new Address[] {new InternetAddress(email.kooptian().username())});
       message.setRecipients(Message.RecipientType.TO, recipients);
       message.setSubject(email.invoiceName());
       MimeBodyPart mimeBodyPart = new MimeBodyPart();
       mimeBodyPart.setContent(
-          "Please see attached %s from %s."
-              .formatted(email.invoiceName(), email.kooptian().username()),
+          """
+             <p>%s,</p>
+             <p>Please find the attached invoice from %s.</p>
+             <p>Thank you!</p>
+              """
+              .formatted(
+                  email.recipientFirstName().isBlank()
+                      ? "Greetings"
+                      : "Dear %s".formatted(email.recipientFirstName()),
+                  email.kooptian().username()),
           "text/html");
       Multipart multipart = new MimeMultipart();
       multipart.addBodyPart(mimeBodyPart);

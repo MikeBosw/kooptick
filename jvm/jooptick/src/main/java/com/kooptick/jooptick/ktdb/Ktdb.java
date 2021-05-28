@@ -7,6 +7,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -148,6 +149,7 @@ public final class Ktdb {
                     """
 SELECT e.id,
   c.email as recipient,
+  c.first_name as recipient_first_name,
   when_requested,
   when_acked,
   when_succeeded,
@@ -187,6 +189,7 @@ WHERE when_acked IS NULL OR (
             new InvoiceEmailId(r.getColumn("id", UUID.class)),
             r.getColumn("name", String.class),
             r.getColumn("recipient", String.class),
+            Strings.nullToEmpty(r.getColumn("recipient_first_name", String.class)),
             r.getColumn("when_requested", Instant.class),
             Optional.ofNullable(r.getColumn("when_acked", Instant.class)),
             Optional.ofNullable(r.getColumn("when_succeeded", Instant.class)),
@@ -1753,6 +1756,7 @@ DO UPDATE SET cumulative_acks = :acks;
               """
 SELECT e.id,
   c.email as recipient,
+  c.first_name as recipient_first_name,
   when_requested,
   when_acked,
   when_succeeded,
