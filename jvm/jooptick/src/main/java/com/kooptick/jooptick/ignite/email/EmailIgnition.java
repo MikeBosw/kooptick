@@ -80,6 +80,7 @@ final class EmailIgnition {
     props.put("mail.smtp.port", "587");
     props.put("mail.smtp.ssl.trust", "smtp.gmail.com");
     props.put("mail.smtp.localhost", "kooptick.com");
+    props.put("mail.smtp.ssl.protocols", "TLSv1.2");
     Session session =
         Session.getInstance(
             props,
