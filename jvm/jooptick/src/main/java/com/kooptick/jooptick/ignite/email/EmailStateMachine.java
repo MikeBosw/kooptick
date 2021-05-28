@@ -52,6 +52,7 @@ final class EmailStateMachine {
   }
 
   public void step(InvoiceEmailRef ref, Consumer<InvoiceEmailRef> onNeedsFurtherAttention) {
+    logger.atInfo().log("iterating (if necessary) on email %s", ref.id());
     ktdb.useWriteLock(ref.kooptian())
         .run(
             db -> {
@@ -63,6 +64,7 @@ final class EmailStateMachine {
               KooptianEmailHistory history = emailMaybe.get().history();
               InvoiceEmail email = emailMaybe.get().email();
               step(db, email, history, onNeedsFurtherAttention);
+              logger.atInfo().log("finished iterating on email %s", ref.id());
             });
   }
 
@@ -95,6 +97,8 @@ final class EmailStateMachine {
       if (email.terminated() && email.whenRequested().isBefore(now.minus(MAX_EMAIL_WAIT))) {
         logger.atSevere().log("marking email failed; it's been over %s: %s", MAX_EMAIL_WAIT, email);
         db.updateEmailState(email.update((e) -> e.withError(now, TEMPORARY_OUTAGE)));
+      } else {
+        logger.atInfo().log("doing nothing with email because send hasn't completed: %s", email);
       }
       return;
     }
@@ -112,6 +116,7 @@ final class EmailStateMachine {
           try {
             try {
               emailIgnition.send(email);
+              outcomeByEmailId.put(ref, EmailOutcome.success(email));
               logger.atInfo().log("sent email %s", email.id());
             } catch (AddressException e) {
               logger.atSevere().log(

@@ -26,6 +26,10 @@ record EmailOutcome(
     return new EmailOutcome(email.id(), Status.FAILURE, Optional.of(remark), Optional.empty());
   }
 
+  public static EmailOutcome success(InvoiceEmail email) {
+    return new EmailOutcome(email.id(), Status.SUCCESS, Optional.empty(), Optional.empty());
+  }
+
   public enum Status {
     SUCCESS,
     FAILURE,
