@@ -62,7 +62,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
   const { alerter } = useAlerts()
   const email = invoice.emails.first()
   const status = email && InvoiceEmails.getStatus(email)
-  const sendingThisOne = email?.invoice_revision === invoice.revision
+  const createdThisOne = email?.invoice_revision === invoice.revision
   useEffect(() => {
     if (!clearUpdatingSoon) {
       return
@@ -72,11 +72,11 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     return () => clearTimeout(timeout)
   }, [clearUpdatingSoon])
   useEffect(() => {
-    if (!sendingThisOne) {
+    if (!createdThisOne) {
       return
     }
     setUpdating(false)
-  }, [sendingThisOne])
+  }, [createdThisOne])
   let caption: string
   let showConfirm = false
   let appropriatePromptTitle: string | undefined
