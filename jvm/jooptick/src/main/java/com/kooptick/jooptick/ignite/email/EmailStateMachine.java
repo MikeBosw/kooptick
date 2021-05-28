@@ -18,8 +18,11 @@ import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import javax.mail.internet.AddressException;
 
+@Singleton
 final class EmailStateMachine {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ConcurrentMap<InvoiceEmailRef, EmailOutcome> outcomeByEmailId;
@@ -29,6 +32,7 @@ final class EmailStateMachine {
   private final Ktdb ktdb;
   private final WallClock clock;
 
+  @Inject
   EmailStateMachine(EmailIgnition emailIgnition, Ktdb ktdb, WallClock clock, EmailLimits limits) {
     this.emailIgnition = emailIgnition;
     this.limits = limits;
