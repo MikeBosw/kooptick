@@ -1,17 +1,24 @@
 package com.kooptick.jooptick.ignite.email;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
+import com.kooptick.jooptick.service.pdf.PdfService;
+import com.worthworth.scaffold.bootstrap.Modules;
+import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
+import java.io.IOException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.activation.DataHandler;
+import javax.activation.DataSource;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.mail.Authenticator;
@@ -26,15 +33,21 @@ import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
+import javax.mail.util.ByteArrayDataSource;
 
 @Singleton
 final class EmailIgnition {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final String USERNAME = "service@kooptick.com";
   private static final AtomicReference<String> PASSWORD = new AtomicReference<>();
+  private final PdfService pdfService;
+  private final Env env;
 
   @Inject
-  EmailIgnition(Env env) {
+  EmailIgnition(PdfService pdfService, Env env) {
     PASSWORD.compareAndSet(null, getPasswordFromEnv(env));
+    this.pdfService = pdfService;
+    this.env = env;
   }
 
   private static String getPasswordFromEnv(Env env) {
@@ -66,11 +79,15 @@ final class EmailIgnition {
             Env.TEST,
             InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
 
-    new EmailIgnition(Env.PROD).send(email);
+    Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailIgnition.class).send(email);
   }
 
   /** @throws AddressException if the recipient email is invalid */
   public void send(InvoiceEmail email) throws AddressException {
+    if (env != Env.PROD && PASSWORD.get().isEmpty()) {
+      logger.atInfo().log("not sending email because no credentials provided: %s", email);
+      return;
+    }
     // make sure this stuff is running inside a dedicated thread pool
     InternetAddress[] recipients = InternetAddress.parse(email.recipient());
     Properties props = new Properties();
@@ -93,7 +110,7 @@ final class EmailIgnition {
 
     Message message = new MimeMessage(session);
     try {
-      // TODO: use the agency name (in Mike's case, it'd be Book NOLA), not the Kooptian's username.
+      // should use the agency name (in Mike's case, it'd be Book NOLA), not the Kooptian's username
       message.setFrom(
           new InternetAddress(
               "\"%s\" <service@kooptick.com>".formatted(email.kooptian().username())));
@@ -106,9 +123,18 @@ final class EmailIgnition {
           "text/html");
       Multipart multipart = new MimeMultipart();
       multipart.addBodyPart(mimeBodyPart);
+      // now generate and attach the PDF
+      MimeBodyPart attachment = new MimeBodyPart();
+      DataSource source =
+          new ByteArrayDataSource(pdfService.generate(email.pdfSpec()), "application/pdf");
+      attachment.setDataHandler(new DataHandler(source));
+      attachment.setFileName(
+          email.invoiceName().replaceAll("[^a-zA-Z0-9 ]", "").replaceAll(" ", "-").concat(".pdf"));
+      multipart.addBodyPart(attachment);
+      // now we should have both the message body and the PDF attachment ready
       message.setContent(multipart);
       Transport.send(message);
-    } catch (MessagingException e) {
+    } catch (MessagingException | IOException e) {
       throw new RuntimeException(e);
     }
   }
