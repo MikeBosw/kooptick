@@ -15,6 +15,7 @@ import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
+import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
@@ -653,19 +654,24 @@ class KtdbTest {
     final ImpState expected = TestEntities.createInProgressImportState(REQUEST_ID_1);
 
     k1db.updateImp(expected);
-
-    final ImmutableSet<ImpState> result =
-        ktdbAll.getUnderwayImps().stream()
+    ImmutableList<ImpSpecAndState> underway = ktdbAll.getUnderwayImps();
+    final ImmutableSet<ImpState> result1 =
+        underway.stream()
             .map(ImpSpecAndState::state)
             .map(i -> TestEntities.withUpdateTs(i, expected.lastUpdate()))
             .collect(toImmutableSet());
-    assertThat(result).containsExactlyElementsIn(ImmutableSet.of(expected));
+    Optional<Boolean> result2 =
+        underway.stream().findFirst().map(s -> ktdbAll.isImpInProgress(s.request()));
+
+    assertThat(result1).containsExactlyElementsIn(ImmutableSet.of(expected));
+    assertThat(result2).hasValue(true);
   }
 
   @Test
   void updateImport_successThenFailure_succeededEverFieldIsStillTrue() {
+    ImmutableList<ImpSpecAndState> unstartedImps = ktdbAll.getUnstartedImps();
     assertThat(
-            ktdbAll.getUnstartedImps().stream()
+            unstartedImps.stream()
                 .map(ImpSpecAndState::state)
                 .map(ImpState::status)
                 .collect(toImmutableSet()))
@@ -679,13 +685,16 @@ class KtdbTest {
 
     k1db.updateImp(success);
     k1db.updateImp(failure);
-    Optional<Boolean> result =
+    Optional<Boolean> result1 =
         ktdbAll.getImpsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
             .filter(i -> i.request().id().value().equals(REQUEST_ID_1))
             .findAny()
             .map(ImpSpecAndState::succeededEver);
+    Optional<Boolean> result2 =
+        unstartedImps.stream().findAny().map(s -> ktdbAll.isImpInProgress(s.request()));
 
-    assertThat(result).hasValue(true);
+    assertThat(result1).hasValue(true);
+    assertThat(result2).hasValue(false);
   }
 
   @Test
@@ -794,6 +803,23 @@ class KtdbTest {
     ImpAttempt.State result = k1db.updateAttemptState(update).state();
 
     assertThat(result).isEqualTo(update.to());
+  }
+
+  @Test
+  void getImpAttemptHistory__success() {
+    k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
+    ImpAttempt attempt = k1db.getImpAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
+    ImpAttempt.Update update =
+        attempt.update(
+            s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132)));
+    ImmutableList<Instant> expected =
+        ImmutableList.of(update.to().whenAckedByIgnite().orElseThrow());
+    k1db.updateAttemptState(update);
+
+    ImpAttempt.History result =
+        ktdbAll.getImpAttemptHistory(TestEntities.SOMEBODY, Vendor.HOSTFULLY);
+
+    assertThat(result.acks()).containsExactlyElementsIn(expected);
   }
 
   @Test
