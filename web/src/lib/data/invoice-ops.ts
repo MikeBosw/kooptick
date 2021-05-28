@@ -37,6 +37,13 @@ const INIT_INVOICES = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -121,7 +128,7 @@ const INIT_INVOICES = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -152,6 +159,13 @@ const STREAM_INVOICES = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -236,7 +250,7 @@ const STREAM_INVOICES = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -269,6 +283,13 @@ const QUERY_ONE = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -353,7 +374,7 @@ const QUERY_ONE = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -386,6 +407,13 @@ const SUBSCRIBE_ONE = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -470,7 +498,7 @@ const SUBSCRIBE_ONE = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -514,6 +542,13 @@ const CREATE_ONE = gql`
         deleted
         id
         date
+        invoice_revisions_aggregate {
+          aggregate {
+            max {
+              revision
+            }
+          }
+        }
         client_version {
           kooptian {
             prefs
@@ -598,7 +633,7 @@ const CREATE_ONE = gql`
           formula
           isDefault
         }
-        invoice_emails {
+        invoice_emails(order_by: { when_requested: desc }) {
           id
           when_requested
           when_acked

@@ -1319,6 +1319,7 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+      allow_aggregations: true
 - table:
     schema: public
     name: invoice_valuation

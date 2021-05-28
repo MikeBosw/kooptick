@@ -5,7 +5,7 @@ import { useInvoices, useUpdateInvoice } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import InvoiceCompositeRenderMeta from "../../entity-render/invoice-composite-render"
 import Gv from "../../grid/gv"
-import { Archive, DeleteForever, RestoreFromTrash } from "@material-ui/icons"
+import { Archive, DeleteForever, RestoreFromTrash, Send } from "@material-ui/icons"
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
@@ -15,6 +15,10 @@ import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"
 import Gh from "../../grid/gh"
 import Confirm from "../../confirm/confirm"
+import { InvoiceEmails } from "../../../entity/invoice-email"
+import Arrays from "../../../lib/arrays"
+
+Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
   slightlyWideButton: {
@@ -34,6 +38,47 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
+const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> = ({ invoice }) => {
+  const [updating, setUpdating] = useState(false)
+  const [showEmailPrompt, setShowEmailPrompt] = useState(false)
+  const [emailPromptTitle, setEmailPromptTitle] = useState("")
+  const onClick: MouseEventHandler = (e) => {
+    e.stopPropagation() // do not navigate to the single-invoice view
+    const email = invoice.emails.first()
+    const status = email && InvoiceEmails.getStatus(email)
+    if (status?.name && status.name !== "succeeded") {
+      setEmailPromptTitle("")
+      setShowEmailPrompt(true)
+    } else {
+      setUpdating(true)
+    }
+  }
+  const onConfirmEmail = () => {
+    setUpdating(true)
+  }
+  const onCancelEmail = () => setShowEmailPrompt(false)
+  return (
+    <span>
+      <Confirm
+        open={showEmailPrompt}
+        onConfirm={onConfirmEmail}
+        onCancel={onCancelEmail}
+        title={emailPromptTitle}
+      ></Confirm>
+      <ContainedIconButton
+        disabled={updating}
+        wee
+        className={""}
+        color={"primary"}
+        caption={"Send"}
+        onClick={onClick}
+      >
+        <Send />
+      </ContainedIconButton>
+    </span>
+  )
+}
+
 const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   entity: invoice,
 }) => {
@@ -44,7 +89,7 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const [updating, setUpdating] = useState(false)
   const [showDestroyConfirmation, setShowDestroyConfirmation] = useState(false)
   const visible = !invoice.archived
-  const caption = visible ? "Archive" : "Restore"
+  const archiveToggleCaption = visible ? "Archive" : "Restore"
   useEffect(() => {
     if (!shouldToggleArchival && !shouldDestroy) {
       return
@@ -64,15 +109,15 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
       unmounted = true
     }
   }, [shouldToggleArchival, shouldDestroy, updating])
-  const action: MouseEventHandler = (e) => {
-    e.stopPropagation()
+  const archiveToggleAction: MouseEventHandler = (e) => {
+    e.stopPropagation() // do not navigate to the single-invoice view
     setShouldToggleArchival(true)
   }
-  const Icon = visible ? Archive : RestoreFromTrash
-  const color = visible ? "primary" : "secondary"
-  const className = visible ? classes.archiveButton : classes.restoreButton
+  const ArchiveToggleIcon = visible ? Archive : RestoreFromTrash
+  const archiveToggleColor = visible ? "primary" : "secondary"
+  const archiveToggleClassName = visible ? classes.archiveButton : classes.restoreButton
   const destroy: MouseEventHandler = (e) => {
-    e.stopPropagation()
+    e.stopPropagation() // do not navigate to the single-invoice view
     setShowDestroyConfirmation(true)
   }
   return (
@@ -80,12 +125,12 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
       <Confirm
         open={showDestroyConfirmation}
         onConfirm={(e) => {
-          e.stopPropagation()
+          e.stopPropagation() // do not navigate to the single-invoice view
           setShowDestroyConfirmation(false)
           setShouldDestroy(true)
         }}
         onCancel={(e) => {
-          e.stopPropagation()
+          e.stopPropagation() // do not navigate to the single-invoice view
           setShowDestroyConfirmation(false)
         }}
         title={"Delete invoice forever?"}
@@ -95,15 +140,18 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
         <span />
       </Confirm>
       <div className={classes.slightlyWideButton}>
+        <MailActionButton invoice={invoice} />
+      </div>
+      <div className={classes.slightlyWideButton}>
         <ContainedIconButton
           disabled={updating}
           wee
-          className={className}
-          color={color}
-          caption={caption}
-          onClick={action}
+          className={archiveToggleClassName}
+          color={archiveToggleColor}
+          caption={archiveToggleCaption}
+          onClick={archiveToggleAction}
         >
-          <Icon />
+          <ArchiveToggleIcon />
         </ContainedIconButton>
       </div>
       <div className={classes.slightlyWideButton}>

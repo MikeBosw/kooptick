@@ -16,6 +16,7 @@ export type RefreshStatus =
 
 export type RefreshStatusName = RefreshStatus["name"]
 
+/** Strips away any superfluous properties. */
 const pure = ({
   deadline,
   did_succeed,
@@ -47,7 +48,7 @@ const equal = (a?: Refresh, b?: Refresh): boolean => {
   return JSON.stringify(pure(a)) === JSON.stringify(pure(b))
 }
 
-const getState = (refresh: Refresh): RefreshStatus => {
+const getStatus = (refresh: Refresh): RefreshStatus => {
   const {
     when_requested: tsRequested,
     when_acknowledged: tsAcknowledged,
@@ -100,7 +101,7 @@ const getReviewTime = (refresh: Refresh): Moment | undefined => {
   if (!refresh.when_acknowledged) {
     return moment(refresh.when_requested).add(11, "seconds")
   }
-  if (!["rejected", "didSucceed", "failed"].includes(getState(refresh).name)) {
+  if (!["rejected", "didSucceed", "failed"].includes(getStatus(refresh).name)) {
     return
   }
   return moment(refresh.when_terminated).add(121, "seconds")
@@ -112,4 +113,4 @@ export const Refreshes: {
   /** Returns the Refresh without any extraneous (non-Refresh) properties. */
   readonly pure: (refresh: Refresh) => Refresh
   readonly getReviewTime: (refresh: Refresh) => Moment | undefined
-} = { equal, getStatus: getState, pure, getReviewTime }
+} = { equal, getStatus, pure, getReviewTime }

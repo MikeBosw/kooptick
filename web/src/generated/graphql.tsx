@@ -18698,6 +18698,20 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
       Invoice,
       "name" | "archived" | "deleted" | "id" | "date"
     > & {
+        readonly invoice_revisions_aggregate: {
+          readonly __typename?: "invoice_revision_aggregate"
+        } & {
+          readonly aggregate?: Maybe<
+            { readonly __typename?: "invoice_revision_aggregate_fields" } & {
+              readonly max?: Maybe<
+                { readonly __typename?: "invoice_revision_max_fields" } & Pick<
+                  InvoiceRevisionMaxFields,
+                  "revision"
+                >
+              >
+            }
+          >
+        }
         readonly client_version?: Maybe<
           { readonly __typename?: "client_revision" } & Pick<
             ClientRevision,
@@ -18846,6 +18860,20 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
       Invoice,
       "name" | "archived" | "deleted" | "id" | "date"
     > & {
+        readonly invoice_revisions_aggregate: {
+          readonly __typename?: "invoice_revision_aggregate"
+        } & {
+          readonly aggregate?: Maybe<
+            { readonly __typename?: "invoice_revision_aggregate_fields" } & {
+              readonly max?: Maybe<
+                { readonly __typename?: "invoice_revision_max_fields" } & Pick<
+                  InvoiceRevisionMaxFields,
+                  "revision"
+                >
+              >
+            }
+          >
+        }
         readonly client_version?: Maybe<
           { readonly __typename?: "client_revision" } & Pick<
             ClientRevision,
@@ -18995,6 +19023,20 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
       Invoice,
       "name" | "archived" | "deleted" | "id" | "date"
     > & {
+        readonly invoice_revisions_aggregate: {
+          readonly __typename?: "invoice_revision_aggregate"
+        } & {
+          readonly aggregate?: Maybe<
+            { readonly __typename?: "invoice_revision_aggregate_fields" } & {
+              readonly max?: Maybe<
+                { readonly __typename?: "invoice_revision_max_fields" } & Pick<
+                  InvoiceRevisionMaxFields,
+                  "revision"
+                >
+              >
+            }
+          >
+        }
         readonly client_version?: Maybe<
           { readonly __typename?: "client_revision" } & Pick<
             ClientRevision,
@@ -19144,6 +19186,20 @@ export type StreamInvoiceSubscription = { readonly __typename?: "subscription_ro
       Invoice,
       "name" | "archived" | "deleted" | "id" | "date"
     > & {
+        readonly invoice_revisions_aggregate: {
+          readonly __typename?: "invoice_revision_aggregate"
+        } & {
+          readonly aggregate?: Maybe<
+            { readonly __typename?: "invoice_revision_aggregate_fields" } & {
+              readonly max?: Maybe<
+                { readonly __typename?: "invoice_revision_max_fields" } & Pick<
+                  InvoiceRevisionMaxFields,
+                  "revision"
+                >
+              >
+            }
+          >
+        }
         readonly client_version?: Maybe<
           { readonly __typename?: "client_revision" } & Pick<
             ClientRevision,
@@ -19297,6 +19353,20 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
           Invoice,
           "name" | "archived" | "deleted" | "id" | "date"
         > & {
+            readonly invoice_revisions_aggregate: {
+              readonly __typename?: "invoice_revision_aggregate"
+            } & {
+              readonly aggregate?: Maybe<
+                { readonly __typename?: "invoice_revision_aggregate_fields" } & {
+                  readonly max?: Maybe<
+                    { readonly __typename?: "invoice_revision_max_fields" } & Pick<
+                      InvoiceRevisionMaxFields,
+                      "revision"
+                    >
+                  >
+                }
+              >
+            }
             readonly client_version?: Maybe<
               { readonly __typename?: "client_revision" } & Pick<
                 ClientRevision,
@@ -21030,6 +21100,13 @@ export const InitInvoicesDocument = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -21114,7 +21191,7 @@ export const InitInvoicesDocument = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -21183,6 +21260,13 @@ export const StreamInvoicesDocument = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -21267,7 +21351,7 @@ export const StreamInvoicesDocument = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -21329,6 +21413,13 @@ export const GetInvoiceDocument = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -21413,7 +21504,7 @@ export const GetInvoiceDocument = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -21479,6 +21570,13 @@ export const StreamInvoiceDocument = gql`
       deleted
       id
       date
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       client_version {
         kooptian {
           prefs
@@ -21563,7 +21661,7 @@ export const StreamInvoiceDocument = gql`
         formula
         isDefault
       }
-      invoice_emails {
+      invoice_emails(order_by: { when_requested: desc }) {
         id
         when_requested
         when_acked
@@ -21637,6 +21735,13 @@ export const CreateInvoiceDocument = gql`
         deleted
         id
         date
+        invoice_revisions_aggregate {
+          aggregate {
+            max {
+              revision
+            }
+          }
+        }
         client_version {
           kooptian {
             prefs
@@ -21721,7 +21826,7 @@ export const CreateInvoiceDocument = gql`
           formula
           isDefault
         }
-        invoice_emails {
+        invoice_emails(order_by: { when_requested: desc }) {
           id
           when_requested
           when_acked

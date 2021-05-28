@@ -4,18 +4,7 @@ import ActivityComposite from "./activity-composite"
 import { Entity, entityMetaFactory } from "./entity"
 import { InvoiceValuation } from "./invoice-valuation"
 import BookingComposite from "./booking-composite"
-import { InvoiceEmail as InvoiceEmailKtg } from "../generated/graphql"
-
-export type InvoiceEmail = Pick<
-  InvoiceEmailKtg,
-  | "id"
-  | "when_requested"
-  | "when_acked"
-  | "when_failed"
-  | "when_succeeded"
-  | "rejection_remark"
-  | "error_remark"
->
+import { InvoiceEmail } from "./invoice-email"
 
 export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<InvoiceComposite> {
   readonly id: string
@@ -25,6 +14,7 @@ export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<In
   readonly activities: ReadonlyArray<ActivityComposite>
   readonly emails: ReadonlyArray<InvoiceEmail>
   readonly valuation: InvoiceValuation
+  readonly revision: number
 }
 
 export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
@@ -43,6 +33,7 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     client: { name: "Client", contentType: "complex" },
     valuation: { name: "Invoice Valuation (unused)", contentType: "complex" },
     emails: { name: "Emails", contentType: "complex" },
+    revision: { name: "Revision", contentType: "numeric" },
     deleted: { name: "Deleted" },
   },
 }))
