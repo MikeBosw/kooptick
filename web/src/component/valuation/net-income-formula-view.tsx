@@ -277,7 +277,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       />
                     </div>
                   </Gh>
-                  {/* TODO: this should be a popover overlay widget just like the date selection widget */}
+                  {/* this should be a popover overlay widget just like the date selection widget */}
                   <Collapse in={isEditing}>
                     <Gv>
                       <Table size={"small"} cellSpacing={0}>

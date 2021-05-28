@@ -118,7 +118,7 @@ const NamedFeesView: React.FunctionComponent<{
   const { alerter } = useAlerts()
   const [awaitingUpdate, setAwaitingUpdate] = useState<BookingValuation>()
   const [amountText, setAmountText] = useState(feeToEdit?.expression)
-  // TODO: (do not commit) when this text changes, the income formula should change; need callback
+  // when this text changes, the income formula should change; need a callback
   const [feeNameText, setFeeNameText] = useState(feeToEdit?.displayName)
   const [feeNameError, setFeeNameError] = useState(false)
   const [flashMsg, setFlashMsg] = useState("")
