@@ -60,6 +60,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
   const { data: prefs } = useKooptianPrefs()
   const createInvoiceEmail = useCreateInvoiceEmail()
   const { alerter } = useAlerts()
+  const email = invoice.emails.first()
+  const status = email && InvoiceEmails.getStatus(email)
+  const sendingThisOne = email?.invoice_revision === invoice.revision
   useEffect(() => {
     if (!clearUpdatingSoon) {
       return
@@ -68,8 +71,12 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     const timeout = setTimeout(() => setUpdating(false), 5000)
     return () => clearTimeout(timeout)
   }, [clearUpdatingSoon])
-  const email = invoice.emails.first()
-  const status = email && InvoiceEmails.getStatus(email)
+  useEffect(() => {
+    if (!sendingThisOne) {
+      return
+    }
+    setUpdating(false)
+  }, [sendingThisOne])
   let caption: string
   let showConfirm = false
   let appropriatePromptTitle: string | undefined
