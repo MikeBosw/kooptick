@@ -1,0 +1,1 @@
+DROP INDEX invoice_email__only_one_unacked_email_per_invoice_id;

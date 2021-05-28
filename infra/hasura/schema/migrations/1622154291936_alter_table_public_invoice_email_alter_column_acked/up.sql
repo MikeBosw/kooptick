@@ -1,0 +1,1 @@
+COMMENT ON COLUMN "public"."invoice_email"."acked" IS E'although redundant informationally, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable.';

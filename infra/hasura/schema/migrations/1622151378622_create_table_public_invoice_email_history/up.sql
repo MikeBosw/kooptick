@@ -1,0 +1,1 @@
+CREATE TABLE "public"."invoice_email_history"("invoice_email_id" uuid NOT NULL, "when_acked_cumulative" int8[] NOT NULL DEFAULT ARRAY[]::integer[], PRIMARY KEY ("invoice_email_id") , FOREIGN KEY ("invoice_email_id") REFERENCES "public"."invoice_email"("id") ON UPDATE restrict ON DELETE restrict, UNIQUE ("invoice_email_id"));

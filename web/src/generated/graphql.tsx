@@ -9021,11 +9021,25 @@ export type InvoiceEmail = {
   readonly invoice_revision: Scalars["Int"]
   /** An object relationship */
   readonly invoice_version?: Maybe<InvoiceRevision>
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec: Scalars["jsonb"]
   readonly rejection_remark?: Maybe<Scalars["String"]>
+  /** although this field is redundant, given when_succeeded and when_failed, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable. */
+  readonly terminated: Scalars["Boolean"]
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
   readonly when_requested: Scalars["timestamptz"]
   readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
+/**
+ * The RWH (RPC watering hole) for emailing of invoice PDFs to clients.
+ *
+ *
+ * columns and relationships of "invoice_email"
+ */
+export type InvoiceEmailPdfSpecArgs = {
+  path?: Maybe<Scalars["String"]>
 }
 
 /** aggregated selection of "invoice_email" */
@@ -9072,6 +9086,11 @@ export type InvoiceEmailAggregateOrderBy = {
   readonly variance?: Maybe<InvoiceEmailVarianceOrderBy>
 }
 
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type InvoiceEmailAppendInput = {
+  readonly pdf_spec?: Maybe<Scalars["jsonb"]>
+}
+
 /** input type for inserting array relation for remote table "invoice_email" */
 export type InvoiceEmailArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceEmailInsertInput>
@@ -9101,7 +9120,9 @@ export type InvoiceEmailBoolExp = {
   readonly invoice_id?: Maybe<UuidComparisonExp>
   readonly invoice_revision?: Maybe<IntComparisonExp>
   readonly invoice_version?: Maybe<InvoiceRevisionBoolExp>
+  readonly pdf_spec?: Maybe<JsonbComparisonExp>
   readonly rejection_remark?: Maybe<StringComparisonExp>
+  readonly terminated?: Maybe<BooleanComparisonExp>
   readonly when_acked?: Maybe<TimestamptzComparisonExp>
   readonly when_failed?: Maybe<TimestamptzComparisonExp>
   readonly when_requested?: Maybe<TimestamptzComparisonExp>
@@ -9111,7 +9132,26 @@ export type InvoiceEmailBoolExp = {
 /** unique or primary key constraints on table "invoice_email" */
 export enum InvoiceEmailConstraint {
   /** unique or primary key constraint */
+  InvoiceEmailOnlyOneUnterminatedEmailPerInvoiceId = "invoice_email__only_one_unterminated_email_per_invoice_id",
+  /** unique or primary key constraint */
+  InvoiceEmailInvoiceIdBatchIdKey = "invoice_email_invoice_id_batch_id_key",
+  /** unique or primary key constraint */
   InvoiceEmailPkey = "invoice_email_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type InvoiceEmailDeleteAtPathInput = {
+  readonly pdf_spec?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type InvoiceEmailDeleteElemInput = {
+  readonly pdf_spec?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type InvoiceEmailDeleteKeyInput = {
+  readonly pdf_spec?: Maybe<Scalars["String"]>
 }
 
 /** input type for incrementing integer column in table "invoice_email" */
@@ -9128,7 +9168,9 @@ export type InvoiceEmailInsertInput = {
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
   readonly invoice_version?: Maybe<InvoiceRevisionObjRelInsertInput>
+  readonly pdf_spec?: Maybe<Scalars["jsonb"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly terminated?: Maybe<Scalars["Boolean"]>
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
@@ -9224,7 +9266,9 @@ export type InvoiceEmailOrderBy = {
   readonly invoice_id?: Maybe<OrderBy>
   readonly invoice_revision?: Maybe<OrderBy>
   readonly invoice_version?: Maybe<InvoiceRevisionOrderBy>
+  readonly pdf_spec?: Maybe<OrderBy>
   readonly rejection_remark?: Maybe<OrderBy>
+  readonly terminated?: Maybe<OrderBy>
   readonly when_acked?: Maybe<OrderBy>
   readonly when_failed?: Maybe<OrderBy>
   readonly when_requested?: Maybe<OrderBy>
@@ -9234,6 +9278,11 @@ export type InvoiceEmailOrderBy = {
 /** primary key columns input for table: "invoice_email" */
 export type InvoiceEmailPkColumnsInput = {
   readonly id: Scalars["uuid"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type InvoiceEmailPrependInput = {
+  readonly pdf_spec?: Maybe<Scalars["jsonb"]>
 }
 
 /** select columns of table "invoice_email" */
@@ -9249,7 +9298,11 @@ export enum InvoiceEmailSelectColumn {
   /** column name */
   InvoiceRevision = "invoice_revision",
   /** column name */
+  PdfSpec = "pdf_spec",
+  /** column name */
   RejectionRemark = "rejection_remark",
+  /** column name */
+  Terminated = "terminated",
   /** column name */
   WhenAcked = "when_acked",
   /** column name */
@@ -9267,7 +9320,9 @@ export type InvoiceEmailSetInput = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  readonly pdf_spec?: Maybe<Scalars["jsonb"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly terminated?: Maybe<Scalars["Boolean"]>
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
@@ -9331,7 +9386,11 @@ export enum InvoiceEmailUpdateColumn {
   /** column name */
   InvoiceRevision = "invoice_revision",
   /** column name */
+  PdfSpec = "pdf_spec",
+  /** column name */
   RejectionRemark = "rejection_remark",
+  /** column name */
+  Terminated = "terminated",
   /** column name */
   WhenAcked = "when_acked",
   /** column name */
@@ -11801,6 +11860,10 @@ export type MutationRoot = {
   readonly delete_realty_revision?: Maybe<RealtyRevisionMutationResponse>
   /** delete single row from the table: "realty_revision" */
   readonly delete_realty_revision_by_pk?: Maybe<RealtyRevision>
+  /** delete data from the table: "req_rep_history" */
+  readonly delete_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
+  /** delete single row from the table: "req_rep_history" */
+  readonly delete_req_rep_history_by_pk?: Maybe<ReqRepHistory>
   /** delete data from the table: "time_zone" */
   readonly delete_time_zone?: Maybe<TimeZoneMutationResponse>
   /** delete single row from the table: "time_zone" */
@@ -11945,6 +12008,10 @@ export type MutationRoot = {
   readonly insert_realty_revision?: Maybe<RealtyRevisionMutationResponse>
   /** insert a single row into the table: "realty_revision" */
   readonly insert_realty_revision_one?: Maybe<RealtyRevision>
+  /** insert data into the table: "req_rep_history" */
+  readonly insert_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
+  /** insert a single row into the table: "req_rep_history" */
+  readonly insert_req_rep_history_one?: Maybe<ReqRepHistory>
   /** insert data into the table: "time_zone" */
   readonly insert_time_zone?: Maybe<TimeZoneMutationResponse>
   /** insert a single row into the table: "time_zone" */
@@ -12091,6 +12158,10 @@ export type MutationRoot = {
   readonly update_realty_revision?: Maybe<RealtyRevisionMutationResponse>
   /** update single row of the table: "realty_revision" */
   readonly update_realty_revision_by_pk?: Maybe<RealtyRevision>
+  /** update data of the table: "req_rep_history" */
+  readonly update_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
+  /** update single row of the table: "req_rep_history" */
+  readonly update_req_rep_history_by_pk?: Maybe<ReqRepHistory>
   /** update data of the table: "time_zone" */
   readonly update_time_zone?: Maybe<TimeZoneMutationResponse>
   /** update single row of the table: "time_zone" */
@@ -12439,6 +12510,16 @@ export type MutationRootDeleteRealtyRevisionArgs = {
 export type MutationRootDeleteRealtyRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** mutation root */
+export type MutationRootDeleteReqRepHistoryArgs = {
+  where: ReqRepHistoryBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -12850,6 +12931,18 @@ export type MutationRootInsertRealtyRevisionArgs = {
 export type MutationRootInsertRealtyRevisionOneArgs = {
   object: RealtyRevisionInsertInput
   on_conflict?: Maybe<RealtyRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertReqRepHistoryArgs = {
+  objects: ReadonlyArray<ReqRepHistoryInsertInput>
+  on_conflict?: Maybe<ReqRepHistoryOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertReqRepHistoryOneArgs = {
+  object: ReqRepHistoryInsertInput
+  on_conflict?: Maybe<ReqRepHistoryOnConflict>
 }
 
 /** mutation root */
@@ -13360,14 +13453,24 @@ export type MutationRootUpdateInvoiceByPkArgs = {
 
 /** mutation root */
 export type MutationRootUpdateInvoiceEmailArgs = {
+  _append?: Maybe<InvoiceEmailAppendInput>
+  _delete_at_path?: Maybe<InvoiceEmailDeleteAtPathInput>
+  _delete_elem?: Maybe<InvoiceEmailDeleteElemInput>
+  _delete_key?: Maybe<InvoiceEmailDeleteKeyInput>
   _inc?: Maybe<InvoiceEmailIncInput>
+  _prepend?: Maybe<InvoiceEmailPrependInput>
   _set?: Maybe<InvoiceEmailSetInput>
   where: InvoiceEmailBoolExp
 }
 
 /** mutation root */
 export type MutationRootUpdateInvoiceEmailByPkArgs = {
+  _append?: Maybe<InvoiceEmailAppendInput>
+  _delete_at_path?: Maybe<InvoiceEmailDeleteAtPathInput>
+  _delete_elem?: Maybe<InvoiceEmailDeleteElemInput>
+  _delete_key?: Maybe<InvoiceEmailDeleteKeyInput>
   _inc?: Maybe<InvoiceEmailIncInput>
+  _prepend?: Maybe<InvoiceEmailPrependInput>
   _set?: Maybe<InvoiceEmailSetInput>
   pk_columns: InvoiceEmailPkColumnsInput
 }
@@ -13524,6 +13627,18 @@ export type MutationRootUpdateRealtyRevisionByPkArgs = {
   _prepend?: Maybe<RealtyRevisionPrependInput>
   _set?: Maybe<RealtyRevisionSetInput>
   pk_columns: RealtyRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateReqRepHistoryArgs = {
+  _set?: Maybe<ReqRepHistorySetInput>
+  where: ReqRepHistoryBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateReqRepHistoryByPkArgs = {
+  _set?: Maybe<ReqRepHistorySetInput>
+  pk_columns: ReqRepHistoryPkColumnsInput
 }
 
 /** mutation root */
@@ -13800,6 +13915,12 @@ export type QueryRoot = {
   readonly realty_revision_aggregate: RealtyRevisionAggregate
   /** fetch data from the table: "realty_revision" using primary key columns */
   readonly realty_revision_by_pk?: Maybe<RealtyRevision>
+  /** fetch data from the table: "req_rep_history" */
+  readonly req_rep_history: ReadonlyArray<ReqRepHistory>
+  /** fetch aggregated fields from the table: "req_rep_history" */
+  readonly req_rep_history_aggregate: ReqRepHistoryAggregate
+  /** fetch data from the table: "req_rep_history" using primary key columns */
+  readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
   /** fetch data from the table: "time_zone" */
   readonly time_zone: ReadonlyArray<TimeZone>
   /** fetch aggregated fields from the table: "time_zone" */
@@ -14568,6 +14689,29 @@ export type QueryRootRealtyRevisionAggregateArgs = {
 export type QueryRootRealtyRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** query root */
+export type QueryRootReqRepHistoryArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ReqRepHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ReqRepHistoryOrderBy>>
+  where?: Maybe<ReqRepHistoryBoolExp>
+}
+
+/** query root */
+export type QueryRootReqRepHistoryAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ReqRepHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ReqRepHistoryOrderBy>>
+  where?: Maybe<ReqRepHistoryBoolExp>
+}
+
+/** query root */
+export type QueryRootReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** query root */
@@ -15801,6 +15945,175 @@ export type RealtyVarianceOrderBy = {
   readonly hostfully_revision?: Maybe<OrderBy>
 }
 
+/**
+ * For rate limiting RWH (RPC watering hole) requests.
+ *
+ *
+ * columns and relationships of "req_rep_history"
+ */
+export type ReqRepHistory = {
+  readonly __typename?: "req_rep_history"
+  readonly cumulative_acks: Scalars["_int8"]
+  readonly id: Scalars["uuid"]
+  /** This column exists because there will be others later. */
+  readonly is_invoice_email: Scalars["Boolean"]
+  readonly kooptian_id: Scalars["uuid"]
+}
+
+/** aggregated selection of "req_rep_history" */
+export type ReqRepHistoryAggregate = {
+  readonly __typename?: "req_rep_history_aggregate"
+  readonly aggregate?: Maybe<ReqRepHistoryAggregateFields>
+  readonly nodes: ReadonlyArray<ReqRepHistory>
+}
+
+/** aggregate fields of "req_rep_history" */
+export type ReqRepHistoryAggregateFields = {
+  readonly __typename?: "req_rep_history_aggregate_fields"
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<ReqRepHistoryMaxFields>
+  readonly min?: Maybe<ReqRepHistoryMinFields>
+}
+
+/** aggregate fields of "req_rep_history" */
+export type ReqRepHistoryAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<ReqRepHistorySelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "req_rep_history" */
+export type ReqRepHistoryAggregateOrderBy = {
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<ReqRepHistoryMaxOrderBy>
+  readonly min?: Maybe<ReqRepHistoryMinOrderBy>
+}
+
+/** input type for inserting array relation for remote table "req_rep_history" */
+export type ReqRepHistoryArrRelInsertInput = {
+  readonly data: ReadonlyArray<ReqRepHistoryInsertInput>
+  readonly on_conflict?: Maybe<ReqRepHistoryOnConflict>
+}
+
+/** Boolean expression to filter rows from the table "req_rep_history". All fields are combined with a logical 'AND'. */
+export type ReqRepHistoryBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<ReqRepHistoryBoolExp>>>
+  readonly _not?: Maybe<ReqRepHistoryBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<ReqRepHistoryBoolExp>>>
+  readonly cumulative_acks?: Maybe<Int8ComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly is_invoice_email?: Maybe<BooleanComparisonExp>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+}
+
+/** unique or primary key constraints on table "req_rep_history" */
+export enum ReqRepHistoryConstraint {
+  /** unique or primary key constraint */
+  ReqRepHistoryOnlyOneInvoiceEmailHistoryPerKooptian = "req_rep_history__only_one_invoice_email_history_per_kooptian",
+  /** unique or primary key constraint */
+  RequestHistoryPkey = "request_history_pkey",
+}
+
+/** input type for inserting data into table "req_rep_history" */
+export type ReqRepHistoryInsertInput = {
+  readonly cumulative_acks?: Maybe<Scalars["_int8"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly is_invoice_email?: Maybe<Scalars["Boolean"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+}
+
+/** aggregate max on columns */
+export type ReqRepHistoryMaxFields = {
+  readonly __typename?: "req_rep_history_max_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+}
+
+/** order by max() on columns of table "req_rep_history" */
+export type ReqRepHistoryMaxOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type ReqRepHistoryMinFields = {
+  readonly __typename?: "req_rep_history_min_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+}
+
+/** order by min() on columns of table "req_rep_history" */
+export type ReqRepHistoryMinOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "req_rep_history" */
+export type ReqRepHistoryMutationResponse = {
+  readonly __typename?: "req_rep_history_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<ReqRepHistory>
+}
+
+/** input type for inserting object relation for remote table "req_rep_history" */
+export type ReqRepHistoryObjRelInsertInput = {
+  readonly data: ReqRepHistoryInsertInput
+  readonly on_conflict?: Maybe<ReqRepHistoryOnConflict>
+}
+
+/** on conflict condition type for table "req_rep_history" */
+export type ReqRepHistoryOnConflict = {
+  readonly constraint: ReqRepHistoryConstraint
+  readonly update_columns: ReadonlyArray<ReqRepHistoryUpdateColumn>
+  readonly where?: Maybe<ReqRepHistoryBoolExp>
+}
+
+/** ordering options when selecting data from "req_rep_history" */
+export type ReqRepHistoryOrderBy = {
+  readonly cumulative_acks?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly is_invoice_email?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "req_rep_history" */
+export type ReqRepHistoryPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** select columns of table "req_rep_history" */
+export enum ReqRepHistorySelectColumn {
+  /** column name */
+  CumulativeAcks = "cumulative_acks",
+  /** column name */
+  Id = "id",
+  /** column name */
+  IsInvoiceEmail = "is_invoice_email",
+  /** column name */
+  KooptianId = "kooptian_id",
+}
+
+/** input type for updating data in table "req_rep_history" */
+export type ReqRepHistorySetInput = {
+  readonly cumulative_acks?: Maybe<Scalars["_int8"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly is_invoice_email?: Maybe<Scalars["Boolean"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+}
+
+/** update columns of table "req_rep_history" */
+export enum ReqRepHistoryUpdateColumn {
+  /** column name */
+  CumulativeAcks = "cumulative_acks",
+  /** column name */
+  Id = "id",
+  /** column name */
+  IsInvoiceEmail = "is_invoice_email",
+  /** column name */
+  KooptianId = "kooptian_id",
+}
+
 /** subscription root */
 export type SubscriptionRoot = {
   readonly __typename?: "subscription_root"
@@ -15996,6 +16309,12 @@ export type SubscriptionRoot = {
   readonly realty_revision_aggregate: RealtyRevisionAggregate
   /** fetch data from the table: "realty_revision" using primary key columns */
   readonly realty_revision_by_pk?: Maybe<RealtyRevision>
+  /** fetch data from the table: "req_rep_history" */
+  readonly req_rep_history: ReadonlyArray<ReqRepHistory>
+  /** fetch aggregated fields from the table: "req_rep_history" */
+  readonly req_rep_history_aggregate: ReqRepHistoryAggregate
+  /** fetch data from the table: "req_rep_history" using primary key columns */
+  readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
   /** fetch data from the table: "time_zone" */
   readonly time_zone: ReadonlyArray<TimeZone>
   /** fetch aggregated fields from the table: "time_zone" */
@@ -16764,6 +17083,29 @@ export type SubscriptionRootRealtyRevisionAggregateArgs = {
 export type SubscriptionRootRealtyRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** subscription root */
+export type SubscriptionRootReqRepHistoryArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ReqRepHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ReqRepHistoryOrderBy>>
+  where?: Maybe<ReqRepHistoryBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootReqRepHistoryAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<ReqRepHistorySelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<ReqRepHistoryOrderBy>>
+  where?: Maybe<ReqRepHistoryBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** subscription root */

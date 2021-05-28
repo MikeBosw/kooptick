@@ -1207,6 +1207,7 @@
                 _eq: X-Hasura-User-Id
       columns:
       - batch_id
+      - pdf_spec
       - id
       - invoice_id
       - invoice_revision
@@ -1215,16 +1216,17 @@
   - role: kooptian
     permission:
       columns:
+      - batch_id
+      - error_remark
       - id
       - invoice_id
       - invoice_revision
-      - when_requested
-      - when_acked
-      - when_succeeded
-      - when_failed
-      - error_remark
+      - pdf_spec
       - rejection_remark
-      - batch_id
+      - when_acked
+      - when_failed
+      - when_requested
+      - when_succeeded
       filter:
         invoice_version:
           client:
@@ -1607,6 +1609,9 @@
           username:
             _eq: X-Hasura-User-Id
       allow_aggregations: true
+- table:
+    schema: public
+    name: req_rep_history
 - table:
     schema: public
     name: time_zone
