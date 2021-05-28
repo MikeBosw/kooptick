@@ -48,7 +48,7 @@ public final class JooptickIgniteEmail {
     init();
     initialized = true;
     mutator.submit(this::runEmailServiceForever);
-    requestPollExecutor.scheduleWithFixedDelay(this::pollEmailRequests, 10, 10, TimeUnit.SECONDS);
+    requestPollExecutor.scheduleWithFixedDelay(this::pollForEmailRequests, 10, 5, TimeUnit.SECONDS);
     logger.atInfo().log("started email service");
   }
 
@@ -94,7 +94,7 @@ public final class JooptickIgniteEmail {
     logger.atInfo().log("init is complete; will now service email requests");
   }
 
-  private void pollEmailRequests() {
+  private void pollForEmailRequests() {
     if (!initialized) {
       Threads.sleepInterruptibly(Duration.ofSeconds(3));
       if (!initialized) {
