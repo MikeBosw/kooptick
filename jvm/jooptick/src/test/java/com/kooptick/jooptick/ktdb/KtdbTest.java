@@ -72,6 +72,7 @@ class KtdbTest {
                       .bind("id", TestEntities.SOMEBODY_ELSE.id())
                       .bind("username", TestEntities.SOMEBODY_ELSE.username())
                       .execute();
+                  // TODO: insert an invoice email request
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_1);
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_2);
                 }));
@@ -107,6 +108,18 @@ class KtdbTest {
     Optional<Kooptian> result = ktdbAll.findKooptian(TestEntities.SOMEBODY.username());
 
     assertThat(result).hasValue(TestEntities.SOMEBODY);
+  }
+
+  void getEmailsRequested_success() {
+    // TODO: cover getEmailsUnterminated
+  }
+
+  void updateEmails_success() {
+    // TODO: cover updateEmails
+  }
+
+  void updateEmails_ackAdded_cumulativeAckHistoryUpdated() {
+    // TODO: cover updateEmails impact on req_rep_history
   }
 
   @Test

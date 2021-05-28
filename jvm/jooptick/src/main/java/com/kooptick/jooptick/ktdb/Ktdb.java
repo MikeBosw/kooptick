@@ -22,6 +22,10 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.email.InvoiceEmail;
+import com.kooptick.jooptick.entity.email.InvoiceEmailId;
+import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
+import com.kooptick.jooptick.entity.email.KooptianEmailHistory;
 import com.kooptick.jooptick.entity.hostfully.HostfullyBookingNormalized;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -42,6 +46,7 @@ import com.kooptick.jooptick.entity.imp.ImpSpecId;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
@@ -94,6 +99,10 @@ public final class Ktdb {
     lockByKooptian = Maps.newConcurrentMap();
   }
 
+  public void updateEmails(ImmutableList<InvoiceEmail.Update> updates) {
+    updates.forEach(u -> of(u.from().kooptian()).updateEmailState(u));
+  }
+
   public interface UseWriteLock {
     void run(Consumer<DbOfKooptian> command);
   }
@@ -129,6 +138,70 @@ public final class Ktdb {
 
   public ImmutableList<ImpAttempt> getImpAttempts() {
     return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
+  }
+
+  /** Returns all emails requested that have either not yet been worked on or have not completed. */
+  public ImmutableList<InvoiceEmailKooptianHistory> getEmailsUnterminated() {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery(
+                    """
+SELECT e.id,
+  c.email as recipient,
+  when_requested,
+  when_acked,
+  when_succeeded,
+  when_failed,
+  error_remark,
+  rejection_remark,
+  batch_id,
+  pdf_spec::text,
+  i.name,
+  k.id as k_id,
+  k.username as k_username,
+  k.role as k_role,
+  rrh.cumulative_acks
+FROM invoice_email e
+INNER JOIN invoice i on e.invoice_id = i.id
+INNER JOIN client c on i.client_id = c.id
+INNER JOIN kooptian k on c.kooptian_id = k.id
+LEFT JOIN req_rep_history rrh on e.id = rrh.invoice_email_id
+WHERE when_acked IS NULL OR (
+  when_failed IS NULL AND when_succeeded IS NULL
+)
+""")
+                .map(this::rowToInvoiceEmail)
+                .collect(toImmutableList()));
+  }
+
+  private InvoiceEmailKooptianHistory rowToInvoiceEmail(RowView r) {
+    Kooptian kooptian =
+        new Kooptian(
+            r.getColumn("k_id", UUID.class),
+            r.getColumn("k_username", String.class),
+            r.getColumn("k_role", String.class));
+    return new InvoiceEmailKooptianHistory(
+        new InvoiceEmail(
+            new InvoiceEmailId(r.getColumn("id", UUID.class)),
+            r.getColumn("name", String.class),
+            r.getColumn("recipient", String.class),
+            r.getColumn("when_requested", Instant.class),
+            Optional.ofNullable(r.getColumn("when_acked", Instant.class)),
+            Optional.ofNullable(r.getColumn("when_succeeded", Instant.class)),
+            Optional.ofNullable(r.getColumn("when_failed", Instant.class)),
+            Optional.ofNullable(r.getColumn("error_remark", String.class)),
+            Optional.ofNullable(r.getColumn("rejection_remark", String.class)),
+            kooptian,
+            gson.fromJson(r.getColumn("pdf_spec", String.class), InvoicePdf.class),
+            env,
+            InvoiceEmail.DirectConstructionJustification.STRAIGHT_FROM_DB),
+        new KooptianEmailHistory(
+            kooptian,
+            Arrays.stream(
+                    r.getColumn("cumulative_acks", new GenericType<Optional<Long[]>>() {})
+                        .orElse(new Long[] {}))
+                .map(Instant::ofEpochMilli)
+                .collect(toImmutableList())));
   }
 
   public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
@@ -1600,6 +1673,108 @@ DELETE FROM import_refresh_request WHERE id = :id
 """)
                           .bind("id", attempt.request().requestId().value())
                           .execute()));
+    }
+
+    public void updateEmailState(InvoiceEmail.Update update) {
+      useLock(
+          () ->
+              jdbi.useHandle(
+                  h ->
+                      h.useTransaction(
+                          t -> {
+                            KooptianEmailHistory history = ensureFresh(t, update.from());
+                            InvoiceEmail to = update.to();
+                            t.createUpdate(
+                                    """
+UPDATE invoice_email SET
+when_acked = :when_acked,
+when_failed = :when_failed,
+when_succeeded = :when_succeeded,
+error_remark = :error_remark,
+rejection_remark = :rejection_remark,
+terminated = :terminated
+WHERE id = :id
+""")
+                                .bind("when_acked", to.whenAckedByIgnite())
+                                .bind("when_failed", to.whenFailed())
+                                .bind("when_succeeded", to.whenSucceeded())
+                                .bind("error_remark", to.errorRemark())
+                                .bind("rejection_remark", to.rejectionRemark())
+                                .bind("terminated", to.terminated())
+                                .execute();
+                            if (update.from().whenAckedByIgnite().isEmpty()
+                                && update.to().whenAckedByIgnite().isPresent()) {
+                              t.createUpdate(
+                                      """
+INSERT INTO req_rep_history (kooptian_id, is_invoice_email, cumulative_acks) VALUES (
+  :kooptian_id,
+  true,
+  :cumulative_acks
+)
+ON CONFLICT DO UPDATE SET cumulative_acks = :acks;
+""")
+                                  .bind("kooptian_id", kooptian.id())
+                                  .bind("invoice_email_id", to.id())
+                                  .bindArray(
+                                      "acks",
+                                      Long.class,
+                                      history
+                                          .getPartial(clock.rightNow(), Duration.ofDays(3))
+                                          .stream()
+                                          .map(Instant::toEpochMilli)
+                                          .collect(toImmutableList()))
+                                  .execute();
+                            }
+                          })));
+    }
+
+    private KooptianEmailHistory ensureFresh(Handle t, InvoiceEmail email) {
+      Optional<InvoiceEmailKooptianHistory> dbStateMaybe = getInvoiceEmail(t, email.id());
+      Ktdb.checkFresh(dbStateMaybe.isPresent(), "email no longer in db: %s", email);
+      InvoiceEmail dbState = dbStateMaybe.get().email();
+      Ktdb.checkFresh(
+          dbState.equals(email), "email out of date: have %s, db has %s", email, dbState);
+      return dbStateMaybe.get().history();
+    }
+
+    public Optional<InvoiceEmailKooptianHistory> getInvoiceEmail(InvoiceEmailId id) {
+      return withLock(() -> jdbi.withHandle(h -> getInvoiceEmail(h, id)));
+    }
+
+    private Optional<InvoiceEmailKooptianHistory> getInvoiceEmail(Handle t, InvoiceEmailId id) {
+      return t.createQuery(
+              """
+          SELECT e.id,
+            c.email as recipient,
+            when_requested,
+            when_acked,
+            when_succeeded,
+            when_failed,
+            error_remark,
+            rejection_remark,
+            batch_id,
+            pdf_spec::text,
+            i.name,
+            k.id as k_id,
+            k.username as k_username,
+            k.role as k_role,
+            rrh.cumulative_acks
+          FROM invoice_email e
+          INNER JOIN invoice i on e.invoice_id = i.id
+          INNER JOIN client c on i.client_id = c.id
+          INNER JOIN kooptian k on c.kooptian_id = k.id
+          LEFT JOIN req_rep_history rrh on e.id = rrh.invoice_email_id
+          WHERE e.id = :email_id
+          """)
+          .bind("email_id", id)
+          .map(Ktdb.this::rowToInvoiceEmail)
+          .findFirst();
+    }
+  }
+
+  private static void checkFresh(boolean condition, String fmt, Object... args) {
+    if (!condition) {
+      throw new StateOutOfDateException(fmt.formatted(args));
     }
   }
 

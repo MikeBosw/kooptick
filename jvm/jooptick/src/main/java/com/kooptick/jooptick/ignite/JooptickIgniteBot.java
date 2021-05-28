@@ -11,6 +11,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
+import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
@@ -20,7 +21,6 @@ import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -67,6 +67,7 @@ public final class JooptickIgniteBot {
   private final Shutdown shutdown;
   private final LinkedBlockingDeque<ImpAttempt.Request> needsAttention;
   private final EventBus bus;
+  private final JooptickIgniteEmail email;
 
   @Inject
   JooptickIgniteBot(
@@ -76,7 +77,8 @@ public final class JooptickIgniteBot {
       JooptickHttpClient jooptick,
       AttemptStateMachine stateMachine,
       Shutdown shutdown,
-      EventBus bus) {
+      EventBus bus,
+      JooptickIgniteEmail email) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.auth = auth;
@@ -84,13 +86,10 @@ public final class JooptickIgniteBot {
     this.stateMachine = stateMachine;
     this.shutdown = shutdown;
     this.bus = bus;
-    mutator =
-        Executors.newSingleThreadScheduledExecutor(
-            r -> new Thread(r, "attempt-state-mutation-loop"));
-    requestPollExecutor =
-        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "request-poll"));
-    autoRefreshExecutor =
-        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "import-auto-refresh"));
+    this.email = email;
+    mutator = Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop");
+    requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll");
+    autoRefreshExecutor = Threads.newSingleThreadScheduledExecutor("import-auto-refresh");
     needsAttention = new LinkedBlockingDeque<>();
   }
 
@@ -105,6 +104,7 @@ public final class JooptickIgniteBot {
         this::pollForAttemptsNeedingCleanupSafely, 0, 29, TimeUnit.SECONDS);
     auth.init();
     jooptick.init();
+    email.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 
@@ -153,7 +153,8 @@ public final class JooptickIgniteBot {
     try {
       pollForNewKooptianRequests();
     } catch (Exception e) {
-      logger.atSevere().withCause(e).log("error polling for new Kooptian requests");
+      logger.atSevere().withCause(e).log("error polling for new Kooptian requests, waiting 15s");
+      Threads.sleepInterruptibly(Duration.ofSeconds(15));
     }
   }
 
@@ -265,6 +266,7 @@ public final class JooptickIgniteBot {
   }
 
   public void stop() {
+    email.stop();
     requestPollExecutor.shutdownNow();
     autoRefreshExecutor.shutdownNow();
     mutator.shutdownNow();

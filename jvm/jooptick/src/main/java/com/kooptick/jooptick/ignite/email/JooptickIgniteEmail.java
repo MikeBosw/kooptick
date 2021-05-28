@@ -1,0 +1,123 @@
+package com.kooptick.jooptick.ignite.email;
+
+import static com.google.common.collect.ImmutableList.toImmutableList;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.email.InvoiceEmail;
+import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.worthworth.scaffold.common.process.Shutdown;
+import com.worthworth.scaffold.common.thread.Threads;
+import com.worthworth.scaffold.common.time.WallClock;
+import java.time.Duration;
+import java.util.concurrent.BlockingDeque;
+import java.util.concurrent.LinkedBlockingDeque;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+@Singleton
+public final class JooptickIgniteEmail {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private static final Duration MAX_EMAIL_WAIT = Duration.ofMinutes(10);
+  private volatile boolean initialized = false;
+  private final ScheduledExecutorService mutator;
+  private final ScheduledExecutorService requestPollExecutor;
+  private final BlockingDeque<InvoiceEmailRef> inNeedOfAttention;
+  private final EmailStateMachine stateMachine;
+  private final Ktdb ktdb;
+  private final WallClock clock;
+  private final Shutdown shutdown;
+
+  @Inject
+  JooptickIgniteEmail(
+      EmailStateMachine stateMachine, Ktdb ktdb, WallClock clock, Shutdown shutdown) {
+    this.stateMachine = stateMachine;
+    this.ktdb = ktdb;
+    this.clock = clock;
+    this.shutdown = shutdown;
+    mutator = Threads.newSingleThreadScheduledExecutor("email-ignite-loop");
+    requestPollExecutor = Threads.newSingleThreadScheduledExecutor("email-request-poll");
+    inNeedOfAttention = new LinkedBlockingDeque<>(20000);
+  }
+
+  public void start() {
+    init();
+    initialized = true;
+    mutator.submit(this::runEmailServiceForever);
+    requestPollExecutor.scheduleWithFixedDelay(this::pollEmailRequests, 10, 30, TimeUnit.SECONDS);
+    logger.atInfo().log("started email service");
+  }
+
+  private void runEmailServiceForever() {
+    if (!initialized) {
+      logger.atSevere().log("somehow called runEmailServiceForever before init, will shut down");
+      shutdown.initiate();
+    }
+    while (true) {
+      try {
+        InvoiceEmailRef ref = inNeedOfAttention.take();
+        try {
+          stateMachine.step(ref, inNeedOfAttention::add);
+        } catch (Exception e) {
+          logger.atSevere().withCause(e).log("failed to attend to email; pausing for 10s: %s", ref);
+          // This wait is the exception, not the rule. It's not a busy-wait problem.
+          //noinspection BusyWait
+          Thread.sleep(Duration.ofSeconds(10).toMillis());
+        }
+      } catch (InterruptedException e) {
+        logger.atInfo().log("email service loop exiting due to interrupt");
+        Thread.currentThread().interrupt();
+        break;
+      }
+    }
+  }
+
+  /** The *only* place where we modify email state in the database outside the mutator thread. */
+  private void init() {
+    ImmutableList<InvoiceEmailKooptianHistory> emailsBeforePurge = ktdb.getEmailsUnterminated();
+    // anything older than 10 minutes indicates some sort of outage and could cause confusion if
+    // worked on. mark those attempts as failed. if we ever make email distributed, we will need
+    // deadlines for attempts that got started but didn't finish.
+    ImmutableList<InvoiceEmail.Update> purges =
+        emailsBeforePurge.stream()
+            .map(InvoiceEmailKooptianHistory::email)
+            .filter(e -> e.whenRequested().isBefore(clock.rightNow().minus(MAX_EMAIL_WAIT)))
+            .map(
+                e ->
+                    e.update(
+                        (from) ->
+                            from.withRejection(
+                                clock.rightNow(),
+                                "This email could not be sent due to a temporary outage.")))
+            .collect(toImmutableList());
+    ktdb.updateEmails(purges);
+    initialized = true;
+    // NB: assumes we are running exactly one instance of JooptickIgniteEmail in the whole system.
+    logger.atInfo().log("init is complete; will now service email requests");
+  }
+
+  private void pollEmailRequests() {
+    try {
+      ImmutableList<InvoiceEmailKooptianHistory> emails = ktdb.getEmailsUnterminated();
+      emails.stream()
+          .filter(
+              e ->
+                  e.email().whenAckedByIgnite().isEmpty()
+                      || e.email().whenRequested().isBefore(clock.rightNow().minus(MAX_EMAIL_WAIT)))
+          .map(InvoiceEmailKooptianHistory::email)
+          .forEach(e -> inNeedOfAttention.add(new InvoiceEmailRef(e.id(), e.kooptian())));
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("error polling for new email requests, waiting 15s");
+      Threads.sleepInterruptibly(Duration.ofSeconds(15));
+    }
+  }
+
+  public void stop() {
+    stateMachine.stop();
+    mutator.shutdownNow();
+    requestPollExecutor.shutdownNow();
+  }
+}
