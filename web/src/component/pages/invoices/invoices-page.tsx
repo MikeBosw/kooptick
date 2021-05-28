@@ -84,9 +84,8 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
       icon = <Check />
       appropriatePromptTitle = "Invoice sent."
       appropriatePromptText = [
-        `This invoice went to ${
-          invoice.client.email
-        } at ${status.when
+        `This invoice went to ${invoice.client.email}`,
+        `The email was sent at ${status.when
           .toDate()
           .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
       ]
