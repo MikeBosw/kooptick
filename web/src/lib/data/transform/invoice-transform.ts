@@ -42,6 +42,7 @@ export const invoiceFromKtg = (
     realtyByIdRevision.set(key, realtyFromKtg(realty))
   })
   const meta = BookingCompositeMeta.create()
+  const emails = i.invoice_emails
   const bookings: BookingComposite[] = i.invoice_bookings
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
@@ -81,6 +82,7 @@ export const invoiceFromKtg = (
     bookings,
     activities,
     valuation,
+    emails,
     kind: "invoiceComposite",
     meta: InvoiceCompositeRenderMeta.create(),
   }

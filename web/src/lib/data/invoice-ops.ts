@@ -121,6 +121,16 @@ const INIT_INVOICES = gql`
         formula
         isDefault
       }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
       default_booking_valuation_version {
         field_names
         id
@@ -225,6 +235,16 @@ const STREAM_INVOICES = gql`
         revision
         formula
         isDefault
+      }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
       }
       default_booking_valuation_version {
         field_names
@@ -333,6 +353,16 @@ const QUERY_ONE = gql`
         formula
         isDefault
       }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
       default_booking_valuation_version {
         field_names
         id
@@ -439,6 +469,16 @@ const SUBSCRIBE_ONE = gql`
         revision
         formula
         isDefault
+      }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
       }
       default_booking_valuation_version {
         field_names
@@ -557,6 +597,16 @@ const CREATE_ONE = gql`
           revision
           formula
           isDefault
+        }
+        invoice_emails {
+          id
+          when_requested
+          when_acked
+          when_failed
+          when_succeeded
+          rejection_remark
+          error_remark
+          invoice_revision
         }
         default_booking_valuation_version {
           field_names
