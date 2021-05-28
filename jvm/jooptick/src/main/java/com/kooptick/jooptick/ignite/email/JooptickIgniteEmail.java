@@ -96,6 +96,7 @@ public final class JooptickIgniteEmail {
 
   private void pollForEmailRequests() {
     if (!initialized) {
+      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("waiting for init to complete");
       Threads.sleepInterruptibly(Duration.ofSeconds(3));
       if (!initialized) {
         logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("waiting for init to complete");
@@ -106,6 +107,9 @@ public final class JooptickIgniteEmail {
       ImmutableList<InvoiceEmailKooptianHistory> emails = ktdb.getEmailsUnterminated();
       if (emails.isEmpty()) {
         logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no emails are pending work");
+      } else {
+        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
+            "%s emails are pending work", emails.size());
       }
       emails.stream()
           .filter(
