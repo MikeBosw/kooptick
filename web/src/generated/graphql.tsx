@@ -7099,6 +7099,10 @@ export type Invoice = {
   /** An aggregated array relationship */
   readonly invoice_bookings_aggregate: InvoiceBookingAggregate
   /** An array relationship */
+  readonly invoice_emails: ReadonlyArray<InvoiceEmail>
+  /** An aggregated array relationship */
+  readonly invoice_emails_aggregate: InvoiceEmailAggregate
+  /** An array relationship */
   readonly invoice_revisions: ReadonlyArray<InvoiceRevision>
   /** An aggregated array relationship */
   readonly invoice_revisions_aggregate: InvoiceRevisionAggregate
@@ -7163,6 +7167,34 @@ export type InvoiceInvoiceBookingsAggregateArgs = {
   offset?: Maybe<Scalars["Int"]>
   order_by?: Maybe<ReadonlyArray<InvoiceBookingOrderBy>>
   where?: Maybe<InvoiceBookingBoolExp>
+}
+
+/**
+ * an invoice for a client
+ *
+ *
+ * columns and relationships of "invoice"
+ */
+export type InvoiceInvoiceEmailsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/**
+ * an invoice for a client
+ *
+ *
+ * columns and relationships of "invoice"
+ */
+export type InvoiceInvoiceEmailsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
 }
 
 /**
@@ -8989,6 +9021,7 @@ export type InvoiceBoolExp = {
   readonly id?: Maybe<UuidComparisonExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
+  readonly invoice_emails?: Maybe<InvoiceEmailBoolExp>
   readonly invoice_revisions?: Maybe<InvoiceRevisionBoolExp>
   readonly invoice_valuation_id?: Maybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: Maybe<IntComparisonExp>
@@ -9456,6 +9489,7 @@ export type InvoiceInsertInput = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
+  readonly invoice_emails?: Maybe<InvoiceEmailArrRelInsertInput>
   readonly invoice_revisions?: Maybe<InvoiceRevisionArrRelInsertInput>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -9554,6 +9588,7 @@ export type InvoiceOrderBy = {
   readonly id?: Maybe<OrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
+  readonly invoice_emails_aggregate?: Maybe<InvoiceEmailAggregateOrderBy>
   readonly invoice_revisions_aggregate?: Maybe<InvoiceRevisionAggregateOrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
@@ -9589,6 +9624,10 @@ export type InvoiceRevision = {
   readonly invoice_bookings: ReadonlyArray<InvoiceBooking>
   /** An aggregated array relationship */
   readonly invoice_bookings_aggregate: InvoiceBookingAggregate
+  /** An array relationship */
+  readonly invoice_emails: ReadonlyArray<InvoiceEmail>
+  /** An aggregated array relationship */
+  readonly invoice_emails_aggregate: InvoiceEmailAggregate
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
   readonly name: Scalars["String"]
@@ -9630,6 +9669,24 @@ export type InvoiceRevisionInvoiceBookingsAggregateArgs = {
   offset?: Maybe<Scalars["Int"]>
   order_by?: Maybe<ReadonlyArray<InvoiceBookingOrderBy>>
   where?: Maybe<InvoiceBookingBoolExp>
+}
+
+/** columns and relationships of "invoice_revision" */
+export type InvoiceRevisionInvoiceEmailsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
+/** columns and relationships of "invoice_revision" */
+export type InvoiceRevisionInvoiceEmailsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<InvoiceEmailOrderBy>>
+  where?: Maybe<InvoiceEmailBoolExp>
 }
 
 /** aggregated selection of "invoice_revision" */
@@ -9716,6 +9773,7 @@ export type InvoiceRevisionBoolExp = {
   readonly invoice?: Maybe<InvoiceBoolExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
+  readonly invoice_emails?: Maybe<InvoiceEmailBoolExp>
   readonly invoice_valuation_id?: Maybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: Maybe<IntComparisonExp>
   readonly name?: Maybe<StringComparisonExp>
@@ -9751,6 +9809,7 @@ export type InvoiceRevisionInsertInput = {
   readonly invoice?: Maybe<InvoiceObjRelInsertInput>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
+  readonly invoice_emails?: Maybe<InvoiceEmailArrRelInsertInput>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -9856,6 +9915,7 @@ export type InvoiceRevisionOrderBy = {
   readonly invoice?: Maybe<InvoiceOrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
+  readonly invoice_emails_aggregate?: Maybe<InvoiceEmailAggregateOrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -18747,6 +18807,19 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
             "id" | "revision" | "formula" | "isDefault"
           >
         >
+        readonly invoice_emails: ReadonlyArray<
+          { readonly __typename?: "invoice_email" } & Pick<
+            InvoiceEmail,
+            | "id"
+            | "when_requested"
+            | "when_acked"
+            | "when_failed"
+            | "when_succeeded"
+            | "rejection_remark"
+            | "error_remark"
+            | "invoice_revision"
+          >
+        >
         readonly default_booking_valuation_version?: Maybe<
           { readonly __typename?: "booking_valuation_revision" } & Pick<
             BookingValuationRevision,
@@ -18880,6 +18953,19 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
           { readonly __typename?: "invoice_valuation_revision" } & Pick<
             InvoiceValuationRevision,
             "id" | "revision" | "formula" | "isDefault"
+          >
+        >
+        readonly invoice_emails: ReadonlyArray<
+          { readonly __typename?: "invoice_email" } & Pick<
+            InvoiceEmail,
+            | "id"
+            | "when_requested"
+            | "when_acked"
+            | "when_failed"
+            | "when_succeeded"
+            | "rejection_remark"
+            | "error_remark"
+            | "invoice_revision"
           >
         >
         readonly default_booking_valuation_version?: Maybe<
@@ -19018,6 +19104,19 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
             "id" | "revision" | "formula" | "isDefault"
           >
         >
+        readonly invoice_emails: ReadonlyArray<
+          { readonly __typename?: "invoice_email" } & Pick<
+            InvoiceEmail,
+            | "id"
+            | "when_requested"
+            | "when_acked"
+            | "when_failed"
+            | "when_succeeded"
+            | "rejection_remark"
+            | "error_remark"
+            | "invoice_revision"
+          >
+        >
         readonly default_booking_valuation_version?: Maybe<
           { readonly __typename?: "booking_valuation_revision" } & Pick<
             BookingValuationRevision,
@@ -19152,6 +19251,19 @@ export type StreamInvoiceSubscription = { readonly __typename?: "subscription_ro
           { readonly __typename?: "invoice_valuation_revision" } & Pick<
             InvoiceValuationRevision,
             "id" | "revision" | "formula" | "isDefault"
+          >
+        >
+        readonly invoice_emails: ReadonlyArray<
+          { readonly __typename?: "invoice_email" } & Pick<
+            InvoiceEmail,
+            | "id"
+            | "when_requested"
+            | "when_acked"
+            | "when_failed"
+            | "when_succeeded"
+            | "rejection_remark"
+            | "error_remark"
+            | "invoice_revision"
           >
         >
         readonly default_booking_valuation_version?: Maybe<
@@ -19292,6 +19404,19 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
               { readonly __typename?: "invoice_valuation_revision" } & Pick<
                 InvoiceValuationRevision,
                 "id" | "revision" | "formula" | "isDefault"
+              >
+            >
+            readonly invoice_emails: ReadonlyArray<
+              { readonly __typename?: "invoice_email" } & Pick<
+                InvoiceEmail,
+                | "id"
+                | "when_requested"
+                | "when_acked"
+                | "when_failed"
+                | "when_succeeded"
+                | "rejection_remark"
+                | "error_remark"
+                | "invoice_revision"
               >
             >
             readonly default_booking_valuation_version?: Maybe<
@@ -20989,6 +21114,16 @@ export const InitInvoicesDocument = gql`
         formula
         isDefault
       }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
       default_booking_valuation_version {
         field_names
         id
@@ -21132,6 +21267,16 @@ export const StreamInvoicesDocument = gql`
         formula
         isDefault
       }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
       default_booking_valuation_version {
         field_names
         id
@@ -21267,6 +21412,16 @@ export const GetInvoiceDocument = gql`
         revision
         formula
         isDefault
+      }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
       }
       default_booking_valuation_version {
         field_names
@@ -21407,6 +21562,16 @@ export const StreamInvoiceDocument = gql`
         revision
         formula
         isDefault
+      }
+      invoice_emails {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
       }
       default_booking_valuation_version {
         field_names
@@ -21555,6 +21720,16 @@ export const CreateInvoiceDocument = gql`
           revision
           formula
           isDefault
+        }
+        invoice_emails {
+          id
+          when_requested
+          when_acked
+          when_failed
+          when_succeeded
+          rejection_remark
+          error_remark
+          invoice_revision
         }
         default_booking_valuation_version {
           field_names
