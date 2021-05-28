@@ -128,7 +128,9 @@ function toInvoice(
     name,
     client,
     bookings,
+    emails: [],
     activities: [],
+    revision: undefined,
     kind: "invoiceComposite",
     meta,
   }
