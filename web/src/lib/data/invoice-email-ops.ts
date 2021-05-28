@@ -58,6 +58,9 @@ export const useCreateInvoiceEmail = (): ((
   )
   const kooptianId = kooptian.id
   return async (invoice, prefs) => {
+    if (!invoice.revision) {
+      throw new Error("invoice must have a revision to be emailed")
+    }
     const logo = prefs.invoices.logo
     const variables = {
       kooptianId,

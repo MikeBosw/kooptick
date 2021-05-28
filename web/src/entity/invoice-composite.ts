@@ -14,7 +14,8 @@ export default interface InvoiceComposite extends Omit<Invoice, "id">, Entity<In
   readonly activities: ReadonlyArray<ActivityComposite>
   readonly emails: ReadonlyArray<InvoiceEmail>
   readonly valuation: InvoiceValuation
-  readonly revision: number
+  /** Optional because we may have created the invoice locally. */
+  readonly revision?: number
 }
 
 export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({

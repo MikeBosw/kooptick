@@ -70,7 +70,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     caption = "Send"
     icon = <Send />
   } else if (status.name === "succeeded") {
-    if (email?.invoice_revision === invoice.revision) {
+    if (invoice.revision && email?.invoice_revision === invoice.revision) {
       caption = "Sent"
       icon = <Check />
       appropriatePromptTitle = "Invoice sent."
