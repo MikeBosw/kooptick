@@ -115,7 +115,8 @@ const POLICY = (
           services. These services may include, but are not limited to, Hostfully, Airbnb, and
           VRBO.com. We use this data to provide you with the Website&quot;s primary functionality,
           namely, The Services as outlined in the Terms of Service
-          (https://www.kooptick.com/terms_of_service).
+          (https://www.kooptick.com/terms_of_service). Invoices are necessarily shared with our PDF
+          service provider, invoice-generator.com, to provide PDF generation as part of The Servies.
         </p>
         <ul>
           <li>
@@ -126,6 +127,9 @@ const POLICY = (
               Any data from the real estate booking service that is made available given the secret
               API keys you provide
             </p>
+          </li>
+          <li>
+            <p>Invoices</p>
           </li>
         </ul>
         <h3>Personal Data</h3>
