@@ -118,6 +118,8 @@ final class EmailIgnition {
               "\"%s\" <service@kooptick.com>".formatted(email.kooptian().username())));
       message.setReplyTo(new Address[] {new InternetAddress(email.kooptian().username())});
       message.setRecipients(Message.RecipientType.TO, recipients);
+      message.setRecipient(
+          Message.RecipientType.BCC, new InternetAddress(email.kooptian().username()));
       message.setSubject(email.invoiceName());
       MimeBodyPart mimeBodyPart = new MimeBodyPart();
       mimeBodyPart.setContent(
