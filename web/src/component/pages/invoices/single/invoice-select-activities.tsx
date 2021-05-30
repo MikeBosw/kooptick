@@ -28,7 +28,6 @@ import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import uuid4 from "../../../../lib/uuid4"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { be } from "../../../../lib/nulls"
-import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import { useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import Arrays from "../../../../lib/arrays"
@@ -36,7 +35,7 @@ import { Autocomplete } from "@material-ui/lab"
 
 Arrays.extend()
 
-const newActivity = (
+const newInvoiceActivity = (
   meta: EntityMeta<ActivityComposite>,
   realties: ReadonlyArray<Realty>
 ): ActivityComposite => ({
@@ -47,6 +46,7 @@ const newActivity = (
   happenedTs: new Date().getTime(),
   costCents: 5000,
   realty: be(realties.first()),
+  invoiceActivityId: uuid4(),
   id: "<id>",
 })
 
@@ -72,7 +72,6 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const updateInvoice = useUpdateInvoice()
   const [creatingActivity, setCreatingActivity] = useState(false)
   const [realtySelection, setRealtySelection] = useState<Realty>()
-  const { alerter } = useAlerts()
   useEffect(() => {
     if (show) {
       if (!needsReset) {
@@ -81,7 +80,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       if (!clientRealties) {
         return
       }
-      const blank = newActivity(meta, clientRealties)
+      const blank = newInvoiceActivity(meta, clientRealties)
       setRealtySelection(blank.realty)
       setActivity(blank)
       setActivityRendered(renderActivity(blank))
@@ -111,9 +110,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     })
   }
   const activityBaseMeta = ActivityBaseMeta.create()
-  const activityBases = activityBasesUnfiltered?.filter(
-    (b) => !invoice.activities.find((a) => a.id === b.id && a.realty.id === realtySelection?.id)
-  )
+  const activityBases = activityBasesUnfiltered
   const cancel = () => onCancel()
   const add = () => {
     if (!activity || !realtySelection) {
@@ -135,10 +132,6 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     const doAdd = async () => {
       const base = await getOrCreateBase()
-      if (invoice.activities.find((a) => a.id === base.id && a.realty.id === realtySelection.id)) {
-        alerter.tellKooptian("You have already added that line item.")
-        return false
-      }
       await updateInvoice(invoice, {
         ...invoice,
         activities: invoice.activities.concat([
@@ -210,7 +203,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                     nameRef={nameRef}
                   />
                   <FormHelperText>
-                    {"Tip: the \"Client Owes\" amount can be negative."}
+                    {"Tip: if you owe the client, \"Client Owes\" can be negative."}
                   </FormHelperText>
                   {(activityBases?.length || undefined) && (
                     <Gh>{"To reuse a past item, select it here."}</Gh>

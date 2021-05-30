@@ -2,11 +2,13 @@ import { Entity, EntityMeta, entityMetaFactory } from "./entity"
 import ActivityBase, { ActivityBaseMeta } from "./activity-base"
 import Realty from "./realty"
 
+/** An activity attached to a specific invoice. */
 export default interface ActivityComposite
   extends Omit<ActivityBase, "kind" | "meta">,
     Entity<ActivityComposite> {
   readonly kind: "activityComposite"
   readonly id: string
+  readonly invoiceActivityId: string
   readonly happenedTs: number
   readonly realty: Realty
 }
@@ -24,6 +26,7 @@ export const ActivityCompositeMeta = entityMetaFactory<ActivityComposite>(() => 
     costCents: { name: "Client Owes", modifiable: true, contentType: "cents" },
     details: { name: "Details", modifiable: true },
     realty: { name: "Property", modifiable: true, contentType: "complex" },
+    invoiceActivityId: { name: "invoice_activity.id", contentType: "text" },
   },
 }))
 

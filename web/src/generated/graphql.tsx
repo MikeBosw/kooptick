@@ -7376,8 +7376,6 @@ export type InvoiceActivityBoolExp = {
 /** unique or primary key constraints on table "invoice_activity" */
 export enum InvoiceActivityConstraint {
   /** unique or primary key constraint */
-  InvoiceActivityInvoiceIdActivityIdRealtyIdKey = "invoice_activity_invoice_id_activity_id_realty_id_key",
-  /** unique or primary key constraint */
   InvoiceActivityPkey = "invoice_activity_pkey",
 }
 
@@ -18756,7 +18754,7 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
         readonly invoice_activities: ReadonlyArray<
           { readonly __typename?: "invoice_activity" } & Pick<
             InvoiceActivity,
-            "deleted_from_invoice" | "happened_ts"
+            "id" | "deleted_from_invoice" | "happened_ts"
           > & {
               readonly realty_version?: Maybe<
                 { readonly __typename?: "realty_revision" } & Pick<
@@ -18918,7 +18916,7 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
         readonly invoice_activities: ReadonlyArray<
           { readonly __typename?: "invoice_activity" } & Pick<
             InvoiceActivity,
-            "deleted_from_invoice" | "happened_ts"
+            "id" | "deleted_from_invoice" | "happened_ts"
           > & {
               readonly realty_version?: Maybe<
                 { readonly __typename?: "realty_revision" } & Pick<
@@ -19081,7 +19079,7 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
         readonly invoice_activities: ReadonlyArray<
           { readonly __typename?: "invoice_activity" } & Pick<
             InvoiceActivity,
-            "deleted_from_invoice" | "happened_ts"
+            "id" | "deleted_from_invoice" | "happened_ts"
           > & {
               readonly realty_version?: Maybe<
                 { readonly __typename?: "realty_revision" } & Pick<
@@ -19244,7 +19242,7 @@ export type StreamInvoiceSubscription = { readonly __typename?: "subscription_ro
         readonly invoice_activities: ReadonlyArray<
           { readonly __typename?: "invoice_activity" } & Pick<
             InvoiceActivity,
-            "deleted_from_invoice" | "happened_ts"
+            "id" | "deleted_from_invoice" | "happened_ts"
           > & {
               readonly realty_version?: Maybe<
                 { readonly __typename?: "realty_revision" } & Pick<
@@ -19411,7 +19409,7 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
             readonly invoice_activities: ReadonlyArray<
               { readonly __typename?: "invoice_activity" } & Pick<
                 InvoiceActivity,
-                "deleted_from_invoice" | "happened_ts"
+                "id" | "deleted_from_invoice" | "happened_ts"
               > & {
                   readonly realty_version?: Maybe<
                     { readonly __typename?: "realty_revision" } & Pick<
@@ -21216,6 +21214,7 @@ export const InitInvoicesDocument = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -21376,6 +21375,7 @@ export const StreamInvoicesDocument = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -21529,6 +21529,7 @@ export const GetInvoiceDocument = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -21686,6 +21687,7 @@ export const StreamInvoiceDocument = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -21851,6 +21853,7 @@ export const CreateInvoiceDocument = gql`
           revision
         }
         invoice_activities {
+          id
           realty_version {
             address
             name
@@ -22005,7 +22008,7 @@ export const UpdateInvoiceDocument = gql`
     insert_invoice_activity(
       objects: $activities
       on_conflict: {
-        constraint: invoice_activity_invoice_id_activity_id_realty_id_key
+        constraint: invoice_activity_pkey
         update_columns: [deleted_from_invoice, happened_ts]
       }
     ) {

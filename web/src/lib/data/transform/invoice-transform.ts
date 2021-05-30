@@ -73,6 +73,7 @@ export const invoiceFromKtg = (
     .filter((a) => !a.deleted_from_invoice)
     .map((a) =>
       activityCompositeFromKtg(
+        a.id,
         { ...a.activity, happened_ts: Date.parse(a.happened_ts) },
         be(a.realty_version)
       )

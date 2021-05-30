@@ -24,6 +24,7 @@ export const activityTemplateFromKtg = (b: ActivityFromKtg): ActivityBase => {
 }
 
 export const activityCompositeFromKtg = (
+  invoiceActivityId: string,
   a: ActivityCompositeFromKtg,
   r: Pick<
     RealtyRevision,
@@ -39,5 +40,6 @@ export const activityCompositeFromKtg = (
     costCents: a.cost_cents,
     details: a.details,
     realty: realtyFromKtg(r),
+    invoiceActivityId,
   }
 }

@@ -58,6 +58,7 @@ const INIT_INVOICES = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -180,6 +181,7 @@ const STREAM_INVOICES = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -304,6 +306,7 @@ const QUERY_ONE = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -428,6 +431,7 @@ const SUBSCRIBE_ONE = gql`
         revision
       }
       invoice_activities {
+        id
         realty_version {
           address
           name
@@ -563,6 +567,7 @@ const CREATE_ONE = gql`
           revision
         }
         invoice_activities {
+          id
           realty_version {
             address
             name
@@ -679,7 +684,7 @@ const UPDATE_INVOICE = gql`
     insert_invoice_activity(
       objects: $activities
       on_conflict: {
-        constraint: invoice_activity_invoice_id_activity_id_realty_id_key
+        constraint: invoice_activity_pkey
         update_columns: [deleted_from_invoice, happened_ts]
       }
     ) {
@@ -721,17 +726,18 @@ const computeActivityState = (
   deleted_from_invoice: boolean
   happened_ts: number
   realty_id: string
+  id: string
 }[] => {
   if (prev.id !== next.id) {
     throw new Error(`invoices have different ids: ${prev.id}, ${next.id}`)
   }
-
-  const getUniquenessKey = (a: ActivityComposite) => `${a.id}-${a.realty.id}`
+  const getUniquenessKey = (a: ActivityComposite) => `${a.invoiceActivityId}`
   const nextIds = new Set<string>(next.activities.map(getUniquenessKey))
   console.log("activities prev:", prev, "next:", next)
   const nuked = prev.activities
     .filter((a) => !nextIds.has(getUniquenessKey(a)))
     .map((a) => ({
+      id: a.invoiceActivityId,
       activity_id: a.id,
       invoice_id: prev.id,
       deleted_from_invoice: true,
@@ -739,6 +745,7 @@ const computeActivityState = (
       realty_id: a.realty.id,
     }))
   const addedOrUpdated = next.activities.map((b) => ({
+    id: b.invoiceActivityId,
     activity_id: b.id,
     invoice_id: prev.id,
     deleted_from_invoice: false,

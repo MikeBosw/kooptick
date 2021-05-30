@@ -28,12 +28,16 @@ export const InvoiceViewActivities: React.FunctionComponent<{
   const updateInvoice = useUpdateInvoice()
   const [isUpdating, setIsUpdatingLocal] = useState(false)
   const onDeleteClick = (activity: ActivityComposite) => {
-    console.log("pretending to delete activity from invoice:", activity)
     setIsUpdatingLocal(true)
     setIsUpdating(true)
     updateInvoice(
       { ...invoice },
-      { ...invoice, activities: invoice.activities.filter((a) => a.id !== activity.id) }
+      {
+        ...invoice,
+        activities: invoice.activities.filter(
+          (a) => a.invoiceActivityId !== activity.invoiceActivityId
+        ),
+      }
     ).finally(() => {
       setIsUpdatingLocal(false)
       setIsUpdating(false)
@@ -62,7 +66,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
               untitled
               fields={["name", "costCents", "happenedTs"]}
               meta={ActivityCompositeRenderMeta.builder()
-                .withKey((a) => `${a.id}-${a.realty.id}`)
+                .withKey((a) => `${a.invoiceActivityId}`)
                 .build()}
               useStream={() => ({ data: { invoice }, loading: false })}
               getEntities={(data) => data.invoice.activities}
