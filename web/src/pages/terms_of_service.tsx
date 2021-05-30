@@ -13,6 +13,7 @@ const useStyles = makeStyles((theme) => ({
   textPolicyParagraph: {
     marginBottom: theme.spacing(),
     textAlign: "justify",
+    maxWidth: "100%",
   },
   textPolicyHeader: {
     marginBottom: theme.spacing(),
@@ -445,7 +446,7 @@ export const TermsOfService: React.FunctionComponent = () => {
         }
         return (
           <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
-            {paragraph}
+            {paragraph.replace("\n", " ")}
           </Typography>
         )
       })}
@@ -458,6 +459,7 @@ const TermsElement: React.FunctionComponent = () => {
     <Gh>
       <Card style={{ maxWidth: "85%", marginLeft: "auto", marginRight: "auto" }}>
         <CardContent>
+          <Typography variant={"h3"}>Terms of Service (&quot;Terms of Use&quot;)</Typography>
           <TermsOfService />
         </CardContent>
       </Card>

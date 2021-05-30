@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useEffect } from "react"
+import React, { FunctionComponent, useEffect, useState } from "react"
 import { darken, fade, lighten, makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
@@ -7,7 +7,7 @@ import stylez from "../styles/Home.module.css"
 import Logo from "./logo"
 import { SignOutLink } from "./sign-in-up-out-link"
 import WhenReady from "./when-ready"
-import { Grid, LinearProgress, Theme } from "@material-ui/core"
+import { Grid, LinearProgress, Theme, Typography } from "@material-ui/core"
 import { useRouter } from "next/router"
 import { useLoadingEffect, useLoadingGate } from "../lib/loading/loading-context"
 import ContainedIconButton from "./contained-icon-button"
@@ -16,6 +16,10 @@ import Gh from "./grid/gh"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import { joinTheTruthy } from "../lib/text/text"
 import { RefreshButton } from "./refresh/refresh-button"
+import Gv from "./grid/gv"
+import { TermsOfService } from "../pages/terms_of_service"
+import Announce from "./announce/announce"
+import { PrivacyPolicy } from "../pages/privacy"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -176,8 +180,32 @@ const Main: React.FunctionComponent<{
   showLoadingOverlay: boolean
 }> = ({ header, signOutButton, footerText, noControls, showLoadingOverlay, children }) => {
   const classes = useStyles()
+  const [showTos, setShowTos] = useState(false)
+  const [showPrivacy, setShowPrivacy] = useState(false)
   return (
     <div className={stylez.container}>
+      <span>
+        <Announce
+          open={showTos}
+          onClose={() => {
+            setShowTos(false)
+          }}
+          title={"Terms of Service (\"Terms of Use\")"}
+        >
+          <TermsOfService />
+        </Announce>
+      </span>
+      <span>
+        <Announce
+          open={showPrivacy}
+          onClose={() => {
+            setShowPrivacy(false)
+          }}
+          title={"Privacy Policy"}
+        >
+          <PrivacyPolicy />
+        </Announce>
+      </span>
       <header
         className={joinTheTruthy([
           stylez.header,
@@ -234,13 +262,64 @@ const Main: React.FunctionComponent<{
         </Grid>
       </main>
       <footer className={joinTheTruthy([stylez.footer, classes.footer])}>
-        {signOutButton ? (
-          <SignOutLink />
-        ) : (
-          <span style={{ color: "white" }}>
-            {footerText || "Invoices for busy property managers."}
-          </span>
-        )}
+        <Gh>
+          <Gv squish>
+            <div style={signOutButton ? {} : { marginTop: "5px", marginBottom: "5px" }}>
+              {signOutButton ? (
+                <SignOutLink />
+              ) : (
+                <span style={{ color: "white" }}>
+                  {footerText || "Invoices for busy property managers."}
+                </span>
+              )}
+            </div>
+            {!signOutButton && (
+              <div>
+                <Gh>
+                  <a
+                    href={"#tos"}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setShowPrivacy(false)
+                      setShowTos(true)
+                    }}
+                  >
+                    <Typography
+                      variant={"body1"}
+                      style={{
+                        color: "rgba(255, 255, 255, .7)",
+                        paddingLeft: "10px",
+                        fontSize: "0.75em",
+                      }}
+                    >
+                      Terms of Use
+                    </Typography>
+                  </a>
+                  <div style={{ color: "rgba(255, 255, 255, .7)", fontSize: "0.75em" }}>|</div>
+                  <a
+                    href={"#privacy"}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setShowPrivacy(true)
+                      setShowTos(false)
+                    }}
+                  >
+                    <Typography
+                      variant={"body1"}
+                      style={{
+                        color: "rgba(255, 255, 255, .7)",
+                        paddingRight: "10px",
+                        fontSize: "0.75em",
+                      }}
+                    >
+                      Privacy Policy
+                    </Typography>
+                  </a>
+                </Gh>
+              </div>
+            )}
+          </Gv>
+        </Gh>
       </footer>
     </div>
   )

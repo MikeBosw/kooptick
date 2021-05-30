@@ -12,6 +12,7 @@ const useStyles = makeStyles((theme) => ({
   textPolicyParagraph: {
     marginBottom: theme.spacing(),
     textAlign: "justify",
+    maxWidth: "100%",
   },
   textPolicyHeader: {
     marginBottom: theme.spacing(),
@@ -362,30 +363,37 @@ const Privacy: React.FunctionComponent = () => (
   </Layout>
 )
 
+export const PrivacyPolicy: React.FunctionComponent = () => {
+  const classes = useStyles()
+  return (
+    <Gv spacious>
+      {POLICY_TEXT.split("\n\n").map((paragraph, index) => {
+        if (isTitle(paragraph)) {
+          return (
+            <Typography key={index} variant={"subtitle2"} className={classes.textPolicyHeader}>
+              {paragraph}
+            </Typography>
+          )
+        }
+        return (
+          <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
+            {paragraph.replace("\n", " ")}
+          </Typography>
+        )
+      })}
+    </Gv>
+  )
+}
+
 const PrivacyElement: React.FunctionComponent = () => {
   const classes = useStyles()
   return (
     <Card style={{ maxWidth: "85%", marginLeft: "auto", marginRight: "auto" }}>
       <CardContent>
-        <Gv spacious>
-          <Typography variant={"subtitle2"} className={classes.textPolicyHeader}>
-            Privacy Policy
-          </Typography>
-          {POLICY_TEXT.split("\n\n").map((paragraph, index) => {
-            if (isTitle(paragraph)) {
-              return (
-                <Typography key={index} variant={"subtitle2"} className={classes.textPolicyHeader}>
-                  {paragraph}
-                </Typography>
-              )
-            }
-            return (
-              <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
-                {paragraph}
-              </Typography>
-            )
-          })}
-        </Gv>
+        <Typography variant={"subtitle2"} className={classes.textPolicyHeader}>
+          Privacy Policy
+        </Typography>
+        <PrivacyPolicy />
       </CardContent>
     </Card>
   )

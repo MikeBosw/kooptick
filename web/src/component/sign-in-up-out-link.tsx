@@ -9,7 +9,9 @@ import { lighten, makeStyles } from "@material-ui/core/styles"
 import Confirm from "./confirm/confirm"
 import Gh from "./grid/gh"
 import Announce from "./announce/announce"
-import { TermsOfService } from "../pages/terms-of-service"
+import { TermsOfService } from "../pages/terms_of_service"
+
+const ENABLE_CLICK_WRAP = false
 
 const useStyles = makeStyles(() => ({
   signOutLink: {
@@ -50,9 +52,13 @@ export const SignInUpLink: FunctionComponent<
     setShowClickWrap(true)
   }
   return (
-    <KtLink href={"#"} onClick={up ? onSignUpClick : execute} loading={status === "pending"}>
+    <KtLink
+      href={"#"}
+      onClick={up && ENABLE_CLICK_WRAP ? onSignUpClick : execute}
+      loading={status === "pending"}
+    >
       <span>
-        {up && (
+        {up && ENABLE_CLICK_WRAP && (
           <Confirm
             canConfirm={accepted}
             onConfirm={onConfirmTos}
@@ -93,14 +99,14 @@ export const SignInUpLink: FunctionComponent<
             </Gh>
           </Confirm>
         )}
-        {up && (
+        {up && ENABLE_CLICK_WRAP && (
           <Announce
             open={showTos}
             onClose={() => {
               setShowTos(false)
               setShowClickWrap(true)
             }}
-            title={"Terms of Service"}
+            title={"Terms of Service (\"Terms of Use\")"}
           >
             <TermsOfService />
           </Announce>
