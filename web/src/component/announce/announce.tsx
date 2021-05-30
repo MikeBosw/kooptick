@@ -12,6 +12,7 @@ import { makeStyles } from "@material-ui/core/styles"
 import { Button, Theme } from "@material-ui/core"
 import Gh from "../grid/gh"
 import Gv from "../grid/gv"
+import ContainedTextButton from "../contained-text-button"
 
 const useStyles = makeStyles((theme: Theme) => ({
   warning: {
@@ -40,6 +41,7 @@ const Announce: React.FunctionComponent<{
         open={open}
         TransitionComponent={Transition}
         onClose={onClose}
+        style={{ maxHeight: "calc(100vh - 50px)" }}
         keepMounted
       >
         <DialogTitle>
@@ -62,9 +64,9 @@ const Announce: React.FunctionComponent<{
           <Gv>
             <span />
             <Gh>
-              <Button color={"primary"} onClick={onClose}>
+              <ContainedTextButton color={"primary"} onClick={onClose}>
                 Close
-              </Button>
+              </ContainedTextButton>
             </Gh>
             <span />
           </Gv>

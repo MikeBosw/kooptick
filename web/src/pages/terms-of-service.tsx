@@ -431,32 +431,34 @@ const isTitle = (str: string): boolean => {
   return toTitleCase(str) === str
 }
 
-const TermsElement: React.FunctionComponent = () => {
+export const TermsOfService: React.FunctionComponent = () => {
   const classes = useStyles()
+  return (
+    <Gv spacious>
+      {TERMS_OF_SERVICE.split("\n\n").map((paragraph, index) => {
+        if (isTitle(paragraph)) {
+          return (
+            <Typography key={index} variant={"subtitle2"} className={classes.textPolicyHeader}>
+              {paragraph}
+            </Typography>
+          )
+        }
+        return (
+          <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
+            {paragraph}
+          </Typography>
+        )
+      })}
+    </Gv>
+  )
+}
+
+const TermsElement: React.FunctionComponent = () => {
   return (
     <Gh>
       <Card style={{ maxWidth: "85%", marginLeft: "auto", marginRight: "auto" }}>
         <CardContent>
-          <Gv spacious>
-            {TERMS_OF_SERVICE.split("\n\n").map((paragraph, index) => {
-              if (isTitle(paragraph)) {
-                return (
-                  <Typography
-                    key={index}
-                    variant={"subtitle2"}
-                    className={classes.textPolicyHeader}
-                  >
-                    {paragraph}
-                  </Typography>
-                )
-              }
-              return (
-                <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
-                  {paragraph}
-                </Typography>
-              )
-            })}
-          </Gv>
+          <TermsOfService />
         </CardContent>
       </Card>
     </Gh>

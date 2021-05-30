@@ -1,14 +1,17 @@
-import React, { FunctionComponent, useEffect, useState } from "react"
+import React, { FunctionComponent, MouseEventHandler, useEffect, useState } from "react"
 import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
 import { KtLink } from "./kt-link"
-import { Link, Typography } from "@material-ui/core"
+import { Checkbox, FormControlLabel, Link, Typography } from "@material-ui/core"
 
 import { lighten, makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
+import Confirm from "./confirm/confirm"
+import Gh from "./grid/gh"
+import Announce from "./announce/announce"
+import { TermsOfService } from "../pages/terms-of-service"
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles(() => ({
   signOutLink: {
     color: lighten("#2aa8b6", 0.66),
   },
@@ -22,6 +25,9 @@ export const SignInUpLink: FunctionComponent<
 > = ({ up }) => {
   const { alerter } = useAlerts()
   const { auth, kooptian } = useAuth()
+  const [showClickWrap, setShowClickWrap] = useState(false)
+  const [accepted, setAccepted] = useState(false)
+  const [showTos, setShowTos] = useState(false)
   if (kooptian) {
     return <span />
   }
@@ -30,8 +36,76 @@ export const SignInUpLink: FunctionComponent<
       alerter.tellKooptian(`Sorry! That sign-in did not work. ${e.toString()}`)
     },
   })
+  const onConfirmTos: MouseEventHandler = (e) => {
+    e.stopPropagation()
+    setShowClickWrap(false)
+    execute().then()
+  }
+  const onCancelTos: MouseEventHandler = (e) => {
+    e.stopPropagation()
+    setShowClickWrap(false)
+  }
+  const onSignUpClick = () => {
+    setAccepted(false)
+    setShowClickWrap(true)
+  }
   return (
-    <KtLink href={"#"} onClick={execute} loading={status === "pending"}>
+    <KtLink href={"#"} onClick={up ? onSignUpClick : execute} loading={status === "pending"}>
+      <span>
+        {up && (
+          <Confirm
+            canConfirm={accepted}
+            onConfirm={onConfirmTos}
+            onCancel={onCancelTos}
+            open={showClickWrap}
+            title={"Create a Kooptick account?"}
+          >
+            <Gh>
+              <FormControlLabel
+                onClick={(e) => {
+                  e.stopPropagation()
+                }}
+                control={
+                  <Checkbox
+                    checked={accepted}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setAccepted(!accepted)
+                    }}
+                  />
+                }
+                label={
+                  <Typography>
+                    I have read and accepted the{" "}
+                    <KtLink
+                      href={"/terms_of_service"}
+                      onClick={() => {
+                        setShowClickWrap(false)
+                        setShowTos(true)
+                      }}
+                    >
+                      Terms of Service
+                    </KtLink>
+                    .
+                  </Typography>
+                }
+              />
+            </Gh>
+          </Confirm>
+        )}
+        {up && (
+          <Announce
+            open={showTos}
+            onClose={() => {
+              setShowTos(false)
+              setShowClickWrap(true)
+            }}
+            title={"Terms of Service"}
+          >
+            <TermsOfService />
+          </Announce>
+        )}
+      </span>
       {up ? "Sign Up" : "Sign In"}
     </KtLink>
   )

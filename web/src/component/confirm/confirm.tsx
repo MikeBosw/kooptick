@@ -36,12 +36,19 @@ const Confirm: React.FunctionComponent<{
   onConfirm: MouseEventHandler
   onCancel: MouseEventHandler
   title: string
+  canConfirm?: boolean
   warning?: boolean
-}> = ({ title, children, open, onConfirm, onCancel, warning }) => {
+}> = ({ title, children, open, onConfirm, onCancel, warning, canConfirm }) => {
   const classes = useStyles()
   return (
     <div>
-      <Dialog open={open} TransitionComponent={Transition} keepMounted onClose={onCancel}>
+      <Dialog
+        open={open}
+        TransitionComponent={Transition}
+        onClose={onCancel}
+        style={{ maxHeight: "calc(100vh - 50px)" }}
+        keepMounted
+      >
         <DialogTitle>
           {warning ? (
             <Gh spread>
@@ -65,7 +72,7 @@ const Confirm: React.FunctionComponent<{
           <ContainedTextButton onClick={onCancel} color="primary">
             Cancel
           </ContainedTextButton>
-          <ContainedTextButton onClick={onConfirm} color="secondary">
+          <ContainedTextButton onClick={onConfirm} color="secondary" disabled={!canConfirm}>
             OK
           </ContainedTextButton>
         </DialogActions>
