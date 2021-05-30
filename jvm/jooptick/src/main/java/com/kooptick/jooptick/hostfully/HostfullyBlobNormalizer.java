@@ -41,6 +41,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -261,14 +262,23 @@ final class HostfullyBlobNormalizer {
   }
 
   private Booking toNewBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {
-    var checkInStr = Json.from(leadAndOrder.lead().blob()).getString("checkInDate").orElseThrow();
-    var checkOutStr = Json.from(leadAndOrder.lead().blob()).getString("checkOutDate").orElseThrow();
+    Json.SafeGetter leadJson = Json.from(leadAndOrder.lead().blob());
+    String checkIn = leadJson.getString("checkInDate").orElseThrow();
+    String checkOut = leadJson.getString("checkOutDate").orElseThrow();
+    Optional<String> status = leadJson.getString("status");
+
+    if (status.isEmpty()) {
+      logger.atWarning().atMostEvery(30, TimeUnit.MINUTES).log(
+          "booking's lead has no status: %s", leadAndOrder.lead().id());
+    }
+
     return new Booking(
         UUID.randomUUID(),
-        ZonedDateTime.of(LocalDate.parse(checkInStr).atTime(LocalTime.NOON), zoneId).toInstant(),
+        ZonedDateTime.of(LocalDate.parse(checkIn).atTime(LocalTime.NOON), zoneId).toInstant(),
         ZonedDateTime.of(
-                LocalDate.parse(checkOutStr).atTime(LocalTime.NOON).minus(Duration.ofSeconds(1)),
+                LocalDate.parse(checkOut).atTime(LocalTime.NOON).minus(Duration.ofSeconds(1)),
                 zoneId)
-            .toInstant());
+            .toInstant(),
+        status);
   }
 }

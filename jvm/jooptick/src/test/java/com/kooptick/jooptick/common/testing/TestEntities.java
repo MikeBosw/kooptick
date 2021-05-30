@@ -136,7 +136,22 @@ public final class TestEntities {
       new Booking(
           UUID_0,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
-          Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)));
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
+          Optional.empty());
+
+  public static final Booking BOOKING_CANCELLED =
+      new Booking(
+          UUID_0,
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
+          "CANCELLED");
+
+  public static final Booking BOOKING_ARCHIVED =
+      new Booking(
+          UUID_0,
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
+          Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
+          "ARCHIVED");
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();
@@ -247,7 +262,16 @@ public final class TestEntities {
             JsonParser.parseString(
                     """
 {"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26"}
-          """
+      """
+                        .formatted(UUID_0))
+                .getAsJsonObject());
+
+    public static final HostfullyLead LEAD_CANCELLED =
+        new HostfullyLead(
+            JsonParser.parseString(
+                    """
+{"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "status": "CANCELLED"}
+      """
                         .formatted(UUID_0))
                 .getAsJsonObject());
 

@@ -729,12 +729,12 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                           newState
                               .blobFromHostfully()
                               .ifPresent(
-                                  b -> {
+                                  blob -> {
                                     try {
-                                      gson.toJson(b);
+                                      gson.toJson(blob);
                                     } catch (Exception e) {
                                       logger.atSevere().withCause(e).log(
-                                          "could not serialize %s", b);
+                                          "could not serialize %s", blob);
                                     }
                                   });
                           boolean succeeded = newState.successness() == ImpSuccess.SUCCESS;
@@ -1319,6 +1319,17 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
                                     Booking booking = value.booking();
                                     HostfullyBookingNormalized normalized =
                                         normalizedBooking(value);
+                                    Optional<String> oldStatus =
+                                        Optional.ofNullable(existingBookingByLeadId.get(key))
+                                            .flatMap(b -> b.lead().status());
+                                    // Hostfully converts CANCEL eventually to ARCHIVED. Don't.
+                                    boolean useOld =
+                                        oldStatus.isPresent()
+                                            && normalized
+                                                .status()
+                                                .orElse("")
+                                                .toLowerCase()
+                                                .contains("archive");
                                     bookingBatch
                                         .bind("id", booking.id())
                                         .bind("start_ts", booking.start())
@@ -1340,7 +1351,7 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
                                         .bind(
                                             "named_fees",
                                             gson.toJson(Lists.newArrayList(normalized.fees())))
-                                        .bind("status", normalized.status())
+                                        .bind("status", useOld ? oldStatus : normalized.status())
                                         .add();
                                   });
                               bookingBatch.execute();
@@ -1491,6 +1502,7 @@ WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
 SELECT b.id AS id,
   start_ts,
   end_ts,
+  status,
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
@@ -1522,6 +1534,7 @@ AND r.id = :realty_id
 SELECT b.id AS id,
   start_ts,
   end_ts,
+  status,
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
@@ -1550,13 +1563,14 @@ AND r.id = :realty_id
       UUID id = row.getObject("id", UUID.class);
       Instant start = row.getTimestamp("start_ts").toInstant();
       Instant end = row.getTimestamp("end_ts").toInstant();
+      Optional<String> status = Optional.ofNullable(row.getString("status"));
       Optional<HostfullyOrder> order =
           Optional.ofNullable(row.getObject("order_blob", String.class))
               .map(o -> new HostfullyOrder(JsonParser.parseString(o).getAsJsonObject()));
       HostfullyLead lead =
           new HostfullyLead(
               JsonParser.parseString(row.getObject("lead_blob", String.class)).getAsJsonObject());
-      return new FromDb.BookingHostfully(new Booking(id, start, end), lead, order);
+      return new FromDb.BookingHostfully(new Booking(id, start, end, status), lead, order);
     }
 
     private Optional<FromDb.BookingHostfully> getBookingHostfully(
@@ -1567,6 +1581,7 @@ AND r.id = :realty_id
 SELECT b.id AS id,
   start_ts,
   end_ts,
+  status,
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,

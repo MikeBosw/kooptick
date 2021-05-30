@@ -260,19 +260,62 @@ class KtdbTest {
             TestEntities.Hostfully.LEAD
                 .blob()
                 .withProperty("checkInDate", "2020-12-25")
+                .withProperty("status", "ARCHIVED")
                 .getAsJsonObject());
 
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
-            new HostfullyLeadAndOrder(modified, Optional.empty()), TestEntities.BOOKING));
+            new HostfullyLeadAndOrder(modified, Optional.empty()), TestEntities.BOOKING_ARCHIVED));
     Optional<FromDb.BookingHostfully> result =
         k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
     int resultOrderRevisions = countHostfullyOrderRevisions();
 
     assertThat(result)
-        .hasValue(new FromDb.BookingHostfully(TestEntities.BOOKING, modified, Optional.empty()));
+        .hasValue(
+            new FromDb.BookingHostfully(TestEntities.BOOKING_ARCHIVED, modified, Optional.empty()));
+    assertThat(resultLeadRevisions).isEqualTo(2);
+    assertThat(resultOrderRevisions).isEqualTo(0);
+  }
+
+  @Test
+  void upsertBookings_leadGoesFromCancelToArchived_bookingStaysCancelled() {
+    assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD_CANCELLED.id())).isEmpty();
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(
+            new HostfullyLeadAndOrder(TestEntities.Hostfully.LEAD_CANCELLED, Optional.empty()),
+            TestEntities.BOOKING_CANCELLED));
+    assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD_CANCELLED.id()))
+        .hasValue(
+            new FromDb.BookingHostfully(
+                TestEntities.BOOKING_CANCELLED,
+                TestEntities.Hostfully.LEAD_CANCELLED,
+                Optional.empty()));
+    HostfullyLead modified =
+        new HostfullyLead(
+            TestEntities.Hostfully.LEAD_CANCELLED
+                .blob()
+                .withProperty("checkInDate", "2020-12-25")
+                .withProperty("status", "ARCHIVED")
+                .getAsJsonObject());
+
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(
+            new HostfullyLeadAndOrder(modified, Optional.empty()), TestEntities.BOOKING_ARCHIVED));
+    Optional<FromDb.BookingHostfully> result =
+        k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+
+    assertThat(result)
+        .hasValue(
+            new FromDb.BookingHostfully(
+                TestEntities.BOOKING_CANCELLED, modified, Optional.empty()));
     assertThat(resultLeadRevisions).isEqualTo(2);
     assertThat(resultOrderRevisions).isEqualTo(0);
   }
