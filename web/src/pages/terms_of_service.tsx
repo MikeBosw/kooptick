@@ -4,6 +4,7 @@ import Gv from "../component/grid/gv"
 import { Card, CardContent, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { toTitleCase } from "../lib/text/text"
+import Gh from "../component/grid/gh"
 
 const useStyles = makeStyles((theme) => ({
   linkTermsOfUse: {
@@ -433,26 +434,32 @@ const isTitle = (str: string): boolean => {
 const TermsElement: React.FunctionComponent = () => {
   const classes = useStyles()
   return (
-    <Card>
-      <CardContent>
-        <Gv spacious>
-          {TERMS_OF_SERVICE.split("\n\n").map((paragraph, index) => {
-            if (isTitle(paragraph)) {
+    <Gh>
+      <Card style={{ maxWidth: "85%", marginLeft: "auto", marginRight: "auto" }}>
+        <CardContent>
+          <Gv spacious>
+            {TERMS_OF_SERVICE.split("\n\n").map((paragraph, index) => {
+              if (isTitle(paragraph)) {
+                return (
+                  <Typography
+                    key={index}
+                    variant={"subtitle2"}
+                    className={classes.textPolicyHeader}
+                  >
+                    {paragraph}
+                  </Typography>
+                )
+              }
               return (
-                <Typography key={index} variant={"subtitle2"} className={classes.textPolicyHeader}>
+                <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
                   {paragraph}
                 </Typography>
               )
-            }
-            return (
-              <Typography key={index} variant={"body2"} className={classes.textPolicyParagraph}>
-                {paragraph}
-              </Typography>
-            )
-          })}
-        </Gv>
-      </CardContent>
-    </Card>
+            })}
+          </Gv>
+        </CardContent>
+      </Card>
+    </Gh>
   )
 }
 
