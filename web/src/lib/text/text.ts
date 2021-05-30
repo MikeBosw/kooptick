@@ -1,3 +1,5 @@
+import { toTitleCase as toTitleCaseLA } from "../loopathena/text"
+
 export const numbered = (value: number, ifOne: string, ifNot: string): string => {
   return value === 1 ? `${value} ${ifOne}` : `${value} ${ifNot}`
 }
@@ -13,5 +15,7 @@ export const joinTheTruthy = (strings: readonly (string | undefined | false | nu
   const filtered = strings.filter((s) => !!s) as readonly string[]
   return filtered.reduce((a, b) => `${a} ${b}`, "").trim()
 }
+
+export const toTitleCase = toTitleCaseLA
 
 export const NUMBER_WITH_HUNDREDTHS = /^-?[0-9]*[.]?[0-9]?[0-9]?$/
