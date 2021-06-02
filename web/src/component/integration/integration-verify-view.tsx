@@ -74,7 +74,8 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             {numMissing && (
               <Gh>
                 <Typography>
-                  Out of {realtyData.realties.length} properties, {numMissing} are missing an owner.
+                  Out of {realtyData.realties.length} properties, {numMissing}{" "}
+                  {numMissing === 1 ? "is" : "are"} missing an owner.
                 </Typography>
               </Gh>
             )}
