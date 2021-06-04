@@ -72,7 +72,11 @@ const Confirm: React.FunctionComponent<{
           <ContainedTextButton onClick={onCancel} color="primary">
             Cancel
           </ContainedTextButton>
-          <ContainedTextButton onClick={onConfirm} color="secondary" disabled={!canConfirm}>
+          <ContainedTextButton
+            onClick={onConfirm}
+            color="secondary"
+            disabled={canConfirm === false}
+          >
             OK
           </ContainedTextButton>
         </DialogActions>
