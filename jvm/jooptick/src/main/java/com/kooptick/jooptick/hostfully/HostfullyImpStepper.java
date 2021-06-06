@@ -169,6 +169,8 @@ public final class HostfullyImpStepper implements ImpStepper {
           getPropertyTasklets(task, p -> p.owner().isEmpty(), this::initOwner, "get owner");
       if (!tasklets.isEmpty()) {
         return tasklets;
+      } else {
+        logger.atInfo().log("not initializing any realty owners because all realties have owners");
       }
     }
     {
@@ -215,7 +217,7 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initOwner(ImpTask init, HostfullyProperty propertyWithoutOwner)
       throws RateLimitException {
-    logger.atFine().log(
+    logger.atInfo().log(
         "initializing Hostfully owner for %s, property %s", init.request(), propertyWithoutOwner);
     Optional<HostfullyOwner> owner;
     try {
@@ -313,7 +315,7 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initHostfullyOwners(ImpTask task) throws RateLimitException {
     checkArgument(task.impState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
-    logger.atFine().log("initializing Hostfully owners for %s", task.request());
+    logger.atInfo().log("initializing Hostfully owners for %s", task.request());
     var agency = task.impState().blobFromHostfully().orElseThrow().agency().orElseThrow();
     var owners = hostfully.withCredentials(task).getOwners(agency);
     return t ->
