@@ -2,10 +2,10 @@ package com.worthworth.scaffold.common.alert.admin;
 
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
+import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.alert.admin.entity.AdminAlertSender;
 import com.worthworth.scaffold.common.alert.admin.entity.Alert;
 import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
-import com.worthworth.scaffold.common.alert.admin.entity.AdminAlertSender;
-import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -38,13 +38,13 @@ public final class AdminNotifier implements AdminAlertSender {
 
   public void send(AlertKey key, String detail, Object... forLogging) {
     Instant oneMinuteAgo = clock.rightNow().minus(Duration.of(1, ChronoUnit.MINUTES));
-    if (logTsByTopic.get(key).isBefore(oneMinuteAgo)) {
+    if (logTsByTopic.getOrDefault(key, Instant.MIN).isBefore(oneMinuteAgo)) {
       logger.atSevere().log(
           "tell admin: %s, detail: %s, debug info: %s", key, detail, Arrays.toString(forLogging));
       logTsByTopic.put(key, clock.rightNow());
     }
     Instant fifteenMinutesAgo = clock.rightNow().minus(Duration.of(15, ChronoUnit.MINUTES));
-    if (alertTsByTopic.get(key).isAfter(fifteenMinutesAgo)) {
+    if (alertTsByTopic.getOrDefault(key, Instant.MIN).isAfter(fifteenMinutesAgo)) {
       return;
     }
     alertTsByTopic.put(key, clock.rightNow());
