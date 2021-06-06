@@ -1,7 +1,17 @@
 import React, { Dispatch, SetStateAction, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import Layout from "../../../layout"
-import { Card, CardContent, CardHeader, Theme, Typography } from "@material-ui/core"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  FormControlLabel,
+  FormHelperText,
+  Radio,
+  RadioGroup,
+  Theme,
+  Typography,
+} from "@material-ui/core"
 import Gh from "../../../grid/gh"
 import { DateRangePicker } from "react-dates"
 import moment, { Moment } from "moment"
@@ -37,6 +47,7 @@ import { toSentenceCase } from "../../../../lib/text/text"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import EntitySelect from "../../../entity-view/entity-select"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
+import { IS_DEV } from "../../../../lib/env/env"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -136,6 +147,8 @@ function toInvoice(
   }
 }
 
+const PER_PROPERTY_DESC = "A client with more than one property gets more than one invoice."
+const PER_CLIENT_DESC = "The client gets all their properties on one invoice, with a breakdown."
 const BatchReviewView: React.FunctionComponent<{
   startDate: Moment | null
   endDate: Moment | null
@@ -144,12 +157,14 @@ const BatchReviewView: React.FunctionComponent<{
   invoiceValuations: readonly InvoiceValuation[]
   defaultBookingValuation: BookingValuation
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
+  prefs: KooptianPrefs
 }> = ({
   nextInvoiceNum,
   bookingsInRange,
   pastInvoiceNames,
   invoiceValuations,
   defaultBookingValuation,
+  prefs,
 }) => {
   const classes = useStyles()
   const createInvoiceBatch = useCreateInvoiceBatch()
@@ -162,6 +177,17 @@ const BatchReviewView: React.FunctionComponent<{
     .map(([, bookings]) => bookings)
     .reduce((a, b) => a.concat(b), [])
   const [bookingsSelected, setBookingsSelected] = useState(bookingsInRangeAsArray)
+  const [invoicePer, setInvoicePer] = useState<"client" | "realty">(
+    prefs.invoices.batchCreation?.per || "client"
+  )
+
+  const setCreationMode = (mode: "client" | "realty") => {
+    if (invoicePer === mode) {
+      return
+    }
+    setInvoicePer(mode)
+    // and then change how we compute invoices, and also save the preference
+  }
   const clientByBookingId = new Map(
     Array.from(bookingsInRange)
       .map(([client, bookings]) =>
@@ -173,7 +199,6 @@ const BatchReviewView: React.FunctionComponent<{
   Array.from(bookingsInRange.keys()).forEach((client) => {
     clientById.set(client.id, client)
   })
-
   const meta = InvoiceCompositeMeta.create()
   const defaultInvoiceValuation = be(invoiceValuations.filter((v) => v.isDefault).first())
   let invoiceNum = nextInvoiceNum
@@ -184,6 +209,10 @@ const BatchReviewView: React.FunctionComponent<{
     bookingsInSelection.push(booking)
     bookingsSelectedByClientId.set(client.id, bookingsInSelection)
   })
+  const hasMultiRealtyClient = !!Array.from(bookingsSelectedByClientId.values())
+    .map((bookings) => bookings.map((booking) => booking.realty.id))
+    .map((ids) => new Set(ids))
+    .find((ids) => ids.size > 1)
   const invoices = Array.from(bookingsSelectedByClientId).map(([clientId, bookings]) => {
     do {
       invoiceNum += 1
@@ -217,6 +246,38 @@ const BatchReviewView: React.FunctionComponent<{
           <span />
           <Gh>
             <Gv spread>
+              {hasMultiRealtyClient && IS_DEV && (
+                <Gh>
+                  <RadioGroup>
+                    <FormControlLabel
+                      control={
+                        <Radio
+                          title={PER_CLIENT_DESC}
+                          onClick={() => setCreationMode("client")}
+                          checked={invoicePer === "client"}
+                        />
+                      }
+                      label="One invoice per client"
+                    />
+                    <FormControlLabel
+                      control={
+                        <Radio
+                          title={PER_PROPERTY_DESC}
+                          onClick={() => setCreationMode("realty")}
+                          checked={invoicePer === "realty"}
+                        />
+                      }
+                      label="One invoice per property"
+                    />
+                    <FormHelperText>
+                      {invoicePer === "client" ? PER_CLIENT_DESC : PER_PROPERTY_DESC}
+                    </FormHelperText>
+                    <FormHelperText style={{ visibility: "hidden" }}>
+                      {PER_CLIENT_DESC}
+                    </FormHelperText>
+                  </RadioGroup>
+                </Gh>
+              )}
               <EntitySelect
                 meta={BookingCompositeRenderMeta.builder().build()}
                 fields={["range", "realty"]}
@@ -384,6 +445,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
           bookingsInRange={bookingsInRange}
           nextInvoiceNum={invoices.data.invoices.length + 1}
           pastInvoiceNames={new Set(invoices.data.invoices.map((i) => i.name))}
+          prefs={prefs.data}
         />
       ) : (
         <BatchDateRangeView

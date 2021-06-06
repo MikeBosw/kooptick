@@ -14,6 +14,9 @@ export type KooptianPrefs = {
       disbursement: boolean
     }
     logo?: string
+    batchCreation?: {
+      per: "client" | "realty"
+    }
   }
   realties: {
     cleaningFeeCents: number
