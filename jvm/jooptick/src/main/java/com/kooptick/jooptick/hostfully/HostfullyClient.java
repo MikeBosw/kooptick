@@ -13,6 +13,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.imp.ImpTask;
@@ -105,7 +106,7 @@ final class HostfullyClient {
 
     public Optional<HostfullyOwner> getOwner(HostfullyProperty property)
         throws RateLimitException, WrongNumberOfOwnersException {
-      checkArgument(property.owner().isEmpty());
+      checkArgument(property.owner().flatMap(HostfullyOwnerOrNobody::owner).isEmpty());
       var owners =
           http.get("/owners?propertyUid=%s".formatted(property.id().value()), credentials)
               .getAsJsonArray();
