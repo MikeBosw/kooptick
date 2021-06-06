@@ -9,9 +9,13 @@ import { lighten, makeStyles } from "@material-ui/core/styles"
 import Confirm from "./confirm/confirm"
 import Gh from "./grid/gh"
 import Announce from "./announce/announce"
-import { TermsOfService } from "../pages/terms_of_service"
+import { LAST_TOS_CHANGE, TermsOfService } from "../pages/terms_of_service"
+import { LAST_PP_CHANGE, PrivacyPolicy } from "../pages/privacy"
+import { useRouter } from "next/router"
+import { Cookies } from "../lib/cookies"
 
-const ENABLE_CLICK_WRAP = false
+const ENABLE_CLICK_WRAP = true
+const LAST_PP_OR_TOS_CHANGE = `${Math.max(LAST_TOS_CHANGE, LAST_PP_CHANGE)}`
 
 const useStyles = makeStyles(() => ({
   signOutLink: {
@@ -22,49 +26,61 @@ const useStyles = makeStyles(() => ({
   },
 }))
 
+const ACCEPTED_TOS_AND_PP = "ACCEPTED_TOS_AND_PP"
 export const SignInUpLink: FunctionComponent<
   { up: true; in?: undefined | false } | { in: true; up?: undefined | false }
 > = ({ up }) => {
   const { alerter } = useAlerts()
   const { auth, kooptian } = useAuth()
+  const router = useRouter()
   const [showClickWrap, setShowClickWrap] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [showTos, setShowTos] = useState(false)
+  const [showPp, setShowPp] = useState(false)
   if (kooptian) {
     return <span />
   }
-  const { execute, status } = useAsyncFn((up ? auth.signUp : auth.signIn).bind(auth), {
+  const goToSignUp = async () => {
+    await router.push("https://api.kooptick.com/beta")
+  }
+  const goToSignIn = auth.signIn.bind(auth)
+  const { execute, status } = useAsyncFn(up ? goToSignUp : goToSignIn, {
     onError: (e) => {
       alerter.tellKooptian(`Sorry! That sign-in did not work. ${e.toString()}`)
     },
   })
-  const onConfirmTos: MouseEventHandler = (e) => {
+  const onConfirmTosAndPp: MouseEventHandler = (e) => {
     e.stopPropagation()
     setShowClickWrap(false)
+    Cookies.set(ACCEPTED_TOS_AND_PP, LAST_PP_OR_TOS_CHANGE, 90)
     execute().then()
   }
-  const onCancelTos: MouseEventHandler = (e) => {
+  const onCancelTosAndPp: MouseEventHandler = (e) => {
     e.stopPropagation()
     setShowClickWrap(false)
   }
-  const onSignUpClick = () => {
+  const getAcceptance = () => {
+    if (Cookies.get(ACCEPTED_TOS_AND_PP) === LAST_PP_OR_TOS_CHANGE) {
+      execute().then()
+      return
+    }
     setAccepted(false)
     setShowClickWrap(true)
   }
   return (
     <KtLink
       href={"#"}
-      onClick={up && ENABLE_CLICK_WRAP ? onSignUpClick : execute}
+      onClick={ENABLE_CLICK_WRAP ? getAcceptance : execute}
       loading={status === "pending"}
     >
       <span>
-        {up && ENABLE_CLICK_WRAP && (
+        {ENABLE_CLICK_WRAP && (
           <Confirm
             canConfirm={accepted}
-            onConfirm={onConfirmTos}
-            onCancel={onCancelTos}
+            onConfirm={onConfirmTosAndPp}
+            onCancel={onCancelTosAndPp}
             open={showClickWrap}
-            title={"Create a Kooptick account?"}
+            title={up ? "Create a Kooptick account?" : "Sign in to Kooptick?"}
           >
             <Gh>
               <FormControlLabel
@@ -88,9 +104,21 @@ export const SignInUpLink: FunctionComponent<
                       onClick={() => {
                         setShowClickWrap(false)
                         setShowTos(true)
+                        setShowPp(false)
                       }}
                     >
                       Terms of Service
+                    </KtLink>{" "}
+                    and{" "}
+                    <KtLink
+                      href={"/terms_of_service"}
+                      onClick={() => {
+                        setShowClickWrap(false)
+                        setShowTos(false)
+                        setShowPp(true)
+                      }}
+                    >
+                      Privacy Policy
                     </KtLink>
                     .
                   </Typography>
@@ -99,7 +127,7 @@ export const SignInUpLink: FunctionComponent<
             </Gh>
           </Confirm>
         )}
-        {up && ENABLE_CLICK_WRAP && (
+        {ENABLE_CLICK_WRAP && (
           <Announce
             open={showTos}
             onClose={() => {
@@ -109,6 +137,18 @@ export const SignInUpLink: FunctionComponent<
             title={"Terms of Service (\"Terms of Use\")"}
           >
             <TermsOfService />
+          </Announce>
+        )}
+        {ENABLE_CLICK_WRAP && (
+          <Announce
+            open={showPp}
+            onClose={() => {
+              setShowPp(false)
+              setShowClickWrap(true)
+            }}
+            title={"Privacy Policy"}
+          >
+            <PrivacyPolicy />
           </Announce>
         )}
       </span>

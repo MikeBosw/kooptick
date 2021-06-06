@@ -22,6 +22,9 @@ const useStyles = makeStyles((theme) => ({
   },
 }))
 
+// make sure to update this if it changes
+export const LAST_TOS_CHANGE = 1623006723
+
 const TERMS_OF_SERVICE = `
 Last Modified: May 30, 2021
 

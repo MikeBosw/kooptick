@@ -19,13 +19,14 @@ const ContainedTextButton: React.FunctionComponent<{
   disabled?: boolean
   disableElevation?: boolean
   hidden?: boolean
-}> = ({ onClick, className, color, children, disabled, disableElevation, hidden }) => {
+  size?: "small" | "medium"
+}> = ({ onClick, className, color, children, disabled, disableElevation, hidden, size }) => {
   const classes = useStyles()
   const backgroundClass =
     color === "secondary" ? classes.secondaryBackground : classes.primaryBackground
   return (
     <Button
-      size={"small"}
+      size={size || "small"}
       variant={"contained"}
       color={color || "primary"}
       className={joinTheTruthy([className, backgroundClass])}

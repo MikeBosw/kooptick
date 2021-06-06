@@ -5,7 +5,7 @@ import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import WhenReady from "../component/when-ready"
-import { Divider, Fade, Grid, Theme } from "@material-ui/core"
+import { Divider, Fade, Grid, Link, Theme } from "@material-ui/core"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
@@ -243,7 +243,9 @@ const SignedOutElement: React.FunctionComponent = () => {
                       style={{ marginBlockStart: "1em", marginBlockEnd: "1em" }}
                       className={descriptionClass}
                     >
-                      <SignInUpLink up /> or <SignInUpLink in />
+                      <Gh>
+                        <SignInUpLink up /> or <SignInUpLink in />
+                      </Gh>
                     </div>
                   </Gh>
                 </Fade>
@@ -342,6 +344,20 @@ const SignedOutElement: React.FunctionComponent = () => {
               className={descriptionClass}
             >
               Include bookings for any date range.
+            </div>
+          </VisibilitySensor>
+          <VisibilitySensor>
+            <div
+              style={{
+                marginBlockStart: "0.87em",
+                marginBlockEnd: "1em",
+                transition: "opacity 1000ms",
+                transitionDelay: "2250ms",
+                opacity: showBookingsForAnyDateRange ? 1 : 0,
+              }}
+              className={descriptionClass}
+            >
+              Registration is now <Link href={"https://api.kooptick.com/beta"}>open</Link>.
             </div>
           </VisibilitySensor>
         </div>

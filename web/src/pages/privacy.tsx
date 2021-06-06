@@ -21,6 +21,9 @@ const useStyles = makeStyles((theme) => ({
   },
 }))
 
+// make sure to update this if it changes
+export const LAST_PP_CHANGE = 1623006724
+
 const POLICY_TEXT = `
 Last updated: May 30, 2021
 
