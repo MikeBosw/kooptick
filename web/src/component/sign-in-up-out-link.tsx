@@ -9,13 +9,14 @@ import { lighten, makeStyles } from "@material-ui/core/styles"
 import Confirm from "./confirm/confirm"
 import Gh from "./grid/gh"
 import Announce from "./announce/announce"
-import { LAST_TOS_CHANGE, TermsOfService } from "../pages/terms_of_service"
-import { LAST_PP_CHANGE, PrivacyPolicy } from "../pages/privacy"
+import { TermsOfService } from "../pages/terms_of_service"
+import { PrivacyPolicy } from "../pages/privacy"
 import { useRouter } from "next/router"
 import { Cookies } from "../lib/cookies"
+import { LAST_PP_OR_TOS_CHANGE } from "./legal/legal"
 
+const ACCEPTED_TOS_AND_PP = "ACCEPTED_TOS_AND_PP"
 const ENABLE_CLICK_WRAP = true
-const LAST_PP_OR_TOS_CHANGE = `${Math.max(LAST_TOS_CHANGE, LAST_PP_CHANGE)}`
 
 const useStyles = makeStyles(() => ({
   signOutLink: {
@@ -26,7 +27,6 @@ const useStyles = makeStyles(() => ({
   },
 }))
 
-const ACCEPTED_TOS_AND_PP = "ACCEPTED_TOS_AND_PP"
 export const SignInUpLink: FunctionComponent<
   { up: true; in?: undefined | false } | { in: true; up?: undefined | false }
 > = ({ up }) => {
