@@ -166,7 +166,11 @@ public final class HostfullyImpStepper implements ImpStepper {
     }
     {
       var tasklets =
-          getPropertyTasklets(task, p -> p.owner().isEmpty(), this::initOwner, "get owner");
+          getPropertyTasklets(
+              task,
+              p -> p.owner().flatMap(HostfullyOwnerOrNobody::owner).isEmpty(),
+              this::initOwner,
+              "get owner");
       if (!tasklets.isEmpty()) {
         return tasklets;
       } else {
