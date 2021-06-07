@@ -1463,6 +1463,13 @@
         table:
           schema: public
           name: invoice_valuation
+  - name: kooptian_events
+    using:
+      foreign_key_constraint_on:
+        column: kooptian_id
+        table:
+          schema: public
+          name: kooptian_event
   - name: kooptian_revisions
     using:
       foreign_key_constraint_on:
@@ -1507,6 +1514,27 @@
         username:
           _eq: X-Hasura-User-Id
       check: null
+- table:
+    schema: public
+    name: kooptian_event
+  object_relationships:
+  - name: kooptian
+    using:
+      foreign_key_constraint_on: kooptian_id
+  insert_permissions:
+  - role: kooptian
+    permission:
+      check:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      columns:
+      - detail
+      - kooptian_id
+      - severity
+      - topic
+      - when_observed
+      backend_only: false
 - table:
     schema: public
     name: kooptian_revision
@@ -1644,6 +1672,9 @@
 - table:
     schema: public
     name: req_rep_history
+- table:
+    schema: public
+    name: system_event
 - table:
     schema: public
     name: time_zone

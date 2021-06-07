@@ -10968,6 +10968,10 @@ export type Kooptian = {
   /** An aggregated array relationship */
   readonly invoice_valuations_aggregate: InvoiceValuationAggregate
   /** An array relationship */
+  readonly kooptian_events: ReadonlyArray<KooptianEvent>
+  /** An aggregated array relationship */
+  readonly kooptian_events_aggregate: KooptianEventAggregate
+  /** An array relationship */
   readonly kooptian_revisions: ReadonlyArray<KooptianRevision>
   /** An aggregated array relationship */
   readonly kooptian_revisions_aggregate: KooptianRevisionAggregate
@@ -11155,6 +11159,34 @@ export type KooptianInvoiceValuationsAggregateArgs = {
  *
  * columns and relationships of "kooptian"
  */
+export type KooptianKooptianEventsArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianEventOrderBy>>
+  where?: Maybe<KooptianEventBoolExp>
+}
+
+/**
+ * Kooptick users
+ *
+ *
+ * columns and relationships of "kooptian"
+ */
+export type KooptianKooptianEventsAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianEventOrderBy>>
+  where?: Maybe<KooptianEventBoolExp>
+}
+
+/**
+ * Kooptick users
+ *
+ *
+ * columns and relationships of "kooptian"
+ */
 export type KooptianKooptianRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<KooptianRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11267,6 +11299,7 @@ export type KooptianBoolExp = {
   readonly import_requests?: Maybe<ImportRequestBoolExp>
   readonly invoice_valuation_revisions?: Maybe<InvoiceValuationRevisionBoolExp>
   readonly invoice_valuations?: Maybe<InvoiceValuationBoolExp>
+  readonly kooptian_events?: Maybe<KooptianEventBoolExp>
   readonly kooptian_revisions?: Maybe<KooptianRevisionBoolExp>
   readonly prefs?: Maybe<JsonbComparisonExp>
   readonly realties?: Maybe<RealtyBoolExp>
@@ -11297,6 +11330,364 @@ export type KooptianDeleteKeyInput = {
   readonly prefs?: Maybe<Scalars["String"]>
 }
 
+/**
+ * Kooptian event reporting for debug purposes, metrics, health checks, and potentially product research.
+ *
+ *
+ * columns and relationships of "kooptian_event"
+ */
+export type KooptianEvent = {
+  readonly __typename?: "kooptian_event"
+  readonly detail: Scalars["jsonb"]
+  readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly kooptian: Kooptian
+  readonly kooptian_id: Scalars["uuid"]
+  readonly severity: Scalars["Int"]
+  readonly topic: Scalars["String"]
+  readonly when_observed: Scalars["timestamptz"]
+  readonly when_persisted: Scalars["timestamptz"]
+}
+
+/**
+ * Kooptian event reporting for debug purposes, metrics, health checks, and potentially product research.
+ *
+ *
+ * columns and relationships of "kooptian_event"
+ */
+export type KooptianEventDetailArgs = {
+  path?: Maybe<Scalars["String"]>
+}
+
+/** aggregated selection of "kooptian_event" */
+export type KooptianEventAggregate = {
+  readonly __typename?: "kooptian_event_aggregate"
+  readonly aggregate?: Maybe<KooptianEventAggregateFields>
+  readonly nodes: ReadonlyArray<KooptianEvent>
+}
+
+/** aggregate fields of "kooptian_event" */
+export type KooptianEventAggregateFields = {
+  readonly __typename?: "kooptian_event_aggregate_fields"
+  readonly avg?: Maybe<KooptianEventAvgFields>
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<KooptianEventMaxFields>
+  readonly min?: Maybe<KooptianEventMinFields>
+  readonly stddev?: Maybe<KooptianEventStddevFields>
+  readonly stddev_pop?: Maybe<KooptianEventStddevPopFields>
+  readonly stddev_samp?: Maybe<KooptianEventStddevSampFields>
+  readonly sum?: Maybe<KooptianEventSumFields>
+  readonly var_pop?: Maybe<KooptianEventVarPopFields>
+  readonly var_samp?: Maybe<KooptianEventVarSampFields>
+  readonly variance?: Maybe<KooptianEventVarianceFields>
+}
+
+/** aggregate fields of "kooptian_event" */
+export type KooptianEventAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "kooptian_event" */
+export type KooptianEventAggregateOrderBy = {
+  readonly avg?: Maybe<KooptianEventAvgOrderBy>
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<KooptianEventMaxOrderBy>
+  readonly min?: Maybe<KooptianEventMinOrderBy>
+  readonly stddev?: Maybe<KooptianEventStddevOrderBy>
+  readonly stddev_pop?: Maybe<KooptianEventStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<KooptianEventStddevSampOrderBy>
+  readonly sum?: Maybe<KooptianEventSumOrderBy>
+  readonly var_pop?: Maybe<KooptianEventVarPopOrderBy>
+  readonly var_samp?: Maybe<KooptianEventVarSampOrderBy>
+  readonly variance?: Maybe<KooptianEventVarianceOrderBy>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type KooptianEventAppendInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+}
+
+/** input type for inserting array relation for remote table "kooptian_event" */
+export type KooptianEventArrRelInsertInput = {
+  readonly data: ReadonlyArray<KooptianEventInsertInput>
+  readonly on_conflict?: Maybe<KooptianEventOnConflict>
+}
+
+/** aggregate avg on columns */
+export type KooptianEventAvgFields = {
+  readonly __typename?: "kooptian_event_avg_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "kooptian_event" */
+export type KooptianEventAvgOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** Boolean expression to filter rows from the table "kooptian_event". All fields are combined with a logical 'AND'. */
+export type KooptianEventBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<KooptianEventBoolExp>>>
+  readonly _not?: Maybe<KooptianEventBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<KooptianEventBoolExp>>>
+  readonly detail?: Maybe<JsonbComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly severity?: Maybe<IntComparisonExp>
+  readonly topic?: Maybe<StringComparisonExp>
+  readonly when_observed?: Maybe<TimestamptzComparisonExp>
+  readonly when_persisted?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "kooptian_event" */
+export enum KooptianEventConstraint {
+  /** unique or primary key constraint */
+  KooptianEventPkey = "kooptian_event_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type KooptianEventDeleteAtPathInput = {
+  readonly detail?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type KooptianEventDeleteElemInput = {
+  readonly detail?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type KooptianEventDeleteKeyInput = {
+  readonly detail?: Maybe<Scalars["String"]>
+}
+
+/** input type for incrementing integer column in table "kooptian_event" */
+export type KooptianEventIncInput = {
+  readonly severity?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "kooptian_event" */
+export type KooptianEventInsertInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type KooptianEventMaxFields = {
+  readonly __typename?: "kooptian_event_max_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by max() on columns of table "kooptian_event" */
+export type KooptianEventMaxOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly severity?: Maybe<OrderBy>
+  readonly topic?: Maybe<OrderBy>
+  readonly when_observed?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type KooptianEventMinFields = {
+  readonly __typename?: "kooptian_event_min_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by min() on columns of table "kooptian_event" */
+export type KooptianEventMinOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly severity?: Maybe<OrderBy>
+  readonly topic?: Maybe<OrderBy>
+  readonly when_observed?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "kooptian_event" */
+export type KooptianEventMutationResponse = {
+  readonly __typename?: "kooptian_event_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<KooptianEvent>
+}
+
+/** input type for inserting object relation for remote table "kooptian_event" */
+export type KooptianEventObjRelInsertInput = {
+  readonly data: KooptianEventInsertInput
+  readonly on_conflict?: Maybe<KooptianEventOnConflict>
+}
+
+/** on conflict condition type for table "kooptian_event" */
+export type KooptianEventOnConflict = {
+  readonly constraint: KooptianEventConstraint
+  readonly update_columns: ReadonlyArray<KooptianEventUpdateColumn>
+  readonly where?: Maybe<KooptianEventBoolExp>
+}
+
+/** ordering options when selecting data from "kooptian_event" */
+export type KooptianEventOrderBy = {
+  readonly detail?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly severity?: Maybe<OrderBy>
+  readonly topic?: Maybe<OrderBy>
+  readonly when_observed?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "kooptian_event" */
+export type KooptianEventPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type KooptianEventPrependInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "kooptian_event" */
+export enum KooptianEventSelectColumn {
+  /** column name */
+  Detail = "detail",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  Severity = "severity",
+  /** column name */
+  Topic = "topic",
+  /** column name */
+  WhenObserved = "when_observed",
+  /** column name */
+  WhenPersisted = "when_persisted",
+}
+
+/** input type for updating data in table "kooptian_event" */
+export type KooptianEventSetInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate stddev on columns */
+export type KooptianEventStddevFields = {
+  readonly __typename?: "kooptian_event_stddev_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "kooptian_event" */
+export type KooptianEventStddevOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type KooptianEventStddevPopFields = {
+  readonly __typename?: "kooptian_event_stddev_pop_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "kooptian_event" */
+export type KooptianEventStddevPopOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type KooptianEventStddevSampFields = {
+  readonly __typename?: "kooptian_event_stddev_samp_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "kooptian_event" */
+export type KooptianEventStddevSampOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type KooptianEventSumFields = {
+  readonly __typename?: "kooptian_event_sum_fields"
+  readonly severity?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "kooptian_event" */
+export type KooptianEventSumOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** update columns of table "kooptian_event" */
+export enum KooptianEventUpdateColumn {
+  /** column name */
+  Detail = "detail",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  Severity = "severity",
+  /** column name */
+  Topic = "topic",
+  /** column name */
+  WhenObserved = "when_observed",
+  /** column name */
+  WhenPersisted = "when_persisted",
+}
+
+/** aggregate var_pop on columns */
+export type KooptianEventVarPopFields = {
+  readonly __typename?: "kooptian_event_var_pop_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_pop() on columns of table "kooptian_event" */
+export type KooptianEventVarPopOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate var_samp on columns */
+export type KooptianEventVarSampFields = {
+  readonly __typename?: "kooptian_event_var_samp_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_samp() on columns of table "kooptian_event" */
+export type KooptianEventVarSampOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate variance on columns */
+export type KooptianEventVarianceFields = {
+  readonly __typename?: "kooptian_event_variance_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by variance() on columns of table "kooptian_event" */
+export type KooptianEventVarianceOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
 /** input type for inserting data into table "kooptian" */
 export type KooptianInsertInput = {
   readonly activities?: Maybe<ActivityArrRelInsertInput>
@@ -11307,6 +11698,7 @@ export type KooptianInsertInput = {
   readonly import_requests?: Maybe<ImportRequestArrRelInsertInput>
   readonly invoice_valuation_revisions?: Maybe<InvoiceValuationRevisionArrRelInsertInput>
   readonly invoice_valuations?: Maybe<InvoiceValuationArrRelInsertInput>
+  readonly kooptian_events?: Maybe<KooptianEventArrRelInsertInput>
   readonly kooptian_revisions?: Maybe<KooptianRevisionArrRelInsertInput>
   readonly prefs?: Maybe<Scalars["jsonb"]>
   readonly realties?: Maybe<RealtyArrRelInsertInput>
@@ -11380,6 +11772,7 @@ export type KooptianOrderBy = {
   readonly import_requests_aggregate?: Maybe<ImportRequestAggregateOrderBy>
   readonly invoice_valuation_revisions_aggregate?: Maybe<InvoiceValuationRevisionAggregateOrderBy>
   readonly invoice_valuations_aggregate?: Maybe<InvoiceValuationAggregateOrderBy>
+  readonly kooptian_events_aggregate?: Maybe<KooptianEventAggregateOrderBy>
   readonly kooptian_revisions_aggregate?: Maybe<KooptianRevisionAggregateOrderBy>
   readonly prefs?: Maybe<OrderBy>
   readonly realties_aggregate?: Maybe<RealtyAggregateOrderBy>
@@ -11906,6 +12299,10 @@ export type MutationRoot = {
   readonly delete_kooptian?: Maybe<KooptianMutationResponse>
   /** delete single row from the table: "kooptian" */
   readonly delete_kooptian_by_pk?: Maybe<Kooptian>
+  /** delete data from the table: "kooptian_event" */
+  readonly delete_kooptian_event?: Maybe<KooptianEventMutationResponse>
+  /** delete single row from the table: "kooptian_event" */
+  readonly delete_kooptian_event_by_pk?: Maybe<KooptianEvent>
   /** delete data from the table: "kooptian_revision" */
   readonly delete_kooptian_revision?: Maybe<KooptianRevisionMutationResponse>
   /** delete single row from the table: "kooptian_revision" */
@@ -11922,6 +12319,10 @@ export type MutationRoot = {
   readonly delete_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** delete single row from the table: "req_rep_history" */
   readonly delete_req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** delete data from the table: "system_event" */
+  readonly delete_system_event?: Maybe<SystemEventMutationResponse>
+  /** delete single row from the table: "system_event" */
+  readonly delete_system_event_by_pk?: Maybe<SystemEvent>
   /** delete data from the table: "time_zone" */
   readonly delete_time_zone?: Maybe<TimeZoneMutationResponse>
   /** delete single row from the table: "time_zone" */
@@ -12052,6 +12453,10 @@ export type MutationRoot = {
   readonly insert_invoice_valuation_revision_one?: Maybe<InvoiceValuationRevision>
   /** insert data into the table: "kooptian" */
   readonly insert_kooptian?: Maybe<KooptianMutationResponse>
+  /** insert data into the table: "kooptian_event" */
+  readonly insert_kooptian_event?: Maybe<KooptianEventMutationResponse>
+  /** insert a single row into the table: "kooptian_event" */
+  readonly insert_kooptian_event_one?: Maybe<KooptianEvent>
   /** insert a single row into the table: "kooptian" */
   readonly insert_kooptian_one?: Maybe<Kooptian>
   /** insert data into the table: "kooptian_revision" */
@@ -12070,6 +12475,10 @@ export type MutationRoot = {
   readonly insert_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** insert a single row into the table: "req_rep_history" */
   readonly insert_req_rep_history_one?: Maybe<ReqRepHistory>
+  /** insert data into the table: "system_event" */
+  readonly insert_system_event?: Maybe<SystemEventMutationResponse>
+  /** insert a single row into the table: "system_event" */
+  readonly insert_system_event_one?: Maybe<SystemEvent>
   /** insert data into the table: "time_zone" */
   readonly insert_time_zone?: Maybe<TimeZoneMutationResponse>
   /** insert a single row into the table: "time_zone" */
@@ -12204,6 +12613,10 @@ export type MutationRoot = {
   readonly update_kooptian?: Maybe<KooptianMutationResponse>
   /** update single row of the table: "kooptian" */
   readonly update_kooptian_by_pk?: Maybe<Kooptian>
+  /** update data of the table: "kooptian_event" */
+  readonly update_kooptian_event?: Maybe<KooptianEventMutationResponse>
+  /** update single row of the table: "kooptian_event" */
+  readonly update_kooptian_event_by_pk?: Maybe<KooptianEvent>
   /** update data of the table: "kooptian_revision" */
   readonly update_kooptian_revision?: Maybe<KooptianRevisionMutationResponse>
   /** update single row of the table: "kooptian_revision" */
@@ -12220,6 +12633,10 @@ export type MutationRoot = {
   readonly update_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** update single row of the table: "req_rep_history" */
   readonly update_req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** update data of the table: "system_event" */
+  readonly update_system_event?: Maybe<SystemEventMutationResponse>
+  /** update single row of the table: "system_event" */
+  readonly update_system_event_by_pk?: Maybe<SystemEvent>
   /** update data of the table: "time_zone" */
   readonly update_time_zone?: Maybe<TimeZoneMutationResponse>
   /** update single row of the table: "time_zone" */
@@ -12539,6 +12956,16 @@ export type MutationRootDeleteKooptianByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootDeleteKooptianEventArgs = {
+  where: KooptianEventBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteKooptianEventByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** mutation root */
 export type MutationRootDeleteKooptianRevisionArgs = {
   where: KooptianRevisionBoolExp
 }
@@ -12577,6 +13004,16 @@ export type MutationRootDeleteReqRepHistoryArgs = {
 
 /** mutation root */
 export type MutationRootDeleteReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteSystemEventArgs = {
+  where: SystemEventBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteSystemEventByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -12950,6 +13387,18 @@ export type MutationRootInsertKooptianArgs = {
 }
 
 /** mutation root */
+export type MutationRootInsertKooptianEventArgs = {
+  objects: ReadonlyArray<KooptianEventInsertInput>
+  on_conflict?: Maybe<KooptianEventOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertKooptianEventOneArgs = {
+  object: KooptianEventInsertInput
+  on_conflict?: Maybe<KooptianEventOnConflict>
+}
+
+/** mutation root */
 export type MutationRootInsertKooptianOneArgs = {
   object: KooptianInsertInput
   on_conflict?: Maybe<KooptianOnConflict>
@@ -13001,6 +13450,18 @@ export type MutationRootInsertReqRepHistoryArgs = {
 export type MutationRootInsertReqRepHistoryOneArgs = {
   object: ReqRepHistoryInsertInput
   on_conflict?: Maybe<ReqRepHistoryOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertSystemEventArgs = {
+  objects: ReadonlyArray<SystemEventInsertInput>
+  on_conflict?: Maybe<SystemEventOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertSystemEventOneArgs = {
+  object: SystemEventInsertInput
+  on_conflict?: Maybe<SystemEventOnConflict>
 }
 
 /** mutation root */
@@ -13616,6 +14077,30 @@ export type MutationRootUpdateKooptianByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateKooptianEventArgs = {
+  _append?: Maybe<KooptianEventAppendInput>
+  _delete_at_path?: Maybe<KooptianEventDeleteAtPathInput>
+  _delete_elem?: Maybe<KooptianEventDeleteElemInput>
+  _delete_key?: Maybe<KooptianEventDeleteKeyInput>
+  _inc?: Maybe<KooptianEventIncInput>
+  _prepend?: Maybe<KooptianEventPrependInput>
+  _set?: Maybe<KooptianEventSetInput>
+  where: KooptianEventBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateKooptianEventByPkArgs = {
+  _append?: Maybe<KooptianEventAppendInput>
+  _delete_at_path?: Maybe<KooptianEventDeleteAtPathInput>
+  _delete_elem?: Maybe<KooptianEventDeleteElemInput>
+  _delete_key?: Maybe<KooptianEventDeleteKeyInput>
+  _inc?: Maybe<KooptianEventIncInput>
+  _prepend?: Maybe<KooptianEventPrependInput>
+  _set?: Maybe<KooptianEventSetInput>
+  pk_columns: KooptianEventPkColumnsInput
+}
+
+/** mutation root */
 export type MutationRootUpdateKooptianRevisionArgs = {
   _append?: Maybe<KooptianRevisionAppendInput>
   _delete_at_path?: Maybe<KooptianRevisionDeleteAtPathInput>
@@ -13697,6 +14182,30 @@ export type MutationRootUpdateReqRepHistoryArgs = {
 export type MutationRootUpdateReqRepHistoryByPkArgs = {
   _set?: Maybe<ReqRepHistorySetInput>
   pk_columns: ReqRepHistoryPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateSystemEventArgs = {
+  _append?: Maybe<SystemEventAppendInput>
+  _delete_at_path?: Maybe<SystemEventDeleteAtPathInput>
+  _delete_elem?: Maybe<SystemEventDeleteElemInput>
+  _delete_key?: Maybe<SystemEventDeleteKeyInput>
+  _inc?: Maybe<SystemEventIncInput>
+  _prepend?: Maybe<SystemEventPrependInput>
+  _set?: Maybe<SystemEventSetInput>
+  where: SystemEventBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateSystemEventByPkArgs = {
+  _append?: Maybe<SystemEventAppendInput>
+  _delete_at_path?: Maybe<SystemEventDeleteAtPathInput>
+  _delete_elem?: Maybe<SystemEventDeleteElemInput>
+  _delete_key?: Maybe<SystemEventDeleteKeyInput>
+  _inc?: Maybe<SystemEventIncInput>
+  _prepend?: Maybe<SystemEventPrependInput>
+  _set?: Maybe<SystemEventSetInput>
+  pk_columns: SystemEventPkColumnsInput
 }
 
 /** mutation root */
@@ -13955,6 +14464,12 @@ export type QueryRoot = {
   readonly kooptian_aggregate: KooptianAggregate
   /** fetch data from the table: "kooptian" using primary key columns */
   readonly kooptian_by_pk?: Maybe<Kooptian>
+  /** fetch data from the table: "kooptian_event" */
+  readonly kooptian_event: ReadonlyArray<KooptianEvent>
+  /** fetch aggregated fields from the table: "kooptian_event" */
+  readonly kooptian_event_aggregate: KooptianEventAggregate
+  /** fetch data from the table: "kooptian_event" using primary key columns */
+  readonly kooptian_event_by_pk?: Maybe<KooptianEvent>
   /** fetch data from the table: "kooptian_revision" */
   readonly kooptian_revision: ReadonlyArray<KooptianRevision>
   /** fetch aggregated fields from the table: "kooptian_revision" */
@@ -13979,6 +14494,12 @@ export type QueryRoot = {
   readonly req_rep_history_aggregate: ReqRepHistoryAggregate
   /** fetch data from the table: "req_rep_history" using primary key columns */
   readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** fetch data from the table: "system_event" */
+  readonly system_event: ReadonlyArray<SystemEvent>
+  /** fetch aggregated fields from the table: "system_event" */
+  readonly system_event_aggregate: SystemEventAggregate
+  /** fetch data from the table: "system_event" using primary key columns */
+  readonly system_event_by_pk?: Maybe<SystemEvent>
   /** fetch data from the table: "time_zone" */
   readonly time_zone: ReadonlyArray<TimeZone>
   /** fetch aggregated fields from the table: "time_zone" */
@@ -14679,6 +15200,29 @@ export type QueryRootKooptianByPkArgs = {
 }
 
 /** query root */
+export type QueryRootKooptianEventArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianEventOrderBy>>
+  where?: Maybe<KooptianEventBoolExp>
+}
+
+/** query root */
+export type QueryRootKooptianEventAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianEventOrderBy>>
+  where?: Maybe<KooptianEventBoolExp>
+}
+
+/** query root */
+export type QueryRootKooptianEventByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** query root */
 export type QueryRootKooptianRevisionArgs = {
   distinct_on?: Maybe<ReadonlyArray<KooptianRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -14769,6 +15313,29 @@ export type QueryRootReqRepHistoryAggregateArgs = {
 
 /** query root */
 export type QueryRootReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** query root */
+export type QueryRootSystemEventArgs = {
+  distinct_on?: Maybe<ReadonlyArray<SystemEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<SystemEventOrderBy>>
+  where?: Maybe<SystemEventBoolExp>
+}
+
+/** query root */
+export type QueryRootSystemEventAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<SystemEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<SystemEventOrderBy>>
+  where?: Maybe<SystemEventBoolExp>
+}
+
+/** query root */
+export type QueryRootSystemEventByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -16349,6 +16916,12 @@ export type SubscriptionRoot = {
   readonly kooptian_aggregate: KooptianAggregate
   /** fetch data from the table: "kooptian" using primary key columns */
   readonly kooptian_by_pk?: Maybe<Kooptian>
+  /** fetch data from the table: "kooptian_event" */
+  readonly kooptian_event: ReadonlyArray<KooptianEvent>
+  /** fetch aggregated fields from the table: "kooptian_event" */
+  readonly kooptian_event_aggregate: KooptianEventAggregate
+  /** fetch data from the table: "kooptian_event" using primary key columns */
+  readonly kooptian_event_by_pk?: Maybe<KooptianEvent>
   /** fetch data from the table: "kooptian_revision" */
   readonly kooptian_revision: ReadonlyArray<KooptianRevision>
   /** fetch aggregated fields from the table: "kooptian_revision" */
@@ -16373,6 +16946,12 @@ export type SubscriptionRoot = {
   readonly req_rep_history_aggregate: ReqRepHistoryAggregate
   /** fetch data from the table: "req_rep_history" using primary key columns */
   readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** fetch data from the table: "system_event" */
+  readonly system_event: ReadonlyArray<SystemEvent>
+  /** fetch aggregated fields from the table: "system_event" */
+  readonly system_event_aggregate: SystemEventAggregate
+  /** fetch data from the table: "system_event" using primary key columns */
+  readonly system_event_by_pk?: Maybe<SystemEvent>
   /** fetch data from the table: "time_zone" */
   readonly time_zone: ReadonlyArray<TimeZone>
   /** fetch aggregated fields from the table: "time_zone" */
@@ -17073,6 +17652,29 @@ export type SubscriptionRootKooptianByPkArgs = {
 }
 
 /** subscription root */
+export type SubscriptionRootKooptianEventArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianEventOrderBy>>
+  where?: Maybe<KooptianEventBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootKooptianEventAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianEventOrderBy>>
+  where?: Maybe<KooptianEventBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootKooptianEventByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** subscription root */
 export type SubscriptionRootKooptianRevisionArgs = {
   distinct_on?: Maybe<ReadonlyArray<KooptianRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -17167,6 +17769,29 @@ export type SubscriptionRootReqRepHistoryByPkArgs = {
 }
 
 /** subscription root */
+export type SubscriptionRootSystemEventArgs = {
+  distinct_on?: Maybe<ReadonlyArray<SystemEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<SystemEventOrderBy>>
+  where?: Maybe<SystemEventBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootSystemEventAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<SystemEventSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<SystemEventOrderBy>>
+  where?: Maybe<SystemEventBoolExp>
+}
+
+/** subscription root */
+export type SubscriptionRootSystemEventByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** subscription root */
 export type SubscriptionRootTimeZoneArgs = {
   distinct_on?: Maybe<ReadonlyArray<TimeZoneSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -17230,6 +17855,373 @@ export type SubscriptionRootVendorImportStateBlobRevisionAggregateArgs = {
 export type SubscriptionRootVendorImportStateByPkArgs = {
   vendor: Scalars["String"]
   vendor_key: Scalars["String"]
+}
+
+/**
+ * System event reporting for debug purposes, metrics, and health checks.
+ *
+ *
+ * columns and relationships of "system_event"
+ */
+export type SystemEvent = {
+  readonly __typename?: "system_event"
+  readonly detail: Scalars["jsonb"]
+  readonly id: Scalars["uuid"]
+  /** one of: jooptick-ignite, jooptick-imp, fooptick, fe */
+  readonly service_name: Scalars["String"]
+  readonly severity: Scalars["Int"]
+  readonly topic: Scalars["String"]
+  readonly when_mentioned?: Maybe<Scalars["timestamptz"]>
+  readonly when_observed: Scalars["timestamptz"]
+  readonly when_persisted: Scalars["timestamptz"]
+}
+
+/**
+ * System event reporting for debug purposes, metrics, and health checks.
+ *
+ *
+ * columns and relationships of "system_event"
+ */
+export type SystemEventDetailArgs = {
+  path?: Maybe<Scalars["String"]>
+}
+
+/** aggregated selection of "system_event" */
+export type SystemEventAggregate = {
+  readonly __typename?: "system_event_aggregate"
+  readonly aggregate?: Maybe<SystemEventAggregateFields>
+  readonly nodes: ReadonlyArray<SystemEvent>
+}
+
+/** aggregate fields of "system_event" */
+export type SystemEventAggregateFields = {
+  readonly __typename?: "system_event_aggregate_fields"
+  readonly avg?: Maybe<SystemEventAvgFields>
+  readonly count?: Maybe<Scalars["Int"]>
+  readonly max?: Maybe<SystemEventMaxFields>
+  readonly min?: Maybe<SystemEventMinFields>
+  readonly stddev?: Maybe<SystemEventStddevFields>
+  readonly stddev_pop?: Maybe<SystemEventStddevPopFields>
+  readonly stddev_samp?: Maybe<SystemEventStddevSampFields>
+  readonly sum?: Maybe<SystemEventSumFields>
+  readonly var_pop?: Maybe<SystemEventVarPopFields>
+  readonly var_samp?: Maybe<SystemEventVarSampFields>
+  readonly variance?: Maybe<SystemEventVarianceFields>
+}
+
+/** aggregate fields of "system_event" */
+export type SystemEventAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<SystemEventSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "system_event" */
+export type SystemEventAggregateOrderBy = {
+  readonly avg?: Maybe<SystemEventAvgOrderBy>
+  readonly count?: Maybe<OrderBy>
+  readonly max?: Maybe<SystemEventMaxOrderBy>
+  readonly min?: Maybe<SystemEventMinOrderBy>
+  readonly stddev?: Maybe<SystemEventStddevOrderBy>
+  readonly stddev_pop?: Maybe<SystemEventStddevPopOrderBy>
+  readonly stddev_samp?: Maybe<SystemEventStddevSampOrderBy>
+  readonly sum?: Maybe<SystemEventSumOrderBy>
+  readonly var_pop?: Maybe<SystemEventVarPopOrderBy>
+  readonly var_samp?: Maybe<SystemEventVarSampOrderBy>
+  readonly variance?: Maybe<SystemEventVarianceOrderBy>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type SystemEventAppendInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+}
+
+/** input type for inserting array relation for remote table "system_event" */
+export type SystemEventArrRelInsertInput = {
+  readonly data: ReadonlyArray<SystemEventInsertInput>
+  readonly on_conflict?: Maybe<SystemEventOnConflict>
+}
+
+/** aggregate avg on columns */
+export type SystemEventAvgFields = {
+  readonly __typename?: "system_event_avg_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by avg() on columns of table "system_event" */
+export type SystemEventAvgOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** Boolean expression to filter rows from the table "system_event". All fields are combined with a logical 'AND'. */
+export type SystemEventBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<Maybe<SystemEventBoolExp>>>
+  readonly _not?: Maybe<SystemEventBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<Maybe<SystemEventBoolExp>>>
+  readonly detail?: Maybe<JsonbComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly service_name?: Maybe<StringComparisonExp>
+  readonly severity?: Maybe<IntComparisonExp>
+  readonly topic?: Maybe<StringComparisonExp>
+  readonly when_mentioned?: Maybe<TimestamptzComparisonExp>
+  readonly when_observed?: Maybe<TimestamptzComparisonExp>
+  readonly when_persisted?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "system_event" */
+export enum SystemEventConstraint {
+  /** unique or primary key constraint */
+  SystemEventPkey = "system_event_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type SystemEventDeleteAtPathInput = {
+  readonly detail?: Maybe<ReadonlyArray<Maybe<Scalars["String"]>>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type SystemEventDeleteElemInput = {
+  readonly detail?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type SystemEventDeleteKeyInput = {
+  readonly detail?: Maybe<Scalars["String"]>
+}
+
+/** input type for incrementing integer column in table "system_event" */
+export type SystemEventIncInput = {
+  readonly severity?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "system_event" */
+export type SystemEventInsertInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly service_name?: Maybe<Scalars["String"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_mentioned?: Maybe<Scalars["timestamptz"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type SystemEventMaxFields = {
+  readonly __typename?: "system_event_max_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly service_name?: Maybe<Scalars["String"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_mentioned?: Maybe<Scalars["timestamptz"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by max() on columns of table "system_event" */
+export type SystemEventMaxOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly service_name?: Maybe<OrderBy>
+  readonly severity?: Maybe<OrderBy>
+  readonly topic?: Maybe<OrderBy>
+  readonly when_mentioned?: Maybe<OrderBy>
+  readonly when_observed?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type SystemEventMinFields = {
+  readonly __typename?: "system_event_min_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly service_name?: Maybe<Scalars["String"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_mentioned?: Maybe<Scalars["timestamptz"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** order by min() on columns of table "system_event" */
+export type SystemEventMinOrderBy = {
+  readonly id?: Maybe<OrderBy>
+  readonly service_name?: Maybe<OrderBy>
+  readonly severity?: Maybe<OrderBy>
+  readonly topic?: Maybe<OrderBy>
+  readonly when_mentioned?: Maybe<OrderBy>
+  readonly when_observed?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+}
+
+/** response of any mutation on the table "system_event" */
+export type SystemEventMutationResponse = {
+  readonly __typename?: "system_event_mutation_response"
+  /** number of affected rows by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data of the affected rows by the mutation */
+  readonly returning: ReadonlyArray<SystemEvent>
+}
+
+/** input type for inserting object relation for remote table "system_event" */
+export type SystemEventObjRelInsertInput = {
+  readonly data: SystemEventInsertInput
+  readonly on_conflict?: Maybe<SystemEventOnConflict>
+}
+
+/** on conflict condition type for table "system_event" */
+export type SystemEventOnConflict = {
+  readonly constraint: SystemEventConstraint
+  readonly update_columns: ReadonlyArray<SystemEventUpdateColumn>
+  readonly where?: Maybe<SystemEventBoolExp>
+}
+
+/** ordering options when selecting data from "system_event" */
+export type SystemEventOrderBy = {
+  readonly detail?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly service_name?: Maybe<OrderBy>
+  readonly severity?: Maybe<OrderBy>
+  readonly topic?: Maybe<OrderBy>
+  readonly when_mentioned?: Maybe<OrderBy>
+  readonly when_observed?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: "system_event" */
+export type SystemEventPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type SystemEventPrependInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "system_event" */
+export enum SystemEventSelectColumn {
+  /** column name */
+  Detail = "detail",
+  /** column name */
+  Id = "id",
+  /** column name */
+  ServiceName = "service_name",
+  /** column name */
+  Severity = "severity",
+  /** column name */
+  Topic = "topic",
+  /** column name */
+  WhenMentioned = "when_mentioned",
+  /** column name */
+  WhenObserved = "when_observed",
+  /** column name */
+  WhenPersisted = "when_persisted",
+}
+
+/** input type for updating data in table "system_event" */
+export type SystemEventSetInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly service_name?: Maybe<Scalars["String"]>
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_mentioned?: Maybe<Scalars["timestamptz"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate stddev on columns */
+export type SystemEventStddevFields = {
+  readonly __typename?: "system_event_stddev_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev() on columns of table "system_event" */
+export type SystemEventStddevOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_pop on columns */
+export type SystemEventStddevPopFields = {
+  readonly __typename?: "system_event_stddev_pop_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_pop() on columns of table "system_event" */
+export type SystemEventStddevPopOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate stddev_samp on columns */
+export type SystemEventStddevSampFields = {
+  readonly __typename?: "system_event_stddev_samp_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by stddev_samp() on columns of table "system_event" */
+export type SystemEventStddevSampOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate sum on columns */
+export type SystemEventSumFields = {
+  readonly __typename?: "system_event_sum_fields"
+  readonly severity?: Maybe<Scalars["Int"]>
+}
+
+/** order by sum() on columns of table "system_event" */
+export type SystemEventSumOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** update columns of table "system_event" */
+export enum SystemEventUpdateColumn {
+  /** column name */
+  Detail = "detail",
+  /** column name */
+  Id = "id",
+  /** column name */
+  ServiceName = "service_name",
+  /** column name */
+  Severity = "severity",
+  /** column name */
+  Topic = "topic",
+  /** column name */
+  WhenMentioned = "when_mentioned",
+  /** column name */
+  WhenObserved = "when_observed",
+  /** column name */
+  WhenPersisted = "when_persisted",
+}
+
+/** aggregate var_pop on columns */
+export type SystemEventVarPopFields = {
+  readonly __typename?: "system_event_var_pop_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_pop() on columns of table "system_event" */
+export type SystemEventVarPopOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate var_samp on columns */
+export type SystemEventVarSampFields = {
+  readonly __typename?: "system_event_var_samp_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by var_samp() on columns of table "system_event" */
+export type SystemEventVarSampOrderBy = {
+  readonly severity?: Maybe<OrderBy>
+}
+
+/** aggregate variance on columns */
+export type SystemEventVarianceFields = {
+  readonly __typename?: "system_event_variance_fields"
+  readonly severity?: Maybe<Scalars["Float"]>
+}
+
+/** order by variance() on columns of table "system_event" */
+export type SystemEventVarianceOrderBy = {
+  readonly severity?: Maybe<OrderBy>
 }
 
 /**

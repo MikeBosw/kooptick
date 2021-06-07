@@ -1,0 +1,2 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE "public"."system_event"("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "service" text, "topic" text NOT NULL, "detail" jsonb NOT NULL, "severity" integer NOT NULL DEFAULT 0, "when_observed" timestamp with time zone NOT NULL, "when_persisted" timestamp with time zone NOT NULL DEFAULT now(), "when_mentioned" timestamp with time zone, PRIMARY KEY ("id") , CONSTRAINT "service name is real, if specified" CHECK (service IS NULL or service IN ('jooptick-ignite', 'jooptick-imp', 'fooptick', 'fe')));
