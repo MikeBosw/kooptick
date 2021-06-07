@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect } from "react"
 import gql from "graphql-tag"
 import { useStream } from "../data/data-ops"
 import { InitImportEverSucceededQuery } from "../../generated/graphql"
@@ -40,16 +40,16 @@ const useOnboardedStream = (): KtgResult<"onboarded" | "new" | undefined> =>
 
 export const OnboardManager: React.FunctionComponent = () => {
   const { data } = useOnboardedStream()
-  if (data === "onboarded") {
-    if (Onboarded.getHint() !== "onboarded") {
+  useEffect(() => {
+    if (data === "onboarded") {
       console.log("marking kooptian as onboarded for faster landing page load")
       Onboarded.mark()
+    } else if (data === "new") {
+      if (Onboarded.getHint() === "onboarded") {
+        console.log("kooptian previously marked as onboarded has not in fact been onboarded")
+        Onboarded.unmark()
+      }
     }
-  } else if (data === "new") {
-    if (Onboarded.getHint() === "onboarded") {
-      console.log("kooptian previously marked as onboarded has not in fact been onboarded")
-      Onboarded.unmark()
-    }
-  }
+  }, [data])
   return <span />
 }

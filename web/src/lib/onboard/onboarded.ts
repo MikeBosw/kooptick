@@ -15,7 +15,7 @@ export const Onboarded = class {
     if (!process.browser) {
       return
     }
-    Cookies.set(HINT_COOKIE, HINT_ONBOARDED, 7)
+    Cookies.set(HINT_COOKIE, HINT_ONBOARDED, 30)
   }
 
   public static unmark(): void {

@@ -52,7 +52,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
       // do not let Next change the current page's location. (stop propagation.)
       evt.stopPropagation()
       return
-    } else {
+    } else if (onClick) {
       // in this case, the Kooptian is doing a vanilla click, in which case Next should control it
       // ...and the browser should not. (prevent default.)
       evt.preventDefault()
