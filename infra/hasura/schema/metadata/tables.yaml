@@ -1535,6 +1535,31 @@
       - topic
       - when_observed
       backend_only: false
+  select_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - detail
+      - id
+      - kooptian_id
+      - severity
+      - topic
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+  update_permissions:
+  - role: kooptian
+    permission:
+      columns:
+      - detail
+      - severity
+      - topic
+      filter:
+        kooptian:
+          username:
+            _eq: X-Hasura-User-Id
+      check: null
 - table:
     schema: public
     name: kooptian_revision
