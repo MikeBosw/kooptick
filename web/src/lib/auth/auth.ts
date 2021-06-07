@@ -99,6 +99,9 @@ class AuthImpl implements Auth {
       return "signed-in"
     }
     const hint = Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN ? HINT_SIGNED_IN : undefined
+    if (hint === HINT_SIGNED_IN) {
+      console.log("removing signed-in hint")
+    }
     Cookies.remove(HINT_COOKIE)
     return hint
   }
