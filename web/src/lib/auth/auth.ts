@@ -180,6 +180,8 @@ class AuthImpl implements Auth {
     if (this.auth0) {
       return this.auth0
     }
+    //// <TEMPORARY>
+    // this stuff can go away once Liz's issue has been resolved, I just did it to force a reset
     if (Cookies.get("one_time_sign_out_ever") === undefined) {
       Cookies.set("one_time_sign_out_ever", "no", 3)
     }
@@ -188,6 +190,7 @@ class AuthImpl implements Auth {
       this.signOut(true, "because we either never signed in or the app has expired this login")
       return undefined
     }
+    //// </TEMPORARY>
     try {
       if (!AUTH0_BYPASS) {
         this.auth0 = await createAuth0Client({
