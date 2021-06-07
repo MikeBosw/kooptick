@@ -164,6 +164,14 @@ class AuthImpl implements Auth {
     if (this.auth0) {
       return this.auth0
     }
+    if (Cookies.get("one_time_sign_out_ever") === undefined) {
+      Cookies.set("one_time_sign_out_ever", "no", 3)
+    }
+    if (Cookies.get("one_time_sign_out_ever") === "no") {
+      Cookies.set("one_time_sign_out_ever", "yes", 3)
+      this.signOut(true)
+      return undefined
+    }
     try {
       if (!AUTH0_BYPASS) {
         this.auth0 = await createAuth0Client({
