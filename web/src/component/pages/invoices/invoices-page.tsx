@@ -388,7 +388,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   </Gh>
                   <span />
                   <Gh>
-                    <ContainedTextButton onClick={() => goToRoute("/reports")}>
+                    <ContainedTextButton onClick={() => goToRoute("/reports", "on-click")}>
                       Reports
                     </ContainedTextButton>
                   </Gh>
