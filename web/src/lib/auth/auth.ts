@@ -94,7 +94,12 @@ class AuthImpl implements Auth {
     if (!process.browser) {
       return undefined
     }
-    return Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN ? HINT_SIGNED_IN : undefined
+    if (this._state.kooptian) {
+      return "signed-in"
+    }
+    const hint = Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN ? HINT_SIGNED_IN : undefined
+    Cookies.remove(HINT_COOKIE)
+    return hint
   }
 
   get state(): AuthState {
