@@ -93,12 +93,6 @@ type BookingFromKtg = Pick<
   revision_ts?: number
 }
 
-const feesDiffer = (a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): boolean => {
-  const diffAB = Array.from(a.keys()).find((k) => a.get(k) !== b.get(k))
-  const diffBA = Array.from(b.keys()).find((k) => a.get(k) !== b.get(k))
-  return !!(diffAB || diffBA)
-}
-
 const HOSTFULLY_BLOBLESSNESS_CUTOFF = new Date("2021-02-05T21:00:00.000000+00:00").getTime()
 
 const getBookingTimestamp = (b: { revision_ts?: number }): number => {
@@ -125,13 +119,6 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     feeCentsByName = (order && getFeesDeprecated(order)) || new Map()
     hasFinancials = b.revenue_cents !== null
   } else {
-    if (b.revenue_cents !== null && order && feesDiffer(getFees(b), getFeesDeprecated(order))) {
-      console.error("old and new fee calculations differ:", {
-        booking: b,
-        newFees: getFees(b),
-        oldFees: order ? getFeesDeprecated(order) : new Map(),
-      })
-    }
     revenueCents = b.revenue_cents || 0
     feeCentsByName = getFees(b)
     hasFinancials = !!b.hostfully_booking_order_version
