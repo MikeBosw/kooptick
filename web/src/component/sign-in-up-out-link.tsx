@@ -14,6 +14,7 @@ import { PrivacyPolicy } from "../pages/privacy"
 import { useRouter } from "next/router"
 import { Cookies } from "../lib/cookies"
 import { LAST_PP_OR_TOS_CHANGE } from "./legal/legal"
+import { Routes } from "../lib/route/route"
 
 const ACCEPTED_TOS_AND_PP = "ACCEPTED_TOS_AND_PP"
 const ENABLE_CLICK_WRAP = true
@@ -41,7 +42,7 @@ export const SignInUpLink: FunctionComponent<
     return <span />
   }
   const goToSignUp = async () => {
-    await router.push("https://api.kooptick.com/beta")
+    await Routes.go(router, "https://api.kooptick.com/beta", "on-click")
   }
   const goToSignIn = auth.signIn.bind(auth)
   const { execute, status } = useAsyncFn(up ? goToSignUp : goToSignIn, {

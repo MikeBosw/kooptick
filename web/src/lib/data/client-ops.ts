@@ -153,6 +153,7 @@ export const useClientStreamOf = (id?: string): KtgResult<KooptianClients> => {
   if (!id) {
     return { loading: true }
   }
+  console.log("using client stream of", id)
   return useStream<InitClientsQuery, KooptianClients, { id: string }>(
     `client_${id}`,
     INIT_CLIENT,

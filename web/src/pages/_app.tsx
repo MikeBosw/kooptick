@@ -23,6 +23,7 @@ import { OnboardManager } from "../lib/onboard/onboard-manager"
 import router from "next/router"
 import { Onboarded } from "../lib/onboard/onboarded"
 import { useKooptianPrefs } from "../lib/data/kooptian-ops"
+import { Routes } from "../lib/route/route"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -119,12 +120,11 @@ class Kooptick extends React.Component<
       if (justLanded) {
         if (hintedSignIn && hintedOnboarding) {
           console.log("navigating to dashboard")
-          router
-            .push("/dashboard")
+          Routes.go(router, "/dashboard", "non-click")
             .then(() => console.log("(_app) went from landing page to dashboard"))
             .catch((error) => console.error("(_app) failed to reach dashboard from landing", error))
         } else {
-          console.log({ justLanded, hintedSignIn, hintedOnboarding })
+          console.log("cache hints:", { justLanded, hintedSignIn, hintedOnboarding })
         }
       }
     }

@@ -8,6 +8,7 @@ import { InsertOrGetKooptianMutation } from "../../generated/graphql"
 import { AUTH0_BYPASS } from "./auth-dev"
 import { createEmptyKooptianPrefs } from "../../entity/kooptian-prefs"
 import { Cookies } from "../cookies"
+import { Routes } from "../route/route"
 
 const AUTH0_AUDIENCE = `${process.env.NEXT_PUBLIC_AUTH0_AUDIENCE}`
 
@@ -142,24 +143,31 @@ class AuthImpl implements Auth {
     }
   }
 
-  signOut(force?: boolean): void {
+  signOut(force?: boolean, reason?: string): void {
     if (!this._state.kooptian && !force) {
       console.log("not signed in")
       this.setState({ loading: false, auth: this, signingIn: false, kooptian: undefined })
       return
     }
-    console.log("signing out", this._state.kooptian?.username || "due to error")
+    console.log("signing out", this._state.kooptian?.username || reason || "due to error")
     Cookies.remove(HINT_COOKIE)
     if (!this.auth0) {
       console.log("no auth0, nothing will be done")
     }
     this.setState({ loading: false, auth: this, signingIn: false })
-    Router.push("/").finally(() => {
-      // this makes the change immediately but doesn't clear the cache
-      this.auth0?.logout({ localOnly: true })
-      // this clears caches. but it causes a redirect :(
-      this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
-    })
+    if (process.browser) {
+      const signOutAuth0 = () => {
+        // this makes the change immediately but doesn't clear the cache
+        this.auth0?.logout({ localOnly: true })
+        // this clears caches. but it causes a redirect :(
+        this.auth0?.logout({ localOnly: false, returnTo: getLoginHandlerUrl(SIGN_OUT_HASH) })
+      }
+      if (Router.router) {
+        Routes.go(Router.router, "/", "non-click").finally(signOutAuth0)
+      } else {
+        signOutAuth0()
+      }
+    }
   }
 
   async init(): Promise<Auth0Client | undefined> {
@@ -174,7 +182,7 @@ class AuthImpl implements Auth {
     }
     if (Cookies.get("one_time_sign_out_ever") === "no") {
       Cookies.set("one_time_sign_out_ever", "yes", 3)
-      this.signOut(true)
+      this.signOut(true, "because we either never signed in or the app has expired this login")
       return undefined
     }
     try {
@@ -224,7 +232,7 @@ class AuthImpl implements Auth {
             console.info(
               `auth callback handled; dropping query params, going to ${Router.pathname}`
             )
-            await Router.push(Router.pathname)
+            await Routes.go(Router, Router.pathname, "non-click")
           }
         } catch (e) {
           // this can happen without it being a problem

@@ -54,7 +54,7 @@ export const IntegrationStartView: React.FunctionComponent<{
     createImportRequest({ apiKey })
       .then(() => {
         onStart()
-        router.goToRoute("/onboard/await")
+        router.goToRoute("/onboard/await", "on-click")
       })
       .catch((e) => {
         alerter.tellKooptian("Oh no! An error just occurred.\nPlease wait a minute and try again.")

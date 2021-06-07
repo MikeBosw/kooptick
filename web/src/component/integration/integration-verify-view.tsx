@@ -107,7 +107,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
               {!asSettings && (
                 <Button
                   onClick={() => {
-                    router.goToRoute("/onboard/accounting")
+                    router.goToRoute("/onboard/accounting", "on-click")
                   }}
                   color={!complete ? "primary" : "secondary"}
                   variant={"contained"}

@@ -216,7 +216,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           <Gv>
             <Gh>
               <Button
-                onClick={() => goToRoute("/dashboard")}
+                onClick={() => goToRoute("/dashboard", "on-click")}
                 color={"secondary"}
                 variant={"contained"}
                 disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}

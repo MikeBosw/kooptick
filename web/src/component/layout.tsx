@@ -20,6 +20,7 @@ import Gv from "./grid/gv"
 import { TermsOfService } from "../pages/terms_of_service"
 import Announce from "./announce/announce"
 import { PrivacyPolicy } from "../pages/privacy"
+import { Routes } from "../lib/route/route"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -83,18 +84,18 @@ const useStyles = makeStyles((theme: Theme) => ({
 }))
 
 const HomeButton: FunctionComponent = () => {
-  const { goToRoute: goToDashboard } = useLoadingRouterWithLoadingKey("global-to-dashboard")
+  const { goToRoute } = useLoadingRouterWithLoadingKey("global-to-dashboard")
   return (
-    <ContainedIconButton caption={"Home"} onClick={() => goToDashboard("/dashboard")}>
+    <ContainedIconButton caption={"Home"} onClick={() => goToRoute("/dashboard", "on-click")}>
       <ListAlt />
     </ContainedIconButton>
   )
 }
 
 const SettingsButton: FunctionComponent = () => {
-  const { goToRoute: goToSettings } = useLoadingRouterWithLoadingKey("global-to-settings")
+  const { goToRoute } = useLoadingRouterWithLoadingKey("global-to-settings")
   return (
-    <ContainedIconButton caption={"Settings"} onClick={() => goToSettings("/settings")}>
+    <ContainedIconButton caption={"Settings"} onClick={() => goToRoute("/settings", "on-click")}>
       <Settings />
     </ContainedIconButton>
   )
@@ -150,7 +151,7 @@ const Layout: React.FunctionComponent<{
   useEffect(() => {
     if (restricted && !loadingAuth && !signingIn && !signedIn) {
       console.log("cannot access this page when logged out; redirecting")
-      router.push("/").then()
+      Routes.go(router, "/", "non-click").then()
     }
   }, [signedIn, loadingAuth])
   const showLoggedInFrame = restricted || signingIn || signedIn

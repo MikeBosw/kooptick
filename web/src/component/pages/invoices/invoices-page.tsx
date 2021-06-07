@@ -373,7 +373,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   <Gh>
                     <ContainedTextButton
                       color={"primary"}
-                      onClick={() => goToRoute("/invoices/create-batch")}
+                      onClick={() => goToRoute("/invoices/create-batch", "on-click")}
                     >
                       New Batch
                     </ContainedTextButton>
@@ -404,7 +404,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   <Gh>
                     <ContainedTextButton
                       color={"primary"}
-                      onClick={() => goToRoute("/invoices/create")}
+                      onClick={() => goToRoute("/invoices/create", "on-click")}
                     >
                       New Single
                     </ContainedTextButton>

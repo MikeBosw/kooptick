@@ -18,6 +18,7 @@ import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { useCreateKooptianPrefsIfAbsent } from "../../lib/data/kooptian-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
+import { Routes } from "../../lib/route/route"
 
 const useStyles = makeStyles((theme: Theme) => ({
   errorMessage: {
@@ -100,7 +101,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     if (!success) {
       return
     }
-    const timeout = setTimeout(() => router.push("/onboard/verify").then(), 750)
+    const timeout = setTimeout(() => Routes.go(router, "/onboard/verify", "non-click").then(), 750)
     return () => clearTimeout(timeout)
   }, [success])
 

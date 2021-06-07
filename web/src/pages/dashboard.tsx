@@ -21,21 +21,27 @@ const useStyles = makeStyles(styles)
 const DashboardPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { goToRoute } = useLoadingRouterWithLoadingKey("dashboard-to-entity-page")
-  const goToInvoices = () => goToRoute("/invoices")
-  const goToRealties = () => goToRoute("/realties")
-  const goToClients = () => goToRoute("/clients")
   return (
     <Layout restricted={true} optimisticAuth={true}>
       <Gv>
-        <IconButton onClick={goToInvoices} className={classes.blackIconButton}>
+        <IconButton
+          onClick={() => goToRoute("/invoices", "on-click")}
+          className={classes.blackIconButton}
+        >
           <Assignment />
           &nbsp;Invoices
         </IconButton>
-        <IconButton onClick={goToClients} className={classes.blackIconButton}>
+        <IconButton
+          onClick={() => goToRoute("/clients", "on-click")}
+          className={classes.blackIconButton}
+        >
           <PeopleAlt />
           &nbsp;Clients
         </IconButton>
-        <IconButton onClick={goToRealties} className={classes.blackIconButton}>
+        <IconButton
+          onClick={() => goToRoute("/realties", "on-click")}
+          className={classes.blackIconButton}
+        >
           <Home />
           &nbsp;Properties
         </IconButton>

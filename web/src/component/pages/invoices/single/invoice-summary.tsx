@@ -24,6 +24,7 @@ import { createEmptyKooptianPrefs } from "../../../../entity/kooptian-prefs"
 import { be } from "../../../../lib/nulls"
 import { toBase } from "../../../../entity/activity-composite"
 import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
+import { Routes } from "../../../../lib/route/route"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -84,7 +85,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
       <Confirm
         open={showEditLogoConfirmation}
         onConfirm={() => {
-          router.push("/settings#logo").then()
+          Routes.go(router, "/settings#logo", "on-click").then()
           if (!prefs) {
             return
           }
@@ -167,7 +168,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                     hidden={!invoiceAmountCents}
                     onClick={() => {
                       if (prefs.views?.invoiceEditor?.hasEverEditedLogo) {
-                        router.push("/settings#logo").then()
+                        Routes.go(router, "/settings#logo", "on-click").then()
                       } else {
                         setShowEditLogoConfirmation(true)
                       }

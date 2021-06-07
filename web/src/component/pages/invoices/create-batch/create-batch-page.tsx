@@ -305,7 +305,7 @@ const BatchReviewView: React.FunctionComponent<{
                 <ContainedTextButton
                   color={didCreate ? "primary" : "secondary"}
                   disabled={isCreating || (!didCreate && !invoiceCount)}
-                  onClick={didCreate ? () => goToRoute("/invoices#view") : doCreate}
+                  onClick={didCreate ? () => goToRoute("/invoices#view", "on-click") : doCreate}
                 >
                   {didCreate ? "Continue" : "Create"}
                 </ContainedTextButton>
@@ -384,7 +384,7 @@ const BatchDateRangeView: React.FunctionComponent<{
             </Gh>
             <Gh>
               <ContainedTextButton
-                onClick={() => goToRoute("/invoices/create-batch/review")}
+                onClick={() => goToRoute("/invoices/create-batch/review", "on-click")}
                 color={"secondary"}
                 disabled={false}
               >

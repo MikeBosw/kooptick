@@ -26,7 +26,7 @@ const ClientsPage: React.FunctionComponent = () => {
             useStream={useClientStream}
             getEntities={getClients}
             groupActions={
-              <ContainedTextButton onClick={() => goToRoute("/reports")}>
+              <ContainedTextButton onClick={() => goToRoute("/reports", "on-click")}>
                 Reports
               </ContainedTextButton>
             }

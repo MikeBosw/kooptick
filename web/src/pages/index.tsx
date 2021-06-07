@@ -20,6 +20,7 @@ import gql from "graphql-tag"
 import { InitLandingImportStateQuery } from "../generated/graphql"
 import { useStream } from "../lib/data/data-ops"
 import { KtgResult } from "../lib/ktg/ktg"
+import { Routes } from "../lib/route/route"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -136,8 +137,7 @@ const SignedInElement: React.FunctionComponent = () => {
         routerNext.pathname === ""
       ) {
         console.log("navigating to dashboard")
-        routerNext
-          .push("/dashboard")
+        Routes.go(routerNext, "/dashboard", "non-click")
           .then(() => {
             console.log("(index) went from landing page to dashboard")
           })
@@ -147,14 +147,14 @@ const SignedInElement: React.FunctionComponent = () => {
       }
     } else {
       if (importState?.id && !importState.ever_succeeded && !importState.most_recent_terminated) {
-        router.goToRoute("/onboard/await")
+        router.goToRoute("/onboard/await", "non-click")
         return
       }
       if (importState?.id && importState.ever_succeeded) {
-        router.goToRoute("/onboard/success")
+        router.goToRoute("/onboard/success", "non-click")
         return
       }
-      router.goToRoute("/onboard/start")
+      router.goToRoute("/onboard/start", "non-click")
       return
     }
   }, [importState, error, loading])

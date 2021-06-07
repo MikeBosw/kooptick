@@ -2,7 +2,7 @@ import React, { ReactElement, ReactNode } from "react"
 import { BasicColumn, BasicTable, BasicTableProps } from "../basic-table/basic-table"
 import { Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { getCreateRoute, useViewEntity } from "../../lib/route/route"
+import { getCreateRoute, Routes, useViewEntity } from "../../lib/route/route"
 import {
   asEntity,
   asMissing,
@@ -59,7 +59,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   tableProps: tablePropsProp,
 }: EntityTableProps<T, P, C>): ReactElement {
   const classes = useStyles()
-  const viewEntity = useViewEntity()
+  const viewEntity = useViewEntity("on-click")
   const router = useRouter()
   const onRowClickImpl = (row: T) => {
     if (isRowClickUnderway) {
@@ -131,7 +131,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
               {groupActions}
               {create && (
                 <ContainedTextButton
-                  onClick={() => router.push(getCreateRoute(meta)).then()}
+                  onClick={() => Routes.go(router, getCreateRoute(meta), "on-click")}
                   color={"secondary"}
                 >
                   New
