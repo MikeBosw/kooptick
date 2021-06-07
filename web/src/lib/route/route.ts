@@ -44,6 +44,9 @@ class KtRouter {
   }
 
   private static loadMovesNonClick() {
+    if (!process.browser) {
+      return
+    }
     try {
       const item = window.localStorage.getItem(APP_INITIATED_JUMPS)
       if (!item) {
