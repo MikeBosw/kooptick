@@ -82,7 +82,7 @@ prepare_docker_rootless() {
     sudo adduser --disabled-password --gecos "" rootless
   else
     echo "inferring that rootless mode has been set up already because rootless user already exists"
-    echo "run 'sudo deluser testusername' to (re-)install rootless mode"
+    echo "run 'sudo deluser rootless' to (re-)install rootless mode"
     return
   fi
   install_if_missing newuidmap uidmap
