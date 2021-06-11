@@ -1,4 +1,4 @@
-FROM ghcr.io/graalvm/graalvm-ce:latest
+FROM openjdk:16-jdk-alpine
 WORKDIR /usr/src/app
 COPY graalvm-ce-java16-linux-amd64-21.1.0.tar.gz /usr/src/app
 RUN tar -xvf graalvm-ce-java16-linux-amd64-21.1.0.tar.gz
