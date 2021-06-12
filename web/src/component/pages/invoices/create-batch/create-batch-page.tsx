@@ -47,7 +47,6 @@ import { toSentenceCase } from "../../../../lib/text/text"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import EntitySelect from "../../../entity-view/entity-select"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
-import { IS_DEV } from "../../../../lib/env/env"
 import { useRouteHash } from "../../../../lib/route/route"
 
 const styles = (theme: Theme) => ({
@@ -276,38 +275,36 @@ const BatchReviewView: React.FunctionComponent<{
           <span />
           <Gh>
             <Gv spread>
-              {IS_DEV && (
-                <Gh>
-                  <RadioGroup>
-                    <FormControlLabel
-                      control={
-                        <Radio
-                          title={PER_CLIENT_DESC}
-                          onClick={() => setCreationMode("client")}
-                          checked={invoicePer === "client"}
-                        />
-                      }
-                      label="One invoice per client"
-                    />
-                    <FormControlLabel
-                      control={
-                        <Radio
-                          title={PER_PROPERTY_DESC}
-                          onClick={() => setCreationMode("realty")}
-                          checked={invoicePer === "realty"}
-                        />
-                      }
-                      label="One invoice per property"
-                    />
-                    <FormHelperText>
-                      {invoicePer === "client" ? PER_CLIENT_DESC : PER_PROPERTY_DESC}
-                    </FormHelperText>
-                    <FormHelperText style={{ visibility: "hidden" }}>
-                      {PER_CLIENT_DESC}
-                    </FormHelperText>
-                  </RadioGroup>
-                </Gh>
-              )}
+              <Gh>
+                <RadioGroup>
+                  <FormControlLabel
+                    control={
+                      <Radio
+                        title={PER_CLIENT_DESC}
+                        onClick={() => setCreationMode("client")}
+                        checked={invoicePer === "client"}
+                      />
+                    }
+                    label="One invoice per client"
+                  />
+                  <FormControlLabel
+                    control={
+                      <Radio
+                        title={PER_PROPERTY_DESC}
+                        onClick={() => setCreationMode("realty")}
+                        checked={invoicePer === "realty"}
+                      />
+                    }
+                    label="One invoice per property"
+                  />
+                  <FormHelperText>
+                    {invoicePer === "client" ? PER_CLIENT_DESC : PER_PROPERTY_DESC}
+                  </FormHelperText>
+                  <FormHelperText style={{ visibility: "hidden" }}>
+                    {PER_CLIENT_DESC}
+                  </FormHelperText>
+                </RadioGroup>
+              </Gh>
               <EntitySelect
                 meta={BookingCompositeRenderMeta.builder().build()}
                 fields={["range", "realty"]}
