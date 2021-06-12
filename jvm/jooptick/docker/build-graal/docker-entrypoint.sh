@@ -2,9 +2,8 @@
 
 set -eux
 
-if [ "${BUILD_CACHE:-false}" = "true" ]; then
-  mvn dependency:go-offline
-  # for some reason, this doesn't stick if we do it in the Dockerfile, so do it here
+if [ ! -f ~/.m2/repository/org/flagz/flagz/2.2.0/flagz-2.2.0.jar ]; then
+  # we couldn't include this in the Dockerfile because flagz.jar wasn't there at image build time
   mvn install:install-file \
        -Dfile=/usr/src/app/lib/flagz-2.2.0.jar \
        -DgroupId=org.flagz \
@@ -12,10 +11,18 @@ if [ "${BUILD_CACHE:-false}" = "true" ]; then
        -Dversion=2.2.0 \
        -Dpackaging=jar \
        -Dsources=/usr/src/app/lib/flagz-2.2.0-sources.jar
-else
-  while true; do
-    sleep 10000000000000000
-  done
+fi
+
+"$@"
+
+if [ -f /usr/src/app/target/jooptick.jar ]; then
+  native-image \
+    --no-fallback \
+    --allow-incomplete-classpath \
+    --static \
+    -jar /usr/src/app/target/jooptick.jar \
+    -H:Name=jooptick \
+    -H:+ReportExceptionStackTraces
 fi
 
 set +eux

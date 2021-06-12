@@ -118,13 +118,6 @@
       <version>0.6</version>
       <scope>runtime</scope>
     </dependency>
-    <!-- org.reflection:reflections is required by flagz -->
-    <dependency>
-      <groupId>org.reflections</groupId>
-      <artifactId>reflections</artifactId>
-      <version>0.9.12</version>
-      <scope>runtime</scope>
-    </dependency>
     <dependency>
       <artifactId>postgresql</artifactId>
       <groupId>org.postgresql</groupId>
@@ -324,6 +317,12 @@
       <groupId>javax.mail</groupId>
       <artifactId>mail</artifactId>
       <version>1.4.7</version>
+    </dependency>
+    <!-- org.reflection:reflections is required by flagz -->
+    <dependency>
+      <groupId>org.reflections</groupId>
+      <artifactId>reflections</artifactId>
+      <version>0.9.12</version>
     </dependency>
   </dependencies>
 

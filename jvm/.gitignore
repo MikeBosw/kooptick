@@ -26,4 +26,6 @@ hs_err_pid*
 jooptick/target
 dependency-reduced-pom.xml
 jooptick/build/docker/app/cache
+jooptick/build-graal/docker/app/cache
+jooptick/docker/build-graal/app
 jooptick/docker/build-graal/graalvm-ce-java16-linux-amd64-21.1.0.tar.gz
