@@ -52,15 +52,6 @@ services:
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
       - /var/www/certbot:/var/www/certbot
-  graal-build:
-    build:
-      context: ../jvm/jooptick/docker/build-graal
-    environment:
-      ENV: test
-      KTDB_PORT: ${KTDB_PORT}
-    volumes:
-      - ~/.m2:/root/.m2
-      - ../jvm/jooptick/docker/build-graal/app:/usr/src/app
   jooptick-build:
     build:
       context: ../jvm/jooptick/docker/build
