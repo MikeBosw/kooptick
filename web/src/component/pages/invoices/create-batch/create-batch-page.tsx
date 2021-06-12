@@ -208,6 +208,12 @@ const BatchReviewView: React.FunctionComponent<{
   Array.from(bookingsInRange.keys()).forEach((client) => {
     clientById.set(client.id, client)
   })
+  const realtyById = new Map<string, Realty>()
+  Array.from(bookingsInRange.values()).forEach((bookings) => {
+    bookings.forEach((booking) => {
+      realtyById.set(booking.realty.id, booking.realty)
+    })
+  })
   const meta = InvoiceCompositeMeta.create()
   const defaultInvoiceValuation = be(invoiceValuations.filter((v) => v.isDefault).first())
   let invoiceNum = nextInvoiceNum
@@ -218,16 +224,27 @@ const BatchReviewView: React.FunctionComponent<{
     bookingsInSelection.push(booking)
     bookingsSelectedByClientId.set(client.id, bookingsInSelection)
   })
-  const hasMultiRealtyClient = !!Array.from(bookingsSelectedByClientId.values())
-    .map((bookings) => bookings.map((booking) => booking.realty.id))
-    .map((ids) => new Set(ids))
-    .find((ids) => ids.size > 1)
-  const invoices = Array.from(bookingsSelectedByClientId).map(([clientId, bookings]) => {
+  const bookingsSelectedByRealtyId = new Map<string, BookingComposite[]>()
+  bookingsSelected.forEach((booking) => {
+    const bookingsInSelection = bookingsSelectedByRealtyId.get(booking.realty.id) || []
+    bookingsInSelection.push(booking)
+    bookingsSelectedByRealtyId.set(booking.realty.id, bookingsInSelection)
+  })
+  const bookingsSelectedByEntity: ReadonlyArray<[Client, BookingComposite[]]> =
+    invoicePer === "client"
+      ? Array.from(bookingsSelectedByClientId).map(([clientId, bookings]) => [
+        be(clientById.get(clientId)),
+        bookings,
+      ])
+      : Array.from(bookingsSelectedByRealtyId.values()).map((bookings) => {
+        const client = be(clientByBookingId.get(be(bookings.first()).id))
+        return [client, bookings]
+      })
+  const invoices = bookingsSelectedByEntity.map(([client, bookings]) => {
     do {
       invoiceNum += 1
     } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
-    const client = clientById.get(clientId)
-    return toInvoice(`Invoice ${invoiceNum}`, be(client), bookings, defaultInvoiceValuation, meta)
+    return toInvoice(`Invoice ${invoiceNum}`, client, bookings, defaultInvoiceValuation, meta)
   })
   const invoiceCount = invoices.length
   const doCreate = () => {
@@ -247,6 +264,10 @@ const BatchReviewView: React.FunctionComponent<{
       })
       .finally(() => setIsCreating(false))
   }
+  const invoiceBasisPhrase =
+    invoicePer === "client"
+      ? `client${invoiceCount === 1 ? "" : "s"}`
+      : `${invoiceCount === 1 ? "property" : "properties"}`
   return (
     <Card className={classes.createInvoicesCard}>
       <CardHeader title={"New Invoice Batch"} />
@@ -255,7 +276,7 @@ const BatchReviewView: React.FunctionComponent<{
           <span />
           <Gh>
             <Gv spread>
-              {hasMultiRealtyClient && IS_DEV && (
+              {IS_DEV && (
                 <Gh>
                   <RadioGroup>
                     <FormControlLabel
@@ -304,7 +325,7 @@ const BatchReviewView: React.FunctionComponent<{
                   invoiceCount &&
                   `${invoiceCount === 1 ? "A n" : "N"}ew invoice${
                     invoiceCount === 1 ? "" : "s"
-                  } will be created for ${invoiceCount} client${invoiceCount === 1 ? "" : "s"}.`}
+                  } will be created for ${invoiceCount} ${invoiceBasisPhrase}.`}
                 {!isCreating && !didCreate && !invoiceCount && "No bookings selected."}
                 {isCreating && `Creating ${invoiceCount} invoices...`}
                 {didCreate && `Created ${invoiceCount} invoices.`}
