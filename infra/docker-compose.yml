@@ -49,9 +49,11 @@ services:
       - target: 443
         published: 443
         mode: host
+        protocol: tcp
       - target: 80
         published: 80
         mode: host
+        protocol: tcp
     restart: unless-stopped
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
