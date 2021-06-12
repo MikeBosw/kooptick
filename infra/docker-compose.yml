@@ -45,15 +45,10 @@ services:
   ktlb:
     build:
       context: ./ktlb/docker
+    network_mode: host
     ports:
-      - target: 443
-        published: 443
-        mode: host
-        protocol: tcp
-      - target: 80
-        published: 80
-        mode: host
-        protocol: tcp
+      - "80:80"
+      - "443:443"
     restart: unless-stopped
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
