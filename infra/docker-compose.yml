@@ -79,3 +79,4 @@ services:
       ENV: ${ENV}
     ports:
       - "8181:8181"
+    restart: unless-stopped
