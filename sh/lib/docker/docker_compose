@@ -6,7 +6,7 @@ if [ "$(whoami)" = "rootless" ]; then
 fi
 
 docker_compose() {
-  docker-compose \
+  docker compose \
     -p "kt-${ENV}" \
     -f "${REPO}/infra/docker-compose.yml" \
     --env-file="${REPO}/infra/${ENV}.env" \

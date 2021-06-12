@@ -118,6 +118,20 @@ export const useViewEntity = (cause: RoutingCause): (<T extends Entity<T>>(entit
   return useJumpRecipe(cause, (entity) => `/${base(be(entity).meta)}/${be(entity).id}`)
 }
 
+export const useRouteHash = (): string => {
+  if (!process.browser) {
+    return ""
+  }
+  if (!window.location.hash) {
+    return ""
+  }
+  const hash = window.location.hash
+  if (hash.indexOf("#") < 0) {
+    return ""
+  }
+  return hash.substring(hash.indexOf("#") + 1)
+}
+
 export const getCreateRoute = <T extends Entity<T>>(meta: EntityMeta<T>): string => {
   return `/${base(meta)}/create`
 }
