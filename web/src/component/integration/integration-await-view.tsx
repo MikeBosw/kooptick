@@ -90,7 +90,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const unstarted = !loading && !data?.import && !beganImport
   const terminated = !!data?.import && !!data?.import.state.most_recent_terminated
   const blobFromHostfully = data?.import?.state.vendor_import_state?.blob
-  const apiKeyDenied = terminated && JSON.stringify(blobFromHostfully) === "{}"
+  const apiKeyDenied =
+    terminated && (JSON.stringify(blobFromHostfully) === "{}" || !blobFromHostfully)
   const failed = apiKeyDenied
   const success =
     data?.import?.state.ever_succeeded &&
