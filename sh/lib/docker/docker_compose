@@ -6,8 +6,8 @@ if [ "$(whoami)" = "rootless" ]; then
 fi
 
 docker_compose() {
-  within_docker_cmd=$(docker compose || echo "not there")
-  if [ "${within_docker_cmd}" = "not there" ] ; then
+  within_docker_cmd=$(uname | grep "Darwin" || echo "not OSX")
+  if [ "${within_docker_cmd}" = "not OSX" ] ; then
     CMD="docker-compose"
   else
     CMD="docker compose"

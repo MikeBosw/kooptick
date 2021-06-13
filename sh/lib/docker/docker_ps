@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
 
 docker_ps() {
-  docker ps -q --no-trunc | grep "$(docker_compose ps -q "$1")" || echo ""
+  docker_compose ps | grep "$*" | grep running
 }
