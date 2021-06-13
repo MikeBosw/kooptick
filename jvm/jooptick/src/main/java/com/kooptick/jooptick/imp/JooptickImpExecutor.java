@@ -689,11 +689,8 @@ public final class JooptickImpExecutor {
     ImpAttempt.Request request = refresh.request();
     checkArgument(request.vendor() == Vendor.HOSTFULLY, "unsupported vendor: %s", request);
     final ImpSpec target = refresh.target();
-    if (db.isImpInProgress(target)) {
-      logger.atInfo().log("resuming incomplete import: %s", request);
-    }
-    boolean isRerun = !refresh.isFirstTimeImp();
-    Optional<ImpState> startState = getStartingImpState(target);
+    boolean hasPastImp = !refresh.isFirstTimeImp();
+    Optional<ImpState> startState = getStartingImpState(request, target);
     if (startState.isEmpty()) {
       // we already logged the problem, just return
       return new ImpAttempt.Result(
@@ -701,7 +698,7 @@ public final class JooptickImpExecutor {
           ImpAttempt.ServiceProblem.BUG,
           Optional.of(ImpSuccess.NON_SUCCESS));
     }
-    Optional<ImpState> importState = runAndAwait(target, startState.get(), isRerun, timeout);
+    Optional<ImpState> importState = runAndAwait(target, startState.get(), hasPastImp, timeout);
     if (importState.isEmpty()) {
       logger.atSevere().log("no import state was returned from runAndAwait; request = %s", request);
       return new ImpAttempt.Result(
@@ -720,8 +717,12 @@ public final class JooptickImpExecutor {
   }
 
   /** This is where the clone operation (if applicable) happens. */
-  private Optional<ImpState> getStartingImpState(ImpSpec target) {
+  private Optional<ImpState> getStartingImpState(ImpAttempt.Request request, ImpSpec target) {
     try {
+      boolean impInProgress = db.isImpInProgress(target);
+      if (impInProgress) {
+        logger.atInfo().log("resuming incomplete import: %s", request);
+      }
       ImpState impStateUnmodified =
           db.getFullImpState(target)
               .orElseThrow(
@@ -760,7 +761,7 @@ public final class JooptickImpExecutor {
                             "tried to clone %s but they have no vendor blob".formatted(clonee)));
         state = impStateUnmodified.withBlobFromHostfully(blob);
       }
-      return Optional.of(state);
+      return Optional.of(impInProgress ? state : state.withoutBlobFromHostfully());
     } catch (IllegalStateException e) {
       logger.atSevere().withCause(e).log();
       return Optional.empty();
@@ -769,7 +770,7 @@ public final class JooptickImpExecutor {
 
   /** Returns the import's final state, or {@link Optional#empty()} if something went very wrong. */
   private Optional<ImpState> runAndAwait(
-      ImpSpec target, ImpState lastState, boolean isRerun, Instant timeout) {
+      ImpSpec target, ImpState lastState, boolean hasPastImp, Instant timeout) {
     CountDownLatch finished = new CountDownLatch(1);
     class ImpTerminationListener {
       @Subscribe
@@ -798,7 +799,7 @@ public final class JooptickImpExecutor {
             "timeout signaler");
     signaler.setDaemon(true);
     signaler.start();
-    enqueue(target, lastState, isRerun, timeout);
+    enqueue(target, lastState, hasPastImp, timeout);
     try {
       finished.await();
       while (clock.rightNow().isBefore(timeout)
@@ -815,7 +816,7 @@ public final class JooptickImpExecutor {
     return Optional.ofNullable(lastPersisted.get());
   }
 
-  private void enqueue(ImpSpec request, ImpState state, boolean isRerun, Instant timeout) {
+  private void enqueue(ImpSpec request, ImpState state, boolean hasPastImp, Instant timeout) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
     // level means we have a race condition. such logic really should live inside Jooptick Ignite.
@@ -824,17 +825,11 @@ public final class JooptickImpExecutor {
         request.kooptian().usernameOfClonee().isPresent()
             ? VendorFetchHint.SKIP_FETCH
             : VendorFetchHint.WITH_FETCH;
-    boolean enqueued =
-        taskState.compareAndSet(
-            null,
-            new ImpTask(
-                request,
-                fetchHint.skipFetch() ? state : state.withoutBlobFromHostfully(),
-                fetchHint));
+    boolean enqueued = taskState.compareAndSet(null, new ImpTask(request, state, fetchHint));
     if (!timeBoxed || !enqueued) {
       throw new IllegalStateException("a task has already been enqueued");
     }
-    if (isRerun) {
+    if (hasPastImp) {
       logger.atInfo().log(
           "enqueued an import rerun for %s (history and blob omitted): %s",
           request.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
