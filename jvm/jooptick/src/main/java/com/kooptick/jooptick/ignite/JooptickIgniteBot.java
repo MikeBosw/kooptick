@@ -31,7 +31,7 @@ import javax.inject.Singleton;
 
 RACE CONDITIONS AND RELATED CONSIDERATIONS
 
-- does the IntegrationScheduler try to re-run imports that never succeeded, e.g., for bad API keys?
+- does the JooptickImpExecutor try to re-run imports that never succeeded, e.g., for bad API keys?
 
 - can we guarantee that Jooptick only *ever* runs as a result of JooptickManager having discovered
   an entry in the import_refresh_request table? to ensure that, JooptickManager, when igniting the
