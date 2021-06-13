@@ -45,7 +45,7 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
     >
       <Gv>
         <div>
-          {lastRefresh && <Typography>{`Your last refresh was at ${lastRefresh}.`}</Typography>}
+          {whenRefreshed && <Typography>{`Your last refresh was at ${lastRefresh}.`}</Typography>}
         </div>
       </Gv>
     </Confirm>
