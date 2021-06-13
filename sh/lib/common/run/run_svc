@@ -25,7 +25,16 @@ run_svc() {
   if [ "${PORT}" != "NO_PORT" ] ; then
     ON_PORT=" on port ${PORT}"
   fi
+  export SUB_PID="${LOGS}/${APP}.sub_pid"
+  rm "${SUB_PID}"
   nohup "$@" >"${OUT}" 2>"${ERR}" &
-  echo "$!" >"${PID}"
+  # heinous raciness here - letting the subprocess take a sec to define the sub-subprocess PID.
+  # but it probably won't fail, so.
+  sleep 0.2
+  if [ -f "${SUB_PID}" ]; then
+    cp "${SUB_PID}" "${PID}"
+  else
+    echo "$!" >"${PID}"
+  fi
   echo "launched ${APP} as $(cat "${PID}")${ON_PORT:-}"
 }

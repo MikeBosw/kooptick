@@ -9,39 +9,66 @@ set -eu
   git rev-parse --show-toplevel
 )/sh/init.sh"
 
+ENV="dev"
+export ENV
+
+sh_import docker/docker_compose
+
+if [ "${1:-}" = "" ] || [ "${1:-}" = "all" ]; then
+  FE=yes
+  KTDB=yes
+  KTG=yes
+elif [ "${1:-}" = "ktg" ]; then
+  FE=no
+  KTDB=yes
+  KTG=yes
+elif [ "${1:-}" = "ktdb" ]; then
+  FE=no
+  KTDB=yes
+  KTG=no
+elif [ "${1:-}" = "fe" ]; then
+  FE=yes
+  KTDB=no
+  KTG=no
+else
+  echo "invalid choice \"$1\" should instead be one of: [all, ktg, ktdb, fe] or unspecified"
+  false
+fi
+
 sh_import common/run/run_svc
 
-# start the slow motherfucker first
-run_svc fe dev 3000 npm --prefix web run dev || true
+if [ "${FE}" = "yes" ]; then
+  # start the slow motherfucker first
+  run_svc fe dev 3000 npm --prefix web run dev || true
+fi
 
 export DB_PROXY="${DB_PROXY:-dummy-proxy-value-to-silence-docker-compose-warning-about-env-var}"
 
-# start the database and Hasura
-docker-compose -p kt-dev -f "${REPO}/infra/docker-compose.yml" --env-file="${REPO}/infra/dev.env" \
-  up -d ktdb hasura
-
-# this is for hasura_console
-export "$(cat "${REPO}/infra/dev.env" | grep ADMIN)"
-
-# this is for jooptick
-if [ "${1:-}" != "NO_JT" ]; then
-  if [ ! -f "${REPO}/jvm/jooptick/target/jooptick.jar" ]; then
-    cd "${REPO}/jvm/jooptick"
-    mvn install -DskipTests=true
-  fi
+if [ "${KTDB}" = "yes" ]; then
+  docker_compose up -d ktdb
 fi
 
-run_svc gen_gql_types dev NO_PORT yarn --cwd web generate --watch || true
-run_svc hasura_console dev 9695 "${REPO}/hasura" console || true
-if [ "${1:-}" != "NO_JT" ]; then
-  run_svc jooptick dev 8181 \
-    java --enable-preview -jar "${REPO}/jvm/jooptick/target/jooptick.jar" \
-    --env=DEV \
-    --ignite \
-    --hostfully_recording_dir="${REPO}"/jvm/jooptick/docker/build/app/cache/hostfully \
-    --fall_back_to_real_http \
-    --use_simulated_hostfully \
-    --fake_time_zone_service_response=America/Chicago
+if [ "${KTG}" = "yes" ]; then
+  docker_compose up -d hasura
+fi
+
+if [ "${FE}" = "yes" ]; then
+  export "$(cat "${REPO}/infra/dev.env" | grep ADMIN)"
+  run_svc gen_gql_types dev NO_PORT yarn --cwd web generate --watch || true
+fi
+
+if [ "${KTG}" = "yes" ]; then
+  for _ in $(seq 10); do
+    health=$(http localhost:8083/healthz 2>/dev/null || true)
+    if [ "${health}" = "OK" ] ; then
+      break
+    else
+      echo "waiting for Hasura to come online (health=${health})"
+      sleep 1
+    fi
+  done
+  export "$(cat "${REPO}/infra/dev.env" | grep ADMIN)"
+  run_svc hasura_console dev 9695 "${REPO}/hasura" console || true
 fi
 
 set +eu

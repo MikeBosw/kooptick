@@ -1,3 +1,4 @@
 #!/usr/bin/env sh
 
-hasura --project infra/hasura/schema $*
+hasura --project infra/hasura/schema "$@" &
+echo $! > "${SUB_PID}"
