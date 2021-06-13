@@ -92,7 +92,7 @@ final class AttemptStateMachine {
                             .withNewAck(clock.rightNow(), clock.rightNow().plusSeconds(1))
                             .withRejection(
                                 clock.rightNow(),
-                                "Sorry! There was a problem refreshing. Please try again."));
+                                "Sorry! There was a problem importing. Please try again."));
                 ktdb.of(update.from().request().kooptian()).updateAttemptState(update);
               }
             });
@@ -320,17 +320,20 @@ final class AttemptStateMachine {
   }
 
   private Work remove(DbOfKooptian db, ImpAttempt attempt) {
+    logger.atInfo().log("removing attempt from the db: %s", attempt);
     db.deleteAttemptIfPresent(attempt);
     return Work.NO_WORK_RIGHT_NOW;
   }
 
   private Work markFailure(DbOfKooptian db, ImpAttempt attempt) {
+    logger.atInfo().log("marking attempt as failed: %s", attempt);
     ImpAttempt.Update update = attempt.update(s -> s.withFailure(clock.rightNow()));
     db.updateAttemptState(update);
     return Work.NO_WORK_RIGHT_NOW;
   }
 
   private Work markSuccess(DbOfKooptian db, ImpAttempt attempt) {
+    logger.atInfo().log("marking attempt as successful: %s", attempt);
     ImpAttempt.Update update = attempt.update(s -> s.withSuccess(clock.rightNow()));
     db.updateAttemptState(update);
     return Work.NO_WORK_RIGHT_NOW;

@@ -13,9 +13,12 @@ import com.google.common.collect.Ordering;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
+import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
@@ -690,11 +693,21 @@ public final class JooptickImpExecutor {
       logger.atInfo().log("resuming incomplete import: %s", request);
     }
     boolean isRerun = !refresh.isFirstTimeImp();
-    Optional<ImpState> importState = runAndAwait(target, isRerun, timeout);
+    Optional<ImpState> startState = getStartingImpState(target);
+    if (startState.isEmpty()) {
+      // we already logged the problem, just return
+      return new ImpAttempt.Result(
+          ImpAttempt.Status.TERMINAL,
+          ImpAttempt.ServiceProblem.BUG,
+          Optional.of(ImpSuccess.NON_SUCCESS));
+    }
+    Optional<ImpState> importState = runAndAwait(target, startState.get(), isRerun, timeout);
     if (importState.isEmpty()) {
       logger.atSevere().log("no import state was returned from runAndAwait; request = %s", request);
       return new ImpAttempt.Result(
-          ImpAttempt.Status.NOT_STARTED, ImpAttempt.ServiceProblem.BUG, Optional.empty());
+          ImpAttempt.Status.TERMINAL,
+          ImpAttempt.ServiceProblem.BUG,
+          Optional.of(ImpSuccess.NON_SUCCESS));
     }
     if (importState.get().status() != ImpStatus.TERMINATED) {
       return new ImpAttempt.Result(
@@ -706,11 +719,57 @@ public final class JooptickImpExecutor {
         Optional.of(importState.get().successness()));
   }
 
-  /**
-   * Returns the import's final state, or {@link Optional#empty()} if the import did not terminate.
-   */
-  private Optional<ImpState> runAndAwait(ImpSpec target, boolean isRerun, Instant timeout) {
-    Optional<ImpState> lastState = db.getImpState(target);
+  /** This is where the clone operation (if applicable) happens. */
+  private Optional<ImpState> getStartingImpState(ImpSpec target) {
+    try {
+      ImpState impStateUnmodified =
+          db.getFullImpState(target)
+              .orElseThrow(
+                  () ->
+                      new IllegalStateException(
+                          "attempted to run an imp for %s but they have no existing imp state in db"
+                              .formatted(target.kooptian())));
+      ImpState state;
+      if (target.kooptian().usernameOfClonee().isEmpty()) {
+        state = impStateUnmodified;
+      } else {
+        Kooptian clonee =
+            db.findKooptian(target.kooptian().usernameOfClonee().get())
+                .orElseThrow(
+                    () ->
+                        new IllegalStateException(
+                            "clonee does not exist: %s"
+                                .formatted(target.kooptian().usernameOfClonee())));
+        ImpSpecAndState successfulImp =
+            db.getImpsTerminatedBefore(clock.rightNow()).stream()
+                .filter(i -> i.request().kooptian().equals(clonee))
+                .filter(ImpSpecAndState::succeededEver)
+                .findAny()
+                .orElseThrow(
+                    () ->
+                        new IllegalStateException(
+                            "tried to clone %s but they have no successful import"
+                                .formatted(clonee)));
+        HostfullyImpBlob blob =
+            db.getFullImpState(successfulImp.request())
+                .orElseThrow()
+                .blobFromHostfully()
+                .orElseThrow(
+                    () ->
+                        new IllegalStateException(
+                            "tried to clone %s but they have no vendor blob".formatted(clonee)));
+        state = impStateUnmodified.withBlobFromHostfully(blob);
+      }
+      return Optional.of(state);
+    } catch (IllegalStateException e) {
+      logger.atSevere().withCause(e).log();
+      return Optional.empty();
+    }
+  }
+
+  /** Returns the import's final state, or {@link Optional#empty()} if something went very wrong. */
+  private Optional<ImpState> runAndAwait(
+      ImpSpec target, ImpState lastState, boolean isRerun, Instant timeout) {
     CountDownLatch finished = new CountDownLatch(1);
     class ImpTerminationListener {
       @Subscribe
@@ -739,7 +798,7 @@ public final class JooptickImpExecutor {
             "timeout signaler");
     signaler.setDaemon(true);
     signaler.start();
-    enqueue(target, lastState.orElseThrow(), isRerun, timeout);
+    enqueue(target, lastState, isRerun, timeout);
     try {
       finished.await();
       while (clock.rightNow().isBefore(timeout)
@@ -761,8 +820,11 @@ public final class JooptickImpExecutor {
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
     // level means we have a race condition. such logic really should live inside Jooptick Ignite.
     boolean timeBoxed = taskTimeout.compareAndSet(null, timeout);
-    boolean enqueued =
-        taskState.compareAndSet(null, new ImpTask(request, state, VendorFetchHint.WITH_FETCH));
+    VendorFetchHint fetchHint =
+        request.kooptian().usernameOfClonee().isPresent()
+            ? VendorFetchHint.SKIP_FETCH
+            : VendorFetchHint.WITH_FETCH;
+    boolean enqueued = taskState.compareAndSet(null, new ImpTask(request, state, fetchHint));
     if (!timeBoxed || !enqueued) {
       throw new IllegalStateException("a task has already been enqueued");
     }

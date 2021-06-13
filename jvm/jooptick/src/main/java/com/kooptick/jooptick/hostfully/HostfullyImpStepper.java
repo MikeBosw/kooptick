@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.hostfully;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
@@ -132,7 +133,8 @@ public final class HostfullyImpStepper implements ImpStepper {
     checkArgument(
         task.availability() != ImpTask.TaskAvailability.AVAILABLE,
         "cannot proceed with an integration that nobody has claimed");
-    if (task.vendorFetchHint() == ImpTask.VendorFetchHint.SKIP_FETCH
+    boolean skipFetch = task.vendorFetchHint() == ImpTask.VendorFetchHint.SKIP_FETCH;
+    if (skipFetch
         && task.impState().lastImpTermination().isPresent()
         && task.impState().lastVendorFetch().isPresent()) {
       // skipping a Hostfully fetch may - or may not - mean we should skip the ETL part. that is,
@@ -147,46 +149,54 @@ public final class HostfullyImpStepper implements ImpStepper {
         return ImmutableList.of(createStep(this::completeWithNoOp, "do nothing at all", task));
       }
     }
-    var unfinished =
+    ImmutableList<ImpTasklet> unfinished =
         task.tasklets().stream().filter(t -> t.result().isEmpty()).collect(toImmutableList());
     if (!unfinished.isEmpty()) {
       return unfinished;
     }
-    var hostfullyBlobMaybe = task.impState().blobFromHostfully();
+    Optional<HostfullyImpBlob> hostfullyBlobMaybe = task.impState().blobFromHostfully();
     if (hostfullyBlobMaybe.flatMap(HostfullyImpBlob::agency).isEmpty()) {
+      checkState(!skipFetch, "vendor fetch was disallowed, but vendor blob is missing agency");
       return ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task));
     }
-    var hostfullyBlob = hostfullyBlobMaybe.get();
+    HostfullyImpBlob hostfullyBlob = hostfullyBlobMaybe.get();
     if (hostfullyBlob.owners().isEmpty()) {
+      checkState(!skipFetch, "vendor fetch was disallowed, but vendor blob is missing owners");
       return ImmutableList.of(createStep(this::initHostfullyOwners, "get owners", task));
     }
     if (hostfullyBlob.properties().isEmpty()) {
+      checkState(!skipFetch, "vendor fetch was disallowed, but vendor blob is missing properties");
       return ImmutableList.of(
           createStep(this::initHostfullyPropertyUids, "get property ids", task));
     }
     {
-      var tasklets =
+      ImmutableList<ImpTasklet> tasklets =
           getPropertyTasklets(
               task,
               p -> p.owner().flatMap(HostfullyOwnerOrNobody::owner).isEmpty(),
               this::initOwner,
               "get owner");
       if (!tasklets.isEmpty()) {
-        return tasklets;
+        if (skipFetch) {
+          logger.atInfo().log("not initializing any realty owners because vendor fetch disabled");
+        } else {
+          return tasklets;
+        }
       } else {
         logger.atInfo().log("not initializing any realty owners because all realties have owners");
       }
     }
     {
-      var tasklets =
+      ImmutableList<ImpTasklet> tasklets =
           getPropertyTasklets(
               task, p -> p.blob().isEmpty(), this::initHostfullyPropertyBlob, "get property blob");
       if (!tasklets.isEmpty()) {
+        checkState(!skipFetch, "vendor fetch disallowed, but vendor blob is missing properties");
         return tasklets;
       }
     }
     {
-      var tasklets =
+      ImmutableList<ImpTasklet> tasklets =
           getPropertyTasklets(
               task, p -> p.timeZone().isEmpty(), this::initTimeZone, "get time zone");
       if (!tasklets.isEmpty()) {
@@ -194,14 +204,14 @@ public final class HostfullyImpStepper implements ImpStepper {
       }
     }
     {
-      var tasklets =
+      ImmutableList<ImpTasklet> tasklets =
           getPropertyTasklets(task, p -> p.leads().isEmpty(), this::initLeads, "get leads");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }
     }
     {
-      var tasklets =
+      ImmutableList<ImpTasklet> tasklets =
           getPropertyTasklets(task, p -> p.orders().isEmpty(), this::initOrders, "get orders");
       if (!tasklets.isEmpty()) {
         return tasklets;

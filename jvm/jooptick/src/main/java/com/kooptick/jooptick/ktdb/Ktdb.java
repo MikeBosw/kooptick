@@ -321,7 +321,10 @@ WHERE when_acked IS NULL OR (
         .collect(toImmutableList());
   }
 
-  /** Returns imps that were terminated prior to the given instant. Excludes test Kooptian imps. */
+  /**
+   * Returns imps that were terminated prior to the given instant, <i>omitting</i> the massive
+   * vendor blob. Excludes test Kooptian imps.
+   */
   public ImmutableList<ImpSpecAndState> getImpsTerminatedBefore(Instant time) {
     return jdbi
         .withHandle(
@@ -705,7 +708,8 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
     }
 
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
-      return withLock(() -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getImpState));
+      return withLock(
+          () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
     }
 
     public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
@@ -815,7 +819,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
     public ImpAttempt updateAttemptState(ImpAttempt.Update update) throws StateOutOfDateException {
       // this is because I don't trust my own overview of how the various updates might interact.
       // we simplify the reasoning if we know that only Jooptick Ignite and - in specific, limited
-      // ways - the frontend are mutating attempts.
+      // ways - the frontend are mutating attempts. never Jooptick Imp.
       checkState(
           JooptickFlagz.IGNITE.get() || env == Env.TEST,
           "can only update attempts from Jooptick Ignite");
@@ -1815,7 +1819,8 @@ WHERE e.id = :id
     }
   }
 
-  public Optional<ImpState> getImpState(ImpSpec request) {
+  /** Returns the imp's current state - including the massive vendor blob. */
+  public Optional<ImpState> getFullImpState(ImpSpec request) {
     return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
   }
 
