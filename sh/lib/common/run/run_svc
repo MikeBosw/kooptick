@@ -26,7 +26,7 @@ run_svc() {
     ON_PORT=" on port ${PORT}"
   fi
   export SUB_PID="${LOGS}/${APP}.sub_pid"
-  rm "${SUB_PID}"
+  rm -f "${SUB_PID}"
   nohup "$@" >"${OUT}" 2>"${ERR}" &
   # heinous raciness here - letting the subprocess take a sec to define the sub-subprocess PID.
   # but it probably won't fail, so.
