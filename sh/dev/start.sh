@@ -58,12 +58,14 @@ if [ "${FE}" = "yes" ]; then
 fi
 
 if [ "${KTG}" = "yes" ]; then
-  for _ in $(seq 10); do
+  for i in $(seq 10); do
     health=$(http localhost:8083/healthz 2>/dev/null || true)
-    if [ "${health}" = "OK" ] ; then
+    if [ "${health}" = "OK" ]; then
       break
     else
-      echo "waiting for Hasura to come online (health=${health})"
+      if [ "${i}" = "1" ] || [ "${i}" = "5" ]; then
+        echo "waiting for Hasura to come online (health=${health})"
+      fi
       sleep 1
     fi
   done
