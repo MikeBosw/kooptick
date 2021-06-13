@@ -6,7 +6,13 @@ if [ "$(whoami)" = "rootless" ]; then
 fi
 
 docker_compose() {
-  docker compose \
+  within_docker_cmd=$(docker compose || echo "not there")
+  if [ "${within_docker_cmd}" = "not there" ] ; then
+    CMD="docker-compose"
+  else
+    CMD="docker compose"
+  fi
+  ${CMD} \
     -p "kt-${ENV}" \
     -f "${REPO}/infra/docker-compose.yml" \
     --env-file="${REPO}/infra/${ENV}.env" \
