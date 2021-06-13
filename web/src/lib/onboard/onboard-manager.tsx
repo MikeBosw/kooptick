@@ -10,7 +10,9 @@ Arrays.extend()
 
 const INIT_EVER_IMPORTED = gql`
   query InitImportEverSucceeded($username: String!) {
-    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+    import_request(
+      where: { kooptian: { username: { _eq: $username } }, ever_succeeded: { _eq: true } }
+    ) {
       ever_succeeded
     }
   }
@@ -18,7 +20,9 @@ const INIT_EVER_IMPORTED = gql`
 
 const STREAM_EVER_IMPORTED = gql`
   subscription StreamImportEverSucceeded($username: String!) {
-    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+    import_request(
+      where: { kooptian: { username: { _eq: $username } }, ever_succeeded: { _eq: true } }
+    ) {
       ever_succeeded
     }
   }
@@ -48,7 +52,11 @@ export const OnboardManager: React.FunctionComponent = () => {
       if (Onboarded.getHint() === "onboarded") {
         console.log("kooptian previously marked as onboarded has not in fact been onboarded")
         Onboarded.unmark()
+      } else {
+        console.log("not marking kooptian as onboarded because they haven't been")
       }
+    } else {
+      console.log("kooptian's onboardedness is unclear:", { data })
     }
   }, [data])
   return <span />

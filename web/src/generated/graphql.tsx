@@ -19677,6 +19677,12 @@ export type InsertImportRequestMutation = { readonly __typename?: "mutation_root
       >
     }
   >
+  readonly delete_import_refresh_request?: Maybe<
+    { readonly __typename?: "import_refresh_request_mutation_response" } & Pick<
+      ImportRefreshRequestMutationResponse,
+      "affected_rows"
+    >
+  >
   readonly insert_import_refresh_request?: Maybe<
     { readonly __typename?: "import_refresh_request_mutation_response" } & {
       readonly returning: ReadonlyArray<
@@ -21990,6 +21996,9 @@ export const InsertImportRequestDocument = gql`
         id
       }
     }
+    delete_import_refresh_request(where: { kooptian_id: { _eq: $kooptianId } }) {
+      affected_rows
+    }
     insert_import_refresh_request(objects: { vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
       returning {
         id
@@ -23968,7 +23977,9 @@ export type StreamRealtiesOfClientSubscriptionResult = Apollo.SubscriptionResult
 >
 export const InitImportEverSucceededDocument = gql`
   query InitImportEverSucceeded($username: String!) {
-    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+    import_request(
+      where: { kooptian: { username: { _eq: $username } }, ever_succeeded: { _eq: true } }
+    ) {
       ever_succeeded
     }
   }
@@ -24024,7 +24035,9 @@ export type InitImportEverSucceededQueryResult = Apollo.QueryResult<
 >
 export const StreamImportEverSucceededDocument = gql`
   subscription StreamImportEverSucceeded($username: String!) {
-    import_request(where: { kooptian: { username: { _eq: $username } } }) {
+    import_request(
+      where: { kooptian: { username: { _eq: $username } }, ever_succeeded: { _eq: true } }
+    ) {
       ever_succeeded
     }
   }

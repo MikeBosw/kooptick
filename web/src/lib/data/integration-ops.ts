@@ -138,6 +138,9 @@ const INSERT_IMPORT_REQUEST = gql`
         id
       }
     }
+    delete_import_refresh_request(where: { kooptian_id: { _eq: $kooptianId } }) {
+      affected_rows
+    }
     insert_import_refresh_request(objects: { vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
       returning {
         id
