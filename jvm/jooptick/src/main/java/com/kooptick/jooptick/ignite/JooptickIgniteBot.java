@@ -14,6 +14,7 @@ import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.auth.gcp.GcpAuth;
 import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.common.thread.Threads;
@@ -26,6 +27,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
 
 /*
 
@@ -55,6 +59,10 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
 @Singleton
 public final class JooptickIgniteBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
+  @FlagInfo(help = "whether to disable auto-refresh when in dev", name = "disable_auto_refresh")
+  private static final Flag<Boolean> DISABLE_AUTO_REFRESH_IN_DEV = Flagz.valueOf(false);
+
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
   private final ScheduledExecutorService autoRefreshExecutor;
@@ -68,6 +76,7 @@ public final class JooptickIgniteBot {
   private final LinkedBlockingDeque<ImpAttempt.Request> needsAttention;
   private final EventBus bus;
   private final JooptickIgniteEmail email;
+  private final Env env;
 
   @Inject
   JooptickIgniteBot(
@@ -78,7 +87,8 @@ public final class JooptickIgniteBot {
       AttemptStateMachine stateMachine,
       Shutdown shutdown,
       EventBus bus,
-      JooptickIgniteEmail email) {
+      JooptickIgniteEmail email,
+      Env env) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.auth = auth;
@@ -87,6 +97,7 @@ public final class JooptickIgniteBot {
     this.shutdown = shutdown;
     this.bus = bus;
     this.email = email;
+    this.env = env;
     mutator = Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop");
     requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll");
     autoRefreshExecutor = Threads.newSingleThreadScheduledExecutor("import-auto-refresh");
@@ -202,6 +213,10 @@ public final class JooptickIgniteBot {
         logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("waiting for init to complete");
         return;
       }
+    }
+    if (env == Env.DEV && DISABLE_AUTO_REFRESH_IN_DEV.get()) {
+      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("pretending no imps need a refresh");
+      return;
     }
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
     ImmutableList<ImpSpecAndState> imps = ktdb.getImpsTerminatedBefore(nHoursAgo);
