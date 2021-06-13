@@ -10,14 +10,11 @@ set -eu
 )/sh/init.sh"
 
 sh_import common/run/run_svc
+sh_import docker/docker_compose
 
 export DB_PROXY="${DB_PROXY:-dummy-proxy-value-to-silence-docker-compose-warning-about-env-var}"
 
 # start the database and Hasura
-docker-compose \
-  -p kt-test \
-  -f "${REPO}/infra/docker-compose.yml" \
-  --env-file="${REPO}/infra/test.env" \
-  up -d ktdb hasura
+docker_compose up -d ktdb hasura
 
 set +eu
