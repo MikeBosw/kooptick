@@ -123,12 +123,6 @@ class Kooptick extends React.Component<
           Routes.go(router, "/dashboard", "non-click")
             .then(() => console.log("(_app) went from landing page to dashboard"))
             .catch((error) => console.error("(_app) failed to reach dashboard from landing", error))
-        } else if (hintedSignIn && !hintedOnboarding) {
-          Routes.go(router, "/onboard/await", "non-click")
-            .then(() => console.log("(_app) went from landing page to /onboard/await"))
-            .catch((error) =>
-              console.error("(_app) failed to reach /onboard/await from landing", error)
-            )
         } else {
           console.log("cache hints:", { justLanded, hintedSignIn, hintedOnboarding })
         }
