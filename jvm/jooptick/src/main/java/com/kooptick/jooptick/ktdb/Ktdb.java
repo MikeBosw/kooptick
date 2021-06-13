@@ -316,16 +316,8 @@ WHERE when_acked IS NULL OR (
         .collect(toImmutableList());
   }
 
+  /** Returns imps that were terminated prior to the given instant. Excludes test Kooptian imps. */
   public ImmutableList<ImpSpecAndState> getImpsTerminatedBefore(Instant time) {
-    return getImpsTerminatedBefore(time, false);
-  }
-
-  /** Same as {@link #getImpsTerminatedBefore} but omits the massive vendor blobs. */
-  public ImmutableList<ImpSpecAndState> getLiteImpsTerminatedBefore(Instant time) {
-    return getImpsTerminatedBefore(time, true);
-  }
-
-  private ImmutableList<ImpSpecAndState> getImpsTerminatedBefore(Instant time, boolean lite) {
     return jdbi
         .withHandle(
             h ->
@@ -346,7 +338,7 @@ WHERE when_acked IS NULL OR (
                       import_request.most_recent_terminated,
                       import_request.most_recent_attempt_ts as last_import_attempt_ts,
                       import_request.past_failures::text,
-                      vendor_import_state.blob::text as hostfully_blob,
+                      null as hostfully_blob,
                       vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
                       GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
                         as last_update_ts
@@ -359,11 +351,9 @@ WHERE when_acked IS NULL OR (
                     WHERE import_request.vendor = 'hostfully'
                       AND import_request.most_recent_terminated = TRUE
                       AND import_request.most_recent_attempt_ts < :time
+                      AND kooptian.test = FALSE
                     ORDER BY import_request.created_ts DESC
-                    """
-                            .replace(
-                                "vendor_import_state.blob::text",
-                                lite ? "null" : "vendor_import_state.blob::text"))
+                    """)
                     .bind("time", time)
                     .map(this::toImpStateRow)
                     .stream()
@@ -377,9 +367,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         new Kooptian(row.kooptianId, row.username, row.role),
                         Vendor.HOSTFULLY,
-                        Optional.of(
-                            new com.kooptick.jooptick.entity.hostfully.HostfullyCredentials(
-                                row.credentials().apiKey()))),
+                        Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state.withRerunReadiness(),
                     row.succeededEver))
         .collect(toImmutableList());

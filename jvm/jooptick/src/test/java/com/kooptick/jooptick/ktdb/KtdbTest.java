@@ -793,7 +793,7 @@ class KtdbTest {
             .map(ImpSpecAndState::request)
             .collect(toImmutableSet());
     ImmutableSet<ImpSpec> resultB =
-        ktdbAll.getLiteImpsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
+        ktdbAll.getImpsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
             .map(ImpSpecAndState::request)
             .collect(toImmutableSet());
 

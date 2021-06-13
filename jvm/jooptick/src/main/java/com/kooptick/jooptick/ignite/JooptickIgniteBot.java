@@ -204,14 +204,14 @@ public final class JooptickIgniteBot {
       }
     }
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
-    ImmutableList<ImpSpecAndState> imports = ktdb.getLiteImpsTerminatedBefore(nHoursAgo);
-    if (imports.isEmpty()) {
+    ImmutableList<ImpSpecAndState> imps = ktdb.getImpsTerminatedBefore(nHoursAgo);
+    if (imps.isEmpty()) {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no imps need a refresh right now");
       return;
     }
     ImmutableSet<Kooptian> kooptiansWithAttempts =
         ktdb.getImpAttempts().stream().map(a -> a.request().kooptian()).collect(toImmutableSet());
-    imports.stream()
+    imps.stream()
         .map(ImpSpecAndState::request)
         .filter(request -> !kooptiansWithAttempts.contains(request.kooptian()))
         .map(
