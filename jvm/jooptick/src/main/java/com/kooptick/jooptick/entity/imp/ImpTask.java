@@ -106,6 +106,10 @@ public record ImpTask(
 
   public enum VendorFetchHint {
     SKIP_FETCH,
-    WITH_FETCH,
+    WITH_FETCH;
+
+    public boolean skipFetch() {
+      return this == SKIP_FETCH;
+    }
   }
 }

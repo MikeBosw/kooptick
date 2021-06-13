@@ -171,11 +171,7 @@ public final class HostfullyImpStepper implements ImpStepper {
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(
-              task,
-              p -> p.owner().flatMap(HostfullyOwnerOrNobody::owner).isEmpty(),
-              this::initOwner,
-              "get owner");
+          getPropertyTasklets(task, p -> p.owner().isEmpty(), this::initOwner, "get owner");
       if (!tasklets.isEmpty()) {
         if (skipFetch) {
           logger.atInfo().log("not initializing any realty owners because vendor fetch disabled");
@@ -183,7 +179,7 @@ public final class HostfullyImpStepper implements ImpStepper {
           return tasklets;
         }
       } else {
-        logger.atInfo().log("not initializing any realty owners because all realties have owners");
+        logger.atInfo().log("not initializing any realty owners because all owners are confirmed");
       }
     }
     {

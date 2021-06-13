@@ -824,7 +824,13 @@ public final class JooptickImpExecutor {
         request.kooptian().usernameOfClonee().isPresent()
             ? VendorFetchHint.SKIP_FETCH
             : VendorFetchHint.WITH_FETCH;
-    boolean enqueued = taskState.compareAndSet(null, new ImpTask(request, state, fetchHint));
+    boolean enqueued =
+        taskState.compareAndSet(
+            null,
+            new ImpTask(
+                request,
+                fetchHint.skipFetch() ? state : state.withoutBlobFromHostfully(),
+                fetchHint));
     if (!timeBoxed || !enqueued) {
       throw new IllegalStateException("a task has already been enqueued");
     }
@@ -835,10 +841,6 @@ public final class JooptickImpExecutor {
     } else {
       logger.atInfo().log("enqueued a first-time import for %s", request.kooptian());
     }
-    logger.atInfo().log(
-        "enqueued an import for %s (history and blob omitted): %s",
-        request.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
-    logger.atInfo().log("vendor re-fetch approved for %s", request.kooptian());
     signalImpWork(ImpWorkerAudience.JUST_ONE);
   }
 
