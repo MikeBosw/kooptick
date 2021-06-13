@@ -76,7 +76,7 @@ final class EmailIgnition {
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),
-            new Kooptian(UUID.randomUUID(), "info@booknola.com", "kooptian"),
+            new Kooptian(UUID.randomUUID(), "info@booknola.com", "kooptian", Optional.empty()),
             new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
             Env.TEST,
             InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
