@@ -65,6 +65,7 @@ public final class JooptickImpExecutorNew {
   private final ExecutorService mutator;
   private final ExecutorService taskletRunner;
   private final ConcurrentLinkedQueue<Future<?>> everyLoop;
+  private final ConcurrentLinkedQueue<Future<?>> taskletLoops;
   private final AtomicBoolean started;
   private final AtomicInteger failures;
 
@@ -107,6 +108,7 @@ public final class JooptickImpExecutorNew {
               return t;
             });
     everyLoop = new ConcurrentLinkedQueue<>();
+    taskletLoops = new ConcurrentLinkedQueue<>();
     started = new AtomicBoolean();
     failures = new AtomicInteger();
   }
@@ -126,14 +128,16 @@ public final class JooptickImpExecutorNew {
   }
 
   public void stop() {
+    logger.atInfo().log("stopping");
     everyLoop.forEach(loop -> loop.cancel(true));
     try {
       Thread.sleep(5000);
     } catch (InterruptedException ignored) {
       Thread.currentThread().interrupt();
     }
-    mutator.shutdown();
-    taskletRunner.shutdown();
+    mutator.shutdownNow();
+    taskletRunner.shutdownNow();
+    dbWriter.shutdownNow();
   }
 
   public ImpAttempt.Result runRequest(ImpAttempt.RequestId requestId, Instant timeout) {
@@ -193,20 +197,24 @@ public final class JooptickImpExecutorNew {
         Thread.currentThread().interrupt();
         break;
       }
+      logger.atInfo().log("handling event %s", event);
       try {
         if (event instanceof ImpTaskInit init) {
           ImpTask task =
               new ImpTask(
-                  init.target(),
-                  init.impState().withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS),
-                  init.target().kooptian().usernameOfClonee().isPresent()
-                      ? VendorFetchHint.SKIP_FETCH
-                      : VendorFetchHint.WITH_FETCH);
+                      init.target(),
+                      init.impState().withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS),
+                      init.target().kooptian().usernameOfClonee().isPresent()
+                          ? VendorFetchHint.SKIP_FETCH
+                          : VendorFetchHint.WITH_FETCH)
+                  .withAvailability(ImpTask.TaskAvailability.CLAIMED);
           checkState(
               currentState.compareAndSet(null, task),
               "tried to init imp more than once; attempted to set state to: %s",
               task);
-          spawn(stepper.getNextSteps(currentState.get()));
+          ImmutableList<ImpTasklet> nextSteps = stepper.getNextSteps(currentState.get());
+          currentState.updateAndGet(t -> t.withTasklets(nextSteps));
+          spawn(nextSteps);
         } else if (event instanceof MaxFailuresReached failure) {
           currentState.updateAndGet(
               t ->
@@ -221,8 +229,20 @@ public final class JooptickImpExecutorNew {
                                           failure.e.getClass(),
                                           failure.e.getMessage(),
                                           Throwables.getStackTraceAsString(failure.e)))));
+          taskletLoops.forEach(t -> t.cancel(true));
         } else if (event instanceof TaskletCompletion result) {
-          currentState.updateAndGet(t -> t.withImpState(result.transformation().transform(t)));
+          ImpTask newState =
+              currentState.updateAndGet(
+                  t ->
+                      t.withImpState(result.transformation().transform(t))
+                          .withTaskletRemoved(result.tasklet()));
+          if (newState.impState().status() == ImpStatus.TERMINATED) {
+            taskletLoops.forEach(t -> t.cancel(true));
+          } else if (newState.tasklets().isEmpty()) {
+            ImmutableList<ImpTasklet> nextSteps = stepper.getNextSteps(currentState.get());
+            currentState.updateAndGet(t -> t.withTasklets(nextSteps));
+            spawn(nextSteps);
+          }
         } else {
           throw new RuntimeException("unrecognized event type: %s".formatted(event));
         }
@@ -242,7 +262,12 @@ public final class JooptickImpExecutorNew {
   }
 
   private void spawn(ImmutableList<ImpTasklet> tasklets) {
-    tasklets.forEach(tasklet -> taskletRunner.submit(withRetry(tasklet)));
+    tasklets.forEach(
+        tasklet -> {
+          Future<?> attempt = taskletRunner.submit(withRetry(tasklet));
+          everyLoop.add(attempt);
+          taskletLoops.add(attempt);
+        });
   }
 
   private Runnable withRetry(ImpTasklet tasklet) {
@@ -250,9 +275,7 @@ public final class JooptickImpExecutorNew {
       while (true) {
         boolean interrupted;
         try {
-          ImpTasklet.IntegrationStep step = tasklet.step();
-          ImpStateTransformer transformation = step.prepareTransformation();
-          events.add(new TaskletCompletion(tasklet, transformation));
+          events.add(new TaskletCompletion(tasklet, tasklet.step().prepareTransformation()));
           break;
         } catch (RateLimitException e) {
           logger.atWarning().log("tasklet %s got rate-limited", tasklet);
@@ -294,6 +317,7 @@ public final class JooptickImpExecutorNew {
   }
 
   private void persistOnceIfNecessary() {
+    logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log("%s is alive", Thread.currentThread());
     ImpTask task = currentState.get();
     ImpState current = Optional.ofNullable(task).map(ImpTask::impState).orElse(null);
     if (current == null) {
@@ -323,7 +347,11 @@ public final class JooptickImpExecutorNew {
             return task;
           });
       if (current.status() == ImpStatus.TERMINATED) {
+        logger.atInfo().log("persisted terminal state to DB for import %s", current.requestId());
         markedCompleteInDb.trigger();
+      } else {
+        logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
+            "persisted version %s", current.version());
       }
     } catch (Exception exception) {
       logger.atSevere().withCause(exception).log(
@@ -386,8 +414,15 @@ public final class JooptickImpExecutorNew {
 
   /** Returns the import's final state, or {@link Optional#empty()} if something went very wrong. */
   private Optional<ImpState> runAndAwait(
-      ImpSpec target, ImpState impState, boolean hasPastImp, Instant timeout) {
-    events.add(new ImpTaskInit(target, impState, hasPastImp, timeout));
+      ImpSpec target, ImpState state, boolean hasPastImp, Instant timeout) {
+    if (hasPastImp) {
+      logger.atInfo().log(
+          "enqueued an import rerun for %s (history and blob omitted): %s",
+          target.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
+    } else {
+      logger.atInfo().log("enqueued a first-time import for %s", target.kooptian());
+    }
+    events.add(new ImpTaskInit(target, state, hasPastImp, timeout));
     markedCompleteInDb.awaitInterruptibly();
     return Optional.ofNullable(currentState.get()).map(ImpTask::impState);
   }

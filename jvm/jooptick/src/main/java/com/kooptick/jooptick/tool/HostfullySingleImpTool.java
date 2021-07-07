@@ -1,7 +1,6 @@
 package com.kooptick.jooptick.tool;
 
 import com.google.common.eventbus.EventBus;
-import com.google.common.eventbus.Subscribe;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -9,8 +8,7 @@ import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpTask;
-import com.kooptick.jooptick.imp.JooptickImpExecutor;
-import com.kooptick.jooptick.imp.entity.ImpTerminated;
+import com.kooptick.jooptick.imp.JooptickImpExecutorNew;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -66,33 +64,24 @@ final class HostfullySingleImpTool {
           .updateAttemptState(
               new ImpAttempt.Update(
                   attemptInit, attemptInit.state().withNewAck(Instant.now(), deadline)));
-      ImpTask task = new HostfullySingleImpTool().runMultiThreaded(attempt.requestId(), deadline);
+      ImpAttempt.Result result =
+          new HostfullySingleImpTool().runMultiThreaded(attempt.requestId(), deadline);
       Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));
       System.out.println("printing single import to " + out.toAbsolutePath());
-      Files.writeString(out, new Gson().toJson(task.impState()));
+      Files.writeString(out, new Gson().toJson(result));
     } finally {
       ktdb.of(kooptian).deleteAttemptIfPresent(attempt);
     }
   }
 
-  @Subscribe
-  void handleImpTermination(ImpTerminated event) {
-    this.result = event.task();
-  }
-
-  @SuppressWarnings("BusyWait")
-  private ImpTask runMultiThreaded(ImpAttempt.RequestId requestId, Instant deadline)
-      throws InterruptedException {
+  private ImpAttempt.Result runMultiThreaded(ImpAttempt.RequestId requestId, Instant deadline) {
     Injector injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     EventBus bus = injector.getInstance(EventBus.class);
     bus.register(this);
-    JooptickImpExecutor scheduler = injector.getInstance(JooptickImpExecutor.class);
+    JooptickImpExecutorNew scheduler = injector.getInstance(JooptickImpExecutorNew.class);
     scheduler.start();
-    scheduler.runRequest(requestId, deadline);
-    while (this.result == null) {
-      Thread.sleep(10);
-    }
+    ImpAttempt.Result result = scheduler.runRequest(requestId, deadline);
     scheduler.stop();
-    return this.result;
+    return result;
   }
 }
