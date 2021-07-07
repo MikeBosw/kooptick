@@ -11,7 +11,11 @@ public final class Threads {
 
   private Threads() {}
 
+  /** Returns the interruption status; true if interrupted, false otherwise. */
   public static boolean sleepInterruptibly(Duration duration) {
+    if (duration.isNegative() || duration.isZero()) {
+      return false;
+    }
     try {
       Thread.sleep(duration.toMillis());
       return false;

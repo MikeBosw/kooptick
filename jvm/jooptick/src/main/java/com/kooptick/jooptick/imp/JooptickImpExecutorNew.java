@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
@@ -19,10 +20,14 @@ import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.imp.ImpTask;
 import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.imp.ImpTasklet;
+import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.alert.admin.entity.AdminAlertSender;
 import com.worthworth.scaffold.common.alert.admin.entity.Alert;
+import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
 import com.worthworth.scaffold.common.error.ClientException;
+import com.worthworth.scaffold.common.error.RateLimitException;
+import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.thread.IrreversibleCondition;
 import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -42,9 +47,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
 
-final class JooptickImpExecutorNew {
+public final class JooptickImpExecutorNew {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final int TASKLET_RUNNER_COUNT = 8;
+  private static final int MAX_TASK_FAILURES_EXCLUDING_RATE_LIMIT = 3;
 
   private final Ktdb db;
   private final WallClock clock;
@@ -60,6 +66,7 @@ final class JooptickImpExecutorNew {
   private final ExecutorService taskletRunner;
   private final ConcurrentLinkedQueue<Future<?>> everyLoop;
   private final AtomicBoolean started;
+  private final AtomicInteger failures;
 
   @Inject
   JooptickImpExecutorNew(
@@ -101,6 +108,12 @@ final class JooptickImpExecutorNew {
             });
     everyLoop = new ConcurrentLinkedQueue<>();
     started = new AtomicBoolean();
+    failures = new AtomicInteger();
+  }
+
+  @VisibleForTesting
+  static AlertKey createFailureNotificationKey(ImpSpec request) {
+    return AlertKey.of("import failed for %s".formatted(request.kooptian()));
   }
 
   public void start() {
@@ -121,90 +134,6 @@ final class JooptickImpExecutorNew {
     }
     mutator.shutdown();
     taskletRunner.shutdown();
-  }
-
-  private void runTaskToCompletion() {
-    while (true) {
-      ImpEvent event;
-      try {
-        event = events.take();
-      } catch (InterruptedException e) {
-        logger.atInfo().log(
-            "exiting %s loop because interruption requested", Thread.currentThread().getName());
-        Thread.currentThread().interrupt();
-        break;
-      }
-      try {
-        if (event instanceof ImpTaskInit init) {
-          ImpTask task =
-              new ImpTask(
-                  init.target(),
-                  init.impState(),
-                  init.target().kooptian().usernameOfClonee().isPresent()
-                      ? VendorFetchHint.SKIP_FETCH
-                      : VendorFetchHint.WITH_FETCH);
-          checkState(
-              currentState.compareAndSet(null, task),
-              "tried to init imp more than once; attempted to set state to: %s",
-              task);
-          spawn(stepper.getNextSteps(currentState.get()));
-        }
-      } catch (Exception e) {
-        Alert.builder()
-            .about(
-                "error when running import for %s",
-                Optional.ofNullable(kooptian.get())
-                    .map(Kooptian::toString)
-                    .orElse("unknown Kooptian"))
-            .saying(
-                "error msg: %s, stack trace: %s",
-                e.getMessage(), Throwables.getStackTraceAsString(e))
-            .send(adminNotifier);
-      }
-    }
-  }
-
-  private void spawn(ImmutableList<ImpTasklet> tasklets) {
-    throw new UnsupportedOperationException("Unimplemented method.");
-  }
-
-  private void persistOnceIfNecessary() {
-    ImpTask task = currentState.get();
-    ImpState current = Optional.ofNullable(task).map(ImpTask::impState).orElse(null);
-    if (current == null) {
-      return;
-    }
-    Kooptian kooptian = checkNotNull(this.kooptian.get(), "null kooptian, yet non-null imp state");
-    ImpState persisted =
-        Optional.ofNullable(this.persistedState.get()).map(ImpTask::impState).orElse(null);
-    if (persisted != null && persisted.version() >= current.version()) {
-      if (persisted.version() > current.version()) {
-        // we persisted a state that got... reverted?
-        Alert.builder()
-            .about("imp state was updated from higher version to lower version! %s", kooptian)
-            .saying("persisted=%s, local=%s", this.persistedState, currentState)
-            .send(adminNotifier);
-        logger.atSevere().log("local state was updated from higher version to lower version!");
-      }
-      return;
-    }
-    try {
-      db.of(kooptian).updateImp(current);
-      this.persistedState.updateAndGet(
-          (otherState) -> {
-            if (otherState != null && otherState.impState().version() > current.version()) {
-              logger.atSevere().log("it seems like more than one thread is persisting state!");
-            }
-            return task;
-          });
-      if (current.status() == ImpStatus.TERMINATED) {
-        markedCompleteInDb.trigger();
-      }
-    } catch (Exception exception) {
-      logger.atSevere().withCause(exception).log(
-          "unable to persist %s to ktdb, pausing for 5s; will keep trying", current);
-      Threads.sleepInterruptibly(Duration.ofSeconds(5));
-    }
   }
 
   public ImpAttempt.Result runRequest(ImpAttempt.RequestId requestId, Instant timeout) {
@@ -248,6 +177,159 @@ final class JooptickImpExecutorNew {
         ImpAttempt.Status.TERMINAL,
         ImpAttempt.ServiceProblem.NONE,
         Optional.of(importState.get().successness()));
+  }
+
+  private void runTaskToCompletion() {
+    while (Optional.ofNullable(currentState.get())
+            .map(t -> t.impState().status())
+            .orElse(ImpStatus.NOT_YET_STARTED)
+        != ImpStatus.TERMINATED) {
+      ImpEvent event;
+      try {
+        event = events.take();
+      } catch (InterruptedException e) {
+        logger.atInfo().log(
+            "exiting %s loop because interruption requested", Thread.currentThread().getName());
+        Thread.currentThread().interrupt();
+        break;
+      }
+      try {
+        if (event instanceof ImpTaskInit init) {
+          ImpTask task =
+              new ImpTask(
+                  init.target(),
+                  init.impState().withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS),
+                  init.target().kooptian().usernameOfClonee().isPresent()
+                      ? VendorFetchHint.SKIP_FETCH
+                      : VendorFetchHint.WITH_FETCH);
+          checkState(
+              currentState.compareAndSet(null, task),
+              "tried to init imp more than once; attempted to set state to: %s",
+              task);
+          spawn(stepper.getNextSteps(currentState.get()));
+        } else if (event instanceof MaxFailuresReached failure) {
+          currentState.updateAndGet(
+              t ->
+                  t.withImpState(
+                      t.impState()
+                          .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED)
+                          .withFailure(
+                              failure.e instanceof ReadableException he
+                                  ? he.getMessage()
+                                  : "%s: %s: %s"
+                                      .formatted(
+                                          failure.e.getClass(),
+                                          failure.e.getMessage(),
+                                          Throwables.getStackTraceAsString(failure.e)))));
+        } else if (event instanceof TaskletCompletion result) {
+          currentState.updateAndGet(t -> t.withImpState(result.transformation().transform(t)));
+        } else {
+          throw new RuntimeException("unrecognized event type: %s".formatted(event));
+        }
+      } catch (Exception e) {
+        Alert.builder()
+            .about(
+                "error when running import for %s",
+                Optional.ofNullable(kooptian.get())
+                    .map(Kooptian::toString)
+                    .orElse("unknown Kooptian"))
+            .saying(
+                "error msg: %s, stack trace: %s",
+                e.getMessage(), Throwables.getStackTraceAsString(e))
+            .send(adminNotifier);
+      }
+    }
+  }
+
+  private void spawn(ImmutableList<ImpTasklet> tasklets) {
+    tasklets.forEach(tasklet -> taskletRunner.submit(withRetry(tasklet)));
+  }
+
+  private Runnable withRetry(ImpTasklet tasklet) {
+    return () -> {
+      while (true) {
+        boolean interrupted;
+        try {
+          ImpTasklet.IntegrationStep step = tasklet.step();
+          ImpStateTransformer transformation = step.prepareTransformation();
+          events.add(new TaskletCompletion(tasklet, transformation));
+          break;
+        } catch (RateLimitException e) {
+          logger.atWarning().log("tasklet %s got rate-limited", tasklet);
+          Instant whenToRetry = e.getWhenToRetry();
+          Duration timeToWait = Duration.between(clock.rightNow(), whenToRetry);
+          interrupted = Threads.sleepInterruptibly(timeToWait);
+        } catch (Exception e) {
+          int failures = this.failures.incrementAndGet();
+          if (failures >= MAX_TASK_FAILURES_EXCLUDING_RATE_LIMIT
+              || e instanceof ReadableException) {
+            ImpSpec request = currentState.get().request();
+            Alert.builder()
+                .about(createFailureNotificationKey(request))
+                .saying(
+                    """
+                        %s is aborting task %s due to max failures limit or ReadableException: "%s"
+
+                        Stack trace:
+
+                        %s""",
+                    Thread.currentThread().getName(),
+                    request.toString(),
+                    Throwables.getStackTraceAsString(e))
+                .send(adminNotifier);
+            events.add(new MaxFailuresReached(tasklet, e));
+            break;
+          }
+          logger.atSevere().withCause(e).log("tasklet failed: %s", tasklet.id());
+          interrupted = Threads.sleepInterruptibly(Duration.ofSeconds(5));
+        }
+        if (interrupted) {
+          logger.atInfo().log(
+              "%s quitting tasklet because interruption requested: %s",
+              Thread.currentThread().getName(), tasklet);
+          break;
+        }
+      }
+    };
+  }
+
+  private void persistOnceIfNecessary() {
+    ImpTask task = currentState.get();
+    ImpState current = Optional.ofNullable(task).map(ImpTask::impState).orElse(null);
+    if (current == null) {
+      return;
+    }
+    Kooptian kooptian = checkNotNull(this.kooptian.get(), "null kooptian, yet non-null imp state");
+    ImpState persisted =
+        Optional.ofNullable(this.persistedState.get()).map(ImpTask::impState).orElse(null);
+    if (persisted != null && persisted.version() >= current.version()) {
+      if (persisted.version() > current.version()) {
+        // we persisted a state that got... reverted?
+        Alert.builder()
+            .about("imp state was updated from higher version to lower version! %s", kooptian)
+            .saying("persisted=%s, local=%s", this.persistedState, currentState)
+            .send(adminNotifier);
+        logger.atSevere().log("local state was updated from higher version to lower version!");
+      }
+      return;
+    }
+    try {
+      db.of(kooptian).updateImp(current);
+      this.persistedState.updateAndGet(
+          (otherState) -> {
+            if (otherState != null && otherState.impState().version() > current.version()) {
+              logger.atSevere().log("it seems like more than one thread is persisting state!");
+            }
+            return task;
+          });
+      if (current.status() == ImpStatus.TERMINATED) {
+        markedCompleteInDb.trigger();
+      }
+    } catch (Exception exception) {
+      logger.atSevere().withCause(exception).log(
+          "unable to persist %s to ktdb, pausing for 5s; will keep trying", current);
+      Threads.sleepInterruptibly(Duration.ofSeconds(5));
+    }
   }
 
   /** This is where the clone operation (if applicable) happens. */
@@ -313,5 +395,10 @@ final class JooptickImpExecutorNew {
   interface ImpEvent {}
 
   record ImpTaskInit(ImpSpec target, ImpState impState, boolean hasPastImp, Instant timeout)
+      implements ImpEvent {}
+
+  private record MaxFailuresReached(ImpTasklet tasklet, Exception e) implements ImpEvent {}
+
+  private record TaskletCompletion(ImpTasklet tasklet, ImpStateTransformer transformation)
       implements ImpEvent {}
 }

@@ -521,7 +521,7 @@ public final class JooptickImpExecutor {
         Alert.builder()
             .about(createFailureNotificationKey(request))
             .saying(
-                "%s is aborting task %s due to max failures limit or HumanReadableException: %s",
+                "%s is aborting task %s due to max failures limit or ReadableException: %s",
                 Thread.currentThread().getName(), request.toString(), errorDetail)
             .send(adminNotifier);
         taskletTerminatedById.put(tasklet.id(), true);
