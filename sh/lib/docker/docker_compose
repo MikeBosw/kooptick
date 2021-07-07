@@ -7,11 +7,7 @@ fi
 
 docker_compose() {
   within_docker_cmd=$(uname | grep "Darwin" || echo "not OSX")
-  if [ "${within_docker_cmd}" = "not OSX" ] ; then
-    CMD="docker-compose"
-  else
-    CMD="docker compose"
-  fi
+  CMD="docker-compose"
   ${CMD} \
     -p "kt-${ENV}" \
     -f "${REPO}/infra/docker-compose.yml" \

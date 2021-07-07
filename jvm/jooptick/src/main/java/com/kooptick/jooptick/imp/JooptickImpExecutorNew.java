@@ -46,7 +46,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
+@Singleton
 public final class JooptickImpExecutorNew {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final int TASKLET_RUNNER_COUNT = 8;
@@ -120,6 +122,7 @@ public final class JooptickImpExecutorNew {
 
   public void start() {
     checkState(started.compareAndSet(false, true), "already started");
+    logger.atInfo().log("starting");
     everyLoop.add(mutator.submit(this::runTaskToCompletion));
     everyLoop.add(
         dbWriter.scheduleWithFixedDelay(

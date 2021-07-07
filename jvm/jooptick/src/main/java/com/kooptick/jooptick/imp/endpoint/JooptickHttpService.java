@@ -4,7 +4,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.inject.Singleton;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpAttempt.RequestId;
-import com.kooptick.jooptick.imp.JooptickImpExecutor;
+import com.kooptick.jooptick.imp.JooptickImpExecutorNew;
 import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
@@ -21,12 +21,12 @@ public final class JooptickHttpService {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final AtomicBoolean unused = new AtomicBoolean(true);
   private final ScheduledExecutorService service;
-  private final JooptickImpExecutor scheduler;
+  private final JooptickImpExecutorNew scheduler;
   private final Shutdown shutdown;
   private final WallClock clock;
 
   @Inject
-  JooptickHttpService(JooptickImpExecutor scheduler, Shutdown shutdown, WallClock clock) {
+  JooptickHttpService(JooptickImpExecutorNew scheduler, Shutdown shutdown, WallClock clock) {
     this.scheduler = scheduler;
     this.shutdown = shutdown;
     this.clock = clock;
@@ -69,6 +69,10 @@ public final class JooptickHttpService {
           scheduler.runRequest(refreshRequestId, timeout.minus(Duration.ofSeconds(12)));
       logger.atInfo().log("import result: %s", result);
       return result;
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("import request failed: %s", refreshRequestId);
+      return new ImpAttempt.Result(
+          ImpAttempt.Status.NOT_STARTED, ImpAttempt.ServiceProblem.BUG, Optional.empty());
     } finally {
       service.schedule(shutdown::initiate, 1, TimeUnit.SECONDS);
     }
