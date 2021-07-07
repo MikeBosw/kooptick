@@ -74,7 +74,7 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
     }
     if (INJECT_LATENCY.get()) {
       try {
-        Thread.sleep(500);
+        Thread.sleep((long) (Math.random() * 300.0));
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new RuntimeException(e);

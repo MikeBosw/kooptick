@@ -70,7 +70,7 @@ public final class JooptickImpExecutor {
   private final ExecutorService importDbWriter;
   private final ImmutableMap<Vendor, ImpStepper> stepperByVendor;
   private final AtomicReference<Instant> taskTimeout;
-  private final AtomicReference<ImpTask> taskState;
+  private final BlockingReference<ImpTask> taskState;
   private final KooptianNotifier kooptianNotifier;
   private final AdminNotifier adminNotifier;
   private final WallClock clock;
@@ -125,7 +125,7 @@ public final class JooptickImpExecutor {
               return t;
             });
     everyLoop = new ConcurrentLinkedQueue<>();
-    taskState = new AtomicReference<>();
+    taskState = new BlockingReference<>();
     taskTimeout = new AtomicReference<>();
   }
 
@@ -314,7 +314,8 @@ public final class JooptickImpExecutor {
     }
   }
 
-  private void iterateOnTaskAndUnclaim(ImpTask impTask, ImpTasklet tasklet) {
+  private void iterateOnTaskAndUnclaim(ImpTask impTask, ImpTasklet tasklet)
+      throws InterruptedException {
     var request = impTask.request();
     /*
      Claim the tasklet, but make its parent available again.
@@ -626,18 +627,20 @@ public final class JooptickImpExecutor {
     }
   }
 
-  private Optional<ImpTask> claimAvailableUnterminatedTask() {
+  private Optional<ImpTask> claimAvailableUnterminatedTask() throws InterruptedException {
     // do not start new work if we're within 1 second of the timeout
     if (clock.rightNow().isAfter(taskTimeout.get().minus(Duration.ofSeconds(1)))) {
       return Optional.empty();
     }
-    ImpTask taskToClaim = taskState.get();
-    if (taskToClaim == null || taskToClaim.availability() != TaskAvailability.AVAILABLE) {
+    ImpTask taskToClaimMaybe = taskState.get();
+    if (taskToClaimMaybe == null || taskToClaimMaybe.availability() != TaskAvailability.AVAILABLE) {
       return Optional.empty();
     }
-    var taskClaimAttempted = taskToClaim.withAvailability(TaskAvailability.CLAIMED);
+    ImpTask taskClaimAttempted = taskToClaimMaybe.withAvailability(TaskAvailability.CLAIMED);
+    // This method cannot conflict with itself. Updates *outside* this method may cause our claim
+    // attempt to fail due to staleness! But within this method, the claim attempt is race-free.
     // Reasoning: updateAndGet is atomic. It is as though the logic inside it were run as a
-    // single uninterruptable instruction by each thread. Each thread has its own separate
+    // single uninterruptable instruction by each thread. Each thread has its own *separate*
     // taskClaimAttempted instance. Within a given thread, within a given computeIfPresent, that
     // thread's taskClaimAttempted value replaces the global task state only if the global
     // task state was unclaimed. In that thread, if the taskClaimResult instance is the same
@@ -649,7 +652,7 @@ public final class JooptickImpExecutor {
     taskClaimResult =
         taskState.updateAndGet(
             (t) -> {
-              if (t == taskToClaim) {
+              if (t == taskToClaimMaybe) {
                 return taskClaimAttempted;
               }
               return t;
@@ -657,19 +660,22 @@ public final class JooptickImpExecutor {
     if (taskClaimResult != taskClaimAttempted) {
       return Optional.empty();
     }
+    logger.atInfo().log(
+        "%s seemingly claimed task %s: %s",
+        Thread.currentThread().getName(), taskClaimResult.request().id(), taskToClaimMaybe);
     // we got it
     ImpTask task =
         taskClaimAttempted.withImpState(
             taskClaimAttempted
                 .impState()
                 .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.IN_PROGRESS));
-    // if our reasoning above was correct, it should be totally impossible for this replace to
-    // fail. this thread claimed the task. it should be the only one who could do so. the only
-    // way this might have failed is if there is a bug somewhere *else*. which is possible...
+    // if our reasoning above was correct, the only way it's possible for the replace below to fail
+    // is if we missed our chance and another worker thread managed to update the task's state.
     boolean replaced = taskState.compareAndSet(taskClaimResult, task);
     if (!replaced) {
-      // this really should absolutely never happen, I'm not coding around it until I see a
-      // problem. fingers crossed L O L YOLO MAGA
+      logger.atSevere().log(
+          "%s claim attempt got clobbered, probably by %s",
+          Thread.currentThread().getName(), taskState.getLastMutator(), task.request().id());
       throw new RuntimeException(
           "%s updated task %s to in-progress, but overwrote something! shouldn't have happened"
               .formatted(Thread.currentThread().getName(), task.request().id()));
@@ -799,8 +805,8 @@ public final class JooptickImpExecutor {
             "timeout signaler");
     signaler.setDaemon(true);
     signaler.start();
-    enqueue(target, lastState, hasPastImp, timeout);
     try {
+      enqueue(target, lastState, hasPastImp, timeout);
       finished.await();
       while (clock.rightNow().isBefore(timeout)
           && !stateToPersistByRequest.get(target).persisted()) {
@@ -816,7 +822,8 @@ public final class JooptickImpExecutor {
     return Optional.ofNullable(lastPersisted.get());
   }
 
-  private void enqueue(ImpSpec request, ImpState state, boolean hasPastImp, Instant timeout) {
+  private void enqueue(ImpSpec request, ImpState state, boolean hasPastImp, Instant timeout)
+      throws InterruptedException {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
     // rate-limiting Hostfully API key fetches at the Jooptick level instead of at the database
     // level means we have a race condition. such logic really should live inside Jooptick Ignite.

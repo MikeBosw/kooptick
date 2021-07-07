@@ -674,6 +674,22 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
                   .bind("kooptian_id", request.kooptian().id())
                   .execute());
     }
+
+    public void clearAttempts(Kooptian kooptian) {
+      jdbi.useHandle(
+          h -> {
+            h.createUpdate("""
+DELETE FROM import_refresh_history WHERE kooptian_id = :id
+""")
+                .bind("id", kooptian.id())
+                .execute();
+            h.createUpdate("""
+DELETE FROM import_refresh_request WHERE kooptian_id = :id
+""")
+                .bind("id", kooptian.id())
+                .execute();
+          });
+    }
   }
 
   public class DbOfKooptian {
@@ -821,7 +837,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
       // we simplify the reasoning if we know that only Jooptick Ignite and - in specific, limited
       // ways - the frontend are mutating attempts. never Jooptick Imp.
       checkState(
-          JooptickFlagz.IGNITE.get() || env == Env.TEST,
+          JooptickFlagz.IGNITE.get() || env == Env.TEST || app == App.CLI_TOOL,
           "can only update attempts from Jooptick Ignite");
       checkArgument(update.from().request().kooptian().equals(kooptian));
       checkArgument(update.from().request().vendor() == Vendor.HOSTFULLY);
@@ -1695,7 +1711,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
     }
 
     public void deleteAttemptIfPresent(ImpAttempt attempt) {
-      checkArgument(attempt.request().kooptian().equals(kooptian));
+      deleteAttemptIfPresent(attempt.request());
+    }
+
+    public void deleteAttemptIfPresent(ImpAttempt.Request request) {
+      checkArgument(request.kooptian().equals(kooptian));
+      logger.atInfo().log(
+          "deleting attempt (if present) for %s: %s", request.kooptian(), request.requestId());
       useLock(
           () ->
               jdbi.useHandle(
@@ -1703,7 +1725,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       h.createUpdate("""
 DELETE FROM import_refresh_request WHERE id = :id
 """)
-                          .bind("id", attempt.request().requestId().value())
+                          .bind("id", request.requestId().value())
                           .execute()));
     }
 
