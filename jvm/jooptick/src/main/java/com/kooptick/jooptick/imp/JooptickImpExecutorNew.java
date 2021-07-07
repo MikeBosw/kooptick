@@ -4,6 +4,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
@@ -14,7 +16,12 @@ import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.imp.ImpTask;
+import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
+import com.kooptick.jooptick.entity.imp.ImpTasklet;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.worthworth.scaffold.common.alert.admin.entity.AdminAlertSender;
+import com.worthworth.scaffold.common.alert.admin.entity.Alert;
 import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.thread.IrreversibleCondition;
 import com.worthworth.scaffold.common.thread.Threads;
@@ -41,10 +48,12 @@ final class JooptickImpExecutorNew {
 
   private final Ktdb db;
   private final WallClock clock;
+  private final AdminAlertSender adminNotifier;
+  private final ImpStepperMultiVendor stepper;
   private final BlockingQueue<ImpEvent> events;
   private final IrreversibleCondition markedCompleteInDb;
-  private final AtomicReference<ImpState> currentState;
-  private final AtomicReference<ImpState> persistedState;
+  private final AtomicReference<ImpTask> currentState;
+  private final AtomicReference<ImpTask> persistedState;
   private final AtomicReference<Kooptian> kooptian;
   private final ScheduledExecutorService dbWriter;
   private final ExecutorService mutator;
@@ -53,9 +62,12 @@ final class JooptickImpExecutorNew {
   private final AtomicBoolean started;
 
   @Inject
-  JooptickImpExecutorNew(Ktdb db, WallClock clock) {
+  JooptickImpExecutorNew(
+      Ktdb db, WallClock clock, AdminAlertSender adminNotifier, ImpStepperMultiVendor stepper) {
     this.db = db;
     this.clock = clock;
+    this.adminNotifier = adminNotifier;
+    this.stepper = stepper;
     events = new LinkedBlockingQueue<>();
     markedCompleteInDb = new IrreversibleCondition("marked complete in DB");
     currentState = new AtomicReference<>();
@@ -93,8 +105,10 @@ final class JooptickImpExecutorNew {
 
   public void start() {
     checkState(started.compareAndSet(false, true), "already started");
-    runTaskToCompletion();
-    persistContinually();
+    everyLoop.add(mutator.submit(this::runTaskToCompletion));
+    everyLoop.add(
+        dbWriter.scheduleWithFixedDelay(
+            this::persistOnceIfNecessary, 0, 500, TimeUnit.MILLISECONDS));
     logger.atInfo().log("initialized");
   }
 
@@ -110,37 +124,85 @@ final class JooptickImpExecutorNew {
   }
 
   private void runTaskToCompletion() {
+    while (true) {
+      ImpEvent event;
+      try {
+        event = events.take();
+      } catch (InterruptedException e) {
+        logger.atInfo().log(
+            "exiting %s loop because interruption requested", Thread.currentThread().getName());
+        Thread.currentThread().interrupt();
+        break;
+      }
+      try {
+        if (event instanceof ImpTaskInit init) {
+          ImpTask task =
+              new ImpTask(
+                  init.target(),
+                  init.impState(),
+                  init.target().kooptian().usernameOfClonee().isPresent()
+                      ? VendorFetchHint.SKIP_FETCH
+                      : VendorFetchHint.WITH_FETCH);
+          checkState(
+              currentState.compareAndSet(null, task),
+              "tried to init imp more than once; attempted to set state to: %s",
+              task);
+          spawn(stepper.getNextSteps(currentState.get()));
+        }
+      } catch (Exception e) {
+        Alert.builder()
+            .about(
+                "error when running import for %s",
+                Optional.ofNullable(kooptian.get())
+                    .map(Kooptian::toString)
+                    .orElse("unknown Kooptian"))
+            .saying(
+                "error msg: %s, stack trace: %s",
+                e.getMessage(), Throwables.getStackTraceAsString(e))
+            .send(adminNotifier);
+      }
+    }
+  }
+
+  private void spawn(ImmutableList<ImpTasklet> tasklets) {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
 
-  private void persistContinually() {
-    dbWriter.scheduleWithFixedDelay(this::persistOnceIfNecessary, 0, 500, TimeUnit.MILLISECONDS);
-  }
-
   private void persistOnceIfNecessary() {
-    ImpState state = currentState.get();
-    if (state == null) {
+    ImpTask task = currentState.get();
+    ImpState current = Optional.ofNullable(task).map(ImpTask::impState).orElse(null);
+    if (current == null) {
       return;
     }
     Kooptian kooptian = checkNotNull(this.kooptian.get(), "null kooptian, yet non-null imp state");
-    if (persistedState.get() != null && persistedState.get().version() >= state.version()) {
-      if (persistedState.get().version() > state.version()) {
-        logger.atSevere().log("local state was updated from higher version to lower version");
+    ImpState persisted =
+        Optional.ofNullable(this.persistedState.get()).map(ImpTask::impState).orElse(null);
+    if (persisted != null && persisted.version() >= current.version()) {
+      if (persisted.version() > current.version()) {
+        // we persisted a state that got... reverted?
+        Alert.builder()
+            .about("imp state was updated from higher version to lower version! %s", kooptian)
+            .saying("persisted=%s, local=%s", this.persistedState, currentState)
+            .send(adminNotifier);
+        logger.atSevere().log("local state was updated from higher version to lower version!");
       }
       return;
     }
     try {
-      db.of(kooptian).updateImp(state);
-      persistedState.updateAndGet(
+      db.of(kooptian).updateImp(current);
+      this.persistedState.updateAndGet(
           (otherState) -> {
-            if (otherState != null && otherState.version() > state.version()) {
+            if (otherState != null && otherState.impState().version() > current.version()) {
               logger.atSevere().log("it seems like more than one thread is persisting state!");
             }
-            return state;
+            return task;
           });
+      if (current.status() == ImpStatus.TERMINATED) {
+        markedCompleteInDb.trigger();
+      }
     } catch (Exception exception) {
       logger.atSevere().withCause(exception).log(
-          "unable to persist %s to ktdb, pausing for 5s; will keep trying", state);
+          "unable to persist %s to ktdb, pausing for 5s; will keep trying", current);
       Threads.sleepInterruptibly(Duration.ofSeconds(5));
     }
   }
@@ -245,7 +307,7 @@ final class JooptickImpExecutorNew {
       ImpSpec target, ImpState impState, boolean hasPastImp, Instant timeout) {
     events.add(new ImpTaskInit(target, impState, hasPastImp, timeout));
     markedCompleteInDb.awaitInterruptibly();
-    return Optional.ofNullable(currentState.get());
+    return Optional.ofNullable(currentState.get()).map(ImpTask::impState);
   }
 
   interface ImpEvent {}
