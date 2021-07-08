@@ -4,12 +4,6 @@ trim() {
   sed 's/^[ ]*//;s/[ ]*$//' "$@"
 }
 
-if [ "$(whoami)" = "rootless" ]; then
-  export XDG_RUNTIME_DIR=/home/rootless/.docker/run
-  export PATH=/home/rootless/bin:"${PATH}"
-  export DOCKER_HOST=unix:///home/rootless/.docker/run/docker.sock
-fi
-
 alias docker-test='docker-compose -p kt-test -f infra/docker-compose.yml --env-file=infra/test.env'
 alias docker-dev='docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env'
 alias docker-prod='docker-compose -p kt-prod -f infra/docker-compose.yml --env-file=infra/prod.env'
