@@ -32,7 +32,8 @@ const Announce: React.FunctionComponent<{
   onClose: MouseEventHandler
   title: string
   warning?: boolean
-}> = ({ title, children, open, onClose, warning }) => {
+  closeButtonText?: string
+}> = ({ title, children, open, onClose, warning, closeButtonText }) => {
   const classes = useStyles()
   return (
     <div>
@@ -65,7 +66,7 @@ const Announce: React.FunctionComponent<{
             <span />
             <Gh>
               <ContainedTextButton color={"primary"} onClick={onClose}>
-                Close
+                {closeButtonText || "Close"}
               </ContainedTextButton>
             </Gh>
             <span />

@@ -30,15 +30,19 @@ type KtLinkProps = {
   loading?: boolean
   color?: "primary" | "secondary"
   style?: CSSProperties
+  newTab?: boolean
+  doNotPreventDefault?: boolean
 }
 
 export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   href,
   onClick,
+  doNotPreventDefault,
   children,
   color,
   loading,
   style,
+  newTab,
 }) => {
   const classes = useStyles()
   const className = loading
@@ -52,7 +56,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
       // do not let Next change the current page's location. (stop propagation.)
       evt.stopPropagation()
       return
-    } else if (onClick) {
+    } else if (onClick && !doNotPreventDefault) {
       // in this case, the Kooptian is doing a vanilla click, in which case Next should control it
       // ...and the browser should not. (prevent default.)
       evt.preventDefault()
@@ -70,6 +74,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
           color={color || "primary"}
           className={className}
           href={href}
+          target={newTab ? "_blank" : undefined}
         >
           {children}
         </MuiLink>

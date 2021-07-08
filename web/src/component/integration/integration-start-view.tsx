@@ -8,12 +8,40 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  Collapse,
+  FormHelperText,
   Grid,
   TextField,
   Typography,
 } from "@material-ui/core"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
+import { KtLink } from "../kt-link"
+import Announce from "../announce/announce"
+import Gv from "../grid/gv"
+
+const ApiKeyHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) => {
+  return (
+    <Gv>
+      <Typography>Your API key appears on the Agency Settings page within Hostfully.</Typography>
+      <Typography>
+        To go there now,{" "}
+        <KtLink
+          doNotPreventDefault
+          onClick={hide}
+          newTab
+          href={"https://platform.hostfully.com/agency.jsp"}
+        >
+          click here
+        </KtLink>
+        .
+      </Typography>
+      <FormHelperText>
+        If the page fails to open, try visiting: https://platform.hostfully.com/agency.jsp
+      </FormHelperText>
+    </Gv>
+  )
+}
 
 export const IntegrationStartView: React.FunctionComponent<{
   onStart: () => void
@@ -31,6 +59,9 @@ export const IntegrationStartView: React.FunctionComponent<{
   const [requestInFlight, setRequestInFlight] = useState(false)
   const createImportRequest = useCreateImportRequest()
   const [apiKey, setApiKey] = useState("")
+  const [showApiKeyHelper, setShowApiKeyHelper] = useState(false)
+  // indicates that we should offer the API key helper pop-up
+  const [apiKeyConfusion, setApiKeyConfusion] = useState(false)
   // helper text to display to the user
   const [apiKeyError, setApiKeyError] = useState("")
   // clear any error messages 7 seconds after they've been displayed
@@ -40,7 +71,14 @@ export const IntegrationStartView: React.FunctionComponent<{
     }, 7000)
     return () => clearTimeout(timeout)
   }, [apiKeyError])
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setApiKeyConfusion(true)
+    }, 5000)
+    return () => clearTimeout(timeout)
+  })
 
+  const validApiKey = apiKey.match(/^[a-zA-Z0-9]+$/) && apiKey.length > 10
   const onClick = () => {
     if (!apiKey) {
       setApiKeyError("Please enter your Hostfully API key here to continue.")
@@ -73,6 +111,22 @@ export const IntegrationStartView: React.FunctionComponent<{
           <p />
           <Typography>To get started, just enter your Hostfully API key.</Typography>
           <p />
+          <Collapse in={apiKeyConfusion}>
+            <KtLink onClick={() => setShowApiKeyHelper(true)} href={"#"}>
+              How do I look up my API key?
+            </KtLink>
+            <p />
+          </Collapse>
+          <Announce
+            open={showApiKeyHelper}
+            onClose={() => {
+              setShowApiKeyHelper(false)
+            }}
+            title={"Where is my API key?"}
+            closeButtonText={"Back"}
+          >
+            <ApiKeyHelper hide={() => setShowApiKeyHelper(false)} />
+          </Announce>
         </div>
         <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
           <Grid item>
@@ -80,7 +134,12 @@ export const IntegrationStartView: React.FunctionComponent<{
               value={apiKey}
               onChange={(e) => {
                 const value = e.target.value
-                setApiKeyError("")
+                if (value.indexOf("-") >= 0) {
+                  setApiKeyError("This looks like a UID, not an API key.")
+                  setApiKeyConfusion(true)
+                } else {
+                  setApiKeyError("")
+                }
                 setApiKey(value.replace(" ", ""))
               }}
               autoFocus
@@ -98,7 +157,7 @@ export const IntegrationStartView: React.FunctionComponent<{
             <Button
               color={"primary"}
               variant={"contained"}
-              disabled={requestInFlight}
+              disabled={requestInFlight || !validApiKey}
               onClick={onClick}
             >
               Import
