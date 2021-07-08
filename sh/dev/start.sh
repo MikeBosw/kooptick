@@ -39,6 +39,9 @@ sh_import common/run/run_svc
 
 if [ "${FE}" = "yes" ]; then
   # start the slow motherfucker first
+  if [ ! -f "${REPO}/web/.env.local" ]; then
+    cp "${REPO}/web/.env.local.dev" "${REPO}/web/.env.local"
+  fi
   run_svc fe dev 3000 npm --prefix web run dev || true
 fi
 
