@@ -74,7 +74,7 @@ export const IntegrationStartView: React.FunctionComponent<{
   useEffect(() => {
     const timeout = setTimeout(() => {
       setApiKeyConfusion(true)
-    }, 5000)
+    }, 3000)
     return () => clearTimeout(timeout)
   })
 
