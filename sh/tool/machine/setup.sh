@@ -90,7 +90,6 @@ prepare_docker_rootless() {
   sudo systemctl stop docker
   # disable default docker launch
   sudo systemctl disable docker
-  echo manual | sudo tee /etc/init/docker.override
   # make it possible to ssh in as this user; somehow, we cannot install rootless docker without
   # sshing as the rootless user, per https://unix.stackexchange.com/questions/587674/
   sudo -u rootless mkdir -p /home/rootless/.ssh
@@ -105,7 +104,7 @@ prepare_docker_rootless() {
   # because I can't figure out how to interact with rootless docker non-interactively
   sudo apt-get install -y expect
   # to allow ports < 1024 (in particular, 443 and 80)
-  sudo setcap cap_net_bind_service=ep /home/rootless/bin/rootlesskit
+  sudo setcap cap_net_bind_service=ep "$(which rootlesskit)"
 }
 
 

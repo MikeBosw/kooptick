@@ -28,6 +28,10 @@ setup_git_ssh() {
 }
 
 install_git_repo() {
+  status=$(ssh "${MACHINE}" '(ls ./kooptick/.git >/dev/null 2>&1 && echo present) || echo absent')
+  if [ "${status}" = "present" ]; then
+    return
+  fi
   ssh "${MACHINE}" 'git config --global user.email $(whoami)@kooptick.com'
   ssh "${MACHINE}" 'git config --global user.name $(whoami)@kooptick.com'
   ssh "${MACHINE}" sudo apt-get install -y git
