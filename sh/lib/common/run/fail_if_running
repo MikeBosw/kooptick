@@ -10,6 +10,7 @@ fail_if_running() {
   ALIVE_PORT=""
   ON_PORT=""
   TARGET_PID=""
+  mkdir -p "${LOGS}"
   if [ -e "${LOGS}/${APP}.pid" ]; then
     TARGET_PID=$(cat "${LOGS}/${APP}.pid" | trim)
   fi

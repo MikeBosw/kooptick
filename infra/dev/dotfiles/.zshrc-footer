@@ -4,6 +4,10 @@ trim() {
   sed 's/^[ ]*//;s/[ ]*$//' "$@"
 }
 
+if [ "$(whoami)" = "rootless" ] ; then
+  export DOCKER_HOST=unix:///run/user/1002/docker.sock
+fi
+
 alias docker-test='docker-compose -p kt-test -f infra/docker-compose.yml --env-file=infra/test.env'
 alias docker-dev='docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env'
 alias docker-prod='docker-compose -p kt-prod -f infra/docker-compose.yml --env-file=infra/prod.env'

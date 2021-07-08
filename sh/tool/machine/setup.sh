@@ -19,6 +19,14 @@ install_if_missing() {
     (apt_update && sudo apt-get install -y "$2")
 }
 
+install_psql() {
+  sudo apt -y install vim bash-completion wget
+  wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+  echo "deb http://apt.postgresql.org/pub/repos/apt/ `lsb_release -cs`-pgdg main" |sudo tee  /etc/apt/sources.list.d/pgdg.list
+  sudo apt update
+  sudo apt install postgresql-client-13
+}
+
 install_dev_tools() {
   install_if_missing git git
   install_if_missing tmux tmux
@@ -34,11 +42,12 @@ install_dev_tools() {
   if [ -e ~/.oh-my-zsh ]; then
     echo "oh-my-zsh already installed; not installing"
   else
+    mkdir -p bin
     curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh \
-      -o ~/install-oh-my-zsh.sh
-    chmod +x ~/install-oh-my-zsh.sh
-    (cd ~ && ~/install-oh-my-zsh.sh) ||
-      echo "oh-my-zsh can only be installed manually; run ~/install-oh-my-zsh.sh"
+      -o ~/bin/install-oh-my-zsh.sh
+    chmod +x ~/bin/install-oh-my-zsh.sh
+    (cd ~ && ~/bin/install-oh-my-zsh.sh) ||
+      echo "oh-my-zsh can only be installed manually; run ~/bin/install-oh-my-zsh.sh"
   fi
   if [ -e ~/.zshrc-footer ]; then
     HAS_ZSHRC_FOOTER=$(grep "trim()" ~/.zshrc || echo "")
