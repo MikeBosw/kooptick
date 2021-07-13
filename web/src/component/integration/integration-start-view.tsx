@@ -24,8 +24,9 @@ const ApiKeyHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) =
   return (
     <Gv>
       <Typography>Your API key appears on the Agency Settings page within Hostfully.</Typography>
+      <Typography>To go there now, first sign in to Hostfully in another tab.</Typography>
       <Typography>
-        To go there now,{" "}
+        Then{" "}
         <KtLink
           doNotPreventDefault
           onClick={hide}
