@@ -3,7 +3,7 @@ package com.kooptick.jooptick.imp;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.truth.Truth.assertThat;
-import static com.kooptick.jooptick.imp.JooptickImpExecutor.createFailureNotificationKey;
+import static com.kooptick.jooptick.imp.JooptickImpExecutorNew.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
