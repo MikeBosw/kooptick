@@ -307,6 +307,12 @@ const SignedOutElement: React.FunctionComponent = () => {
           >
             Brand your invoices for PDF download.
           </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={descriptionClass}
+          >
+            Send out emails right from the app.
+          </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
         <div
