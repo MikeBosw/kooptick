@@ -17,10 +17,11 @@ trap on_term TERM
 # ctrl-c
 trap on_int INT
 
+export DB_PASS
+
 if [ "${ENV:-}" = "dev" ] ; then
   java --enable-preview -jar /usr/src/app/jooptick.jar \
     --db_host="${DB_HOST}" \
-    --db_pass="${DB_PASS}" \
     --env=DEV \
     --hostfully_recording_dir=/usr/src/app/cache/hostfully \
     --fall_back_to_real_http \
@@ -33,7 +34,6 @@ if [ "${ENV:-}" = "dev" ] ; then
 else
   java --enable-preview -jar /usr/src/app/jooptick.jar \
     --db_host="${DB_HOST}" \
-    --db_pass="${DB_PASS}" \
     --ignite="${IGNITE:-false}" \
     --jooptick_url='https://jooptick-gcr-6ttnw25r3q-uc.a.run.app/api/v1/' \
     "$@" &

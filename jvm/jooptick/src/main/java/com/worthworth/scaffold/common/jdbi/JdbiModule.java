@@ -25,8 +25,7 @@ public final class JdbiModule extends AbstractModule {
   @FlagInfo(name = "db_user", altName = "database_user", help = "the database user")
   private static final Flag<String> DB_USER = Flagz.valueOf("postgres");
 
-  @FlagInfo(name = "db_pass", altName = "database_pass", help = "the database password")
-  private static final Flag<String> DB_PASS = Flagz.valueOf("");
+  private static final String DB_PASS = Strings.nullToEmpty(System.getenv("DB_PASS"));
 
   @FlagInfo(name = "db_host", altName = "database_host", help = "the database host")
   private static final Flag<String> DB_HOST = Flagz.valueOf("ktdb");
@@ -42,7 +41,7 @@ public final class JdbiModule extends AbstractModule {
         "jdbc:postgresql://%s:%d/%s?reWriteBatchedInserts=true"
             .formatted(DB_HOST.get(), port, DB_DATABASE.get());
     logger.atInfo().log("connecting to %s", url);
-    Jdbi jdbi = Jdbi.create(url, DB_USER.get(), DB_PASS.get());
+    Jdbi jdbi = Jdbi.create(url, DB_USER.get(), DB_PASS);
     jdbi.installPlugin(new Gson2Plugin());
     jdbi.installPlugin(new PostgresPlugin());
     jdbi.getConfig(Gson2Config.class).setGson(gson);
