@@ -76,7 +76,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   useEffect(() => {
     // TODO: remove this effect once alert fxnality has been confirmed
     const t = setTimeout(() => {
-      if (Cookies.get("should_fail_fakely") === "true") {
+      if (Cookies.get("should-fail-fakely") === "true") {
         setFakeFailure(true)
       }
     }, 10000)

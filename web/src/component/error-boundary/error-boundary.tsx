@@ -72,25 +72,42 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     if (error === undefined) {
       return children
     }
+    const { message, stack, name } = error
+    const reportPendingOrOk = !reported || reported === "success"
     return (
       <Gv spread>
+        <p />
         <Gh>
           <Typography variant={"h4"}>Sorry! Something went wrong.</Typography>
         </Gh>
+        {reportPendingOrOk && <p />}
+        {reportPendingOrOk && (
+          <Gh>
+            <Typography variant={"h5"}>
+              {!reported ? "Notifying Kooptick support..." : "Kooptick has been notified."}
+            </Typography>
+          </Gh>
+        )}
         <p />
         <Gh>
-          <Typography variant={"h5"}>
-            {!reported
-              ? "Notifying Kooptick support..."
-              : reported === "success"
-                ? "Kooptick has been notified."
-                : ""}
-          </Typography>
+          {reported !== "failure" ? (
+            <Typography>If the problem keeps happening, please email help@kooptick.com.</Typography>
+          ) : (
+            <Typography>Please email the following info to help@kooptick.com.</Typography>
+          )}
         </Gh>
-        <p />
-        <Gh>
-          <Typography>If the problem keeps happening, please email help@kooptick.com.</Typography>
-        </Gh>
+        {reported === "failure" && <p />}
+        {reported === "failure" && (
+          <Gh>
+            <Typography>It looks crazy, but it helps us get to the bottom of the issue.</Typography>
+          </Gh>
+        )}
+        {reported === "failure" && <p />}
+        {reported === "failure" && (
+          <Gh>
+            <Typography variant={"caption"}>{JSON.stringify({ message, name, stack })}</Typography>
+          </Gh>
+        )}
       </Gv>
     )
   }
