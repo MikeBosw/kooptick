@@ -21,6 +21,7 @@ import { TermsOfService } from "../pages/terms_of_service"
 import Announce from "./announce/announce"
 import { PrivacyPolicy } from "../pages/privacy"
 import { Routes } from "../lib/route/route"
+import ErrorBoundary from "./error-boundary/error-boundary"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -181,6 +182,7 @@ const Main: React.FunctionComponent<{
   showLoadingOverlay: boolean
 }> = ({ header, signOutButton, footerText, noControls, showLoadingOverlay, children }) => {
   const classes = useStyles()
+  const { ktg, kooptian } = useAuth()
   const [showTos, setShowTos] = useState(false)
   const [showPrivacy, setShowPrivacy] = useState(false)
   return (
@@ -255,7 +257,11 @@ const Main: React.FunctionComponent<{
             >
               <Grid item>
                 <Grid container direction={"column"} spacing={0}>
-                  <Grid item>{children}</Grid>
+                  <Grid item>
+                    <ErrorBoundary ktg={ktg} kooptian={kooptian}>
+                      {children}
+                    </ErrorBoundary>
+                  </Grid>
                 </Grid>
               </Grid>
             </Grid>

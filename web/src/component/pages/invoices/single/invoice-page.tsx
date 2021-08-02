@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, Collapse, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import {
@@ -34,6 +34,7 @@ import { getBooking } from "../../../../lib/ktg/ktg-invoice"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
+import { Cookies } from "../../../../lib/cookies"
 
 Arrays.extend()
 
@@ -62,6 +63,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   // this state exists purely for cosmetic reasons - prevents a size flickering.
   const [bookingToEditInView, setBookingToEditInView] = useState<string>()
   const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
+  const [fakeFailure, setFakeFailure] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data } = useInvoiceStreamOf(id)
@@ -71,6 +73,15 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", bookingUpdateInProgress, [
     bookingUpdateInProgress,
   ])
+  useEffect(() => {
+    // TODO: remove this effect once alert fxnality has been confirmed
+    const t = setTimeout(() => {
+      if (Cookies.get("should_fail_fakely") === "true") {
+        setFakeFailure(true)
+      }
+    }, 10000)
+    return () => clearTimeout(t)
+  })
 
   if (!defaultBookingValuation) {
     return <span />
@@ -127,6 +138,10 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
         setBookingToEditInView(custom.id)
       })
       .finally(() => setBookingUpdateInProgress(false))
+  }
+
+  if (fakeFailure) {
+    throw new Error("failing fakely")
   }
 
   return (
