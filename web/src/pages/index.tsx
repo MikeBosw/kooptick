@@ -271,6 +271,12 @@ const SignedOutElement: React.FunctionComponent = () => {
           >
             Compute invoice amounts automatically.
           </div>
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={descriptionClass}
+          >
+            Eliminate manual error.
+          </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
         <div
