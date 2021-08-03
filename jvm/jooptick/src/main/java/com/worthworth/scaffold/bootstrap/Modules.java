@@ -22,6 +22,7 @@ import com.worthworth.scaffold.common.EnvModule;
 import com.worthworth.scaffold.common.EnvVarz;
 import com.worthworth.scaffold.common.alert.admin.AdminNotifierModule;
 import com.worthworth.scaffold.common.bus.EventBusModule;
+import com.worthworth.scaffold.common.email.EmailModule;
 import com.worthworth.scaffold.common.http.HttpModule;
 import com.worthworth.scaffold.common.id.IdModule;
 import com.worthworth.scaffold.common.jdbi.JdbiModule;
@@ -92,6 +93,7 @@ public final class Modules {
         new EchoServiceModule(),
         new ImpModule(),
         new HostfullyIntegrationModule(),
+        new EmailModule(),
         endpointModule,
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()

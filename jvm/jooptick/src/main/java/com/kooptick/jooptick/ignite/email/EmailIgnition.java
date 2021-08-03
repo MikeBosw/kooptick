@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.ignite.email;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -11,12 +12,14 @@ import com.kooptick.jooptick.service.pdf.PdfService;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.email.EmailTransport;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import javax.activation.DataHandler;
 import javax.activation.DataSource;
 import javax.inject.Inject;
@@ -28,7 +31,6 @@ import javax.mail.MessagingException;
 import javax.mail.Multipart;
 import javax.mail.PasswordAuthentication;
 import javax.mail.Session;
-import javax.mail.Transport;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeBodyPart;
@@ -38,16 +40,24 @@ import javax.mail.util.ByteArrayDataSource;
 
 @Singleton
 final class EmailIgnition {
+
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final String USERNAME = "service@kooptick.com";
   private static final AtomicReference<String> PASSWORD = new AtomicReference<>();
   private final PdfService pdfService;
+  private final EmailTransport transport;
   private final Env env;
 
   @Inject
-  EmailIgnition(PdfService pdfService, Env env) {
-    PASSWORD.compareAndSet(null, getPasswordFromEnv(env));
+  EmailIgnition(
+      PdfService pdfService,
+      EmailTransport transport,
+      Env env,
+      Optional<Supplier<String>> getPassword) {
+    PASSWORD.compareAndSet(
+        null, getPassword.map(Supplier::get).orElseGet(() -> getPasswordFromEnv(env)));
     this.pdfService = pdfService;
+    this.transport = transport;
     this.env = env;
   }
 
@@ -122,18 +132,7 @@ final class EmailIgnition {
           Message.RecipientType.BCC, new InternetAddress(email.kooptian().username()));
       message.setSubject(email.invoiceName());
       MimeBodyPart mimeBodyPart = new MimeBodyPart();
-      mimeBodyPart.setContent(
-          """
-             <p>%s,</p>
-             <p>Please find the attached invoice from %s.</p>
-             <p>Thank you!</p>
-              """
-              .formatted(
-                  email.recipientFirstName().isBlank()
-                      ? "Greetings"
-                      : "Dear %s".formatted(email.recipientFirstName()),
-                  email.kooptian().username()),
-          "text/html");
+      mimeBodyPart.setContent(createBody(email), "text/html");
       Multipart multipart = new MimeMultipart();
       multipart.addBodyPart(mimeBodyPart);
       // now generate and attach the PDF
@@ -148,9 +147,23 @@ final class EmailIgnition {
       // now we should have both the message body and the PDF attachment ready
       message.setContent(multipart);
       logger.atInfo().log("sending %s", email);
-      Transport.send(message);
+      transport.send(message);
     } catch (MessagingException | IOException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  @VisibleForTesting
+  static String createBody(InvoiceEmail email) {
+    return """
+        <p>%s,</p>
+        <p>Please find the attached invoice from %s.</p>
+        <p>Thank you!</p>
+         """
+        .formatted(
+            email.recipientFirstName().isBlank()
+                ? "Greetings"
+                : "Dear %s".formatted(email.recipientFirstName()),
+            email.kooptian().username());
   }
 }
