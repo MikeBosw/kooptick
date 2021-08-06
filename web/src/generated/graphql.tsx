@@ -11351,6 +11351,7 @@ export type KooptianEvent = {
   readonly topic: Scalars["String"]
   readonly when_observed: Scalars["timestamptz"]
   readonly when_persisted: Scalars["timestamptz"]
+  readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
 /**
@@ -11442,6 +11443,7 @@ export type KooptianEventBoolExp = {
   readonly topic?: Maybe<StringComparisonExp>
   readonly when_observed?: Maybe<TimestamptzComparisonExp>
   readonly when_persisted?: Maybe<TimestamptzComparisonExp>
+  readonly when_reported?: Maybe<TimestamptzComparisonExp>
 }
 
 /** unique or primary key constraints on table "kooptian_event" */
@@ -11480,6 +11482,7 @@ export type KooptianEventInsertInput = {
   readonly topic?: Maybe<Scalars["String"]>
   readonly when_observed?: Maybe<Scalars["timestamptz"]>
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate max on columns */
@@ -11491,6 +11494,7 @@ export type KooptianEventMaxFields = {
   readonly topic?: Maybe<Scalars["String"]>
   readonly when_observed?: Maybe<Scalars["timestamptz"]>
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
 /** order by max() on columns of table "kooptian_event" */
@@ -11501,6 +11505,7 @@ export type KooptianEventMaxOrderBy = {
   readonly topic?: Maybe<OrderBy>
   readonly when_observed?: Maybe<OrderBy>
   readonly when_persisted?: Maybe<OrderBy>
+  readonly when_reported?: Maybe<OrderBy>
 }
 
 /** aggregate min on columns */
@@ -11512,6 +11517,7 @@ export type KooptianEventMinFields = {
   readonly topic?: Maybe<Scalars["String"]>
   readonly when_observed?: Maybe<Scalars["timestamptz"]>
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
 /** order by min() on columns of table "kooptian_event" */
@@ -11522,6 +11528,7 @@ export type KooptianEventMinOrderBy = {
   readonly topic?: Maybe<OrderBy>
   readonly when_observed?: Maybe<OrderBy>
   readonly when_persisted?: Maybe<OrderBy>
+  readonly when_reported?: Maybe<OrderBy>
 }
 
 /** response of any mutation on the table "kooptian_event" */
@@ -11556,6 +11563,7 @@ export type KooptianEventOrderBy = {
   readonly topic?: Maybe<OrderBy>
   readonly when_observed?: Maybe<OrderBy>
   readonly when_persisted?: Maybe<OrderBy>
+  readonly when_reported?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: "kooptian_event" */
@@ -11584,6 +11592,8 @@ export enum KooptianEventSelectColumn {
   WhenObserved = "when_observed",
   /** column name */
   WhenPersisted = "when_persisted",
+  /** column name */
+  WhenReported = "when_reported",
 }
 
 /** input type for updating data in table "kooptian_event" */
@@ -11595,6 +11605,7 @@ export type KooptianEventSetInput = {
   readonly topic?: Maybe<Scalars["String"]>
   readonly when_observed?: Maybe<Scalars["timestamptz"]>
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate stddev on columns */
@@ -11657,6 +11668,8 @@ export enum KooptianEventUpdateColumn {
   WhenObserved = "when_observed",
   /** column name */
   WhenPersisted = "when_persisted",
+  /** column name */
+  WhenReported = "when_reported",
 }
 
 /** aggregate var_pop on columns */
