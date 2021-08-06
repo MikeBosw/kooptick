@@ -67,8 +67,7 @@ public final class EmailSender {
         Email.Attachment attachment = email.attachment().get();
         MimeBodyPart attachmentAsPart = new MimeBodyPart();
         attachmentAsPart.setDataHandler(new DataHandler(attachment.source()));
-        attachmentAsPart.setFileName(
-            attachment.fileName().replaceAll("[^a-zA-Z0-9 ]", "").replaceAll(" ", "-"));
+        attachmentAsPart.setFileName(attachment.fileName());
         multipart.addBodyPart(attachmentAsPart);
       }
       // now we should have both the message body and the PDF attachment ready

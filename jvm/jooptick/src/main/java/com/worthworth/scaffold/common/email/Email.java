@@ -40,7 +40,7 @@ public record Email(
 
   public record Attachment(DataSource source, String fileName, String mimeType) {
     public Attachment {
-      fileName = fileName.replaceAll("[^a-zA-Z0-9 ]", "").replaceAll(" ", "-");
+      fileName = fileName.replaceAll("[^a-zA-Z0-9 .]", "").replaceAll(" ", "-");
     }
   }
 
