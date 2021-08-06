@@ -3,12 +3,15 @@ package com.kooptick.jooptick.entity.email;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.email.Email;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.function.Function;
+import javax.mail.internet.AddressException;
 
 /**
  * I didn't bother to write checks on the full-args constructor because the database does enough
@@ -140,6 +143,29 @@ public record InvoiceEmail(
         pdfSpec,
         env,
         justification);
+  }
+
+  public Email toEmail(Optional<Email.Attachment> attachment) throws AddressException {
+    return new Email(
+        "\"info@booknola.com\" <service@kooptick.com>",
+        "info@booknola.com",
+        ImmutableList.of(recipient),
+        ImmutableList.of(),
+        ImmutableList.of("info@booknola.com"),
+        invoiceName,
+        createBody(),
+        attachment);
+  }
+
+  public String createBody() {
+    return """
+        <p>%s,</p>
+        <p>Please find the attached invoice from %s.</p>
+        <p>Thank you!</p>
+         """
+        .formatted(
+            recipientFirstName.isBlank() ? "Greetings" : "Dear %s".formatted(recipientFirstName),
+            kooptian.username());
   }
 
   public Update update(Function<InvoiceEmail, InvoiceEmail> update) {
