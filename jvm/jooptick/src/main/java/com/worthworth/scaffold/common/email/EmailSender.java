@@ -36,7 +36,7 @@ public final class EmailSender {
     props.put("mail.smtp.auth", true);
     props.put("mail.smtp.host", config.smtpServer());
     props.put("mail.smtp.localhost", config.localhost());
-    props.put("mail.smtp.port", config.smtpPort());
+    props.put("mail.smtp.port", String.valueOf(config.smtpPort()));
     props.put("mail.smtp.ssl.protocols", "TLSv1.2");
     props.put("mail.smtp.ssl.trust", config.smtpServer());
     props.put("mail.smtp.starttls.enable", "true");

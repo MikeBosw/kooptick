@@ -1,8 +1,8 @@
 package com.worthworth.scaffold.common.email;
 
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableList;
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import javax.activation.DataSource;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
@@ -10,9 +10,9 @@ import javax.mail.internet.InternetAddress;
 public record Email(
     String from,
     String replyTo,
-    ImmutableSet<InternetAddress> to,
-    ImmutableSet<InternetAddress> cc,
-    ImmutableSet<InternetAddress> bcc,
+    ImmutableList<InternetAddress> to,
+    ImmutableList<InternetAddress> cc,
+    ImmutableList<InternetAddress> bcc,
     String subject,
     String body,
     Optional<Attachment> attachment) {
@@ -20,9 +20,9 @@ public record Email(
   public Email(
       String from,
       String replyTo,
-      Set<String> to,
-      Set<String> cc,
-      Set<String> bcc,
+      List<String> to,
+      List<String> cc,
+      List<String> bcc,
       String subject,
       String body,
       Optional<Attachment> attachment)
@@ -44,9 +44,9 @@ public record Email(
     }
   }
 
-  private static ImmutableSet<InternetAddress> toInternetAddresses(Set<String> addresses)
+  private static ImmutableList<InternetAddress> toInternetAddresses(List<String> addresses)
       throws AddressException {
-    ImmutableSet.Builder<InternetAddress> addressBuilder = new ImmutableSet.Builder<>();
+    ImmutableList.Builder<InternetAddress> addressBuilder = new ImmutableList.Builder<>();
     for (String address : addresses) {
       addressBuilder.add(InternetAddress.parse(address));
     }

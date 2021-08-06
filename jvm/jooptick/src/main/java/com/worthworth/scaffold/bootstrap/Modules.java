@@ -13,6 +13,7 @@ import com.kooptick.jooptick.fooptick.endpoint.FooptickHttpModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
+import com.kooptick.jooptick.ignite.email.EmailConfigModule;
 import com.kooptick.jooptick.imp.ImpModule;
 import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
@@ -93,7 +94,7 @@ public final class Modules {
         new EchoServiceModule(),
         new ImpModule(),
         new HostfullyIntegrationModule(),
-        new EmailModule(),
+        new EmailConfigModule(),
         endpointModule,
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
@@ -114,6 +115,7 @@ public final class Modules {
         new AuthModule(),
         new HttpModule(),
         new ThreadModule(),
-        new EventBusModule());
+        new EventBusModule(),
+        new EmailModule());
   }
 }
