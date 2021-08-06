@@ -41,7 +41,7 @@ public final class EmailSender {
     props.put("mail.smtp.ssl.trust", config.smtpServer());
     props.put("mail.smtp.starttls.enable", "true");
     Session session =
-        Session.getInstance(
+        transport.createSession(
             props,
             new Authenticator() {
               @Override
