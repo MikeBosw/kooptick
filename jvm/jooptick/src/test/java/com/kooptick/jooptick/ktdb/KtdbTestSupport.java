@@ -37,6 +37,7 @@ public final class KtdbTestSupport {
           "hostfully_realty_revision",
           "hostfully_realty",
           "req_rep_history",
+          "kooptian_event",
           "kooptian_revision",
           "kooptian",
           "vendor_import_state",

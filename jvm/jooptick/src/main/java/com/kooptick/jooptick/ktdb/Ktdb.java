@@ -3,18 +3,21 @@ package com.kooptick.jooptick.ktdb;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableListMultimap.toImmutableListMultimap;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
@@ -23,6 +26,7 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
@@ -54,6 +58,7 @@ import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
+import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -76,6 +81,9 @@ import javax.inject.Singleton;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.generic.GenericType;
+import org.jdbi.v3.core.mapper.JoinRow;
+import org.jdbi.v3.core.mapper.JoinRowMapper;
+import org.jdbi.v3.core.mapper.reflect.ConstructorMapper;
 import org.jdbi.v3.core.result.RowView;
 import org.jdbi.v3.core.statement.PreparedBatch;
 import org.jdbi.v3.core.statement.Query;
@@ -139,6 +147,51 @@ public final class Ktdb {
 
   public ImmutableList<ImpAttempt> getImpAttempts() {
     return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
+  }
+
+  /** From oldest to most recent (ascending timestamp order). */
+  public ImmutableListMultimap<Kooptian, KooptianEvent> getUnreportedKooptianAlerts() {
+    record WhoWhat(Kooptian kooptian, KooptianEvent event) {}
+    return jdbi.withHandle(
+            h -> {
+              h.registerRowMapper(
+                  KooptianEvent.class,
+                  ConstructorMapper.of(KooptianEvent.class, "kooptian_event_"));
+              h.registerRowMapper(
+                  Kooptian.class, ConstructorMapper.of(Kooptian.class, "kooptian_"));
+              h.registerRowMapper(JoinRowMapper.forTypes(Kooptian.class, KooptianEvent.class));
+              h.registerColumnMapper(
+                  ImmutableJsonElement.class,
+                  (r, columnNumber, ctx) -> {
+                    Object object = r.getObject(columnNumber);
+                    gson.fromJson(object.toString(), JsonObject.class);
+                    return Json.parseImmutable(object.toString());
+                  });
+              return h
+                  .createQuery(
+                      """
+    SELECT
+      kooptian_event.id as kooptian_event_id,
+      kooptian_event.topic as kooptian_event_topic,
+      kooptian_event.detail as kooptian_event_detail,
+      kooptian_event.severity as kooptian_event_severity,
+      kooptian_event.when_observed as kooptian_event_when_observed,
+      kooptian_event.when_persisted as kooptian_event_when_persisted,
+      kooptian_event.when_reported as kooptian_event_when_reported,
+      kooptian.id as kooptian_id,
+      kooptian.username as kooptian_username,
+      kooptian.role as kooptian_role,
+      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone as kooptian_username_of_clonee
+    FROM kooptian_event
+    INNER JOIN kooptian ON kooptian_event.kooptian_id = kooptian.id
+    WHERE severity >= 2 AND when_reported IS NULL
+    ORDER BY when_observed
+          """)
+                  .mapTo(JoinRow.class)
+                  .stream()
+                  .map(r -> new WhoWhat(r.get(Kooptian.class), r.get(KooptianEvent.class)));
+            })
+        .collect(toImmutableListMultimap(WhoWhat::kooptian, WhoWhat::event));
   }
 
   /** Returns all emails requested that have either not yet been worked on or have not completed. */
@@ -730,6 +783,42 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
 
     public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
       return withLock(() -> Ktdb.this.getImpAttempt(request.requestId()));
+    }
+
+    public KooptianEvent getKooptianEvent(UUID eventId) {
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                  h ->
+                      h.registerRowMapper(
+                              KooptianEvent.class, ConstructorMapper.of(KooptianEvent.class, ""))
+                          .createQuery(
+                              """
+SELECT * FROM kooptian_event
+WHERE id = :event_id AND kooptian_id = :kooptian_id
+""")
+                          .bind("event_id", eventId)
+                          .bind("kooptian_id", kooptian.id())
+                          .mapTo(KooptianEvent.class)
+                          .one()));
+    }
+
+    public void upsertKooptianEvent(KooptianEvent event) {
+      useLock(
+          () ->
+              jdbi.useHandle(
+                  h ->
+                      h.createUpdate(
+                              """
+INSERT INTO kooptian_event (
+id, kooptian_id, topic, detail, severity, when_observed, when_persisted, when_reported
+) VALUES (
+:id, :kooptian_id, :topic, :detail::jsonb, :severity, :when_observed, :when_persisted, :when_reported
+) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
+""")
+                          .bindPojo(event)
+                          .bind("kooptian_id", kooptian.id())
+                          .execute()));
     }
 
     public void updateImp(ImpState newState) {

@@ -5,8 +5,10 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth8.assertThat;
+import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
@@ -16,6 +18,7 @@ import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
@@ -33,6 +36,7 @@ import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -43,6 +47,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class KtdbTest {
+
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final double LAT = 3.14;
   private static final double LNG = 1.59;
@@ -62,6 +67,9 @@ class KtdbTest {
     clock = injector.getInstance(FakeClock.class);
     k1db = ktdbAll.of(TestEntities.SOMEBODY);
     k2db = ktdbAll.of(TestEntities.SOMEBODY_ELSE);
+    if ("true".equals(System.getenv("NO_FAKE_DATA"))) {
+      return;
+    }
     jdbi.useHandle(
         h ->
             h.useTransaction(
@@ -80,6 +88,7 @@ class KtdbTest {
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_2);
                 }));
     ktdbAll.storeTimeZoneId(TIME_ZONE_ID, LAT, LNG);
+    k1db.upsertKooptianEvent(TestEntities.KOOPTIAN_EVENT);
   }
 
   @Test
@@ -126,7 +135,7 @@ class KtdbTest {
   @Test
   void updateEmails_success() {
     setUpInvoiceEmail();
-    InvoiceEmailId id = new InvoiceEmailId(TestEntities.UUID_0);
+    InvoiceEmailId id = new InvoiceEmailId(UUID_0);
     assertThat(k1db.getInvoiceEmail(id).orElseThrow().history().acks()).isEmpty();
     InvoiceEmail.Update update =
         k1db.getInvoiceEmail(id)
@@ -941,8 +950,36 @@ class KtdbTest {
         .containsExactlyElementsIn(ImmutableSet.of(new TimeZoneLatLng(TIME_ZONE_ID, LAT, LNG)));
   }
 
+  @Test
+  void getUnreportedKooptianAlerts_success() {
+    ImmutableListMultimap<Kooptian, KooptianEvent> alerts = ktdbAll.getUnreportedKooptianAlerts();
+    assertThat(alerts).isNotEmpty();
+  }
+
+  @Test
+  void getSingleAlert_success() {
+    KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
+    assertThat(event).isEqualTo(TestEntities.KOOPTIAN_EVENT);
+  }
+
+  @Test
+  void updateSingleAlert_success() {
+    KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
+    assertThat(event).isEqualTo(TestEntities.KOOPTIAN_EVENT);
+
+    k1db.upsertKooptianEvent(event.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
+    KooptianEvent result = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
+
+    assertThat(result)
+        .isEqualTo(
+            TestEntities.KOOPTIAN_EVENT.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
+  }
+
   @AfterEach
   void tearDown() {
+    if ("true".equals(System.getenv("NO_FAKE_DATA"))) {
+      return;
+    }
     jdbi.useHandle(
         handle ->
             KtdbTestSupport.TABLES_TO_NUKE.forEach(
@@ -991,7 +1028,7 @@ INSERT INTO booking_valuation (id, net_income_formula, named_fee_formulas, field
 VALUES (:id, '{"x": 1}'::jsonb, '{"a": 5}'::jsonb, '{"someField"}'::text[], :kooptian_id);
 """)
                       .bind("kooptian_id", TestEntities.SOMEBODY.id())
-                      .bind("id", TestEntities.UUID_0)
+                      .bind("id", UUID_0)
                       .execute();
                   t.createUpdate(
                           """
@@ -999,7 +1036,7 @@ INSERT INTO invoice_valuation (id, formula, kooptian_id, is_default) VALUES (
 :id, '{"a":1}'::jsonb, :kooptian_id, true
 );
 """)
-                      .bind("id", TestEntities.UUID_0)
+                      .bind("id", UUID_0)
                       .bind("kooptian_id", TestEntities.SOMEBODY.id())
                       .execute();
                   t.createUpdate(
@@ -1019,7 +1056,7 @@ invoice_valuation_id
 :id
 )
 """)
-                      .bind("id", TestEntities.UUID_0)
+                      .bind("id", UUID_0)
                       .bind("client_id", TestEntities.CLIENT.id())
                       .execute();
                   t.createUpdate(
@@ -1031,7 +1068,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
 :id, :id, :id, '{}'::jsonb, false
 )
 """)
-                      .bind("id", TestEntities.UUID_0)
+                      .bind("id", UUID_0)
                       .execute();
                 }));
   }

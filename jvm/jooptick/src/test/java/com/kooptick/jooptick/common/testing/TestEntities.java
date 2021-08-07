@@ -9,6 +9,7 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -40,7 +41,6 @@ import java.util.UUID;
 import org.jetbrains.annotations.NotNull;
 
 public final class TestEntities {
-
   public static final UUID UUID_0 = new UUID(0, 0);
   public static final UUID UUID_1 = new UUID(0, 1);
   public static final UUID UUID_20 = new UUID(20, 1);
@@ -154,6 +154,16 @@ public final class TestEntities {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           "ARCHIVED");
+
+  public static final KooptianEvent KOOPTIAN_EVENT =
+      new KooptianEvent(
+          UUID_0,
+          "some alert key",
+          Json.parseImmutable("{\"error\": \"wrongness was\"}").toString(),
+          KooptianEvent.Severity.ERROR.asInt,
+          Instant.EPOCH,
+          Instant.EPOCH,
+          Optional.empty());
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();
