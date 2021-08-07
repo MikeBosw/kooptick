@@ -12,6 +12,7 @@ import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.mapper.reflect.internal.PojoTypes;
 import org.jdbi.v3.gson2.Gson2Config;
 import org.jdbi.v3.gson2.Gson2Plugin;
 import org.jdbi.v3.postgres.PostgresPlugin;
@@ -32,7 +33,7 @@ public final class JdbiModule extends AbstractModule {
 
   @Provides
   @Singleton
-  Jdbi provideJdbi(Gson gson, Env env) {
+  Jdbi provideJdbi(Gson gson, JdbiBindableRecords records, Env env) {
     int port =
         Optional.ofNullable(Strings.emptyToNull(System.getenv("KTDB_PORT")))
             .map(Integer::parseInt)
@@ -45,6 +46,9 @@ public final class JdbiModule extends AbstractModule {
     jdbi.installPlugin(new Gson2Plugin());
     jdbi.installPlugin(new PostgresPlugin());
     jdbi.getConfig(Gson2Config.class).setGson(gson);
+    records
+        .types()
+        .forEach(t -> jdbi.getConfig(PojoTypes.class).register(t, RecordPropertiesFactory.of(t)));
     return jdbi;
   }
 
