@@ -25,7 +25,10 @@
         <configuration>
           <source>16</source>
           <target>16</target>
-          <compilerArgs>--enable-preview</compilerArgs>
+          <compilerArgs>
+            <arg>--enable-preview</arg>
+            <arg>-parameters</arg>
+          </compilerArgs>
         </configuration>
         <groupId>org.apache.maven.plugins</groupId>
         <version>3.8.1</version>
@@ -251,17 +254,17 @@
     <dependency>
       <artifactId>jdbi3-core</artifactId>
       <groupId>org.jdbi</groupId>
-      <version>3.20.0</version>
+      <version>3.21.0</version>
     </dependency>
     <dependency>
       <artifactId>jdbi3-gson2</artifactId>
       <groupId>org.jdbi</groupId>
-      <version>3.20.0</version>
+      <version>3.21.0</version>
     </dependency>
     <dependency>
       <artifactId>jdbi3-postgres</artifactId>
       <groupId>org.jdbi</groupId>
-      <version>3.20.0</version>
+      <version>3.21.0</version>
     </dependency>
     <dependency>
       <groupId>com.sparkjava</groupId>
