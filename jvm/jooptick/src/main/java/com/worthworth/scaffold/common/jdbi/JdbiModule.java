@@ -6,12 +6,18 @@ import com.google.gson.Gson;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.json.ImmutableJsonElement;
+import java.sql.Types;
 import java.util.Optional;
 import javax.inject.Singleton;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.argument.AbstractArgumentFactory;
+import org.jdbi.v3.core.argument.Argument;
+import org.jdbi.v3.core.argument.ObjectArgument;
+import org.jdbi.v3.core.config.ConfigRegistry;
 import org.jdbi.v3.core.mapper.reflect.internal.PojoTypes;
 import org.jdbi.v3.gson2.Gson2Config;
 import org.jdbi.v3.gson2.Gson2Plugin;
@@ -46,6 +52,13 @@ public final class JdbiModule extends AbstractModule {
     jdbi.installPlugin(new Gson2Plugin());
     jdbi.installPlugin(new PostgresPlugin());
     jdbi.getConfig(Gson2Config.class).setGson(gson);
+    jdbi.registerArgument(
+        new AbstractArgumentFactory<ImmutableJsonElement>(Types.JAVA_OBJECT) {
+          @Override
+          protected Argument build(ImmutableJsonElement value, ConfigRegistry config) {
+            return ObjectArgument.of(value.toString());
+          }
+        });
     records
         .types()
         .forEach(t -> jdbi.getConfig(PojoTypes.class).register(t, RecordPropertiesFactory.of(t)));
