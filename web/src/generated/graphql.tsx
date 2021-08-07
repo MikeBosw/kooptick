@@ -11347,6 +11347,7 @@ export type KooptianEvent = {
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
+  /** 0 = benign, 3 = critical */
   readonly severity: Scalars["Int"]
   readonly topic: Scalars["String"]
   readonly when_observed: Scalars["timestamptz"]
