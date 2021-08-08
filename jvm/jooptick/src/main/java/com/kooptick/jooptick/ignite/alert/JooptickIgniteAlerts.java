@@ -3,6 +3,7 @@ package com.kooptick.jooptick.ignite.alert;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
+import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
@@ -15,9 +16,14 @@ public final class JooptickIgniteAlerts {
   private final Ktdb ktdb;
 
   @Inject
-  JooptickIgniteAlerts(StateMachineLoop.Factory loops, AlertStateMachine machine, Ktdb ktdb) {
+  JooptickIgniteAlerts(
+      Ktdb ktdb,
+      StateMachineLoop.Factory loops,
+      AlertStateMachine machine,
+      AdminAlertSender sender) {
     this.ktdb = ktdb;
     loop = loops.create("alert", machine, this::pollUnreportedEvents);
+    sender.init();
   }
 
   public void start() {

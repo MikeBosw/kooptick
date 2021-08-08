@@ -85,6 +85,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
     }
     ImmutableList<KooptianKooptianEvent> events = popAll();
     Email email = constructEmail(events);
+    logger.atInfo().log("sending out email containing %s alert(s)".formatted(events.size()));
     emailSender.sendSoon(email);
   }
 

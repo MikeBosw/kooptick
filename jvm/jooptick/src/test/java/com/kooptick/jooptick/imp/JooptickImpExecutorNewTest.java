@@ -1,8 +1,12 @@
 package com.kooptick.jooptick.imp;
 
+import static com.google.common.collect.ImmutableList.of;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.truth.Truth.assertThat;
+import static com.kooptick.jooptick.common.testing.TestEntities.HOSTFULLY_API_KEY;
+import static com.kooptick.jooptick.common.testing.TestEntities.SOMEBODY;
+import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
 import static com.kooptick.jooptick.imp.JooptickImpExecutorNew.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
@@ -17,6 +21,7 @@ import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.entity.imp.ImpState;
@@ -48,6 +53,8 @@ class JooptickImpExecutorNewTest {
   private static final ImpSpec REQUEST = TestEntities.createRequest(new UUID(0, 0));
   private static final ImpState BLANK_IMPORT_STATE =
       TestEntities.createInProgressImportState(new UUID(0, 0));
+  static final boolean DID_NOT_SUCCEED = false;
+  static final boolean DOES_NOT_NEED_RESURRECTION = false;
 
   private Ktdb ktdb;
   private FakeClock clock;
@@ -77,13 +84,39 @@ class JooptickImpExecutorNewTest {
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__success() throws InterruptedException {
+    ImpSpecAndState specAndState = new ImpSpecAndState(REQUEST, BLANK_IMPORT_STATE, false);
     when(ktdb.getUnstartedImps())
-        .thenReturn(ImmutableList.of(new ImpSpecAndState(REQUEST, BLANK_IMPORT_STATE, false)))
+        .thenReturn(ImmutableList.of(specAndState))
         .thenReturn(ImmutableList.of());
+    ImpSpec target = specAndState.request();
+    Instant now = clock.rightNow();
+    ImpAttempt impAttempt =
+        new ImpAttempt(
+            new ImpAttempt.Request(
+                new ImpAttempt.RequestId(UUID_0),
+                SOMEBODY,
+                Vendor.HOSTFULLY,
+                Optional.of(HOSTFULLY_API_KEY),
+                ImpAttempt.Origin.IGNITE),
+            new ImpAttempt.State(
+                now,
+                Optional.of(now),
+                Optional.of(now.plus(Duration.ofSeconds(15))),
+                Optional.empty(),
+                DID_NOT_SUCCEED,
+                Optional.empty(),
+                DOES_NOT_NEED_RESURRECTION),
+            target,
+            true,
+            of());
+    when(ktdb.getImpAttempt(impAttempt.request().requestId())).thenReturn(Optional.of(impAttempt));
+    when(ktdb.getFullImpState(specAndState.request()))
+        .thenReturn(Optional.of(specAndState.state()));
     stepper = new FakeImpStepper(new Phases(3), DO_NOT_FAIL);
     scheduler = createScheduler(stepper);
 
     scheduler.start();
+    scheduler.runRequest(impAttempt.request().requestId(), now.plus(Duration.ofSeconds(15)));
     while (stepper.preparationCompletions.size() < 15) {
       Thread.sleep(10);
     }
