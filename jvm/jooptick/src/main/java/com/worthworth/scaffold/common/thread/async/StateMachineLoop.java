@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.inject.Inject;
@@ -145,7 +146,12 @@ public final class StateMachineLoop<R> {
 
   private void pollForWork() {
     checkState(initialized, "%s pollForWork somehow called before init", name);
-    entityPoller.get().forEach(inNeedOfAttention::add);
+    AtomicReference<Boolean> workAvailable = new AtomicReference<>();
+    entityPoller.get().peek(ignored -> workAvailable.set(true)).forEach(inNeedOfAttention::add);
+    if (!workAvailable.get()) {
+      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
+          "no %s requires work to be done right now", name);
+    }
   }
 
   private void stop() {
