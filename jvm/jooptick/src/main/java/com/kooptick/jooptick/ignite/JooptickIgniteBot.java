@@ -11,6 +11,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
+import com.kooptick.jooptick.ignite.alert.JooptickIgniteAlerts;
 import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -76,6 +77,7 @@ public final class JooptickIgniteBot {
   private final LinkedBlockingDeque<ImpAttempt.Request> needsAttention;
   private final EventBus bus;
   private final JooptickIgniteEmail email;
+  private final JooptickIgniteAlerts alerts;
   private final Env env;
 
   @Inject
@@ -88,6 +90,7 @@ public final class JooptickIgniteBot {
       Shutdown shutdown,
       EventBus bus,
       JooptickIgniteEmail email,
+      JooptickIgniteAlerts alerts,
       Env env) {
     this.ktdb = ktdb;
     this.clock = clock;
@@ -97,6 +100,7 @@ public final class JooptickIgniteBot {
     this.shutdown = shutdown;
     this.bus = bus;
     this.email = email;
+    this.alerts = alerts;
     this.env = env;
     mutator = Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop");
     requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll");
@@ -116,6 +120,7 @@ public final class JooptickIgniteBot {
     auth.init();
     jooptick.init();
     email.start();
+    alerts.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 
@@ -281,7 +286,6 @@ public final class JooptickIgniteBot {
   }
 
   public void stop() {
-    email.stop();
     requestPollExecutor.shutdownNow();
     autoRefreshExecutor.shutdownNow();
     mutator.shutdownNow();

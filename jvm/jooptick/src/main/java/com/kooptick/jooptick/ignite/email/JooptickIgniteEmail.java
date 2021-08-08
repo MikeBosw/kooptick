@@ -42,6 +42,7 @@ public final class JooptickIgniteEmail {
     mutator = Threads.newSingleThreadScheduledExecutor("email-ignite-loop");
     requestPollExecutor = Threads.newSingleThreadScheduledExecutor("email-request-poll");
     inNeedOfAttention = new LinkedBlockingDeque<>(20000);
+    shutdown.addCeremony("stop %s threads".formatted(this.getClass().getSimpleName()), this::stop);
   }
 
   public void start() {
@@ -133,7 +134,7 @@ public final class JooptickIgniteEmail {
     }
   }
 
-  public void stop() {
+  private void stop() {
     stateMachine.stop();
     mutator.shutdownNow();
     requestPollExecutor.shutdownNow();
