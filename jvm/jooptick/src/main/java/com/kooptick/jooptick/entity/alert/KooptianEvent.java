@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.entity.alert;
 
+import com.kooptick.jooptick.entity.Kooptian;
 import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.Json;
 import java.time.Instant;
@@ -70,4 +71,7 @@ public record KooptianEvent(
       return String.valueOf(asInt);
     }
   }
+
+  /** The event id alone is enough, but it is convenient to have the Kooptian here. */
+  public record Ref(Kooptian kooptian, UUID eventId) {}
 }

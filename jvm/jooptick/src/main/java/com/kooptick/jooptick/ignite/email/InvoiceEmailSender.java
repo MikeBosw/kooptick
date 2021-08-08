@@ -25,8 +25,7 @@ import javax.mail.internet.AddressException;
 import javax.mail.util.ByteArrayDataSource;
 
 @Singleton
-final class EmailIgnition {
-
+final class InvoiceEmailSender {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final EmailSender sender;
@@ -34,7 +33,7 @@ final class EmailIgnition {
   private final EmailConfig config;
 
   @Inject
-  EmailIgnition(EmailSender sender, PdfService pdfService, EmailConfig config) {
+  InvoiceEmailSender(EmailSender sender, PdfService pdfService, EmailConfig config) {
     this.sender = sender;
     this.pdfService = pdfService;
     this.config = config;
@@ -58,7 +57,7 @@ final class EmailIgnition {
             Env.TEST,
             InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
 
-    Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailIgnition.class).send(email);
+    Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(InvoiceEmailSender.class).send(email);
   }
 
   /** @throws AddressException if the recipient email is invalid */

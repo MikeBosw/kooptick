@@ -27,14 +27,15 @@ final class EmailStateMachine {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ConcurrentMap<InvoiceEmailRef, EmailOutcome> outcomeByEmailId;
   private final ExecutorService emailExecutor;
-  private final EmailIgnition emailIgnition;
+  private final InvoiceEmailSender invoiceEmailSender;
   private final EmailLimits limits;
   private final Ktdb ktdb;
   private final WallClock clock;
 
   @Inject
-  EmailStateMachine(EmailIgnition emailIgnition, Ktdb ktdb, WallClock clock, EmailLimits limits) {
-    this.emailIgnition = emailIgnition;
+  EmailStateMachine(
+      InvoiceEmailSender invoiceEmailSender, Ktdb ktdb, WallClock clock, EmailLimits limits) {
+    this.invoiceEmailSender = invoiceEmailSender;
     this.limits = limits;
     this.ktdb =
         ktdb; // this is the same as Executors.newCachedThreadPool() except that we bound threads to
@@ -115,7 +116,7 @@ final class EmailStateMachine {
         () -> {
           try {
             try {
-              emailIgnition.send(email);
+              invoiceEmailSender.send(email);
               outcomeByEmailId.put(ref, EmailOutcome.success(email));
               logger.atInfo().log("sent email %s", email.id());
             } catch (AddressException e) {

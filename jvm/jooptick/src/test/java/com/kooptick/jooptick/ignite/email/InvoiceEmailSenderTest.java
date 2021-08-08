@@ -42,13 +42,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.class)
-class EmailIgnitionTest {
+class InvoiceEmailSenderTest {
 
   EmailSender sender;
   PdfService pdfService;
   EmailTransport transport;
   FakeClock clock;
-  EmailIgnition ignition;
+  InvoiceEmailSender ignition;
 
   @BeforeEach
   void setUp() {
@@ -63,7 +63,7 @@ class EmailIgnitionTest {
     sender = injector.getInstance(EmailSender.class);
     EmailConfig emailConfig = injector.getInstance(EmailConfig.class);
     pdfService = mock(PdfService.class);
-    ignition = new EmailIgnition(sender, pdfService, emailConfig);
+    ignition = new InvoiceEmailSender(sender, pdfService, emailConfig);
     when(pdfService.generate(any()))
         .thenReturn(new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8)));
   }

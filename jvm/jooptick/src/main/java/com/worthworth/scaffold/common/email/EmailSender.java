@@ -53,8 +53,8 @@ public final class EmailSender {
     try {
       // should use the agency name (in Mike's case, it'd be Book NOLA), not the Kooptian's username
       // ...or the Kooptian's full name.
-      message.setFrom(new InternetAddress(email.from()));
-      message.setReplyTo(new Address[] {new InternetAddress(email.replyTo())});
+      message.setFrom(email.from());
+      message.setReplyTo(new Address[] {email.replyTo()});
       message.setRecipients(Message.RecipientType.TO, email.to().toArray(new InternetAddress[0]));
       message.setRecipients(Message.RecipientType.CC, email.cc().toArray(new InternetAddress[0]));
       message.setRecipients(Message.RecipientType.BCC, email.bcc().toArray(new InternetAddress[0]));

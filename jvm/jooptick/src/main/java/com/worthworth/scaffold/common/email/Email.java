@@ -8,8 +8,8 @@ import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 
 public record Email(
-    String from,
-    String replyTo,
+    InternetAddress from,
+    InternetAddress replyTo,
     ImmutableList<InternetAddress> to,
     ImmutableList<InternetAddress> cc,
     ImmutableList<InternetAddress> bcc,
@@ -28,8 +28,8 @@ public record Email(
       Optional<Attachment> attachment)
       throws AddressException {
     this(
-        from,
-        replyTo,
+        toInternetAddresses(ImmutableList.of(from)).stream().findFirst().orElseThrow(),
+        toInternetAddresses(ImmutableList.of(replyTo)).stream().findFirst().orElseThrow(),
         toInternetAddresses(to),
         toInternetAddresses(cc),
         toInternetAddresses(bcc),
