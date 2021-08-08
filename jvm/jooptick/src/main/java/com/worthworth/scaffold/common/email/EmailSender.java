@@ -1,5 +1,7 @@
 package com.worthworth.scaffold.common.email;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.google.common.flogger.FluentLogger;
 import java.util.Properties;
 import javax.activation.DataHandler;
@@ -72,11 +74,15 @@ public final class EmailSender {
       }
       // now we should have both the message body and the PDF attachment ready
       message.setContent(multipart);
+      checkState(!config.password().isBlank(), "cannot send email without SMTP credentials");
       logger.atInfo().log("sending %s", email);
       transport.send(message);
-    } catch (MessagingException e) {
+    } catch (IllegalStateException | MessagingException e) {
       // I know we're doing withCause + throw, but for some reason the thrown exception didn't print
       logger.atSevere().withCause(e).log("failed to send email: %s", email);
+      if (e instanceof RuntimeException re) {
+        throw re;
+      }
       throw new RuntimeException(e);
     }
   }
