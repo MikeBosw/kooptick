@@ -21,6 +21,7 @@ import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.common.thread.RateLimit;
 import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.thread.async.StateMachine;
+import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -41,6 +42,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
 
   private final EmailSenderAsync emailSender;
   private final Ktdb ktdb;
+  private final WallClock clock;
   private final Map<KooptianEvent.Ref, AlertStatus> statusByRef;
   private final RateLimit limitByMinute;
   private final ScheduledExecutorService emailBatcher;
@@ -48,9 +50,14 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
 
   @Inject
   AlertStateMachine(
-      EmailSenderAsync emailSender, Ktdb ktdb, Shutdown shutdown, RateLimit.Factory limits) {
+      EmailSenderAsync emailSender,
+      Ktdb ktdb,
+      WallClock clock,
+      Shutdown shutdown,
+      RateLimit.Factory limits) {
     this.emailSender = emailSender;
     this.ktdb = ktdb;
+    this.clock = clock;
     statusByRef = Maps.newHashMap();
     limitByMinute = limits.create(Duration.ofMinutes(4), 2);
     emailBatcher = Threads.newSingleThreadScheduledExecutor("alert-email-batcher");
@@ -72,7 +79,8 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
       return;
     }
     if (!limitByMinute.acquirePermission()) {
-      logger.atInfo().log("too soon to init");
+      logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log(
+          "%s events to report but too soon to send another email batch");
       return;
     }
     ImmutableList<KooptianKooptianEvent> events = popAll();
@@ -180,7 +188,15 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
   }
 
   private ImmutableList<KooptianKooptianEvent> popAll() {
-    return eventsToReport.stream()
+    ImmutableList.Builder<KooptianKooptianEvent> events = ImmutableList.builder();
+    while (true) {
+      KooptianKooptianEvent event = eventsToReport.poll();
+      if (event == null) {
+        break;
+      }
+      events.add(event);
+    }
+    return events.build().stream()
         .filter(e -> e.what().severity().asInt >= Severity.ERROR.asInt)
         .collect(toImmutableList());
   }
@@ -211,6 +227,9 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
               }
               statusByRef.put(ref, AlertStatus.EMAIL_ATTEMPTED);
               eventsToReport.add(new KooptianKooptianEvent(ref.kooptian(), event));
+              // We might drop some alerts if there's a restart or outage right when this email
+              // attempt is initiated, but I'm ok with that.
+              db.upsertKooptianEvent(event.withReported(clock.rightNow()));
             });
   }
 
