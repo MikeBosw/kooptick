@@ -14,10 +14,10 @@ import javax.annotation.concurrent.NotThreadSafe;
  * <p>{@link StateMachine} is responsible for its own recovery upon restart. This recovery, if any,
  * must happen inside {@link #init}.
  *
- * <p>For each type of entity/work, a {@link StateMachine} is not by default scalable and it is not
- * to be governed by multiple threads. In fact, there should exist one {@link StateMachine} instance
- * not just in the process but in the entire <b>system</b> (per entity type) - unless the system
- * shards work, in which case it's one instance per shard (per entity type).
+ * <p>For each type of entity/work, a {@link StateMachine} is not by default scalable and its public
+ * methods are not to be called by multiple threads. In fact, there should exist at most one {@link
+ * StateMachine} instance (per entity type) not just in the process but in the entire <b>system</b>
+ * - unless the system shards work, in which case it's one instance per shard (per entity type).
  *
  * @param <R> Reference to an entity whose work to manage.
  */
