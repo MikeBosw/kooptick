@@ -8,6 +8,8 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -23,9 +25,7 @@ import com.kooptick.jooptick.entity.imp.ImpTasklet;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.imp.ImpStepper;
-import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
-import com.worthworth.scaffold.common.alert.admin.entity.Alert;
-import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.error.ReadableException;
@@ -43,18 +43,18 @@ public final class HostfullyImpStepper implements ImpStepper {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final HostfullyClient hostfully;
   private final HostfullyBlobNormalizer normalizer;
-  private final AdminNotifier adminNotifier;
+  private final AdminAlertSender adminNotifier;
   private final TimeZoneService timeZoneService;
 
   @Inject
   HostfullyImpStepper(
       HostfullyClient hostfully,
       HostfullyBlobNormalizer normalizer,
-      AdminNotifier adminNotifier,
+      AdminAlertSender adminAlerter,
       TimeZoneService timeZoneService) {
     this.hostfully = hostfully;
     this.normalizer = normalizer;
-    this.adminNotifier = adminNotifier;
+    this.adminNotifier = adminAlerter;
     this.timeZoneService = timeZoneService;
   }
 
@@ -248,7 +248,8 @@ public final class HostfullyImpStepper implements ImpStepper {
   ImpStateTransformer initTimeZone(ImpTask task, HostfullyProperty property) {
     var timeZoneId = getTimeZoneId(property);
     if (timeZoneId.isEmpty()) {
-      Alert.builder()
+      Alerts.builder()
+          .affecting(task.request().kooptian())
           .about("could not determine time zone for %s's property", task.request().kooptian())
           .saying("%s", property)
           .withDebugInfo(property.blob())

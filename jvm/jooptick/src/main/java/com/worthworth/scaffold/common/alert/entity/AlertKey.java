@@ -1,4 +1,4 @@
-package com.worthworth.scaffold.common.alert.admin.entity;
+package com.worthworth.scaffold.common.alert.entity;
 
 public record AlertKey(String value) {
   public static AlertKey of(String fmt, Object... args) {

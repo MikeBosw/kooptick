@@ -13,6 +13,8 @@ import com.google.common.collect.Ordering;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -29,9 +31,7 @@ import com.kooptick.jooptick.entity.imp.ImpTasklet;
 import com.kooptick.jooptick.imp.entity.ImpTerminated;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.notify.kooptian.KooptianNotifier;
-import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
-import com.worthworth.scaffold.common.alert.admin.entity.Alert;
-import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.error.RateLimitException;
@@ -72,7 +72,7 @@ public final class JooptickImpExecutor {
   private final AtomicReference<Instant> taskTimeout;
   private final BlockingReference<ImpTask> taskState;
   private final KooptianNotifier kooptianNotifier;
-  private final AdminNotifier adminNotifier;
+  private final AdminAlertSender adminNotifier;
   private final WallClock clock;
   private final ConcurrentLinkedQueue<Future<?>> everyLoop;
   private final EventBus bus;
@@ -93,7 +93,7 @@ public final class JooptickImpExecutor {
       Ktdb ktdb,
       ImmutableSet<ImpStepper> steppers,
       KooptianNotifier kooptianNotifier,
-      AdminNotifier adminNotifier,
+      AdminAlertSender adminNotifier,
       WallClock clock,
       EventBus bus) {
     this.db = ktdb;
@@ -463,7 +463,8 @@ public final class JooptickImpExecutor {
         // tasklet ran successfully, but whatever the result it got, there's something wrong with
         // the logic for applying that result to the task. abort. the import will never succeed.
         logger.atSevere().withCause(e).log("%s: %s failed to update task state", request, tasklet);
-        Alert.builder()
+        Alerts.builder()
+            .affecting(request.kooptian())
             .about(
                 "import tasklet for %s failed to transform task state",
                 request.kooptian().username())
@@ -494,7 +495,11 @@ public final class JooptickImpExecutor {
 
   private ImpTaskTransformer getErrorTransformer(ImpSpec request, ImpTasklet tasklet, Exception e) {
     if (e instanceof MichaelException me) {
-      adminNotifier.send(new Alert(me.getKey(), me.getDetail()));
+      Alerts.builder()
+          .affecting(request.kooptian())
+          .about(me.getKey())
+          .saying(me.getDetail())
+          .send(adminNotifier);
     } else if (e instanceof ReadableException he) {
       // human-readable exceptions are intended to stop the import and require some action.
       kooptianNotifier.tell(request.kooptian(), he.getMessage());
@@ -518,7 +523,8 @@ public final class JooptickImpExecutor {
                   .formatted(e.getClass(), e.getMessage(), Throwables.getStackTraceAsString(e));
       var importState = t.impState().withFailure(errorDetail);
       if (t.failures().size() >= MAX_TASK_FAILURES || e instanceof ReadableException) {
-        Alert.builder()
+        Alerts.builder()
+            .affecting(request.kooptian())
             .about(createFailureNotificationKey(request))
             .saying(
                 "%s is aborting task %s due to max failures limit or ReadableException: %s",

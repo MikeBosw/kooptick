@@ -14,7 +14,7 @@ public record KooptianEvent(
     ImmutableJsonElement detail,
     Severity severity,
     Instant whenObserved,
-    Instant whenPersisted,
+    Optional<Instant> whenPersisted,
     Optional<Instant> whenReported) {
 
   @JdbiConstructor
@@ -34,7 +34,7 @@ public record KooptianEvent(
             .orElseThrow(
                 () -> new RuntimeException("severity was < 0 or > 3: %s".formatted(severity))),
         whenObserved,
-        whenPersisted,
+        Optional.of(whenPersisted),
         whenReported);
   }
 

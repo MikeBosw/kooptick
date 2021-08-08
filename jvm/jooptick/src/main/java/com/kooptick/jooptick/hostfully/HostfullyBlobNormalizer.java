@@ -14,6 +14,8 @@ import com.google.common.collect.Ordering;
 import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonParser;
+import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -30,8 +32,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
-import com.worthworth.scaffold.common.alert.admin.entity.Alert;
 import com.worthworth.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -63,12 +63,12 @@ final class HostfullyBlobNormalizer {
           "BLOCKED");
 
   private final Ktdb db;
-  private final AdminNotifier adminNotifier;
+  private final AdminAlertSender adminAlerter;
 
   @Inject
-  HostfullyBlobNormalizer(Ktdb ktdb, AdminNotifier adminNotifier) {
+  HostfullyBlobNormalizer(Ktdb ktdb, AdminAlertSender adminAlerter) {
     this.db = ktdb;
-    this.adminNotifier = adminNotifier;
+    this.adminAlerter = adminAlerter;
   }
 
   private static StreetAddress getStreetAddress(HostfullyProperty property) {
@@ -158,10 +158,11 @@ final class HostfullyBlobNormalizer {
                         leadOrderByBooking.get(bookings.get(i + 1)).lead().id()))
             .collect(toImmutableList());
     if (!overlaps.isEmpty()) {
-      Alert.builder()
+      Alerts.builder()
+          .affecting(kooptian)
           .about("%s has one or more overlapping booking(s)", kooptian)
           .saying("%s (%s): %s", property.id(), realty.name(), overlaps)
-          .send(adminNotifier);
+          .send(adminAlerter);
     }
   }
 

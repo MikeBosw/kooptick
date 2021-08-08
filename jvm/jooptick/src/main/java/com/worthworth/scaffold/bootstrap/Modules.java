@@ -23,7 +23,6 @@ import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.EnvModule;
 import com.worthworth.scaffold.common.EnvVarz;
-import com.worthworth.scaffold.common.alert.admin.AdminNotifierModule;
 import com.worthworth.scaffold.common.bus.EventBusModule;
 import com.worthworth.scaffold.common.email.EmailModule;
 import com.worthworth.scaffold.common.http.HttpModule;
@@ -110,7 +109,6 @@ public final class Modules {
   private static ImmutableList<Module> getCommonModules(Env env, App app) {
     return ImmutableList.of(
         new EnvModule(env, app),
-        new AdminNotifierModule(),
         new JsonModule(),
         new TimeModule(),
         new IdModule(),

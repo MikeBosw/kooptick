@@ -56,7 +56,7 @@ import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
 import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
@@ -811,9 +811,9 @@ WHERE id = :event_id AND kooptian_id = :kooptian_id
                       h.createUpdate(
                               """
 INSERT INTO kooptian_event (
-id, kooptian_id, topic, detail, severity, when_observed, when_persisted, when_reported
+id, kooptian_id, topic, detail, severity, when_observed, when_reported
 ) VALUES (
-:id, :kooptian_id, :topic, :detail::jsonb, :severity, :when_observed, :when_persisted, :when_reported
+:id, :kooptian_id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported
 ) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
 """)
                           .bindPojo(event)

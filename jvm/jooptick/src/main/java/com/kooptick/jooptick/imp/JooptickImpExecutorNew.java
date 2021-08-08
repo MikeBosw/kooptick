@@ -8,6 +8,8 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -22,9 +24,7 @@ import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.imp.ImpTasklet;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.alert.admin.entity.AdminAlertSender;
-import com.worthworth.scaffold.common.alert.admin.entity.Alert;
-import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.error.ReadableException;
@@ -56,7 +56,7 @@ public final class JooptickImpExecutorNew {
 
   private final Ktdb db;
   private final WallClock clock;
-  private final AdminAlertSender adminNotifier;
+  private final AdminAlertSender adminAlerter;
   private final ImpStepperMultiVendor stepper;
   private final BlockingQueue<ImpEvent> events;
   private final IrreversibleCondition markedCompleteInDb;
@@ -73,10 +73,10 @@ public final class JooptickImpExecutorNew {
 
   @Inject
   JooptickImpExecutorNew(
-      Ktdb db, WallClock clock, AdminAlertSender adminNotifier, ImpStepperMultiVendor stepper) {
+      Ktdb db, WallClock clock, AdminAlertSender adminAlerter, ImpStepperMultiVendor stepper) {
     this.db = db;
     this.clock = clock;
-    this.adminNotifier = adminNotifier;
+    this.adminAlerter = adminAlerter;
     this.stepper = stepper;
     events = new LinkedBlockingQueue<>();
     markedCompleteInDb = new IrreversibleCondition("marked complete in DB");
@@ -250,7 +250,9 @@ public final class JooptickImpExecutorNew {
           throw new RuntimeException("unrecognized event type: %s".formatted(event));
         }
       } catch (Exception e) {
-        Alert.builder()
+        Optional.ofNullable(kooptian.get())
+            .map(k -> Alerts.builder().affecting(k))
+            .orElse(Alerts.builder().affectingSomeone())
             .about(
                 "error when running import for %s",
                 Optional.ofNullable(kooptian.get())
@@ -259,7 +261,7 @@ public final class JooptickImpExecutorNew {
             .saying(
                 "error msg: %s, stack trace: %s",
                 e.getMessage(), Throwables.getStackTraceAsString(e))
-            .send(adminNotifier);
+            .send(adminAlerter);
       }
     }
   }
@@ -290,7 +292,8 @@ public final class JooptickImpExecutorNew {
           if (failures >= MAX_TASK_FAILURES_EXCLUDING_RATE_LIMIT
               || e instanceof ReadableException) {
             ImpSpec request = currentState.get().request();
-            Alert.builder()
+            Alerts.builder()
+                .affecting(request.kooptian())
                 .about(createFailureNotificationKey(request))
                 .saying(
                     """
@@ -302,7 +305,7 @@ public final class JooptickImpExecutorNew {
                     Thread.currentThread().getName(),
                     request.toString(),
                     Throwables.getStackTraceAsString(e))
-                .send(adminNotifier);
+                .send(adminAlerter);
             events.add(new MaxFailuresReached(tasklet, e));
             break;
           }
@@ -332,10 +335,11 @@ public final class JooptickImpExecutorNew {
     if (persisted != null && persisted.version() >= current.version()) {
       if (persisted.version() > current.version()) {
         // we persisted a state that got... reverted?
-        Alert.builder()
+        Alerts.builder()
+            .affecting(kooptian)
             .about("imp state was updated from higher version to lower version! %s", kooptian)
             .saying("persisted=%s, local=%s", this.persistedState, currentState)
-            .send(adminNotifier);
+            .send(adminAlerter);
         logger.atSevere().log("local state was updated from higher version to lower version!");
       }
       return;

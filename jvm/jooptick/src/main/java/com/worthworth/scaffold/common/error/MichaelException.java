@@ -1,6 +1,6 @@
 package com.worthworth.scaffold.common.error;
 
-import com.worthworth.scaffold.common.alert.admin.entity.AlertKey;
+import com.worthworth.scaffold.common.alert.entity.AlertKey;
 
 /** An exception that should be forwarded to Michael. */
 public final class MichaelException extends RuntimeException {

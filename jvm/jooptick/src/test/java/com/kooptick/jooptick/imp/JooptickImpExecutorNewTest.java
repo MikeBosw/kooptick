@@ -5,7 +5,6 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.truth.Truth.assertThat;
 import static com.kooptick.jooptick.imp.JooptickImpExecutorNew.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,7 +13,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.common.testing.TestEntities;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
@@ -22,7 +23,7 @@ import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpTask;
 import com.kooptick.jooptick.entity.imp.ImpTasklet;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.alert.admin.AdminNotifier;
+import com.worthworth.scaffold.common.alert.entity.Alert;
 import com.worthworth.scaffold.common.logging.Logging;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
@@ -36,6 +37,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 class JooptickImpExecutorNewTest {
@@ -49,7 +51,7 @@ class JooptickImpExecutorNewTest {
 
   private Ktdb ktdb;
   private FakeClock clock;
-  private AdminNotifier adminNotifier;
+  private AdminAlertSender adminAlerter;
   private FakeImpStepper stepper;
   private JooptickImpExecutorNew scheduler;
 
@@ -63,13 +65,13 @@ class JooptickImpExecutorNewTest {
   void setUp() {
     ktdb = Mockito.mock(Ktdb.class);
     clock = new FakeClock();
-    adminNotifier = Mockito.mock(AdminNotifier.class);
+    adminAlerter = Mockito.mock(AdminAlertSender.class);
     when(ktdb.getImpsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
   private JooptickImpExecutorNew createScheduler(FakeImpStepper stepper) {
     return new JooptickImpExecutorNew(
-        ktdb, clock, adminNotifier, new ImpStepperMultiVendor(ImmutableSet.of(stepper)));
+        ktdb, clock, adminAlerter, new ImpStepperMultiVendor(ImmutableSet.of(stepper)));
   }
 
   @SuppressWarnings("BusyWait")
@@ -127,6 +129,8 @@ class JooptickImpExecutorNewTest {
         .thenReturn(ImmutableList.of());
     stepper = new FakeImpStepper(new Phases(4), FAIL_AT_FIRST);
     scheduler = createScheduler(stepper);
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<Alert<Kooptian>> alertCaptor = ArgumentCaptor.forClass(Alert.class);
 
     scheduler.start();
     while (stepper.failures.size() < 20) {
@@ -136,7 +140,8 @@ class JooptickImpExecutorNewTest {
     scheduler.stop();
 
     assertThat(stepper.preparationCompletions).hasSize(15);
-    verify(adminNotifier, atLeastOnce()).send(eq(createFailureNotificationKey(REQUEST)), any());
+    verify(adminAlerter, atLeastOnce()).send(alertCaptor.capture());
+    assertThat(alertCaptor.getValue().key()).isEqualTo(createFailureNotificationKey(REQUEST));
   }
 
   private static record Phases(int phases) {}
