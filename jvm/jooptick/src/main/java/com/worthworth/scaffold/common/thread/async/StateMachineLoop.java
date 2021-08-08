@@ -51,9 +51,19 @@ public final class StateMachineLoop<R> {
       this.clock = clock;
     }
 
+    /**
+     * Creates a {@link StateMachineLoop} that, once {@link #start()} has been called, polls every 5
+     * seconds for potential work and dispatches it to the {@link StateMachine}. More precisely,
+     * references of type {@link R} are dispatched, which refer to the entities for which work may
+     * be required. The {@link StateMachine} decides what work to do for each such entity.
+     *
+     * @param entityName the name of the type of entity for which work is performed, e.g., "alert"
+     * @param stateMachine the brain that kicks off work and tracks what needs to be done
+     * @param entityPoller a way to query for entities for which work may need to be done
+     */
     public <R> StateMachineLoop<R> create(
-        String name, StateMachine<R> stateMachine, Supplier<Stream<R>> entityPoller) {
-      return new StateMachineLoop<>(name, stateMachine, entityPoller, shutdown, clock);
+        String entityName, StateMachine<R> stateMachine, Supplier<Stream<R>> entityPoller) {
+      return new StateMachineLoop<>(entityName, stateMachine, entityPoller, shutdown, clock);
     }
   }
 
