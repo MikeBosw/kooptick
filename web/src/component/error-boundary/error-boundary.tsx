@@ -50,7 +50,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
         variables: {
           alert: {
             kooptian_id: kooptian.id,
-            topic: `an uncaught error has broken the UI for ${kooptian.email}`,
+            topic: "an uncaught error has broken the UI",
             detail: { error: { name, message, stack, reactInfo: errorInfo } },
             severity: 3,
             when_observed: new Date().toISOString(),
