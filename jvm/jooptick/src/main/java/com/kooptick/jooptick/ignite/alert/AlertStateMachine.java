@@ -115,23 +115,24 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
         String affected =
             eventsWithThisTopic.stream()
                 .map(e -> e.who().username())
+                .distinct()
                 .collect(Collectors.joining(", "));
         bodyBuilder.append(
             """
 <div>
-  <h2>%s</h2>
+  <h3>Severity: %s</h2>
   <div>
-    <h5>Summary</h5>
-    <p>%s</p>
+    <h3>Summary</h5>
+    <p>Problem: %s</p>
     <p>Affecting: %s</p>
   </div>
   <div>
-    <h5>Occurrences</h5>
+    <h3>Occurrences</h3>
     <p>Starting at %s, this happened %s %s.</p>
     <p>Unix timestamps: %s</p>
   </div>
   <div>
-    <h5>%s</h5>
+    <h3>%s</h3>
     <br />
     <pre>
 %s
@@ -140,11 +141,11 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
 </div>
 """
                 .formatted(
-                    severity.name(),
+                    severity.name().toLowerCase(),
                     topic,
                     affected,
-                    firstObserved,
-                    observations,
+                    firstObserved.toString().replace("T", " ").replace("[", " ").replace("]", ""),
+                    observations.size(),
                     timeWord,
                     timestamps,
                     detailsHeader,
