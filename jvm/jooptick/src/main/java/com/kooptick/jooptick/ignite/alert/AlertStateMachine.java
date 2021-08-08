@@ -91,7 +91,8 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
   private Email constructEmail(ImmutableList<KooptianKooptianEvent> events) {
     String subject =
         groupEventsBySeverity(events).asMap().entrySet().stream()
-            .map(e -> "%s: %s".formatted(e.getKey().name(), e.getValue().size()))
+            .map(
+                e -> "%s %s issues".formatted(e.getValue().size(), e.getKey().name().toLowerCase()))
             .collect(Collectors.joining(", "));
     StringBuilder bodyBuilder = new StringBuilder();
     ImmutableListMultimap<String, KooptianKooptianEvent> eventsByTopic = groupByTopic(events);
