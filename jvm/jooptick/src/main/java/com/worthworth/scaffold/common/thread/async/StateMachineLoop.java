@@ -9,14 +9,13 @@ import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.concurrent.BlockingDeque;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -33,7 +32,7 @@ public final class StateMachineLoop<R> {
 
   private final String name;
   private final StateMachine<R> stateMachine;
-  private final Supplier<Stream<R>> entityPoller;
+  private final Supplier<Collection<R>> entityPoller;
   private final Shutdown shutdown;
   private final WallClock clock;
   private final ScheduledExecutorService mutator;
@@ -63,7 +62,7 @@ public final class StateMachineLoop<R> {
      * @param entityPoller a way to query for entities for which work may need to be done
      */
     public <R> StateMachineLoop<R> create(
-        String entityName, StateMachine<R> stateMachine, Supplier<Stream<R>> entityPoller) {
+        String entityName, StateMachine<R> stateMachine, Supplier<Collection<R>> entityPoller) {
       return new StateMachineLoop<>(entityName, stateMachine, entityPoller, shutdown, clock);
     }
   }
@@ -72,7 +71,7 @@ public final class StateMachineLoop<R> {
   StateMachineLoop(
       @Assisted String name,
       @Assisted StateMachine<R> stateMachine,
-      @Assisted Supplier<Stream<R>> entityPoller,
+      @Assisted Supplier<Collection<R>> entityPoller,
       Shutdown shutdown,
       WallClock clock) {
     this.name = name;
@@ -146,9 +145,9 @@ public final class StateMachineLoop<R> {
 
   private void pollForWork() {
     checkState(initialized, "%s pollForWork somehow called before init", name);
-    AtomicReference<Boolean> workAvailable = new AtomicReference<>();
-    entityPoller.get().peek(ignored -> workAvailable.set(true)).forEach(inNeedOfAttention::add);
-    if (!workAvailable.get()) {
+    Collection<R> attentionNeeded = entityPoller.get();
+    inNeedOfAttention.addAll(attentionNeeded);
+    if (attentionNeeded.isEmpty()) {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
           "no %s requires work to be done right now", name);
     }

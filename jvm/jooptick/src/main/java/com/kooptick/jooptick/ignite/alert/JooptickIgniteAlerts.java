@@ -1,9 +1,11 @@
 package com.kooptick.jooptick.ignite.alert;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
+
+import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
-import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -22,8 +24,9 @@ public final class JooptickIgniteAlerts {
     loop.start();
   }
 
-  private Stream<KooptianEvent.Ref> pollUnreportedEvents() {
+  private ImmutableList<KooptianEvent.Ref> pollUnreportedEvents() {
     return ktdb.getUnreportedKooptianAlerts().entries().stream()
-        .map(e -> new KooptianEvent.Ref(e.getKey(), e.getValue().id()));
+        .map(e -> new KooptianEvent.Ref(e.getKey(), e.getValue().id()))
+        .collect(toImmutableList());
   }
 }
