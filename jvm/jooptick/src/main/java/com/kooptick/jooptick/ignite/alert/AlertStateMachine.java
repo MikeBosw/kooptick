@@ -25,7 +25,7 @@ import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -109,8 +109,12 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
         KooptianKooptianEvent first = eventsWithThisTopic.stream().findFirst().orElseThrow();
         ImmutableList<Instant> observations =
             events.stream().map(e -> e.what().whenObserved()).collect(toImmutableList());
-        ZonedDateTime firstObserved =
-            first.what().whenObserved().atZone(ZoneId.of("America/New_York"));
+        String firstObserved =
+            first
+                .what()
+                .whenObserved()
+                .atZone(ZoneId.of("America/New_York"))
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z"));
         String timeWord = observations.size() == 1 ? "time" : "times";
         String detailsHeader = observations.size() == 1 ? "Details" : "Details (example)";
         String timestamps =
@@ -150,7 +154,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
                     severity.name().toLowerCase(),
                     topic,
                     affected,
-                    firstObserved.toString().replace("T", " ").replace("[", " ").replace("]", ""),
+                    firstObserved,
                     observations.size(),
                     timeWord,
                     timestamps,
