@@ -75,6 +75,8 @@ public final class EmailSender {
       logger.atInfo().log("sending %s", email);
       transport.send(message);
     } catch (MessagingException e) {
+      // I know we're doing withCause + throw, but for some reason the thrown exception didn't print
+      logger.atSevere().withCause(e).log("failed to send email: %s", email);
       throw new RuntimeException(e);
     }
   }
