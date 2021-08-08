@@ -94,11 +94,12 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
         groupEventsBySeverity(events).asMap().entrySet().stream()
             .map(
                 e ->
-                    "Alert: %s %s %s just fucked things up in Production"
+                    "Alert: %s %s %s just fucked things up in Production (%s)"
                         .formatted(
                             e.getValue().size(),
                             e.getKey().name().toLowerCase(),
-                            e.getValue().size() == 1 ? "issue" : "issues"))
+                            e.getValue().size() == 1 ? "issue" : "issues",
+                            clock.rightNow().toEpochMilli()))
             .collect(Collectors.joining(", "));
     StringBuilder bodyBuilder = new StringBuilder();
     ImmutableListMultimap<String, KooptianKooptianEvent> eventsByTopic = groupByTopic(events);
@@ -131,7 +132,9 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
         bodyBuilder.append(
             """
 <div>
-  <h3>Severity: %s</h2>
+  <div>
+    <h3>Severity: %s</h2>
+  </div>
   <div>
     <h3>Summary</h3>
     <p>Problem: %s</p>
