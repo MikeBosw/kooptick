@@ -11,6 +11,8 @@ import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.alert.KooptianEvent.Severity;
@@ -47,6 +49,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
   private final RateLimit limitByMinute;
   private final ScheduledExecutorService emailBatcher;
   private final ConcurrentLinkedQueue<KooptianKooptianEvent> eventsToReport;
+  private final Gson prettyPrinter;
 
   @Inject
   AlertStateMachine(
@@ -62,6 +65,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
     limitByMinute = limits.create(Duration.ofMinutes(4), 2);
     emailBatcher = Threads.newSingleThreadScheduledExecutor("alert-email-batcher");
     eventsToReport = new ConcurrentLinkedQueue<>();
+    prettyPrinter = new GsonBuilder().setPrettyPrinting().create();
     shutdown.addCeremony("stop alert-email-batcher thread", emailBatcher::shutdownNow);
   }
 
@@ -163,7 +167,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
                     timeWord,
                     timestamps,
                     detailsHeader,
-                    first.what().detail().toString()));
+                    prettyPrinter.toJson(first.what().detail().getAsJsonElement())));
       }
     }
     String body = bodyBuilder.toString();
