@@ -23869,6 +23869,7 @@ export const InitRealtiesOfClientDocument = gql`
       }
       bookings(
         where: {
+          realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
             _not: {
               _or: [
@@ -23977,6 +23978,7 @@ export const StreamRealtiesOfClientDocument = gql`
       }
       bookings(
         where: {
+          realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
             _not: {
               _or: [

@@ -167,6 +167,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
       }
       bookings(
         where: {
+          realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
             _not: {
               _or: [
@@ -228,6 +229,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
       }
       bookings(
         where: {
+          realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
             _not: {
               _or: [

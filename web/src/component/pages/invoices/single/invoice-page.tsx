@@ -26,7 +26,7 @@ import ContainedTextButton from "../../../contained-text-button"
 import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
 import { cloneValuationForOverriding } from "../../../../lib/invoice/booking-computation"
 import ContainedIconButton from "../../../contained-icon-button"
-import { be } from "../../../../lib/nulls"
+import { be, ifExists } from "../../../../lib/nulls"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
 import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
@@ -149,7 +149,10 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
       <Card>
         <CardHeader
           title={"Editing Invoice"}
-          subheader={data?.invoices.find((i) => i.id === id)?.client.name}
+          subheader={ifExists(
+            data?.invoices.find((i) => i.id === id)?.client,
+            (c) => `${c.name} (${c.email})`
+          )}
         />
         <CardContent>
           <div className={classes.invoicePageContentContainer}>
