@@ -453,6 +453,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const datesFromHash = parseDates(hash)
   const [startDate, setStartDate] = useState<Moment | null>(datesFromHash?.from || null)
   const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || null)
+  // since we're creating brand new invoices, it's ok to use the latest (non-versioned) realty data
   const realties = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
   const valuationStore = useValuationStore()
   const valuation = valuationStore.getOrCreateBookingDefault()
