@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.entity.alert;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.Json;
@@ -41,6 +42,12 @@ public record KooptianEvent(
   public KooptianEvent withReported(Instant whenReported) {
     return new KooptianEvent(
         id, topic, detail, severity, whenObserved, whenPersisted, Optional.of(whenReported));
+  }
+
+  @VisibleForTesting
+  public KooptianEvent withPersisted(Instant whenPersisted) {
+    return new KooptianEvent(
+        id, topic, detail, severity, whenObserved, Optional.of(whenPersisted), whenReported);
   }
 
   public enum Severity {

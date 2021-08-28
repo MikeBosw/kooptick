@@ -14,6 +14,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.TestEntities;
+import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.TimeZoneLatLng;
@@ -42,6 +43,7 @@ import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.Jdbi;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -538,7 +540,7 @@ class KtdbTest {
   }
 
   @Test
-  void upsertRealties_ownerChanged_ownerUpdated() {
+  void upsertRealties_ownerChanged_ownerUpdatedAndBookingUpdated() {
     assertThat(k1db.getRealtiesHostfully()).isEmpty();
     k1db.upsertClients(
         ImmutableMap.of(
@@ -563,6 +565,10 @@ class KtdbTest {
     Optional<FromDb.RealtyHostfully> realtyAtFirst =
         k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
     assertThat(realtyAtFirst).hasValue(realtyExpectedAtFirst);
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING));
+    long bookingRealtyRevisionAtFirst = getRealtyRevision(TestEntities.BOOKING);
     var expected =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY_WITH_ALT_OWNER,
@@ -576,10 +582,22 @@ class KtdbTest {
         k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
+    long bookingRealtyRevision = getRealtyRevision(TestEntities.BOOKING);
 
     assertThat(result).hasValue(expected);
     assertThat(resultKooptickRealtyRevisions).isEqualTo(2);
     assertThat(resultHostfullyRealtyRevisions).isEqualTo(1);
+    assertThat(bookingRealtyRevision).isGreaterThan(bookingRealtyRevisionAtFirst);
+  }
+
+  @NotNull
+  private Long getRealtyRevision(Booking booking) {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery("SELECT realty_revision FROM booking WHERE id = :id")
+                .bind("id", booking.id())
+                .map(r -> r.getColumn("realty_revision", Long.class))
+                .one());
   }
 
   @Test
@@ -959,20 +977,26 @@ class KtdbTest {
   @Test
   void getSingleAlert_success() {
     KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
-    assertThat(event).isEqualTo(TestEntities.KOOPTIAN_EVENT);
+    KooptianEvent expected = TestEntities.KOOPTIAN_EVENT;
+    assertThat(event).isEqualTo(withWhenPersisted(event, expected));
+  }
+
+  @NotNull
+  private KooptianEvent withWhenPersisted(KooptianEvent event, KooptianEvent expected) {
+    return event.whenPersisted().map(expected::withPersisted).orElse(expected);
   }
 
   @Test
   void updateSingleAlert_success() {
     KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
-    assertThat(event).isEqualTo(TestEntities.KOOPTIAN_EVENT);
+    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.KOOPTIAN_EVENT));
 
     k1db.upsertKooptianEvent(event.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
     KooptianEvent result = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
 
-    assertThat(result)
-        .isEqualTo(
-            TestEntities.KOOPTIAN_EVENT.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
+    KooptianEvent expected =
+        TestEntities.KOOPTIAN_EVENT.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1)));
+    assertThat(result).isEqualTo(withWhenPersisted(event, expected));
   }
 
   @AfterEach
