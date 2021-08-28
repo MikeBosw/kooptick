@@ -37,7 +37,7 @@ Arrays.extend()
 
 const newInvoiceActivity = (
   meta: EntityMeta<ActivityComposite>,
-  realties: ReadonlyArray<Realty>
+  realty: Realty
 ): ActivityComposite => ({
   meta: meta,
   kind: "activityComposite",
@@ -45,7 +45,7 @@ const newInvoiceActivity = (
   details: "",
   happenedTs: new Date().getTime(),
   costCents: 5000,
-  realty: be(realties.first()),
+  realty: realty,
   invoiceActivityId: uuid4(),
   id: "<id>",
 })
@@ -77,10 +77,10 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       if (!needsReset) {
         return
       }
-      if (!clientRealties) {
+      if (!clientRealties?.first()) {
         return
       }
-      const blank = newInvoiceActivity(meta, clientRealties)
+      const blank = newInvoiceActivity(meta, be(clientRealties.first()))
       setRealtySelection(blank.realty)
       setActivity(blank)
       setActivityRendered(renderActivity(blank))

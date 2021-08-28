@@ -234,7 +234,7 @@ const SignedOutElement: React.FunctionComponent = () => {
                   style={{ marginBlockStart: "0", marginBlockEnd: "0" }}
                   className={descriptionClass}
                 >
-                  Time is money. Save yours.
+                  Time is money • Save yours
                 </div>
 
                 <Fade in={!loading && !auth.kooptian}>
