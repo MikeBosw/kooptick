@@ -23,6 +23,10 @@ public interface ImmutableJsonElement {
     return deepCopy().getAsJsonArray();
   }
 
+  default JsonElement getAsJsonElement() {
+    return deepCopy();
+  }
+
   JsonElement deepCopy();
 
   default ImmutableJsonPrimitive getAsPrimitive() {
