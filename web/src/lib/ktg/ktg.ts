@@ -27,6 +27,16 @@ export type KtgClient = ApolloClient<NormalizedCacheObject>
 
 const USE_LOCAL_STORAGE_CACHE = "use_local_storage_cache"
 
+const getHasuraUrl = (protocol: "http" | "ws"): string => {
+  const tls = be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""
+  const port = process.env.NEXT_PUBLIC_HASURA_PORT || (tls ? 443 : 80)
+  const uri = process.env.NEXT_PUBLIC_HASURA_URL || `${window.location.hostname}:${port}`
+  return `${protocol}${tls}://${uri}/v1/graphql`
+}
+
+const HASURA_HTTP_URI = getHasuraUrl("http")
+const HASURA_WS_URI = getHasuraUrl("ws")
+
 // This prevents the client from reinitializing between page transitions.
 let globalApolloClient: KtgClient | undefined
 let globalAccessToken: string | undefined
@@ -59,9 +69,7 @@ const createErrorLink = (onAuthError: (e: ServerError) => void) => {
 const createHttpLink = (accessToken: string) => {
   const headers = ktgHeaders({ authorization: `Bearer ${accessToken}` })
   return new HttpLink({
-    uri: `http${be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${be(
-      process.env.NEXT_PUBLIC_HASURA_URL
-    )}/v1/graphql`,
+    uri: HASURA_HTTP_URI,
     credentials: "include",
     headers,
     fetch,
@@ -71,21 +79,16 @@ const createHttpLink = (accessToken: string) => {
 const createWsLink = (accessToken: string) => {
   const headers = ktgHeaders({ authorization: accessToken ? `Bearer ${accessToken}` : "" })
   return new WebSocketLink(
-    new SubscriptionClient(
-      `ws${be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""}://${be(
-        process.env.NEXT_PUBLIC_HASURA_URL
-      )}/v1/graphql`,
-      {
-        lazy: true,
-        reconnect: true,
-        connectionParams: async () => {
-          return {
-            authToken: accessToken,
-            headers,
-          }
-        },
-      }
-    )
+    new SubscriptionClient(HASURA_WS_URI, {
+      lazy: true,
+      reconnect: true,
+      connectionParams: async () => {
+        return {
+          authToken: accessToken,
+          headers,
+        }
+      },
+    })
   )
 }
 

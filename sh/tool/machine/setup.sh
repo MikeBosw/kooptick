@@ -38,6 +38,10 @@ install_dev_tools() {
   install_if_missing http httpie
   install_if_missing jq jq
   install_if_missing zsh zsh
+  install_if_missing make build-essential
+  install_if_missing node nodejs
+  (command -v "$1" >/dev/null && echo "$1 already installed; not installing") || \
+    sudo npm install -g yarn
   sudo chsh -s "$(command -v zsh)" "$(whoami)"
   if [ -e ~/.oh-my-zsh ]; then
     echo "oh-my-zsh already installed; not installing"
