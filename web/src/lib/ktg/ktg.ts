@@ -20,6 +20,7 @@ import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
 import { LocalStorageWrapper, persistCacheSync } from "apollo3-cache-persist"
 import { Cookies } from "../cookies"
+import { IS_DEV } from "../env/env"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -30,7 +31,11 @@ const USE_LOCAL_STORAGE_CACHE = "use_local_storage_cache"
 const getHasuraUrl = (protocol: "http" | "ws"): string => {
   const tls = be(process.env.NEXT_PUBLIC_HASURA_TLS) === "true" ? "s" : ""
   const port = process.env.NEXT_PUBLIC_HASURA_PORT || (tls ? 443 : 80)
-  const uri = process.env.NEXT_PUBLIC_HASURA_URL || `${window.location.hostname}:${port}`
+  if (!process.env.NEXT_PUBLIC_HASURA_URL && !IS_DEV) {
+    throw new Error("Hasura URL must be specified in Production")
+  }
+  const hostname = (process.browser && window.location.hostname) || "localhost"
+  const uri = process.env.NEXT_PUBLIC_HASURA_URL || `${hostname}:${port}`
   return `${protocol}${tls}://${uri}/v1/graphql`
 }
 
