@@ -20,7 +20,6 @@ export const RefreshButton: FunctionComponent = () => {
   } else {
     state = Refreshes.getStatus(data.refresh).name
   }
-  console.log("refresh button state:", state)
   const onClick = () => {
     if (state === "ready") {
       setShowRefreshConfirm(true)
