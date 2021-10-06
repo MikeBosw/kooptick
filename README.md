@@ -5,6 +5,8 @@
 - Docker
 - docker-compose
 - Node
+- httpie
+- Linux
 
 ## Development
 
