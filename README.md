@@ -1,5 +1,11 @@
 # Kooptick
 
+## Install Dependencies
+
+- Docker
+- docker-compose
+- Node
+
 ## Development
 
 Use `./sh/dev/start.sh` and `./sh/dev/stop.sh`.
