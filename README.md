@@ -12,6 +12,10 @@
 
 Use `./sh/dev/start.sh` and `./sh/dev/stop.sh`.
 
+## First-Time Setup
+
+Your notes here
+
 ## Roadmap
 
 ### Missing Regression Test Assertions
