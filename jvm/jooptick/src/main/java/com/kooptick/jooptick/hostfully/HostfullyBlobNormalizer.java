@@ -34,11 +34,7 @@ import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.json.Json;
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -92,15 +88,15 @@ final class HostfullyBlobNormalizer {
         address1,
         JsonParser.parseString(
                 """
-{
-  "address1": "%s",
-  "address2": "%s",
-  "zip": "%s",
-  "city": "%s",
-  "state": "%s",
-  "country": "%s"
-}
-"""
+                                        {
+                                          "address1": "%s",
+                                          "address2": "%s",
+                                          "zip": "%s",
+                                          "city": "%s",
+                                          "state": "%s",
+                                          "country": "%s"
+                                        }
+                                        """
                     .formatted(address1, address2, zip, city, state, country))
             .getAsJsonObject());
   }
@@ -275,11 +271,23 @@ final class HostfullyBlobNormalizer {
 
     return new Booking(
         UUID.randomUUID(),
-        ZonedDateTime.of(LocalDate.parse(checkIn).atTime(LocalTime.NOON), zoneId).toInstant(),
-        ZonedDateTime.of(
-                LocalDate.parse(checkOut).atTime(LocalTime.NOON).minus(Duration.ofSeconds(1)),
-                zoneId)
-            .toInstant(),
+        parseChrono(zoneId, checkIn),
+        parseChrono(zoneId, checkOut).minus(Duration.ofSeconds(1)),
         status);
+  }
+
+  private Instant parseChrono(ZoneId zoneId, String chrono) {
+    if (chrono.strip().contains(" ")) {
+      String[] parts = chrono.strip().split(" ");
+      if (parts.length != 2) {
+        throw new IllegalArgumentException(
+            "expected either \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm\" format, got: %s"
+                .formatted(chrono));
+      }
+      return ZonedDateTime.of(LocalDate.parse(parts[0]).atTime(LocalTime.parse(parts[1])), zoneId)
+          .toInstant();
+    } else {
+      return ZonedDateTime.of(LocalDate.parse(chrono).atTime(LocalTime.NOON), zoneId).toInstant();
+    }
   }
 }
