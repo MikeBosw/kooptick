@@ -1332,6 +1332,12 @@ hostfully_id
                                                     e.getKey().lead(),
                                                     e.getKey().order()))
                                         .filter(
+                                            bh ->
+                                                bh.booking()
+                                                    .start()
+                                                    .isAfter(
+                                                        Instant.now().minus(Duration.ofDays(366))))
+                                        .filter(
                                             newBooking -> {
                                               FromDb.BookingHostfully oldBooking =
                                                   existingBookingByLeadId.get(
