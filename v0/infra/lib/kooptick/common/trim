@@ -1,8 +1,0 @@
-#!/usr/bin/env sh
-
-set -eu
-
-trim () {
-        sed 's/^[ \t]*//;s/[ \t]*$//' "$@"
-}
-
