@@ -42,6 +42,10 @@ services:
       HASURA_GRAPHQL_JWT_SECRET: ${HASURA_GRAPHQL_JWT_SECRET}
       HASURA_GRAPHQL_DEV_MODE: ${HASURA_GRAPHQL_DEV_MODE}
       HASURA_GRAPHQL_ENABLED_LOG_TYPES: ${HASURA_GRAPHQL_ENABLED_LOG_TYPES}
+    logging:
+      options:
+        max-size: "256m"
+        max-file: "4"
   ktlb:
     build:
       context: ./ktlb/docker
@@ -53,6 +57,10 @@ services:
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
       - /var/www/certbot:/var/www/certbot
+    logging:
+      options:
+        max-size: "128m"
+        max-file: "4"
   jooptick-build:
     build:
       context: ../jvm/jooptick/docker/build
@@ -72,6 +80,10 @@ services:
       GOOGLE_TIME_ZONE_API_KEY: ${GOOGLE_TIME_ZONE_API_KEY}
       IGNITE: ${JT_IGNITE_MODE}
       EMAIL_PASSWORD: ${EMAIL_PASSWORD}
+    logging:
+      options:
+        max-size: "512m"
+        max-file: "4"
   fooptick:
     build:
       context: ../jvm/jooptick/docker/run-fooptick
@@ -80,3 +92,7 @@ services:
     ports:
       - "8181:8181"
     restart: unless-stopped
+    logging:
+      options:
+        max-size: "256m"
+        max-file: "4"
