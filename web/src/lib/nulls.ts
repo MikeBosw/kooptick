@@ -1,4 +1,5 @@
 export const be = <T>(value: T | null | undefined, desc?: string): T => {
+  // it was a mistake to make desc optional, and maybe this function just shouldn't have been created
   if (value === null || value === undefined) {
     throw new Error(`not present${desc ? ": " + desc : ""}`)
   }
