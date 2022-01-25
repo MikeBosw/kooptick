@@ -171,7 +171,7 @@ const BatchReviewView: React.FunctionComponent<{
   const [isCreating, setIsCreating] = useState(false)
   const [didCreate, setDidCreate] = useState(false)
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-create-batch-to-invoices-view")
-  useLoadingOverlayEffect("creating-multiple-invoices", isCreating, [isCreating])
+  useLoadingOverlayEffect("creating-multiple-invoices", { isCreating })
   const { alerter } = useAlerts()
   const bookingsInRangeAsArray = Array.from(bookingsInRange)
     .map(([, bookings]) => bookings)
@@ -460,13 +460,13 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const invoiceValuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
   const invoices = useInvoices("includeDeleted")
-  useLoadingEffectFrom("create-invoices-page-batch-range-view-loading", [
-    realties.loading,
-    valuation.loading,
-    prefs.loading,
-    invoiceValuations.loading,
-    invoices.loading,
-  ])
+  useLoadingEffectFrom("create-invoices-page-batch-range-view-loading", {
+    realties: realties.loading,
+    valuation: valuation.loading,
+    prefs: prefs.loading,
+    invoiceValuations: invoiceValuations.loading,
+    invoices: invoices.loading,
+  })
 
   if (
     !realties.data ||

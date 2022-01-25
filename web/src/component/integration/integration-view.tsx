@@ -27,7 +27,7 @@ const IntegrationView: React.FunctionComponent = () => {
   const { loading } = useHeavyImportStream()
   const router = useRouter()
   const { pid } = router.query
-  useLoadingEffect("integration-view", loading || !pid, [loading, pid])
+  useLoadingEffect("integration-view", { loading, loadingPid: !pid })
   return (
     <Gv>
       {pid === "start" && (

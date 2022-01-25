@@ -5,10 +5,12 @@ const noLoadingContext = (): LoadingState | undefined => {
   return undefined
 }
 
+export type ThingsLoading = { [k in string]: boolean }
+
 export type LoadingState = {
   readonly loading: { readonly fullScreen: boolean; readonly overlay: boolean }
-  readonly setLoading: (key: string, loading: boolean, details?: unknown) => void
-  readonly setLoadingOverlay: (key: string, loading: boolean, details?: unknown) => void
+  readonly setLoading: (key: string, loading: ThingsLoading) => void
+  readonly setLoadingOverlay: (key: string, loading: ThingsLoading) => void
 }
 
 export const LoadingContext: React.Context<LoadingState | undefined> = React.createContext(
@@ -19,31 +21,22 @@ export const LoadingProvider = LoadingContext.Provider
 
 export const useLoadingGate = (): LoadingState => be(useContext(LoadingContext))
 
-export const useLoadingEffectFrom = (key: string, anythingLoading: Array<unknown>): boolean => {
-  return useLoadingEffect(key, !!anythingLoading.find((v) => !!v), anythingLoading)
+export const useLoadingEffectFrom = (key: string, loading: ThingsLoading): void => {
+  useLoadingEffect(key, loading)
 }
 
-export const useLoadingEffect = (
-  key: string,
-  isLoading: boolean,
-  vars: Array<unknown>
-): boolean => {
+export const useLoadingEffect = (key: string, loading: ThingsLoading): void => {
   const { setLoading } = useLoadingGate()
   useEffect(() => {
-    setLoading(key, isLoading, vars)
-    return () => setLoading(key, false)
-  }, vars)
-  return isLoading
+    setLoading(key, loading)
+    return () => setLoading(key, {})
+  }, Object.values(loading))
 }
-export const useLoadingOverlayEffect = (
-  key: string,
-  isLoading: boolean,
-  vars: Array<unknown>
-): boolean => {
+
+export const useLoadingOverlayEffect = (key: string, loading: ThingsLoading): void => {
   const { setLoadingOverlay } = useLoadingGate()
   useEffect(() => {
-    setLoadingOverlay(key, isLoading, vars)
-    return () => setLoadingOverlay(key, false)
-  }, vars)
-  return isLoading
+    setLoadingOverlay(key, loading)
+    return () => setLoadingOverlay(key, {})
+  }, Object.values(loading))
 }

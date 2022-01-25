@@ -35,14 +35,21 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     "integration-accounting-page-to-dashboard-page"
   )
   const valuationStore = useValuationStore()
-  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  const { data: defaultDisbursementValuation } = valuationStore.getOrCreateDisbursementDefault()
-  const { data: defaultChargebackValuation } = valuationStore.getOrCreateChargebackDefault()
+  const {
+    data: defaultBookingValuation,
+    loading: loadingDefaultBookingValuation,
+  } = valuationStore.getOrCreateBookingDefault()
+  const {
+    loading: loadingDefaultDisbursementValuation,
+  } = valuationStore.getOrCreateDisbursementDefault()
+  const {
+    loading: loadingDefaultChargebackValuation,
+  } = valuationStore.getOrCreateChargebackDefault()
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
   const [isUpdatingPrefs, setIsUpdatingPrefs] = useState(false)
-  const { data: prefs } = useKooptianPrefs()
+  const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
   const updateKooptianPrefs = useUpdateKooptianPrefs()
   const hasChargeback = !!prefs?.invoices.directions.chargeback
   const hasDisbursement = !!prefs?.invoices.directions.disbursement
@@ -58,21 +65,13 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   )
   console.log("default direction:", defaultDirection)
   if (firstTime) {
-    useLoadingEffect(
-      "integration-accounting-view",
-      loadingImport ||
-        !defaultBookingValuation ||
-        !defaultDisbursementValuation ||
-        !defaultChargebackValuation ||
-        !prefs,
-      [
-        loadingImport,
-        defaultBookingValuation,
-        defaultDisbursementValuation,
-        defaultChargebackValuation,
-        prefs,
-      ]
-    )
+    useLoadingEffect("integration-accounting-view", {
+      loadingImport,
+      loadingDefaultBookingValuation,
+      loadingDefaultDisbursementValuation,
+      loadingDefaultChargebackValuation,
+      loadingPrefs,
+    })
   }
   const computeDirection = (hasChargeback: boolean, hasDisbursement: boolean) => {
     return hasChargeback && hasDisbursement

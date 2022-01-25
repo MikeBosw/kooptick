@@ -5,7 +5,7 @@ import { useLoadingEffect } from "../../lib/loading/loading-context"
 
 const BookingsPage: React.FunctionComponent = () => {
   const { loading } = useRealtyStream("NOT_FOR_INVOICES")
-  useLoadingEffect("bookings-page", loading, [loading])
+  useLoadingEffect("bookings-page", { loadingRealtyStream: loading })
   return (
     <Layout restricted={true}>
       <div>hi there</div>

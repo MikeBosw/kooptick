@@ -144,11 +144,10 @@ const Layout: React.FunctionComponent<{
   const signedIn = !!kooptian && !!ktg
   const router = useRouter()
   const authIsMissing = (restricted || signingIn) && !signedIn
-  useLoadingEffect("loading-auth", !optimisticAuth && authIsMissing && loadingAuth, [
-    optimisticAuth,
-    authIsMissing,
-    loadingAuth,
-  ])
+  useLoadingEffect("loading-auth", {
+    authIsMissing: !optimisticAuth && authIsMissing,
+    loadingAuth: !optimisticAuth && loadingAuth,
+  })
   useEffect(() => {
     if (restricted && !loadingAuth && !signingIn && !signedIn) {
       console.log("cannot access this page when logged out; redirecting")

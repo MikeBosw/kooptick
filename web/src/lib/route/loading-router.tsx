@@ -9,7 +9,7 @@ export const useLoadingRouterWithLoadingKey = (
 ): { goToRoute: (path: string, cause: RoutingCause) => void } => {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  useLoadingEffect(loadingEffectId, loading, [loading])
+  useLoadingEffect(loadingEffectId, { loading })
   const [dst, setDst] = useState("")
   const [cause, setCause] = useState<RoutingCause>()
   const [started, setStarted] = useState(false)

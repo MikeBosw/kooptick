@@ -34,10 +34,10 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   squish?: boolean
 }): ReactElement {
   const { data, loading } = useStream()
-  const [isUpdating, setIsUpdating] = useState(false)
+  const [isUpdating] = useState(false)
   const [entity, setEntity] = useState<T>()
   const [entityRendered, setEntityRendered] = useState<readonly string[]>()
-  useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, loading, [loading])
+  useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, { loading })
   useEffect(() => {
     if (!data || entity || entityRendered) {
       return
@@ -64,7 +64,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
       <Wrap
         wrapper={({ children }) =>
           horizontal ? (
-            <Gh squish={!!squish}>{children}</Gh>
+            <Gh squish={squish}>{children}</Gh>
           ) : squish ? (
             <Gv>{children}</Gv>
           ) : (

@@ -41,12 +41,12 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
     !defaultDisbursementValuation ||
     !defaultChargebackValuation
   if (!asSettings) {
-    useLoadingEffect("integration-verify-view", loading, [
+    useLoadingEffect("integration-verify-view", {
       loadingImports,
-      defaultBookingValuation,
-      defaultDisbursementValuation,
-      defaultChargebackValuation,
-    ])
+      stillNoDefaultBookingValuation: !!defaultBookingValuation,
+      stillNoDefaultDisbursementValuation: !!defaultDisbursementValuation,
+      stillNoDefaultChargebackValuation: !!defaultChargebackValuation,
+    })
   }
 
   const numMissing = realtiesMissingClients.length
