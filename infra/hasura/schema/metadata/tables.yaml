@@ -82,6 +82,7 @@
         remote_table:
           schema: public
           name: kooptian
+        insertion_order: null
         column_mapping:
           kooptian_id: id
   - name: realty
@@ -90,6 +91,7 @@
         remote_table:
           schema: public
           name: realty
+        insertion_order: null
         column_mapping:
           realty_id: id
   select_permissions:
@@ -119,6 +121,7 @@
         remote_table:
           schema: public
           name: hostfully_booking_lead_revision
+        insertion_order: null
         column_mapping:
           hostfully_lead_revision: revision
           hostfully_lead_id: hostfully_id
@@ -128,6 +131,7 @@
         remote_table:
           schema: public
           name: hostfully_booking_order_revision
+        insertion_order: null
         column_mapping:
           hostfully_order_revision: revision
           hostfully_lead_id: hostfully_lead_id
@@ -137,6 +141,7 @@
         remote_table:
           schema: public
           name: realty_revision
+        insertion_order: null
         column_mapping:
           realty_id: id
           realty_revision: revision
@@ -191,6 +196,7 @@
         remote_table:
           schema: public
           name: hostfully_booking_lead_revision
+        insertion_order: null
         column_mapping:
           hostfully_lead_revision: revision
           hostfully_lead_id: hostfully_id
@@ -200,6 +206,7 @@
         remote_table:
           schema: public
           name: hostfully_booking_order_revision
+        insertion_order: null
         column_mapping:
           hostfully_order_revision: revision
           hostfully_lead_id: hostfully_lead_id
@@ -209,6 +216,7 @@
         remote_table:
           schema: public
           name: realty_revision
+        insertion_order: null
         column_mapping:
           realty_id: id
           realty_revision: revision
@@ -329,6 +337,7 @@
         remote_table:
           schema: public
           name: kooptian
+        insertion_order: null
         column_mapping:
           kooptian_id: id
   select_permissions:
@@ -359,6 +368,7 @@
         remote_table:
           schema: public
           name: booking_valuation_revision
+        insertion_order: null
         column_mapping:
           default_booking_valuation_revision: revision
           default_booking_valuation_id: id
@@ -445,6 +455,7 @@
         remote_table:
           schema: public
           name: booking_valuation_revision
+        insertion_order: null
         column_mapping:
           default_booking_valuation_revision: revision
           default_booking_valuation_id: id
@@ -460,6 +471,7 @@
         remote_table:
           schema: public
           name: kooptian
+        insertion_order: null
         column_mapping:
           kooptian_id: id
   array_relationships:
@@ -469,6 +481,7 @@
         remote_table:
           schema: public
           name: invoice
+        insertion_order: null
         column_mapping:
           id: client_id
           revision: client_revision
@@ -478,6 +491,7 @@
         remote_table:
           schema: public
           name: realty_revision
+        insertion_order: null
         column_mapping:
           id: client_id
           revision: client_revision
@@ -514,6 +528,7 @@
         remote_table:
           schema: public
           name: hostfully_booking_order
+        insertion_order: null
         column_mapping:
           hostfully_id: hostfully_lead_id
   array_relationships:
@@ -534,6 +549,7 @@
         remote_table:
           schema: public
           name: booking_revision
+        insertion_order: null
         column_mapping:
           hostfully_id: hostfully_lead_id
           revision: hostfully_lead_revision
@@ -593,6 +609,7 @@
         remote_table:
           schema: public
           name: booking_revision
+        insertion_order: null
         column_mapping:
           hostfully_id: hostfully_order_id
           revision: hostfully_order_revision
@@ -677,6 +694,7 @@
         remote_table:
           schema: public
           name: import_request
+        insertion_order: null
         column_mapping:
           vendor: vendor
           vendor_key: vendor_key
@@ -691,6 +709,7 @@
         remote_table:
           schema: public
           name: import_request
+        insertion_order: null
         column_mapping:
           vendor: vendor
           vendor_key: vendor_key
@@ -758,6 +777,7 @@
         remote_table:
           schema: public
           name: vendor_import_state
+        insertion_order: null
         column_mapping:
           vendor: vendor
           vendor_key: vendor_key
@@ -807,6 +827,7 @@
         remote_table:
           schema: public
           name: client_revision
+        insertion_order: null
         column_mapping:
           client_revision: revision
           client_id: id
@@ -816,6 +837,7 @@
         remote_table:
           schema: public
           name: booking_valuation_revision
+        insertion_order: null
         column_mapping:
           default_booking_valuation_revision: revision
           default_booking_valuation_id: id
@@ -825,6 +847,7 @@
         remote_table:
           schema: public
           name: invoice_valuation_revision
+        insertion_order: null
         column_mapping:
           invoice_valuation_id: id
           invoice_valuation_revision: revision
@@ -930,6 +953,7 @@
         remote_table:
           schema: public
           name: activity_revision
+        insertion_order: null
         column_mapping:
           activity_id: id
           activity_revision: revision
@@ -942,6 +966,7 @@
         remote_table:
           schema: public
           name: invoice_revision
+        insertion_order: null
         column_mapping:
           starting_at_invoice_revision: revision
           invoice_id: id
@@ -951,6 +976,7 @@
         remote_table:
           schema: public
           name: realty_revision
+        insertion_order: null
         column_mapping:
           realty_id: id
           realty_revision: revision
@@ -1025,6 +1051,7 @@
         remote_table:
           schema: public
           name: invoice
+        insertion_order: null
         column_mapping:
           invoice_id: id
   - name: invoice_activity
@@ -1036,6 +1063,7 @@
         remote_table:
           schema: public
           name: realty_revision
+        insertion_order: null
         column_mapping:
           realty_id: id
           realty_revision: revision
@@ -1071,6 +1099,7 @@
         remote_table:
           schema: public
           name: booking_valuation_revision
+        insertion_order: null
         column_mapping:
           booking_valuation_id: id
           booking_valuation_revision: revision
@@ -1080,6 +1109,7 @@
         remote_table:
           schema: public
           name: booking_revision
+        insertion_order: null
         column_mapping:
           booking_revision: revision
           booking_id: id
@@ -1089,6 +1119,7 @@
         remote_table:
           schema: public
           name: invoice_revision
+        insertion_order: null
         column_mapping:
           starting_at_invoice_revision: revision
           invoice_id: id
@@ -1163,6 +1194,7 @@
         remote_table:
           schema: public
           name: booking_valuation_revision
+        insertion_order: null
         column_mapping:
           booking_valuation_id: id
           booking_valuation_revision: revision
@@ -1172,6 +1204,7 @@
         remote_table:
           schema: public
           name: booking_revision
+        insertion_order: null
         column_mapping:
           booking_revision: revision
           booking_id: id
@@ -1184,6 +1217,7 @@
         remote_table:
           schema: public
           name: invoice_revision
+        insertion_order: null
         column_mapping:
           starting_at_invoice_revision: revision
           invoice_id: id
@@ -1200,6 +1234,7 @@
         remote_table:
           schema: public
           name: invoice_revision
+        insertion_order: null
         column_mapping:
           invoice_revision: revision
           invoice_id: id
@@ -1265,6 +1300,7 @@
         remote_table:
           schema: public
           name: client
+        insertion_order: null
         column_mapping:
           client_id: id
   - name: invoice
@@ -1277,6 +1313,7 @@
         remote_table:
           schema: public
           name: invoice_activity
+        insertion_order: null
         column_mapping:
           id: invoice_id
           revision: starting_at_invoice_revision
@@ -1286,6 +1323,7 @@
         remote_table:
           schema: public
           name: invoice_booking
+        insertion_order: null
         column_mapping:
           id: invoice_id
           revision: starting_at_invoice_revision
@@ -1295,6 +1333,7 @@
         remote_table:
           schema: public
           name: invoice_email
+        insertion_order: null
         column_mapping:
           id: invoice_id
           revision: invoice_revision
@@ -1333,13 +1372,6 @@
     using:
       foreign_key_constraint_on: kooptian_id
   array_relationships:
-  - name: invoices
-    using:
-      foreign_key_constraint_on:
-        column: invoice_valuation_id
-        table:
-          schema: public
-          name: invoice
   - name: invoice_valuation_revisions
     using:
       foreign_key_constraint_on:
@@ -1347,6 +1379,13 @@
         table:
           schema: public
           name: invoice_valuation_revision
+  - name: invoices
+    using:
+      foreign_key_constraint_on:
+        column: invoice_valuation_id
+        table:
+          schema: public
+          name: invoice
   insert_permissions:
   - role: kooptian
     permission:
@@ -1582,6 +1621,7 @@
         remote_table:
           schema: public
           name: client_revision
+        insertion_order: null
         column_mapping:
           client_revision: revision
           client_id: id
@@ -1646,6 +1686,7 @@
         remote_table:
           schema: public
           name: client_revision
+        insertion_order: null
         column_mapping:
           client_revision: revision
           client_id: id
@@ -1655,6 +1696,7 @@
         remote_table:
           schema: public
           name: kooptian
+        insertion_order: null
         column_mapping:
           kooptian_id: id
   - name: realty
@@ -1667,6 +1709,7 @@
         remote_table:
           schema: public
           name: booking
+        insertion_order: null
         column_mapping:
           id: realty_id
           revision: realty_revision
@@ -1713,6 +1756,7 @@
         remote_table:
           schema: public
           name: import_request
+        insertion_order: null
         column_mapping:
           vendor: vendor
           vendor_key: vendor_key

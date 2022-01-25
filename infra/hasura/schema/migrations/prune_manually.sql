@@ -46,12 +46,18 @@ FROM hostfully_booking_order_revision
 WHERE (hostfully_lead_id, revision) NOT IN (SELECT * FROM hostfully_order_revisions_in_use)
   AND (hostfully_lead_id, revision) NOT IN (SELECT * FROM hostfully_order_revisions_latest);
 
-WITH realty_revisions_in_use AS (
+WITH realty_revisions_in_use_by_booking AS (
     SELECT rr.id, rr.revision
     FROM booking_revision br
              INNER JOIN realty_revision rr
                         ON br.realty_id = rr.id AND br.realty_revision = rr.revision
 ),
+     realty_revisions_in_use_by_activity AS (
+         SELECT rr.id, rr.revision
+         FROM invoice_activity_revision iar
+                  INNER JOIN realty_revision rr
+                             ON iar.realty_id = rr.id AND iar.realty_revision = rr.revision
+     ),
      realty_revisions_latest AS (
          SELECT id, max(revision)
          from realty_revision
@@ -59,8 +65,9 @@ WITH realty_revisions_in_use AS (
      )
 DELETE
 FROM realty_revision
-WHERE (id, revision) NOT IN (SELECT * FROM realty_revisions_in_use)
-  AND (id, revision) NOT IN (SELECT * FROM realty_revisions_latest);
+WHERE (id, revision) NOT IN (SELECT * FROM realty_revisions_in_use_by_booking)
+  AND (id, revision) NOT IN (SELECT * FROM realty_revisions_latest)
+  AND (id, revision) NOT IN (SELECT * FROM realty_revisions_in_use_by_activity);
 
 WITH hostfully_realty_revisions_in_use AS (
     SELECT hr.hostfully_id, hr.revision
