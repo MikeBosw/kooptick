@@ -4,6 +4,22 @@ const haveAny = (things: ThingsLoading): boolean => {
   return Object.values(things).some((thing) => thing)
 }
 
+const findLoading = (thingsByKey: ReadonlyMap<string, ThingsLoading>): ReadonlyArray<string> => {
+  const result: string[] = []
+  for (const key of Array.from(thingsByKey.keys())) {
+    const things = thingsByKey.get(key)
+    if (!things) {
+      continue
+    }
+    result.push(
+      ...Object.entries(things)
+        .filter(([, v]) => v)
+        .map(([k]) => `${key}.${k}`)
+    )
+  }
+  return result
+}
+
 export class LoadingGate {
   private readonly awaiting: {
     readonly fullScreen: Map<string, ThingsLoading>
@@ -27,10 +43,14 @@ export class LoadingGate {
           lastLoading = new Date().getTime()
         } else {
           if (new Date().getTime() - lastLoading > 2000) {
-            console.log("still loading:", {
-              fullScreen: Array.from(this.awaiting.fullScreen.entries()),
-              overlay: Array.from(this.awaiting.overlay.entries()),
-            })
+            console.log(
+              "still loading:",
+              findLoading(this.awaiting.fullScreen).concat(findLoading(this.awaiting.overlay)),
+              {
+                fullScreen: Object.fromEntries(this.awaiting.fullScreen),
+                overlay: Object.fromEntries(this.awaiting.overlay),
+              }
+            )
           }
           if (new Date().getTime() - lastLoading > 30000) {
             if (window) {
