@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- /* bump the realty revision to the latest for all bookings */
+-- UPDATE booking SET realty_id = realty_id;
