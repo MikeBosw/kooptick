@@ -18426,6 +18426,110 @@ export type CreateActivityMutation = { readonly __typename?: "mutation_root" } &
   >
 }
 
+export type InitFreshBookingsQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitFreshBookingsQuery = { readonly __typename?: "query_root" } & {
+  readonly booking: ReadonlyArray<
+    { readonly __typename?: "booking" } & Pick<
+      Booking,
+      | "id"
+      | "start_ts"
+      | "end_ts"
+      | "status"
+      | "guest_first_name"
+      | "guest_last_name"
+      | "revenue_cents"
+      | "named_fees"
+    > & {
+        readonly hostfully_booking_lead_version?: Maybe<
+          { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
+            HostfullyBookingLeadRevision,
+            "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
+          >
+        >
+        readonly hostfully_booking_order_version?: Maybe<
+          { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
+            HostfullyBookingOrderRevision,
+            "hostfully_lead_id" | "revision"
+          >
+        >
+        readonly realty_version?: Maybe<
+          { readonly __typename?: "realty_revision" } & Pick<
+            RealtyRevision,
+            "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+          > & {
+              readonly client?: Maybe<
+                { readonly __typename?: "client_revision" } & Pick<
+                  ClientRevision,
+                  | "id"
+                  | "revision"
+                  | "email"
+                  | "first_name"
+                  | "last_name"
+                  | "phone_number"
+                  | "management_rate"
+                >
+              >
+            }
+        >
+      }
+  >
+}
+
+export type StreamFreshBookingsSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamFreshBookingsSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly booking: ReadonlyArray<
+    { readonly __typename?: "booking" } & Pick<
+      Booking,
+      | "id"
+      | "start_ts"
+      | "end_ts"
+      | "status"
+      | "guest_first_name"
+      | "guest_last_name"
+      | "revenue_cents"
+      | "named_fees"
+    > & {
+        readonly hostfully_booking_lead_version?: Maybe<
+          { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
+            HostfullyBookingLeadRevision,
+            "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
+          >
+        >
+        readonly hostfully_booking_order_version?: Maybe<
+          { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
+            HostfullyBookingOrderRevision,
+            "hostfully_lead_id" | "revision"
+          >
+        >
+        readonly realty_version?: Maybe<
+          { readonly __typename?: "realty_revision" } & Pick<
+            RealtyRevision,
+            "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+          > & {
+              readonly client?: Maybe<
+                { readonly __typename?: "client_revision" } & Pick<
+                  ClientRevision,
+                  | "id"
+                  | "revision"
+                  | "email"
+                  | "first_name"
+                  | "last_name"
+                  | "phone_number"
+                  | "management_rate"
+                >
+              >
+            }
+        >
+      }
+  >
+}
+
 export type InitBookingValuationsQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -19848,17 +19952,13 @@ export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision"
-                > & {
-                    status: HostfullyBookingLeadRevision["blob"]
-                    firstName: HostfullyBookingLeadRevision["blob"]
-                    lastName: HostfullyBookingLeadRevision["blob"]
-                  }
+                  "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
+                >
               >
               readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                   HostfullyBookingOrderRevision,
-                  "hostfully_lead_id" | "revision" | "blob"
+                  "hostfully_lead_id" | "revision"
                 >
               >
             }
@@ -19905,17 +20005,13 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision"
-                > & {
-                    status: HostfullyBookingLeadRevision["blob"]
-                    firstName: HostfullyBookingLeadRevision["blob"]
-                    lastName: HostfullyBookingLeadRevision["blob"]
-                  }
+                  "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
+                >
               >
               readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                   HostfullyBookingOrderRevision,
-                  "hostfully_lead_id" | "revision" | "blob"
+                  "hostfully_lead_id" | "revision"
                 >
               >
             }
@@ -19978,17 +20074,13 @@ export type InitRealtiesOfClientQuery = { readonly __typename?: "query_root" } &
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision"
-                > & {
-                    status: HostfullyBookingLeadRevision["blob"]
-                    firstName: HostfullyBookingLeadRevision["blob"]
-                    lastName: HostfullyBookingLeadRevision["blob"]
-                  }
+                  "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
+                >
               >
               readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                   HostfullyBookingOrderRevision,
-                  "hostfully_lead_id" | "revision" | "blob"
+                  "hostfully_lead_id" | "revision"
                 >
               >
             }
@@ -20035,17 +20127,13 @@ export type StreamRealtiesOfClientSubscription = { readonly __typename?: "subscr
               readonly hostfully_booking_lead_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
                   HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision"
-                > & {
-                    status: HostfullyBookingLeadRevision["blob"]
-                    firstName: HostfullyBookingLeadRevision["blob"]
-                    lastName: HostfullyBookingLeadRevision["blob"]
-                  }
+                  "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
+                >
               >
               readonly hostfully_booking_order_version?: Maybe<
                 { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
                   HostfullyBookingOrderRevision,
-                  "hostfully_lead_id" | "revision" | "blob"
+                  "hostfully_lead_id" | "revision"
                 >
               >
             }
@@ -20342,6 +20430,185 @@ export type CreateActivityMutationResult = Apollo.MutationResult<CreateActivityM
 export type CreateActivityMutationOptions = Apollo.BaseMutationOptions<
   CreateActivityMutation,
   CreateActivityMutationVariables
+>
+export const InitFreshBookingsDocument = gql`
+  query InitFreshBookings($username: String!) {
+    booking(
+      where: {
+        realty_version: { kooptian: { username: { _eq: $username } } }
+        _and: [
+          {
+            hostfully_booking_lead_version: {
+              status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
+            }
+          }
+        ]
+      }
+    ) {
+      id
+      start_ts
+      end_ts
+      status
+      guest_first_name
+      guest_last_name
+      revenue_cents
+      named_fees
+      hostfully_booking_lead_version {
+        hostfully_id
+        revision
+        status
+        guest_first_name
+        guest_last_name
+      }
+      hostfully_booking_order_version {
+        hostfully_lead_id
+        revision
+      }
+      realty_version {
+        id
+        address
+        name
+        time_zone_id
+        archived
+        cleaningFeeCents
+        client {
+          id
+          revision
+          email
+          first_name
+          last_name
+          phone_number
+          management_rate
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useInitFreshBookingsQuery__
+ *
+ * To run a query within a React component, call `useInitFreshBookingsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitFreshBookingsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitFreshBookingsQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitFreshBookingsQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitFreshBookingsQuery, InitFreshBookingsQueryVariables>
+) {
+  return Apollo.useQuery<InitFreshBookingsQuery, InitFreshBookingsQueryVariables>(
+    InitFreshBookingsDocument,
+    baseOptions
+  )
+}
+export function useInitFreshBookingsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitFreshBookingsQuery, InitFreshBookingsQueryVariables>
+) {
+  return Apollo.useLazyQuery<InitFreshBookingsQuery, InitFreshBookingsQueryVariables>(
+    InitFreshBookingsDocument,
+    baseOptions
+  )
+}
+export type InitFreshBookingsQueryHookResult = ReturnType<typeof useInitFreshBookingsQuery>
+export type InitFreshBookingsLazyQueryHookResult = ReturnType<typeof useInitFreshBookingsLazyQuery>
+export type InitFreshBookingsQueryResult = Apollo.QueryResult<
+  InitFreshBookingsQuery,
+  InitFreshBookingsQueryVariables
+>
+export const StreamFreshBookingsDocument = gql`
+  subscription StreamFreshBookings($username: String!) {
+    booking(
+      where: {
+        realty_version: { kooptian: { username: { _eq: $username } } }
+        _and: [
+          {
+            hostfully_booking_lead_version: {
+              status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
+            }
+          }
+        ]
+      }
+    ) {
+      id
+      start_ts
+      end_ts
+      status
+      guest_first_name
+      guest_last_name
+      revenue_cents
+      named_fees
+      hostfully_booking_lead_version {
+        hostfully_id
+        revision
+        status
+        guest_first_name
+        guest_last_name
+      }
+      hostfully_booking_order_version {
+        hostfully_lead_id
+        revision
+      }
+      realty_version {
+        id
+        address
+        name
+        time_zone_id
+        archived
+        cleaningFeeCents
+        client {
+          id
+          revision
+          email
+          first_name
+          last_name
+          phone_number
+          management_rate
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamFreshBookingsSubscription__
+ *
+ * To run a query within a React component, call `useStreamFreshBookingsSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamFreshBookingsSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamFreshBookingsSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamFreshBookingsSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamFreshBookingsSubscription,
+    StreamFreshBookingsSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamFreshBookingsSubscription,
+    StreamFreshBookingsSubscriptionVariables
+  >(StreamFreshBookingsDocument, baseOptions)
+}
+export type StreamFreshBookingsSubscriptionHookResult = ReturnType<
+  typeof useStreamFreshBookingsSubscription
+>
+export type StreamFreshBookingsSubscriptionResult = Apollo.SubscriptionResult<
+  StreamFreshBookingsSubscription
 >
 export const InitBookingValuationsDocument = gql`
   query InitBookingValuations($username: String!) {
@@ -22675,13 +22942,7 @@ export const InitRealtiesDocument = gql`
       bookings(
         where: {
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -22696,14 +22957,13 @@ export const InitRealtiesDocument = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
+          status
+          guest_first_name
+          guest_last_name
         }
         hostfully_booking_order_version {
           hostfully_lead_id
           revision
-          blob
         }
       }
     }
@@ -22770,13 +23030,7 @@ export const StreamRealtiesDocument = gql`
       bookings(
         where: {
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -22791,14 +23045,13 @@ export const StreamRealtiesDocument = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
+          status
+          guest_first_name
+          guest_last_name
         }
         hostfully_booking_order_version {
           hostfully_lead_id
           revision
-          blob
         }
       }
     }
@@ -22957,13 +23210,7 @@ export const InitRealtiesOfClientDocument = gql`
         where: {
           realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -22978,14 +23225,13 @@ export const InitRealtiesOfClientDocument = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
+          status
+          guest_first_name
+          guest_last_name
         }
         hostfully_booking_order_version {
           hostfully_lead_id
           revision
-          blob
         }
       }
     }
@@ -23066,13 +23312,7 @@ export const StreamRealtiesOfClientDocument = gql`
         where: {
           realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -23087,14 +23327,13 @@ export const StreamRealtiesOfClientDocument = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
+          status
+          guest_first_name
+          guest_last_name
         }
         hostfully_booking_order_version {
           hostfully_lead_id
           revision
-          blob
         }
       }
     }

@@ -557,11 +557,14 @@
   - role: kooptian
     permission:
       columns:
+      - blob
+      - guest_first_name
+      - guest_last_name
+      - hostfully_id
+      - import_ts
       - revision
       - revision_ts
-      - hostfully_id
-      - blob
-      - import_ts
+      - status
       filter:
         booking_versions:
           realty_version:
