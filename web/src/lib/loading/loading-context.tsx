@@ -21,10 +21,6 @@ export const LoadingProvider = LoadingContext.Provider
 
 export const useLoadingGate = (): LoadingState => be(useContext(LoadingContext))
 
-export const useLoadingEffectFrom = (key: string, loading: ThingsLoading): void => {
-  useLoadingEffect(key, loading)
-}
-
 export const useLoadingEffect = (key: string, loading: ThingsLoading): void => {
   const { setLoading } = useLoadingGate()
   useEffect(() => {

@@ -18,10 +18,7 @@ import moment, { Moment } from "moment"
 import Gv from "../../../grid/gv"
 import ContainedTextButton from "../../../contained-text-button"
 import { KooptianRealties, RealtyBookings } from "../../../../lib/data/realty-ops"
-import {
-  useLoadingEffectFrom,
-  useLoadingOverlayEffect,
-} from "../../../../lib/loading/loading-context"
+import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 import BookingComposite, {
   BookingCompositeMeta,
   toBookingComposite,
@@ -157,23 +154,23 @@ function toInvoice(
 const PER_PROPERTY_DESC = "A client with more than one property gets more than one invoice."
 const PER_CLIENT_DESC = "The client gets all their properties on one invoice, with a breakdown."
 const BatchReviewView: React.FunctionComponent<{
-  startDate: Moment | null
-  endDate: Moment | null
-  nextInvoiceNum: number
-  pastInvoiceNames: ReadonlySet<string>
-  invoiceValuations: readonly InvoiceValuation[]
-  defaultBookingValuation: BookingValuation
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
-  prefs: KooptianPrefs
-}> = ({
-  nextInvoiceNum,
-  bookingsInRange,
-  pastInvoiceNames,
-  invoiceValuations,
-  defaultBookingValuation,
-  prefs,
-}) => {
+}> = ({ bookingsInRange }) => {
   const classes = useStyles()
+  const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
+  const valuationStore = useValuationStore()
+  const {
+    data: defaultBookingValuation,
+    loading: loadingDefaultBookingValuation,
+  } = valuationStore.getOrCreateBookingDefault()
+  const { data: valuationsData, loading: loadingInvoiceValuations } = useInvoiceValuationStream()
+  const { data: invoiceData, loading: loadingAllInvoices } = useInvoices("includeDeleted")
+  useLoadingEffect("awaiting-data-for-batch-review", {
+    loadingPrefs,
+    loadingInvoiceValuations,
+    loadingAllInvoices,
+    loadingDefaultBookingValuation,
+  })
   const createInvoiceBatch = useCreateInvoiceBatch()
   const [isCreating, setIsCreating] = useState(false)
   const [didCreate, setDidCreate] = useState(false)
@@ -185,10 +182,21 @@ const BatchReviewView: React.FunctionComponent<{
     .reduce((a, b) => a.concat(b), [])
   const [bookingsSelected, setBookingsSelected] = useState(bookingsInRangeAsArray)
   const [invoicePer, setInvoicePer] = useState<"client" | "realty">(
-    prefs.invoices.batchCreation?.per || "client"
+    prefs?.invoices.batchCreation?.per || "client"
   )
   const updatePrefs = useUpdateKooptianPrefs()
 
+  if (
+    invoiceData === undefined ||
+    defaultBookingValuation === undefined ||
+    valuationsData === undefined ||
+    prefs === undefined
+  ) {
+    return <span />
+  }
+  const { valuations: invoiceValuations } = valuationsData
+  const nextInvoiceNum = invoiceData.invoices.length + 1
+  const pastInvoiceNames = new Set(invoiceData.invoices.map((i) => i.name))
   const setCreationMode = (mode: "client" | "realty") => {
     if (invoicePer === mode) {
       return
@@ -358,7 +366,8 @@ const BatchDateRangeView: React.FunctionComponent<{
   setStartDate: Dispatch<SetStateAction<Moment | null>>
   setEndDate: Dispatch<SetStateAction<Moment | null>>
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
-}> = ({ startDate, endDate, setStartDate, setEndDate, bookingsInRange }) => {
+  loading: boolean
+}> = ({ startDate, endDate, setStartDate, setEndDate, bookingsInRange, loading }) => {
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const { goToRoute } = useLoadingRouterWithLoadingKey("batch-date-range-view to batch-review")
@@ -382,7 +391,11 @@ const BatchDateRangeView: React.FunctionComponent<{
           <span />
           <Gv spread className={classes.createInvoicesCardContent}>
             <Gh>
-              {!selected && <Typography>Select a date range to continue.</Typography>}
+              {!selected && (
+                <Typography>
+                  {loading ? "Loading bookings..." : "Select a date range to continue."}
+                </Typography>
+              )}
               {selected && (
                 <Typography>{`You have ${numBookings} check-in${
                   numBookings === 1 ? "" : "s"
@@ -412,6 +425,7 @@ const BatchDateRangeView: React.FunctionComponent<{
                     numberOfMonths={1}
                     isOutsideRange={() => false}
                     small
+                    disabled={loading}
                   />
                 </Gh>
               </div>
@@ -427,7 +441,7 @@ const BatchDateRangeView: React.FunctionComponent<{
                   )
                 }
                 color={"secondary"}
-                disabled={false}
+                disabled={loading}
               >
                 Review
               </ContainedTextButton>
@@ -464,46 +478,28 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const realties = useFreshBookingStream()
   const valuationStore = useValuationStore()
   const valuation = valuationStore.getOrCreateBookingDefault()
-  const invoiceValuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
-  const invoices = useInvoices("includeDeleted")
-  useLoadingEffectFrom("create-invoices-page-batch-range-view-loading", {
+  useLoadingOverlayEffect("create-invoices-page-batch-range-view-loading", {
     realties: realties.loading,
     valuation: valuation.loading,
     prefs: prefs.loading,
-    invoiceValuations: invoiceValuations.loading,
-    invoices: invoices.loading,
   })
-
-  if (
-    !realties.data ||
-    !valuation.data ||
-    !prefs.data ||
-    !invoiceValuations.data ||
-    !invoices.data
-  ) {
-    return <span />
+  let bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
+  const loading = !realties.data || !valuation.data || !prefs.data
+  if (loading) {
+    bookingsInRange = new Map()
+  } else {
+    const transformer = getBookingTransform(
+      valuation.data,
+      prefs.data,
+      BookingCompositeMeta.create()
+    )
+    bookingsInRange = getBookingsInRange(realties.data, startDate, endDate, transformer)
   }
-  const transformer = getBookingTransform(valuation.data, prefs.data, BookingCompositeMeta.create())
-  const bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]> = getBookingsInRange(
-    realties.data,
-    startDate,
-    endDate,
-    transformer
-  )
   return (
     <Layout restricted={true}>
       {view === "review" ? (
-        <BatchReviewView
-          startDate={startDate}
-          endDate={endDate}
-          invoiceValuations={invoiceValuations.data.valuations}
-          defaultBookingValuation={valuation.data}
-          bookingsInRange={bookingsInRange}
-          nextInvoiceNum={invoices.data.invoices.length + 1}
-          pastInvoiceNames={new Set(invoices.data.invoices.map((i) => i.name))}
-          prefs={prefs.data}
-        />
+        <BatchReviewView bookingsInRange={bookingsInRange} />
       ) : (
         <BatchDateRangeView
           startDate={startDate}
@@ -511,6 +507,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           bookingsInRange={bookingsInRange}
+          loading={loading}
         />
       )}
     </Layout>
