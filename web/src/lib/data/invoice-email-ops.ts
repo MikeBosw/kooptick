@@ -8,7 +8,6 @@ import {
 import JsonSafe from "../json-safe"
 import gql from "graphql-tag"
 import InvoiceComposite from "../../entity/invoice-composite"
-import { useKooptianPrefs } from "./kooptian-ops"
 import { toInvoicePdf } from "../pdf/pdf"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 

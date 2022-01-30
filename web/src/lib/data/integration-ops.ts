@@ -12,7 +12,6 @@ import {
   InsertImportRequestMutationVariables,
   StreamBookingCountSubscription,
   StreamImportStateHeavySubscription,
-  StreamImportStateSubscription,
   VendorImportState,
 } from "../../generated/graphql"
 import { KtgClient, KtgResult } from "../ktg/ktg"
