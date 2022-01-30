@@ -56,7 +56,7 @@ class AttemptLimits {
   @FlagInfo(
       name = "max_manual_refreshes_60m",
       help = "times a Kooptian can trigger a refresh in 60m")
-  private static final Flag<Integer> MAX_MANUAL_REFRESHES_60M = Flagz.valueOf(3);
+  private static final Flag<Integer> MAX_MANUAL_REFRESHES_60M = Flagz.valueOf(10);
 
   private final WallClock clock;
 
