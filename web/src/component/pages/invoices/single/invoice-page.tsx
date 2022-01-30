@@ -66,13 +66,11 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const [fakeFailure, setFakeFailure] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
-  const { data } = useInvoiceStreamOf(id)
+  const { data, loading: loadingInvoiceStream } = useInvoiceStreamOf(id)
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  useLoadingEffect("invoice-page-single", !data, [!data])
-  useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", bookingUpdateInProgress, [
-    bookingUpdateInProgress,
-  ])
+  useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
+  useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
   useEffect(() => {
     // TODO: remove this effect once alert fxnality has been confirmed
     const t = setTimeout(() => {

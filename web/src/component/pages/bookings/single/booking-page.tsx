@@ -29,7 +29,7 @@ const BookingPage: React.FunctionComponent = () => {
   const { id } = router.query
   const missing = BookingCompositeRenderMeta.missing()
   const { data: prefs } = useKooptianPrefs()
-  useLoadingEffect("booking-page-single", !valuation, [!valuation])
+  useLoadingEffect("booking-page-single", { valuationLoading: !!valuation })
 
   if (!valuation || !prefs) {
     return <span />

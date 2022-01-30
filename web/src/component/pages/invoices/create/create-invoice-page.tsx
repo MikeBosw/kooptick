@@ -58,11 +58,12 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const clients = useClientStream()
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
-  useLoadingEffect(
-    "create-invoice-page",
-    invoices.loading || valuations.loading || prefs.loading || loading,
-    [invoices.loading, valuations.loading, prefs.loading, loading]
-  )
+  useLoadingEffect("create-invoice-page", {
+    invoicesLoading: invoices.loading,
+    valuationsLoading: valuations.loading,
+    prefsLoading: prefs.loading,
+    otherStuffLoading: loading,
+  })
   useEffect(() => {
     if (
       result ||

@@ -18443,22 +18443,16 @@ export type InitFreshBookingsQuery = { readonly __typename?: "query_root" } & {
       | "revenue_cents"
       | "named_fees"
     > & {
-        readonly hostfully_booking_lead_version?: Maybe<
-          { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
-            HostfullyBookingLeadRevision,
-            "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
-          >
-        >
-        readonly hostfully_booking_order_version?: Maybe<
-          { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
-            HostfullyBookingOrderRevision,
-            "hostfully_lead_id" | "revision"
-          >
-        >
         readonly realty_version?: Maybe<
           { readonly __typename?: "realty_revision" } & Pick<
             RealtyRevision,
-            "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+            | "id"
+            | "revision"
+            | "address"
+            | "name"
+            | "time_zone_id"
+            | "archived"
+            | "cleaningFeeCents"
           > & {
               readonly client?: Maybe<
                 { readonly __typename?: "client_revision" } & Pick<
@@ -18495,22 +18489,16 @@ export type StreamFreshBookingsSubscription = { readonly __typename?: "subscript
       | "revenue_cents"
       | "named_fees"
     > & {
-        readonly hostfully_booking_lead_version?: Maybe<
-          { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
-            HostfullyBookingLeadRevision,
-            "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
-          >
-        >
-        readonly hostfully_booking_order_version?: Maybe<
-          { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
-            HostfullyBookingOrderRevision,
-            "hostfully_lead_id" | "revision"
-          >
-        >
         readonly realty_version?: Maybe<
           { readonly __typename?: "realty_revision" } & Pick<
             RealtyRevision,
-            "id" | "address" | "name" | "time_zone_id" | "archived" | "cleaningFeeCents"
+            | "id"
+            | "revision"
+            | "address"
+            | "name"
+            | "time_zone_id"
+            | "archived"
+            | "cleaningFeeCents"
           > & {
               readonly client?: Maybe<
                 { readonly __typename?: "client_revision" } & Pick<
@@ -19948,20 +19936,7 @@ export type InitRealtiesQuery = { readonly __typename?: "query_root" } & {
             | "guest_last_name"
             | "revenue_cents"
             | "named_fees"
-          > & {
-              readonly hostfully_booking_lead_version?: Maybe<
-                { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
-                  HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
-                >
-              >
-              readonly hostfully_booking_order_version?: Maybe<
-                { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
-                  HostfullyBookingOrderRevision,
-                  "hostfully_lead_id" | "revision"
-                >
-              >
-            }
+          >
         >
       }
   >
@@ -20001,20 +19976,7 @@ export type StreamRealtiesSubscription = { readonly __typename?: "subscription_r
             | "guest_last_name"
             | "revenue_cents"
             | "named_fees"
-          > & {
-              readonly hostfully_booking_lead_version?: Maybe<
-                { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
-                  HostfullyBookingLeadRevision,
-                  "hostfully_id" | "revision" | "status" | "guest_first_name" | "guest_last_name"
-                >
-              >
-              readonly hostfully_booking_order_version?: Maybe<
-                { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
-                  HostfullyBookingOrderRevision,
-                  "hostfully_lead_id" | "revision"
-                >
-              >
-            }
+          >
         >
       }
   >
@@ -20453,19 +20415,9 @@ export const InitFreshBookingsDocument = gql`
       guest_last_name
       revenue_cents
       named_fees
-      hostfully_booking_lead_version {
-        hostfully_id
-        revision
-        status
-        guest_first_name
-        guest_last_name
-      }
-      hostfully_booking_order_version {
-        hostfully_lead_id
-        revision
-      }
       realty_version {
         id
+        revision
         address
         name
         time_zone_id
@@ -20545,19 +20497,9 @@ export const StreamFreshBookingsDocument = gql`
       guest_last_name
       revenue_cents
       named_fees
-      hostfully_booking_lead_version {
-        hostfully_id
-        revision
-        status
-        guest_first_name
-        guest_last_name
-      }
-      hostfully_booking_order_version {
-        hostfully_lead_id
-        revision
-      }
       realty_version {
         id
+        revision
         address
         name
         time_zone_id
@@ -22954,17 +22896,6 @@ export const InitRealtiesDocument = gql`
         guest_last_name
         revenue_cents
         named_fees
-        hostfully_booking_lead_version {
-          hostfully_id
-          revision
-          status
-          guest_first_name
-          guest_last_name
-        }
-        hostfully_booking_order_version {
-          hostfully_lead_id
-          revision
-        }
       }
     }
   }
@@ -23042,17 +22973,6 @@ export const StreamRealtiesDocument = gql`
         guest_last_name
         revenue_cents
         named_fees
-        hostfully_booking_lead_version {
-          hostfully_id
-          revision
-          status
-          guest_first_name
-          guest_last_name
-        }
-        hostfully_booking_order_version {
-          hostfully_lead_id
-          revision
-        }
       }
     }
   }

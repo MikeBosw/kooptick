@@ -64,6 +64,23 @@ export class Alerter {
   }
 }
 
+let INSTANCE: Alerter = new Alerter(
+  () => undefined,
+  () => undefined
+)
+
+export const createAlerter = (
+  onChange: (alerts: ReadonlyArray<Alert>) => void,
+  getKooptian: () => Kooptian | undefined
+): Alerter => {
+  INSTANCE = new Alerter(onChange, getKooptian)
+  return INSTANCE
+}
+
+export const alerter = (): Alerter => {
+  return INSTANCE
+}
+
 export class AlertError extends Error {
   public readonly message: string
   public readonly key: string

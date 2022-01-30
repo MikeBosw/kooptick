@@ -51,7 +51,7 @@ const ReportsPage: React.FunctionComponent = () => {
   const [endDate, setEndDate] = useState<Moment | null>(null)
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [clientsSelected, setSelectedClients] = useState<ReadonlyArray<Client>>([])
-  useLoadingEffect("reports-page-loading", loadingInvoices, [loadingInvoices])
+  useLoadingEffect("reports-page-loading", { loadingInvoices })
 
   if (!invoicesUnfiltered) {
     return <span />

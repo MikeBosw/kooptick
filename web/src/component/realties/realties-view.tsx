@@ -117,10 +117,7 @@ const RealtiesView: React.FunctionComponent = () => {
   const { data: clients, loading: loadingClients } = useClientStream()
   const { loading: loadingRealties } = useRealtyStream("NOT_FOR_INVOICES")
 
-  useLoadingEffect("view-all-active-realties", loadingClients || loadingRealties, [
-    loadingClients,
-    loadingRealties,
-  ])
+  useLoadingEffect("view-all-active-realties", { loadingClients, loadingRealties })
   if (loadingRealties || loadingClients) {
     return <span />
   }

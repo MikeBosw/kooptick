@@ -1,13 +1,6 @@
-import {
-  Booking as BookingKtg,
-  HostfullyBookingLeadRevision,
-  HostfullyBookingOrder,
-  HostfullyBookingOrderRevision,
-} from "../../../generated/graphql"
-import { stringToCents } from "../../money/money"
-import Booking, { BookingMeta, REQUIRED_FEES, SYNTHETIC_MYSTERY_FEE } from "../../../entity/booking"
+import { Booking as BookingKtg } from "../../../generated/graphql"
+import Booking, { BookingMeta, REQUIRED_FEES } from "../../../entity/booking"
 import { tsToDateStr } from "../../time/time"
-import { Maybe } from "@graphql-tools/utils"
 
 const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
   const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
@@ -31,48 +24,6 @@ const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
   )
 }
 
-const getFeesDeprecated = (b: Pick<HostfullyBookingOrder, "blob">): ReadonlyMap<string, number> => {
-  const topLevelFeesOptional = [
-    "taxAmount",
-    "channelCommission",
-    "cleaningFeeAmount",
-    "extraGuestFeeAmount",
-    "cleaningFeeTaxAmount",
-    "securityDepositAmount",
-  ]
-  // Hostfully repeats fee names. We handle that by putting a counter after duplicated names.
-  const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
-  topLevelFeesOptional.forEach((name) => {
-    if (!b.blob[name]) {
-      return
-    }
-    const fee = stringToCents(b.blob[name])
-    if (fee === 0) {
-      return
-    }
-    feesByName.set(name, [fee])
-  })
-  b.blob.orderFees.forEach(({ name, amount }: { name: string; amount: string }) => {
-    feesByName.set(name, [...(feesByName.get(name) || []), Math.abs(stringToCents(amount))])
-  })
-  REQUIRED_FEES.forEach((name) => {
-    if (!feesByName.has(name)) {
-      feesByName.set(name, [0])
-    }
-  })
-  const feeByName = new Map<string, number>(
-    Array.from(feesByName.entries())
-      .map(([name, fees]): readonly [string, number][] => {
-        return fees.length === 1
-          ? [[name, fees[0]]]
-          : fees.map((fee, index) => [`${name} ${index + 1}`, fee])
-      })
-      .reduce((a, b) => a.concat(b))
-  )
-  feeByName.set(SYNTHETIC_MYSTERY_FEE, stringToCents(b.blob.total) - stringToCents(b.blob.subTotal))
-  return feeByName
-}
-
 type BookingFromKtg = Pick<
   BookingKtg,
   | "id"
@@ -84,12 +35,6 @@ type BookingFromKtg = Pick<
   | "status"
   | "named_fees"
 > & {
-  hostfully_booking_lead_version?: Maybe<{
-    status: HostfullyBookingLeadRevision["blob"]
-    firstName: HostfullyBookingLeadRevision["blob"]
-    lastName: HostfullyBookingLeadRevision["blob"]
-  }>
-  hostfully_booking_order_version?: Maybe<Pick<HostfullyBookingOrderRevision, "blob">>
   revision_ts?: number
 }
 
@@ -106,22 +51,18 @@ const getBookingTimestamp = (b: { revision_ts?: number }): number => {
 
 export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const bookingLastUpdatedTs = getBookingTimestamp(b)
-  const useOldAccountingFormula = bookingLastUpdatedTs <= HOSTFULLY_BLOBLESSNESS_CUTOFF
-  const order = b.hostfully_booking_order_version
-  if (!useOldAccountingFormula && !b.hostfully_booking_lead_version) {
-    console.error("no booking lead:", { booking: b })
-  }
+  const tooOld = bookingLastUpdatedTs <= HOSTFULLY_BLOBLESSNESS_CUTOFF
   let revenueCents: number
   let feeCentsByName: ReadonlyMap<string, number>
   let hasFinancials: boolean
-  if (useOldAccountingFormula) {
-    revenueCents = stringToCents(order?.blob.total || "0")
-    feeCentsByName = (order && getFeesDeprecated(order)) || new Map()
+  if (tooOld) {
+    revenueCents = 0
+    feeCentsByName = new Map()
     hasFinancials = b.revenue_cents !== null
   } else {
     revenueCents = b.revenue_cents || 0
     feeCentsByName = getFees(b)
-    hasFinancials = !!b.hostfully_booking_order_version
+    hasFinancials = !!b.revenue_cents
   }
   const startTs = new Date(b.start_ts).getTime()
   const endTs = new Date(b.end_ts).getTime()

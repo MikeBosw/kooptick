@@ -17,7 +17,7 @@ import { DateRangePicker } from "react-dates"
 import moment, { Moment } from "moment"
 import Gv from "../../../grid/gv"
 import ContainedTextButton from "../../../contained-text-button"
-import { KooptianRealties, RealtyBookings, useRealtyStream } from "../../../../lib/data/realty-ops"
+import { KooptianRealties, RealtyBookings } from "../../../../lib/data/realty-ops"
 import {
   useLoadingEffectFrom,
   useLoadingOverlayEffect,
@@ -48,6 +48,7 @@ import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import EntitySelect from "../../../entity-view/entity-select"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import { useRouteHash } from "../../../../lib/route/route"
+import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -92,7 +93,7 @@ const getBookingsInRange = (
       ),
     }))
     .filter(({ bookings }) => !!bookings.length)
-  const result: Map<Client, readonly BookingComposite[]> = new Map()
+  const result = new Map<Client, readonly BookingComposite[]>()
   nClientRealtyBookings
     .filter(({ bookings }) => bookings.length)
     .forEach(({ client, bookings, realty }) => {
@@ -100,7 +101,13 @@ const getBookingsInRange = (
       const bookingsToAppend = bookings.map((booking) => toComposite({ client, realty, booking }))
       result.set(client, bookingsInResult.concat(bookingsToAppend))
     })
-  console.log("bookings in range:", result)
+  console.log(
+    `${Array.from(result.values())
+      .map((r) => r.length)
+      .reduce((l1, l2) => l1 + l2, 0)}/${Array.from(data.realties.values())
+      .map((r) => r.bookings.length)
+      .reduce((a, b) => a + b, 0)} bookings in range`
+  )
   return result
 }
 
@@ -454,7 +461,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const [startDate, setStartDate] = useState<Moment | null>(datesFromHash?.from || null)
   const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || null)
   // since we're creating brand new invoices, it's ok to use the latest (non-versioned) realty data
-  const realties = useRealtyStream("AN_EXCEPTION_TO_THE_INVOICES_RULE")
+  const realties = useFreshBookingStream()
   const valuationStore = useValuationStore()
   const valuation = valuationStore.getOrCreateBookingDefault()
   const invoiceValuations = useInvoiceValuationStream()

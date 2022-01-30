@@ -36,13 +36,7 @@ const INIT_REALTIES = gql`
       bookings(
         where: {
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -54,18 +48,6 @@ const INIT_REALTIES = gql`
         guest_last_name
         revenue_cents
         named_fees
-        hostfully_booking_lead_version {
-          hostfully_id
-          revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
-        }
-        hostfully_booking_order_version {
-          hostfully_lead_id
-          revision
-          blob
-        }
       }
     }
   }
@@ -92,13 +74,7 @@ const STREAM_REALTIES = gql`
       bookings(
         where: {
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -110,18 +86,6 @@ const STREAM_REALTIES = gql`
         guest_last_name
         revenue_cents
         named_fees
-        hostfully_booking_lead_version {
-          hostfully_id
-          revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
-        }
-        hostfully_booking_order_version {
-          hostfully_lead_id
-          revision
-          blob
-        }
       }
     }
   }
@@ -169,13 +133,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
         where: {
           realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -190,14 +148,13 @@ const INIT_REALTIES_OF_CLIENT = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
+          status
+          guest_first_name
+          guest_last_name
         }
         hostfully_booking_order_version {
           hostfully_lead_id
           revision
-          blob
         }
       }
     }
@@ -231,13 +188,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
         where: {
           realty_version: { client_id: { _eq: $clientId } }
           hostfully_booking_lead_version: {
-            _not: {
-              _or: [
-                { blob: { _contains: { status: "BLOCKED" } } }
-                { blob: { _contains: { status: "DECLINED" } } }
-                { blob: { _contains: { status: "CLOSED_HOLD" } } }
-              ]
-            }
+            status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
           }
         }
       ) {
@@ -252,14 +203,13 @@ const STREAM_REALTIES_OF_CLIENT = gql`
         hostfully_booking_lead_version {
           hostfully_id
           revision
-          status: blob(path: "status")
-          firstName: blob(path: "firstName")
-          lastName: blob(path: "lastName")
+          status
+          guest_first_name
+          guest_last_name
         }
         hostfully_booking_order_version {
           hostfully_lead_id
           revision
-          blob
         }
       }
     }

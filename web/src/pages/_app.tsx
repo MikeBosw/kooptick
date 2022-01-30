@@ -1,7 +1,7 @@
 import React from "react"
 import type { AppProps } from "next/app"
 import "../styles/globals.css"
-import { Alerter, AlertState } from "../lib/alerts/alerts"
+import { Alerter, AlertState, createAlerter } from "../lib/alerts/alerts"
 import { AlertsProvider } from "../lib/alerts/alerts-context"
 import { ThemeProvider } from "@material-ui/styles"
 import theme from "../lib/theme"
@@ -70,7 +70,7 @@ class Kooptick extends React.Component<
       console.info("app auth status:", { kooptian, loading })
       this.setState({ authState })
     })
-    const alerter: Alerter = new Alerter(
+    const alerter = createAlerter(
       (alerts) => setState({ alertState: { alerts, alerter } }),
       () => auth.state.kooptian
     )
