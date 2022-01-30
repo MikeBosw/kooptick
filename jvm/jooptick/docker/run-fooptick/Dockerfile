@@ -1,4 +1,4 @@
-FROM openjdk:16-jdk-alpine
+FROM openjdk:17-slim
 WORKDIR /usr/src/app
 COPY fooptick.jar /usr/src/app
 COPY docker-entrypoint.sh /usr/src/app
