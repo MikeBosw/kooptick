@@ -18,13 +18,7 @@ const INIT_FRESH_BOOKINGS = gql`
     booking(
       where: {
         realty_version: { kooptian: { username: { _eq: $username } } }
-        _and: [
-          {
-            hostfully_booking_lead_version: {
-              status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
-            }
-          }
-        ]
+        _and: [{ status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] } }]
       }
     ) {
       id
