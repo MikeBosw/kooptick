@@ -1,5 +1,6 @@
-FROM openjdk:16-jdk-alpine
-RUN apk add --no-cache curl tar bash
+FROM openjdk:16-slim-buster
+RUN apt update
+RUN apt install -y curl tar bash
 ARG MAVEN_VERSION=3.6.3
 RUN mkdir -p /usr/share/maven && \
   curl -fsSL http://apache.osuosl.org/maven/maven-3/$MAVEN_VERSION/binaries/apache-maven-$MAVEN_VERSION-bin.tar.gz | \

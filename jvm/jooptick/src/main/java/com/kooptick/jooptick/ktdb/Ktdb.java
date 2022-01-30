@@ -1336,7 +1336,9 @@ hostfully_id
                                                 bh.booking()
                                                     .start()
                                                     .isAfter(
-                                                        Instant.now().minus(Duration.ofDays(366))))
+                                                        clock
+                                                            .rightNow()
+                                                            .minus(Duration.ofDays(366))))
                                         .filter(
                                             newBooking -> {
                                               FromDb.BookingHostfully oldBooking =

@@ -67,6 +67,7 @@ class KtdbTest {
     jdbi = injector.getInstance(Jdbi.class);
     ktdbAll = injector.getInstance(Ktdb.class);
     clock = injector.getInstance(FakeClock.class);
+    clock.freeze();
     k1db = ktdbAll.of(TestEntities.SOMEBODY);
     k2db = ktdbAll.of(TestEntities.SOMEBODY_ELSE);
     if ("true".equals(System.getenv("NO_FAKE_DATA"))) {
