@@ -186,7 +186,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
       newValuation = bookingValuationCopy(valuation, { netIncome: { expression } })
     } catch (e) {
       textFieldRef?.focus()
-      const error = `${(e instanceof AlertError ? e.cause : e).message}`.toLowerCase().trim()
+      const error = `${(e instanceof AlertError ? e.cause : (e as { message?: unknown }))?.message}`
+        .toLowerCase()
+        .trim()
       const { badCharIndex, humanFriendlyError } = parseMathError(error, expression)
       if (badCharIndex !== undefined) {
         textFieldRef?.setSelectionRange(badCharIndex, badCharIndex)
