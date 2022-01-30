@@ -237,7 +237,8 @@ class BookingValuationImpl implements BookingValuation {
       }
       try {
         scope[f.getId()] = Maths.evaluate(f.expression, scope)
-      } catch (error) {
+      } catch (e) {
+        const error = e instanceof Error ? e : new Error(`non-Error was thrown: ${e}`)
         console.log(
           `mathjs error message for fee ${f.displayName} was:`,
           error.message,
@@ -256,7 +257,8 @@ class BookingValuationImpl implements BookingValuation {
     })
     try {
       Maths.evaluate(netIncomeFormula.expression, scope)
-    } catch (error) {
+    } catch (e) {
+      const error = e instanceof Error ? e : new Error(`non-Error was thrown: ${e}`)
       console.log(
         "mathjs error message for netIncomeFormula was:",
         error.message,
