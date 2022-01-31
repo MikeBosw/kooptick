@@ -1,10 +1,10 @@
 import Layout from "../../component/layout"
 import React from "react"
-import { useRealtyStream } from "../../lib/data/realty-ops"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
+import { useFreshBookingStream } from "../../lib/data/booking-ops"
 
 const BookingsPage: React.FunctionComponent = () => {
-  const { loading } = useRealtyStream("NOT_FOR_INVOICES")
+  const { loading } = useFreshBookingStream()
   useLoadingEffect("bookings-page", { loadingRealtyStream: loading })
   return (
     <Layout restricted={true}>

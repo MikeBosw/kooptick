@@ -8,7 +8,6 @@ import {
   KooptianRealties,
   RealtyClientCheck,
   useRealtyClientCheckStream,
-  useRealtyStream,
 } from "../../lib/data/realty-ops"
 import { UnownedRealtiesView } from "../realties/realties-view"
 import Gv from "../grid/gv"
@@ -19,6 +18,7 @@ import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 import { getRealties } from "../../lib/ktg/ktg-realty"
 import EntityView from "../entity-view/entity-view"
 import RealtyCompositeRenderMeta from "../entity-render/realty-render"
+import { useFreshBookingStream } from "../../lib/data/booking-ops"
 
 export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boolean }> = ({
   asSettings,
@@ -93,7 +93,7 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             ) : (
               !asSettings && (
                 <EntityView<RealtyComposite, KooptianRealties>
-                  useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
+                  useStream={() => useFreshBookingStream()}
                   getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !!r.client)}
                   fields={["name", "client"]}
                   meta={meta}

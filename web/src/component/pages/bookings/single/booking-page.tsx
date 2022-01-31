@@ -9,11 +9,11 @@ import Gh from "../../../grid/gh"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import Gv from "../../../grid/gv"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
-import { useRealtyStream } from "../../../../lib/data/realty-ops"
 import { toBookingComposite } from "../../../../entity/booking-composite"
 import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { beOrElse } from "../../../../lib/nulls"
+import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -73,7 +73,7 @@ const BookingPage: React.FunctionComponent = () => {
                       meta
                     )
                   }}
-                  useStream={() => useRealtyStream("NOT_FOR_INVOICES")}
+                  useStream={() => useFreshBookingStream()}
                   fields={["range", "guest", "guestPaymentCentsImaginary"]}
                   update={async () => undefined}
                   embed

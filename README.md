@@ -14,7 +14,11 @@ Use `./sh/dev/start.sh` and `./sh/dev/stop.sh`.
 
 ## First-Time Setup
 
-Your notes here
+- install NodeJS
+- install Java 17
+- install gcloud
+- install google-java-format
+- install hasura
 
 ## Roadmap
 
@@ -25,13 +29,13 @@ Your notes here
 
 ### Summary of major missing pieces for launch
 * Payment methods!
-* Explanatory landing page!
 * Admin notifier (Jooptick)
 * Kooptian notifier (Jooptick)
 * How are new clients handled?
 * Button for refreshing management fee on invoice page - but only when data has changed 
 
 ### Fine-grained todos
+* right now we are only displaying realties that have had bookings
 * handle Hostfully throttling intelligently by counting the number of queries it takes to do a 
   refresh, per key. or at least surface Hostfully blockage to the UI.
 * landing page: "I like how at the end the line 'Include bookings for any date range.' phases in. 
