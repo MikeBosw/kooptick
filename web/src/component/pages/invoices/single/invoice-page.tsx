@@ -107,7 +107,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   }
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
     if (!b) {
-      setBookingToEdit(b)
+      setBookingToEdit(undefined)
       // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
       return
     }
@@ -118,6 +118,10 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
     }
     if (b.valuation.id !== defaultBookingValuation?.id) {
       // we already created a custom valuation for this booking
+      console.log(
+        `already using custom valuation ${b.valuation.id} for ${defaultBookingValuation.id}, ` +
+          `not creating a new one ( booking = ${b.id} )`
+      )
       setBookingToEdit(b.id)
       setBookingToEditInView(b.id)
       return

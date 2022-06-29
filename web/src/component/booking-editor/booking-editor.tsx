@@ -9,6 +9,7 @@ import { FormHelperText, Theme, Typography } from "@material-ui/core"
 import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
+import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -24,6 +25,16 @@ const BookingEditor: React.FunctionComponent<{
 }> = ({ entity: booking, invoice }) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
+  const valuationStore = useValuationStore()
+  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
+
+  if (!defaultBookingValuation || defaultBookingValuation.id === booking.valuation.id) {
+    return (
+      <Gv squish>
+        <Gh>Loading, please wait.</Gh>
+      </Gv>
+    )
+  }
 
   const onSave = async (newBooking: BookingComposite) => {
     await updateInvoice(invoice, {
