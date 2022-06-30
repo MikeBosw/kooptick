@@ -1,4 +1,4 @@
-import { InitInvoicesQuery } from "../../../generated/graphql"
+import { GetInvoiceQuery, InitInvoicesQuery } from "../../../generated/graphql"
 import Invoice from "../../../entity/invoice"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import { clientFromKtg } from "./client-transform"
@@ -15,16 +15,18 @@ import BookingComposite, {
   toBookingComposite,
   BookingCompositeMeta,
 } from "../../../entity/booking-composite"
+import InvoiceStub from "../../../entity/invoice-stub"
+import InvoiceStubRenderMeta from "../../../component/entity-render/invoice-stub-render"
 
-const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
+const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
 })
 
 export const invoiceFromKtg = (
-  i: InitInvoicesQuery["invoice"][0],
+  i: GetInvoiceQuery["invoice"][0],
   validation: "validate" | "skipValidation"
 ): InvoiceComposite => {
-  const invoice = invoiceStubFromKtg(i)
+  const invoice = invoiceEntityFromKtg(i)
   const client = clientFromKtg(be(i.client_version))
   const valuation = invoiceValuationFromKtg(be(i.invoice_valuation_version))
   const realtyByIdRevision = new Map<string, Realty>()
@@ -91,7 +93,24 @@ export const invoiceFromKtg = (
   }
 }
 
+export const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): InvoiceStub => {
+  const invoice = invoiceEntityFromKtg(i)
+  const client = clientFromKtg(be(i.client_version))
+  const valuation = invoiceValuationFromKtg(be(i.invoice_valuation_version))
+
+  const emails = i.invoice_emails
+  const revision = be(i.invoice_revisions_aggregate.aggregate?.max?.revision, "invoice revision #")
+  return {
+    ...invoice,
+    client,
+    valuation,
+    emails,
+    revision,
+    kind: "invoiceStub",
+    meta: InvoiceStubRenderMeta.create(),
+  }
+}
+
 export const invoicesFromKtg = (
-  invoices: InitInvoicesQuery["invoice"],
-  validation: "validate" | "skipValidation"
-): ReadonlyArray<InvoiceComposite> => invoices.map((i) => invoiceFromKtg(i, validation))
+  invoices: InitInvoicesQuery["invoice"]
+): ReadonlyArray<InvoiceStub> => invoices.map((i) => invoiceStubFromKtg(i))

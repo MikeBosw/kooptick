@@ -18995,92 +18995,6 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
               >
             }
         >
-        readonly invoice_activities: ReadonlyArray<
-          { readonly __typename?: "invoice_activity" } & Pick<
-            InvoiceActivity,
-            "id" | "deleted_from_invoice" | "happened_ts"
-          > & {
-              readonly realty_version?: Maybe<
-                { readonly __typename?: "realty_revision" } & Pick<
-                  RealtyRevision,
-                  | "address"
-                  | "name"
-                  | "time_zone_id"
-                  | "id"
-                  | "revision"
-                  | "cleaningFeeCents"
-                  | "archived"
-                >
-              >
-              readonly activity: { readonly __typename?: "activity" } & Pick<
-                Activity,
-                "name" | "cost_cents" | "details" | "id"
-              >
-            }
-        >
-        readonly invoice_bookings: ReadonlyArray<
-          { readonly __typename?: "invoice_booking" } & Pick<
-            InvoiceBooking,
-            "deleted_from_invoice" | "id"
-          > & {
-              readonly booking_version?: Maybe<
-                { readonly __typename?: "booking_revision" } & Pick<
-                  BookingRevision,
-                  | "id"
-                  | "revision"
-                  | "revision_ts"
-                  | "end_ts"
-                  | "start_ts"
-                  | "status"
-                  | "guest_first_name"
-                  | "guest_last_name"
-                  | "revenue_cents"
-                  | "named_fees"
-                > & {
-                    readonly realty_version?: Maybe<
-                      { readonly __typename?: "realty_revision" } & Pick<
-                        RealtyRevision,
-                        | "address"
-                        | "name"
-                        | "time_zone_id"
-                        | "id"
-                        | "revision"
-                        | "cleaningFeeCents"
-                        | "archived"
-                      >
-                    >
-                    readonly hostfully_booking_lead_version?: Maybe<
-                      { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
-                        HostfullyBookingLeadRevision,
-                        "hostfully_id" | "revision"
-                      > & {
-                          status: HostfullyBookingLeadRevision["blob"]
-                          firstName: HostfullyBookingLeadRevision["blob"]
-                          lastName: HostfullyBookingLeadRevision["blob"]
-                        }
-                    >
-                    readonly hostfully_booking_order_version?: Maybe<
-                      { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
-                        HostfullyBookingOrderRevision,
-                        "hostfully_lead_id" | "revision" | "blob"
-                      >
-                    >
-                  }
-              >
-              readonly booking_valuation_version?: Maybe<
-                { readonly __typename?: "booking_valuation_revision" } & Pick<
-                  BookingValuationRevision,
-                  | "field_names"
-                  | "id"
-                  | "revision"
-                  | "named_fee_formulas"
-                  | "net_income_formula"
-                  | "is_default"
-                  | "isPlaceholder"
-                >
-              >
-            }
-        >
         readonly invoice_valuation_version?: Maybe<
           { readonly __typename?: "invoice_valuation_revision" } & Pick<
             InvoiceValuationRevision,
@@ -19154,92 +19068,6 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
           > & {
               readonly kooptian?: Maybe<
                 { readonly __typename?: "kooptian" } & Pick<Kooptian, "prefs">
-              >
-            }
-        >
-        readonly invoice_activities: ReadonlyArray<
-          { readonly __typename?: "invoice_activity" } & Pick<
-            InvoiceActivity,
-            "id" | "deleted_from_invoice" | "happened_ts"
-          > & {
-              readonly realty_version?: Maybe<
-                { readonly __typename?: "realty_revision" } & Pick<
-                  RealtyRevision,
-                  | "address"
-                  | "name"
-                  | "time_zone_id"
-                  | "id"
-                  | "revision"
-                  | "cleaningFeeCents"
-                  | "archived"
-                >
-              >
-              readonly activity: { readonly __typename?: "activity" } & Pick<
-                Activity,
-                "name" | "cost_cents" | "details" | "id"
-              >
-            }
-        >
-        readonly invoice_bookings: ReadonlyArray<
-          { readonly __typename?: "invoice_booking" } & Pick<
-            InvoiceBooking,
-            "deleted_from_invoice" | "id"
-          > & {
-              readonly booking_version?: Maybe<
-                { readonly __typename?: "booking_revision" } & Pick<
-                  BookingRevision,
-                  | "id"
-                  | "revision"
-                  | "revision_ts"
-                  | "end_ts"
-                  | "start_ts"
-                  | "status"
-                  | "guest_first_name"
-                  | "guest_last_name"
-                  | "revenue_cents"
-                  | "named_fees"
-                > & {
-                    readonly realty_version?: Maybe<
-                      { readonly __typename?: "realty_revision" } & Pick<
-                        RealtyRevision,
-                        | "address"
-                        | "name"
-                        | "time_zone_id"
-                        | "id"
-                        | "revision"
-                        | "cleaningFeeCents"
-                        | "archived"
-                      >
-                    >
-                    readonly hostfully_booking_lead_version?: Maybe<
-                      { readonly __typename?: "hostfully_booking_lead_revision" } & Pick<
-                        HostfullyBookingLeadRevision,
-                        "hostfully_id" | "revision"
-                      > & {
-                          status: HostfullyBookingLeadRevision["blob"]
-                          firstName: HostfullyBookingLeadRevision["blob"]
-                          lastName: HostfullyBookingLeadRevision["blob"]
-                        }
-                    >
-                    readonly hostfully_booking_order_version?: Maybe<
-                      { readonly __typename?: "hostfully_booking_order_revision" } & Pick<
-                        HostfullyBookingOrderRevision,
-                        "hostfully_lead_id" | "revision" | "blob"
-                      >
-                    >
-                  }
-              >
-              readonly booking_valuation_version?: Maybe<
-                { readonly __typename?: "booking_valuation_revision" } & Pick<
-                  BookingValuationRevision,
-                  | "field_names"
-                  | "id"
-                  | "revision"
-                  | "named_fee_formulas"
-                  | "net_income_formula"
-                  | "is_default"
-                  | "isPlaceholder"
-                >
               >
             }
         >
@@ -19770,6 +19598,23 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
           }
       >
     }
+  >
+}
+
+export type UpdateInvoiceFieldsMutationVariables = Exact<{
+  invoiceDeleted?: Maybe<Scalars["Boolean"]>
+  invoiceName?: Maybe<Scalars["String"]>
+  invoiceArchived?: Maybe<Scalars["Boolean"]>
+  invoiceId: Scalars["uuid"]
+  invoiceValuationId: Scalars["uuid"]
+}>
+
+export type UpdateInvoiceFieldsMutation = { readonly __typename?: "mutation_root" } & {
+  readonly update_invoice?: Maybe<
+    { readonly __typename?: "invoice_mutation_response" } & Pick<
+      InvoiceMutationResponse,
+      "affected_rows"
+    >
   >
 }
 
@@ -21619,72 +21464,6 @@ export const InitInvoicesDocument = gql`
         id
         revision
       }
-      invoice_activities {
-        id
-        realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
-        }
-        activity {
-          name
-          cost_cents
-          details
-          id
-        }
-        deleted_from_invoice
-        happened_ts
-      }
-      invoice_bookings {
-        deleted_from_invoice
-        booking_version {
-          id
-          revision
-          revision_ts
-          end_ts
-          start_ts
-          status
-          guest_first_name
-          guest_last_name
-          revenue_cents
-          named_fees
-          realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
-          }
-          hostfully_booking_lead_version {
-            hostfully_id
-            revision
-            status: blob(path: "status")
-            firstName: blob(path: "firstName")
-            lastName: blob(path: "lastName")
-          }
-          hostfully_booking_order_version {
-            hostfully_lead_id
-            revision
-            blob
-          }
-        }
-        id
-        booking_valuation_version {
-          field_names
-          id
-          revision
-          named_fee_formulas
-          net_income_formula
-          is_default
-          isPlaceholder
-        }
-      }
       invoice_valuation_version {
         id
         revision
@@ -21779,72 +21558,6 @@ export const StreamInvoicesDocument = gql`
         management_rate
         id
         revision
-      }
-      invoice_activities {
-        id
-        realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
-        }
-        activity {
-          name
-          cost_cents
-          details
-          id
-        }
-        deleted_from_invoice
-        happened_ts
-      }
-      invoice_bookings {
-        deleted_from_invoice
-        booking_version {
-          id
-          revision
-          revision_ts
-          end_ts
-          start_ts
-          status
-          guest_first_name
-          guest_last_name
-          revenue_cents
-          named_fees
-          realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
-          }
-          hostfully_booking_lead_version {
-            hostfully_id
-            revision
-            status: blob(path: "status")
-            firstName: blob(path: "firstName")
-            lastName: blob(path: "lastName")
-          }
-          hostfully_booking_order_version {
-            hostfully_lead_id
-            revision
-            blob
-          }
-        }
-        id
-        booking_valuation_version {
-          field_names
-          id
-          revision
-          named_fee_formulas
-          net_income_formula
-          is_default
-          isPlaceholder
-        }
       }
       invoice_valuation_version {
         id
@@ -22391,6 +22104,72 @@ export type CreateInvoiceMutationResult = Apollo.MutationResult<CreateInvoiceMut
 export type CreateInvoiceMutationOptions = Apollo.BaseMutationOptions<
   CreateInvoiceMutation,
   CreateInvoiceMutationVariables
+>
+export const UpdateInvoiceFieldsDocument = gql`
+  mutation UpdateInvoiceFields(
+    $invoiceDeleted: Boolean
+    $invoiceName: String
+    $invoiceArchived: Boolean
+    $invoiceId: uuid!
+    $invoiceValuationId: uuid!
+  ) {
+    update_invoice(
+      where: { id: { _eq: $invoiceId } }
+      _set: {
+        name: $invoiceName
+        archived: $invoiceArchived
+        invoice_valuation_id: $invoiceValuationId
+        deleted: $invoiceDeleted
+      }
+    ) {
+      affected_rows
+    }
+  }
+`
+export type UpdateInvoiceFieldsMutationFn = Apollo.MutationFunction<
+  UpdateInvoiceFieldsMutation,
+  UpdateInvoiceFieldsMutationVariables
+>
+
+/**
+ * __useUpdateInvoiceFieldsMutation__
+ *
+ * To run a mutation, you first call `useUpdateInvoiceFieldsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateInvoiceFieldsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateInvoiceFieldsMutation, { data, loading, error }] = useUpdateInvoiceFieldsMutation({
+ *   variables: {
+ *      invoiceDeleted: // value for 'invoiceDeleted'
+ *      invoiceName: // value for 'invoiceName'
+ *      invoiceArchived: // value for 'invoiceArchived'
+ *      invoiceId: // value for 'invoiceId'
+ *      invoiceValuationId: // value for 'invoiceValuationId'
+ *   },
+ * });
+ */
+export function useUpdateInvoiceFieldsMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateInvoiceFieldsMutation,
+    UpdateInvoiceFieldsMutationVariables
+  >
+) {
+  return Apollo.useMutation<UpdateInvoiceFieldsMutation, UpdateInvoiceFieldsMutationVariables>(
+    UpdateInvoiceFieldsDocument,
+    baseOptions
+  )
+}
+export type UpdateInvoiceFieldsMutationHookResult = ReturnType<
+  typeof useUpdateInvoiceFieldsMutation
+>
+export type UpdateInvoiceFieldsMutationResult = Apollo.MutationResult<UpdateInvoiceFieldsMutation>
+export type UpdateInvoiceFieldsMutationOptions = Apollo.BaseMutationOptions<
+  UpdateInvoiceFieldsMutation,
+  UpdateInvoiceFieldsMutationVariables
 >
 export const UpdateInvoiceDocument = gql`
   mutation UpdateInvoice(

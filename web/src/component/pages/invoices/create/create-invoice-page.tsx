@@ -2,7 +2,11 @@ import Client from "../../../../entity/client"
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
-import { KooptianInvoices, useCreateInvoice, useInvoices } from "../../../../lib/data/invoice-ops"
+import {
+  KooptianInvoiceStubs,
+  useCreateInvoice,
+  useInvoices,
+} from "../../../../lib/data/invoice-ops"
 import { useRouter } from "next/router"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import InvoiceComposite from "../../../../entity/invoice-composite"
@@ -34,7 +38,7 @@ const useStyles = makeStyles(() => ({
   },
 }))
 
-const getNextInvoiceName = (invoices: KtgResultWithData<KooptianInvoices>) => {
+const getNextInvoiceName = (invoices: KtgResultWithData<KooptianInvoiceStubs>) => {
   const pastInvoiceNames = new Set(invoices.data.invoices.map((i) => i.name))
   let invoiceNum = pastInvoiceNames.size
   do {

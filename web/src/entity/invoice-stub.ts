@@ -1,0 +1,28 @@
+import { Entity, entityMetaFactory } from "./entity"
+import InvoiceComposite from "./invoice-composite"
+
+export default interface InvoiceStub
+  extends Omit<InvoiceComposite, "id" | "bookings" | "activities" | "meta" | "kind">,
+    Entity<InvoiceStub> {
+  readonly id: string
+  readonly kind: "invoiceStub"
+}
+
+export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
+  sort: ["name"],
+  kind: "invoiceStub",
+  words: {
+    singular: "invoice",
+    plural: "invoices",
+  },
+  fields: {
+    date: { name: "Date", modifiable: true },
+    name: { name: "Title", order: "desc", modifiable: true },
+    archived: { name: "Archived", modifiable: true },
+    client: { name: "Client", contentType: "complex" },
+    valuation: { name: "Invoice Valuation (unused)", contentType: "complex" },
+    emails: { name: "Emails", contentType: "complex" },
+    revision: { name: "Revision", contentType: "numeric" },
+    deleted: { name: "Deleted" },
+  },
+}))

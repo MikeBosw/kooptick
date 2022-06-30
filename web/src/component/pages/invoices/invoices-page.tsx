@@ -1,9 +1,8 @@
 import React, { MouseEventHandler, useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
-import { useInvoices, useUpdateInvoice } from "../../../lib/data/invoice-ops"
+import { useGetInvoice, useInvoices, useUpdateInvoiceFields } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
-import InvoiceCompositeRenderMeta from "../../entity-render/invoice-composite-render"
 import Gv from "../../grid/gv"
 import {
   Archive,
@@ -19,7 +18,7 @@ import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
 import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@material-ui/core"
-import InvoiceComposite from "../../../entity/invoice-composite"
+import InvoiceStub from "../../../entity/invoice-stub"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"
 import Gh from "../../grid/gh"
@@ -30,6 +29,7 @@ import { useCreateInvoiceEmail } from "../../../lib/data/invoice-email-ops"
 import { useKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
+import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
 
 Arrays.extend()
 
@@ -51,8 +51,11 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> = ({ invoice }) => {
+const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
+  invoice: invoiceStub,
+}) => {
   const [updating, setUpdating] = useState(false)
+  const getInvoice = useGetInvoice()
   const [clearUpdatingSoon, setClearUpdatingSoon] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
@@ -60,9 +63,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
   const { data: prefs } = useKooptianPrefs()
   const createInvoiceEmail = useCreateInvoiceEmail()
   const { alerter } = useAlerts()
-  const email = invoice.emails.first()
+  const email = invoiceStub.emails.first()
   const status = email && InvoiceEmails.getStatus(email)
-  const createdThisOne = email?.invoice_revision === invoice.revision
+  const createdThisOne = email?.invoice_revision === invoiceStub.revision
   useEffect(() => {
     if (!clearUpdatingSoon) {
       return
@@ -86,12 +89,12 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     caption = "Send"
     icon = <Send />
   } else if (status.name === "succeeded") {
-    if (invoice.revision && email?.invoice_revision === invoice.revision) {
+    if (invoiceStub.revision && email?.invoice_revision === invoiceStub.revision) {
       caption = "Sent"
       icon = <Check />
       appropriatePromptTitle = "Invoice sent."
       appropriatePromptText = [
-        `This invoice was sent to ${invoice.client.email}`,
+        `This invoice was sent to ${invoiceStub.client.email}`,
         `The email went out at ${status.when
           .toDate()
           .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
@@ -101,7 +104,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
       icon = <Send />
       appropriatePromptTitle = "Resend this invoice?"
       appropriatePromptText = [
-        `An older version of this invoice was sent to ${invoice.client.email}`,
+        `An older version of this invoice was sent to ${invoiceStub.client.email}`,
         `The email went out at ${status.when
           .toDate()
           .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
@@ -114,11 +117,11 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     appropriatePromptTitle = "Sending invoice."
     if (status.name === "slow") {
       appropriatePromptText = [
-        `This invoice is being sent to ${invoice.client.email}.`,
+        `This invoice is being sent to ${invoiceStub.client.email}.`,
         "It is taking a little longer than usual.",
       ]
     } else {
-      appropriatePromptText = [`This invoice is being sent to ${invoice.client.email}.`]
+      appropriatePromptText = [`This invoice is being sent to ${invoiceStub.client.email}.`]
     }
   } else if (status.name === "glacial") {
     caption = "Error"
@@ -133,12 +136,12 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     caption = "Unsent"
     icon = <Error />
     if (status.name === "rejected") {
-      appropriatePromptTitle = `Cannot send to ${invoice.client.email}.`
+      appropriatePromptTitle = `Cannot send to ${invoiceStub.client.email}.`
       appropriatePromptText = [status.remark]
     } else if (status.name === "failed") {
       appropriatePromptTitle = "Email failed to send."
       appropriatePromptText = [
-        `This invoice could not be sent to ${invoice.client.email}.`,
+        `This invoice could not be sent to ${invoiceStub.client.email}.`,
         "Kooptick has been notified of this issue.",
         "If this keeps happening, please email help@kooptick.com.",
       ]
@@ -156,17 +159,20 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
     }
   }
   const onConfirmEmail: MouseEventHandler = (e) => {
-    e.stopPropagation() // omitting this leads to a page reload because we're inside the table
+    e.stopPropagation() // omitting this would lead to a page reload because we're inside the table
     if (!prefs) {
       return
     }
     setUpdating(true)
-    createInvoiceEmail(invoice, prefs)
-      .then(() => {
-        setClearUpdatingSoon(true)
-      })
+    const loadDetailsAndSend = async () => {
+      const invoice = await getInvoice(invoiceStub.id)
+      await createInvoiceEmail(invoice, prefs)
+      setClearUpdatingSoon(true)
+    }
+    loadDetailsAndSend()
+      .then()
       .catch((e) => {
-        console.error("failed to create email request using", { invoice, prefs }, "due to", e)
+        console.error("failed to create email request using", { invoiceStub, prefs }, "due to", e)
         setUpdating(false)
       })
   }
@@ -212,11 +218,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceComposite }> =
   )
 }
 
-const InvoiceActions: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
-  entity: invoice,
-}) => {
+const InvoiceActions: React.FunctionComponent<{ entity: InvoiceStub }> = ({ entity: invoice }) => {
   const classes = useStyles()
-  const updateInvoice = useUpdateInvoice()
+  const updateInvoice = useUpdateInvoiceFields()
   const [shouldToggleArchival, setShouldToggleArchival] = useState(false)
   const [shouldDestroy, setShouldDestroy] = useState(false)
   const [updating, setUpdating] = useState(false)
@@ -417,7 +421,7 @@ const InvoicesPage: React.FunctionComponent = () => {
           useStream={useInvoices}
           getEntities={getInvoices}
           fields={["name", "client"]}
-          meta={InvoiceCompositeRenderMeta.create()}
+          meta={InvoiceStubRenderMeta.create()}
           title={"Existing Invoices"}
           tableProps={{
             actionsComponent: InvoiceActions,
