@@ -13,7 +13,7 @@ import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
 import { getClients } from "../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../entity-render/client-render"
 import EntityView from "../../entity-view/entity-view"
-import { useInvoices } from "../../../lib/data/invoice-ops"
+import { useInvoicesHeavy } from "../../../lib/data/invoice-ops"
 import { useLoadingEffect } from "../../../lib/loading/loading-context"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import download from "../../../lib/download/download"
@@ -46,7 +46,7 @@ function getActivitiesBetween(i: InvoiceComposite, startDate: Moment, endDate: M
 
 const ReportsPage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoices()
+  const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoicesHeavy()
   const [startDate, setStartDate] = useState<Moment | null>(getInitialStartDate())
   const [endDate, setEndDate] = useState<Moment | null>(null)
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)

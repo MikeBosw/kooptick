@@ -1,4 +1,8 @@
-import { GetInvoiceQuery, InitInvoicesQuery } from "../../../generated/graphql"
+import {
+  GetInvoiceQuery,
+  InitInvoicesHeavyQuery,
+  InitInvoicesQuery,
+} from "../../../generated/graphql"
 import Invoice from "../../../entity/invoice"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import { clientFromKtg } from "./client-transform"
@@ -23,7 +27,7 @@ const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
 })
 
 export const invoiceFromKtg = (
-  i: GetInvoiceQuery["invoice"][0],
+  i: GetInvoiceQuery["invoice"][0] | InitInvoicesHeavyQuery["invoice"][0],
   validation: "validate" | "skipValidation"
 ): InvoiceComposite => {
   const invoice = invoiceEntityFromKtg(i)
@@ -111,6 +115,10 @@ export const invoiceStubFromKtg = (i: InitInvoicesQuery["invoice"][0]): InvoiceS
   }
 }
 
-export const invoicesFromKtg = (
+export const invoiceStubsFromKtg = (
   invoices: InitInvoicesQuery["invoice"]
 ): ReadonlyArray<InvoiceStub> => invoices.map((i) => invoiceStubFromKtg(i))
+
+export const invoicesFromKtg = (
+  invoices: InitInvoicesHeavyQuery["invoice"]
+): ReadonlyArray<InvoiceComposite> => invoices.map((i) => invoiceFromKtg(i, "skipValidation"))
