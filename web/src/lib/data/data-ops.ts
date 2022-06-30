@@ -1,6 +1,12 @@
 import { Omit } from "@material-ui/core"
-import { TypedDocumentNode, useMutation, useQuery } from "@apollo/client"
-import { NamedKtgResult } from "../ktg/ktg"
+import {
+  LazyQueryResult,
+  TypedDocumentNode,
+  useLazyQuery,
+  useMutation,
+  useQuery,
+} from "@apollo/client"
+import { NamedKtgResult, LazyResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { useEffect, useState } from "react"
@@ -8,6 +14,7 @@ import JsonSafe from "../json-safe"
 import Kooptian from "../../entity/kooptian"
 import { IS_DEV } from "../env/env"
 import { Cookies } from "../cookies"
+import { QueryLazyOptions } from "@apollo/client/react/types/types"
 
 // According to apollographql.com/docs/angular/features/subscriptions/#when-to-use-subscriptions, we
 // should not be using a subscription by itself. "In most cases, intermittent polling or manual
@@ -18,6 +25,20 @@ type SubscriptionFor<InitQuery extends { readonly __typename?: "query_root" }> =
   InitQuery,
   "__typename"
 > & { readonly __typename?: "subscription_root" }
+
+export const useStreamLazy = <
+  InitQuery extends { readonly __typename?: "query_root" },
+  T,
+  V = Record<string, never>
+>(
+    name: string,
+    init: TypedDocumentNode<InitQuery, V>,
+    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
+    transform: (data: InitQuery, kooptian: Kooptian) => T,
+    variables?: Omit<V, "username">
+  ): LazyResult<T> => {
+  return useStreamImpl(name, init, stream, transform, { lazy: true }, variables)
+}
 
 export const useStream = <
   InitQuery extends { readonly __typename?: "query_root" },
@@ -30,21 +51,62 @@ export const useStream = <
     transform: (data: InitQuery, kooptian: Kooptian) => T,
     variables?: Omit<V, "username">
   ): NamedKtgResult<T> => {
+  const { result } = useStreamImpl(name, init, stream, transform, { lazy: false }, variables)
+  return result
+}
+
+const useStreamImpl = <
+  InitQuery extends { readonly __typename?: "query_root" },
+  T,
+  V = Record<string, never>
+>(
+    name: string,
+    init: TypedDocumentNode<InitQuery, V>,
+    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
+    transform: (data: InitQuery, kooptian: Kooptian) => T,
+    options: { lazy: boolean },
+    variables?: Omit<V, "username">
+  ): LazyResult<T> => {
   if (!process.browser) {
-    return { name, loading: true }
+    return {
+      result: { name, loading: true },
+      fetch: () => console.log("fetch called imperatively outside browser, no-op"),
+    }
   }
   const { kooptian, ktg } = useAuth()
   if (!kooptian) {
-    return { name, loading: false, error: NOT_SIGNED_IN }
+    return {
+      result: { name, loading: false, error: NOT_SIGNED_IN },
+      fetch: () => console.log("fetch called imperatively but not logged in, no-op"),
+    }
   }
   const [recentInfo, setRecentInfo] = useState<InitQuery>()
   const [subscribed, setSubscribed] = useState(false)
   const { username } = kooptian
   const variablesToUse = ({ username, ...variables } as unknown) as V & { username: string }
-  const { data: info, error, loading, subscribeToMore } = useQuery<
-    InitQuery,
-    V & { username: string }
-  >(init, { variables: variablesToUse, fetchPolicy: "cache-first" })
+  let queryResult: Pick<
+    LazyQueryResult<InitQuery, V>,
+    "data" | "error" | "loading" | "subscribeToMore"
+  >
+  let fetch: (options?: QueryLazyOptions<V & { username: string }>) => void
+  if (!options.lazy) {
+    queryResult = useQuery<InitQuery, V & { username: string }>(init, {
+      variables: variablesToUse,
+      fetchPolicy: "cache-first",
+    })
+    fetch = () => console.log("fetch called imperatively for non-lazy stream, this is a bug")
+  } else {
+    const [fetchData, queryResultLazy] = useLazyQuery<InitQuery, V & { username: string }>(init, {
+      variables: variablesToUse,
+      fetchPolicy: "cache-first",
+    })
+    queryResult = queryResultLazy
+    fetch = () => {
+      console.log(`fetching ${name} with vars`, variablesToUse)
+      fetchData({ variables: variablesToUse })
+    }
+  }
+  const { data: info, error, loading, subscribeToMore } = queryResult
   useEffect(() => {
     if (info) {
       setRecentInfo(info)
@@ -55,6 +117,9 @@ export const useStream = <
   }, [info])
   useEffect(() => {
     if (subscribed) {
+      return
+    }
+    if (!subscribeToMore) {
       return
     }
     if (IS_DEV && name === "prefs" && ktg && Cookies.get("LOG_APOLLO_CACHE_PREF_DIFFS")) {
@@ -86,10 +151,16 @@ export const useStream = <
     setSubscribed(true)
   }, [subscribed])
   if (error) {
-    return { name, error, loading: false }
+    return {
+      result: { name, error, loading: false },
+      fetch: () => console.log("fetch called after error already returned, no-op"),
+    }
   }
   if (loading) {
-    return { name, error, loading }
+    return {
+      result: { name, error, loading },
+      fetch: () => console.log("fetch called after loading already started, no-op"),
+    }
   }
   let data: T
   if (info) {
@@ -98,13 +169,21 @@ export const useStream = <
     if (!recentInfo) {
       // not loading, no error... and yet, no data. maybe this happens when the query is initiated
       // the very first time? in any case, it does happen.
-      return { name, loading: true }
+      return { result: { name, loading: true }, fetch }
     } else {
       // this is just odd. I don't know how we go from having data to no data. use the most recent.
       data = transform(recentInfo, kooptian)
     }
   }
-  return { name, data, error, loading }
+  return {
+    result: {
+      name,
+      data,
+      error,
+      loading,
+    },
+    fetch,
+  }
 }
 
 type UpdateVars<T> = { kooptian_id?: string; username?: string; value: T }

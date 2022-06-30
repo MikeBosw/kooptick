@@ -1,7 +1,7 @@
 import React, { MouseEventHandler, useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
-import { useGetInvoice, useInvoices, useUpdateInvoiceFields } from "../../../lib/data/invoice-ops"
+import { useInvoiceLazy, useInvoices, useUpdateInvoiceFields } from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import Gv from "../../grid/gv"
 import {
@@ -55,7 +55,11 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   invoice: invoiceStub,
 }) => {
   const [updating, setUpdating] = useState(false)
-  const getInvoice = useGetInvoice()
+  const [needToSendEmail, setNeedToSendEmail] = useState(false)
+  const {
+    fetch: getInvoice,
+    result: { data: invoice, loading, error },
+  } = useInvoiceLazy(invoiceStub.id)
   const [clearUpdatingSoon, setClearUpdatingSoon] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
@@ -66,6 +70,39 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const email = invoiceStub.emails.first()
   const status = email && InvoiceEmails.getStatus(email)
   const createdThisOne = email?.invoice_revision === invoiceStub.revision
+  useEffect(() => {
+    if (!needToSendEmail) {
+      return
+    }
+    if (loading || !prefs) {
+      return
+    }
+    setNeedToSendEmail(false)
+    if (error || !invoice) {
+      alerter.tellAdmin(
+        "error sending email",
+        `error when attempting to send email for invoice ${invoiceStub.id}: ${error}`
+      )
+      alerter.tellKooptian(
+        "An error occurred when attempting to send this email. Please try again."
+      )
+      return
+    }
+    createInvoiceEmail(invoice, prefs)
+      .then(() => {
+        setClearUpdatingSoon(true)
+      })
+      .catch((e) => {
+        alerter.tellAdmin(
+          "error sending email",
+          `error when attempting to send email for invoice ${invoiceStub.id}: ${e}`
+        )
+        alerter.tellKooptian(
+          "An error occurred when attempting to send this email. Please try again."
+        )
+        setUpdating(false)
+      })
+  }, [needToSendEmail, invoice, loading, error, prefs])
   useEffect(() => {
     if (!clearUpdatingSoon) {
       return
@@ -163,18 +200,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     if (!prefs) {
       return
     }
+    getInvoice()
     setUpdating(true)
-    const loadDetailsAndSend = async () => {
-      const invoice = await getInvoice(invoiceStub.id)
-      await createInvoiceEmail(invoice, prefs)
-      setClearUpdatingSoon(true)
-    }
-    loadDetailsAndSend()
-      .then()
-      .catch((e) => {
-        console.error("failed to create email request using", { invoiceStub, prefs }, "due to", e)
-        setUpdating(false)
-      })
+    setNeedToSendEmail(true)
   }
   const onCancelEmail: MouseEventHandler = (e) => {
     e.stopPropagation() // omitting this leads to a page reload because we're inside the table

@@ -1,5 +1,5 @@
 import { FetchResult, gql } from "@apollo/client"
-import { KtgClient, KtgResult } from "../ktg/ktg"
+import { KtgClient, KtgResult, LazyResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import {
   CreateInvoiceBatchMutation,
@@ -25,7 +25,7 @@ import JsonSafe from "../json-safe"
 import { useAlerts } from "../alerts/alerts-context"
 import { Alerter, AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
-import { useStream } from "./data-ops"
+import { useStream, useStreamLazy } from "./data-ops"
 import ActivityComposite from "../../entity/activity-composite"
 import { IS_DEV } from "../env/env"
 import InvoiceStub from "../../entity/invoice-stub"
@@ -977,6 +977,17 @@ const mapToInvoices = (info: InitInvoicesQuery, alerter: Alerter) => {
 export const useInvoice = (invoiceId: string): KtgResult<InvoiceComposite> => {
   const { alerter } = useAlerts()
   return useStream<GetInvoiceQuery, InvoiceComposite, GetInvoiceQueryVariables>(
+    `invoice-${invoiceId}`,
+    QUERY_ONE,
+    SUBSCRIBE_ONE,
+    (info: GetInvoiceQuery) => mapToInvoice(info, alerter),
+    { id: invoiceId }
+  )
+}
+
+export const useInvoiceLazy = (invoiceId: string): LazyResult<InvoiceComposite> => {
+  const { alerter } = useAlerts()
+  return useStreamLazy<GetInvoiceQuery, InvoiceComposite, GetInvoiceQueryVariables>(
     `invoice-${invoiceId}`,
     QUERY_ONE,
     SUBSCRIBE_ONE,

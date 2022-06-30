@@ -238,6 +238,11 @@ export type NamedKtgResult<T> = KtgResult<T> & {
   name: string
 }
 
+export type LazyResult<T> = {
+  result: NamedKtgResult<T>
+  fetch: () => void
+}
+
 export const isReady = <T>(r: KtgResult<T>): r is KtgResultWithData<T> => {
   return !!r.data && !r.error && !r.loading
 }
