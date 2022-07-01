@@ -12,7 +12,6 @@ import {
 } from "@material-ui/core"
 import stylez from "../../../../styles/Common.module.css"
 import Gv from "../../../grid/gv"
-import EntitySelect from "../../../entity-view/entity-select"
 import ActivityComposite, {
   ActivityCompositeMeta,
   toBase,
@@ -110,7 +109,6 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     })
   }
   const activityBaseMeta = ActivityBaseMeta.create()
-  const activityBases = activityBasesUnfiltered
   const cancel = () => onCancel()
   const add = () => {
     if (!activity || !realtySelection) {
@@ -205,35 +203,6 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                   <FormHelperText>
                     {"Tip: if you owe the client, \"Client Owes\" can be negative."}
                   </FormHelperText>
-                  {(activityBases?.length || undefined) && (
-                    <Gh>{"To reuse a past item, select it here."}</Gh>
-                  )}
-                  <EntitySelect
-                    meta={ActivityBaseMeta.create()}
-                    fields={["name", "costCents"]}
-                    entities={activityBases || []}
-                    onSave={(selections) => {
-                      const activityBase: ActivityBase = be(selections[0])
-                      const activityFields: {
-                        [k in keyof ActivityComposite]?: ActivityComposite[k]
-                      } = {
-                        name: activityBase.name,
-                        details: activityBase.details,
-                        costCents: activityBase.costCents,
-                      }
-                      const newActivity = { ...activity, ...activityFields }
-                      setActivity(newActivity)
-                      setActivityRendered(renderActivity(newActivity))
-                      const nameInput = nameRef.current
-                      if (nameInput) {
-                        nameInput.select()
-                      }
-                      setNeedsSelect(true)
-                    }}
-                    isSaving={false}
-                    obscured={!show}
-                    minimalist
-                  />
                 </Gv>
               )}
             </CardContent>
