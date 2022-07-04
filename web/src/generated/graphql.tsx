@@ -19761,6 +19761,7 @@ export type CreateInvoiceMutationVariables = Exact<{
   name: Scalars["String"]
   invoice_valuation_id: Scalars["uuid"]
   default_booking_valuation_id: Scalars["uuid"]
+  bookings: ReadonlyArray<InvoiceBookingInsertInput>
 }>
 
 export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & {
@@ -22577,6 +22578,7 @@ export const CreateInvoiceDocument = gql`
     $name: String!
     $invoice_valuation_id: uuid!
     $default_booking_valuation_id: uuid!
+    $bookings: [invoice_booking_insert_input!]!
   ) {
     insert_invoice(
       objects: {
@@ -22584,6 +22586,7 @@ export const CreateInvoiceDocument = gql`
         name: $name
         invoice_valuation_id: $invoice_valuation_id
         default_booking_valuation_id: $default_booking_valuation_id
+        invoice_bookings: { data: $bookings }
       }
     ) {
       returning {
@@ -22729,6 +22732,7 @@ export type CreateInvoiceMutationFn = Apollo.MutationFunction<
  *      name: // value for 'name'
  *      invoice_valuation_id: // value for 'invoice_valuation_id'
  *      default_booking_valuation_id: // value for 'default_booking_valuation_id'
+ *      bookings: // value for 'bookings'
  *   },
  * });
  */

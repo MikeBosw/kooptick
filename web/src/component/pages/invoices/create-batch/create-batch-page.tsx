@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction, useState } from "react"
+import React, { useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import Layout from "../../../layout"
 import {
@@ -10,26 +10,17 @@ import {
   Radio,
   RadioGroup,
   Theme,
-  Typography,
 } from "@material-ui/core"
 import Gh from "../../../grid/gh"
-import { DateRangePicker } from "react-dates"
 import moment, { Moment } from "moment"
 import Gv from "../../../grid/gv"
 import ContainedTextButton from "../../../contained-text-button"
-import { KooptianRealties, RealtyBookings } from "../../../../lib/data/realty-ops"
 import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
-import BookingComposite, {
-  BookingCompositeMeta,
-  toBookingComposite,
-} from "../../../../entity/booking-composite"
+import BookingComposite from "../../../../entity/booking-composite"
 import Client from "../../../../entity/client"
-import { be, beOrElse } from "../../../../lib/nulls"
+import { be } from "../../../../lib/nulls"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
-import BookingValuation from "../../../../entity/booking-valuation"
-import Booking from "../../../../entity/booking"
 import Realty from "../../../../entity/realty"
-import { KooptianPrefs } from "../../../../entity/kooptian-prefs"
 import { EntityMeta } from "../../../../entity/entity"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useRouter } from "next/router"
@@ -45,7 +36,12 @@ import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import EntitySelect from "../../../entity-view/entity-select"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import { useRouteHash } from "../../../../lib/route/route"
-import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
+import { useFreshBookingsInRange } from "../../../../lib/data/booking-ops"
+import { parseDatesRouteHash } from "../../../../lib/route/dates-from-route"
+import {
+  SelectInvoiceDateRange,
+  SelectInvoiceDateRangeProps,
+} from "../../../select-invoice-date-range/select-invoice-date-range"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -65,67 +61,6 @@ const styles = (theme: Theme) => ({
 })
 
 const useStyles = makeStyles(styles)
-
-type ClientRealtyBookings = RealtyBookings & { client: Client }
-
-type ClientRealtyBooking = { client: Client; realty: Realty; booking: Booking }
-
-const getBookingsInRange = (
-  data: KooptianRealties,
-  start: Moment | undefined | null,
-  end: Moment | undefined | null,
-  toComposite: (crb: ClientRealtyBooking) => BookingComposite
-): ReadonlyMap<Client, readonly BookingComposite[]> => {
-  if (!start || !end) {
-    return new Map()
-  }
-  const nClientRealtyBookings: ClientRealtyBookings[] = data.realties
-    .filter((r) => !!r.client)
-    .filter((r) => !r.realty.archived)
-    .map(({ realty, client, bookings }) => ({
-      realty,
-      client: be(client),
-      bookings: bookings.filter(
-        (booking) => booking.startTs >= start.unix() * 1000 && booking.startTs <= end.unix() * 1000
-      ),
-    }))
-    .filter(({ bookings }) => !!bookings.length)
-  const result = new Map<Client, readonly BookingComposite[]>()
-  nClientRealtyBookings
-    .filter(({ bookings }) => bookings.length)
-    .forEach(({ client, bookings, realty }) => {
-      const bookingsInResult = result.get(client) || []
-      const bookingsToAppend = bookings.map((booking) => toComposite({ client, realty, booking }))
-      result.set(client, bookingsInResult.concat(bookingsToAppend))
-    })
-  console.log(
-    `${Array.from(result.values())
-      .map((r) => r.length)
-      .reduce((l1, l2) => l1 + l2, 0)}/${Array.from(data.realties.values())
-      .map((r) => r.bookings.length)
-      .reduce((a, b) => a + b, 0)} bookings in range`
-  )
-  return result
-}
-
-const getBookingTransform = (
-  valuation: BookingValuation,
-  prefs: KooptianPrefs,
-  meta: EntityMeta<BookingComposite>
-): ((crb: ClientRealtyBooking) => BookingComposite) => ({ client, realty, booking }) => {
-  return toBookingComposite(
-    {
-      booking,
-      valuation,
-      realty,
-      context: {
-        managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
-        cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
-      },
-    },
-    meta
-  )
-}
 
 function toInvoice(
   name: string,
@@ -360,110 +295,29 @@ const BatchReviewView: React.FunctionComponent<{
   )
 }
 
-const BatchDateRangeView: React.FunctionComponent<{
-  startDate: Moment | null
-  endDate: Moment | null
-  setStartDate: Dispatch<SetStateAction<Moment | null>>
-  setEndDate: Dispatch<SetStateAction<Moment | null>>
-  bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
-  loading: boolean
-}> = ({ startDate, endDate, setStartDate, setEndDate, bookingsInRange, loading }) => {
-  const classes = useStyles()
-  const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
+const BatchDateRangeView: React.FunctionComponent<SelectInvoiceDateRangeProps> = ({
+  startDate,
+  endDate,
+  ...props
+}) => {
   const { goToRoute } = useLoadingRouterWithLoadingKey("batch-date-range-view to batch-review")
-  const initialVisibleMonth = () => {
-    if (focusedInput === "endDate") {
-      return endDate || moment().startOf("month")
-    } else {
-      return startDate || moment().subtract(1, "week").startOf("month")
-    }
-  }
-  const numBookings = Array.from(bookingsInRange)
-    .map(([, b]) => b.length)
-    .reduce((a, b) => a + b, 0)
-  const selected = startDate && endDate
-
+  const onConfirm = () =>
+    goToRoute(
+      `/invoices/create-batch/review#${startDate?.format("YYYYMMDD")}-${endDate?.format(
+        "YYYYMMDD"
+      )}`,
+      "on-click"
+    )
   return (
-    <Card className={classes.createInvoicesCard}>
-      <CardHeader title={"New Invoice Batch"} />
-      <CardContent>
-        <Gv>
-          <span />
-          <Gv spread className={classes.createInvoicesCardContent}>
-            <Gh>
-              {!selected && (
-                <Typography>
-                  {loading ? "Loading bookings..." : "Select a date range to continue."}
-                </Typography>
-              )}
-              {selected && (
-                <Typography>{`You have ${numBookings} check-in${
-                  numBookings === 1 ? "" : "s"
-                } or cancellation${numBookings === 1 ? "" : "s"} in this date range.`}</Typography>
-              )}
-            </Gh>
-            <Gh>
-              <div className={classes.dateRangePickerContainer}>
-                <Gh>
-                  <DateRangePicker
-                    openDirection={"up"}
-                    withPortal
-                    initialVisibleMonth={initialVisibleMonth}
-                    startDate={startDate}
-                    endDate={endDate}
-                    // start date and end date "ids" are actually labels that help with accessibility
-                    startDateId="start_date_of_invoices_to_include"
-                    endDateId="end_date_of_invoices_to_include"
-                    onDatesChange={({ startDate, endDate }) => {
-                      setStartDate(startDate)
-                      setEndDate(endDate)
-                    }}
-                    focusedInput={focusedInput}
-                    onFocusChange={(focusedInput) => {
-                      setFocusedInput(focusedInput)
-                    }}
-                    numberOfMonths={1}
-                    isOutsideRange={() => false}
-                    small
-                    disabled={loading}
-                  />
-                </Gh>
-              </div>
-            </Gh>
-            <Gh>
-              <ContainedTextButton
-                onClick={() =>
-                  goToRoute(
-                    `/invoices/create-batch/review#${startDate?.format(
-                      "YYYYMMDD"
-                    )}-${endDate?.format("YYYYMMDD")}`,
-                    "on-click"
-                  )
-                }
-                color={"secondary"}
-                disabled={loading}
-              >
-                Review
-              </ContainedTextButton>
-            </Gh>
-          </Gv>
-        </Gv>
-      </CardContent>
-    </Card>
+    <SelectInvoiceDateRange
+      startDate={startDate}
+      endDate={endDate}
+      onConfirm={onConfirm}
+      title={"New Invoice Batch"}
+      confirmButtonText={"Review"}
+      {...props}
+    />
   )
-}
-
-const parseDates = (text: string): { from: Moment; to: Moment } | undefined => {
-  const re = /([0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9])-([0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9])/
-  const match = text.match(re)
-  if (!match) {
-    return undefined
-  }
-  const [start, end] = [match[1], match[2]]
-  if (start > end) {
-    return undefined
-  }
-  return { from: moment(start, "YYYYMMDD"), to: moment(end, "YYYYMMDD") }
 }
 
 const CreateBatchPage: React.FunctionComponent = () => {
@@ -471,42 +325,25 @@ const CreateBatchPage: React.FunctionComponent = () => {
     query: { view },
   } = useRouter()
   const hash = useRouteHash()
-  const datesFromHash = parseDates(hash)
+  const datesFromHash = parseDatesRouteHash(hash)
   const [startDate, setStartDate] = useState<Moment | null>(datesFromHash?.from || null)
   const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || null)
-  // since we're creating brand new invoices, it's ok to use the latest (non-versioned) realty data
-  const realties = useFreshBookingStream()
-  const valuationStore = useValuationStore()
-  const valuation = valuationStore.getOrCreateBookingDefault()
-  const prefs = useKooptianPrefs()
+  // since we're creating brand-new invoices, it's ok to use the latest (non-versioned) realty data
+  const { loading, data: bookingsInRange } = useFreshBookingsInRange(startDate, endDate)
   useLoadingOverlayEffect("create-invoices-page-batch-range-view-loading", {
-    realties: realties.loading,
-    valuation: valuation.loading,
-    prefs: prefs.loading,
+    loadingBookings: loading,
   })
-  let bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
-  const loading = !realties.data || !valuation.data || !prefs.data
-  if (loading) {
-    bookingsInRange = new Map()
-  } else {
-    const transformer = getBookingTransform(
-      valuation.data,
-      prefs.data,
-      BookingCompositeMeta.create()
-    )
-    bookingsInRange = getBookingsInRange(realties.data, startDate, endDate, transformer)
-  }
   return (
     <Layout restricted={true}>
       {view === "review" ? (
-        <BatchReviewView bookingsInRange={bookingsInRange} />
+        <BatchReviewView bookingsInRange={bookingsInRange || new Map()} />
       ) : (
         <BatchDateRangeView
           startDate={startDate}
           endDate={endDate}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
-          bookingsInRange={bookingsInRange}
+          bookingsInRange={bookingsInRange || new Map()}
           loading={loading}
         />
       )}

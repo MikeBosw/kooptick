@@ -11,7 +11,17 @@ import { bookingFromKtg } from "./transform/booking-transform"
 import Booking from "../../entity/booking"
 import { alerter } from "../alerts/alerts"
 import Kooptian from "../../entity/kooptian"
-import { be } from "../nulls"
+import { be, beOrElse } from "../nulls"
+import BookingComposite, {
+  BookingCompositeMeta,
+  toBookingComposite,
+} from "../../entity/booking-composite"
+import { useValuationStore } from "./store/valuation-store-context"
+import { useKooptianPrefs } from "./kooptian-ops"
+import BookingValuation from "../../entity/booking-valuation"
+import { KooptianPrefs } from "../../entity/kooptian-prefs"
+import { EntityMeta } from "../../entity/entity"
+import { Moment } from "moment"
 
 const INIT_FRESH_BOOKINGS = gql`
   query InitFreshBookings($username: String!) {
@@ -185,4 +195,92 @@ export const useFreshBookingStream = (): KtgResult<KooptianRealties> => {
     STREAM_FRESH_BOOKINGS,
     mapToRealties
   )
+}
+
+type ClientRealtyBooking = { client: Client; realty: Realty; booking: Booking }
+type ClientRealtyBookings = RealtyBookings & { client: Client }
+
+const getBookingTransform = (
+  valuation: BookingValuation,
+  prefs: KooptianPrefs,
+  meta: EntityMeta<BookingComposite>
+): ((crb: ClientRealtyBooking) => BookingComposite) => ({ client, realty, booking }) => {
+  return toBookingComposite(
+    {
+      booking,
+      valuation,
+      realty,
+      context: {
+        managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
+        cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
+      },
+    },
+    meta
+  )
+}
+
+const getBookingsInRange = (
+  data: KooptianRealties,
+  start: Moment | undefined | null,
+  end: Moment | undefined | null,
+  client: Client | undefined,
+  toComposite: (crb: ClientRealtyBooking) => BookingComposite
+): ReadonlyMap<Client, readonly BookingComposite[]> => {
+  if (!start || !end) {
+    return new Map()
+  }
+  const nClientRealtyBookings: ClientRealtyBookings[] = data.realties
+    .filter((r) => !!r.client)
+    .filter((r) => r.client?.id === client?.id || client === undefined)
+    .filter((r) => !r.realty.archived)
+    .map(({ realty, client, bookings }) => ({
+      realty,
+      client: be(client),
+      bookings: bookings.filter(
+        (booking) => booking.startTs >= start.unix() * 1000 && booking.startTs <= end.unix() * 1000
+      ),
+    }))
+    .filter(({ bookings }) => !!bookings.length)
+  const result = new Map<Client, readonly BookingComposite[]>()
+  nClientRealtyBookings
+    .filter(({ bookings }) => bookings.length)
+    .forEach(({ client, bookings, realty }) => {
+      const bookingsInResult = result.get(client) || []
+      const bookingsToAppend = bookings.map((booking) => toComposite({ client, realty, booking }))
+      result.set(client, bookingsInResult.concat(bookingsToAppend))
+    })
+  console.log(
+    `${Array.from(result.values())
+      .map((r) => r.length)
+      .reduce((l1, l2) => l1 + l2, 0)}/${Array.from(data.realties.values())
+      .map((r) => r.bookings.length)
+      .reduce((a, b) => a + b, 0)} bookings in range`
+  )
+  return result
+}
+
+/**
+ * Returns all bookings in the given date range if both start and end are specified. Otherwise returns an empty map. The
+ * client parameter is optional. If specified, returns only bookings for the given client.
+ */
+export const useFreshBookingsInRange = (
+  start: Moment | undefined | null,
+  end: Moment | undefined | null,
+  client?: Client
+): KtgResult<ReadonlyMap<Client, readonly BookingComposite[]>> => {
+  const realties = useFreshBookingStream()
+  const valuationStore = useValuationStore()
+  const valuation = valuationStore.getOrCreateBookingDefault()
+  const prefs = useKooptianPrefs()
+  const loading = realties.loading || valuation.loading || prefs.loading
+  if (loading) {
+    return { loading }
+  }
+  const error = realties.error || valuation.error || prefs.error
+  if (error) {
+    return { loading, error }
+  }
+  const transformer = getBookingTransform(valuation.data, prefs.data, BookingCompositeMeta.create())
+  const data = getBookingsInRange(realties.data, start, end, client, transformer)
+  return { loading, data }
 }

@@ -1,5 +1,9 @@
 import { toTitleCase as toTitleCaseLA } from "../loopathena/text"
 
+export const ifPlural = (value: number, ifPlural: string, ifNot = ""): string => {
+  return value === 1 ? `${ifNot}` : `${ifPlural}`
+}
+
 export const numbered = (value: number, ifOne: string, ifNot: string): string => {
   return value === 1 ? `${value} ${ifOne}` : `${value} ${ifNot}`
 }
