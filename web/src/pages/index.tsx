@@ -269,7 +269,7 @@ const SignedOutElement: React.FunctionComponent = () => {
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
             className={descriptionClass}
           >
-            Compute invoice amounts automatically.
+            Compute invoices based on your bookings, automatically.
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
