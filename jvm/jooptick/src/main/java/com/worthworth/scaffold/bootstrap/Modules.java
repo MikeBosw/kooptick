@@ -46,7 +46,7 @@ import org.flagz.Flagz;
 public final class Modules {
   private static final Object INJECTOR_LOCK = new Object();
 
-  @FlagInfo(name = "use_simulated_hostfully", help = "use cached Hostfully responses")
+  @FlagInfo(name = "use_cached_hostfully_responses", help = "use cached Hostfully responses")
   private static final Flag<Boolean> USE_SIMULATED_HOSTFULLY = Flagz.valueOf(false);
 
   @GuardedBy("INJECTOR_LOCK")

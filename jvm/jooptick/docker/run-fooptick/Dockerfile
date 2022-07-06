@@ -1,4 +1,4 @@
-FROM openjdk:17-slim
+FROM openjdk:18-slim
 WORKDIR /usr/src/app
 COPY fooptick.jar /usr/src/app
 COPY docker-entrypoint.sh /usr/src/app

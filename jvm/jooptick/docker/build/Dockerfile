@@ -1,4 +1,4 @@
-FROM openjdk:17-slim
+FROM openjdk:18-slim
 RUN apt update
 RUN apt install -y curl tar bash
 ARG MAVEN_VERSION=3.6.3

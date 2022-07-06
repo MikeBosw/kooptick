@@ -49,7 +49,7 @@ public final class TimeZoneService {
   private final ConcurrentMap<Coordinates, TimeZone> cache = Maps.newConcurrentMap();
   private final RateLimit rateLimit;
 
-  private static record Coordinates(double lat, double lng) {}
+  private record Coordinates(double lat, double lng) {}
 
   @Inject
   TimeZoneService(Ktdb ktdb, Keychain keychain, RateLimit.Factory rateLimiter, Env env) {

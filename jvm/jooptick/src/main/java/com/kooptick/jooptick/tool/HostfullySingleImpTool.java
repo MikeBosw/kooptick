@@ -1,22 +1,22 @@
 package com.kooptick.jooptick.tool;
 
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
 import com.google.common.eventbus.EventBus;
+import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpTask;
 import com.kooptick.jooptick.imp.JooptickImpExecutorNew;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.EnvFlagz;
-import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.logging.Logging;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -25,11 +25,17 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
 
+/**
+ * Example params:
+ *
+ * <p>--env=dev --key=SECRET --hostfully_recording_dir=~/data/kooptick/http/20220706
+ * --use_cached_hostfully_responses --fall_back_to_real_http
+ * --fake_time_zone_service_response=America/Chicago
+ */
 final class HostfullySingleImpTool {
-  private volatile ImpTask result;
+  private static final FluentLogger logger = forEnclosingClass();
 
-  public static void main(String[] args)
-      throws RateLimitException, IOException, InterruptedException {
+  public static void main(String[] args) {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
@@ -68,7 +74,9 @@ final class HostfullySingleImpTool {
           new HostfullySingleImpTool().runMultiThreaded(attempt.requestId(), deadline);
       Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));
       System.out.println("printing single import to " + out.toAbsolutePath());
-      Files.writeString(out, new Gson().toJson(result));
+      Files.writeString(out, injector.getInstance(Gson.class).toJson(result));
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("uh oh");
     } finally {
       ktdb.of(kooptian).deleteAttemptIfPresent(attempt);
     }
