@@ -10621,6 +10621,7 @@ export type Kooptian = {
   readonly realties_aggregate: RealtyAggregate
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role: Scalars["String"]
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
@@ -10932,6 +10933,7 @@ export type KooptianBoolExp = {
   readonly prefs?: Maybe<JsonbComparisonExp>
   readonly realties?: Maybe<RealtyBoolExp>
   readonly role?: Maybe<StringComparisonExp>
+  readonly stripe_customer_id?: Maybe<StringComparisonExp>
   readonly test?: Maybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<StringComparisonExp>
   readonly username?: Maybe<StringComparisonExp>
@@ -10941,6 +10943,8 @@ export type KooptianBoolExp = {
 export enum KooptianConstraint {
   /** unique or primary key constraint */
   KooptianPkey = "kooptian_pkey",
+  /** unique or primary key constraint */
+  KooptianStripeCustomerIdKey = "kooptian_stripe_customer_id_key",
   /** unique or primary key constraint */
   KooptianUsernameKey = "kooptian_username_key",
 }
@@ -11366,6 +11370,7 @@ export type KooptianInsertInput = {
   readonly realties?: Maybe<RealtyArrRelInsertInput>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11378,6 +11383,7 @@ export type KooptianMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11389,6 +11395,7 @@ export type KooptianMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11431,6 +11438,7 @@ export type KooptianOrderBy = {
   readonly prefs?: Maybe<OrderBy>
   readonly realties_aggregate?: Maybe<RealtyAggregateOrderBy>
   readonly role?: Maybe<OrderBy>
+  readonly stripe_customer_id?: Maybe<OrderBy>
   readonly test?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
@@ -11457,6 +11465,7 @@ export type KooptianRevision = {
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly role: Scalars["String"]
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
@@ -11546,6 +11555,7 @@ export type KooptianRevisionBoolExp = {
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly role?: Maybe<StringComparisonExp>
+  readonly stripe_customer_id?: Maybe<StringComparisonExp>
   readonly test?: Maybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<StringComparisonExp>
   readonly username?: Maybe<StringComparisonExp>
@@ -11555,6 +11565,8 @@ export type KooptianRevisionBoolExp = {
 export enum KooptianRevisionConstraint {
   /** unique or primary key constraint */
   KooptianRevisionPkey = "kooptian_revision_pkey",
+  /** unique or primary key constraint */
+  KooptianRevisionStripeCustomerIdKey = "kooptian_revision_stripe_customer_id_key",
 }
 
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
@@ -11586,6 +11598,7 @@ export type KooptianRevisionInsertInput = {
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11599,6 +11612,7 @@ export type KooptianRevisionMaxFields = {
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11610,6 +11624,7 @@ export type KooptianRevisionMaxOrderBy = {
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
+  readonly stripe_customer_id?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
 }
@@ -11622,6 +11637,7 @@ export type KooptianRevisionMinFields = {
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11633,6 +11649,7 @@ export type KooptianRevisionMinOrderBy = {
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
+  readonly stripe_customer_id?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
 }
@@ -11662,6 +11679,7 @@ export type KooptianRevisionOrderBy = {
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
+  readonly stripe_customer_id?: Maybe<OrderBy>
   readonly test?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
@@ -11693,6 +11711,8 @@ export enum KooptianRevisionSelectColumn {
   /** column name */
   Role = "role",
   /** column name */
+  StripeCustomerId = "stripe_customer_id",
+  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11708,6 +11728,7 @@ export type KooptianRevisionSetInput = {
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11772,6 +11793,8 @@ export enum KooptianRevisionUpdateColumn {
   /** column name */
   Role = "role",
   /** column name */
+  StripeCustomerId = "stripe_customer_id",
+  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11823,6 +11846,8 @@ export enum KooptianSelectColumn {
   /** column name */
   Role = "role",
   /** column name */
+  StripeCustomerId = "stripe_customer_id",
+  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11837,6 +11862,7 @@ export type KooptianSetInput = {
   readonly prefs?: Maybe<Scalars["jsonb"]>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11852,6 +11878,8 @@ export enum KooptianUpdateColumn {
   Prefs = "prefs",
   /** column name */
   Role = "role",
+  /** column name */
+  StripeCustomerId = "stripe_customer_id",
   /** column name */
   Test = "test",
   /** column name */
