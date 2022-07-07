@@ -4,22 +4,24 @@ import javax.annotation.concurrent.NotThreadSafe;
 
 /**
  * A component for kicking off time-consuming background work and understanding the current state of
- * the system. Tracks what needs to be done for each entity, what is in the process of being done,
- * and what has been done already. {@link StateMachine} does not do heavy lifting itself; rather, it
- * is the one and only place where coordination happens between the heavy lifters.
+ * the system, for a given type of entity and work. Tracks what needs to be done for each such
+ * entity, what is in the process of being done, and what has been done already. {@link
+ * StateMachine} does not do heavy lifting itself; rather, it is the one and only place where the
+ * status of a given task gets updated - whether in memory or in the database. The StateMachine may
+ * react to external events or poll the database.
  *
- * <p>What needs to happen next? Ok, heavy lifter foo, go do that. What needs to happen next? Heavy
- * lifter bar, you're up. And so on.
+ * <p>What needs to happen next? Ok, heavy lifter foo, go do that (asynchronously). What needs to
+ * happen next? Heavy lifter bar, you're up. And so on.
  *
  * <p>{@link StateMachine} is responsible for its own recovery upon restart. This recovery, if any,
  * must happen inside {@link #init}.
  *
- * <p>For each type of entity/work, a {@link StateMachine} is not by default scalable and its public
- * methods are not to be called by multiple threads. In fact, there should exist at most one {@link
- * StateMachine} instance (per entity type) not just in the process but in the entire <b>system</b>
- * - unless the system shards work, in which case it's one instance per shard (per entity type).
+ * <p>For each type of entity/work, a {@link StateMachine} is not by default thread-safe. In fact,
+ * there should exist at most one {@link StateMachine} instance (per entity type) not just in the
+ * process but in the entire <b>system</b> - unless the system shards work, in which case it's one
+ * instance per shard (per entity type).
  *
- * @param <R> Reference to an entity whose work to manage.
+ * @param <R> Reference to an entity whose work to manage. For example, a Kooptian.
  */
 @NotThreadSafe
 public interface StateMachine<R> {

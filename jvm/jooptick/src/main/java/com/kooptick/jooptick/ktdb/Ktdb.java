@@ -9,12 +9,7 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableListMultimap;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import com.google.common.collect.*;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -52,6 +47,7 @@ import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
+import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
@@ -109,8 +105,8 @@ public final class Ktdb {
     lockByKooptian = Maps.newConcurrentMap();
   }
 
-  public void updateEmails(ImmutableList<InvoiceEmail.Update> updates) {
-    updates.forEach(u -> of(u.from().kooptian()).updateEmailState(u));
+  public void updateEmails(ImmutableCollection<InvoiceEmail.Update> updates) {
+    updates.stream().distinct().forEach(u -> of(u.from().kooptian()).updateEmailState(u));
   }
 
   public interface UseWriteLock {
@@ -777,6 +773,24 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       }
     }
 
+    public Optional<StripeCustomer> getStripeCustomer() {
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                  h ->
+                      h.registerRowMapper(
+                              StripeCustomer.class,
+                              ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
+                          .createQuery(
+                              """
+SELECT stripe_customer_id FROM kooptian
+  WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
+""")
+                          .bind("kooptian_id", kooptian.id())
+                          .mapTo(StripeCustomer.class)
+                          .findOne()));
+    }
+
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
       return withLock(
           () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
@@ -795,7 +809,8 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
                               KooptianEvent.class, ConstructorMapper.of(KooptianEvent.class, ""))
                           .createQuery(
                               """
-SELECT * FROM kooptian_event
+SELECT id, topic, detail::text as detail, severity, when_observed, when_persisted, when_reported
+FROM kooptian_event
 WHERE id = :event_id AND kooptian_id = :kooptian_id
 """)
                           .bind("event_id", eventId)

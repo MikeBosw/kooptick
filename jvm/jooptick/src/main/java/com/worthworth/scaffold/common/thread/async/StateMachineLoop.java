@@ -21,10 +21,12 @@ import javax.inject.Singleton;
 
 /**
  * A component for polling and iterating on an indefinite stream of tasks pertaining to some entity,
- * such as a human-requested download, a computer-requested alert, or video compression, etc.
+ * such as a human-requested download, a computer-requested alert, the compression of a video, etc.
  *
  * <p>NB: assumes we are running exactly one instance of this particular StateMachineLoop, not just
  * in the process, but in the whole system.
+ *
+ * @see StateMachine
  */
 @Singleton
 public final class StateMachineLoop<R> {
