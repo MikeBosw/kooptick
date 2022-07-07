@@ -97,7 +97,7 @@ rungjf $*
 
 set -ex
 
-sqlchanges=$(git diff --cached --name-only --diff-filter=ACM | grep '.sql$\|tables.yaml$' || true)
+sqlchanges=$(git diff --cached --name-only --diff-filter=ACM | grep -E '.sql$|tables.yaml$' || true)
 if [ -n "${sqlchanges}" ]; then
   echo "running schema check"
   ./sh/tool/schema_check.sh
