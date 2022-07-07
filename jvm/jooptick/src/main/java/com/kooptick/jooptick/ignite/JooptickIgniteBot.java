@@ -38,10 +38,10 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
 
 - does the JooptickImpExecutor try to re-run imports that never succeeded, e.g., for bad API keys?
 
-- can we guarantee that Jooptick only *ever* runs as a result of JooptickManager having discovered
-  an entry in the import_refresh_request table? to ensure that, JooptickManager, when igniting the
+- can we guarantee that Jooptick only *ever* runs as a result of JooptickIgnite having discovered
+  an entry in the import_refresh_request table? to ensure that, JooptickIgnite, when igniting the
   scheduled (once a day) Jooptick runs, might need to issue requests to itself via that table. that
-  approach would, courtesy of postgres, guarantee the Kooptian and JooptickManager couldn't race.
+  approach would, courtesy of postgres, guarantee the Kooptian and JooptickIgnite couldn't race.
 
 - it is assumed that only one JooptickIgniteBot ever runs at one time. otherwise there would be race
   conditions in pollAndHandleAll. if we want it to scale horizontally we'll need to shard.
