@@ -54,8 +54,12 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
  */
 
 /**
- * Launches one-off instances of JooptickImp, either in response to a Kooptian's data refresh
+ * Component responsible for kicking off work based on changes in the db or in other external state.
+ *
+ * <p>Launches one-off instances of JooptickImp, either in response to a Kooptian's data refresh
  * request, because it's been 24 hours since the last refresh, or as part of a Kooptian's sign-up.
+ *
+ * <p>Sends client emails on behalf of Kooptians.
  */
 @Singleton
 public final class JooptickIgniteBot {
