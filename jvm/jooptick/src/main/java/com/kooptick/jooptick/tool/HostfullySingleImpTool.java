@@ -10,7 +10,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.imp.JooptickImpExecutorNew;
+import com.kooptick.jooptick.imp.JooptickImpExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -86,7 +86,7 @@ final class HostfullySingleImpTool {
     Injector injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
     EventBus bus = injector.getInstance(EventBus.class);
     bus.register(this);
-    JooptickImpExecutorNew scheduler = injector.getInstance(JooptickImpExecutorNew.class);
+    JooptickImpExecutor scheduler = injector.getInstance(JooptickImpExecutor.class);
     scheduler.start();
     ImpAttempt.Result result = scheduler.runRequest(requestId, deadline);
     scheduler.stop();

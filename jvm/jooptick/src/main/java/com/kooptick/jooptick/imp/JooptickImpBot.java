@@ -44,11 +44,11 @@ import javax.inject.Singleton;
 public final class JooptickImpBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private final JooptickImpExecutorNew importExecutor;
+  private final JooptickImpExecutor importExecutor;
   private final TimeZoneService timeZoneService;
 
   @Inject
-  JooptickImpBot(JooptickImpExecutorNew importExecutor, TimeZoneService timeZoneService) {
+  JooptickImpBot(JooptickImpExecutor importExecutor, TimeZoneService timeZoneService) {
     this.importExecutor = importExecutor;
     this.timeZoneService = timeZoneService;
   }

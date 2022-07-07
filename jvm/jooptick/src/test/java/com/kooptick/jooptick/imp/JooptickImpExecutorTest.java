@@ -7,7 +7,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.kooptick.jooptick.common.testing.TestEntities.HOSTFULLY_API_KEY;
 import static com.kooptick.jooptick.common.testing.TestEntities.SOMEBODY;
 import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
-import static com.kooptick.jooptick.imp.JooptickImpExecutorNew.createFailureNotificationKey;
+import static com.kooptick.jooptick.imp.JooptickImpExecutor.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
-class JooptickImpExecutorNewTest {
+class JooptickImpExecutorTest {
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final boolean FAIL_AT_FIRST = true;
@@ -60,7 +60,7 @@ class JooptickImpExecutorNewTest {
   private FakeClock clock;
   private AdminAlertSender adminAlerter;
   private FakeImpStepper stepper;
-  private JooptickImpExecutorNew scheduler;
+  private JooptickImpExecutor scheduler;
 
   @BeforeAll
   static void beforeAll() {
@@ -76,8 +76,8 @@ class JooptickImpExecutorNewTest {
     when(ktdb.getImpsTerminatedBefore(any())).thenReturn(ImmutableList.of());
   }
 
-  private JooptickImpExecutorNew createScheduler(FakeImpStepper stepper) {
-    return new JooptickImpExecutorNew(
+  private JooptickImpExecutor createScheduler(FakeImpStepper stepper) {
+    return new JooptickImpExecutor(
         ktdb, clock, adminAlerter, new ImpStepperMultiVendor(ImmutableSet.of(stepper)));
   }
 

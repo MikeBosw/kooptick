@@ -49,7 +49,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class JooptickImpExecutorNew {
+public final class JooptickImpExecutor {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final int TASKLET_RUNNER_COUNT = 8;
   private static final int MAX_TASK_FAILURES_EXCLUDING_RATE_LIMIT = 3;
@@ -72,7 +72,7 @@ public final class JooptickImpExecutorNew {
   private final AtomicInteger failures;
 
   @Inject
-  JooptickImpExecutorNew(
+  JooptickImpExecutor(
       Ktdb db, WallClock clock, AdminAlertSender adminAlerter, ImpStepperMultiVendor stepper) {
     this.db = db;
     this.clock = clock;

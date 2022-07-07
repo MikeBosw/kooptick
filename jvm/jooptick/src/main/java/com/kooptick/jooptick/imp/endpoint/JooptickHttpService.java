@@ -4,7 +4,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.inject.Singleton;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpAttempt.RequestId;
-import com.kooptick.jooptick.imp.JooptickImpExecutorNew;
+import com.kooptick.jooptick.imp.JooptickImpExecutor;
 import com.worthworth.scaffold.common.process.Shutdown;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
@@ -21,12 +21,12 @@ public final class JooptickHttpService {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final AtomicBoolean unused = new AtomicBoolean(true);
   private final ScheduledExecutorService service;
-  private final JooptickImpExecutorNew scheduler;
+  private final JooptickImpExecutor scheduler;
   private final Shutdown shutdown;
   private final WallClock clock;
 
   @Inject
-  JooptickHttpService(JooptickImpExecutorNew scheduler, Shutdown shutdown, WallClock clock) {
+  JooptickHttpService(JooptickImpExecutor scheduler, Shutdown shutdown, WallClock clock) {
     this.scheduler = scheduler;
     this.shutdown = shutdown;
     this.clock = clock;
