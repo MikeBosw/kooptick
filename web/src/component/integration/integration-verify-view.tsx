@@ -43,9 +43,9 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
   if (!asSettings) {
     useLoadingEffect("integration-verify-view", {
       loadingImports,
-      stillNoDefaultBookingValuation: !!defaultBookingValuation,
-      stillNoDefaultDisbursementValuation: !!defaultDisbursementValuation,
-      stillNoDefaultChargebackValuation: !!defaultChargebackValuation,
+      stillNoDefaultBookingValuation: !defaultBookingValuation,
+      stillNoDefaultDisbursementValuation: !defaultDisbursementValuation,
+      stillNoDefaultChargebackValuation: !defaultChargebackValuation,
     })
   }
 
