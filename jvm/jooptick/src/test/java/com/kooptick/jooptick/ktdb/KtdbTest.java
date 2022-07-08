@@ -33,6 +33,7 @@ import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -83,9 +84,12 @@ class KtdbTest {
                       .bind("username", TestEntities.SOMEBODY.username())
                       .execute();
                   handle
-                      .createUpdate("INSERT INTO kooptian (id, username) VALUES (:id, :username)")
+                      .createUpdate(
+                          "INSERT INTO kooptian (id, username, stripe_customer_id) VALUES (:id,"
+                              + " :username, :stripe_customer_id)")
                       .bind("id", TestEntities.SOMEBODY_ELSE.id())
                       .bind("username", TestEntities.SOMEBODY_ELSE.username())
+                      .bind("stripe_customer_id", TestEntities.STRIPE_CUSTOMER_ID)
                       .execute();
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_1);
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_2);
@@ -591,6 +595,7 @@ class KtdbTest {
     assertThat(bookingRealtyRevision).isGreaterThan(bookingRealtyRevisionAtFirst);
   }
 
+  @SuppressWarnings("SameParameterValue")
   @NotNull
   private Long getRealtyRevision(Booking booking) {
     return jdbi.withHandle(
@@ -930,8 +935,8 @@ class KtdbTest {
     k1db.updateImp(TestEntities.createInProgressImportState(REQUEST_ID_1));
     ImpState importPrecondition =
         k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
-    assertThat(importPrecondition.status() == ImpStatus.IN_PROGRESS);
-    assertThat(importPrecondition.successness() != ImpSuccess.SUCCESS);
+    assertThat(importPrecondition.status()).isSameInstanceAs(ImpStatus.IN_PROGRESS);
+    assertThat(importPrecondition.successness()).isNotSameInstanceAs(ImpSuccess.SUCCESS);
 
     k1db.updateAttemptState(intermediate.update(s -> s.withSuccess(clock.rightNow())));
     ImpState result = k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
@@ -998,6 +1003,34 @@ class KtdbTest {
     KooptianEvent expected =
         TestEntities.KOOPTIAN_EVENT.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1)));
     assertThat(result).isEqualTo(withWhenPersisted(event, expected));
+  }
+
+  @Test
+  void getStripeCustomer_absent_success() {
+    Optional<StripeCustomer> result = k1db.getStripeCustomer();
+
+    assertThat(result).isEmpty();
+  }
+
+  @Test
+  void getStripeCustomer_present_success() {
+    Optional<StripeCustomer> result = k2db.getStripeCustomer();
+
+    assertThat(result).hasValue(new StripeCustomer(TestEntities.STRIPE_CUSTOMER_ID));
+  }
+
+  @Test
+  void getStripeCustomers_success() {
+    var expected =
+        ImmutableMap.of(
+            TestEntities.SOMEBODY,
+            Optional.empty(),
+            TestEntities.SOMEBODY_ELSE,
+            Optional.of(new StripeCustomer(TestEntities.STRIPE_CUSTOMER_ID)));
+
+    ImmutableMap<Kooptian, Optional<StripeCustomer>> customers = ktdbAll.getStripeCustomers();
+
+    assertThat(customers).containsExactlyEntriesIn(expected);
   }
 
   @AfterEach

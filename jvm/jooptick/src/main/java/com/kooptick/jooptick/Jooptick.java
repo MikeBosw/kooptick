@@ -5,6 +5,7 @@
  */
 package com.kooptick.jooptick;
 
+import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
 import com.kooptick.jooptick.imp.JooptickImpBot;
@@ -18,13 +19,19 @@ public final class Jooptick extends ServerMain {
 
   private final JooptickImpBot importBot;
   private final JooptickIgniteBot igniteBot;
+  private final AdminAlertSender alerter;
 
   @Inject
   Jooptick(
-      HttpServer server, Shutdown shutdown, JooptickImpBot importBot, JooptickIgniteBot igniteBot) {
+      HttpServer server,
+      Shutdown shutdown,
+      JooptickImpBot importBot,
+      JooptickIgniteBot igniteBot,
+      AdminAlertSender alerter) {
     super(server, shutdown);
     this.importBot = importBot;
     this.igniteBot = igniteBot;
+    this.alerter = alerter;
   }
 
   public static void main(String[] args) throws Exception {
@@ -33,6 +40,7 @@ public final class Jooptick extends ServerMain {
 
   @Override
   protected void initBeforeServerStart() {
+    alerter.init();
     if (JooptickFlagz.IGNITE.get()) {
       igniteBot.start();
     } else {

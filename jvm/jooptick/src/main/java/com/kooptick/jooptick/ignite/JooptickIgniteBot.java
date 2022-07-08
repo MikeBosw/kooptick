@@ -13,6 +13,7 @@ import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
 import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ignite.alert.JooptickIgniteAlerts;
 import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
+import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.Env;
@@ -54,14 +55,20 @@ RACE CONDITIONS AND RELATED CONSIDERATIONS
  */
 
 /**
- * Component responsible for kicking off work based on changes in the db or in other external state.
+ * Monolith responsible for kicking off all work based on changes in the db or in other external
+ * state. Said work may or may not be executed directly within the JooptickIgnite instance.
  *
  * <p>Launches one-off instances of JooptickImp, either in response to a Kooptian's data refresh
  * request, because it's been 24 hours since the last refresh, or as part of a Kooptian's sign-up.
  *
  * <p>Sends client emails on behalf of Kooptians.
+ *
+ * <p>Sends alerts.
+ *
+ * <p>Creates customer entities in Stripe for new Kooptians.
  */
 @Singleton
+// Someday may need to be event-based rather than polling-based. Polling just easier for now.
 public final class JooptickIgniteBot {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
@@ -82,6 +89,7 @@ public final class JooptickIgniteBot {
   private final EventBus bus;
   private final JooptickIgniteEmail email;
   private final JooptickIgniteAlerts alerts;
+  private final JooptickIgniteStripe stripe;
   private final Env env;
 
   @Inject
@@ -95,6 +103,7 @@ public final class JooptickIgniteBot {
       EventBus bus,
       JooptickIgniteEmail email,
       JooptickIgniteAlerts alerts,
+      JooptickIgniteStripe stripe,
       Env env) {
     this.ktdb = ktdb;
     this.clock = clock;
@@ -105,6 +114,7 @@ public final class JooptickIgniteBot {
     this.bus = bus;
     this.email = email;
     this.alerts = alerts;
+    this.stripe = stripe;
     this.env = env;
     mutator = Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop");
     requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll");
@@ -125,6 +135,7 @@ public final class JooptickIgniteBot {
     jooptick.init();
     email.start();
     alerts.start();
+    stripe.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 

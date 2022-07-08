@@ -9,12 +9,7 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableListMultimap;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import com.google.common.collect.*;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -52,6 +47,7 @@ import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
+import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
@@ -109,16 +105,54 @@ public final class Ktdb {
     lockByKooptian = Maps.newConcurrentMap();
   }
 
-  public void updateEmails(ImmutableList<InvoiceEmail.Update> updates) {
-    updates.forEach(u -> of(u.from().kooptian()).updateEmailState(u));
+  private static void checkFresh(boolean condition, String fmt, Object... args) {
+    if (!condition) {
+      throw new StateOutOfDateException(fmt.formatted(args));
+    }
   }
 
-  public interface UseWriteLock {
-    void run(Consumer<DbOfKooptian> command);
+  private static boolean isBookingChanged(
+      FromDb.BookingHostfully existing, FromDb.BookingHostfully currentWithOrWithoutOrder) {
+    FromDb.BookingHostfully current;
+    if (existing.order().isPresent() && currentWithOrWithoutOrder.order().isEmpty()) {
+      // This happens because Hostfully doesn't return orders for cancelled bookings when you make a
+      // call to api.hostfully.com/v2/orders?propertyUid=<propertyUid>. Kooptians will have to edit
+      // cancellations manually for now anyway, so it's probably ok for the time being not to
+      // refresh each order booking by booking, which would eat up all the API rate limit.
+      current =
+          new FromDb.BookingHostfully(
+              currentWithOrWithoutOrder.booking(),
+              currentWithOrWithoutOrder.lead(),
+              existing.order());
+    } else {
+      current = currentWithOrWithoutOrder;
+    }
+    HostfullyBookingNormalized normalizedExisting = normalizedBooking(existing);
+    HostfullyBookingNormalized normalizedCurrent = normalizedBooking(current);
+    boolean isChanged = !normalizedExisting.equals(normalizedCurrent);
+    if (!isChanged && !existing.order().equals(current.order())) {
+      logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
+          "change in booking's order blob had no impact on booking; had %s, now %s",
+          existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
+    }
+    if (existing
+        .lead()
+        .id()
+        .value()
+        .equals(UUID.fromString("08db028f-5112-462c-ab63-ec5de04bcb58"))) {
+      logger.atInfo().log(
+          "debugging lead %s: isChanged: %s, normalized existing and current: %s, %s",
+          isChanged, normalizedExisting, normalizedCurrent);
+    }
+    return isChanged;
   }
 
-  public interface WithWriteLock {
-    <T> T run(Function<DbOfKooptian, T> command);
+  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
+    return new HostfullyLeadAndOrder(booking.lead(), booking.order()).normalized();
+  }
+
+  public void updateEmails(ImmutableCollection<InvoiceEmail.Update> updates) {
+    updates.stream().distinct().forEach(u -> of(u.from().kooptian()).updateEmailState(u));
   }
 
   @SuppressWarnings("unused")
@@ -148,6 +182,32 @@ public final class Ktdb {
 
   public ImmutableList<ImpAttempt> getImpAttempts() {
     return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
+  }
+
+  public ImmutableMap<Kooptian, Optional<StripeCustomer>> getStripeCustomers() {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery(
+                    """
+SELECT
+  id,
+  username,
+  role,
+  stripe_customer_id,
+  test__username_of_kooptian_whose_vendor_data_to_clone AS clonee
+  FROM kooptian
+      """)
+                .map(
+                    r ->
+                        new KooptianDetailed(
+                            new Kooptian(
+                                r.getColumn("id", UUID.class),
+                                r.getColumn("username", String.class),
+                                r.getColumn("role", String.class),
+                                Optional.ofNullable(r.getColumn("clonee", String.class))),
+                            Optional.ofNullable(r.getColumn("stripe_customer_id", String.class))
+                                .map(StripeCustomer::new)))
+                .collect(toImmutableMap(KooptianDetailed::kooptian, KooptianDetailed::customer)));
   }
 
   /** From oldest to most recent (ascending timestamp order). */
@@ -688,6 +748,71 @@ SELECT id, username, role,
     return new DbOfKooptian(kooptian);
   }
 
+  /** Returns the imp's current state - including the massive vendor blob. */
+  public Optional<ImpState> getFullImpState(ImpSpec request) {
+    return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
+  }
+
+  private Optional<ImpStateRow> getImpState(Handle h, ImpSpecId requestId) {
+    return h.createQuery(
+            """
+
+            SELECT
+              kooptian_id,
+              kooptian.username,
+              kooptian.role,
+              kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+                as username_of_clonee,
+              import_request.id as request_id,
+              import_request.created_ts as created,
+              import_request.vendor,
+              import_request.vendor_key,
+              import_request.ever_succeeded,
+              import_request.version,
+              import_request.most_recent_succeeded,
+              import_request.most_recent_terminated,
+              import_request.most_recent_attempt_ts as last_import_attempt_ts,
+              import_request.past_failures::text,
+              vendor_import_state.blob::text as hostfully_blob,
+              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                        as last_update_ts
+            FROM import_request
+            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+            LEFT JOIN vendor_import_state ON (
+              import_request.vendor = vendor_import_state.vendor
+              AND import_request.vendor_key = vendor_import_state.vendor_key
+            )
+            WHERE import_request.id = :import_request_id
+            """)
+        .bind("import_request_id", requestId.value())
+        .map(this::toImpStateRow)
+        .findOne();
+  }
+
+  public interface UseWriteLock {
+    void run(Consumer<DbOfKooptian> command);
+  }
+
+  public interface WithWriteLock {
+    <T> T run(Function<DbOfKooptian, T> command);
+  }
+
+  private record KooptianDetailed(Kooptian kooptian, Optional<StripeCustomer> customer) {}
+
+  private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
+
+  private record ImpStateRow(
+      UUID kooptianId,
+      String username,
+      String role,
+      Optional<String> usernameOfClonee,
+      UUID requestId,
+      Instant created,
+      HostfullyCredentials credentials,
+      ImpState state,
+      boolean succeededEver) {}
+
   public class WithAdmin {
     public void destroyRequestIfPresent(ImpSpec request) {
       jdbi.useHandle(
@@ -777,6 +902,23 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       }
     }
 
+    public Optional<StripeCustomer> getStripeCustomer() {
+      return withLock(() -> jdbi.withHandle(this::getStripeCustomer));
+    }
+
+    private Optional<StripeCustomer> getStripeCustomer(Handle h) {
+      return h.registerRowMapper(
+              StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
+          .createQuery(
+              """
+                              SELECT stripe_customer_id FROM kooptian
+                                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
+                              """)
+          .bind("kooptian_id", kooptian.id())
+          .mapTo(StripeCustomer.class)
+          .findOne();
+    }
+
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
       return withLock(
           () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
@@ -795,7 +937,8 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
                               KooptianEvent.class, ConstructorMapper.of(KooptianEvent.class, ""))
                           .createQuery(
                               """
-SELECT * FROM kooptian_event
+SELECT id, topic, detail::text as detail, severity, when_observed, when_persisted, when_reported
+FROM kooptian_event
 WHERE id = :event_id AND kooptian_id = :kooptian_id
 """)
                           .bind("event_id", eventId)
@@ -1961,106 +2104,25 @@ WHERE e.id = :id
           .map(Ktdb.this::rowToInvoiceEmail)
           .findFirst();
     }
-  }
 
-  private static void checkFresh(boolean condition, String fmt, Object... args) {
-    if (!condition) {
-      throw new StateOutOfDateException(fmt.formatted(args));
+    public StripeCustomer setStripeCustomerIfAbsent(StripeCustomer customer) {
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                  h -> {
+                    Optional<StripeCustomer> customerFromDb = getStripeCustomer(h);
+                    if (customerFromDb.isPresent()) {
+                      return customerFromDb.get();
+                    }
+                    h.createUpdate(
+                            """
+UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptian_id
+""")
+                        .bind("stripe_customer_id", customer.id())
+                        .bind("kooptian_id", kooptian.id())
+                        .execute();
+                    return customer;
+                  }));
     }
   }
-
-  /** Returns the imp's current state - including the massive vendor blob. */
-  public Optional<ImpState> getFullImpState(ImpSpec request) {
-    return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
-  }
-
-  private Optional<ImpStateRow> getImpState(Handle h, ImpSpecId requestId) {
-    return h.createQuery(
-            """
-
-            SELECT
-              kooptian_id,
-              kooptian.username,
-              kooptian.role,
-              kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
-                as username_of_clonee,
-              import_request.id as request_id,
-              import_request.created_ts as created,
-              import_request.vendor,
-              import_request.vendor_key,
-              import_request.ever_succeeded,
-              import_request.version,
-              import_request.most_recent_succeeded,
-              import_request.most_recent_terminated,
-              import_request.most_recent_attempt_ts as last_import_attempt_ts,
-              import_request.past_failures::text,
-              vendor_import_state.blob::text as hostfully_blob,
-              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-                        as last_update_ts
-            FROM import_request
-            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-            LEFT JOIN vendor_import_state ON (
-              import_request.vendor = vendor_import_state.vendor
-              AND import_request.vendor_key = vendor_import_state.vendor_key
-            )
-            WHERE import_request.id = :import_request_id
-            """)
-        .bind("import_request_id", requestId.value())
-        .map(this::toImpStateRow)
-        .findOne();
-  }
-
-  private static boolean isBookingChanged(
-      FromDb.BookingHostfully existing, FromDb.BookingHostfully currentWithOrWithoutOrder) {
-    FromDb.BookingHostfully current;
-    if (existing.order().isPresent() && currentWithOrWithoutOrder.order().isEmpty()) {
-      // This happens because Hostfully doesn't return orders for cancelled bookings when you make a
-      // call to api.hostfully.com/v2/orders?propertyUid=<propertyUid>. Kooptians will have to edit
-      // cancellations manually for now anyway, so it's probably ok for the time being not to
-      // refresh each order booking by booking, which would eat up all the API rate limit.
-      current =
-          new FromDb.BookingHostfully(
-              currentWithOrWithoutOrder.booking(),
-              currentWithOrWithoutOrder.lead(),
-              existing.order());
-    } else {
-      current = currentWithOrWithoutOrder;
-    }
-    HostfullyBookingNormalized normalizedExisting = normalizedBooking(existing);
-    HostfullyBookingNormalized normalizedCurrent = normalizedBooking(current);
-    boolean isChanged = !normalizedExisting.equals(normalizedCurrent);
-    if (!isChanged && !existing.order().equals(current.order())) {
-      logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
-          "change in booking's order blob had no impact on booking; had %s, now %s",
-          existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
-    }
-    if (existing
-        .lead()
-        .id()
-        .value()
-        .equals(UUID.fromString("08db028f-5112-462c-ab63-ec5de04bcb58"))) {
-      logger.atInfo().log(
-          "debugging lead %s: isChanged: %s, normalized existing and current: %s, %s",
-          isChanged, normalizedExisting, normalizedCurrent);
-    }
-    return isChanged;
-  }
-
-  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
-    return new HostfullyLeadAndOrder(booking.lead(), booking.order()).normalized();
-  }
-
-  private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
-
-  private record ImpStateRow(
-      UUID kooptianId,
-      String username,
-      String role,
-      Optional<String> usernameOfClonee,
-      UUID requestId,
-      Instant created,
-      HostfullyCredentials credentials,
-      ImpState state,
-      boolean succeededEver) {}
 }

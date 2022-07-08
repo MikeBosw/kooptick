@@ -6,6 +6,7 @@ import com.google.common.collect.Iterables;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.kooptick.jooptick.alert.AlertModule;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
@@ -95,6 +96,7 @@ public final class Modules {
     return ImmutableList.of(
         new EchoServiceModule(),
         new ImpModule(),
+        new AlertModule(),
         new HostfullyIntegrationModule(),
         new EmailConfigModule(),
         (b) ->

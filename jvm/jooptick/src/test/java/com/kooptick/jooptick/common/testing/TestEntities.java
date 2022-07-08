@@ -165,6 +165,8 @@ public final class TestEntities {
           Instant.EPOCH,
           Optional.empty());
 
+  public static final String STRIPE_CUSTOMER_ID = "xyz_stripe_id";
+
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();
     return createInProgressImportState(requestId, key);

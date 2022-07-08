@@ -8,6 +8,7 @@ import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -25,12 +26,8 @@ public final class JooptickIgniteAlerts {
       AlertStateMachine machine,
       AdminAlertSender sender) {
     this.ktdb = ktdb;
-    loop = loops.create("alert", machine, this::pollUnreportedEvents);
+    loop = loops.create("alert", machine, this::pollUnreportedEvents, Duration.ofSeconds(5));
     sender.init();
-  }
-
-  public void start() {
-    loop.start();
   }
 
   private ImmutableList<KooptianEvent.Ref> pollUnreportedEvents() {
@@ -44,5 +41,9 @@ public final class JooptickIgniteAlerts {
       logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log("unreported events: %s", events);
     }
     return events;
+  }
+
+  public void start() {
+    loop.start();
   }
 }
