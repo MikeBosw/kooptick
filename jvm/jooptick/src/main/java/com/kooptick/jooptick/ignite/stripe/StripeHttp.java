@@ -91,7 +91,7 @@ class StripeHttp {
                 HttpRequest.BodyPublishers.ofString(
                     """
 {
-  email: %s,
+  email: "%s",
   metadata: {"kooptick_id": "%s"}
 }
 """
