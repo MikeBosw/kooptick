@@ -80,6 +80,7 @@ services:
       GOOGLE_TIME_ZONE_API_KEY: ${GOOGLE_TIME_ZONE_API_KEY}
       IGNITE: ${JT_IGNITE_MODE}
       EMAIL_PASSWORD: ${EMAIL_PASSWORD}
+      STRIPE_API_KEY: ${STRIPE_API_KEY}
     logging:
       options:
         max-size: "512m"

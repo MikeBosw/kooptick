@@ -1019,6 +1019,20 @@ class KtdbTest {
     assertThat(result).hasValue(new StripeCustomer(TestEntities.STRIPE_CUSTOMER_ID));
   }
 
+  @Test
+  void getStripeCustomers_success() {
+    var expected =
+        ImmutableMap.of(
+            TestEntities.SOMEBODY,
+            Optional.empty(),
+            TestEntities.SOMEBODY_ELSE,
+            Optional.of(new StripeCustomer(TestEntities.STRIPE_CUSTOMER_ID)));
+
+    ImmutableMap<Kooptian, Optional<StripeCustomer>> customers = ktdbAll.getStripeCustomers();
+
+    assertThat(customers).containsExactlyEntriesIn(expected);
+  }
+
   @AfterEach
   void tearDown() {
     if ("true".equals(System.getenv("NO_FAKE_DATA"))) {

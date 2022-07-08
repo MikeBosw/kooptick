@@ -27,23 +27,31 @@ import javax.annotation.concurrent.NotThreadSafe;
 public interface StateMachine<R> {
   /**
    * This method gets called by {@link StateMachineLoop} exactly once, prior to {@link #step}.
-   * Arranges whatever state the system needs to be in prior to commencement of work.
+   * Arranges whatever state the system needs to be in prior to commencement of work. It may not be
+   * necessary to do anything in this method. Just ensure that when this method has exited, step()
+   * can be called on any entity any number of times.
    *
    * <p>All methods in {@link StateMachine} are called by the same, single thread.
    */
   void init();
 
   /**
-   * Initiates work as necessary and tracks the referenced entity's state. Calls the given callback
-   * if more work will (or might be) needed later. Within reason, implementations should be
-   * non-blocking.
+   * This method gets called by {@link StateMachineLoop} when a given entity *may* require work to
+   * be done. Initiates the work - if any - and tracks the referenced entity's state. Calls the
+   * given callback if more work will (or might be) needed later. Within reason, implementations
+   * should be non-blocking. Idempotent if no relevant external state has changed between two calls,
+   * that is, it should be safe for {@link StateMachineLoop} to call step() any number of times on
+   * the same entity.
    *
    * <p>This method is called by {@link StateMachineLoop} only after {@link #init} has returned.
    *
    * <p>All methods in {@link StateMachine} are called by the same, single thread.
    *
    * @param ref a reference, such as a UUID, that specifies the entity on which to do work
-   * @param onNeedsFurtherAttention a callback for re-enqueuing the given entity for further work
+   * @param onNeedsFurtherAttention immediately re-enqueues the given entity for further attention.
+   *     Can be called from any thread. Note that the purpose of onNeedsFurtherAttention is just to
+   *     improve responsiveness. If the entity needs further attention, {@link StateMachineLoop}
+   *     will detect as much at some point anyway, whether or not you use this callback.
    */
   void step(R ref, Runnable onNeedsFurtherAttention);
 }
