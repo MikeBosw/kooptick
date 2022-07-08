@@ -4,8 +4,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import com.kooptick.jooptick.entity.Kooptian;
 
-final class AlertModule extends AbstractModule {
-
+public final class AlertModule extends AbstractModule {
   @Override
   protected void configure() {
     bind(new TypeLiteral<

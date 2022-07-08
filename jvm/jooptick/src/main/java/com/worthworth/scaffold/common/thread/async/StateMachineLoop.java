@@ -10,11 +10,8 @@ import com.worthworth.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
-import java.util.concurrent.BlockingDeque;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.LinkedBlockingDeque;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -40,54 +37,39 @@ public final class StateMachineLoop<R> {
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService workPollExecutor;
   private final BlockingDeque<R> inNeedOfAttention;
-  private volatile boolean initialized = false;
-
-  @Singleton
-  public static final class Factory {
-    private final Shutdown shutdown;
-    private final WallClock clock;
-
-    @Inject
-    Factory(Shutdown shutdown, WallClock clock) {
-      this.shutdown = shutdown;
-      this.clock = clock;
-    }
-
-    /**
-     * Creates a {@link StateMachineLoop} that, once {@link #start()} has been called, polls every 5
-     * seconds for potential work and dispatches it to the {@link StateMachine}. More precisely,
-     * references of type {@link R} are dispatched, which refer to the entities for which work may
-     * be required. The {@link StateMachine} decides what work to do for each such entity.
-     *
-     * @param entityName the name of the type of entity for which work is performed, e.g., "alert"
-     * @param stateMachine the brain that kicks off work and tracks what needs to be done
-     * @param entityPoller a way to query for entities for which work may need to be done
-     */
-    public <R> StateMachineLoop<R> create(
-        String entityName, StateMachine<R> stateMachine, Supplier<Collection<R>> entityPoller) {
-      return new StateMachineLoop<>(entityName, stateMachine, entityPoller, shutdown, clock);
-    }
-  }
+  private final Duration pollInterval;
+  private final AtomicBoolean initializing = new AtomicBoolean();
+  private volatile boolean initialized;
 
   @Inject
   StateMachineLoop(
       @Assisted String name,
       @Assisted StateMachine<R> stateMachine,
       @Assisted Supplier<Collection<R>> entityPoller,
-      Shutdown shutdown,
-      WallClock clock) {
+      @Assisted Duration pollInterval,
+      WallClock clock,
+      Shutdown shutdown) {
+    this.clock = clock;
+    this.shutdown = shutdown;
     this.name = name;
     this.stateMachine = stateMachine;
     this.entityPoller = entityPoller;
-    this.shutdown = shutdown;
-    this.clock = clock;
+    this.pollInterval = pollInterval;
     mutator = Threads.newSingleThreadScheduledExecutor(name + "-state-mutation-thread");
     workPollExecutor = Threads.newSingleThreadScheduledExecutor(name + "-work-polling-thread");
     inNeedOfAttention = new LinkedBlockingDeque<>(20000);
     shutdown.addCeremony("stop-%s-state-machine-loop".formatted(name), this::stop);
   }
 
+  private void stop() {
+    mutator.shutdownNow();
+    workPollExecutor.shutdownNow();
+  }
+
   public void start() {
+    if (!initializing.compareAndSet(false, true)) {
+      return;
+    }
     try {
       mutator.submit(stateMachine::init).get();
     } catch (InterruptedException e) {
@@ -100,7 +82,11 @@ public final class StateMachineLoop<R> {
     initialized = true;
     logger.atInfo().log("%s init has completed; will now get to work", name);
     mutator.submit(this::runForever);
-    workPollExecutor.scheduleWithFixedDelay(this::pollForWork, 10, 5, TimeUnit.SECONDS);
+    workPollExecutor.scheduleWithFixedDelay(
+        this::pollForWork,
+        pollInterval.toMillis() * 2,
+        pollInterval.toMillis(),
+        TimeUnit.MILLISECONDS);
   }
 
   private void runForever() {
@@ -140,23 +126,49 @@ public final class StateMachineLoop<R> {
     }
   }
 
-  private void returnToQueue(R ref) {
-    logger.atInfo().log("re-enqueuing for further attention: %s", ref);
-    inNeedOfAttention.add(ref);
-  }
-
   private void pollForWork() {
     checkState(initialized, "%s pollForWork somehow called before init", name);
     Collection<R> attentionNeeded = entityPoller.get();
     inNeedOfAttention.addAll(attentionNeeded);
     if (attentionNeeded.isEmpty()) {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
-          "no %s requires work to be done right now", name);
+          "no %s-related work to be done right now", name);
     }
   }
 
-  private void stop() {
-    mutator.shutdownNow();
-    workPollExecutor.shutdownNow();
+  private void returnToQueue(R ref) {
+    logger.atInfo().log("re-enqueuing for further attention: %s", ref);
+    inNeedOfAttention.add(ref);
+  }
+
+  @Singleton
+  public static final class Factory {
+    private final Shutdown shutdown;
+    private final WallClock clock;
+
+    @Inject
+    Factory(Shutdown shutdown, WallClock clock) {
+      this.shutdown = shutdown;
+      this.clock = clock;
+    }
+
+    /**
+     * Creates a {@link StateMachineLoop} that, once {@link #start()} has been called, polls every 5
+     * seconds for potential work and dispatches it to the {@link StateMachine}. More precisely,
+     * references of type {@link R} are dispatched, which refer to the entities for which work may
+     * be required. The {@link StateMachine} decides what work to do for each such entity.
+     *
+     * @param entityName the name of the type of entity for which work is performed, e.g., "alert"
+     * @param stateMachine the brain that kicks off work and tracks what needs to be done
+     * @param entityPoller a way to query for entities for which work may need to be done
+     */
+    public <R> StateMachineLoop<R> create(
+        String entityName,
+        StateMachine<R> stateMachine,
+        Supplier<Collection<R>> entityPoller,
+        Duration pollInterval) {
+      return new StateMachineLoop<>(
+          entityName, stateMachine, entityPoller, pollInterval, clock, shutdown);
+    }
   }
 }

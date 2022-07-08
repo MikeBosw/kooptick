@@ -2,9 +2,11 @@ package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
+import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
@@ -13,6 +15,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.worthworth.scaffold.common.http.Http;
 import com.worthworth.scaffold.common.http.Http.HttpRequestDetails;
+import com.worthworth.scaffold.common.http.server.Verb;
 import com.worthworth.scaffold.common.json.ImmutableJsonArray;
 import com.worthworth.scaffold.common.json.Json;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -28,26 +31,47 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.core.MediaType;
 
 @Singleton
 class StripeHttp {
   private static final FluentLogger logger = forEnclosingClass();
 
+  private final WallClock clock;
   private final HttpClient client;
   private final Keychain keychain;
   private final AdminAlertSender alerts;
-  private final WallClock clock;
   private final ConcurrentMap<UUID, AtomicLong> failuresByKooptianId;
+  private final RateLimiter rateLimit;
+  private final AtomicReference<Duration> backoff = new AtomicReference<>(Duration.ZERO);
 
   @Inject
-  StripeHttp(HttpClient client, Keychain keychain, AdminAlertSender alerts, WallClock clock) {
+  StripeHttp(WallClock clock, HttpClient client, Keychain keychain, AdminAlertSender alerts) {
     this.client = client;
     this.keychain = keychain;
     this.alerts = alerts;
     this.clock = clock;
     failuresByKooptianId = Maps.newConcurrentMap();
+    this.rateLimit = RateLimiter.create(5);
+  }
+
+  private static Duration increaseBackoff(Duration duration) {
+    return duration.isZero() ? Duration.ofSeconds(1) : duration.multipliedBy(2);
+  }
+
+  private static String toBody(ImmutableList<Param> params) {
+    return params.stream()
+        .map(
+            p ->
+                "%s=%s"
+                    .formatted(
+                        URLEncoder.encode(p.key(), StandardCharsets.UTF_8),
+                        URLEncoder.encode(p.value(), StandardCharsets.UTF_8)))
+        .collect(Collectors.joining("&"));
   }
 
   /**
@@ -79,33 +103,68 @@ class StripeHttp {
                 kooptian.id(),
                 failuresByKooptianId
                     .computeIfAbsent(
-                        kooptian.id(),
-                        (id) ->
-                            new AtomicLong(
-                                clock.rightNow().toEpochMilli() / Duration.ofDays(1).toMillis()))
+                        kooptian.id(), (id) -> new AtomicLong(clock.rightNow().toEpochMilli()))
                     .get());
+    String body =
+        toBody(
+            ImmutableList.of(
+                new Param("email", kooptian.username()),
+                new Param("metadata[kooptian_id]", kooptian.id().toString())));
     HttpRequest request =
-        request()
+        request(Verb.POST)
             .header("Idempotency-Key", idempotencyKey)
-            .POST(
-                HttpRequest.BodyPublishers.ofString(
-                    """
-{
-  email: "%s",
-  metadata: {"kooptick_id": "%s"}
-}
-"""
-                        .formatted(kooptian.username(), kooptian.id())))
+            .POST(HttpRequest.BodyPublishers.ofString(body))
             .uri(URI.create("https://api.stripe.com/v1/customers"))
             .build();
     HttpResponse<String> response = doWithRetry(request, kooptian);
-    logger.atInfo().log("successfully created customer for %s: %s", kooptian, response);
-    Optional<StripeCustomer> existing = getCustomer(kooptian);
-    return existing.orElseThrow(
-        () ->
-            new RuntimeException(
-                "after having created customer for %s, failed to locate said customer"
-                    .formatted(kooptian)));
+    String json = response.body();
+    String id = Json.parseImmutable(json).getAsJsonObject().get("id").getAsString();
+    logger.atInfo().log(
+        "successfully created customer %s for %s, %s, result: %s", id, kooptian, response, json);
+    return new StripeCustomer(id);
+  }
+
+  Optional<StripeCustomer> getCustomer(Kooptian kooptian) {
+    HttpRequest request =
+        request(Verb.GET)
+            .GET()
+            .uri(
+                URI.create(
+                    "https://api.stripe.com/v1/customers/search?query=%s"
+                        .formatted(
+                            URLEncoder.encode(
+                                "metadata[\"kooptian_id\"]:\"%s\"".formatted(kooptian.id()),
+                                StandardCharsets.UTF_8))))
+            .build();
+    HttpResponse<String> response = getResponse(kooptian, request);
+    ImmutableJsonArray customers =
+        Json.parseImmutable(response.body())
+            .getAsImmutableJsonObject()
+            .get("data")
+            .getAsImmutableJsonArray();
+    if (customers.getAsJsonArray().size() > 1) {
+      Alerts.builder()
+          .affecting(kooptian)
+          .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
+          .saying("multiple customers created in Stripe for this Kooptian")
+          .withDebugInfo(customers.toString())
+          .send(alerts);
+    }
+    return Streams.stream(customers)
+        .map(data -> new StripeCustomer(data.getAsJsonObject().get("id").getAsString()))
+        .sorted()
+        .findFirst();
+  }
+
+  private HttpRequest.Builder request(Verb verb) {
+    return Http.withBasicAuth(keychain.getKey(KeyUsage.STRIPE_API).toString(), "")
+        .header(
+            "Content-Type",
+            switch (verb) {
+              case GET -> MediaType.APPLICATION_JSON;
+              case POST -> MediaType.APPLICATION_FORM_URLENCODED;
+            })
+        .timeout(Duration.ofSeconds(30));
   }
 
   private HttpResponse<String> doWithRetry(HttpRequest request, Kooptian kooptian) {
@@ -129,47 +188,24 @@ class StripeHttp {
     return response;
   }
 
-  private HttpRequest.Builder request() {
-    return Http.withBasicAuth(keychain.getKey(KeyUsage.STRIPE_API).toString(), "")
-        .header("Content-Type", "application/json")
-        .timeout(Duration.ofSeconds(30));
-  }
-
-  Optional<StripeCustomer> getCustomer(Kooptian kooptian) {
-    HttpRequest request =
-        request()
-            .GET()
-            .uri(
-                URI.create(
-                    "https://api.stripe.com/v1/customers?query=%s"
-                        .formatted(
-                            URLEncoder.encode(
-                                "metadata['kooptick_id']:'%s'".formatted(kooptian.id()),
-                                StandardCharsets.UTF_8))))
-            .build();
-    HttpResponse<String> response = getResponse(kooptian, request);
-    ImmutableJsonArray customers =
-        Json.parseImmutable(response.body())
-            .getAsImmutableJsonObject()
-            .get("data")
-            .getAsImmutableJsonArray();
-    if (customers.getAsJsonArray().size() > 1) {
-      Alerts.builder()
-          .affecting(kooptian)
-          .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
-          .saying("multiple customers created in Stripe for this Kooptian")
-          .withDebugInfo(customers.toString())
-          .send(alerts);
-    }
-    return Streams.stream(customers)
-        .map(data -> new StripeCustomer(data.getAsJsonObject().get("id").getAsString()))
-        .sorted()
-        .findFirst();
-  }
-
   private HttpResponse<String> getResponse(Kooptian kooptian, HttpRequest request) {
+    try {
+      Thread.sleep(backoff.get().toMillis());
+      HttpResponse<String> response = getResponseWithoutBackoff(kooptian, request);
+      backoff.set(Duration.ZERO);
+      return response;
+    } catch (RuntimeException e) {
+      backoff.updateAndGet(StripeHttp::increaseBackoff);
+      throw e;
+    } catch (InterruptedException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  private HttpResponse<String> getResponseWithoutBackoff(Kooptian kooptian, HttpRequest request) {
     HttpResponse<String> response;
     try {
+      this.rateLimit.acquire();
       response = client.send(request, HttpResponse.BodyHandlers.ofString());
     } catch (IOException e) {
       HttpRequestDetails details = HttpRequestDetails.from(request);
@@ -210,4 +246,6 @@ class StripeHttp {
           .formatted(kooptian.username(), statusCode, this.getMessage());
     }
   }
+
+  private record Param(String key, String value) {}
 }

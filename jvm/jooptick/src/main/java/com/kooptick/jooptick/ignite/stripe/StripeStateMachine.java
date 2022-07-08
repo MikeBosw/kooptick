@@ -8,7 +8,7 @@ import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.alert.entity.AlertSender;
+import com.worthworth.scaffold.common.alert.admin.AdminAlertSender;
 import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.thread.async.StateMachine;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -30,10 +30,11 @@ public class StripeStateMachine implements StateMachine<Kooptian> {
   private final Map<Kooptian, StripeState> stateByKooptian;
   private final ExecutorService stripeHttpExecutor;
   private final StripeHttp stripe;
-  private final AlertSender<Kooptian> alerts;
+  private final AdminAlertSender<Kooptian> alerts;
 
   @Inject
-  StripeStateMachine(Ktdb ktdb, WallClock clock, StripeHttp stripe, AlertSender<Kooptian> alerts) {
+  StripeStateMachine(
+      Ktdb ktdb, WallClock clock, StripeHttp stripe, AdminAlertSender<Kooptian> alerts) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.stripe = stripe;
@@ -72,12 +73,17 @@ previously attempted to create Stripe customer for %s at %s, \
 but did not apparently succeed; will retry""",
           ref, state.lastCreationAttempt().get());
     }
+    stateByKooptian.computeIfPresent(
+        ref,
+        (k, v) ->
+            v.withLastCreationAttempt(Optional.of(clock.rightNow()))
+                .withCreationAttempts(v.creationAttempts() + 1));
     logger.atInfo().log(
-        "about to create Stripe customer for %s, last attempt was %s ago, state = %s",
+        "about to ensure Stripe customer exists for %s, last attempt was %s, state = %s",
         ref,
         state
             .lastCreationAttempt()
-            .map(a -> Duration.between(a, clock.rightNow()).toString())
+            .map(a -> "%s ago".formatted(Duration.between(a, clock.rightNow())))
             .orElse("never"),
         state);
     stripeHttpExecutor.submit(
@@ -103,6 +109,8 @@ but did not apparently succeed; will retry""",
                           .formatted(stored, customer))
                   .send(alerts);
             }
+          } catch (Exception e) {
+            logger.atSevere().withCause(e).log("somehow failed to set stripe customer for %s", ref);
           } finally {
             // state machine will now update itself
             onNeedsFurtherAttention.run();

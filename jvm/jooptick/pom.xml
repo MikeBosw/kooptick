@@ -10,7 +10,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jjwt.version>0.11.2</jjwt.version>
+        <jjwt.version>0.11.5</jjwt.version>
         <kotlin.version>1.3.60</kotlin.version>
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <jarName>jooptick</jarName>
@@ -147,7 +147,7 @@
         <dependency>
             <artifactId>postgresql</artifactId>
             <groupId>org.postgresql</groupId>
-            <version>42.2.20.jre7</version>
+            <version>42.3.3</version>
             <scope>runtime</scope>
         </dependency>
         <!-- various libraries expect an slf4j binding -->
@@ -206,12 +206,22 @@
         <dependency>
             <groupId>com.google.auth</groupId>
             <artifactId>google-auth-library-credentials</artifactId>
-            <version>0.25.5</version>
+            <version>1.8.0</version>
         </dependency>
+
+        <!-- for reference-->
+        <!--
+        <dependency>
+            <groupId>com.stripe</groupId>
+            <artifactId>stripe-java</artifactId>
+            <version>20.131.0</version>
+        </dependency>
+        -->
+
         <dependency>
             <groupId>com.google.auth</groupId>
             <artifactId>google-auth-library-oauth2-http</artifactId>
-            <version>0.25.5</version>
+            <version>1.8.0</version>
         </dependency>
         <dependency>
             <artifactId>flogger</artifactId>
@@ -249,11 +259,6 @@
             <version>0.4</version>
         </dependency>
 
-        <dependency>
-            <artifactId>unirest-java</artifactId>
-            <groupId>com.mashape.unirest</groupId>
-            <version>1.4.9</version>
-        </dependency>
         <!-- to make the flagz dep work, run the following from the project root:
         mvn install:install-file \
            -Dfile=third_party/flagz-2.2.0.jar \
