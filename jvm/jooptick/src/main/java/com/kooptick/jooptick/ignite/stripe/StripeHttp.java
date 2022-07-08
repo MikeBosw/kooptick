@@ -113,7 +113,7 @@ class StripeHttp {
     try {
       response = getResponse(kooptian, request);
     } catch (StripeHttpException e) {
-      logger.atSevere().withCause(e).log("first attempt to create user failed, retrying once");
+      logger.atSevere().withCause(e).log("first attempt to create customer failed, retrying once");
       try {
         Thread.sleep(1000);
         // retry is supposedly safe thanks to idempotency key, that is, we supposedly won't
@@ -204,12 +204,10 @@ class StripeHttp {
       this.statusCode = statusCode;
     }
 
-    public int statusCode() {
-      return statusCode;
-    }
-
-    public Kooptian kooptian() {
-      return kooptian;
+    @Override
+    public String toString() {
+      return "StripeHttpException{kooptian=%s, statusCode=%d, detail=%s}"
+          .formatted(kooptian.username(), statusCode, this.getMessage());
     }
   }
 }
