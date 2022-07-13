@@ -13,6 +13,7 @@ import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.http.Http;
 import com.worthworth.scaffold.common.http.Http.HttpRequestDetails;
 import com.worthworth.scaffold.common.http.server.Verb;
@@ -45,25 +46,32 @@ class StripeHttp {
   private final HttpClient client;
   private final Keychain keychain;
   private final AdminAlertSender alerts;
+  /** Used to generate idempotency keys ingested by Stripe. */
   private final ConcurrentMap<UUID, AtomicLong> failuresByKooptianId;
-  private final RateLimiter rateLimit;
+
+  private final RateLimiter rateLimitNormal;
+  private final RateLimiter rateLimitSearch;
   private final AtomicReference<Duration> backoff = new AtomicReference<>(Duration.ZERO);
 
   @Inject
-  StripeHttp(WallClock clock, HttpClient client, Keychain keychain, AdminAlertSender alerts) {
+  StripeHttp(
+      Env env, WallClock clock, HttpClient client, Keychain keychain, AdminAlertSender alerts) {
     this.client = client;
     this.keychain = keychain;
     this.alerts = alerts;
     this.clock = clock;
     failuresByKooptianId = Maps.newConcurrentMap();
-    this.rateLimit = RateLimiter.create(5);
+    // d'après Stripe, the rate limit is 100 per second for prod and 25 for dev, except for search
+    // API endpoints, which are 20 per second in both environments.
+    this.rateLimitNormal = RateLimiter.create(env == Env.PROD ? 50 : 12);
+    this.rateLimitSearch = RateLimiter.create(10);
   }
 
   private static Duration increaseBackoff(Duration duration) {
     return duration.isZero() ? Duration.ofSeconds(1) : duration.multipliedBy(2);
   }
 
-  private static String toBody(ImmutableList<Param> params) {
+  private static String toBodyData(ImmutableList<Param> params) {
     return params.stream()
         .map(
             p ->
@@ -106,7 +114,7 @@ class StripeHttp {
                         kooptian.id(), (id) -> new AtomicLong(clock.rightNow().toEpochMilli()))
                     .get());
     String body =
-        toBody(
+        toBodyData(
             ImmutableList.of(
                 new Param("email", kooptian.username()),
                 new Param("metadata[kooptian_id]", kooptian.id().toString())));
@@ -116,7 +124,7 @@ class StripeHttp {
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .uri(URI.create("https://api.stripe.com/v1/customers"))
             .build();
-    HttpResponse<String> response = doWithRetry(request, kooptian);
+    HttpResponse<String> response = getResponse(kooptian, request, rateLimitNormal, 2);
     String json = response.body();
     String id = Json.parseImmutable(json).getAsJsonObject().get("id").getAsString();
     logger.atInfo().log(
@@ -136,7 +144,7 @@ class StripeHttp {
                                 "metadata[\"kooptian_id\"]:\"%s\"".formatted(kooptian.id()),
                                 StandardCharsets.UTF_8))))
             .build();
-    HttpResponse<String> response = getResponse(kooptian, request);
+    HttpResponse<String> response = getResponse(kooptian, request, rateLimitSearch, 2);
     ImmutableJsonArray customers =
         Json.parseImmutable(response.body())
             .getAsImmutableJsonObject()
@@ -167,57 +175,55 @@ class StripeHttp {
         .timeout(Duration.ofSeconds(30));
   }
 
-  private HttpResponse<String> doWithRetry(HttpRequest request, Kooptian kooptian) {
-    HttpResponse<String> response;
-    try {
-      response = getResponse(kooptian, request);
-    } catch (StripeHttpException e) {
-      logger.atSevere().withCause(e).log("first attempt to create customer failed, retrying once");
-      try {
-        Thread.sleep(1000);
-        // retry is supposedly safe thanks to idempotency key, that is, we supposedly won't
-        // double-create a customer by doing this.
-        response = getResponse(kooptian, request);
-      } catch (StripeHttpException e2) {
-        failuresByKooptianId.get(kooptian.id()).incrementAndGet();
-        throw e2;
-      } catch (InterruptedException ex) {
-        throw new RuntimeException(ex);
-      }
-    }
-    return response;
-  }
-
-  private HttpResponse<String> getResponse(Kooptian kooptian, HttpRequest request) {
+  private HttpResponse<String> getResponse(
+      Kooptian kooptian, HttpRequest request, RateLimiter limit, int retries) {
     try {
       Thread.sleep(backoff.get().toMillis());
-      HttpResponse<String> response = getResponseWithoutBackoff(kooptian, request);
-      backoff.set(Duration.ZERO);
-      return response;
-    } catch (RuntimeException e) {
-      backoff.updateAndGet(StripeHttp::increaseBackoff);
-      throw e;
     } catch (InterruptedException e) {
       throw new RuntimeException(e);
     }
+    try {
+      return getResponseNow(kooptian, request, limit);
+    } catch (StripeHttpException | IOException e) {
+      logger.atSevere().withCause(e).log(
+          "request failure, %s retries left: %s", retries, HttpRequestDetails.from(request));
+      if (retries <= 0) {
+        failuresByKooptianId.get(kooptian.id()).incrementAndGet();
+        throw new RuntimeException(e);
+      }
+      // If we got a failure, it may or may not mean that the request we sent was processed. If our
+      // request was processed, even partially, Stripe will not actually redo the work, instead
+      // sending us a cached version of the error response. In that case there may have been a
+      // problem with the request we sent, i.e., an error on our part.
+      // If there was some other issue, such as a network or Stripe service outage, the retry may
+      // work. We don't change the idempotency key until we've run out of retries (the retries <= 0
+      // clause above), at which point we treat it as an error on our part. This way we minimize the
+      // risk of duplicate mutations, e.g., double-creation of a customer.
+      return getResponse(kooptian, request, limit, retries - 1);
+    }
   }
 
-  private HttpResponse<String> getResponseWithoutBackoff(Kooptian kooptian, HttpRequest request) {
+  private HttpResponse<String> getResponseNow(
+      Kooptian kooptian, HttpRequest request, RateLimiter limit)
+      throws StripeHttpException, IOException {
     HttpResponse<String> response;
     try {
-      this.rateLimit.acquire();
+      limit.acquire();
       response = client.send(request, HttpResponse.BodyHandlers.ofString());
-    } catch (IOException e) {
-      HttpRequestDetails details = HttpRequestDetails.from(request);
-      logger.atSevere().log("failed request with id=%s: %s", details.hashCode(), details);
-      throw new RuntimeException(
-          "error from Stripe for req id=%s, status=%s, headers=%s, data:\n%s", e);
     } catch (InterruptedException e) {
       throw new RuntimeException(
           "aborted Stripe query for customer corresponding to %s because process is shutting down"
               .formatted(kooptian));
+    } catch (IOException e) {
+      backoff.updateAndGet(StripeHttp::increaseBackoff);
+      throw e;
     }
     if (response.statusCode() >= 400) {
+      backoff.updateAndGet(StripeHttp::increaseBackoff);
+      if (response.statusCode() == 429) {
+        // we hit a rate limit. increase the backoff twice.
+        backoff.updateAndGet(StripeHttp::increaseBackoff);
+      }
       HttpRequestDetails details = HttpRequestDetails.from(request);
       logger.atSevere().log("failed request with id=%s: %s", details.hashCode(), details);
       throw new StripeHttpException(
@@ -226,11 +232,13 @@ class StripeHttp {
           "error from Stripe for req id=%s, status=%s, headers=%s, data:\n%s"
               .formatted(
                   details.hashCode(), response.statusCode(), response.headers(), response.body()));
+    } else {
+      backoff.set(Duration.ZERO);
     }
     return response;
   }
 
-  public static final class StripeHttpException extends RuntimeException {
+  public static final class StripeHttpException extends Exception {
     private final Kooptian kooptian;
     private final int statusCode;
 
