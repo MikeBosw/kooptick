@@ -9,6 +9,7 @@ import com.google.common.flogger.FluentLogger;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -20,7 +21,7 @@ public final class Shutdown {
   private final List<Runnable> onShutdown;
   private final AtomicBoolean installed = new AtomicBoolean();
   private final AtomicBoolean initiated = new AtomicBoolean();
-  private final ReentrantLock lock = new ReentrantLock();
+  private final Lock lock = new ReentrantLock();
 
   @Inject
   Shutdown() {
@@ -46,6 +47,7 @@ public final class Shutdown {
     checkState(installed.compareAndSet(false, true), "already installed");
     Runtime.getRuntime().addShutdownHook(new Thread(this::initiate));
     Signal.handle(new Signal("TERM"), ignored -> this.initiate());
+    Signal.handle(new Signal("INT"), ignored -> this.initiate());
   }
 
   public void initiate() {

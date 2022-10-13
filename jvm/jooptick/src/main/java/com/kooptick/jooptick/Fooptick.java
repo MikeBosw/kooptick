@@ -23,6 +23,11 @@ import javax.inject.Inject;
  * <p>The benefit of eliminating Fooptick is that, apart from the load balancer, only Hasura then
  * speaks directly with the UI. (1) Hasura already handles authorization. (2) Scaling Hasura can
  * always be outsourced to hasura.io, so it's good to keep that option available.
+ *
+ * <p>HOWEVER
+ *
+ * <p>Thanks to Stripe requiring webhooks, we do need something like Fooptick after all, that is, an
+ * endpoint open to the internet.
  */
 public final class Fooptick extends ServerMain {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
@@ -32,9 +37,8 @@ public final class Fooptick extends ServerMain {
     super(server, shutdown);
   }
 
-  @Override
-  protected void stop() {
-    logger.atInfo().log("stopping");
+  public static void main(String[] args) throws Exception {
+    ServerMain.run(args, Fooptick.class, App.FOOPTICK);
   }
 
   @Override
@@ -42,7 +46,8 @@ public final class Fooptick extends ServerMain {
     logger.atInfo().log("initializing");
   }
 
-  public static void main(String[] args) throws Exception {
-    ServerMain.run(args, Fooptick.class, App.FOOPTICK);
+  @Override
+  protected void stop() {
+    logger.atInfo().log("stopping");
   }
 }

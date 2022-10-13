@@ -209,14 +209,11 @@
             <version>1.8.0</version>
         </dependency>
 
-        <!-- for reference-->
-        <!--
         <dependency>
             <groupId>com.stripe</groupId>
             <artifactId>stripe-java</artifactId>
             <version>20.131.0</version>
         </dependency>
-        -->
 
         <dependency>
             <groupId>com.google.auth</groupId>

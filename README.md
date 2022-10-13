@@ -91,7 +91,7 @@ Ids for customers going forward should be their usernames, with display names a 
 Don't just use subscriptions for data. Use an init query and call its subscribeToMore handler. At least until Apollo
 gets their subscriptions to work with caching.
 
-## Deployment
+## First-Time Deployment
 
 1. Download a service key with the Project Editor role from Google to the following location.
 
@@ -143,3 +143,11 @@ gets their subscriptions to work with caching.
     --use_simulated_hostfully \
     --fake_time_zone_service_response=America/Chicago
     ```
+
+## Regular Deployments
+
+To update the Google Cloud Run image of Jooptick:
+
+```shell
+./jvm/jooptick/docker/build.sh mvn -DskipTests=true install && cp jvm/jooptick/docker/build/app/target/jooptick.jar jvm/jooptick/docker/run/jooptick.jar && docker build jvm/jooptick/docker/run -t gcr.io/kooptick/jooptick && (cd jvm/jooptick/docker/run; gcloud builds submit --tag gcr.io/kooptick/jooptick)
+```
