@@ -43,8 +43,20 @@ if [ -z "${JAVA_DIFFS}" ]; then
   exit 0
 fi
 
+BUILD_DIFFS=$(
+  git diff --name-only "${OLD_COMMIT}".."${NEW_COMMIT}" \
+    | grep -e 'docker\/build\/$' \
+    || echo ""
+)
+if [ -z "${BUILD_DIFFS}" ]; then
+  echo "code changes affect the builder of Jooptick"
+  RESET_BUILD="--reset"
+else
+  RESET_BUILD=""
+fi
+
 echo "rebuilding Jooptick"
-"${REPO}"/jvm/jooptick/docker/build.sh mvn -DskipTests=true install
+"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true install
 echo "deploying Jooptick"
 docker_compose kill jooptick
 docker_compose rm -f jooptick
