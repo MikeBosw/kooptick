@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 
 hasura --project infra/hasura/schema "$@" &
-echo $! > "${SUB_PID}"
+echo $! > "${SUB_PID:-var/log/dev/hasura_cli.pid}"
