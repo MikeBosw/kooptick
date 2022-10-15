@@ -1035,6 +1035,8 @@
   - role: kooptian
     permission:
       columns:
+      - activity_id
+      - activity_revision
       - deleted_from_invoice
       - happened_ts
       filter:

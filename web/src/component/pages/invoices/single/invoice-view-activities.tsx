@@ -3,7 +3,7 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import Gv from "../../../grid/gv"
 import { Typography } from "@material-ui/core"
 import EntityView from "../../../entity-view/entity-view"
-import ActivityComposite from "../../../../entity/activity-composite"
+import ActivityComposite, { toBase } from "../../../../entity/activity-composite"
 
 import { makeStyles, Theme } from "@material-ui/core/styles"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
@@ -11,6 +11,10 @@ import Gh from "../../../grid/gh"
 import ActivityCompositeRenderMeta from "../../../entity-render/activity-composite-render"
 import TextFieldWithActions from "../../../text-field-with-actions/text-field-with-actions"
 import { centsToDollarStringUnadorned, dollarStringToCents } from "../../../../lib/money/money"
+import { useKooptian } from "../../../../lib/auth/auth-context"
+import { useActivityBases, useCreateActivityBase } from "../../../../lib/data/activity-ops"
+import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
+import uuid4 from "../../../../lib/uuid4"
 
 const useStyles = makeStyles((theme: Theme) => ({
   heightOmitted: {},
@@ -30,6 +34,9 @@ export const InvoiceViewActivities: React.FunctionComponent<{
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
   const [isUpdating, setIsUpdatingLocal] = useState(false)
+  const kooptian = useKooptian()
+  const { data: activityBasesUnfiltered, loading } = useActivityBases()
+  const createActivityBase = useCreateActivityBase(kooptian)
   const onDeleteClick = (activity: ActivityComposite) => {
     setIsUpdatingLocal(true)
     setIsUpdating(true)
@@ -49,16 +56,47 @@ export const InvoiceViewActivities: React.FunctionComponent<{
   const onSaveFee = async (fee: number, activity: ActivityComposite) => {
     setIsUpdatingLocal(true)
     setIsUpdating(true)
-    const updatedActivity = activity
+    const getUpdatedActivityBase = async (): Promise<ActivityBase> => {
+      const identicalActivity = activityBasesUnfiltered?.find(
+        (a: ActivityBase) =>
+          a.costCents === fee && a.name === activity.name && a.details === activity.details
+      )
+      if (identicalActivity) {
+        console.log("will use existing activity base:", identicalActivity)
+        return identicalActivity
+      }
+      console.log(
+        `no activity base exists with such attributes; will create copy, with fee ${fee}:`,
+        activity
+      )
+      const newBase = await createActivityBase({
+        ...toBase({ ...activity, costCents: fee }, ActivityBaseMeta.create()),
+        id: uuid4(),
+      })
+      console.log("created:", newBase)
+      return newBase
+    }
+    const updatedActivityBase = await getUpdatedActivityBase()
+    const updatedActivity: ActivityComposite = {
+      ...activity,
+      costCents: updatedActivityBase.costCents,
+      id: updatedActivityBase.id,
+    }
+    console.log("will update an activity of this invoice from", activity, "to", updatedActivity)
     try {
       // if an error is thrown here, the save will be cancelled and the message will be displayed.
       await updateInvoice(
         { ...invoice },
         {
           ...invoice,
-          activities: invoice.activities.map((a) =>
-            a.invoiceActivityId === activity.invoiceActivityId ? updatedActivity : a
-          ),
+          activities: invoice.activities.map((a) => {
+            if (a.invoiceActivityId === activity.invoiceActivityId) {
+              console.log("replacing", a, "with", updatedActivity)
+              return updatedActivity
+            } else {
+              return a
+            }
+          }),
         }
       )
     } finally {
@@ -102,7 +140,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                       renderingToValue: (s) => dollarStringToCents(s).toString(),
                       valueToRendering: (s) => centsToDollarStringUnadorned(Number.parseFloat(s)),
                     }}
-                    disabled={isUpdating}
+                    disabled={isUpdating || loading}
                     onSave={async (valueUnrendered, context) =>
                       onSaveFee(Number.parseInt(valueUnrendered), context)
                     }

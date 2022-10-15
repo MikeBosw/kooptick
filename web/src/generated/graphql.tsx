@@ -22867,7 +22867,7 @@ export const UpdateInvoiceDocument = gql`
       objects: $activities
       on_conflict: {
         constraint: invoice_activity_pkey
-        update_columns: [deleted_from_invoice, happened_ts]
+        update_columns: [deleted_from_invoice, happened_ts, activity_id, activity_revision]
       }
     ) {
       affected_rows
