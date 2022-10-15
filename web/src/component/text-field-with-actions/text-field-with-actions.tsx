@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { ReactElement, useEffect, useRef, useState } from "react"
 import Gh from "../grid/gh"
 import TextFieldLikeLabel, { Adornable } from "../text-field-like-label"
 import DatumActionWidget from "../datum-action-widget"
@@ -8,6 +8,7 @@ import { FormControl, FormHelperText, FormLabel } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
 import { Theme } from "@material-ui/core"
 import Gv from "../grid/gv"
+import { useAlerts } from "../../lib/alerts/alerts-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   label: {
@@ -15,11 +16,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const TextFieldWithActions: React.FunctionComponent<{
+interface TextFieldWithActionsProps<T> {
   startInEditModeAndGrabFocus?: boolean
   defaultValue: string
   disabled?: boolean
-  onSave: (valueUnrendered: string) => Promise<void>
+  context: T
+  onSave: (valueUnrendered: string, context: T) => Promise<void>
   onCancel?: () => void
   weeButtons?: boolean
   label?: string
@@ -30,7 +32,11 @@ const TextFieldWithActions: React.FunctionComponent<{
   }
   textFieldProps?: { className?: string; numeric?: boolean; placeholder?: string } & Adornable
   helperMessage?: string | false
-}> = ({
+  className?: string
+  showErrorsAsPopUp?: boolean
+}
+
+export function TextFieldWithActions<T = null>({
   startInEditModeAndGrabFocus,
   defaultValue,
   disabled,
@@ -41,12 +47,16 @@ const TextFieldWithActions: React.FunctionComponent<{
   render,
   label,
   weeButtons,
-}) => {
+  context,
+  className,
+  showErrorsAsPopUp,
+}: TextFieldWithActionsProps<T>): ReactElement {
   const { renderingToValue, valueToRendering, allowInput } = render || {
     renderingToValue: (s) => s,
     valueToRendering: (s) => s,
     allowInput: () => true,
   }
+  const { alerter } = useAlerts()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
@@ -96,16 +106,21 @@ const TextFieldWithActions: React.FunctionComponent<{
   }
   const onSave = () => {
     setIsSaving(true)
-    onSaveProp(renderingToValue(value))
+    onSaveProp(renderingToValue(value), context)
       .then(() => {
         const input = inputRef.current
         if (input) {
           (input as Focusable).blur()
         }
+        setValue(valueToRendering(renderingToValue(value)))
         setIsEditing(false)
       })
       .catch((e) => {
-        setErrorMsg(e.toString())
+        if (showErrorsAsPopUp) {
+          alerter.tellKooptian(e.toString())
+        } else {
+          setErrorMsg(e.toString())
+        }
       })
       .finally(() => setIsSaving(false))
   }
@@ -122,7 +137,7 @@ const TextFieldWithActions: React.FunctionComponent<{
   }
 
   return (
-    <FormControl>
+    <FormControl className={className}>
       <FormLabel className={classes.label}>{label}</FormLabel>
       <Gh>
         <TextFieldLikeLabel
@@ -138,6 +153,7 @@ const TextFieldWithActions: React.FunctionComponent<{
           onSubmit={onSave}
           onCancel={onCancel}
           helperText={errorMsg || helperMessage || " "}
+          wee={weeButtons}
         />
         <span />
         <Gv squish>

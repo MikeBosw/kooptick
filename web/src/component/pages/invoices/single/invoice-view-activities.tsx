@@ -9,6 +9,8 @@ import { makeStyles, Theme } from "@material-ui/core/styles"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Gh from "../../../grid/gh"
 import ActivityCompositeRenderMeta from "../../../entity-render/activity-composite-render"
+import TextFieldWithActions from "../../../text-field-with-actions/text-field-with-actions"
+import { centsToDollarStringUnadorned, dollarStringToCents } from "../../../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
   heightOmitted: {},
@@ -17,6 +19,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: "100%",
     maxWidth: theme.spacing() * 70,
   },
+  editableCentsField: { width: "15em", maxHeight: "4em" },
 }))
 
 export const InvoiceViewActivities: React.FunctionComponent<{
@@ -43,6 +46,26 @@ export const InvoiceViewActivities: React.FunctionComponent<{
       setIsUpdating(false)
     })
   }
+  const onSaveFee = async (fee: number, activity: ActivityComposite) => {
+    setIsUpdatingLocal(true)
+    setIsUpdating(true)
+    const updatedActivity = activity
+    try {
+      // if an error is thrown here, the save will be cancelled and the message will be displayed.
+      await updateInvoice(
+        { ...invoice },
+        {
+          ...invoice,
+          activities: invoice.activities.map((a) =>
+            a.invoiceActivityId === activity.invoiceActivityId ? updatedActivity : a
+          ),
+        }
+      )
+    } finally {
+      setIsUpdatingLocal(false)
+      setIsUpdating(false)
+    }
+  }
   return (
     <Gv>
       {invoice.activities.length === 0 ? (
@@ -67,6 +90,29 @@ export const InvoiceViewActivities: React.FunctionComponent<{
               fields={["name", "costCents", "happenedTs"]}
               meta={ActivityCompositeRenderMeta.builder()
                 .withKey((a) => `${a.invoiceActivityId}`)
+                .withHeader("costCents", () => ({
+                  value: <span>Client Owes</span>,
+                  display: { align: "left" },
+                }))
+                .withRender("costCents", (value, entity) => (
+                  <TextFieldWithActions
+                    defaultValue={value.toString()}
+                    render={{
+                      allowInput: (s) => !Number.isNaN(s),
+                      renderingToValue: (s) => dollarStringToCents(s).toString(),
+                      valueToRendering: (s) => centsToDollarStringUnadorned(Number.parseFloat(s)),
+                    }}
+                    disabled={isUpdating}
+                    onSave={async (valueUnrendered, context) =>
+                      onSaveFee(Number.parseInt(valueUnrendered), context)
+                    }
+                    textFieldProps={{ numeric: true, adornWithDollar: true }}
+                    weeButtons
+                    className={classes.editableCentsField}
+                    context={entity}
+                    showErrorsAsPopUp
+                  />
+                ))
                 .build()}
               useStream={() => ({ data: { invoice }, loading: false })}
               getEntities={(data) => data.invoice.activities}

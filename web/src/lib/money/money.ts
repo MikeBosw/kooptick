@@ -1,4 +1,4 @@
-export const stringToCents: (s: string) => number = (s) => {
+export const dollarStringToCents: (s: string) => number = (s) => {
   const sDigitsOnly = s.replace(/[^0-9.-]/g, "")
   if (sDigitsOnly.indexOf(".") < 0) {
     return Number(sDigitsOnly) * 100
