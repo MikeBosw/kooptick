@@ -1,1787 +1,1802 @@
 - table:
-    schema: public
     name: activity
-  object_relationships:
-  - name: client
-    using:
-      foreign_key_constraint_on: client_id
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  - name: realty
-    using:
-      foreign_key_constraint_on: realty_id
-  array_relationships:
-  - name: activity_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: activity_revision
-  - name: invoice_activities
-    using:
-      foreign_key_constraint_on:
-        column: activity_id
-        table:
-          schema: public
-          name: invoice_activity
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - cost_cents
-      - details
-      - client_id
-      - id
-      - kooptian_id
-      - realty_id
-      - name
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - client_id
-      - cost_cents
-      - details
-      - id
-      - kooptian_id
-      - name
-      - realty_id
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - cost_cents
-      - details
-      - name
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      check: null
-- table:
     schema: public
+  object_relationships:
+    - name: client
+      using:
+        foreign_key_constraint_on: client_id
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+    - name: realty
+      using:
+        foreign_key_constraint_on: realty_id
+  array_relationships:
+    - name: activity_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: activity_revision
+            schema: public
+    - name: invoice_activities
+      using:
+        foreign_key_constraint_on:
+          column: activity_id
+          table:
+            name: invoice_activity
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        columns:
+          - cost_cents
+          - details
+          - client_id
+          - id
+          - kooptian_id
+          - realty_id
+          - name
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - client_id
+          - cost_cents
+          - details
+          - id
+          - kooptian_id
+          - name
+          - realty_id
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - cost_cents
+          - details
+          - name
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check: null
+- table:
     name: activity_revision
-  object_relationships:
-  - name: activity
-    using:
-      foreign_key_constraint_on: id
-  - name: kooptian
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: kooptian
-        insertion_order: null
-        column_mapping:
-          kooptian_id: id
-  - name: realty
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: realty
-        insertion_order: null
-        column_mapping:
-          realty_id: id
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - id
-      - client_id
-      - realty_id
-      - name
-      - details
-      - cost_cents
-      - kooptian_id
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-- table:
     schema: public
+  object_relationships:
+    - name: activity
+      using:
+        foreign_key_constraint_on: id
+    - name: kooptian
+      using:
+        manual_configuration:
+          column_mapping:
+            kooptian_id: id
+          insertion_order: null
+          remote_table:
+            name: kooptian
+            schema: public
+    - name: realty
+      using:
+        manual_configuration:
+          column_mapping:
+            realty_id: id
+          insertion_order: null
+          remote_table:
+            name: realty
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - id
+          - client_id
+          - realty_id
+          - name
+          - details
+          - cost_cents
+          - kooptian_id
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+- table:
     name: booking
-  object_relationships:
-  - name: hostfully_booking_lead_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: hostfully_booking_lead_revision
-        insertion_order: null
-        column_mapping:
-          hostfully_lead_revision: revision
-          hostfully_lead_id: hostfully_id
-  - name: hostfully_booking_order_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: hostfully_booking_order_revision
-        insertion_order: null
-        column_mapping:
-          hostfully_order_revision: revision
-          hostfully_lead_id: hostfully_lead_id
-  - name: realty_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: realty_revision
-        insertion_order: null
-        column_mapping:
-          realty_id: id
-          realty_revision: revision
-  array_relationships:
-  - name: booking_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: booking_revision
-  - name: invoice_bookings
-    using:
-      foreign_key_constraint_on:
-        column: booking_id
-        table:
-          schema: public
-          name: invoice_booking
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - id
-      - start_ts
-      - end_ts
-      - realty_id
-      - hostfully_lead_id
-      - hostfully_order_id
-      - realty_revision
-      - hostfully_lead_revision
-      - hostfully_order_revision
-      - status
-      - guest_first_name
-      - guest_last_name
-      - revenue_cents
-      - named_fees
-      filter:
-        realty_version:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-- table:
     schema: public
+  object_relationships:
+    - name: hostfully_booking_lead_version
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_lead_id: hostfully_id
+            hostfully_lead_revision: revision
+          insertion_order: null
+          remote_table:
+            name: hostfully_booking_lead_revision
+            schema: public
+    - name: hostfully_booking_order_version
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_lead_id: hostfully_lead_id
+            hostfully_order_revision: revision
+          insertion_order: null
+          remote_table:
+            name: hostfully_booking_order_revision
+            schema: public
+    - name: realty_version
+      using:
+        manual_configuration:
+          column_mapping:
+            realty_id: id
+            realty_revision: revision
+          insertion_order: null
+          remote_table:
+            name: realty_revision
+            schema: public
+  array_relationships:
+    - name: booking_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: booking_revision
+            schema: public
+    - name: invoice_bookings
+      using:
+        foreign_key_constraint_on:
+          column: booking_id
+          table:
+            name: invoice_booking
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - start_ts
+          - end_ts
+          - realty_id
+          - hostfully_lead_id
+          - hostfully_order_id
+          - realty_revision
+          - hostfully_lead_revision
+          - hostfully_order_revision
+          - status
+          - guest_first_name
+          - guest_last_name
+          - revenue_cents
+          - named_fees
+        filter:
+          realty_version:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+- table:
     name: booking_revision
-  object_relationships:
-  - name: booking
-    using:
-      foreign_key_constraint_on: id
-  - name: hostfully_booking_lead_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: hostfully_booking_lead_revision
-        insertion_order: null
-        column_mapping:
-          hostfully_lead_revision: revision
-          hostfully_lead_id: hostfully_id
-  - name: hostfully_booking_order_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: hostfully_booking_order_revision
-        insertion_order: null
-        column_mapping:
-          hostfully_order_revision: revision
-          hostfully_lead_id: hostfully_lead_id
-  - name: realty_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: realty_revision
-        insertion_order: null
-        column_mapping:
-          realty_id: id
-          realty_revision: revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - hostfully_lead_revision
-      - hostfully_order_revision
-      - realty_revision
-      - revision
-      - status
-      - guest_first_name
-      - guest_last_name
-      - revenue_cents
-      - named_fees
-      - end_ts
-      - revision_ts
-      - start_ts
-      - hostfully_lead_id
-      - hostfully_order_id
-      - id
-      - realty_id
-      filter:
-        realty_version:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  object_relationships:
+    - name: booking
+      using:
+        foreign_key_constraint_on: id
+    - name: hostfully_booking_lead_version
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_lead_id: hostfully_id
+            hostfully_lead_revision: revision
+          insertion_order: null
+          remote_table:
+            name: hostfully_booking_lead_revision
+            schema: public
+    - name: hostfully_booking_order_version
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_lead_id: hostfully_lead_id
+            hostfully_order_revision: revision
+          insertion_order: null
+          remote_table:
+            name: hostfully_booking_order_revision
+            schema: public
+    - name: realty_version
+      using:
+        manual_configuration:
+          column_mapping:
+            realty_id: id
+            realty_revision: revision
+          insertion_order: null
+          remote_table:
+            name: realty_revision
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - hostfully_lead_revision
+          - hostfully_order_revision
+          - realty_revision
+          - revision
+          - status
+          - guest_first_name
+          - guest_last_name
+          - revenue_cents
+          - named_fees
+          - end_ts
+          - revision_ts
+          - start_ts
+          - hostfully_lead_id
+          - hostfully_order_id
+          - id
+          - realty_id
+        filter:
+          realty_version:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: booking_valuation
+    schema: public
   configuration:
-    custom_root_fields: {}
+    column_config:
+      is_placeholder:
+        custom_name: isPlaceholder
     custom_column_names:
       is_placeholder: isPlaceholder
+    custom_root_fields: {}
   object_relationships:
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
   array_relationships:
-  - name: booking_valuation_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: booking_valuation_revision
-  - name: invoice_bookings
-    using:
-      foreign_key_constraint_on:
-        column: booking_valuation_id
-        table:
-          schema: public
-          name: invoice_booking
+    - name: booking_valuation_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: booking_valuation_revision
+            schema: public
+    - name: invoice_bookings
+      using:
+        foreign_key_constraint_on:
+          column: booking_valuation_id
+          table:
+            name: invoice_booking
+            schema: public
   insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - field_names
-      - id
-      - is_default
-      - is_placeholder
-      - kooptian_id
-      - named_fee_formulas
-      - net_income_formula
-      - vendor
-      backend_only: false
+    - role: kooptian
+      permission:
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        columns:
+          - field_names
+          - id
+          - is_default
+          - is_placeholder
+          - kooptian_id
+          - named_fee_formulas
+          - net_income_formula
+          - vendor
   select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - field_names
-      - id
-      - is_default
-      - is_placeholder
-      - kooptian_id
-      - named_fee_formulas
-      - net_income_formula
-      - vendor
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
+    - role: kooptian
+      permission:
+        columns:
+          - field_names
+          - id
+          - is_default
+          - is_placeholder
+          - kooptian_id
+          - named_fee_formulas
+          - net_income_formula
+          - vendor
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
   update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - field_names
-      - is_default
-      - is_placeholder
-      - named_fee_formulas
-      - net_income_formula
-      - vendor
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      check: null
+    - role: kooptian
+      permission:
+        columns:
+          - field_names
+          - is_default
+          - is_placeholder
+          - named_fee_formulas
+          - net_income_formula
+          - vendor
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check: null
 - table:
-    schema: public
     name: booking_valuation_revision
+    schema: public
   configuration:
-    custom_root_fields: {}
+    column_config:
+      is_placeholder:
+        custom_name: isPlaceholder
     custom_column_names:
       is_placeholder: isPlaceholder
+    custom_root_fields: {}
   object_relationships:
-  - name: booking_valuation
-    using:
-      foreign_key_constraint_on: id
-  - name: kooptian
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: kooptian
-        insertion_order: null
-        column_mapping:
-          kooptian_id: id
+    - name: booking_valuation
+      using:
+        foreign_key_constraint_on: id
+    - name: kooptian
+      using:
+        manual_configuration:
+          column_mapping:
+            kooptian_id: id
+          insertion_order: null
+          remote_table:
+            name: kooptian
+            schema: public
   select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - id
-      - field_names
-      - net_income_formula
-      - named_fee_formulas
-      - vendor
-      - kooptian_id
-      - is_default
-      - is_placeholder
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - id
+          - field_names
+          - net_income_formula
+          - named_fee_formulas
+          - vendor
+          - kooptian_id
+          - is_default
+          - is_placeholder
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
-    schema: public
     name: client
-  object_relationships:
-  - name: booking_valuation_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_valuation_revision
-        insertion_order: null
-        column_mapping:
-          default_booking_valuation_revision: revision
-          default_booking_valuation_id: id
-  - name: hostfully_client
-    using:
-      foreign_key_constraint_on: hostfully_id
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  array_relationships:
-  - name: activities
-    using:
-      foreign_key_constraint_on:
-        column: client_id
-        table:
-          schema: public
-          name: activity
-  - name: client_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: client_revision
-  - name: invoices
-    using:
-      foreign_key_constraint_on:
-        column: client_id
-        table:
-          schema: public
-          name: invoice
-  - name: realties
-    using:
-      foreign_key_constraint_on:
-        column: client_id
-        table:
-          schema: public
-          name: realty
-  - name: realtiesByCustomClientId
-    using:
-      foreign_key_constraint_on:
-        column: custom_client_id
-        table:
-          schema: public
-          name: realty
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - id
-      - kooptian_id
-      - first_name
-      - last_name
-      - email
-      - mailing_address
-      - phone_number
-      - prefs
-      - management_rate
-      - default_booking_valuation_id
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      allow_aggregations: true
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - default_booking_valuation_id
-      - management_rate
-      - prefs
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      check: null
-- table:
     schema: public
+  object_relationships:
+    - name: booking_valuation_version
+      using:
+        manual_configuration:
+          column_mapping:
+            default_booking_valuation_id: id
+            default_booking_valuation_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_valuation_revision
+            schema: public
+    - name: hostfully_client
+      using:
+        foreign_key_constraint_on: hostfully_id
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  array_relationships:
+    - name: activities
+      using:
+        foreign_key_constraint_on:
+          column: client_id
+          table:
+            name: activity
+            schema: public
+    - name: client_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: client_revision
+            schema: public
+    - name: invoices
+      using:
+        foreign_key_constraint_on:
+          column: client_id
+          table:
+            name: invoice
+            schema: public
+    - name: realties
+      using:
+        foreign_key_constraint_on:
+          column: client_id
+          table:
+            name: realty
+            schema: public
+    - name: realtiesByCustomClientId
+      using:
+        foreign_key_constraint_on:
+          column: custom_client_id
+          table:
+            name: realty
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - kooptian_id
+          - first_name
+          - last_name
+          - email
+          - mailing_address
+          - phone_number
+          - prefs
+          - management_rate
+          - default_booking_valuation_id
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        allow_aggregations: true
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - default_booking_valuation_id
+          - management_rate
+          - prefs
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check: null
+- table:
     name: client_revision
-  object_relationships:
-  - name: booking_valuation_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_valuation_revision
-        insertion_order: null
-        column_mapping:
-          default_booking_valuation_revision: revision
-          default_booking_valuation_id: id
-  - name: client
-    using:
-      foreign_key_constraint_on: id
-  - name: hostfully_client
-    using:
-      foreign_key_constraint_on: hostfully_id
-  - name: kooptian
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: kooptian
-        insertion_order: null
-        column_mapping:
-          kooptian_id: id
-  array_relationships:
-  - name: invoice_versions
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice
-        insertion_order: null
-        column_mapping:
-          id: client_id
-          revision: client_revision
-  - name: realty_versions
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: realty_revision
-        insertion_order: null
-        column_mapping:
-          id: client_id
-          revision: client_revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - id
-      - kooptian_id
-      - first_name
-      - last_name
-      - email
-      - mailing_address
-      - phone_number
-      - prefs
-      - management_rate
-      - default_booking_valuation_id
-      - hostfully_id
-      - default_booking_valuation_revision
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  object_relationships:
+    - name: booking_valuation_version
+      using:
+        manual_configuration:
+          column_mapping:
+            default_booking_valuation_id: id
+            default_booking_valuation_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_valuation_revision
+            schema: public
+    - name: client
+      using:
+        foreign_key_constraint_on: id
+    - name: hostfully_client
+      using:
+        foreign_key_constraint_on: hostfully_id
+    - name: kooptian
+      using:
+        manual_configuration:
+          column_mapping:
+            kooptian_id: id
+          insertion_order: null
+          remote_table:
+            name: kooptian
+            schema: public
+  array_relationships:
+    - name: invoice_versions
+      using:
+        manual_configuration:
+          column_mapping:
+            id: client_id
+            revision: client_revision
+          insertion_order: null
+          remote_table:
+            name: invoice
+            schema: public
+    - name: realty_versions
+      using:
+        manual_configuration:
+          column_mapping:
+            id: client_id
+            revision: client_revision
+          insertion_order: null
+          remote_table:
+            name: realty_revision
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - id
+          - kooptian_id
+          - first_name
+          - last_name
+          - email
+          - mailing_address
+          - phone_number
+          - prefs
+          - management_rate
+          - default_booking_valuation_id
+          - hostfully_id
+          - default_booking_valuation_revision
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: hostfully_booking_lead
-  object_relationships:
-  - name: hostfully_booking_order
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: hostfully_booking_order
-        insertion_order: null
-        column_mapping:
-          hostfully_id: hostfully_lead_id
-  array_relationships:
-  - name: bookings
-    using:
-      foreign_key_constraint_on:
-        column: hostfully_lead_id
-        table:
-          schema: public
-          name: booking
-- table:
     schema: public
+  object_relationships:
+    - name: hostfully_booking_order
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_id: hostfully_lead_id
+          insertion_order: null
+          remote_table:
+            name: hostfully_booking_order
+            schema: public
+  array_relationships:
+    - name: bookings
+      using:
+        foreign_key_constraint_on:
+          column: hostfully_lead_id
+          table:
+            name: booking
+            schema: public
+- table:
     name: hostfully_booking_lead_revision
-  array_relationships:
-  - name: booking_versions
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_revision
-        insertion_order: null
-        column_mapping:
-          hostfully_id: hostfully_lead_id
-          revision: hostfully_lead_revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - blob
-      - guest_first_name
-      - guest_last_name
-      - hostfully_id
-      - import_ts
-      - revision
-      - revision_ts
-      - status
-      filter:
-        booking_versions:
-          realty_version:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  array_relationships:
+    - name: booking_versions
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_id: hostfully_lead_id
+            revision: hostfully_lead_revision
+          insertion_order: null
+          remote_table:
+            name: booking_revision
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - blob
+          - guest_first_name
+          - guest_last_name
+          - hostfully_id
+          - import_ts
+          - revision
+          - revision_ts
+          - status
+        filter:
+          booking_versions:
+            realty_version:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: hostfully_booking_order
-  object_relationships:
-  - name: hostfully_booking_lead
-    using:
-      foreign_key_constraint_on: hostfully_lead_id
-  array_relationships:
-  - name: bookings
-    using:
-      foreign_key_constraint_on:
-        column: hostfully_order_id
-        table:
-          schema: public
-          name: booking
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - hostfully_id
-      - blob
-      - import_ts
-      - hostfully_lead_id
-      filter:
-        bookings:
-          realty_version:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  object_relationships:
+    - name: hostfully_booking_lead
+      using:
+        foreign_key_constraint_on: hostfully_lead_id
+  array_relationships:
+    - name: bookings
+      using:
+        foreign_key_constraint_on:
+          column: hostfully_order_id
+          table:
+            name: booking
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - hostfully_id
+          - blob
+          - import_ts
+          - hostfully_lead_id
+        filter:
+          bookings:
+            realty_version:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: hostfully_booking_order_revision
-  array_relationships:
-  - name: booking_versions
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_revision
-        insertion_order: null
-        column_mapping:
-          hostfully_id: hostfully_order_id
-          revision: hostfully_order_revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - hostfully_id
-      - blob
-      - import_ts
-      - hostfully_lead_id
-      filter:
-        booking_versions:
-          realty_version:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  array_relationships:
+    - name: booking_versions
+      using:
+        manual_configuration:
+          column_mapping:
+            hostfully_id: hostfully_order_id
+            revision: hostfully_order_revision
+          insertion_order: null
+          remote_table:
+            name: booking_revision
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - hostfully_id
+          - blob
+          - import_ts
+          - hostfully_lead_id
+        filter:
+          booking_versions:
+            realty_version:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: hostfully_client
-  array_relationships:
-  - name: clients
-    using:
-      foreign_key_constraint_on:
-        column: hostfully_id
-        table:
-          schema: public
-          name: client
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - blob
-      - hostfully_id
-      - import_ts
-      filter:
-        clients:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  array_relationships:
+    - name: clients
+      using:
+        foreign_key_constraint_on:
+          column: hostfully_id
+          table:
+            name: client
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - blob
+          - hostfully_id
+          - import_ts
+        filter:
+          clients:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: hostfully_client_revision
-- table:
     schema: public
+- table:
     name: hostfully_realty
-  array_relationships:
-  - name: realties
-    using:
-      foreign_key_constraint_on:
-        column: hostfully_id
-        table:
-          schema: public
-          name: realty
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - blob
-      - hostfully_id
-      - import_ts
-      filter:
-        realties:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  array_relationships:
+    - name: realties
+      using:
+        foreign_key_constraint_on:
+          column: hostfully_id
+          table:
+            name: realty
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - blob
+          - hostfully_id
+          - import_ts
+        filter:
+          realties:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: hostfully_realty_revision
-- table:
     schema: public
+- table:
     name: import_refresh_history
-  object_relationships:
-  - name: import_request
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: import_request
-        insertion_order: null
-        column_mapping:
-          vendor: vendor
-          vendor_key: vendor_key
-          kooptian_id: kooptian_id
-- table:
     schema: public
+  object_relationships:
+    - name: import_request
+      using:
+        manual_configuration:
+          column_mapping:
+            kooptian_id: kooptian_id
+            vendor: vendor
+            vendor_key: vendor_key
+          insertion_order: null
+          remote_table:
+            name: import_request
+            schema: public
+- table:
     name: import_refresh_request
+    schema: public
   object_relationships:
-  - name: import_request
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: import_request
-        insertion_order: null
-        column_mapping:
-          vendor: vendor
-          vendor_key: vendor_key
-          kooptian_id: kooptian_id
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
+    - name: import_request
+      using:
+        manual_configuration:
+          column_mapping:
+            kooptian_id: kooptian_id
+            vendor: vendor
+            vendor_key: vendor_key
+          insertion_order: null
+          remote_table:
+            name: import_request
+            schema: public
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
   insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - id
-      - kooptian_id
-      - vendor
-      - vendor_key
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - deadline
-      - did_succeed
-      - id
-      - kooptian_id
-      - needs_resurrection
-      - rejection_remark
-      - requested_by_ignite
-      - vendor
-      - vendor_key
-      - when_acknowledged
-      - when_requested
-      - when_terminated
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-  delete_permissions:
-  - role: kooptian
-    permission:
-      filter:
-        _and:
-        - kooptian:
+    - role: kooptian
+      permission:
+        check:
+          kooptian:
             username:
               _eq: X-Hasura-User-Id
-        - when_terminated:
-            _is_null: false
-        - needs_resurrection:
-            _eq: false
-        - requested_by_ignite:
-            _eq: false
+        columns:
+          - id
+          - kooptian_id
+          - vendor
+          - vendor_key
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - deadline
+          - did_succeed
+          - id
+          - kooptian_id
+          - needs_resurrection
+          - rejection_remark
+          - requested_by_ignite
+          - vendor
+          - vendor_key
+          - when_acknowledged
+          - when_requested
+          - when_terminated
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+  delete_permissions:
+    - role: kooptian
+      permission:
+        backend_only: false
+        filter:
+          _and:
+            - kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+            - when_terminated:
+                _is_null: false
+            - needs_resurrection:
+                _eq: false
+            - requested_by_ignite:
+                _eq: false
 - table:
-    schema: public
     name: import_request
-  object_relationships:
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  - name: vendor_import_state
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: vendor_import_state
-        insertion_order: null
-        column_mapping:
-          vendor: vendor
-          vendor_key: vendor_key
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - id
-      - kooptian_id
-      - vendor
-      - vendor_key
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - id
-      - vendor
-      - created_ts
-      - kooptian_id
-      - vendor_key
-      - most_recent_attempt_ts
-      - version
-      - most_recent_terminated
-      - most_recent_succeeded
-      - ever_succeeded
-      - past_failures
-      - most_recent_summary
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-- table:
     schema: public
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+    - name: vendor_import_state
+      using:
+        manual_configuration:
+          column_mapping:
+            vendor: vendor
+            vendor_key: vendor_key
+          insertion_order: null
+          remote_table:
+            name: vendor_import_state
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        columns:
+          - id
+          - kooptian_id
+          - vendor
+          - vendor_key
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - vendor
+          - created_ts
+          - kooptian_id
+          - vendor_key
+          - most_recent_attempt_ts
+          - version
+          - most_recent_terminated
+          - most_recent_succeeded
+          - ever_succeeded
+          - past_failures
+          - most_recent_summary
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+- table:
     name: invoice
-  object_relationships:
-  - name: client_latest
-    using:
-      foreign_key_constraint_on: client_id
-  - name: client_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: client_revision
-        insertion_order: null
-        column_mapping:
-          client_revision: revision
-          client_id: id
-  - name: default_booking_valuation_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_valuation_revision
-        insertion_order: null
-        column_mapping:
-          default_booking_valuation_revision: revision
-          default_booking_valuation_id: id
-  - name: invoice_valuation_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_valuation_revision
-        insertion_order: null
-        column_mapping:
-          invoice_valuation_id: id
-          invoice_valuation_revision: revision
-  array_relationships:
-  - name: invoice_activities
-    using:
-      foreign_key_constraint_on:
-        column: invoice_id
-        table:
-          schema: public
-          name: invoice_activity
-  - name: invoice_bookings
-    using:
-      foreign_key_constraint_on:
-        column: invoice_id
-        table:
-          schema: public
-          name: invoice_booking
-  - name: invoice_emails
-    using:
-      foreign_key_constraint_on:
-        column: invoice_id
-        table:
-          schema: public
-          name: invoice_email
-  - name: invoice_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: invoice_revision
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        client_latest:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-      columns:
-      - archived
-      - client_id
-      - client_revision
-      - date
-      - default_booking_valuation_id
-      - default_booking_valuation_revision
-      - deleted
-      - id
-      - invoice_valuation_id
-      - invoice_valuation_revision
-      - name
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - archived
-      - client_id
-      - client_revision
-      - date
-      - default_booking_valuation_id
-      - default_booking_valuation_revision
-      - deleted
-      - id
-      - invoice_valuation_id
-      - invoice_valuation_revision
-      - name
-      filter:
-        client_latest:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - archived
-      - client_revision
-      - date
-      - default_booking_valuation_id
-      - default_booking_valuation_revision
-      - deleted
-      - invoice_valuation_id
-      - invoice_valuation_revision
-      - name
-      filter:
-        client_latest:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-      check: null
-- table:
     schema: public
+  object_relationships:
+    - name: client_latest
+      using:
+        foreign_key_constraint_on: client_id
+    - name: client_version
+      using:
+        manual_configuration:
+          column_mapping:
+            client_id: id
+            client_revision: revision
+          insertion_order: null
+          remote_table:
+            name: client_revision
+            schema: public
+    - name: default_booking_valuation_version
+      using:
+        manual_configuration:
+          column_mapping:
+            default_booking_valuation_id: id
+            default_booking_valuation_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_valuation_revision
+            schema: public
+    - name: invoice_valuation_version
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_valuation_id: id
+            invoice_valuation_revision: revision
+          insertion_order: null
+          remote_table:
+            name: invoice_valuation_revision
+            schema: public
+  array_relationships:
+    - name: invoice_activities
+      using:
+        foreign_key_constraint_on:
+          column: invoice_id
+          table:
+            name: invoice_activity
+            schema: public
+    - name: invoice_bookings
+      using:
+        foreign_key_constraint_on:
+          column: invoice_id
+          table:
+            name: invoice_booking
+            schema: public
+    - name: invoice_emails
+      using:
+        foreign_key_constraint_on:
+          column: invoice_id
+          table:
+            name: invoice_email
+            schema: public
+    - name: invoice_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: invoice_revision
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          client_latest:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        columns:
+          - archived
+          - client_id
+          - client_revision
+          - date
+          - default_booking_valuation_id
+          - default_booking_valuation_revision
+          - deleted
+          - id
+          - invoice_valuation_id
+          - invoice_valuation_revision
+          - name
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - archived
+          - client_id
+          - client_revision
+          - date
+          - default_booking_valuation_id
+          - default_booking_valuation_revision
+          - deleted
+          - id
+          - invoice_valuation_id
+          - invoice_valuation_revision
+          - name
+        filter:
+          client_latest:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - archived
+          - client_revision
+          - date
+          - default_booking_valuation_id
+          - default_booking_valuation_revision
+          - deleted
+          - invoice_valuation_id
+          - invoice_valuation_revision
+          - name
+        filter:
+          client_latest:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        check: null
+- table:
     name: invoice_activity
-  object_relationships:
-  - name: activity
-    using:
-      foreign_key_constraint_on: activity_id
-  - name: activityRevisionByActivityIdActivityRevision
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: activity_revision
-        insertion_order: null
-        column_mapping:
-          activity_id: id
-          activity_revision: revision
-  - name: invoice
-    using:
-      foreign_key_constraint_on: invoice_id
-  - name: invoice_revision
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_revision
-        insertion_order: null
-        column_mapping:
-          starting_at_invoice_revision: revision
-          invoice_id: id
-  - name: realty_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: realty_revision
-        insertion_order: null
-        column_mapping:
-          realty_id: id
-          realty_revision: revision
-  array_relationships:
-  - name: invoice_activity_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: invoice_activity_revision
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        invoice:
-          client_latest:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      columns:
-      - id
-      - invoice_id
-      - activity_id
-      - activity_revision
-      - deleted_from_invoice
-      - starting_at_invoice_revision
-      - happened_ts
-      - realty_id
-      - realty_revision
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - activity_id
-      - activity_revision
-      - deleted_from_invoice
-      - happened_ts
-      - id
-      - invoice_id
-      - realty_id
-      - realty_revision
-      - starting_at_invoice_revision
-      filter:
-        invoice:
-          client_latest:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      allow_aggregations: true
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - activity_id
-      - activity_revision
-      - deleted_from_invoice
-      - happened_ts
-      filter:
-        invoice:
-          client_latest:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      check: null
-- table:
     schema: public
+  object_relationships:
+    - name: activity
+      using:
+        foreign_key_constraint_on: activity_id
+    - name: activityRevisionByActivityIdActivityRevision
+      using:
+        manual_configuration:
+          column_mapping:
+            activity_id: id
+            activity_revision: revision
+          insertion_order: null
+          remote_table:
+            name: activity_revision
+            schema: public
+    - name: invoice
+      using:
+        foreign_key_constraint_on: invoice_id
+    - name: invoice_revision
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+            starting_at_invoice_revision: revision
+          insertion_order: null
+          remote_table:
+            name: invoice_revision
+            schema: public
+    - name: realty_version
+      using:
+        manual_configuration:
+          column_mapping:
+            realty_id: id
+            realty_revision: revision
+          insertion_order: null
+          remote_table:
+            name: realty_revision
+            schema: public
+  array_relationships:
+    - name: invoice_activity_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: invoice_activity_revision
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        columns:
+          - id
+          - invoice_id
+          - activity_id
+          - activity_revision
+          - deleted_from_invoice
+          - starting_at_invoice_revision
+          - happened_ts
+          - realty_id
+          - realty_revision
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - activity_id
+          - activity_revision
+          - deleted_from_invoice
+          - happened_ts
+          - id
+          - invoice_id
+          - realty_id
+          - realty_revision
+          - starting_at_invoice_revision
+        filter:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        allow_aggregations: true
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - activity_id
+          - activity_revision
+          - deleted_from_invoice
+          - happened_ts
+        filter:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        check: null
+- table:
     name: invoice_activity_revision
-  object_relationships:
-  - name: invoice
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice
-        insertion_order: null
-        column_mapping:
-          invoice_id: id
-  - name: invoice_activity
-    using:
-      foreign_key_constraint_on: id
-  - name: realty_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: realty_revision
-        insertion_order: null
-        column_mapping:
-          realty_id: id
-          realty_revision: revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - id
-      - invoice_id
-      - activity_id
-      - activity_revision
-      - deleted_from_invoice
-      - starting_at_invoice_revision
-      - happened_ts
-      - realty_id
-      - realty_revision
-      filter:
-        invoice:
-          client_latest:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
     schema: public
+  object_relationships:
+    - name: invoice
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+          insertion_order: null
+          remote_table:
+            name: invoice
+            schema: public
+    - name: invoice_activity
+      using:
+        foreign_key_constraint_on: id
+    - name: realty_version
+      using:
+        manual_configuration:
+          column_mapping:
+            realty_id: id
+            realty_revision: revision
+          insertion_order: null
+          remote_table:
+            name: realty_revision
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - id
+          - invoice_id
+          - activity_id
+          - activity_revision
+          - deleted_from_invoice
+          - starting_at_invoice_revision
+          - happened_ts
+          - realty_id
+          - realty_revision
+        filter:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: invoice_booking
+    schema: public
   object_relationships:
-  - name: booking_valuation_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_valuation_revision
-        insertion_order: null
-        column_mapping:
-          booking_valuation_id: id
-          booking_valuation_revision: revision
-  - name: booking_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_revision
-        insertion_order: null
-        column_mapping:
-          booking_revision: revision
-          booking_id: id
-  - name: invoice_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_revision
-        insertion_order: null
-        column_mapping:
-          starting_at_invoice_revision: revision
-          invoice_id: id
+    - name: booking_valuation_version
+      using:
+        manual_configuration:
+          column_mapping:
+            booking_valuation_id: id
+            booking_valuation_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_valuation_revision
+            schema: public
+    - name: booking_version
+      using:
+        manual_configuration:
+          column_mapping:
+            booking_id: id
+            booking_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_revision
+            schema: public
+    - name: invoice_version
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+            starting_at_invoice_revision: revision
+          insertion_order: null
+          remote_table:
+            name: invoice_revision
+            schema: public
   array_relationships:
-  - name: invoice_booking_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: invoice_booking_revision
+    - name: invoice_booking_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: invoice_booking_revision
+            schema: public
   insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        invoice_version:
-          client:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      columns:
-      - id
-      - invoice_id
-      - booking_id
-      - booking_revision
-      - deleted_from_invoice
-      - starting_at_invoice_revision
-      - booking_valuation_id
-      - booking_valuation_revision
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - deleted_from_invoice
-      - booking_revision
-      - booking_valuation_revision
-      - starting_at_invoice_revision
-      - booking_id
-      - booking_valuation_id
-      - id
-      - invoice_id
-      filter:
-        invoice_version:
-          client:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - booking_revision
-      - booking_valuation_id
-      - booking_valuation_revision
-      - deleted_from_invoice
-      - starting_at_invoice_revision
-      filter:
-        invoice_version:
-          client:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      check: null
-- table:
-    schema: public
-    name: invoice_booking_revision
-  object_relationships:
-  - name: booking_valuation_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_valuation_revision
-        insertion_order: null
-        column_mapping:
-          booking_valuation_id: id
-          booking_valuation_revision: revision
-  - name: booking_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking_revision
-        insertion_order: null
-        column_mapping:
-          booking_revision: revision
-          booking_id: id
-  - name: invoice_booking
-    using:
-      foreign_key_constraint_on: id
-  - name: invoice_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_revision
-        insertion_order: null
-        column_mapping:
-          starting_at_invoice_revision: revision
-          invoice_id: id
-- table:
-    schema: public
-    name: invoice_email
-  object_relationships:
-  - name: invoice
-    using:
-      foreign_key_constraint_on: invoice_id
-  - name: invoice_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_revision
-        insertion_order: null
-        column_mapping:
-          invoice_revision: revision
-          invoice_id: id
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        invoice_version:
-          client:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      columns:
-      - batch_id
-      - pdf_spec
-      - id
-      - invoice_id
-      - invoice_revision
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - batch_id
-      - error_remark
-      - id
-      - invoice_id
-      - invoice_revision
-      - pdf_spec
-      - rejection_remark
-      - when_acked
-      - when_failed
-      - when_requested
-      - when_succeeded
-      filter:
-        invoice_version:
-          client:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
-      allow_aggregations: true
-  delete_permissions:
-  - role: kooptian
-    permission:
-      filter:
-        _and:
-        - invoice_version:
+    - role: kooptian
+      permission:
+        check:
+          invoice_version:
             client:
               kooptian:
                 username:
                   _eq: X-Hasura-User-Id
-        - terminated:
-            _eq: true
-        - when_succeeded:
-            _is_null: true
-- table:
-    schema: public
-    name: invoice_revision
-  object_relationships:
-  - name: client
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: client
-        insertion_order: null
-        column_mapping:
-          client_id: id
-  - name: invoice
-    using:
-      foreign_key_constraint_on: id
-  array_relationships:
-  - name: invoice_activities
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_activity
-        insertion_order: null
-        column_mapping:
-          id: invoice_id
-          revision: starting_at_invoice_revision
-  - name: invoice_bookings
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_booking
-        insertion_order: null
-        column_mapping:
-          id: invoice_id
-          revision: starting_at_invoice_revision
-  - name: invoice_emails
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: invoice_email
-        insertion_order: null
-        column_mapping:
-          id: invoice_id
-          revision: invoice_revision
+        columns:
+          - id
+          - invoice_id
+          - booking_id
+          - booking_revision
+          - deleted_from_invoice
+          - starting_at_invoice_revision
+          - booking_valuation_id
+          - booking_valuation_revision
   select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - id
-      - client_id
-      - name
-      - archived
-      - default_booking_valuation_id
-      - invoice_valuation_id
-      - invoice_valuation_revision
-      - date
-      - default_booking_valuation_revision
-      - deleted
-      filter:
-        client:
+    - role: kooptian
+      permission:
+        columns:
+          - deleted_from_invoice
+          - booking_revision
+          - booking_valuation_revision
+          - starting_at_invoice_revision
+          - booking_id
+          - booking_valuation_id
+          - id
+          - invoice_id
+        filter:
+          invoice_version:
+            client:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - booking_revision
+          - booking_valuation_id
+          - booking_valuation_revision
+          - deleted_from_invoice
+          - starting_at_invoice_revision
+        filter:
+          invoice_version:
+            client:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        check: null
+- table:
+    name: invoice_booking_revision
+    schema: public
+  object_relationships:
+    - name: booking_valuation_version
+      using:
+        manual_configuration:
+          column_mapping:
+            booking_valuation_id: id
+            booking_valuation_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_valuation_revision
+            schema: public
+    - name: booking_version
+      using:
+        manual_configuration:
+          column_mapping:
+            booking_id: id
+            booking_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_revision
+            schema: public
+    - name: invoice_booking
+      using:
+        foreign_key_constraint_on: id
+    - name: invoice_version
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+            starting_at_invoice_revision: revision
+          insertion_order: null
+          remote_table:
+            name: invoice_revision
+            schema: public
+- table:
+    name: invoice_email
+    schema: public
+  object_relationships:
+    - name: invoice
+      using:
+        foreign_key_constraint_on: invoice_id
+    - name: invoice_version
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+            invoice_revision: revision
+          insertion_order: null
+          remote_table:
+            name: invoice_revision
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          invoice_version:
+            client:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        columns:
+          - batch_id
+          - pdf_spec
+          - id
+          - invoice_id
+          - invoice_revision
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - batch_id
+          - error_remark
+          - id
+          - invoice_id
+          - invoice_revision
+          - pdf_spec
+          - rejection_remark
+          - when_acked
+          - when_failed
+          - when_requested
+          - when_succeeded
+        filter:
+          invoice_version:
+            client:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        allow_aggregations: true
+  delete_permissions:
+    - role: kooptian
+      permission:
+        backend_only: false
+        filter:
+          _and:
+            - invoice_version:
+                client:
+                  kooptian:
+                    username:
+                      _eq: X-Hasura-User-Id
+            - terminated:
+                _eq: true
+            - when_succeeded:
+                _is_null: true
+- table:
+    name: invoice_revision
+    schema: public
+  object_relationships:
+    - name: client
+      using:
+        manual_configuration:
+          column_mapping:
+            client_id: id
+          insertion_order: null
+          remote_table:
+            name: client
+            schema: public
+    - name: invoice
+      using:
+        foreign_key_constraint_on: id
+  array_relationships:
+    - name: invoice_activities
+      using:
+        manual_configuration:
+          column_mapping:
+            id: invoice_id
+            revision: starting_at_invoice_revision
+          insertion_order: null
+          remote_table:
+            name: invoice_activity
+            schema: public
+    - name: invoice_bookings
+      using:
+        manual_configuration:
+          column_mapping:
+            id: invoice_id
+            revision: starting_at_invoice_revision
+          insertion_order: null
+          remote_table:
+            name: invoice_booking
+            schema: public
+    - name: invoice_emails
+      using:
+        manual_configuration:
+          column_mapping:
+            id: invoice_id
+            revision: invoice_revision
+          insertion_order: null
+          remote_table:
+            name: invoice_email
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - id
+          - client_id
+          - name
+          - archived
+          - default_booking_valuation_id
+          - invoice_valuation_id
+          - invoice_valuation_revision
+          - date
+          - default_booking_valuation_revision
+          - deleted
+        filter:
+          client:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
+    name: invoice_valuation
+    schema: public
+  configuration:
+    column_config:
+      is_default:
+        custom_name: isDefault
+      kooptian_id:
+        custom_name: kooptianId
+    custom_column_names:
+      is_default: isDefault
+      kooptian_id: kooptianId
+    custom_root_fields: {}
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  array_relationships:
+    - name: invoice_valuation_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: invoice_valuation_revision
+            schema: public
+    - name: invoices
+      using:
+        foreign_key_constraint_on:
+          column: invoice_valuation_id
+          table:
+            name: invoice
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
-    schema: public
-    name: invoice_valuation
-  configuration:
-    custom_root_fields: {}
-    custom_column_names:
-      is_default: isDefault
-      kooptian_id: kooptianId
-  object_relationships:
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  array_relationships:
-  - name: invoice_valuation_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: invoice_valuation_revision
-  - name: invoices
-    using:
-      foreign_key_constraint_on:
-        column: invoice_valuation_id
-        table:
-          schema: public
-          name: invoice
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - is_default
-      - formula
-      - id
-      - kooptian_id
-      backend_only: false
+        columns:
+          - is_default
+          - formula
+          - id
+          - kooptian_id
   select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - id
-      - formula
-      - kooptian_id
-      - is_default
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - formula
+          - kooptian_id
+          - is_default
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
   update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - formula
-      - id
-      - is_default
-      - kooptian_id
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
+    - role: kooptian
+      permission:
+        columns:
+          - formula
+          - id
+          - is_default
+          - kooptian_id
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
-    schema: public
     name: invoice_valuation_revision
+    schema: public
   configuration:
-    custom_root_fields: {}
+    column_config:
+      is_default:
+        custom_name: isDefault
+      kooptian_id:
+        custom_name: kooptianId
     custom_column_names:
       is_default: isDefault
       kooptian_id: kooptianId
-  object_relationships:
-  - name: invoice_valuation
-    using:
-      foreign_key_constraint_on: id
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - formula
-      - id
-      - is_default
-      - kooptian_id
-      - revision
-      - revision_ts
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-- table:
-    schema: public
-    name: kooptian
-  array_relationships:
-  - name: activities
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: activity
-  - name: booking_valuations
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: booking_valuation
-  - name: clients
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: client
-  - name: import_requests
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: import_request
-  - name: invoice_valuation_revisions
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: invoice_valuation_revision
-  - name: invoice_valuations
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: invoice_valuation
-  - name: kooptian_events
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: kooptian_event
-  - name: kooptian_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: kooptian_revision
-  - name: realties
-    using:
-      foreign_key_constraint_on:
-        column: kooptian_id
-        table:
-          schema: public
-          name: realty
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        username:
-          _eq: X-Hasura-User-Id
-      columns:
-      - prefs
-      - username
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - id
-      - prefs
-      - username
-      filter:
-        username:
-          _eq: X-Hasura-User-Id
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - prefs
-      - username
-      filter:
-        username:
-          _eq: X-Hasura-User-Id
-      check: null
-- table:
-    schema: public
-    name: kooptian_event
-  object_relationships:
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  insert_permissions:
-  - role: kooptian
-    permission:
-      check:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      columns:
-      - detail
-      - kooptian_id
-      - severity
-      - topic
-      - when_observed
-      backend_only: false
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - detail
-      - id
-      - kooptian_id
-      - severity
-      - topic
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-  update_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - detail
-      - severity
-      - topic
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      check: null
-- table:
-    schema: public
-    name: kooptian_revision
-  object_relationships:
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: id
-- table:
-    schema: public
-    name: realty
-  configuration:
     custom_root_fields: {}
+  object_relationships:
+    - name: invoice_valuation
+      using:
+        foreign_key_constraint_on: id
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - formula
+          - id
+          - is_default
+          - kooptian_id
+          - revision
+          - revision_ts
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+- table:
+    name: kooptian
+    schema: public
+  array_relationships:
+    - name: activities
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: activity
+            schema: public
+    - name: booking_valuations
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: booking_valuation
+            schema: public
+    - name: clients
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: client
+            schema: public
+    - name: import_requests
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: import_request
+            schema: public
+    - name: invoice_valuation_revisions
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: invoice_valuation_revision
+            schema: public
+    - name: invoice_valuations
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: invoice_valuation
+            schema: public
+    - name: kooptian_events
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: kooptian_event
+            schema: public
+    - name: kooptian_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: kooptian_revision
+            schema: public
+    - name: realties
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: realty
+            schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          username:
+            _eq: X-Hasura-User-Id
+        columns:
+          - prefs
+          - username
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - prefs
+          - username
+        filter:
+          username:
+            _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - prefs
+          - username
+        filter:
+          username:
+            _eq: X-Hasura-User-Id
+        check: null
+- table:
+    name: kooptian_event
+    schema: public
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        columns:
+          - detail
+          - kooptian_id
+          - severity
+          - topic
+          - when_observed
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - detail
+          - id
+          - kooptian_id
+          - severity
+          - topic
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - detail
+          - severity
+          - topic
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check: null
+- table:
+    name: kooptian_revision
+    schema: public
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: id
+- table:
+    name: realty
+    schema: public
+  configuration:
+    column_config:
+      cleaning_fee_cents:
+        custom_name: cleaningFeeCents
+      custom_cleaning_fee_cents:
+        custom_name: customCleaningFeeCents
     custom_column_names:
       cleaning_fee_cents: cleaningFeeCents
       custom_cleaning_fee_cents: customCleaningFeeCents
-  object_relationships:
-  - name: client_version
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: client_revision
-        insertion_order: null
-        column_mapping:
-          client_revision: revision
-          client_id: id
-  - name: kooptian
-    using:
-      foreign_key_constraint_on: kooptian_id
-  array_relationships:
-  - name: activities
-    using:
-      foreign_key_constraint_on:
-        column: realty_id
-        table:
-          schema: public
-          name: activity
-  - name: bookings
-    using:
-      foreign_key_constraint_on:
-        column: realty_id
-        table:
-          schema: public
-          name: booking
-  - name: realty_revisions
-    using:
-      foreign_key_constraint_on:
-        column: id
-        table:
-          schema: public
-          name: realty_revision
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - id
-      - kooptian_id
-      - name
-      - client_id
-      - address
-      - time_zone_id
-      - custom_client_id
-      - archived
-      - custom_cleaning_fee_cents
-      - cleaning_fee_cents
-      - disabled_by_vendor
-      - hostfully_id
-      - client_revision
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
-    schema: public
-    name: realty_revision
-  configuration:
     custom_root_fields: {}
-    custom_column_names:
-      cleaning_fee_cents: cleaningFeeCents
   object_relationships:
-  - name: client
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: client_revision
-        insertion_order: null
-        column_mapping:
-          client_revision: revision
-          client_id: id
-  - name: kooptian
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: kooptian
-        insertion_order: null
-        column_mapping:
-          kooptian_id: id
-  - name: realty
-    using:
-      foreign_key_constraint_on: id
+    - name: client_version
+      using:
+        manual_configuration:
+          column_mapping:
+            client_id: id
+            client_revision: revision
+          insertion_order: null
+          remote_table:
+            name: client_revision
+            schema: public
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
   array_relationships:
-  - name: bookings
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: booking
-        insertion_order: null
-        column_mapping:
-          id: realty_id
-          revision: realty_revision
+    - name: activities
+      using:
+        foreign_key_constraint_on:
+          column: realty_id
+          table:
+            name: activity
+            schema: public
+    - name: bookings
+      using:
+        foreign_key_constraint_on:
+          column: realty_id
+          table:
+            name: booking
+            schema: public
+    - name: realty_revisions
+      using:
+        foreign_key_constraint_on:
+          column: id
+          table:
+            name: realty_revision
+            schema: public
   select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - revision
-      - revision_ts
-      - id
-      - kooptian_id
-      - name
-      - client_id
-      - address
-      - time_zone_id
-      - custom_client_id
-      - archived
-      - custom_cleaning_fee_cents
-      - cleaning_fee_cents
-      - disabled_by_vendor
-      - hostfully_id
-      - client_revision
-      filter:
-        kooptian:
-          username:
-            _eq: X-Hasura-User-Id
-      allow_aggregations: true
-- table:
-    schema: public
-    name: req_rep_history
-- table:
-    schema: public
-    name: system_event
-- table:
-    schema: public
-    name: time_zone
-- table:
-    schema: public
-    name: vendor_import_state
-  array_relationships:
-  - name: import_requests
-    using:
-      manual_configuration:
-        remote_table:
-          schema: public
-          name: import_request
-        insertion_order: null
-        column_mapping:
-          vendor: vendor
-          vendor_key: vendor_key
-  select_permissions:
-  - role: kooptian
-    permission:
-      columns:
-      - vendor
-      - vendor_key
-      - blob
-      - most_recent_attempt_ts
-      - most_recent_terminated
-      - most_recent_succeeded
-      - ever_succeeded
-      - version
-      filter:
-        import_requests:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - kooptian_id
+          - name
+          - client_id
+          - address
+          - time_zone_id
+          - custom_client_id
+          - archived
+          - custom_cleaning_fee_cents
+          - cleaning_fee_cents
+          - disabled_by_vendor
+          - hostfully_id
+          - client_revision
+        filter:
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+        allow_aggregations: true
 - table:
+    name: realty_revision
     schema: public
+  configuration:
+    column_config:
+      cleaning_fee_cents:
+        custom_name: cleaningFeeCents
+    custom_column_names:
+      cleaning_fee_cents: cleaningFeeCents
+    custom_root_fields: {}
+  object_relationships:
+    - name: client
+      using:
+        manual_configuration:
+          column_mapping:
+            client_id: id
+            client_revision: revision
+          insertion_order: null
+          remote_table:
+            name: client_revision
+            schema: public
+    - name: kooptian
+      using:
+        manual_configuration:
+          column_mapping:
+            kooptian_id: id
+          insertion_order: null
+          remote_table:
+            name: kooptian
+            schema: public
+    - name: realty
+      using:
+        foreign_key_constraint_on: id
+  array_relationships:
+    - name: bookings
+      using:
+        manual_configuration:
+          column_mapping:
+            id: realty_id
+            revision: realty_revision
+          insertion_order: null
+          remote_table:
+            name: booking
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - revision
+          - revision_ts
+          - id
+          - kooptian_id
+          - name
+          - client_id
+          - address
+          - time_zone_id
+          - custom_client_id
+          - archived
+          - custom_cleaning_fee_cents
+          - cleaning_fee_cents
+          - disabled_by_vendor
+          - hostfully_id
+          - client_revision
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
+    name: req_rep_history
+    schema: public
+- table:
+    name: system_event
+    schema: public
+- table:
+    name: time_zone
+    schema: public
+- table:
+    name: vendor_import_state
+    schema: public
+  array_relationships:
+    - name: import_requests
+      using:
+        manual_configuration:
+          column_mapping:
+            vendor: vendor
+            vendor_key: vendor_key
+          insertion_order: null
+          remote_table:
+            name: import_request
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - vendor
+          - vendor_key
+          - blob
+          - most_recent_attempt_ts
+          - most_recent_terminated
+          - most_recent_succeeded
+          - ever_succeeded
+          - version
+        filter:
+          import_requests:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+- table:
     name: vendor_import_state_blob_revision
+    schema: public
