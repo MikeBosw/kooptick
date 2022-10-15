@@ -62,19 +62,12 @@ export const InvoiceViewActivities: React.FunctionComponent<{
           a.costCents === fee && a.name === activity.name && a.details === activity.details
       )
       if (identicalActivity) {
-        console.log("will use existing activity base:", identicalActivity)
         return identicalActivity
       }
-      console.log(
-        `no activity base exists with such attributes; will create copy, with fee ${fee}:`,
-        activity
-      )
-      const newBase = await createActivityBase({
+      return await createActivityBase({
         ...toBase({ ...activity, costCents: fee }, ActivityBaseMeta.create()),
         id: uuid4(),
       })
-      console.log("created:", newBase)
-      return newBase
     }
     const updatedActivityBase = await getUpdatedActivityBase()
     const updatedActivity: ActivityComposite = {
