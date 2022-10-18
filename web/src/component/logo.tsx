@@ -12,9 +12,11 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   secondary: {
     color: theme.palette.secondary.main,
+    marginLeft: "0.05em",
+    marginRight: "0.05em",
   },
   logoText: {
-    fontSize: "4rem",
+    fontSize: "4.5rem",
     fontWeight: 300,
     textShadow: "1px 1px 0 rgba(0, 0, 0, 0.1), 2px 2px 0 rgba(0, 0, 0, 0.1);",
   },
