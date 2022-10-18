@@ -36,6 +36,7 @@ services:
       - ./hasura/schema/migrations:/hasura-migrations
       - ./hasura/schema/metadata:/hasura-metadata
     environment:
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:${DB_PASS}@${DB_HOST}:5432/kooptick
       HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:${DB_PASS}@${DB_HOST}:5432/kooptick
       HASURA_GRAPHQL_ENABLE_CONSOLE: ${HASURA_GRAPHQL_ENABLE_CONSOLE}
       HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
