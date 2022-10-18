@@ -154,7 +154,7 @@ class StripeHttp {
       Alerts.builder()
           .affecting(kooptian)
           .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
-          .saying("multiple customers created in Stripe for this Kooptian")
+          .saying("multiple customers created in Stripe for same Kooptian")
           .withDebugInfo(customers.toString())
           .send(alerts);
     }
