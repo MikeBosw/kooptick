@@ -82,6 +82,7 @@ services:
       IGNITE: ${JT_IGNITE_MODE}
       EMAIL_PASSWORD: ${EMAIL_PASSWORD}
       STRIPE_API_KEY: ${STRIPE_API_KEY}
+      STRIPE_PUB_KEY: ${STRIPE_PUB_KEY}
     logging:
       options:
         max-size: "512m"
