@@ -237,7 +237,7 @@ const Main: React.FunctionComponent<{
       <main
         className={classes.background}
         style={{
-          background: "radial-gradient(circle, rgba(254,253,252,1) 40%, rgba(3,114,126,0.15) 65% )",
+          background: "radial-gradient(circle, rgba(254,253,252,1) 40%, rgba(3,114,126,0.15) 85% )",
         }}
       >
         <Grid
