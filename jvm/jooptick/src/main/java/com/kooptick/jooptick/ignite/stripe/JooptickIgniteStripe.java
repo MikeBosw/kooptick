@@ -13,6 +13,7 @@ import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.EnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
+import com.worthworth.scaffold.common.text.Text;
 import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.io.IOException;
@@ -43,6 +44,7 @@ public final class JooptickIgniteStripe {
   private Collection<Kooptian> pollUninitializedCustomers() {
     return ktdb.getStripeCustomers().entrySet().stream()
         .filter(e -> e.getValue().isEmpty())
+        .filter(e -> Text.isEmail(e.getKey().username()))
         .map(Map.Entry::getKey)
         .collect(toImmutableSet());
   }

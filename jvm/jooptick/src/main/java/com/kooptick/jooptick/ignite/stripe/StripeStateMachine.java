@@ -9,6 +9,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.alert.admin.AdminAlertSender;
+import com.worthworth.scaffold.common.text.Text;
 import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.thread.async.StateMachine;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -50,6 +51,10 @@ public class StripeStateMachine implements StateMachine<Kooptian> {
   public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
     StripeState state =
         stateByKooptian.computeIfAbsent(ref, k -> StripeStateBuilder.builder().kooptian(k).build());
+    if (!Text.isEmail(ref.username())) {
+      // imagining a hacker somehow injects an invalid email
+      return;
+    }
     if (state.customer().isPresent()) {
       return;
     }
