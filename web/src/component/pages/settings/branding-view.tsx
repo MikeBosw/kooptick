@@ -63,6 +63,7 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: KooptianPrefs }> = ({ dat
           </Gv>
           <Gh>
             <TextFieldWithActions
+              context={null}
               defaultValue={logo}
               onSave={onSave}
               textFieldProps={{

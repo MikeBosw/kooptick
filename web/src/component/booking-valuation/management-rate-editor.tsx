@@ -17,6 +17,7 @@ const ManagementRateEditor: React.FunctionComponent<{
   ) as KooptianFee
   return (
     <TextFieldWithActions
+      context={null}
       startInEditModeAndGrabFocus={startInEditModeAndGrabFocus}
       weeButtons={true}
       label={"Management Rate"}

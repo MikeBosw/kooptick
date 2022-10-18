@@ -36,7 +36,7 @@ interface TextFieldWithActionsProps<T> {
   showErrorsAsPopUp?: boolean
 }
 
-export function TextFieldWithActions<T = null>({
+export function TextFieldWithActions<T>({
   startInEditModeAndGrabFocus,
   defaultValue,
   disabled,

@@ -127,6 +127,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                 }))
                 .withRender("costCents", (value, entity) => (
                   <TextFieldWithActions
+                    context={entity}
                     defaultValue={value.toString()}
                     render={{
                       allowInput: (s) => !Number.isNaN(s),
@@ -140,7 +141,6 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                     textFieldProps={{ numeric: true, adornWithDollar: true }}
                     weeButtons
                     className={classes.editableCentsField}
-                    context={entity}
                     showErrorsAsPopUp
                   />
                 ))
