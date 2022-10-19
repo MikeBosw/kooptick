@@ -1,6 +1,8 @@
 package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.auth.key.KeyUsage;
+import com.kooptick.jooptick.auth.key.Keychain;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.http.server.HttpServer;
 import com.worthworth.scaffold.common.process.Shutdown;
@@ -31,19 +33,28 @@ import javax.inject.Inject;
  */
 public final class Fooptick extends ServerMain {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private final Keychain keychain;
 
   @Inject
-  Fooptick(HttpServer server, Shutdown shutdown) {
+  Fooptick(HttpServer server, Shutdown shutdown, Keychain keychain) {
     super(server, shutdown);
+    this.keychain = keychain;
   }
 
   public static void main(String[] args) throws Exception {
     ServerMain.run(args, Fooptick.class, App.valueOf(System.getenv("APP")));
   }
 
+  private void assertWebhookKey() {
+    keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
+  }
+
   @Override
   protected void initBeforeServerStart() {
     logger.atInfo().log("initializing");
+    if (App.valueOf(System.getenv("APP")) == App.FOOPTICK_HOOKED) {
+      assertWebhookKey();
+    }
   }
 
   @Override

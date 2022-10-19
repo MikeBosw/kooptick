@@ -30,11 +30,6 @@ public class StripeWebhookHttp implements Endpoint {
   @Inject
   StripeWebhookHttp(Keychain keychain) {
     this.keychain = keychain;
-    assertWebhookKey(keychain);
-  }
-
-  private static void assertWebhookKey(Keychain keychain) {
-    keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
   }
 
   @Override
