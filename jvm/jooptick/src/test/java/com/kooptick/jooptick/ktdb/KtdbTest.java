@@ -122,6 +122,22 @@ class KtdbTest {
     assertThat(resultOrderRevisions).isEqualTo(1);
   }
 
+  private int countHostfullyLeadRevisions() {
+    return countRevisions("hostfully_booking_lead_revision");
+  }
+
+  private int countHostfullyOrderRevisions() {
+    return countRevisions("hostfully_booking_order_revision");
+  }
+
+  private int countRevisions(String table) {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery("SELECT COUNT(*) FROM %s".formatted(table)).mapTo(Integer.class).stream()
+                .findFirst()
+                .orElseThrow());
+  }
+
   @Test
   void findKooptian_success() {
     Optional<Kooptian> result = ktdbAll.findKooptian(TestEntities.SOMEBODY.username());
@@ -137,6 +153,63 @@ class KtdbTest {
 
     assertThat(result).hasSize(1);
     assertThat(result.get(0).history().acks()).isEmpty();
+  }
+
+  private void setUpInvoiceEmail() {
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t -> {
+                  t.createUpdate(
+                          """
+INSERT INTO booking_valuation (id, net_income_formula, named_fee_formulas, field_names, kooptian_id)
+VALUES (:id, '{"x": 1}'::jsonb, '{"a": 5}'::jsonb, '{"someField"}'::text[], :kooptian_id);
+""")
+                      .bind("kooptian_id", TestEntities.SOMEBODY.id())
+                      .bind("id", UUID_0)
+                      .execute();
+                  t.createUpdate(
+                          """
+INSERT INTO invoice_valuation (id, formula, kooptian_id, is_default) VALUES (
+:id, '{"a":1}'::jsonb, :kooptian_id, true
+);
+""")
+                      .bind("id", UUID_0)
+                      .bind("kooptian_id", TestEntities.SOMEBODY.id())
+                      .execute();
+                  t.createUpdate(
+                          """
+-- noinspection SqlInsertValues
+INSERT INTO invoice (
+id,
+client_id,
+name,
+default_booking_valuation_id,
+invoice_valuation_id
+) VALUES (
+:id,
+:client_id,
+'some invoice',
+:id,
+:id
+)
+""")
+                      .bind("id", UUID_0)
+                      .bind("client_id", TestEntities.CLIENT.id())
+                      .execute();
+                  t.createUpdate(
+                          """
+-- noinspection SqlInsertValues
+INSERT INTO invoice_email (
+id, invoice_id, batch_id, pdf_spec, terminated
+) VALUES (
+:id, :id, :id, '{}'::jsonb, false
+)
+""")
+                      .bind("id", UUID_0)
+                      .execute();
+                }));
   }
 
   @Test
@@ -544,6 +617,14 @@ class KtdbTest {
     assertThat(resultHostfullyRealtyRevisions).isEqualTo(1);
   }
 
+  private int countKooptickRealtyRevisions() {
+    return countRevisions("realty_revision");
+  }
+
+  private int countHostfullyRealtyRevisions() {
+    return countRevisions("hostfully_realty_revision");
+  }
+
   @Test
   void upsertRealties_ownerChanged_ownerUpdatedAndBookingUpdated() {
     assertThat(k1db.getRealtiesHostfully()).isEmpty();
@@ -856,6 +937,23 @@ class KtdbTest {
   }
 
   @Test
+  void getKooptian__kooptianDisabled__success() {
+    k2db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST_2);
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t -> t.createUpdate("""
+UPDATE kooptian SET enabled = FALSE;
+""").execute()));
+
+    ImmutableList<ImpAttempt> attempts = ktdbAll.getImpAttempts();
+
+    assertThat(
+            attempts.stream().map(a -> a.request().kooptian().enabled()).collect(toImmutableList()))
+        .containsExactlyElementsIn(ImmutableList.of(false));
+  }
+
+  @Test
   void insertAttemptRequestIfAbsent__multipleInsertsWithOneRedundant_othersStillSucceed() {
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
     k1db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST);
@@ -1039,6 +1137,10 @@ class KtdbTest {
       return;
     }
     jdbi.useHandle(
+        h -> h.useTransaction(t -> t.createUpdate("""
+UPDATE kooptian SET enabled = TRUE;
+""")));
+    jdbi.useHandle(
         handle ->
             KtdbTestSupport.TABLES_TO_NUKE.forEach(
                 table -> {
@@ -1047,87 +1149,6 @@ class KtdbTest {
                   } catch (Exception e) {
                     logger.atSevere().withCause(e).log("could not delete from %s", table);
                   }
-                }));
-  }
-
-  private int countHostfullyLeadRevisions() {
-    return countRevisions("hostfully_booking_lead_revision");
-  }
-
-  private int countHostfullyOrderRevisions() {
-    return countRevisions("hostfully_booking_order_revision");
-  }
-
-  private int countHostfullyRealtyRevisions() {
-    return countRevisions("hostfully_realty_revision");
-  }
-
-  private int countKooptickRealtyRevisions() {
-    return countRevisions("realty_revision");
-  }
-
-  private int countRevisions(String table) {
-    return jdbi.withHandle(
-        h ->
-            h.createQuery("SELECT COUNT(*) FROM %s".formatted(table)).mapTo(Integer.class).stream()
-                .findFirst()
-                .orElseThrow());
-  }
-
-  private void setUpInvoiceEmail() {
-    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    jdbi.useHandle(
-        h ->
-            h.useTransaction(
-                t -> {
-                  t.createUpdate(
-                          """
-INSERT INTO booking_valuation (id, net_income_formula, named_fee_formulas, field_names, kooptian_id)
-VALUES (:id, '{"x": 1}'::jsonb, '{"a": 5}'::jsonb, '{"someField"}'::text[], :kooptian_id);
-""")
-                      .bind("kooptian_id", TestEntities.SOMEBODY.id())
-                      .bind("id", UUID_0)
-                      .execute();
-                  t.createUpdate(
-                          """
-INSERT INTO invoice_valuation (id, formula, kooptian_id, is_default) VALUES (
-:id, '{"a":1}'::jsonb, :kooptian_id, true
-);
-""")
-                      .bind("id", UUID_0)
-                      .bind("kooptian_id", TestEntities.SOMEBODY.id())
-                      .execute();
-                  t.createUpdate(
-                          """
--- noinspection SqlInsertValues
-INSERT INTO invoice (
-id,
-client_id,
-name,
-default_booking_valuation_id,
-invoice_valuation_id
-) VALUES (
-:id,
-:client_id,
-'some invoice',
-:id,
-:id
-)
-""")
-                      .bind("id", UUID_0)
-                      .bind("client_id", TestEntities.CLIENT.id())
-                      .execute();
-                  t.createUpdate(
-                          """
--- noinspection SqlInsertValues
-INSERT INTO invoice_email (
-id, invoice_id, batch_id, pdf_spec, terminated
-) VALUES (
-:id, :id, :id, '{}'::jsonb, false
-)
-""")
-                      .bind("id", UUID_0)
-                      .execute();
                 }));
   }
 }

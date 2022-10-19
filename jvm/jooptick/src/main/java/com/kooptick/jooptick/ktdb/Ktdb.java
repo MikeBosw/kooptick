@@ -194,7 +194,8 @@ SELECT
   username,
   role,
   stripe_customer_id,
-  test__username_of_kooptian_whose_vendor_data_to_clone AS clonee
+  test__username_of_kooptian_whose_vendor_data_to_clone AS clonee,
+  enabled
   FROM kooptian
       """)
                 .map(
@@ -204,7 +205,8 @@ SELECT
                                 r.getColumn("id", UUID.class),
                                 r.getColumn("username", String.class),
                                 r.getColumn("role", String.class),
-                                Optional.ofNullable(r.getColumn("clonee", String.class))),
+                                Optional.ofNullable(r.getColumn("clonee", String.class)),
+                                r.getColumn("enabled", Boolean.class)),
                             Optional.ofNullable(r.getColumn("stripe_customer_id", String.class))
                                 .map(StripeCustomer::new)))
                 .collect(toImmutableMap(KooptianDetailed::kooptian, KooptianDetailed::customer)));
@@ -242,7 +244,8 @@ SELECT
       kooptian.id as kooptian_id,
       kooptian.username as kooptian_username,
       kooptian.role as kooptian_role,
-      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone as kooptian_username_of_clonee
+      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone as kooptian_username_of_clonee,
+      kooptian.enabled as kooptian_enabled
     FROM kooptian_event
     INNER JOIN kooptian ON kooptian_event.kooptian_id = kooptian.id
     WHERE severity >= 2 AND when_reported IS NULL
@@ -277,6 +280,7 @@ SELECT e.id,
   k.username as k_username,
   k.role as k_role,
   k.test__username_of_kooptian_whose_vendor_data_to_clone as k_username_of_clonee,
+  k.enabled,
   rrh.cumulative_acks
 FROM invoice_email e
 INNER JOIN invoice i on e.invoice_id = i.id
@@ -299,7 +303,8 @@ WHERE when_acked IS NULL OR (
             r.getColumn("k_id", UUID.class),
             r.getColumn("k_username", String.class),
             r.getColumn("k_role", String.class),
-            Optional.ofNullable(r.getColumn("k_username_of_clonee", String.class)));
+            Optional.ofNullable(r.getColumn("k_username_of_clonee", String.class)),
+            r.getColumn("enabled", Boolean.class));
     return new InvoiceEmailKooptianHistory(
         new InvoiceEmail(
             new InvoiceEmailId(r.getColumn("id", UUID.class)),
@@ -363,7 +368,7 @@ WHERE when_acked IS NULL OR (
         """
         SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
           r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
-          r.needs_resurrection, username, role,
+          r.needs_resurrection, username, role, enabled,
           test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee,
           irh.when_acknowledged_cumulative, ir.created_ts as target_created_ts, ir.id as target_id,
           ir.most_recent_attempt_ts
@@ -397,7 +402,8 @@ WHERE when_acked IS NULL OR (
                       r.getColumn("kooptian_id", UUID.class),
                       r.getColumn("username", String.class),
                       r.getColumn("role", String.class),
-                      Optional.ofNullable(r.getColumn("username_of_clonee", String.class)));
+                      Optional.ofNullable(r.getColumn("username_of_clonee", String.class)),
+                      r.getColumn("enabled", Boolean.class));
               HostfullyCredentials credentials =
                   new HostfullyCredentials(r.getColumn("vendor_key", String.class));
               return new ImpAttempt(
@@ -452,6 +458,7 @@ WHERE when_acked IS NULL OR (
                       kooptian.role,
                       kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
                         as username_of_clonee,
+                      kooptian.enabled,
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.vendor,
@@ -489,7 +496,12 @@ WHERE when_acked IS NULL OR (
                     new ImpSpec(
                         new ImpSpecId(row.requestId),
                         row.created,
-                        new Kooptian(row.kooptianId, row.username, row.role, row.usernameOfClonee),
+                        new Kooptian(
+                            row.kooptianId,
+                            row.username,
+                            row.role,
+                            row.usernameOfClonee,
+                            row.kooptianEnabled),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state.withRerunReadiness(),
@@ -511,6 +523,7 @@ WHERE when_acked IS NULL OR (
           kooptian.role,
           kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
             as username_of_clonee,
+          kooptian.enabled,
           import_request.id as request_id,
           import_request.created_ts as created,
           import_request.vendor,
@@ -545,7 +558,12 @@ WHERE when_acked IS NULL OR (
                     new ImpSpec(
                         new ImpSpecId(row.requestId),
                         row.created,
-                        new Kooptian(row.kooptianId, row.username, row.role, row.usernameOfClonee),
+                        new Kooptian(
+                            row.kooptianId,
+                            row.username,
+                            row.role,
+                            row.usernameOfClonee,
+                            row.kooptianEnabled),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state,
@@ -566,6 +584,7 @@ WHERE when_acked IS NULL OR (
                       kooptian.role,
                       kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
                         as username_of_clonee,
+                      kooptian.enabled,
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.vendor,
@@ -601,7 +620,12 @@ WHERE when_acked IS NULL OR (
                     new ImpSpec(
                         new ImpSpecId(row.requestId),
                         row.created,
-                        new Kooptian(row.kooptianId, row.username, row.role, row.usernameOfClonee),
+                        new Kooptian(
+                            row.kooptianId,
+                            row.username,
+                            row.role,
+                            row.usernameOfClonee,
+                            row.kooptianEnabled),
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state,
@@ -615,6 +639,7 @@ WHERE when_acked IS NULL OR (
     String username = row.getColumn("username", String.class);
     Optional<String> usernameOfClonee =
         Optional.ofNullable(row.getColumn("username_of_clonee", String.class));
+    boolean kooptianEnabled = row.getColumn("enabled", Boolean.class);
     UUID kooptianId = row.getColumn("kooptian_id", UUID.class);
     Instant created = row.getColumn("created", Instant.class);
     HostfullyCredentials credentials =
@@ -643,6 +668,7 @@ WHERE when_acked IS NULL OR (
         username,
         role,
         usernameOfClonee,
+        kooptianEnabled,
         requestId,
         created,
         credentials,
@@ -722,7 +748,7 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
                 .createQuery(
                     """
 SELECT id, username, role,
-  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
+  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee, enabled
   FROM kooptian WHERE username = :username
                 """)
                 .bind("username", username)
@@ -732,7 +758,8 @@ SELECT id, username, role,
                             r.getObject("id", UUID.class),
                             r.getObject("username", String.class),
                             r.getObject("role", String.class),
-                            Optional.ofNullable(r.getObject("username_of_clonee", String.class))))
+                            Optional.ofNullable(r.getObject("username_of_clonee", String.class)),
+                            r.getBoolean("enabled")))
                 .stream()
                 .findFirst());
   }
@@ -763,6 +790,7 @@ SELECT id, username, role,
               kooptian.role,
               kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
                 as username_of_clonee,
+              kooptian.enabled,
               import_request.id as request_id,
               import_request.created_ts as created,
               import_request.vendor,
@@ -807,6 +835,7 @@ SELECT id, username, role,
       String username,
       String role,
       Optional<String> usernameOfClonee,
+      boolean kooptianEnabled,
       UUID requestId,
       Instant created,
       HostfullyCredentials credentials,
@@ -2090,6 +2119,7 @@ SELECT e.id,
   k.username as k_username,
   k.role as k_role,
   k.test__username_of_kooptian_whose_vendor_data_to_clone as k_username_of_clonee,
+  k.enabled,
   rrh.cumulative_acks
 FROM invoice_email e
 INNER JOIN invoice i on e.invoice_id = i.id

@@ -52,7 +52,8 @@ final class InvoiceEmailSender {
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),
-            new Kooptian(UUID.randomUUID(), "info@booknola.com", "kooptian", Optional.empty()),
+            new Kooptian(
+                UUID.randomUUID(), "info@booknola.com", "kooptian", Optional.empty(), true),
             new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
             Env.TEST,
             InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
@@ -60,7 +61,9 @@ final class InvoiceEmailSender {
     Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(InvoiceEmailSender.class).send(email);
   }
 
-  /** @throws AddressException if the recipient email is invalid */
+  /**
+   * @throws AddressException if the recipient email is invalid
+   */
   public void send(InvoiceEmail email) throws AddressException {
     if (config.password().isEmpty()) {
       logger.atInfo().log("not sending email because no credentials provided: %s", email);

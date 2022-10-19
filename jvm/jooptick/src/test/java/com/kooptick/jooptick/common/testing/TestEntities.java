@@ -47,9 +47,9 @@ public final class TestEntities {
   public static final UUID UUID_21 = new UUID(21, 1);
 
   public static final Kooptian SOMEBODY =
-      new Kooptian(UUID_0, "somebody", "kooptian", Optional.empty());
+      new Kooptian(UUID_0, "somebody", "kooptian", Optional.empty(), true);
   public static final Kooptian SOMEBODY_ELSE =
-      new Kooptian(UUID_1, "somebody_else", "kooptian", Optional.empty());
+      new Kooptian(UUID_1, "somebody_else", "kooptian", Optional.empty(), true);
 
   public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");

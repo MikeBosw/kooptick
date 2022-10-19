@@ -180,7 +180,7 @@ Content-Disposition: attachment; filename=%s
         Optional.empty(),
         Optional.empty(),
         Optional.empty(),
-        new Kooptian(UUID_1, "info@booknola.com", "kooptian", Optional.empty()),
+        new Kooptian(UUID_1, "info@booknola.com", "kooptian", Optional.empty(), true),
         new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
         Env.TEST,
         InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
