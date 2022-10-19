@@ -1,4 +1,6 @@
 FROM openjdk:18-slim
+RUN apt-get update
+RUN apt-get install -y curl telnet
 WORKDIR /usr/src/app
 COPY fooptick.jar /usr/src/app
 COPY docker-entrypoint.sh /usr/src/app
