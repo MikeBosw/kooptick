@@ -50,8 +50,8 @@ public final class JooptickIgniteStripe {
         .collect(toImmutableSet());
   }
 
+  // for testing purposes
   public static void main(String[] args) throws IOException {
-    // for testing purposes
     Flags.initFlagz(args);
     Injector injector = Modules.injector(EnvFlagz.env(), App.JOOPTICK);
     injector.getInstance(WallClock.class);
