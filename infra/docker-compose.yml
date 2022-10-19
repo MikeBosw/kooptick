@@ -128,5 +128,8 @@ networks:
   default:
   ktlb__hasura:
   kltb__fooptick:
+    internal: true
   fooptick__ktdb_rate_limited:
+    internal: true
   isolated:
+    internal: true
