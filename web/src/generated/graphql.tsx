@@ -11571,8 +11571,6 @@ export type KooptianRevisionBoolExp = {
 export enum KooptianRevisionConstraint {
   /** unique or primary key constraint */
   KooptianRevisionPkey = "kooptian_revision_pkey",
-  /** unique or primary key constraint */
-  KooptianRevisionStripeCustomerIdKey = "kooptian_revision_stripe_customer_id_key",
 }
 
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
