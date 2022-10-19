@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.ignite;
+package com.kooptick.jooptick.ignite.imports;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
@@ -11,7 +11,7 @@ import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpAttempt.Request;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
-import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
+import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.Ktdb.DbOfKooptian;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -26,21 +26,21 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-final class AttemptStateMachine {
+final class ImportStateMachine {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;
-  private final AttemptIgnition ignition;
+  private final ImportIgnition ignition;
   private final EventBus bus;
-  private final AttemptLimits limits;
+  private final ImportLimits limits;
   private final ConcurrentMap<Request, Outcome> outcomeByRequest = Maps.newConcurrentMap();
   private final AtomicReference<Thread> ownerThread = new AtomicReference<>();
   private final AtomicBoolean initStarted = new AtomicBoolean();
   private volatile boolean initComplete;
 
   @Inject
-  AttemptStateMachine(
-      Ktdb ktdb, WallClock clock, AttemptIgnition ignition, EventBus bus, AttemptLimits limits) {
+  ImportStateMachine(
+          Ktdb ktdb, WallClock clock, ImportIgnition ignition, EventBus bus, ImportLimits limits) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.ignition = ignition;
@@ -253,7 +253,7 @@ final class AttemptStateMachine {
   }
 
   private Work igniteOrReject(DbOfKooptian db, ImpAttempt attempt) {
-    AttemptLimits.Rejection rejection = getRateLimitRejection(attempt);
+    ImportLimits.Rejection rejection = getRateLimitRejection(attempt);
     if (rejection.isPresent()) {
       logger.atInfo().log("will not start attempt because %s: %s", rejection.remarkLog(), attempt);
       Instant now = clock.rightNow();
@@ -279,7 +279,7 @@ final class AttemptStateMachine {
     return Work.NO_WORK_RIGHT_NOW;
   }
 
-  private AttemptLimits.Rejection getRateLimitRejection(ImpAttempt attempt) {
+  private ImportLimits.Rejection getRateLimitRejection(ImpAttempt attempt) {
     return limits.canAttempt(
         ktdb.getImpAttemptHistory(attempt.request().kooptian(), attempt.request().vendor()).acks());
   }

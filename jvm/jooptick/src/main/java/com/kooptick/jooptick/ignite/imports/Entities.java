@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.ignite;
+package com.kooptick.jooptick.ignite.imports;
 
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.worthworth.scaffold.entity.event.EventBusEvent;

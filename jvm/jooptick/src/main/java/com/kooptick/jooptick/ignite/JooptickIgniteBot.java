@@ -3,6 +3,7 @@ package com.kooptick.jooptick.ignite;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.ignite.alert.JooptickIgniteAlerts;
 import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
+import com.kooptick.jooptick.ignite.imports.JooptickIgniteImports;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import javax.inject.Inject;
 import javax.inject.Singleton;

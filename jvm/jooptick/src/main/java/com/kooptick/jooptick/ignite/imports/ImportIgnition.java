@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.ignite;
+package com.kooptick.jooptick.ignite.imports;
 
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
@@ -15,13 +15,13 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-final class AttemptIgnition {
+final class ImportIgnition {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ExecutorService httpExecutor;
   private final JooptickHttpClient jooptick;
 
   @Inject
-  AttemptIgnition(JooptickHttpClient jooptick) {
+  ImportIgnition(JooptickHttpClient jooptick) {
     this.jooptick = jooptick;
     httpExecutor = Executors.newCachedThreadPool();
   }

@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.ignite;
+package com.kooptick.jooptick.ignite.imports;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
@@ -10,7 +10,7 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
-import com.kooptick.jooptick.ignite.Entities.AttemptNeedsAttention;
+import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.Env;
@@ -69,7 +69,7 @@ public final class JooptickIgniteImports {
   private final WallClock clock;
   private final GcpAuth gcpAuth;
   private final JooptickHttpClient jooptickClient;
-  private final AttemptStateMachine stateMachine;
+  private final ImportStateMachine stateMachine;
   private final LinkedBlockingDeque<ImpAttempt.Request> needsAttention;
   private final Shutdown shutdown;
   private final EventBus bus;
@@ -82,7 +82,7 @@ public final class JooptickIgniteImports {
       WallClock clock,
       GcpAuth gcpAuth,
       JooptickHttpClient jooptickClient,
-      AttemptStateMachine stateMachine,
+      ImportStateMachine stateMachine,
       Shutdown shutdown,
       EventBus bus,
       Env env) {

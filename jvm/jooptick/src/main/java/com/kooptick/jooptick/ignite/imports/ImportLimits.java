@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.ignite;
+package com.kooptick.jooptick.ignite.imports;
 
 import static com.google.common.base.Preconditions.checkState;
 
@@ -13,7 +13,7 @@ import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
 @Singleton
-class AttemptLimits {
+class ImportLimits {
   enum Rejection {
     NONE(),
     TOO_MANY_IN_24H("Too many refreshes in the past day."),
@@ -61,7 +61,7 @@ class AttemptLimits {
   private final WallClock clock;
 
   @Inject
-  AttemptLimits(WallClock clock) {
+  ImportLimits(WallClock clock) {
     this.clock = clock;
   }
 
