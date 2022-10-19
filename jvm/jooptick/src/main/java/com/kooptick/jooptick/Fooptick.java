@@ -38,7 +38,7 @@ public final class Fooptick extends ServerMain {
   }
 
   public static void main(String[] args) throws Exception {
-    ServerMain.run(args, Fooptick.class, App.FOOPTICK);
+    ServerMain.run(args, Fooptick.class, App.valueOf(System.getenv("APP")));
   }
 
   @Override

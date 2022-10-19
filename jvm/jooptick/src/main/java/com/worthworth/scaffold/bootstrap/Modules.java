@@ -12,7 +12,8 @@ import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
-import com.kooptick.jooptick.fooptick.endpoint.FooptickHttpModule;
+import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedHttpModule;
+import com.kooptick.jooptick.fooptick.endpoint.FooptickNettedHttpModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
@@ -86,8 +87,10 @@ public final class Modules {
       throw new IllegalStateException("cannot use simulated Hostfully in " + env);
     }
     Module endpointModule;
-    if (app == App.FOOPTICK) {
-      endpointModule = new FooptickHttpModule();
+    if (app == App.FOOPTICK_NETTED) {
+      endpointModule = new FooptickNettedHttpModule();
+    } else if (app == App.FOOPTICK_HOOKED) {
+      endpointModule = new FooptickHookedHttpModule();
     } else if (app == App.JOOPTICK && !JooptickFlagz.IGNITE.get()) {
       endpointModule = new JooptickHttpModule();
     } else {

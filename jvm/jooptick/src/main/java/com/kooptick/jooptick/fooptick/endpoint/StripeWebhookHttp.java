@@ -7,7 +7,9 @@ import com.google.gson.JsonSyntaxException;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.stripe.exception.SignatureVerificationException;
-import com.stripe.model.*;
+import com.stripe.model.Event;
+import com.stripe.model.EventDataObjectDeserializer;
+import com.stripe.model.StripeObject;
 import com.stripe.net.Webhook;
 import com.worthworth.scaffold.common.http.server.Endpoint;
 import com.worthworth.scaffold.common.http.server.Verb;
@@ -20,7 +22,7 @@ import javax.ws.rs.core.MediaType;
 import spark.Request;
 import spark.Response;
 
-@Path("stripe/webhooks")
+@Path("stripe")
 public class StripeWebhookHttp implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
   private final Keychain keychain;
@@ -28,6 +30,11 @@ public class StripeWebhookHttp implements Endpoint {
   @Inject
   StripeWebhookHttp(Keychain keychain) {
     this.keychain = keychain;
+    assertWebhookKey(keychain);
+  }
+
+  private static void assertWebhookKey(Keychain keychain) {
+    keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
   }
 
   @Override

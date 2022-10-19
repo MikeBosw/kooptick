@@ -1,0 +1,23 @@
+package com.kooptick.jooptick.fooptick.endpoint;
+
+import com.google.common.collect.ImmutableSet;
+import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.worthworth.scaffold.common.http.server.HttpServerConfig;
+import com.worthworth.scaffold.endpoint.echo.EchoHttp;
+
+/**
+ * This Fooptick forwards PDF generation work to that one free service I found online. That's why it
+ * has network access - including to the DB, unfortunately. It <b>has no DB credentials</b>, though.
+ */
+public final class FooptickNettedHttpModule extends AbstractModule {
+  @Provides
+  HttpServerConfig provideConfig(EchoHttp echo, PdfHttp pdf) {
+    /*
+     * Depending on which Fooptick instance this is, either PdfHttp will be useless or
+     * StripeWebhookHttp will be useless. PdfHttp because the internet is blocked, or
+     * StripeWebhookHttp because the DB is unavailable and there's no webhook key.
+     */
+    return new HttpServerConfig(ImmutableSet.of(echo, pdf));
+  }
+}
