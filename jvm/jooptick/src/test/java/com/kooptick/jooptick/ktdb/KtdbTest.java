@@ -5,6 +5,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth8.assertThat;
+import static com.kooptick.jooptick.common.testing.TestEntities.STRIPE_CUSTOMER_ALT;
 import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
 
 import com.google.common.collect.ImmutableList;
@@ -14,11 +15,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.TestEntities;
-import com.kooptick.jooptick.entity.Booking;
-import com.kooptick.jooptick.entity.Client;
-import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.TimeZoneLatLng;
-import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.*;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
@@ -27,12 +24,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpSpec;
-import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
-import com.kooptick.jooptick.entity.imp.ImpState;
-import com.kooptick.jooptick.entity.imp.ImpStatus;
-import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -937,7 +929,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   }
 
   @Test
-  void getKooptian__kooptianDisabled__success() {
+  void getKooptian_kooptianDisabled_success() {
     k2db.insertAttemptRequestUnlessPresent(TestEntities.REFRESH_REQUEST_2);
     jdbi.useHandle(
         h ->
@@ -1111,6 +1103,29 @@ UPDATE kooptian SET enabled = FALSE;
   }
 
   @Test
+  void updateStripeCustomerIfAbsent_absent_success() {
+    Optional<StripeCustomer> stateBefore = k1db.getStripeCustomer();
+    assertThat(stateBefore).isEmpty();
+
+    k1db.setStripeCustomerIfAbsent(TestEntities.STRIPE_CUSTOMER_ALT);
+    Optional<StripeCustomer> stateAfter = k1db.getStripeCustomer();
+
+    assertThat(stateAfter).hasValue(TestEntities.STRIPE_CUSTOMER_ALT);
+  }
+
+  @Test
+  void updateStripeCustomerIfAbsent_present_success() {
+    assertThat(TestEntities.STRIPE_CUSTOMER).isNotEqualTo(STRIPE_CUSTOMER_ALT);
+    Optional<StripeCustomer> stateBefore = k2db.getStripeCustomer();
+    assertThat(stateBefore).hasValue(TestEntities.STRIPE_CUSTOMER);
+
+    k2db.setStripeCustomerIfAbsent(TestEntities.STRIPE_CUSTOMER_ALT);
+    Optional<StripeCustomer> stateAfter = k2db.getStripeCustomer();
+
+    assertThat(stateAfter).hasValue(TestEntities.STRIPE_CUSTOMER);
+  }
+
+  @Test
   void getStripeCustomer_present_success() {
     Optional<StripeCustomer> result = k2db.getStripeCustomer();
 
@@ -1137,9 +1152,21 @@ UPDATE kooptian SET enabled = FALSE;
       return;
     }
     jdbi.useHandle(
-        h -> h.useTransaction(t -> t.createUpdate("""
-UPDATE kooptian SET enabled = TRUE;
-""")));
+        h ->
+            h.useTransaction(
+                t -> t.createUpdate("""
+UPDATE kooptian SET enabled = TRUE
+""").execute()));
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t ->
+                    t.createUpdate(
+                            """
+UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
+""")
+                        .bind("kooptian_id", TestEntities.SOMEBODY.id())
+                        .execute()));
     jdbi.useHandle(
         handle ->
             KtdbTestSupport.TABLES_TO_NUKE.forEach(

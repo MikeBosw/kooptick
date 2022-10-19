@@ -30,6 +30,7 @@ import com.kooptick.jooptick.entity.imp.ImpSpecId;
 import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.worthworth.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -50,10 +51,7 @@ public final class TestEntities {
       new Kooptian(UUID_0, "somebody", "kooptian", Optional.empty(), true);
   public static final Kooptian SOMEBODY_ELSE =
       new Kooptian(UUID_1, "somebody_else", "kooptian", Optional.empty(), true);
-
   public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
-  public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
-
   public static final ImpSpec IMPORT_SPEC_1 =
       new ImpSpec(
           new ImpSpecId(UUID_20),
@@ -61,15 +59,6 @@ public final class TestEntities {
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(TestEntities.HOSTFULLY_API_KEY));
-
-  public static final ImpSpec IMPORT_SPEC_2 =
-      new ImpSpec(
-          new ImpSpecId(UUID_21),
-          Instant.EPOCH,
-          TestEntities.SOMEBODY_ELSE,
-          Vendor.HOSTFULLY,
-          Optional.of(TestEntities.HOSTFULLY_API_KEY_2));
-
   public static final ImpAttempt.Request REFRESH_REQUEST =
       new ImpAttempt.Request(
           new ImpAttempt.RequestId(TestEntities.UUID_0),
@@ -77,7 +66,14 @@ public final class TestEntities {
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY),
           ImpAttempt.Origin.KOOPTIAN);
-
+  public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
+  public static final ImpSpec IMPORT_SPEC_2 =
+      new ImpSpec(
+          new ImpSpecId(UUID_21),
+          Instant.EPOCH,
+          TestEntities.SOMEBODY_ELSE,
+          Vendor.HOSTFULLY,
+          Optional.of(TestEntities.HOSTFULLY_API_KEY_2));
   public static final ImpAttempt.Request REFRESH_REQUEST_2 =
       new ImpAttempt.Request(
           new ImpAttempt.RequestId(TestEntities.UUID_1),
@@ -85,7 +81,6 @@ public final class TestEntities {
           Vendor.HOSTFULLY,
           Optional.of(HOSTFULLY_API_KEY_2),
           ImpAttempt.Origin.KOOPTIAN);
-
   public static final Client CLIENT =
       new Client(
           UUID_0,
@@ -95,7 +90,6 @@ public final class TestEntities {
           "",
           "",
           Optional.of(new BigDecimal("0.2")));
-
   public static final Client CLIENT_ALT =
       new Client(
           UUID_1,
@@ -105,9 +99,7 @@ public final class TestEntities {
           "",
           "",
           Optional.of(new BigDecimal("0.15")));
-
   public static final ZoneId TIME_ZONE = ZoneId.of("America/Chicago");
-
   public static final Realty REALTY =
       new Realty(
           UUID_0,
@@ -120,7 +112,6 @@ public final class TestEntities {
           Optional.of(TIME_ZONE),
           Optional.of(125),
           false);
-
   public static final Realty REALTY_WITH_ALT_OWNER =
       new Realty(
           UUID_0,
@@ -133,7 +124,6 @@ public final class TestEntities {
           Optional.of(TIME_ZONE),
           Optional.of(125),
           false);
-
   public static final Booking BOOKING =
       new Booking(
           UUID_0,
@@ -166,6 +156,8 @@ public final class TestEntities {
           Optional.empty());
 
   public static final String STRIPE_CUSTOMER_ID = "xyz_stripe_id";
+  public static final StripeCustomer STRIPE_CUSTOMER = new StripeCustomer(STRIPE_CUSTOMER_ID);
+  public static final StripeCustomer STRIPE_CUSTOMER_ALT = new StripeCustomer("xyz_stripe_alt_id");
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();
