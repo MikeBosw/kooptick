@@ -70,8 +70,8 @@ services:
         max-file: "4"
     networks:
       - ktlb__hasura
-      - kltb__fooptick
-      - kltb__fooptick__isolated
+      - ktlb__fooptick
+      - ktlb__fooptick__isolated
   jooptick-build:
     build:
       context: ../jvm/jooptick/docker/build
@@ -128,7 +128,7 @@ services:
         max-size: "256m"
         max-file: "4"
     networks:
-      - kltb__fooptick__isolated
+      - ktlb__fooptick__isolated
       - fooptick__ktdb_rate_limited
   fooptick:
     build:
@@ -144,13 +144,13 @@ services:
         max-size: "256m"
         max-file: "4"
     networks:
-      - kltb__fooptick
+      - ktlb__fooptick
 
 networks:
   default:
   ktlb__hasura:
-  kltb__fooptick:
-  kltb__fooptick__isolated:
+  ktlb__fooptick:
+  ktlb__fooptick__isolated:
     internal: true
   fooptick__ktdb_rate_limited:
     internal: true
