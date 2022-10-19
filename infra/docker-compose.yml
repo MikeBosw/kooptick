@@ -101,6 +101,8 @@ services:
     networks:
       - default
   ktdb-rate-limited:
+    ports:
+      - "5555:5432"
     build:
       context: ./ktdb-rate-limited/docker
     networks:
@@ -111,6 +113,8 @@ services:
       context: ../jvm/jooptick/docker/run-fooptick
     environment:
       ENV: ${ENV}
+    ports:
+      - "8181:8181"
     restart: unless-stopped
     logging:
       options:
