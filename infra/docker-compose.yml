@@ -119,6 +119,7 @@ services:
     environment:
       ENV: ${ENV}
       APP: FOOPTICK_HOOKED
+      STRIPE_WEBHOOK_KEY: ${STRIPE_WEBHOOK_KEY}
     ports:
       - "8182:8181"
     restart: unless-stopped
