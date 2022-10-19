@@ -8,11 +8,13 @@ services:
       - ${EXPOSED_KTDB_PORT}:5432
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
-  ktdb-proxy:
+    networks:
+      - default
+  ktdb-ssh-proxy:
     ports:
       - "5432:5432"
     build:
-      context: ./proxy
+      context: ./ssh-proxy
       dockerfile: Dockerfile
     volumes:
       - ${HOME}/.ssh:/home/src/app/ssh:ro
@@ -23,7 +25,8 @@ services:
       ENDPOINT_PORT: 5432
       ENDPOINT_HOST: ${DB_HOST}
     networks:
-      default:
+      # left isolated as a security precaution. change from "isolated" to "default" to make use of the ssh proxy.
+      isolated:
         aliases:
           - ktdb
   hasura:
@@ -47,6 +50,9 @@ services:
       options:
         max-size: "256m"
         max-file: "4"
+    networks:
+      - default
+      - ktlb__hasura
   ktlb:
     build:
       context: ./ktlb/docker
@@ -62,6 +68,9 @@ services:
       options:
         max-size: "128m"
         max-file: "4"
+    networks:
+      - ktlb__hasura
+      - kltb__fooptick
   jooptick-build:
     build:
       context: ../jvm/jooptick/docker/build
@@ -71,6 +80,8 @@ services:
     volumes:
       - ~/.m2:/root/.m2
       - ../jvm/jooptick/docker/build/app:/usr/src/app
+    networks:
+      - default
   jooptick:
     build:
       context: ../jvm/jooptick/docker/run
@@ -87,15 +98,31 @@ services:
       options:
         max-size: "512m"
         max-file: "4"
+    networks:
+      - default
+  ktdb-rate-limited:
+    build:
+      context: ./ktdb-rate-limited/docker
+    networks:
+      - default
+      - fooptick__ktdb_rate_limited
   fooptick:
     build:
       context: ../jvm/jooptick/docker/run-fooptick
     environment:
       ENV: ${ENV}
-    ports:
-      - "8181:8181"
     restart: unless-stopped
     logging:
       options:
         max-size: "256m"
         max-file: "4"
+    networks:
+      - kltb__fooptick
+      - fooptick__ktdb_rate_limited
+
+networks:
+  default:
+  ktlb__hasura:
+  kltb__fooptick:
+  fooptick__ktdb_rate_limited:
+  isolated:

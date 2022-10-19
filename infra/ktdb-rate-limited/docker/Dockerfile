@@ -1,0 +1,2 @@
+FROM nginx:mainline-alpine
+COPY config/nginx.conf /etc/nginx/nginx.conf
