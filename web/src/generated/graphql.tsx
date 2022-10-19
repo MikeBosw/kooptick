@@ -10593,6 +10593,7 @@ export type Kooptian = {
   /** An aggregate relationship */
   readonly clients_aggregate: ClientAggregate
   readonly created_ts: Scalars["timestamptz"]
+  readonly enabled: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An array relationship */
   readonly import_requests: ReadonlyArray<ImportRequest>
@@ -10924,6 +10925,7 @@ export type KooptianBoolExp = {
   readonly booking_valuations?: Maybe<BookingValuationBoolExp>
   readonly clients?: Maybe<ClientBoolExp>
   readonly created_ts?: Maybe<TimestamptzComparisonExp>
+  readonly enabled?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly import_requests?: Maybe<ImportRequestBoolExp>
   readonly invoice_valuation_revisions?: Maybe<InvoiceValuationRevisionBoolExp>
@@ -11360,6 +11362,7 @@ export type KooptianInsertInput = {
   readonly booking_valuations?: Maybe<BookingValuationArrRelInsertInput>
   readonly clients?: Maybe<ClientArrRelInsertInput>
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly enabled?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly import_requests?: Maybe<ImportRequestArrRelInsertInput>
   readonly invoice_valuation_revisions?: Maybe<InvoiceValuationRevisionArrRelInsertInput>
@@ -11429,6 +11432,7 @@ export type KooptianOrderBy = {
   readonly booking_valuations_aggregate?: Maybe<BookingValuationAggregateOrderBy>
   readonly clients_aggregate?: Maybe<ClientAggregateOrderBy>
   readonly created_ts?: Maybe<OrderBy>
+  readonly enabled?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly import_requests_aggregate?: Maybe<ImportRequestAggregateOrderBy>
   readonly invoice_valuation_revisions_aggregate?: Maybe<InvoiceValuationRevisionAggregateOrderBy>
@@ -11458,6 +11462,7 @@ export type KooptianPrependInput = {
 export type KooptianRevision = {
   readonly __typename?: "kooptian_revision"
   readonly created_ts: Scalars["timestamptz"]
+  readonly enabled: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
@@ -11549,6 +11554,7 @@ export type KooptianRevisionBoolExp = {
   readonly _not?: Maybe<KooptianRevisionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<KooptianRevisionBoolExp>>
   readonly created_ts?: Maybe<TimestamptzComparisonExp>
+  readonly enabled?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly prefs?: Maybe<JsonbComparisonExp>
@@ -11592,6 +11598,7 @@ export type KooptianRevisionIncInput = {
 /** input type for inserting data into table "kooptian_revision" */
 export type KooptianRevisionInsertInput = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly enabled?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly prefs?: Maybe<Scalars["jsonb"]>
@@ -11673,6 +11680,7 @@ export type KooptianRevisionOnConflict = {
 /** Ordering options when selecting data from "kooptian_revision". */
 export type KooptianRevisionOrderBy = {
   readonly created_ts?: Maybe<OrderBy>
+  readonly enabled?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly prefs?: Maybe<OrderBy>
@@ -11701,6 +11709,8 @@ export enum KooptianRevisionSelectColumn {
   /** column name */
   CreatedTs = "created_ts",
   /** column name */
+  Enabled = "enabled",
+  /** column name */
   Id = "id",
   /** column name */
   Prefs = "prefs",
@@ -11723,6 +11733,7 @@ export enum KooptianRevisionSelectColumn {
 /** input type for updating data in table "kooptian_revision" */
 export type KooptianRevisionSetInput = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly enabled?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly prefs?: Maybe<Scalars["jsonb"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -11783,6 +11794,8 @@ export enum KooptianRevisionUpdateColumn {
   /** column name */
   CreatedTs = "created_ts",
   /** column name */
+  Enabled = "enabled",
+  /** column name */
   Id = "id",
   /** column name */
   Prefs = "prefs",
@@ -11840,6 +11853,8 @@ export enum KooptianSelectColumn {
   /** column name */
   CreatedTs = "created_ts",
   /** column name */
+  Enabled = "enabled",
+  /** column name */
   Id = "id",
   /** column name */
   Prefs = "prefs",
@@ -11858,6 +11873,7 @@ export enum KooptianSelectColumn {
 /** input type for updating data in table "kooptian" */
 export type KooptianSetInput = {
   readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly enabled?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly prefs?: Maybe<Scalars["jsonb"]>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
@@ -11872,6 +11888,8 @@ export type KooptianSetInput = {
 export enum KooptianUpdateColumn {
   /** column name */
   CreatedTs = "created_ts",
+  /** column name */
+  Enabled = "enabled",
   /** column name */
   Id = "id",
   /** column name */
