@@ -117,6 +117,7 @@ public final class JooptickIgniteEmail {
             "%s emails are pending work", emails.size());
       }
       emails.stream()
+          .filter(e -> e.history().kooptian().enabled())
           .filter(
               e ->
                   e.email().whenAckedByIgnite().isEmpty()

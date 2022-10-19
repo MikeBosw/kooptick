@@ -43,6 +43,7 @@ public final class JooptickIgniteStripe {
 
   private Collection<Kooptian> pollUninitializedCustomers() {
     return ktdb.getStripeCustomers().entrySet().stream()
+        .filter(e -> e.getKey().enabled())
         .filter(e -> e.getValue().isEmpty())
         .filter(e -> Text.isEmail(e.getKey().username()))
         .map(Map.Entry::getKey)
@@ -50,6 +51,7 @@ public final class JooptickIgniteStripe {
   }
 
   public static void main(String[] args) throws IOException {
+    // for testing purposes
     Flags.initFlagz(args);
     Injector injector = Modules.injector(EnvFlagz.env(), App.JOOPTICK);
     injector.getInstance(WallClock.class);

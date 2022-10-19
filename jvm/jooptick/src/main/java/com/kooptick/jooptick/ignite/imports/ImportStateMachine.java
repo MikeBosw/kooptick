@@ -40,7 +40,7 @@ final class ImportStateMachine {
 
   @Inject
   ImportStateMachine(
-          Ktdb ktdb, WallClock clock, ImportIgnition ignition, EventBus bus, ImportLimits limits) {
+      Ktdb ktdb, WallClock clock, ImportIgnition ignition, EventBus bus, ImportLimits limits) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.ignition = ignition;
@@ -75,6 +75,7 @@ final class ImportStateMachine {
       }
     }
     ktdb.getImpAttempts().stream()
+        .filter(a -> a.request().kooptian().enabled())
         .filter(a -> a.state().whenEnded().isEmpty() || a.request().origin().isIgnite())
         .forEach(
             attempt -> {
