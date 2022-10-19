@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- update kooptian set enabled = true where username in ('mb@kooptick.com', 'ms@kooptick.com');
