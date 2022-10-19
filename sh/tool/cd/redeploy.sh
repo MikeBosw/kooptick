@@ -69,7 +69,7 @@ if [ "${FOOPTICK:-}" = "true" ]; then
   echo "deploying Fooptick"
   docker_compose kill fooptick
   docker_compose rm -f fooptick
-  docker_compose up --build -d fooptick
+  docker_compose up --build -d fooptick fooptick-isolated
 fi
 
 echo "${NEW_COMMIT}" > "${DEPLOY_COMMIT_PATH}"

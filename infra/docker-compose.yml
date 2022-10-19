@@ -71,6 +71,7 @@ services:
     networks:
       - ktlb__hasura
       - kltb__fooptick
+      - kltb__fooptick__isolated
   jooptick-build:
     build:
       context: ../jvm/jooptick/docker/build
@@ -112,6 +113,21 @@ services:
     networks:
       - default
       - fooptick__ktdb_rate_limited
+  fooptick-isolated:
+    build:
+      context: ../jvm/jooptick/docker/run-fooptick
+    environment:
+      ENV: ${ENV}
+    ports:
+      - "8182:8181"
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "256m"
+        max-file: "4"
+    networks:
+      - kltb__fooptick__isolated
+      - fooptick__ktdb_rate_limited
   fooptick:
     build:
       context: ../jvm/jooptick/docker/run-fooptick
@@ -126,12 +142,12 @@ services:
         max-file: "4"
     networks:
       - kltb__fooptick
-      - fooptick__ktdb_rate_limited
 
 networks:
   default:
   ktlb__hasura:
   kltb__fooptick:
+  kltb__fooptick__isolated:
     internal: true
   fooptick__ktdb_rate_limited:
     internal: true
