@@ -30,7 +30,7 @@ public final class JooptickIgniteEmail {
   private final Ktdb ktdb;
   private final WallClock clock;
   private final Shutdown shutdown;
-  private volatile boolean initialized = false;
+  private volatile boolean initialized;
 
   @Inject
   JooptickIgniteEmail(
@@ -47,7 +47,6 @@ public final class JooptickIgniteEmail {
 
   public void start() {
     init();
-    initialized = true;
     mutator.submit(this::runEmailServiceForever);
     requestPollExecutor.scheduleWithFixedDelay(this::pollForEmailRequests, 10, 5, TimeUnit.SECONDS);
     logger.atInfo().log("started email service");

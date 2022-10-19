@@ -73,5 +73,6 @@ public final class JooptickIgniteStripe {
       return;
     }
     loop.start();
+    logger.atInfo().log("started JooptickIgniteStripe");
   }
 }
