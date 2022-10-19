@@ -67,8 +67,8 @@ if [ "${FOOPTICK:-}" = "true" ]; then
   "${REPO}"/jvm/jooptick/docker/build.sh \
     mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick install
   echo "deploying Fooptick"
-  docker_compose kill fooptick
-  docker_compose rm -f fooptick
+  docker_compose kill fooptick fooptick-isolated
+  docker_compose rm -f fooptick fooptick-isolated
   docker_compose up --build -d fooptick fooptick-isolated
 fi
 
