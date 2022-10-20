@@ -10623,6 +10623,7 @@ export type Kooptian = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role: Scalars["String"]
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
@@ -10936,6 +10937,7 @@ export type KooptianBoolExp = {
   readonly realties?: Maybe<RealtyBoolExp>
   readonly role?: Maybe<StringComparisonExp>
   readonly stripe_customer_id?: Maybe<StringComparisonExp>
+  readonly subscription_status?: Maybe<StringComparisonExp>
   readonly test?: Maybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<StringComparisonExp>
   readonly username?: Maybe<StringComparisonExp>
@@ -11374,6 +11376,7 @@ export type KooptianInsertInput = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11387,6 +11390,7 @@ export type KooptianMaxFields = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11399,6 +11403,7 @@ export type KooptianMinFields = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11443,6 +11448,7 @@ export type KooptianOrderBy = {
   readonly realties_aggregate?: Maybe<RealtyAggregateOrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
+  readonly subscription_status?: Maybe<OrderBy>
   readonly test?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
@@ -11471,6 +11477,7 @@ export type KooptianRevision = {
   readonly revision_ts: Scalars["timestamptz"]
   readonly role: Scalars["String"]
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
@@ -11562,6 +11569,7 @@ export type KooptianRevisionBoolExp = {
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly role?: Maybe<StringComparisonExp>
   readonly stripe_customer_id?: Maybe<StringComparisonExp>
+  readonly subscription_status?: Maybe<StringComparisonExp>
   readonly test?: Maybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<StringComparisonExp>
   readonly username?: Maybe<StringComparisonExp>
@@ -11604,6 +11612,7 @@ export type KooptianRevisionInsertInput = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11618,6 +11627,7 @@ export type KooptianRevisionMaxFields = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11630,6 +11640,7 @@ export type KooptianRevisionMaxOrderBy = {
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
+  readonly subscription_status?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
 }
@@ -11643,6 +11654,7 @@ export type KooptianRevisionMinFields = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11655,6 +11667,7 @@ export type KooptianRevisionMinOrderBy = {
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
+  readonly subscription_status?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
 }
@@ -11686,6 +11699,7 @@ export type KooptianRevisionOrderBy = {
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
+  readonly subscription_status?: Maybe<OrderBy>
   readonly test?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
@@ -11721,6 +11735,8 @@ export enum KooptianRevisionSelectColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
   /** column name */
+  SubscriptionStatus = "subscription_status",
+  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11738,6 +11754,7 @@ export type KooptianRevisionSetInput = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11806,6 +11823,8 @@ export enum KooptianRevisionUpdateColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
   /** column name */
+  SubscriptionStatus = "subscription_status",
+  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11861,6 +11880,8 @@ export enum KooptianSelectColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
   /** column name */
+  SubscriptionStatus = "subscription_status",
+  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11877,6 +11898,7 @@ export type KooptianSetInput = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11896,6 +11918,8 @@ export enum KooptianUpdateColumn {
   Role = "role",
   /** column name */
   StripeCustomerId = "stripe_customer_id",
+  /** column name */
+  SubscriptionStatus = "subscription_status",
   /** column name */
   Test = "test",
   /** column name */
@@ -12047,6 +12071,10 @@ export type MutationRoot = {
   readonly delete_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** delete single row from the table: "req_rep_history" */
   readonly delete_req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** delete data from the table: "stripe_checkout_session" */
+  readonly delete_stripe_checkout_session?: Maybe<StripeCheckoutSessionMutationResponse>
+  /** delete single row from the table: "stripe_checkout_session" */
+  readonly delete_stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
   /** delete data from the table: "system_event" */
   readonly delete_system_event?: Maybe<SystemEventMutationResponse>
   /** delete single row from the table: "system_event" */
@@ -12207,6 +12235,10 @@ export type MutationRoot = {
   readonly insert_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** insert a single row into the table: "req_rep_history" */
   readonly insert_req_rep_history_one?: Maybe<ReqRepHistory>
+  /** insert data into the table: "stripe_checkout_session" */
+  readonly insert_stripe_checkout_session?: Maybe<StripeCheckoutSessionMutationResponse>
+  /** insert a single row into the table: "stripe_checkout_session" */
+  readonly insert_stripe_checkout_session_one?: Maybe<StripeCheckoutSession>
   /** insert data into the table: "system_event" */
   readonly insert_system_event?: Maybe<SystemEventMutationResponse>
   /** insert a single row into the table: "system_event" */
@@ -12369,6 +12401,10 @@ export type MutationRoot = {
   readonly update_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** update single row of the table: "req_rep_history" */
   readonly update_req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** update data of the table: "stripe_checkout_session" */
+  readonly update_stripe_checkout_session?: Maybe<StripeCheckoutSessionMutationResponse>
+  /** update single row of the table: "stripe_checkout_session" */
+  readonly update_stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
   /** update data of the table: "system_event" */
   readonly update_system_event?: Maybe<SystemEventMutationResponse>
   /** update single row of the table: "system_event" */
@@ -12744,6 +12780,16 @@ export type MutationRootDeleteReqRepHistoryArgs = {
 
 /** mutation root */
 export type MutationRootDeleteReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteStripeCheckoutSessionArgs = {
+  where: StripeCheckoutSessionBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteStripeCheckoutSessionByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -13200,6 +13246,18 @@ export type MutationRootInsertReqRepHistoryArgs = {
 export type MutationRootInsertReqRepHistoryOneArgs = {
   object: ReqRepHistoryInsertInput
   on_conflict?: Maybe<ReqRepHistoryOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertStripeCheckoutSessionArgs = {
+  objects: ReadonlyArray<StripeCheckoutSessionInsertInput>
+  on_conflict?: Maybe<StripeCheckoutSessionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertStripeCheckoutSessionOneArgs = {
+  object: StripeCheckoutSessionInsertInput
+  on_conflict?: Maybe<StripeCheckoutSessionOnConflict>
 }
 
 /** mutation root */
@@ -13947,6 +14005,18 @@ export type MutationRootUpdateReqRepHistoryByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateStripeCheckoutSessionArgs = {
+  _set?: Maybe<StripeCheckoutSessionSetInput>
+  where: StripeCheckoutSessionBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateStripeCheckoutSessionByPkArgs = {
+  _set?: Maybe<StripeCheckoutSessionSetInput>
+  pk_columns: StripeCheckoutSessionPkColumnsInput
+}
+
+/** mutation root */
 export type MutationRootUpdateSystemEventArgs = {
   _append?: Maybe<SystemEventAppendInput>
   _delete_at_path?: Maybe<SystemEventDeleteAtPathInput>
@@ -14277,6 +14347,12 @@ export type QueryRoot = {
   readonly req_rep_history_aggregate: ReqRepHistoryAggregate
   /** fetch data from the table: "req_rep_history" using primary key columns */
   readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** fetch data from the table: "stripe_checkout_session" */
+  readonly stripe_checkout_session: ReadonlyArray<StripeCheckoutSession>
+  /** fetch aggregated fields from the table: "stripe_checkout_session" */
+  readonly stripe_checkout_session_aggregate: StripeCheckoutSessionAggregate
+  /** fetch data from the table: "stripe_checkout_session" using primary key columns */
+  readonly stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
   /** fetch data from the table: "system_event" */
   readonly system_event: ReadonlyArray<SystemEvent>
   /** fetch aggregated fields from the table: "system_event" */
@@ -15000,6 +15076,26 @@ export type QueryRootReqRepHistoryAggregateArgs = {
 }
 
 export type QueryRootReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+export type QueryRootStripeCheckoutSessionArgs = {
+  distinct_on?: Maybe<ReadonlyArray<StripeCheckoutSessionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<StripeCheckoutSessionOrderBy>>
+  where?: Maybe<StripeCheckoutSessionBoolExp>
+}
+
+export type QueryRootStripeCheckoutSessionAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<StripeCheckoutSessionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<StripeCheckoutSessionOrderBy>>
+  where?: Maybe<StripeCheckoutSessionBoolExp>
+}
+
+export type QueryRootStripeCheckoutSessionByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -16456,6 +16552,174 @@ export enum ReqRepHistoryUpdateColumn {
   KooptianId = "kooptian_id",
 }
 
+/**
+ * Stripe checkout sessions created by Jooptick on behalf of Kooptians.
+ *
+ *
+ * columns and relationships of "stripe_checkout_session"
+ */
+export type StripeCheckoutSession = {
+  readonly __typename?: "stripe_checkout_session"
+  readonly checkout_url: Scalars["String"]
+  readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly kooptian: Kooptian
+  readonly kooptian_id: Scalars["uuid"]
+  readonly stripe_id: Scalars["String"]
+  readonly when_created: Scalars["timestamptz"]
+  readonly when_expired: Scalars["timestamptz"]
+}
+
+/** aggregated selection of "stripe_checkout_session" */
+export type StripeCheckoutSessionAggregate = {
+  readonly __typename?: "stripe_checkout_session_aggregate"
+  readonly aggregate?: Maybe<StripeCheckoutSessionAggregateFields>
+  readonly nodes: ReadonlyArray<StripeCheckoutSession>
+}
+
+/** aggregate fields of "stripe_checkout_session" */
+export type StripeCheckoutSessionAggregateFields = {
+  readonly __typename?: "stripe_checkout_session_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<StripeCheckoutSessionMaxFields>
+  readonly min?: Maybe<StripeCheckoutSessionMinFields>
+}
+
+/** aggregate fields of "stripe_checkout_session" */
+export type StripeCheckoutSessionAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<StripeCheckoutSessionSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** Boolean expression to filter rows from the table "stripe_checkout_session". All fields are combined with a logical 'AND'. */
+export type StripeCheckoutSessionBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<StripeCheckoutSessionBoolExp>>
+  readonly _not?: Maybe<StripeCheckoutSessionBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<StripeCheckoutSessionBoolExp>>
+  readonly checkout_url?: Maybe<StringComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly stripe_id?: Maybe<StringComparisonExp>
+  readonly when_created?: Maybe<TimestamptzComparisonExp>
+  readonly when_expired?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "stripe_checkout_session" */
+export enum StripeCheckoutSessionConstraint {
+  /** unique or primary key constraint */
+  StripeCheckoutSessionPkey = "stripe_checkout_session_pkey",
+  /** unique or primary key constraint */
+  StripeCheckoutSessionStripeIdKey = "stripe_checkout_session_stripe_id_key",
+}
+
+/** input type for inserting data into table "stripe_checkout_session" */
+export type StripeCheckoutSessionInsertInput = {
+  readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expired?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type StripeCheckoutSessionMaxFields = {
+  readonly __typename?: "stripe_checkout_session_max_fields"
+  readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expired?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type StripeCheckoutSessionMinFields = {
+  readonly __typename?: "stripe_checkout_session_min_fields"
+  readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expired?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "stripe_checkout_session" */
+export type StripeCheckoutSessionMutationResponse = {
+  readonly __typename?: "stripe_checkout_session_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<StripeCheckoutSession>
+}
+
+/** on conflict condition type for table "stripe_checkout_session" */
+export type StripeCheckoutSessionOnConflict = {
+  readonly constraint: StripeCheckoutSessionConstraint
+  readonly update_columns?: ReadonlyArray<StripeCheckoutSessionUpdateColumn>
+  readonly where?: Maybe<StripeCheckoutSessionBoolExp>
+}
+
+/** Ordering options when selecting data from "stripe_checkout_session". */
+export type StripeCheckoutSessionOrderBy = {
+  readonly checkout_url?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly stripe_id?: Maybe<OrderBy>
+  readonly when_created?: Maybe<OrderBy>
+  readonly when_expired?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: stripe_checkout_session */
+export type StripeCheckoutSessionPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** select columns of table "stripe_checkout_session" */
+export enum StripeCheckoutSessionSelectColumn {
+  /** column name */
+  CheckoutUrl = "checkout_url",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  StripeId = "stripe_id",
+  /** column name */
+  WhenCreated = "when_created",
+  /** column name */
+  WhenExpired = "when_expired",
+}
+
+/** input type for updating data in table "stripe_checkout_session" */
+export type StripeCheckoutSessionSetInput = {
+  readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expired?: Maybe<Scalars["timestamptz"]>
+}
+
+/** update columns of table "stripe_checkout_session" */
+export enum StripeCheckoutSessionUpdateColumn {
+  /** column name */
+  CheckoutUrl = "checkout_url",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  StripeId = "stripe_id",
+  /** column name */
+  WhenCreated = "when_created",
+  /** column name */
+  WhenExpired = "when_expired",
+}
+
 export type SubscriptionRoot = {
   readonly __typename?: "subscription_root"
   /** fetch data from the table: "activity" */
@@ -16662,6 +16926,12 @@ export type SubscriptionRoot = {
   readonly req_rep_history_aggregate: ReqRepHistoryAggregate
   /** fetch data from the table: "req_rep_history" using primary key columns */
   readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** fetch data from the table: "stripe_checkout_session" */
+  readonly stripe_checkout_session: ReadonlyArray<StripeCheckoutSession>
+  /** fetch aggregated fields from the table: "stripe_checkout_session" */
+  readonly stripe_checkout_session_aggregate: StripeCheckoutSessionAggregate
+  /** fetch data from the table: "stripe_checkout_session" using primary key columns */
+  readonly stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
   /** fetch data from the table: "system_event" */
   readonly system_event: ReadonlyArray<SystemEvent>
   /** fetch aggregated fields from the table: "system_event" */
@@ -17385,6 +17655,26 @@ export type SubscriptionRootReqRepHistoryAggregateArgs = {
 }
 
 export type SubscriptionRootReqRepHistoryByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+export type SubscriptionRootStripeCheckoutSessionArgs = {
+  distinct_on?: Maybe<ReadonlyArray<StripeCheckoutSessionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<StripeCheckoutSessionOrderBy>>
+  where?: Maybe<StripeCheckoutSessionBoolExp>
+}
+
+export type SubscriptionRootStripeCheckoutSessionAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<StripeCheckoutSessionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<StripeCheckoutSessionOrderBy>>
+  where?: Maybe<StripeCheckoutSessionBoolExp>
+}
+
+export type SubscriptionRootStripeCheckoutSessionByPkArgs = {
   id: Scalars["uuid"]
 }
 

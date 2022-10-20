@@ -1736,6 +1736,27 @@
     name: req_rep_history
 - table:
     schema: public
+    name: stripe_checkout_session
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - stripe_id
+          - when_created
+          - when_expired
+          - kooptian_id
+          - checkout_url
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+- table:
+    schema: public
     name: system_event
 - table:
     schema: public
@@ -1794,5 +1815,5 @@
           - when_persisted
         filter:
           kooptian:
-            id:
+            username:
               _eq: X-Hasura-User-Id
