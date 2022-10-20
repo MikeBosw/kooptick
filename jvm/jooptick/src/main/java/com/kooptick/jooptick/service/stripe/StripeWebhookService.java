@@ -1,0 +1,63 @@
+package com.kooptick.jooptick.service.stripe;
+
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
+import com.google.common.flogger.FluentLogger;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import com.kooptick.jooptick.entity.stripe.StripeEvent;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.stripe.model.Event;
+import com.stripe.model.StripeObject;
+import com.worthworth.scaffold.common.id.UuidSource;
+import java.time.Instant;
+import java.util.Optional;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+@Singleton
+public final class StripeWebhookService {
+  private static final FluentLogger logger = forEnclosingClass();
+  private final UuidSource uuids;
+  private final Ktdb ktdb;
+
+  @Inject
+  StripeWebhookService(UuidSource uuids, Ktdb ktdb) {
+    this.uuids = uuids;
+    this.ktdb = ktdb;
+  }
+
+  /**
+   * Handles a parsed Stripe event and stores it in the database.
+   *
+   * @param event The Stripe event.
+   * @param object The parsed payload of the Stripe event.
+   */
+  public void onStripeEvent(Event event, StripeObject object) {
+    logger.atInfo().log("received Stripe event JSON is: \n%s", event.toJson());
+    logger.atInfo().log("received Stripe object JSON is: \n%s", object.toJson());
+    StripeEvent eventNormalized =
+        new StripeEvent(
+            uuids.uuid(),
+            event.getType(),
+            event.getId(),
+            Instant.ofEpochMilli(event.getCreated()),
+            getStripeCustomerId(object),
+            event.getRawJsonObject());
+    ktdb.storeStripeEvent(eventNormalized);
+  }
+
+  private Optional<String> getStripeCustomerId(StripeObject object) {
+    return Optional.of(object.getRawJsonObject())
+        .filter(evt -> evt.has("customer"))
+        .map(evt -> evt.get("customer"))
+        .filter(JsonElement::isJsonObject)
+        .map(JsonElement::getAsJsonObject)
+        .filter(customer -> customer.has("id"))
+        .map(customer -> customer.get("id"))
+        .filter(JsonElement::isJsonPrimitive)
+        .map(JsonElement::getAsJsonPrimitive)
+        .filter(JsonPrimitive::isString)
+        .map(JsonPrimitive::getAsString);
+  }
+}

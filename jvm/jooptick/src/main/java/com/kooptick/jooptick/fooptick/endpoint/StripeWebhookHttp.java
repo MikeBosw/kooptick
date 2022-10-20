@@ -6,6 +6,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonSyntaxException;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
+import com.kooptick.jooptick.service.stripe.StripeWebhookService;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
@@ -26,10 +27,12 @@ import spark.Response;
 public class StripeWebhookHttp implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
   private final Keychain keychain;
+  private final StripeWebhookService stripeWebhookService;
 
   @Inject
-  StripeWebhookHttp(Keychain keychain) {
+  StripeWebhookHttp(Keychain keychain, StripeWebhookService stripeWebhookService) {
     this.keychain = keychain;
+    this.stripeWebhookService = stripeWebhookService;
   }
 
   @Override
@@ -52,19 +55,21 @@ public class StripeWebhookHttp implements Endpoint {
       String secret = keychain.getKey(KeyUsage.STRIPE_WEBHOOK).toString();
       event = Webhook.constructEvent(payload, sigHeader, secret);
     } catch (JsonSyntaxException e) {
+      logger.atWarning().withCause(e).log("received garbage (non-JSON): %s", payload);
       // Invalid payload
       response.status(400);
       return "";
     } catch (SignatureVerificationException e) {
+      logger.atWarning().withCause(e).log("signature was invalid: %s", payload);
       // Invalid signature
       response.status(400);
       return "";
     }
     // Deserialize the nested object inside the event
     EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
-    StripeObject stripeObject;
+    StripeObject object;
     if (dataObjectDeserializer.getObject().isPresent()) {
-      stripeObject = dataObjectDeserializer.getObject().get();
+      object = dataObjectDeserializer.getObject().get();
     } else {
       // Deserialization failed, probably due to an API version mismatch.
       // Refer to the Javadoc documentation on `EventDataObjectDeserializer` for
@@ -75,28 +80,13 @@ public class StripeWebhookHttp implements Endpoint {
     }
     // Handle the event. See https://stripe.com/docs/webhooks/signatures and
     // https://stripe.com/docs/billing/subscriptions/build-subscriptions?ui=elements#change-price
-    switch (event.getType()) {
-      case "invoice.paid":
-        // Used to provision services after the trial has ended.
-        // The status of the invoice will show up as paid. Store the status in your
-        // database to reference when a user accesses your service to avoid hitting rate
-        // limits.
-        break;
-      case "invoice.payment_failed":
-        // If the payment fails or the customer does not have a valid payment method,
-        // an invoice.payment_failed event is sent, the subscription becomes past_due.
-        // Use this webhook to notify your user that their payment has
-        // failed and to retrieve new card details.
-        break;
-      case "customer.subscription.deleted":
-        // handle subscription canceled automatically based
-        // upon your subscription settings. Or if the user
-        // cancels it.
-        break;
-      default:
-        // Unhandled event type
+    try {
+      stripeWebhookService.onStripeEvent(event, object);
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("failed to handle Stripe event properly: %s", event);
+      response.status(500);
+      return "";
     }
-    logger.atInfo().log("parsed stripe event is: \n%s", stripeObject.toJson());
     response.status(200);
     return "";
   }

@@ -48,6 +48,7 @@ import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.kooptick.jooptick.entity.stripe.StripeEvent;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
@@ -816,6 +817,11 @@ SELECT id, username, role,
         .bind("import_request_id", requestId.value())
         .map(this::toImpStateRow)
         .findOne();
+  }
+
+  public void storeStripeEvent(StripeEvent event) {
+    logger.atInfo().log("storing Stripe event: %s", event);
+    throw new UnsupportedOperationException("TODO");
   }
 
   public interface UseWriteLock {
