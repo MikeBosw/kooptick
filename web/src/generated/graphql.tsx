@@ -18534,7 +18534,7 @@ export type WebhookStripe = {
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian?: Maybe<Kooptian>
-  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unknown Kooptians will be stored with no stripe_customer_id. */
+  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly stripe_event_id: Scalars["String"]
   readonly stripe_event_type: Scalars["String"]
@@ -18620,7 +18620,7 @@ export type WebhookStripeInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
-  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unknown Kooptians will be stored with no stripe_customer_id. */
+  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly stripe_event_id?: Maybe<Scalars["String"]>
   readonly stripe_event_type?: Maybe<Scalars["String"]>
@@ -18633,7 +18633,7 @@ export type WebhookStripeInsertInput = {
 export type WebhookStripeMaxFields = {
   readonly __typename?: "webhook_stripe_max_fields"
   readonly id?: Maybe<Scalars["uuid"]>
-  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unknown Kooptians will be stored with no stripe_customer_id. */
+  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly stripe_event_id?: Maybe<Scalars["String"]>
   readonly stripe_event_type?: Maybe<Scalars["String"]>
@@ -18646,7 +18646,7 @@ export type WebhookStripeMaxFields = {
 export type WebhookStripeMinFields = {
   readonly __typename?: "webhook_stripe_min_fields"
   readonly id?: Maybe<Scalars["uuid"]>
-  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unknown Kooptians will be stored with no stripe_customer_id. */
+  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly stripe_event_id?: Maybe<Scalars["String"]>
   readonly stripe_event_type?: Maybe<Scalars["String"]>
@@ -18715,7 +18715,7 @@ export enum WebhookStripeSelectColumn {
 export type WebhookStripeSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unknown Kooptians will be stored with no stripe_customer_id. */
+  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly stripe_event_id?: Maybe<Scalars["String"]>
   readonly stripe_event_type?: Maybe<Scalars["String"]>

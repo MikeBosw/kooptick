@@ -1,0 +1,1 @@
+comment on column "public"."webhook_stripe"."stripe_customer_id" is E'Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id.';
