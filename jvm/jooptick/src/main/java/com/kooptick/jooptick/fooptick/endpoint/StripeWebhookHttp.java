@@ -64,6 +64,11 @@ public class StripeWebhookHttp implements Endpoint {
       // Invalid signature
       response.status(400);
       return "";
+    } catch (RuntimeException e) {
+      logger.atWarning().withCause(e).log("non-parseable event received: %s", payload);
+      // Invalid payload
+      response.status(400);
+      return "";
     }
     // Deserialize the nested object inside the event
     EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
