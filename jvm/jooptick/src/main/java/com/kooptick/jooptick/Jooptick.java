@@ -56,18 +56,4 @@ public final class Jooptick extends ServerMain {
       importBot.stop();
     }
   }
-
-  @Override
-  protected boolean skipHttpStart() {
-    /*
-     Normally we inhibit HTTP service because Kooptian-facing APIs should be initiated via Hasura,
-     never over the internet. As for our non-Kooptian-facing services, they can be launched directly
-     using cron or equivalent.
-
-     One exception to this would be Jooptick running in one-off mode, which launches as a Cloud Run
-     instance and thus - because Cloud Runs can *only* be triggered via HTTP request - serves HTTP.
-     (Internally, though, not over the internet.)
-    */
-    return JooptickFlagz.IGNITE.get();
-  }
 }

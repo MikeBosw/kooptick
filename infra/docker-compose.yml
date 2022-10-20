@@ -53,6 +53,7 @@ services:
     networks:
       - default
       - ktlb__hasura
+      - jooptick__hasura
   ktlb:
     build:
       context: ./ktlb/docker
@@ -101,6 +102,7 @@ services:
         max-file: "4"
     networks:
       - default
+      - jooptick__hasura
   ktdb-rate-limited:
     ports:
       - "5555:5432"
@@ -151,6 +153,7 @@ services:
 
 networks:
   default:
+  jooptick__hasura:
   ktlb__hasura:
   ktlb__fooptick:
   ktlb__fooptick__isolated:

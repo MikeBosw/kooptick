@@ -48,6 +48,8 @@
                     <compilerArgs>
                         <!-- so that JDBC constructor-based row mapping works (reflection issue) -->
                         <compilerArg>-parameters</compilerArg>
+                        <!-- for switch statements with sealed classes -->
+                        <compilerArg>--enable-preview</compilerArg>
                         <!-- so that builders for records inside inner classes can have non-shitty names: -->
                         <arg>-AprefixEnclosingClassNames=false</arg>
                     </compilerArgs>

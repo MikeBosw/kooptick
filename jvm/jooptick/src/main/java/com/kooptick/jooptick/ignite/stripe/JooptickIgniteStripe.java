@@ -35,7 +35,10 @@ public final class JooptickIgniteStripe {
 
   @Inject
   JooptickIgniteStripe(
-      StateMachineLoop.Factory loops, StripeStateMachine machine, Ktdb ktdb, Keychain keychain) {
+      StateMachineLoop.Factory loops,
+      @SuppressWarnings("TypeMayBeWeakened") StripeStateMachine machine,
+      Ktdb ktdb,
+      Keychain keychain) {
     this.ktdb = ktdb;
     this.keychain = keychain;
     loop = loops.create("stripe", machine, this::pollUninitializedCustomers, Duration.ofSeconds(5));
@@ -76,5 +79,9 @@ public final class JooptickIgniteStripe {
     }
     loop.start();
     logger.atInfo().log("started JooptickIgniteStripe");
+  }
+
+  public void onKooptianCreated(Kooptian kooptian) {
+    loop.addWork(kooptian);
   }
 }

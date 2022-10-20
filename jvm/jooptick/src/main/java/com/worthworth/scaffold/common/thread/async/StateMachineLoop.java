@@ -141,6 +141,11 @@ public final class StateMachineLoop<R> {
     inNeedOfAttention.add(ref);
   }
 
+  /** Causes this loop to wake up and check for work to be done pertaining to the given entity. */
+  public void addWork(R entity) {
+    inNeedOfAttention.add(entity);
+  }
+
   @Singleton
   public static final class Factory {
     private final Shutdown shutdown;

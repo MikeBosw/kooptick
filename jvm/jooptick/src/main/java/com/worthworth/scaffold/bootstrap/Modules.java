@@ -18,6 +18,7 @@ import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
 import com.kooptick.jooptick.ignite.email.EmailConfigModule;
+import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteHttpModule;
 import com.kooptick.jooptick.imp.ImpModule;
 import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
@@ -86,16 +87,15 @@ public final class Modules {
     if (USE_SIMULATED_HOSTFULLY.get() && (env != Env.TEST && env != Env.DEV)) {
       throw new IllegalStateException("cannot use simulated Hostfully in " + env);
     }
-    Module endpointModule;
-    if (app == App.FOOPTICK_NETTED) {
-      endpointModule = new FooptickNettedHttpModule();
-    } else if (app == App.FOOPTICK_HOOKED) {
-      endpointModule = new FooptickHookedHttpModule();
-    } else if (app == App.JOOPTICK && !JooptickFlagz.IGNITE.get()) {
-      endpointModule = new JooptickHttpModule();
-    } else {
-      endpointModule = new NoHttpModule();
-    }
+    Module endpointModule =
+        switch (app) {
+          case FOOPTICK_NETTED -> new FooptickNettedHttpModule();
+          case FOOPTICK_HOOKED -> new FooptickHookedHttpModule();
+          case JOOPTICK -> JooptickFlagz.IGNITE.get()
+              ? new JooptickIgniteHttpModule()
+              : new JooptickHttpModule();
+          default -> new NoHttpModule();
+        };
     return ImmutableList.of(
         new EchoServiceModule(),
         new ImpModule(),
