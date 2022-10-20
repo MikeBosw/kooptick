@@ -1842,3 +1842,6 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+- table:
+    schema: public
+    name: webhook_stripe_customer

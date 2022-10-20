@@ -12575,6 +12575,10 @@ export type MutationRoot = {
   readonly delete_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
   /** delete single row from the table: "webhook_stripe" */
   readonly delete_webhook_stripe_by_pk?: Maybe<WebhookStripe>
+  /** delete data from the table: "webhook_stripe_customer" */
+  readonly delete_webhook_stripe_customer?: Maybe<WebhookStripeCustomerMutationResponse>
+  /** delete single row from the table: "webhook_stripe_customer" */
+  readonly delete_webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
   /** insert data into the table: "activity" */
   readonly insert_activity?: Maybe<ActivityMutationResponse>
   /** insert a single row into the table: "activity" */
@@ -12749,6 +12753,10 @@ export type MutationRoot = {
   readonly insert_vendor_import_state_one?: Maybe<VendorImportState>
   /** insert data into the table: "webhook_stripe" */
   readonly insert_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
+  /** insert data into the table: "webhook_stripe_customer" */
+  readonly insert_webhook_stripe_customer?: Maybe<WebhookStripeCustomerMutationResponse>
+  /** insert a single row into the table: "webhook_stripe_customer" */
+  readonly insert_webhook_stripe_customer_one?: Maybe<WebhookStripeCustomer>
   /** insert a single row into the table: "webhook_stripe" */
   readonly insert_webhook_stripe_one?: Maybe<WebhookStripe>
   /** update data of the table: "activity" */
@@ -12925,6 +12933,10 @@ export type MutationRoot = {
   readonly update_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
   /** update single row of the table: "webhook_stripe" */
   readonly update_webhook_stripe_by_pk?: Maybe<WebhookStripe>
+  /** update data of the table: "webhook_stripe_customer" */
+  readonly update_webhook_stripe_customer?: Maybe<WebhookStripeCustomerMutationResponse>
+  /** update single row of the table: "webhook_stripe_customer" */
+  readonly update_webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
 }
 
 /** mutation root */
@@ -13359,6 +13371,16 @@ export type MutationRootDeleteWebhookStripeArgs = {
 /** mutation root */
 export type MutationRootDeleteWebhookStripeByPkArgs = {
   id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteWebhookStripeCustomerArgs = {
+  where: WebhookStripeCustomerBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteWebhookStripeCustomerByPkArgs = {
+  stripe_customer_id: Scalars["String"]
 }
 
 /** mutation root */
@@ -13855,6 +13877,18 @@ export type MutationRootInsertVendorImportStateOneArgs = {
 export type MutationRootInsertWebhookStripeArgs = {
   objects: ReadonlyArray<WebhookStripeInsertInput>
   on_conflict?: Maybe<WebhookStripeOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertWebhookStripeCustomerArgs = {
+  objects: ReadonlyArray<WebhookStripeCustomerInsertInput>
+  on_conflict?: Maybe<WebhookStripeCustomerOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertWebhookStripeCustomerOneArgs = {
+  object: WebhookStripeCustomerInsertInput
+  on_conflict?: Maybe<WebhookStripeCustomerOnConflict>
 }
 
 /** mutation root */
@@ -14685,6 +14719,18 @@ export type MutationRootUpdateWebhookStripeByPkArgs = {
   pk_columns: WebhookStripePkColumnsInput
 }
 
+/** mutation root */
+export type MutationRootUpdateWebhookStripeCustomerArgs = {
+  _set?: Maybe<WebhookStripeCustomerSetInput>
+  where: WebhookStripeCustomerBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateWebhookStripeCustomerByPkArgs = {
+  _set?: Maybe<WebhookStripeCustomerSetInput>
+  pk_columns: WebhookStripeCustomerPkColumnsInput
+}
+
 /** Boolean expression to compare columns of type "numeric". All fields are combined with logical 'AND'. */
 export type NumericComparisonExp = {
   readonly _eq?: Maybe<Scalars["numeric"]>
@@ -14966,6 +15012,12 @@ export type QueryRoot = {
   readonly webhook_stripe_aggregate: WebhookStripeAggregate
   /** fetch data from the table: "webhook_stripe" using primary key columns */
   readonly webhook_stripe_by_pk?: Maybe<WebhookStripe>
+  /** fetch data from the table: "webhook_stripe_customer" */
+  readonly webhook_stripe_customer: ReadonlyArray<WebhookStripeCustomer>
+  /** fetch aggregated fields from the table: "webhook_stripe_customer" */
+  readonly webhook_stripe_customer_aggregate: WebhookStripeCustomerAggregate
+  /** fetch data from the table: "webhook_stripe_customer" using primary key columns */
+  readonly webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
 }
 
 export type QueryRootActivityArgs = {
@@ -15821,6 +15873,26 @@ export type QueryRootWebhookStripeAggregateArgs = {
 
 export type QueryRootWebhookStripeByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type QueryRootWebhookStripeCustomerArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeCustomerSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeCustomerOrderBy>>
+  where?: Maybe<WebhookStripeCustomerBoolExp>
+}
+
+export type QueryRootWebhookStripeCustomerAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeCustomerSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeCustomerOrderBy>>
+  where?: Maybe<WebhookStripeCustomerBoolExp>
+}
+
+export type QueryRootWebhookStripeCustomerByPkArgs = {
+  stripe_customer_id: Scalars["String"]
 }
 
 /**
@@ -17598,6 +17670,12 @@ export type SubscriptionRoot = {
   readonly webhook_stripe_aggregate: WebhookStripeAggregate
   /** fetch data from the table: "webhook_stripe" using primary key columns */
   readonly webhook_stripe_by_pk?: Maybe<WebhookStripe>
+  /** fetch data from the table: "webhook_stripe_customer" */
+  readonly webhook_stripe_customer: ReadonlyArray<WebhookStripeCustomer>
+  /** fetch aggregated fields from the table: "webhook_stripe_customer" */
+  readonly webhook_stripe_customer_aggregate: WebhookStripeCustomerAggregate
+  /** fetch data from the table: "webhook_stripe_customer" using primary key columns */
+  readonly webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
 }
 
 export type SubscriptionRootActivityArgs = {
@@ -18453,6 +18531,26 @@ export type SubscriptionRootWebhookStripeAggregateArgs = {
 
 export type SubscriptionRootWebhookStripeByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type SubscriptionRootWebhookStripeCustomerArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeCustomerSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeCustomerOrderBy>>
+  where?: Maybe<WebhookStripeCustomerBoolExp>
+}
+
+export type SubscriptionRootWebhookStripeCustomerAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeCustomerSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeCustomerOrderBy>>
+  where?: Maybe<WebhookStripeCustomerBoolExp>
+}
+
+export type SubscriptionRootWebhookStripeCustomerByPkArgs = {
+  stripe_customer_id: Scalars["String"]
 }
 
 /**
@@ -19567,6 +19665,112 @@ export type WebhookStripeBoolExp = {
 export enum WebhookStripeConstraint {
   /** unique or primary key constraint */
   StripeWebhookPkey = "stripe_webhook_pkey",
+}
+
+/**
+ * This table exists solely as a kludge to make restrictions work. In particular, since we don't want the webhook_stripe_rw to be able to read the kooptian table, we can't look up valid customer ids there, so we duplicate the valid customer ids from the kooptian table to webhook_stripe_customer.
+ *
+ *
+ * columns and relationships of "webhook_stripe_customer"
+ */
+export type WebhookStripeCustomer = {
+  readonly __typename?: "webhook_stripe_customer"
+  readonly stripe_customer_id: Scalars["String"]
+}
+
+/** aggregated selection of "webhook_stripe_customer" */
+export type WebhookStripeCustomerAggregate = {
+  readonly __typename?: "webhook_stripe_customer_aggregate"
+  readonly aggregate?: Maybe<WebhookStripeCustomerAggregateFields>
+  readonly nodes: ReadonlyArray<WebhookStripeCustomer>
+}
+
+/** aggregate fields of "webhook_stripe_customer" */
+export type WebhookStripeCustomerAggregateFields = {
+  readonly __typename?: "webhook_stripe_customer_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<WebhookStripeCustomerMaxFields>
+  readonly min?: Maybe<WebhookStripeCustomerMinFields>
+}
+
+/** aggregate fields of "webhook_stripe_customer" */
+export type WebhookStripeCustomerAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<WebhookStripeCustomerSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** Boolean expression to filter rows from the table "webhook_stripe_customer". All fields are combined with a logical 'AND'. */
+export type WebhookStripeCustomerBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<WebhookStripeCustomerBoolExp>>
+  readonly _not?: Maybe<WebhookStripeCustomerBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<WebhookStripeCustomerBoolExp>>
+  readonly stripe_customer_id?: Maybe<StringComparisonExp>
+}
+
+/** unique or primary key constraints on table "webhook_stripe_customer" */
+export enum WebhookStripeCustomerConstraint {
+  /** unique or primary key constraint */
+  WebhookStripeCustomerPkey = "webhook_stripe_customer_pkey",
+}
+
+/** input type for inserting data into table "webhook_stripe_customer" */
+export type WebhookStripeCustomerInsertInput = {
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+}
+
+/** aggregate max on columns */
+export type WebhookStripeCustomerMaxFields = {
+  readonly __typename?: "webhook_stripe_customer_max_fields"
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+}
+
+/** aggregate min on columns */
+export type WebhookStripeCustomerMinFields = {
+  readonly __typename?: "webhook_stripe_customer_min_fields"
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+}
+
+/** response of any mutation on the table "webhook_stripe_customer" */
+export type WebhookStripeCustomerMutationResponse = {
+  readonly __typename?: "webhook_stripe_customer_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<WebhookStripeCustomer>
+}
+
+/** on conflict condition type for table "webhook_stripe_customer" */
+export type WebhookStripeCustomerOnConflict = {
+  readonly constraint: WebhookStripeCustomerConstraint
+  readonly update_columns?: ReadonlyArray<WebhookStripeCustomerUpdateColumn>
+  readonly where?: Maybe<WebhookStripeCustomerBoolExp>
+}
+
+/** Ordering options when selecting data from "webhook_stripe_customer". */
+export type WebhookStripeCustomerOrderBy = {
+  readonly stripe_customer_id?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: webhook_stripe_customer */
+export type WebhookStripeCustomerPkColumnsInput = {
+  readonly stripe_customer_id: Scalars["String"]
+}
+
+/** select columns of table "webhook_stripe_customer" */
+export enum WebhookStripeCustomerSelectColumn {
+  /** column name */
+  StripeCustomerId = "stripe_customer_id",
+}
+
+/** input type for updating data in table "webhook_stripe_customer" */
+export type WebhookStripeCustomerSetInput = {
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+}
+
+/** update columns of table "webhook_stripe_customer" */
+export enum WebhookStripeCustomerUpdateColumn {
+  /** column name */
+  StripeCustomerId = "stripe_customer_id",
 }
 
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */

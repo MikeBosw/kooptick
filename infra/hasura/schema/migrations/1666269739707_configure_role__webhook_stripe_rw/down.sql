@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- GRANT UPDATE, INSERT, DELETE, SELECT ON webhook_stripe_customer TO webhook_stripe_rw;

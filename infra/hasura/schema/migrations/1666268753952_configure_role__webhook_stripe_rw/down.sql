@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- -- JDBI driver doesn't work without this
+-- GRANT SELECT ON pg_catalog.pg_namespace TO webhook_stripe_rw;
