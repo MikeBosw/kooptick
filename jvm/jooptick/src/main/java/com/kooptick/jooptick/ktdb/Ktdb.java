@@ -156,6 +156,10 @@ public final class Ktdb {
     updates.stream().distinct().forEach(u -> of(u.from().kooptian()).updateEmailState(u));
   }
 
+  public DbOfKooptian of(Kooptian kooptian) {
+    return new DbOfKooptian(kooptian);
+  }
+
   @SuppressWarnings("unused")
   public UseWriteLock useWriteLock(Kooptian kooptian) {
     DbOfKooptian kk = of(kooptian);
@@ -183,6 +187,84 @@ public final class Ktdb {
 
   public ImmutableList<ImpAttempt> getImpAttempts() {
     return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
+  }
+
+  private ImmutableList<ImpAttempt> getImpAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {
+    String sql =
+        """
+        SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
+          r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
+          r.needs_resurrection, username, role, enabled,
+          test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee,
+          irh.when_acknowledged_cumulative, ir.created_ts as target_created_ts, ir.id as target_id,
+          ir.most_recent_attempt_ts
+        FROM import_refresh_request r
+        INNER JOIN kooptian k on r.kooptian_id = k.id
+        INNER JOIN import_request ir on (
+          r.kooptian_id = ir.kooptian_id
+          and r.vendor = ir.vendor
+          and r.vendor_key = ir.vendor_key
+        )
+        LEFT JOIN import_refresh_history irh on (
+          ir.kooptian_id = irh.kooptian_id
+          and ir.vendor = irh.vendor
+          and ir.vendor_key = irh.vendor_key
+        )
+        """
+            .concat(
+                id.isPresent()
+                    ? """
+                  WHERE r.id = :id
+                """
+                    : ("""
+                      WHERE r.vendor = 'hostfully'
+                    """));
+    Query query = h.createQuery(sql);
+    return (id.isPresent() ? query.bind("id", id.get().value()) : query)
+        .map(
+            r -> {
+              Kooptian kooptian =
+                  new Kooptian(
+                      r.getColumn("kooptian_id", UUID.class),
+                      r.getColumn("username", String.class),
+                      r.getColumn("role", String.class),
+                      Optional.ofNullable(r.getColumn("username_of_clonee", String.class)),
+                      r.getColumn("enabled", Boolean.class));
+              HostfullyCredentials credentials =
+                  new HostfullyCredentials(r.getColumn("vendor_key", String.class));
+              return new ImpAttempt(
+                  new ImpAttempt.Request(
+                      new ImpAttempt.RequestId(r.getColumn("id", UUID.class)),
+                      kooptian,
+                      Vendor.HOSTFULLY,
+                      Optional.of(credentials),
+                      r.getColumn("requested_by_ignite", Boolean.class)
+                          ? ImpAttempt.Origin.IGNITE
+                          : ImpAttempt.Origin.KOOPTIAN),
+                  new ImpAttempt.State(
+                      r.getColumn("when_requested", Instant.class),
+                      Optional.ofNullable(r.getColumn("when_acknowledged", Instant.class)),
+                      Optional.ofNullable(r.getColumn("deadline", Instant.class)),
+                      Optional.ofNullable(r.getColumn("when_terminated", Instant.class)),
+                      r.getColumn("did_succeed", Boolean.class),
+                      Optional.ofNullable(r.getColumn("rejection_remark", String.class)),
+                      r.getColumn("needs_resurrection", Boolean.class)),
+                  new ImpSpec(
+                      new ImpSpecId(r.getColumn("target_id", UUID.class)),
+                      r.getColumn("target_created_ts", Instant.class),
+                      kooptian,
+                      Vendor.HOSTFULLY,
+                      Optional.of(credentials)),
+                  r.getColumn("most_recent_attempt_ts", Instant.class) == null,
+                  Arrays.stream(
+                          r.getColumn(
+                                  "when_acknowledged_cumulative",
+                                  new GenericType<Optional<Long[]>>() {})
+                              .orElse(new Long[] {}))
+                      .map(Instant::ofEpochMilli)
+                      .collect(toImmutableList()));
+            })
+        .collect(toImmutableList());
   }
 
   public ImmutableMap<Kooptian, Optional<StripeCustomer>> getStripeCustomers() {
@@ -364,84 +446,6 @@ WHERE when_acked IS NULL OR (
                 .orElse(new ImpAttempt.History(ImmutableList.of())));
   }
 
-  private ImmutableList<ImpAttempt> getImpAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {
-    String sql =
-        """
-        SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
-          r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
-          r.needs_resurrection, username, role, enabled,
-          test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee,
-          irh.when_acknowledged_cumulative, ir.created_ts as target_created_ts, ir.id as target_id,
-          ir.most_recent_attempt_ts
-        FROM import_refresh_request r
-        INNER JOIN kooptian k on r.kooptian_id = k.id
-        INNER JOIN import_request ir on (
-          r.kooptian_id = ir.kooptian_id
-          and r.vendor = ir.vendor
-          and r.vendor_key = ir.vendor_key
-        )
-        LEFT JOIN import_refresh_history irh on (
-          ir.kooptian_id = irh.kooptian_id
-          and ir.vendor = irh.vendor
-          and ir.vendor_key = irh.vendor_key
-        )
-        """
-            .concat(
-                id.isPresent()
-                    ? """
-                  WHERE r.id = :id
-                """
-                    : ("""
-                      WHERE r.vendor = 'hostfully'
-                    """));
-    Query query = h.createQuery(sql);
-    return (id.isPresent() ? query.bind("id", id.get().value()) : query)
-        .map(
-            r -> {
-              Kooptian kooptian =
-                  new Kooptian(
-                      r.getColumn("kooptian_id", UUID.class),
-                      r.getColumn("username", String.class),
-                      r.getColumn("role", String.class),
-                      Optional.ofNullable(r.getColumn("username_of_clonee", String.class)),
-                      r.getColumn("enabled", Boolean.class));
-              HostfullyCredentials credentials =
-                  new HostfullyCredentials(r.getColumn("vendor_key", String.class));
-              return new ImpAttempt(
-                  new ImpAttempt.Request(
-                      new ImpAttempt.RequestId(r.getColumn("id", UUID.class)),
-                      kooptian,
-                      Vendor.HOSTFULLY,
-                      Optional.of(credentials),
-                      r.getColumn("requested_by_ignite", Boolean.class)
-                          ? ImpAttempt.Origin.IGNITE
-                          : ImpAttempt.Origin.KOOPTIAN),
-                  new ImpAttempt.State(
-                      r.getColumn("when_requested", Instant.class),
-                      Optional.ofNullable(r.getColumn("when_acknowledged", Instant.class)),
-                      Optional.ofNullable(r.getColumn("deadline", Instant.class)),
-                      Optional.ofNullable(r.getColumn("when_terminated", Instant.class)),
-                      r.getColumn("did_succeed", Boolean.class),
-                      Optional.ofNullable(r.getColumn("rejection_remark", String.class)),
-                      r.getColumn("needs_resurrection", Boolean.class)),
-                  new ImpSpec(
-                      new ImpSpecId(r.getColumn("target_id", UUID.class)),
-                      r.getColumn("target_created_ts", Instant.class),
-                      kooptian,
-                      Vendor.HOSTFULLY,
-                      Optional.of(credentials)),
-                  r.getColumn("most_recent_attempt_ts", Instant.class) == null,
-                  Arrays.stream(
-                          r.getColumn(
-                                  "when_acknowledged_cumulative",
-                                  new GenericType<Optional<Long[]>>() {})
-                              .orElse(new Long[] {}))
-                      .map(Instant::ofEpochMilli)
-                      .collect(toImmutableList()));
-            })
-        .collect(toImmutableList());
-  }
-
   /**
    * Returns imps that were terminated prior to the given instant, <i>omitting</i> the massive
    * vendor blob. Excludes test Kooptian imps.
@@ -508,6 +512,60 @@ WHERE when_acked IS NULL OR (
                     row.state.withRerunReadiness(),
                     row.succeededEver))
         .collect(toImmutableList());
+  }
+
+  private ImpStateRow toImpStateRow(RowView row) {
+    UUID requestId = row.getColumn("request_id", UUID.class);
+    String role = row.getColumn("role", String.class);
+    String username = row.getColumn("username", String.class);
+    Optional<String> usernameOfClonee =
+        Optional.ofNullable(row.getColumn("username_of_clonee", String.class));
+    boolean kooptianEnabled = row.getColumn("enabled", Boolean.class);
+    UUID kooptianId = row.getColumn("kooptian_id", UUID.class);
+    Instant created = row.getColumn("created", Instant.class);
+    HostfullyCredentials credentials =
+        new HostfullyCredentials(row.getColumn("vendor_key", String.class));
+    boolean everSucceeded =
+        Optional.ofNullable(row.getColumn("ever_succeeded", Boolean.class)).orElse(false);
+    Long version = row.getColumn("version", Long.class);
+    Optional<Instant> lastFetchAttempted =
+        Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class));
+    Optional<Instant> lastImpAttempted =
+        Optional.ofNullable(row.getColumn("last_import_attempt_ts", Instant.class));
+    boolean lastImpSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
+    boolean lastImpTerminated = row.getColumn("most_recent_terminated", Boolean.class);
+    Instant lastUpdate = row.getColumn("last_update_ts", Instant.class);
+    ImpStatus status =
+        lastImpAttempted.isEmpty()
+            ? ImpStatus.NOT_YET_STARTED
+            : lastImpTerminated ? ImpStatus.TERMINATED : ImpStatus.IN_PROGRESS;
+    ImpHistory history =
+        gson.fromJson(row.getColumn("past_failures", String.class), ImpHistory.class);
+    Optional<HostfullyImpBlob> blobFromHostfully =
+        Optional.ofNullable(row.getColumn("hostfully_blob", String.class))
+            .map(s -> gson.fromJson(s, HostfullyImpBlob.class));
+    return new ImpStateRow(
+        kooptianId,
+        username,
+        role,
+        usernameOfClonee,
+        kooptianEnabled,
+        requestId,
+        created,
+        credentials,
+        new ImpState(
+            new ImpSpecId(requestId),
+            version,
+            Vendor.HOSTFULLY,
+            credentials.apiKey(),
+            status,
+            history,
+            lastImpSucceeded ? ImpSuccess.SUCCESS : ImpSuccess.NON_SUCCESS,
+            blobFromHostfully,
+            lastFetchAttempted,
+            lastImpAttempted,
+            lastUpdate),
+        everSucceeded);
   }
 
   public ImmutableList<ImpSpecAndState> getUnderwayImps() {
@@ -634,60 +692,6 @@ WHERE when_acked IS NULL OR (
         .collect(toImmutableList());
   }
 
-  private ImpStateRow toImpStateRow(RowView row) {
-    UUID requestId = row.getColumn("request_id", UUID.class);
-    String role = row.getColumn("role", String.class);
-    String username = row.getColumn("username", String.class);
-    Optional<String> usernameOfClonee =
-        Optional.ofNullable(row.getColumn("username_of_clonee", String.class));
-    boolean kooptianEnabled = row.getColumn("enabled", Boolean.class);
-    UUID kooptianId = row.getColumn("kooptian_id", UUID.class);
-    Instant created = row.getColumn("created", Instant.class);
-    HostfullyCredentials credentials =
-        new HostfullyCredentials(row.getColumn("vendor_key", String.class));
-    boolean everSucceeded =
-        Optional.ofNullable(row.getColumn("ever_succeeded", Boolean.class)).orElse(false);
-    Long version = row.getColumn("version", Long.class);
-    Optional<Instant> lastFetchAttempted =
-        Optional.ofNullable(row.getColumn("last_fetch_attempt_ts", Instant.class));
-    Optional<Instant> lastImpAttempted =
-        Optional.ofNullable(row.getColumn("last_import_attempt_ts", Instant.class));
-    boolean lastImpSucceeded = row.getColumn("most_recent_succeeded", Boolean.class);
-    boolean lastImpTerminated = row.getColumn("most_recent_terminated", Boolean.class);
-    Instant lastUpdate = row.getColumn("last_update_ts", Instant.class);
-    ImpStatus status =
-        lastImpAttempted.isEmpty()
-            ? ImpStatus.NOT_YET_STARTED
-            : lastImpTerminated ? ImpStatus.TERMINATED : ImpStatus.IN_PROGRESS;
-    ImpHistory history =
-        gson.fromJson(row.getColumn("past_failures", String.class), ImpHistory.class);
-    Optional<HostfullyImpBlob> blobFromHostfully =
-        Optional.ofNullable(row.getColumn("hostfully_blob", String.class))
-            .map(s -> gson.fromJson(s, HostfullyImpBlob.class));
-    return new ImpStateRow(
-        kooptianId,
-        username,
-        role,
-        usernameOfClonee,
-        kooptianEnabled,
-        requestId,
-        created,
-        credentials,
-        new ImpState(
-            new ImpSpecId(requestId),
-            version,
-            Vendor.HOSTFULLY,
-            credentials.apiKey(),
-            status,
-            history,
-            lastImpSucceeded ? ImpSuccess.SUCCESS : ImpSuccess.NON_SUCCESS,
-            blobFromHostfully,
-            lastFetchAttempted,
-            lastImpAttempted,
-            lastUpdate),
-        everSucceeded);
-  }
-
   private Boolean didVendorStateChange(ImpState state, Optional<ImpState> oldState) {
     return oldState
         .map(
@@ -772,10 +776,6 @@ SELECT id, username, role,
     return new WithAdmin();
   }
 
-  public DbOfKooptian of(Kooptian kooptian) {
-    return new DbOfKooptian(kooptian);
-  }
-
   /** Returns the imp's current state - including the massive vendor blob. */
   public Optional<ImpState> getFullImpState(ImpSpec request) {
     return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
@@ -821,7 +821,25 @@ SELECT id, username, role,
 
   public void storeStripeEvent(StripeEvent event) {
     logger.atInfo().log("storing Stripe event: %s", event);
-    throw new UnsupportedOperationException("TODO");
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t ->
+                    t.createUpdate(
+                            """
+INSERT INTO webhook_stripe (
+  id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_customer_id
+) VALUES (
+  :id, :stripe_event_type, :stripe_event_id, :stripe_when_created, :blob::jsonb, :stripe_customer_id
+)
+""")
+                        .bind("id", event.id())
+                        .bind("stripe_event_type", event.stripeEventType())
+                        .bind("stripe_event_id", event.stripeEventId())
+                        .bind("stripe_when_created", event.stripeWhenCreated())
+                        .bind("blob", event.blob().toString())
+                        .bind("stripe_customer_id", event.stripeCustomerId())
+                        .execute()));
   }
 
   public interface UseWriteLock {
@@ -927,6 +945,10 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       }
     }
 
+    public Optional<StripeCustomer> getStripeCustomer() {
+      return withLock(() -> jdbi.withHandle(this::getStripeCustomer));
+    }
+
     <T> T withLock(Supplier<T> supplier) {
       ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (k) -> new ReentrantLock(true));
       lock.lock();
@@ -935,10 +957,6 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       } finally {
         lock.unlock();
       }
-    }
-
-    public Optional<StripeCustomer> getStripeCustomer() {
-      return withLock(() -> jdbi.withHandle(this::getStripeCustomer));
     }
 
     private Optional<StripeCustomer> getStripeCustomer(Handle h) {
@@ -952,15 +970,6 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
           .bind("kooptian_id", kooptian.id())
           .mapTo(StripeCustomer.class)
           .findOne();
-    }
-
-    public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
-      return withLock(
-          () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
-    }
-
-    public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
-      return withLock(() -> Ktdb.this.getImpAttempt(request.requestId()));
     }
 
     public KooptianEvent getKooptianEvent(UUID eventId) {
@@ -998,98 +1007,6 @@ id, kooptian_id, topic, detail, severity, when_observed, when_reported
                           .bindPojo(event)
                           .bind("kooptian_id", kooptian.id())
                           .execute()));
-    }
-
-    public void updateImp(ImpState newState) {
-      useLock(
-          () -> {
-            logger.atInfo().log(
-                "import state update (history and blob omitted): %s",
-                newState.withoutFailures().withoutBlobFromHostfully());
-            jdbi.useHandle(
-                z ->
-                    z.useTransaction(
-                        ht -> {
-                          Optional<ImpStateRow> oldState =
-                              Ktdb.this.getImpState(ht, newState.requestId());
-                          oldState.ifPresent(
-                              existing -> {
-                                if (existing.state.version() > newState.version()) {
-                                  throw new MichaelException(
-                                      new AlertKey("tried to decrement import state version"),
-                                      "existing: %s, attempted: %s".formatted(existing, newState));
-                                }
-                              });
-                          boolean didVendorStateChange =
-                              didVendorStateChange(newState, oldState.map(ImpStateRow::state));
-                          newState
-                              .blobFromHostfully()
-                              .ifPresent(
-                                  blob -> {
-                                    try {
-                                      gson.toJson(blob);
-                                    } catch (Exception e) {
-                                      logger.atSevere().withCause(e).log(
-                                          "could not serialize %s", blob);
-                                    }
-                                  });
-                          boolean succeeded = newState.successness() == ImpSuccess.SUCCESS;
-                          if (didVendorStateChange || succeeded) {
-                            // if we succeeded, we at least want to update the attempt timestamp.
-                            Instant mostRecentAttempt =
-                                didVendorStateChange
-                                    ? clock.rightNow()
-                                    : newState.lastVendorFetch().orElse(clock.rightNow());
-                            ht.createUpdate(
-                                    """
-  INSERT INTO vendor_import_state (
-  vendor, vendor_key, blob, most_recent_attempt_ts, most_recent_terminated, most_recent_succeeded
-  )
-  VALUES (
-  :vendor, :vendor_key, :blob::jsonb, :most_recent_attempt_ts, :terminated, :succeeded
-  )
-  ON CONFLICT (vendor, vendor_key)
-  DO UPDATE SET
-  blob = :blob::jsonb,
-  most_recent_attempt_ts = :most_recent_attempt_ts,
-  most_recent_terminated = :terminated,
-  most_recent_succeeded = :succeeded
-  """)
-                                .bind("vendor", newState.vendor().toString().toLowerCase())
-                                .bind("vendor_key", newState.vendorKey())
-                                .bind("blob", newState.blobFromHostfully().map(gson::toJson))
-                                .bind("terminated", newState.status() == ImpStatus.TERMINATED)
-                                .bind("succeeded", succeeded)
-                                .bind("most_recent_attempt_ts", mostRecentAttempt)
-                                .execute();
-                          } else {
-                            logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
-                                "not recording vendor data because blob and status didn't change:"
-                                    + " %s",
-                                newState.requestId());
-                          }
-                          ht.createUpdate(
-                                  """
-  UPDATE import_request
-  SET most_recent_attempt_ts = :now,
-      most_recent_terminated = :terminated,
-      most_recent_succeeded = :succeeded,
-      most_recent_summary = :summary::jsonb,
-      past_failures = :past_failures::jsonb,
-      version = :version,
-      ever_succeeded = ever_succeeded or :succeeded
-  WHERE id = :request_id
-  """)
-                              .bind("request_id", newState.requestId().value())
-                              .bind("now", clock.rightNow())
-                              .bind("terminated", newState.status() == ImpStatus.TERMINATED)
-                              .bind("succeeded", succeeded)
-                              .bind("summary", gson.toJson(newState.hostfullySummary()))
-                              .bind("past_failures", gson.toJson(newState.history()))
-                              .bind("version", newState.version())
-                              .execute();
-                        }));
-          });
     }
 
     /**
@@ -1190,10 +1107,111 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                           })));
     }
 
+    public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
+      return withLock(() -> Ktdb.this.getImpAttempt(request.requestId()));
+    }
+
     private Optional<ImpState> getImpState(ImpAttempt.Request request) {
       checkArgument(request.kooptian().equals(kooptian));
       checkArgument(request.vendor() == Vendor.HOSTFULLY);
       return getImpStateHostfully(request.credentialsHostfully().orElseThrow());
+    }
+
+    public void updateImp(ImpState newState) {
+      useLock(
+          () -> {
+            logger.atInfo().log(
+                "import state update (history and blob omitted): %s",
+                newState.withoutFailures().withoutBlobFromHostfully());
+            jdbi.useHandle(
+                z ->
+                    z.useTransaction(
+                        ht -> {
+                          Optional<ImpStateRow> oldState =
+                              Ktdb.this.getImpState(ht, newState.requestId());
+                          oldState.ifPresent(
+                              existing -> {
+                                if (existing.state.version() > newState.version()) {
+                                  throw new MichaelException(
+                                      new AlertKey("tried to decrement import state version"),
+                                      "existing: %s, attempted: %s".formatted(existing, newState));
+                                }
+                              });
+                          boolean didVendorStateChange =
+                              didVendorStateChange(newState, oldState.map(ImpStateRow::state));
+                          newState
+                              .blobFromHostfully()
+                              .ifPresent(
+                                  blob -> {
+                                    try {
+                                      gson.toJson(blob);
+                                    } catch (Exception e) {
+                                      logger.atSevere().withCause(e).log(
+                                          "could not serialize %s", blob);
+                                    }
+                                  });
+                          boolean succeeded = newState.successness() == ImpSuccess.SUCCESS;
+                          if (didVendorStateChange || succeeded) {
+                            // if we succeeded, we at least want to update the attempt timestamp.
+                            Instant mostRecentAttempt =
+                                didVendorStateChange
+                                    ? clock.rightNow()
+                                    : newState.lastVendorFetch().orElse(clock.rightNow());
+                            ht.createUpdate(
+                                    """
+  INSERT INTO vendor_import_state (
+  vendor, vendor_key, blob, most_recent_attempt_ts, most_recent_terminated, most_recent_succeeded
+  )
+  VALUES (
+  :vendor, :vendor_key, :blob::jsonb, :most_recent_attempt_ts, :terminated, :succeeded
+  )
+  ON CONFLICT (vendor, vendor_key)
+  DO UPDATE SET
+  blob = :blob::jsonb,
+  most_recent_attempt_ts = :most_recent_attempt_ts,
+  most_recent_terminated = :terminated,
+  most_recent_succeeded = :succeeded
+  """)
+                                .bind("vendor", newState.vendor().toString().toLowerCase())
+                                .bind("vendor_key", newState.vendorKey())
+                                .bind("blob", newState.blobFromHostfully().map(gson::toJson))
+                                .bind("terminated", newState.status() == ImpStatus.TERMINATED)
+                                .bind("succeeded", succeeded)
+                                .bind("most_recent_attempt_ts", mostRecentAttempt)
+                                .execute();
+                          } else {
+                            logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
+                                "not recording vendor data because blob and status didn't change:"
+                                    + " %s",
+                                newState.requestId());
+                          }
+                          ht.createUpdate(
+                                  """
+  UPDATE import_request
+  SET most_recent_attempt_ts = :now,
+      most_recent_terminated = :terminated,
+      most_recent_succeeded = :succeeded,
+      most_recent_summary = :summary::jsonb,
+      past_failures = :past_failures::jsonb,
+      version = :version,
+      ever_succeeded = ever_succeeded or :succeeded
+  WHERE id = :request_id
+  """)
+                              .bind("request_id", newState.requestId().value())
+                              .bind("now", clock.rightNow())
+                              .bind("terminated", newState.status() == ImpStatus.TERMINATED)
+                              .bind("succeeded", succeeded)
+                              .bind("summary", gson.toJson(newState.hostfullySummary()))
+                              .bind("past_failures", gson.toJson(newState.history()))
+                              .bind("version", newState.version())
+                              .execute();
+                        }));
+          });
+    }
+
+    public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
+      return withLock(
+          () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
     }
 
     public Optional<ImpSpec> getImpRequestHostfully(HostfullyCredentials credentials) {
@@ -1481,11 +1499,79 @@ hostfully_id
                           })));
     }
 
+    private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht) {
+      Query query =
+          ht.createQuery(
+                  """
+SELECT
+  realty.id,
+  name,
+  client_id,
+  address::text,
+  time_zone_id,
+  hr.hostfully_id,
+  hr.blob::text,
+  cleaning_fee_cents,
+  disabled_by_vendor
+FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
+WHERE realty.kooptian_id = :kooptian_id
+              """)
+              .bind("kooptian_id", kooptian.id());
+      return getRealtiesHostfully(ht, query);
+    }
+
     private boolean wasRealtyChanged(RealtyHostfully oldRealty, Realty newRealty) {
       return (!oldRealty.realty().client().equals(newRealty.client()))
           || !oldRealty.realty().name().equals(newRealty.name())
           || oldRealty.realty().timeZoneId().isEmpty() && newRealty.timeZoneId().isPresent()
           || oldRealty.realty().disabledByVendor() != newRealty.disabledByVendor();
+    }
+
+    private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht, Query query) {
+      return query
+          .map(
+              (r, k) -> {
+                Optional<Client> client =
+                    Optional.ofNullable(r.getObject("client_id", UUID.class))
+                        .flatMap(id -> getClient(ht, id));
+                int cleaningFeeOrZero = r.getInt("cleaning_fee_cents");
+                Optional<Integer> cleaningFee =
+                    Optional.ofNullable(r.wasNull() ? null : cleaningFeeOrZero);
+                return new RealtyHostfully(
+                    new Realty(
+                        r.getObject("id", UUID.class),
+                        r.getString("name"),
+                        gson.fromJson(r.getString("address"), StreetAddress.class),
+                        client,
+                        Optional.ofNullable(r.getString("time_zone_id")).map(ZoneId::of),
+                        cleaningFee,
+                        r.getBoolean("disabled_by_vendor")),
+                    new HostfullyPropertyId(r.getString("hostfully_id")),
+                    JsonParser.parseString(r.getString("blob")).getAsJsonObject());
+              })
+          .collect(toImmutableList());
+    }
+
+    private Optional<Client> getClient(Handle h, UUID clientId) {
+      return h.createQuery(
+              """
+SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, management_rate
+FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
+WHERE kooptian_id = :kooptian_id AND id = :client_id
+""")
+          .bind("kooptian_id", kooptian.id())
+          .bind("client_id", clientId)
+          .map(
+              (r, k) ->
+                  new Client(
+                      r.getObject("id", UUID.class),
+                      r.getString("first_name"),
+                      r.getString("last_name"),
+                      r.getString("email"),
+                      r.getString("mailing_address"),
+                      r.getString("phone_number"),
+                      Optional.ofNullable(r.getBigDecimal("management_rate"))))
+          .findOne();
     }
 
     public void upsertBookings(
@@ -1693,6 +1779,42 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
                           })));
     }
 
+    private ImmutableList<FromDb.BookingHostfully> getBookingsHostfully(Handle h, Realty realty) {
+      return h
+          .createQuery(
+              """
+SELECT b.id AS id,
+  start_ts,
+  end_ts,
+  b.status,
+  o.hostfully_id as order_id,
+  o.blob::text AS order_blob,
+  l.hostfully_id as lead_id,
+  l.blob::text AS lead_blob
+FROM hostfully_booking_lead_revision l
+INNER JOIN booking b
+  ON b.hostfully_lead_id = l.hostfully_id
+  AND b.hostfully_lead_revision = l.revision
+LEFT OUTER JOIN hostfully_booking_order_revision o
+  ON b.hostfully_lead_id = o.hostfully_lead_id
+  AND b.hostfully_order_revision = o.revision
+INNER JOIN realty r ON b.realty_id = r.id
+INNER JOIN kooptian k ON r.kooptian_id = k.id
+WHERE r.kooptian_id = :kooptian_id
+AND r.id = :realty_id
+""")
+          .bind("realty_id", realty.id())
+          .bind("kooptian_id", kooptian.id())
+          .map((row, ctx) -> getBookingHostfully(row))
+          .stream()
+          .collect(toImmutableList());
+    }
+
+    private Boolean leadsDiffer(
+        Optional<FromDb.BookingHostfully> existing, FromDb.BookingHostfully current) {
+      return existing.map(e -> !(e.lead().blob()).equals((current.lead().blob()))).orElse(true);
+    }
+
     private Boolean didOrderChange(
         Optional<FromDb.BookingHostfully> old, HostfullyLeadAndOrder newLeadOrder) {
       return newLeadOrder.order().isPresent()
@@ -1709,9 +1831,19 @@ ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
               .orElse(true);
     }
 
-    private Boolean leadsDiffer(
-        Optional<FromDb.BookingHostfully> existing, FromDb.BookingHostfully current) {
-      return existing.map(e -> !(e.lead().blob()).equals((current.lead().blob()))).orElse(true);
+    private FromDb.BookingHostfully getBookingHostfully(ResultSet row)
+        throws java.sql.SQLException {
+      UUID id = row.getObject("id", UUID.class);
+      Instant start = row.getTimestamp("start_ts").toInstant();
+      Instant end = row.getTimestamp("end_ts").toInstant();
+      Optional<String> status = Optional.ofNullable(row.getString("status"));
+      Optional<HostfullyOrder> order =
+          Optional.ofNullable(row.getObject("order_blob", String.class))
+              .map(o -> new HostfullyOrder(JsonParser.parseString(o).getAsJsonObject()));
+      HostfullyLead lead =
+          new HostfullyLead(
+              JsonParser.parseString(row.getObject("lead_blob", String.class)).getAsJsonObject());
+      return new FromDb.BookingHostfully(new Booking(id, start, end, status), lead, order);
     }
 
     public ImmutableMap<HostfullyOwner, Client> getClientsHostfully() {
@@ -1753,78 +1885,41 @@ WHERE client.kooptian_id = :kooptian_id
                   .collect(toImmutableMap(RealtyHostfully::hostfullyId, RealtyHostfully::realty)));
     }
 
-    private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht) {
-      Query query =
-          ht.createQuery(
-                  """
-SELECT
-  realty.id,
-  name,
-  client_id,
-  address::text,
-  time_zone_id,
-  hr.hostfully_id,
-  hr.blob::text,
-  cleaning_fee_cents,
-  disabled_by_vendor
-FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
-WHERE realty.kooptian_id = :kooptian_id
-              """)
-              .bind("kooptian_id", kooptian.id());
-      return getRealtiesHostfully(ht, query);
-    }
-
-    private Optional<RealtyHostfully> getRealtyHostfully(
-        Handle ht, HostfullyPropertyId propertyId) {
-      Query query =
-          ht.createQuery(
-                  """
-SELECT
-  realty.id,
-  name,
-  client_id,
-  address::text,
-  time_zone_id,
-  hr.hostfully_id,
-  hr.blob::text,
-  cleaning_fee_cents,
-  disabled_by_vendor
-FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
-WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
-              """)
-              .bind("kooptian_id", kooptian.id())
-              .bind("property_id", propertyId.value());
-      return getRealtiesHostfully(ht, query).stream().findFirst();
-    }
-
-    private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht, Query query) {
-      return query
-          .map(
-              (r, k) -> {
-                Optional<Client> client =
-                    Optional.ofNullable(r.getObject("client_id", UUID.class))
-                        .flatMap(id -> getClient(ht, id));
-                int cleaningFeeOrZero = r.getInt("cleaning_fee_cents");
-                Optional<Integer> cleaningFee =
-                    Optional.ofNullable(r.wasNull() ? null : cleaningFeeOrZero);
-                return new RealtyHostfully(
-                    new Realty(
-                        r.getObject("id", UUID.class),
-                        r.getString("name"),
-                        gson.fromJson(r.getString("address"), StreetAddress.class),
-                        client,
-                        Optional.ofNullable(r.getString("time_zone_id")).map(ZoneId::of),
-                        cleaningFee,
-                        r.getBoolean("disabled_by_vendor")),
-                    new HostfullyPropertyId(r.getString("hostfully_id")),
-                    JsonParser.parseString(r.getString("blob")).getAsJsonObject());
-              })
-          .collect(toImmutableList());
-    }
-
     @VisibleForTesting
     Optional<FromDb.BookingHostfully> getBookingHostfully(HostfullyLeadId leadId) {
       return jdbi.withHandle(h -> getBookingHostfully(h, leadId));
+    }
+
+    private Optional<FromDb.BookingHostfully> getBookingHostfully(
+        Handle h, HostfullyLeadId leadId) {
+      return h
+          .createQuery(
+              """
+SELECT b.id AS id,
+  start_ts,
+  end_ts,
+  b.status,
+  o.hostfully_id as order_id,
+  o.blob::text AS order_blob,
+  l.hostfully_id as lead_id,
+  l.blob::text AS lead_blob
+FROM hostfully_booking_lead_revision l
+INNER JOIN booking b
+  ON b.hostfully_lead_id = l.hostfully_id
+  AND b.hostfully_lead_revision = l.revision
+LEFT OUTER JOIN hostfully_booking_order_revision o
+  ON b.hostfully_lead_id = o.hostfully_lead_id
+  AND b.hostfully_order_revision = o.revision
+INNER JOIN realty r ON b.realty_id = r.id
+INNER JOIN kooptian k ON r.kooptian_id = k.id
+WHERE l.hostfully_id = :lead_id
+AND r.kooptian_id = :kooptian_id
+""")
+          .bind("lead_id", leadId.value())
+          .bind("kooptian_id", kooptian.id())
+          .map((row, ctx) -> getBookingHostfully(row))
+          .stream()
+          .findFirst();
     }
 
     public ImmutableList<HostfullyLeadAndOrder> getDebugBookingsByRealty(UUID realtyId) {
@@ -1861,108 +1956,31 @@ AND r.id = :realty_id
                   .collect(toImmutableList()));
     }
 
-    private ImmutableList<FromDb.BookingHostfully> getBookingsHostfully(Handle h, Realty realty) {
-      return h
-          .createQuery(
-              """
-SELECT b.id AS id,
-  start_ts,
-  end_ts,
-  b.status,
-  o.hostfully_id as order_id,
-  o.blob::text AS order_blob,
-  l.hostfully_id as lead_id,
-  l.blob::text AS lead_blob
-FROM hostfully_booking_lead_revision l
-INNER JOIN booking b
-  ON b.hostfully_lead_id = l.hostfully_id
-  AND b.hostfully_lead_revision = l.revision
-LEFT OUTER JOIN hostfully_booking_order_revision o
-  ON b.hostfully_lead_id = o.hostfully_lead_id
-  AND b.hostfully_order_revision = o.revision
-INNER JOIN realty r ON b.realty_id = r.id
-INNER JOIN kooptian k ON r.kooptian_id = k.id
-WHERE r.kooptian_id = :kooptian_id
-AND r.id = :realty_id
-""")
-          .bind("realty_id", realty.id())
-          .bind("kooptian_id", kooptian.id())
-          .map((row, ctx) -> getBookingHostfully(row))
-          .stream()
-          .collect(toImmutableList());
-    }
-
-    private FromDb.BookingHostfully getBookingHostfully(ResultSet row)
-        throws java.sql.SQLException {
-      UUID id = row.getObject("id", UUID.class);
-      Instant start = row.getTimestamp("start_ts").toInstant();
-      Instant end = row.getTimestamp("end_ts").toInstant();
-      Optional<String> status = Optional.ofNullable(row.getString("status"));
-      Optional<HostfullyOrder> order =
-          Optional.ofNullable(row.getObject("order_blob", String.class))
-              .map(o -> new HostfullyOrder(JsonParser.parseString(o).getAsJsonObject()));
-      HostfullyLead lead =
-          new HostfullyLead(
-              JsonParser.parseString(row.getObject("lead_blob", String.class)).getAsJsonObject());
-      return new FromDb.BookingHostfully(new Booking(id, start, end, status), lead, order);
-    }
-
-    private Optional<FromDb.BookingHostfully> getBookingHostfully(
-        Handle h, HostfullyLeadId leadId) {
-      return h
-          .createQuery(
-              """
-SELECT b.id AS id,
-  start_ts,
-  end_ts,
-  b.status,
-  o.hostfully_id as order_id,
-  o.blob::text AS order_blob,
-  l.hostfully_id as lead_id,
-  l.blob::text AS lead_blob
-FROM hostfully_booking_lead_revision l
-INNER JOIN booking b
-  ON b.hostfully_lead_id = l.hostfully_id
-  AND b.hostfully_lead_revision = l.revision
-LEFT OUTER JOIN hostfully_booking_order_revision o
-  ON b.hostfully_lead_id = o.hostfully_lead_id
-  AND b.hostfully_order_revision = o.revision
-INNER JOIN realty r ON b.realty_id = r.id
-INNER JOIN kooptian k ON r.kooptian_id = k.id
-WHERE l.hostfully_id = :lead_id
-AND r.kooptian_id = :kooptian_id
-""")
-          .bind("lead_id", leadId.value())
-          .bind("kooptian_id", kooptian.id())
-          .map((row, ctx) -> getBookingHostfully(row))
-          .stream()
-          .findFirst();
-    }
-
-    private Optional<Client> getClient(Handle h, UUID clientId) {
-      return h.createQuery(
-              """
-SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, management_rate
-FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
-WHERE kooptian_id = :kooptian_id AND id = :client_id
-""")
-          .bind("kooptian_id", kooptian.id())
-          .bind("client_id", clientId)
-          .map(
-              (r, k) ->
-                  new Client(
-                      r.getObject("id", UUID.class),
-                      r.getString("first_name"),
-                      r.getString("last_name"),
-                      r.getString("email"),
-                      r.getString("mailing_address"),
-                      r.getString("phone_number"),
-                      Optional.ofNullable(r.getBigDecimal("management_rate"))))
-          .findOne();
-    }
-
     public Optional<RealtyHostfully> getRealtyHostfully(HostfullyPropertyId id) {
       return withLock(() -> jdbi.withHandle(h -> getRealtyHostfully(h, id)));
+    }
+
+    private Optional<RealtyHostfully> getRealtyHostfully(
+        Handle ht, HostfullyPropertyId propertyId) {
+      Query query =
+          ht.createQuery(
+                  """
+SELECT
+  realty.id,
+  name,
+  client_id,
+  address::text,
+  time_zone_id,
+  hr.hostfully_id,
+  hr.blob::text,
+  cleaning_fee_cents,
+  disabled_by_vendor
+FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
+WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
+              """)
+              .bind("kooptian_id", kooptian.id())
+              .bind("property_id", propertyId.value());
+      return getRealtiesHostfully(ht, query).stream().findFirst();
     }
 
     public Optional<HostfullyImpBlob> getHostfullyBlob(ImpSpec req) {
@@ -2102,10 +2120,6 @@ DO UPDATE SET cumulative_acks = :acks;
       return dbStateMaybe.get().history();
     }
 
-    public Optional<InvoiceEmailKooptianHistory> getInvoiceEmail(InvoiceEmailId id) {
-      return withLock(() -> jdbi.withHandle(h -> getInvoiceEmail(h, id)));
-    }
-
     private Optional<InvoiceEmailKooptianHistory> getInvoiceEmail(Handle t, InvoiceEmailId id) {
       return t.createQuery(
               """
@@ -2139,6 +2153,10 @@ WHERE e.id = :id
           .bind("id", id.value())
           .map(Ktdb.this::rowToInvoiceEmail)
           .findFirst();
+    }
+
+    public Optional<InvoiceEmailKooptianHistory> getInvoiceEmail(InvoiceEmailId id) {
+      return withLock(() -> jdbi.withHandle(h -> getInvoiceEmail(h, id)));
     }
 
     public StripeCustomer setStripeCustomerIfAbsent(StripeCustomer customer) {

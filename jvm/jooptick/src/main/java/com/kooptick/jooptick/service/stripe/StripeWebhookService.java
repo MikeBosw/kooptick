@@ -15,6 +15,7 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+/** A handler for ingesting webhook events sent from Stripe and storing them in the db. */
 @Singleton
 public final class StripeWebhookService {
   private static final FluentLogger logger = forEnclosingClass();

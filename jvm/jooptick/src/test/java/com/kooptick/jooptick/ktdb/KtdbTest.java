@@ -5,14 +5,15 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth8.assertThat;
-import static com.kooptick.jooptick.common.testing.TestEntities.STRIPE_CUSTOMER_ALT;
-import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
+import static com.kooptick.jooptick.common.testing.TestEntities.*;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.entity.*;
@@ -26,9 +27,14 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.kooptick.jooptick.entity.stripe.StripeEvent;
+import com.kooptick.jooptick.entity.stripe.StripeEventBuilder;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
+import com.worthworth.scaffold.common.jdbi.Flagz;
+import com.worthworth.scaffold.common.jdbi.JdbiCredentialsBuilder;
+import com.worthworth.scaffold.common.jdbi.JdbiFactory;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -49,7 +55,9 @@ class KtdbTest {
   private static final ZoneId TIME_ZONE_ID = ZoneId.of("Z");
   private static final UUID REQUEST_ID_1 = TestEntities.IMPORT_SPEC_1.id().value();
   private Ktdb ktdbAll;
+  private Ktdb ktdbAllRestricted;
   private Jdbi jdbi;
+  private Jdbi jdbiRestricted;
   private FakeClock clock;
   private Ktdb.DbOfKooptian k1db;
   private Ktdb.DbOfKooptian k2db;
@@ -58,6 +66,17 @@ class KtdbTest {
   void setUp() {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
     jdbi = injector.getInstance(Jdbi.class);
+    JdbiFactory jdbiFactory = injector.getInstance(JdbiFactory.class);
+    jdbiRestricted =
+        jdbiFactory.create(
+            JdbiCredentialsBuilder.builder()
+                .host(Flagz.DB_HOST.get())
+                .db(Flagz.DB_DATABASE.get())
+                .user("webhook_stripe_rw")
+                .pass("")
+                .build());
+    ktdbAllRestricted =
+        new Ktdb(jdbiRestricted, injector.getInstance(Gson.class), App.JOOPTICK, Env.TEST, clock);
     ktdbAll = injector.getInstance(Ktdb.class);
     clock = injector.getInstance(FakeClock.class);
     clock.freeze();
@@ -1144,6 +1163,38 @@ UPDATE kooptian SET enabled = FALSE;
     ImmutableMap<Kooptian, Optional<StripeCustomer>> customers = ktdbAll.getStripeCustomers();
 
     assertThat(customers).containsExactlyEntriesIn(expected);
+  }
+
+  @Test
+  void storeStripeEvent_success() {
+    StripeEvent event =
+        StripeEventBuilder.builder()
+            .id(UUID_21)
+            .stripeEventType("evt_type")
+            .stripeEventId("evt_id")
+            .stripeWhenCreated(clock.ago(Duration.ofSeconds(13)))
+            .stripeCustomerId(Optional.of(TestEntities.STRIPE_CUSTOMER_ID))
+            .blob(new JsonObject())
+            .build();
+    Long countBefore = countStripeEvents(event);
+    assertThat(countBefore).isEqualTo(0L);
+
+    ktdbAllRestricted.storeStripeEvent(event);
+    Long countAfter = countStripeEvents(event);
+
+    assertThat(countAfter).isEqualTo(1L);
+  }
+
+  private Long countStripeEvents(StripeEvent event) {
+    return jdbiRestricted.withHandle(
+        h ->
+            h.createQuery("""
+SELECT count(*) FROM webhook_stripe WHERE id = :id
+""")
+                .bind("id", event.id())
+                .mapTo(Long.class)
+                .findFirst()
+                .orElseThrow());
   }
 
   @AfterEach
