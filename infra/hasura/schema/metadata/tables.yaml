@@ -1602,6 +1602,28 @@
         foreign_key_constraint_on: id
 - table:
     schema: public
+    name: kooptian_subscription
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - kooptian_id
+          - when_last_paid
+          - tier_selected
+          - cancelled_by_kooptian
+          - when_payment_due
+          - when_created
+          - cents_last_paid
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+- table:
+    schema: public
     name: realty
   configuration:
     custom_root_fields: {}

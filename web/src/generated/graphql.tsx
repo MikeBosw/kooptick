@@ -10623,7 +10623,6 @@ export type Kooptian = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role: Scalars["String"]
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
@@ -10937,7 +10936,6 @@ export type KooptianBoolExp = {
   readonly realties?: Maybe<RealtyBoolExp>
   readonly role?: Maybe<StringComparisonExp>
   readonly stripe_customer_id?: Maybe<StringComparisonExp>
-  readonly subscription_status?: Maybe<StringComparisonExp>
   readonly test?: Maybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<StringComparisonExp>
   readonly username?: Maybe<StringComparisonExp>
@@ -11376,7 +11374,6 @@ export type KooptianInsertInput = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11390,7 +11387,6 @@ export type KooptianMaxFields = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11403,7 +11399,6 @@ export type KooptianMinFields = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11448,7 +11443,6 @@ export type KooptianOrderBy = {
   readonly realties_aggregate?: Maybe<RealtyAggregateOrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
-  readonly subscription_status?: Maybe<OrderBy>
   readonly test?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
@@ -11477,7 +11471,6 @@ export type KooptianRevision = {
   readonly revision_ts: Scalars["timestamptz"]
   readonly role: Scalars["String"]
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
@@ -11569,7 +11562,6 @@ export type KooptianRevisionBoolExp = {
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly role?: Maybe<StringComparisonExp>
   readonly stripe_customer_id?: Maybe<StringComparisonExp>
-  readonly subscription_status?: Maybe<StringComparisonExp>
   readonly test?: Maybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<StringComparisonExp>
   readonly username?: Maybe<StringComparisonExp>
@@ -11612,7 +11604,6 @@ export type KooptianRevisionInsertInput = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11627,7 +11618,6 @@ export type KooptianRevisionMaxFields = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11640,7 +11630,6 @@ export type KooptianRevisionMaxOrderBy = {
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
-  readonly subscription_status?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
 }
@@ -11654,7 +11643,6 @@ export type KooptianRevisionMinFields = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -11667,7 +11655,6 @@ export type KooptianRevisionMinOrderBy = {
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
-  readonly subscription_status?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
 }
@@ -11699,7 +11686,6 @@ export type KooptianRevisionOrderBy = {
   readonly revision_ts?: Maybe<OrderBy>
   readonly role?: Maybe<OrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
-  readonly subscription_status?: Maybe<OrderBy>
   readonly test?: Maybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<OrderBy>
   readonly username?: Maybe<OrderBy>
@@ -11735,8 +11721,6 @@ export enum KooptianRevisionSelectColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
   /** column name */
-  SubscriptionStatus = "subscription_status",
-  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11754,7 +11738,6 @@ export type KooptianRevisionSetInput = {
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -11823,8 +11806,6 @@ export enum KooptianRevisionUpdateColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
   /** column name */
-  SubscriptionStatus = "subscription_status",
-  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11880,8 +11861,6 @@ export enum KooptianSelectColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
   /** column name */
-  SubscriptionStatus = "subscription_status",
-  /** column name */
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
@@ -11898,10 +11877,245 @@ export type KooptianSetInput = {
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
-  readonly subscription_status?: Maybe<Scalars["String"]>
   readonly test?: Maybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
+}
+
+/**
+ * Tracks Kooptian subscriptions. The subscription state is needed not just by the front-end but also by the backends to enforce payment-based restrictions.
+ *
+ *
+ * columns and relationships of "kooptian_subscription"
+ */
+export type KooptianSubscription = {
+  readonly __typename?: "kooptian_subscription"
+  readonly cancelled_by_kooptian: Scalars["Boolean"]
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  /** An object relationship */
+  readonly kooptian: Kooptian
+  readonly kooptian_id: Scalars["uuid"]
+  readonly tier_selected: Scalars["String"]
+  readonly when_created: Scalars["timestamptz"]
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due: Scalars["timestamptz"]
+}
+
+/** aggregated selection of "kooptian_subscription" */
+export type KooptianSubscriptionAggregate = {
+  readonly __typename?: "kooptian_subscription_aggregate"
+  readonly aggregate?: Maybe<KooptianSubscriptionAggregateFields>
+  readonly nodes: ReadonlyArray<KooptianSubscription>
+}
+
+/** aggregate fields of "kooptian_subscription" */
+export type KooptianSubscriptionAggregateFields = {
+  readonly __typename?: "kooptian_subscription_aggregate_fields"
+  readonly avg?: Maybe<KooptianSubscriptionAvgFields>
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<KooptianSubscriptionMaxFields>
+  readonly min?: Maybe<KooptianSubscriptionMinFields>
+  readonly stddev?: Maybe<KooptianSubscriptionStddevFields>
+  readonly stddev_pop?: Maybe<KooptianSubscriptionStddevPopFields>
+  readonly stddev_samp?: Maybe<KooptianSubscriptionStddevSampFields>
+  readonly sum?: Maybe<KooptianSubscriptionSumFields>
+  readonly var_pop?: Maybe<KooptianSubscriptionVarPopFields>
+  readonly var_samp?: Maybe<KooptianSubscriptionVarSampFields>
+  readonly variance?: Maybe<KooptianSubscriptionVarianceFields>
+}
+
+/** aggregate fields of "kooptian_subscription" */
+export type KooptianSubscriptionAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<KooptianSubscriptionSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** aggregate avg on columns */
+export type KooptianSubscriptionAvgFields = {
+  readonly __typename?: "kooptian_subscription_avg_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to filter rows from the table "kooptian_subscription". All fields are combined with a logical 'AND'. */
+export type KooptianSubscriptionBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<KooptianSubscriptionBoolExp>>
+  readonly _not?: Maybe<KooptianSubscriptionBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<KooptianSubscriptionBoolExp>>
+  readonly cancelled_by_kooptian?: Maybe<BooleanComparisonExp>
+  readonly cents_last_paid?: Maybe<IntComparisonExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly tier_selected?: Maybe<StringComparisonExp>
+  readonly when_created?: Maybe<TimestamptzComparisonExp>
+  readonly when_last_paid?: Maybe<TimestamptzComparisonExp>
+  readonly when_payment_due?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "kooptian_subscription" */
+export enum KooptianSubscriptionConstraint {
+  /** unique or primary key constraint */
+  KooptianSubscriptionPkey = "kooptian_subscription_pkey",
+}
+
+/** input type for incrementing numeric columns in table "kooptian_subscription" */
+export type KooptianSubscriptionIncInput = {
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "kooptian_subscription" */
+export type KooptianSubscriptionInsertInput = {
+  readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type KooptianSubscriptionMaxFields = {
+  readonly __typename?: "kooptian_subscription_max_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type KooptianSubscriptionMinFields = {
+  readonly __typename?: "kooptian_subscription_min_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "kooptian_subscription" */
+export type KooptianSubscriptionMutationResponse = {
+  readonly __typename?: "kooptian_subscription_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<KooptianSubscription>
+}
+
+/** on conflict condition type for table "kooptian_subscription" */
+export type KooptianSubscriptionOnConflict = {
+  readonly constraint: KooptianSubscriptionConstraint
+  readonly update_columns?: ReadonlyArray<KooptianSubscriptionUpdateColumn>
+  readonly where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
+/** Ordering options when selecting data from "kooptian_subscription". */
+export type KooptianSubscriptionOrderBy = {
+  readonly cancelled_by_kooptian?: Maybe<OrderBy>
+  readonly cents_last_paid?: Maybe<OrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly tier_selected?: Maybe<OrderBy>
+  readonly when_created?: Maybe<OrderBy>
+  readonly when_last_paid?: Maybe<OrderBy>
+  readonly when_payment_due?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: kooptian_subscription */
+export type KooptianSubscriptionPkColumnsInput = {
+  readonly kooptian_id: Scalars["uuid"]
+}
+
+/** select columns of table "kooptian_subscription" */
+export enum KooptianSubscriptionSelectColumn {
+  /** column name */
+  CancelledByKooptian = "cancelled_by_kooptian",
+  /** column name */
+  CentsLastPaid = "cents_last_paid",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  TierSelected = "tier_selected",
+  /** column name */
+  WhenCreated = "when_created",
+  /** column name */
+  WhenLastPaid = "when_last_paid",
+  /** column name */
+  WhenPaymentDue = "when_payment_due",
+}
+
+/** input type for updating data in table "kooptian_subscription" */
+export type KooptianSubscriptionSetInput = {
+  readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate stddev on columns */
+export type KooptianSubscriptionStddevFields = {
+  readonly __typename?: "kooptian_subscription_stddev_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type KooptianSubscriptionStddevPopFields = {
+  readonly __typename?: "kooptian_subscription_stddev_pop_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type KooptianSubscriptionStddevSampFields = {
+  readonly __typename?: "kooptian_subscription_stddev_samp_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate sum on columns */
+export type KooptianSubscriptionSumFields = {
+  readonly __typename?: "kooptian_subscription_sum_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+}
+
+/** update columns of table "kooptian_subscription" */
+export enum KooptianSubscriptionUpdateColumn {
+  /** column name */
+  CancelledByKooptian = "cancelled_by_kooptian",
+  /** column name */
+  CentsLastPaid = "cents_last_paid",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  TierSelected = "tier_selected",
+  /** column name */
+  WhenCreated = "when_created",
+  /** column name */
+  WhenLastPaid = "when_last_paid",
+  /** column name */
+  WhenPaymentDue = "when_payment_due",
+}
+
+/** aggregate var_pop on columns */
+export type KooptianSubscriptionVarPopFields = {
+  readonly __typename?: "kooptian_subscription_var_pop_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type KooptianSubscriptionVarSampFields = {
+  readonly __typename?: "kooptian_subscription_var_samp_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type KooptianSubscriptionVarianceFields = {
+  readonly __typename?: "kooptian_subscription_variance_fields"
+  readonly cents_last_paid?: Maybe<Scalars["Float"]>
 }
 
 /** update columns of table "kooptian" */
@@ -11918,8 +12132,6 @@ export enum KooptianUpdateColumn {
   Role = "role",
   /** column name */
   StripeCustomerId = "stripe_customer_id",
-  /** column name */
-  SubscriptionStatus = "subscription_status",
   /** column name */
   Test = "test",
   /** column name */
@@ -12059,6 +12271,10 @@ export type MutationRoot = {
   readonly delete_kooptian_revision?: Maybe<KooptianRevisionMutationResponse>
   /** delete single row from the table: "kooptian_revision" */
   readonly delete_kooptian_revision_by_pk?: Maybe<KooptianRevision>
+  /** delete data from the table: "kooptian_subscription" */
+  readonly delete_kooptian_subscription?: Maybe<KooptianSubscriptionMutationResponse>
+  /** delete single row from the table: "kooptian_subscription" */
+  readonly delete_kooptian_subscription_by_pk?: Maybe<KooptianSubscription>
   /** delete data from the table: "realty" */
   readonly delete_realty?: Maybe<RealtyMutationResponse>
   /** delete single row from the table: "realty" */
@@ -12223,6 +12439,10 @@ export type MutationRoot = {
   readonly insert_kooptian_revision?: Maybe<KooptianRevisionMutationResponse>
   /** insert a single row into the table: "kooptian_revision" */
   readonly insert_kooptian_revision_one?: Maybe<KooptianRevision>
+  /** insert data into the table: "kooptian_subscription" */
+  readonly insert_kooptian_subscription?: Maybe<KooptianSubscriptionMutationResponse>
+  /** insert a single row into the table: "kooptian_subscription" */
+  readonly insert_kooptian_subscription_one?: Maybe<KooptianSubscription>
   /** insert data into the table: "realty" */
   readonly insert_realty?: Maybe<RealtyMutationResponse>
   /** insert a single row into the table: "realty" */
@@ -12389,6 +12609,10 @@ export type MutationRoot = {
   readonly update_kooptian_revision?: Maybe<KooptianRevisionMutationResponse>
   /** update single row of the table: "kooptian_revision" */
   readonly update_kooptian_revision_by_pk?: Maybe<KooptianRevision>
+  /** update data of the table: "kooptian_subscription" */
+  readonly update_kooptian_subscription?: Maybe<KooptianSubscriptionMutationResponse>
+  /** update single row of the table: "kooptian_subscription" */
+  readonly update_kooptian_subscription_by_pk?: Maybe<KooptianSubscription>
   /** update data of the table: "realty" */
   readonly update_realty?: Maybe<RealtyMutationResponse>
   /** update single row of the table: "realty" */
@@ -12750,6 +12974,16 @@ export type MutationRootDeleteKooptianRevisionArgs = {
 export type MutationRootDeleteKooptianRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** mutation root */
+export type MutationRootDeleteKooptianSubscriptionArgs = {
+  where: KooptianSubscriptionBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteKooptianSubscriptionByPkArgs = {
+  kooptian_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -13210,6 +13444,18 @@ export type MutationRootInsertKooptianRevisionArgs = {
 export type MutationRootInsertKooptianRevisionOneArgs = {
   object: KooptianRevisionInsertInput
   on_conflict?: Maybe<KooptianRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertKooptianSubscriptionArgs = {
+  objects: ReadonlyArray<KooptianSubscriptionInsertInput>
+  on_conflict?: Maybe<KooptianSubscriptionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertKooptianSubscriptionOneArgs = {
+  object: KooptianSubscriptionInsertInput
+  on_conflict?: Maybe<KooptianSubscriptionOnConflict>
 }
 
 /** mutation root */
@@ -13945,6 +14191,20 @@ export type MutationRootUpdateKooptianRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateKooptianSubscriptionArgs = {
+  _inc?: Maybe<KooptianSubscriptionIncInput>
+  _set?: Maybe<KooptianSubscriptionSetInput>
+  where: KooptianSubscriptionBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateKooptianSubscriptionByPkArgs = {
+  _inc?: Maybe<KooptianSubscriptionIncInput>
+  _set?: Maybe<KooptianSubscriptionSetInput>
+  pk_columns: KooptianSubscriptionPkColumnsInput
+}
+
+/** mutation root */
 export type MutationRootUpdateRealtyArgs = {
   _append?: Maybe<RealtyAppendInput>
   _delete_at_path?: Maybe<RealtyDeleteAtPathInput>
@@ -14329,6 +14589,12 @@ export type QueryRoot = {
   readonly kooptian_revision_aggregate: KooptianRevisionAggregate
   /** fetch data from the table: "kooptian_revision" using primary key columns */
   readonly kooptian_revision_by_pk?: Maybe<KooptianRevision>
+  /** fetch data from the table: "kooptian_subscription" */
+  readonly kooptian_subscription: ReadonlyArray<KooptianSubscription>
+  /** fetch aggregated fields from the table: "kooptian_subscription" */
+  readonly kooptian_subscription_aggregate: KooptianSubscriptionAggregate
+  /** fetch data from the table: "kooptian_subscription" using primary key columns */
+  readonly kooptian_subscription_by_pk?: Maybe<KooptianSubscription>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -15016,6 +15282,26 @@ export type QueryRootKooptianRevisionAggregateArgs = {
 export type QueryRootKooptianRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type QueryRootKooptianSubscriptionArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianSubscriptionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianSubscriptionOrderBy>>
+  where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
+export type QueryRootKooptianSubscriptionAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianSubscriptionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianSubscriptionOrderBy>>
+  where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
+export type QueryRootKooptianSubscriptionByPkArgs = {
+  kooptian_id: Scalars["uuid"]
 }
 
 export type QueryRootRealtyArgs = {
@@ -16908,6 +17194,12 @@ export type SubscriptionRoot = {
   readonly kooptian_revision_aggregate: KooptianRevisionAggregate
   /** fetch data from the table: "kooptian_revision" using primary key columns */
   readonly kooptian_revision_by_pk?: Maybe<KooptianRevision>
+  /** fetch data from the table: "kooptian_subscription" */
+  readonly kooptian_subscription: ReadonlyArray<KooptianSubscription>
+  /** fetch aggregated fields from the table: "kooptian_subscription" */
+  readonly kooptian_subscription_aggregate: KooptianSubscriptionAggregate
+  /** fetch data from the table: "kooptian_subscription" using primary key columns */
+  readonly kooptian_subscription_by_pk?: Maybe<KooptianSubscription>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -17595,6 +17887,26 @@ export type SubscriptionRootKooptianRevisionAggregateArgs = {
 export type SubscriptionRootKooptianRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type SubscriptionRootKooptianSubscriptionArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianSubscriptionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianSubscriptionOrderBy>>
+  where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
+export type SubscriptionRootKooptianSubscriptionAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KooptianSubscriptionSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KooptianSubscriptionOrderBy>>
+  where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
+export type SubscriptionRootKooptianSubscriptionByPkArgs = {
+  kooptian_id: Scalars["uuid"]
 }
 
 export type SubscriptionRootRealtyArgs = {
