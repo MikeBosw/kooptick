@@ -1624,6 +1624,9 @@
               _eq: X-Hasura-User-Id
 - table:
     schema: public
+    name: kooptian_subscription_revision
+- table:
+    schema: public
     name: realty
   configuration:
     custom_root_fields: {}
