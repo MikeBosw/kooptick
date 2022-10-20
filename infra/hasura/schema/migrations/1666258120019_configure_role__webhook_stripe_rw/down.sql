@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- REVOKE ALL ON ALL TABLES IN SCHEMA pg_catalog FROM public, webhook_stripe_rw;
