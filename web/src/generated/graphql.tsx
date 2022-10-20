@@ -12063,6 +12063,10 @@ export type MutationRoot = {
   >
   /** delete single row from the table: "vendor_import_state" */
   readonly delete_vendor_import_state_by_pk?: Maybe<VendorImportState>
+  /** delete data from the table: "webhook_stripe" */
+  readonly delete_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
+  /** delete single row from the table: "webhook_stripe" */
+  readonly delete_webhook_stripe_by_pk?: Maybe<WebhookStripe>
   /** insert data into the table: "activity" */
   readonly insert_activity?: Maybe<ActivityMutationResponse>
   /** insert a single row into the table: "activity" */
@@ -12221,6 +12225,10 @@ export type MutationRoot = {
   readonly insert_vendor_import_state_blob_revision_one?: Maybe<VendorImportStateBlobRevision>
   /** insert a single row into the table: "vendor_import_state" */
   readonly insert_vendor_import_state_one?: Maybe<VendorImportState>
+  /** insert data into the table: "webhook_stripe" */
+  readonly insert_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
+  /** insert a single row into the table: "webhook_stripe" */
+  readonly insert_webhook_stripe_one?: Maybe<WebhookStripe>
   /** update data of the table: "activity" */
   readonly update_activity?: Maybe<ActivityMutationResponse>
   /** update single row of the table: "activity" */
@@ -12377,6 +12385,10 @@ export type MutationRoot = {
   >
   /** update single row of the table: "vendor_import_state" */
   readonly update_vendor_import_state_by_pk?: Maybe<VendorImportState>
+  /** update data of the table: "webhook_stripe" */
+  readonly update_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
+  /** update single row of the table: "webhook_stripe" */
+  readonly update_webhook_stripe_by_pk?: Maybe<WebhookStripe>
 }
 
 /** mutation root */
@@ -12770,6 +12782,16 @@ export type MutationRootDeleteVendorImportStateBlobRevisionArgs = {
 export type MutationRootDeleteVendorImportStateByPkArgs = {
   vendor: Scalars["String"]
   vendor_key: Scalars["String"]
+}
+
+/** mutation root */
+export type MutationRootDeleteWebhookStripeArgs = {
+  where: WebhookStripeBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteWebhookStripeByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -13224,6 +13246,18 @@ export type MutationRootInsertVendorImportStateBlobRevisionOneArgs = {
 export type MutationRootInsertVendorImportStateOneArgs = {
   object: VendorImportStateInsertInput
   on_conflict?: Maybe<VendorImportStateOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertWebhookStripeArgs = {
+  objects: ReadonlyArray<WebhookStripeInsertInput>
+  on_conflict?: Maybe<WebhookStripeOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertWebhookStripeOneArgs = {
+  object: WebhookStripeInsertInput
+  on_conflict?: Maybe<WebhookStripeOnConflict>
 }
 
 /** mutation root */
@@ -13986,6 +14020,28 @@ export type MutationRootUpdateVendorImportStateByPkArgs = {
   pk_columns: VendorImportStatePkColumnsInput
 }
 
+/** mutation root */
+export type MutationRootUpdateWebhookStripeArgs = {
+  _append?: Maybe<WebhookStripeAppendInput>
+  _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
+  _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
+  _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
+  _prepend?: Maybe<WebhookStripePrependInput>
+  _set?: Maybe<WebhookStripeSetInput>
+  where: WebhookStripeBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateWebhookStripeByPkArgs = {
+  _append?: Maybe<WebhookStripeAppendInput>
+  _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
+  _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
+  _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
+  _prepend?: Maybe<WebhookStripePrependInput>
+  _set?: Maybe<WebhookStripeSetInput>
+  pk_columns: WebhookStripePkColumnsInput
+}
+
 /** Boolean expression to compare columns of type "numeric". All fields are combined with logical 'AND'. */
 export type NumericComparisonExp = {
   readonly _eq?: Maybe<Scalars["numeric"]>
@@ -14243,6 +14299,12 @@ export type QueryRoot = {
   readonly vendor_import_state_blob_revision_aggregate: VendorImportStateBlobRevisionAggregate
   /** fetch data from the table: "vendor_import_state" using primary key columns */
   readonly vendor_import_state_by_pk?: Maybe<VendorImportState>
+  /** fetch data from the table: "webhook_stripe" */
+  readonly webhook_stripe: ReadonlyArray<WebhookStripe>
+  /** fetch aggregated fields from the table: "webhook_stripe" */
+  readonly webhook_stripe_aggregate: WebhookStripeAggregate
+  /** fetch data from the table: "webhook_stripe" using primary key columns */
+  readonly webhook_stripe_by_pk?: Maybe<WebhookStripe>
 }
 
 export type QueryRootActivityArgs = {
@@ -15017,6 +15079,26 @@ export type QueryRootVendorImportStateBlobRevisionAggregateArgs = {
 export type QueryRootVendorImportStateByPkArgs = {
   vendor: Scalars["String"]
   vendor_key: Scalars["String"]
+}
+
+export type QueryRootWebhookStripeArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeOrderBy>>
+  where?: Maybe<WebhookStripeBoolExp>
+}
+
+export type QueryRootWebhookStripeAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeOrderBy>>
+  where?: Maybe<WebhookStripeBoolExp>
+}
+
+export type QueryRootWebhookStripeByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /**
@@ -16602,6 +16684,12 @@ export type SubscriptionRoot = {
   readonly vendor_import_state_blob_revision_aggregate: VendorImportStateBlobRevisionAggregate
   /** fetch data from the table: "vendor_import_state" using primary key columns */
   readonly vendor_import_state_by_pk?: Maybe<VendorImportState>
+  /** fetch data from the table: "webhook_stripe" */
+  readonly webhook_stripe: ReadonlyArray<WebhookStripe>
+  /** fetch aggregated fields from the table: "webhook_stripe" */
+  readonly webhook_stripe_aggregate: WebhookStripeAggregate
+  /** fetch data from the table: "webhook_stripe" using primary key columns */
+  readonly webhook_stripe_by_pk?: Maybe<WebhookStripe>
 }
 
 export type SubscriptionRootActivityArgs = {
@@ -17376,6 +17464,26 @@ export type SubscriptionRootVendorImportStateBlobRevisionAggregateArgs = {
 export type SubscriptionRootVendorImportStateByPkArgs = {
   vendor: Scalars["String"]
   vendor_key: Scalars["String"]
+}
+
+export type SubscriptionRootWebhookStripeArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeOrderBy>>
+  where?: Maybe<WebhookStripeBoolExp>
+}
+
+export type SubscriptionRootWebhookStripeAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<WebhookStripeSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<WebhookStripeOrderBy>>
+  where?: Maybe<WebhookStripeBoolExp>
+}
+
+export type SubscriptionRootWebhookStripeByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /**
@@ -18412,6 +18520,200 @@ export type VendorImportStateVarSampFields = {
 export type VendorImportStateVarianceFields = {
   readonly __typename?: "vendor_import_state_variance_fields"
   readonly version?: Maybe<Scalars["Float"]>
+}
+
+/**
+ * Stripe webhook events are stored here.
+ *
+ *
+ * columns and relationships of "webhook_stripe"
+ */
+export type WebhookStripe = {
+  readonly __typename?: "webhook_stripe"
+  readonly blob: Scalars["jsonb"]
+  readonly event_type: Scalars["String"]
+  readonly id: Scalars["uuid"]
+  readonly stripe_id: Scalars["String"]
+  readonly when_persisted: Scalars["timestamptz"]
+  readonly when_stripe_created?: Maybe<Scalars["timestamptz"]>
+}
+
+/**
+ * Stripe webhook events are stored here.
+ *
+ *
+ * columns and relationships of "webhook_stripe"
+ */
+export type WebhookStripeBlobArgs = {
+  path?: Maybe<Scalars["String"]>
+}
+
+/** aggregated selection of "webhook_stripe" */
+export type WebhookStripeAggregate = {
+  readonly __typename?: "webhook_stripe_aggregate"
+  readonly aggregate?: Maybe<WebhookStripeAggregateFields>
+  readonly nodes: ReadonlyArray<WebhookStripe>
+}
+
+/** aggregate fields of "webhook_stripe" */
+export type WebhookStripeAggregateFields = {
+  readonly __typename?: "webhook_stripe_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<WebhookStripeMaxFields>
+  readonly min?: Maybe<WebhookStripeMinFields>
+}
+
+/** aggregate fields of "webhook_stripe" */
+export type WebhookStripeAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<WebhookStripeSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type WebhookStripeAppendInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+}
+
+/** Boolean expression to filter rows from the table "webhook_stripe". All fields are combined with a logical 'AND'. */
+export type WebhookStripeBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
+  readonly _not?: Maybe<WebhookStripeBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
+  readonly blob?: Maybe<JsonbComparisonExp>
+  readonly event_type?: Maybe<StringComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly stripe_id?: Maybe<StringComparisonExp>
+  readonly when_persisted?: Maybe<TimestamptzComparisonExp>
+  readonly when_stripe_created?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "webhook_stripe" */
+export enum WebhookStripeConstraint {
+  /** unique or primary key constraint */
+  StripeWebhookPkey = "stripe_webhook_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type WebhookStripeDeleteAtPathInput = {
+  readonly blob?: Maybe<ReadonlyArray<Scalars["String"]>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type WebhookStripeDeleteElemInput = {
+  readonly blob?: Maybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type WebhookStripeDeleteKeyInput = {
+  readonly blob?: Maybe<Scalars["String"]>
+}
+
+/** input type for inserting data into table "webhook_stripe" */
+export type WebhookStripeInsertInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly event_type?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_stripe_created?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type WebhookStripeMaxFields = {
+  readonly __typename?: "webhook_stripe_max_fields"
+  readonly event_type?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_stripe_created?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type WebhookStripeMinFields = {
+  readonly __typename?: "webhook_stripe_min_fields"
+  readonly event_type?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_stripe_created?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "webhook_stripe" */
+export type WebhookStripeMutationResponse = {
+  readonly __typename?: "webhook_stripe_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<WebhookStripe>
+}
+
+/** on conflict condition type for table "webhook_stripe" */
+export type WebhookStripeOnConflict = {
+  readonly constraint: WebhookStripeConstraint
+  readonly update_columns?: ReadonlyArray<WebhookStripeUpdateColumn>
+  readonly where?: Maybe<WebhookStripeBoolExp>
+}
+
+/** Ordering options when selecting data from "webhook_stripe". */
+export type WebhookStripeOrderBy = {
+  readonly blob?: Maybe<OrderBy>
+  readonly event_type?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly stripe_id?: Maybe<OrderBy>
+  readonly when_persisted?: Maybe<OrderBy>
+  readonly when_stripe_created?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: webhook_stripe */
+export type WebhookStripePkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type WebhookStripePrependInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "webhook_stripe" */
+export enum WebhookStripeSelectColumn {
+  /** column name */
+  Blob = "blob",
+  /** column name */
+  EventType = "event_type",
+  /** column name */
+  Id = "id",
+  /** column name */
+  StripeId = "stripe_id",
+  /** column name */
+  WhenPersisted = "when_persisted",
+  /** column name */
+  WhenStripeCreated = "when_stripe_created",
+}
+
+/** input type for updating data in table "webhook_stripe" */
+export type WebhookStripeSetInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly event_type?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_stripe_created?: Maybe<Scalars["timestamptz"]>
+}
+
+/** update columns of table "webhook_stripe" */
+export enum WebhookStripeUpdateColumn {
+  /** column name */
+  Blob = "blob",
+  /** column name */
+  EventType = "event_type",
+  /** column name */
+  Id = "id",
+  /** column name */
+  StripeId = "stripe_id",
+  /** column name */
+  WhenPersisted = "when_persisted",
+  /** column name */
+  WhenStripeCreated = "when_stripe_created",
 }
 
 export type InsertKooptianAlertMutationVariables = Exact<{

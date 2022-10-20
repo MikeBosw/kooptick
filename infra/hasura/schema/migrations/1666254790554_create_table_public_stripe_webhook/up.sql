@@ -1,0 +1,2 @@
+CREATE TABLE "public"."stripe_webhook" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "event_type" text NOT NULL, "stripe_id" text NOT NULL, "when_persisted" timestamptz NOT NULL DEFAULT now(), "when_stripe_created" timestamptz, "blob" jsonb NOT NULL, PRIMARY KEY ("id") , UNIQUE ("id"));COMMENT ON TABLE "public"."stripe_webhook" IS E'Stripe webhook events are stored here.';
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

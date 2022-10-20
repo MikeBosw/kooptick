@@ -1774,3 +1774,6 @@
 - table:
     schema: public
     name: vendor_import_state_blob_revision
+- table:
+    schema: public
+    name: webhook_stripe
