@@ -3,11 +3,15 @@ package com.kooptick.jooptick.ignite.stripe;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
+import com.kooptick.jooptick.ignite.stripe.StripeCheckoutStateMachine.CheckoutWorkRef;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -29,27 +33,48 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteStripe {
   private static final FluentLogger logger = forEnclosingClass();
-  private final StateMachineLoop<Kooptian> loop;
+  private final StateMachineLoop<Kooptian> customerLoop;
+  private final StateMachineLoop<CheckoutWorkRef> checkoutLoop;
   private final Ktdb ktdb;
   private final Keychain keychain;
 
   @Inject
   JooptickIgniteStripe(
       StateMachineLoop.Factory loops,
-      @SuppressWarnings("TypeMayBeWeakened") StripeStateMachine machine,
+      @SuppressWarnings("TypeMayBeWeakened") StripeCustomerStateMachine customerMachine,
+      @SuppressWarnings("TypeMayBeWeakened") StripeCheckoutStateMachine checkoutMachine,
       Ktdb ktdb,
-      Keychain keychain) {
+      Keychain keychain,
+      EventBus bus) {
     this.ktdb = ktdb;
     this.keychain = keychain;
-    loop = loops.create("stripe", machine, this::pollUninitializedCustomers, Duration.ofSeconds(5));
+    customerLoop =
+        loops.create(
+            "stripe-customer-creation",
+            customerMachine,
+            this::pollKooptiansLackingCustomerId,
+            Duration.ofSeconds(5));
+    checkoutLoop =
+        loops.create(
+            "stripe-checkout-session",
+            checkoutMachine,
+            this::pollKooptiansNeedingCheckout,
+            Duration.ofSeconds(23));
+    bus.register(this);
   }
 
-  private Collection<Kooptian> pollUninitializedCustomers() {
+  private Collection<Kooptian> pollKooptiansLackingCustomerId() {
     return ktdb.getStripeCustomers().entrySet().stream()
         .filter(e -> e.getKey().enabled())
         .filter(e -> e.getValue().isEmpty())
         .filter(e -> Text.isEmail(e.getKey().username()))
         .map(Map.Entry::getKey)
+        .collect(toImmutableSet());
+  }
+
+  private Collection<CheckoutWorkRef> pollKooptiansNeedingCheckout() {
+    return ktdb.getKooptiansNeedingCheckout().entrySet().stream()
+        .map(e -> new CheckoutWorkRef(e.getKey(), e.getValue()))
         .collect(toImmutableSet());
   }
 
@@ -77,11 +102,17 @@ public final class JooptickIgniteStripe {
       logger.atInfo().log("not going to start this component because STRIPE_API_KEY not in env");
       return;
     }
-    loop.start();
+    customerLoop.start();
+    checkoutLoop.start();
     logger.atInfo().log("started JooptickIgniteStripe");
   }
 
   public void onKooptianCreated(Kooptian kooptian) {
-    loop.addWork(kooptian);
+    customerLoop.addWork(kooptian);
+  }
+
+  @Subscribe
+  public void onStripeCustomerCreate(StripeCustomerCreated event) {
+    checkoutLoop.addWork(new CheckoutWorkRef(event.kooptian(), event.customer()));
   }
 }

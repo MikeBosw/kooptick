@@ -64,10 +64,7 @@ import java.sql.ResultSet;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -840,6 +837,10 @@ INSERT INTO webhook_stripe (
                         .bind("blob", event.blob().toString())
                         .bind("stripe_customer_id", event.stripeCustomerId())
                         .execute()));
+  }
+
+  public ImmutableMap<Kooptian, StripeCustomer> getKooptiansNeedingCheckout() {
+    throw new UnsupportedOperationException("TODO");
   }
 
   public interface UseWriteLock {

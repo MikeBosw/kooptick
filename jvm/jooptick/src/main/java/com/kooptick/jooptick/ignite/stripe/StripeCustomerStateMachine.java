@@ -3,9 +3,11 @@ package com.kooptick.jooptick.ignite.stripe;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.Maps;
+import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.alert.admin.AdminAlertSender;
@@ -23,7 +25,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class StripeStateMachine implements StateMachine<Kooptian> {
+public class StripeCustomerStateMachine implements StateMachine<Kooptian> {
   private static final FluentLogger logger = forEnclosingClass();
 
   private final Ktdb ktdb;
@@ -32,14 +34,20 @@ public class StripeStateMachine implements StateMachine<Kooptian> {
   private final ExecutorService stripeHttpExecutor;
   private final StripeHttp stripe;
   private final AdminAlertSender<Kooptian> alerts;
+  private final EventBus eventBus;
 
   @Inject
-  StripeStateMachine(
-      Ktdb ktdb, WallClock clock, StripeHttp stripe, AdminAlertSender<Kooptian> alerts) {
+  StripeCustomerStateMachine(
+      Ktdb ktdb,
+      WallClock clock,
+      StripeHttp stripe,
+      AdminAlertSender<Kooptian> alerts,
+      EventBus eventBus) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.stripe = stripe;
     this.alerts = alerts;
+    this.eventBus = eventBus;
     stateByKooptian = Maps.newHashMap();
     stripeHttpExecutor = Threads.newSingleThreadExecutor("stripe-http");
   }
@@ -113,6 +121,8 @@ but did not apparently succeed; will retry""",
                               """
                           .formatted(stored, customer))
                   .send(alerts);
+            } else {
+              eventBus.post(new StripeCustomerCreated(ref, customer));
             }
           } catch (Exception e) {
             logger.atSevere().withCause(e).log("somehow failed to set stripe customer for %s", ref);
