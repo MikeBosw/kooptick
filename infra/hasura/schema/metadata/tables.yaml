@@ -1771,12 +1771,11 @@
     - role: kooptian
       permission:
         columns:
-          - id
+          - checkout_url
+          - kooptian_id
           - stripe_id
           - when_created
           - when_expired
-          - kooptian_id
-          - checkout_url
         filter:
           kooptian:
             username:

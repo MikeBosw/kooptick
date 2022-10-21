@@ -13350,7 +13350,7 @@ export type MutationRootDeleteStripeCheckoutSessionArgs = {
 
 /** mutation root */
 export type MutationRootDeleteStripeCheckoutSessionByPkArgs = {
-  id: Scalars["uuid"]
+  kooptian_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -15801,7 +15801,7 @@ export type QueryRootStripeCheckoutSessionAggregateArgs = {
 }
 
 export type QueryRootStripeCheckoutSessionByPkArgs = {
-  id: Scalars["uuid"]
+  kooptian_id: Scalars["uuid"]
 }
 
 export type QueryRootSystemEventArgs = {
@@ -17286,7 +17286,6 @@ export enum ReqRepHistoryUpdateColumn {
 export type StripeCheckoutSession = {
   readonly __typename?: "stripe_checkout_session"
   readonly checkout_url: Scalars["String"]
-  readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
@@ -17322,7 +17321,6 @@ export type StripeCheckoutSessionBoolExp = {
   readonly _not?: Maybe<StripeCheckoutSessionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<StripeCheckoutSessionBoolExp>>
   readonly checkout_url?: Maybe<StringComparisonExp>
-  readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly stripe_id?: Maybe<StringComparisonExp>
@@ -17341,7 +17339,6 @@ export enum StripeCheckoutSessionConstraint {
 /** input type for inserting data into table "stripe_checkout_session" */
 export type StripeCheckoutSessionInsertInput = {
   readonly checkout_url?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
@@ -17353,7 +17350,6 @@ export type StripeCheckoutSessionInsertInput = {
 export type StripeCheckoutSessionMaxFields = {
   readonly __typename?: "stripe_checkout_session_max_fields"
   readonly checkout_url?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
@@ -17364,7 +17360,6 @@ export type StripeCheckoutSessionMaxFields = {
 export type StripeCheckoutSessionMinFields = {
   readonly __typename?: "stripe_checkout_session_min_fields"
   readonly checkout_url?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
@@ -17390,7 +17385,6 @@ export type StripeCheckoutSessionOnConflict = {
 /** Ordering options when selecting data from "stripe_checkout_session". */
 export type StripeCheckoutSessionOrderBy = {
   readonly checkout_url?: Maybe<OrderBy>
-  readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly stripe_id?: Maybe<OrderBy>
@@ -17400,15 +17394,13 @@ export type StripeCheckoutSessionOrderBy = {
 
 /** primary key columns input for table: stripe_checkout_session */
 export type StripeCheckoutSessionPkColumnsInput = {
-  readonly id: Scalars["uuid"]
+  readonly kooptian_id: Scalars["uuid"]
 }
 
 /** select columns of table "stripe_checkout_session" */
 export enum StripeCheckoutSessionSelectColumn {
   /** column name */
   CheckoutUrl = "checkout_url",
-  /** column name */
-  Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -17422,7 +17414,6 @@ export enum StripeCheckoutSessionSelectColumn {
 /** input type for updating data in table "stripe_checkout_session" */
 export type StripeCheckoutSessionSetInput = {
   readonly checkout_url?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
@@ -17433,8 +17424,6 @@ export type StripeCheckoutSessionSetInput = {
 export enum StripeCheckoutSessionUpdateColumn {
   /** column name */
   CheckoutUrl = "checkout_url",
-  /** column name */
-  Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -18459,7 +18448,7 @@ export type SubscriptionRootStripeCheckoutSessionAggregateArgs = {
 }
 
 export type SubscriptionRootStripeCheckoutSessionByPkArgs = {
-  id: Scalars["uuid"]
+  kooptian_id: Scalars["uuid"]
 }
 
 export type SubscriptionRootSystemEventArgs = {
