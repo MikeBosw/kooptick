@@ -1,6 +1,8 @@
 package com.worthworth.scaffold.common.thread;
 
 import com.google.common.flogger.FluentLogger;
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -30,6 +32,27 @@ public final class IrreversibleCondition {
         return;
       }
       condition.await();
+    } catch (InterruptedException e) {
+      logger.atInfo().log("no longer awaiting %s because interruption requested", name);
+      Thread.currentThread().interrupt();
+    } finally {
+      if (conditionLock.isHeldByCurrentThread()) {
+        conditionLock.unlock();
+      }
+    }
+  }
+
+  public void awaitInterruptibly(Duration howLong) {
+    try {
+      conditionLock.lockInterruptibly();
+      if (met) {
+        return;
+      }
+      boolean withinDeadline = condition.await(howLong.toMillis(), TimeUnit.MILLISECONDS);
+      if (!withinDeadline) {
+        logger.atInfo().log("no longer awaiting %s because deadline exceeded", name);
+        Thread.currentThread().interrupt();
+      }
     } catch (InterruptedException e) {
       logger.atInfo().log("no longer awaiting %s because interruption requested", name);
       Thread.currentThread().interrupt();
