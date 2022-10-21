@@ -156,8 +156,8 @@ final class HostfullyBlobNormalizer {
     if (!overlaps.isEmpty()) {
       Alerts.builder()
           .affecting(kooptian)
-          .about("%s has one or more overlapping booking(s)", kooptian)
-          .saying("%s (%s): %s", property.id(), realty.name(), overlaps)
+          .about("%s has one or more overlapping booking(s)".formatted(kooptian))
+          .saying("%s (%s): %s".formatted(property.id(), realty.name(), overlaps))
           .send(adminAlerter);
     }
   }

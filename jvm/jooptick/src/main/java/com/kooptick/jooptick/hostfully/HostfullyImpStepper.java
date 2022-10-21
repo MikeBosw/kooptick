@@ -250,8 +250,10 @@ public final class HostfullyImpStepper implements ImpStepper {
     if (timeZoneId.isEmpty()) {
       Alerts.builder()
           .affecting(task.request().kooptian())
-          .about("could not determine time zone for %s's property", task.request().kooptian())
-          .saying("%s", property)
+          .about(
+              "could not determine time zone for %s's property"
+                  .formatted(task.request().kooptian()))
+          .saying(property.toString())
           .withDebugInfo(property.blob())
           .send(adminNotifier);
     }

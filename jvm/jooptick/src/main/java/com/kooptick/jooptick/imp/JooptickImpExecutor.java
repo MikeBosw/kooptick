@@ -1,5 +1,7 @@
 package com.kooptick.jooptick.imp;
 
+import static com.google.common.base.Preconditions.*;
+
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
@@ -13,7 +15,6 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.alert.entity.Alert;
 import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.error.RateLimitException;
@@ -21,9 +22,6 @@ import com.worthworth.scaffold.common.error.ReadableException;
 import com.worthworth.scaffold.common.thread.IrreversibleCondition;
 import com.worthworth.scaffold.common.thread.Threads;
 import com.worthworth.scaffold.common.time.WallClock;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -31,8 +29,8 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static com.google.common.base.Preconditions.*;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 
 @Singleton
 public final class JooptickImpExecutor {
@@ -63,7 +61,14 @@ public final class JooptickImpExecutor {
   @Inject
   JooptickImpExecutor(
       Ktdb db, WallClock clock, AdminAlertSender adminAlerter, ImpStepperMultiVendor stepper) {
-    this(db, clock, adminAlerter, stepper, Duration.ofSeconds(5), Duration.ofSeconds(5), MAX_CUMULATIVE_TASK_FAILURES_EXCLUDING_RATE_LIMIT);
+    this(
+        db,
+        clock,
+        adminAlerter,
+        stepper,
+        Duration.ofSeconds(5),
+        Duration.ofSeconds(5),
+        MAX_CUMULATIVE_TASK_FAILURES_EXCLUDING_RATE_LIMIT);
   }
 
   @VisibleForTesting
@@ -277,21 +282,21 @@ public final class JooptickImpExecutor {
           case ImpTaskInit init -> onImpTaskInit(init);
           case MaxFailuresReached failure -> onMaxFailuresReached(failure);
           case TaskletCompletion result -> onTaskletCompletion(result);
-          case null, default ->
-                  throw new RuntimeException("unrecognized event type: %s".formatted(event));
+          default -> throw new RuntimeException("unrecognized event type: %s".formatted(event));
         }
       } catch (Exception e) {
         Optional.ofNullable(kooptian.get())
             .map(k -> Alerts.builder().affecting(k))
             .orElse(Alerts.builder().affectingSomeone())
             .about(
-                "error when running import for %s",
-                Optional.ofNullable(kooptian.get())
-                    .map(Kooptian::toString)
-                    .orElse("unknown Kooptian"))
+                "error when running import for %s"
+                    .formatted(
+                        Optional.ofNullable(kooptian.get())
+                            .map(Kooptian::toString)
+                            .orElse("unknown Kooptian")))
             .saying(
-                "error msg: %s, stack trace: %s",
-                e.getMessage(), Throwables.getStackTraceAsString(e))
+                "error msg: %s, stack trace: %s"
+                    .formatted(e.getMessage(), Throwables.getStackTraceAsString(e)))
             .send(adminAlerter);
       }
     }
@@ -376,22 +381,24 @@ public final class JooptickImpExecutor {
         } catch (Exception e) {
           failedEver = true;
           int failures = this.failures.incrementAndGet();
-          if (failures >= maxCumulativeFailures
-              || e instanceof ReadableException) {
+          if (failures >= maxCumulativeFailures || e instanceof ReadableException) {
             ImpSpec request = currentState.get().request();
             Alerts.builder()
-                    .affecting(request.kooptian())
-                    .about(createFailureNotificationKey(request))
-                    .saying(
-                            """
+                .affecting(request.kooptian())
+                .about(createFailureNotificationKey(request))
+                .saying(
+                    """
                                     %s is aborting task %s due to max failures limit or ReadableException: "%s"
 
                                     Stack trace:
 
-                                    %s""".formatted(Thread.currentThread().getName(), tasklet.id(),
-                                    request.toString(),
-                                    Throwables.getStackTraceAsString(e))
-                    ).send(adminAlerter);
+                                    %s"""
+                        .formatted(
+                            Thread.currentThread().getName(),
+                            tasklet.id(),
+                            request.toString(),
+                            Throwables.getStackTraceAsString(e)))
+                .send(adminAlerter);
             events.add(new MaxFailuresReached(tasklet, e));
             break;
           }
@@ -423,8 +430,8 @@ public final class JooptickImpExecutor {
         // we persisted a state that got... reverted?
         Alerts.builder()
             .affecting(kooptian)
-            .about("imp state was updated from higher version to lower version! %s", kooptian)
-            .saying("persisted=%s, local=%s", this.persistedState, currentState)
+            .about("imp state updated from higher version to lower version! %s".formatted(kooptian))
+            .saying("persisted=%s, local=%s".formatted(this.persistedState, currentState))
             .send(adminAlerter);
         logger.atSevere().log("local state was updated from higher version to lower version!");
       }
