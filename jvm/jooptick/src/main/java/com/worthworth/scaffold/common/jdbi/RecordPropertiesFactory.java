@@ -19,7 +19,7 @@ import org.jdbi.v3.core.qualifier.QualifiedType;
 import org.jdbi.v3.core.qualifier.Qualifiers;
 
 final class RecordPropertiesFactory<T> implements PojoPropertiesFactory {
-  private static SnakeCaseStrategy SNAKE_CASE = new SnakeCaseStrategy();
+  private static final SnakeCaseStrategy SNAKE_CASE = new SnakeCaseStrategy();
   private final PojoProperties<T> properties;
 
   public RecordPropertiesFactory(Class<T> type) {

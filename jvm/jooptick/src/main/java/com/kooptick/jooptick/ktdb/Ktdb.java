@@ -47,8 +47,10 @@ import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
+import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEvent;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.worthworth.scaffold.common.App;
@@ -324,7 +326,7 @@ SELECT
       kooptian.id as kooptian_id,
       kooptian.username as kooptian_username,
       kooptian.role as kooptian_role,
-      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone as kooptian_username_of_clonee,
+      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_test__username_of_kooptian_whose_vendor_data_to_clone,
       kooptian.enabled as kooptian_enabled
     FROM kooptian_event
     INNER JOIN kooptian ON kooptian_event.kooptian_id = kooptian.id
@@ -839,8 +841,23 @@ INSERT INTO webhook_stripe (
                         .execute()));
   }
 
-  public ImmutableMap<Kooptian, StripeCustomer> getKooptiansNeedingCheckout() {
-    throw new UnsupportedOperationException("TODO");
+  public ImmutableMap<Kooptian, Optional<StripeCheckoutSession>> getStripeCheckoutSessions() {
+    throw new UnsupportedOperationException();
+  }
+
+  public ImmutableSet<KooptianSubscription> getKooptianSubscriptions() {
+    return jdbi.withHandle(
+        h ->
+            h
+                .createQuery(
+                    """
+SELECT * FROM kooptian
+INNER JOIN kooptian_subscription
+ON kooptian.id = kooptian_subscription.kooptian_id
+""")
+                .mapTo(KooptianSubscription.class)
+                .stream()
+                .collect(toImmutableSet()));
   }
 
   public interface UseWriteLock {
@@ -2178,6 +2195,14 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
                         .execute();
                     return customer;
                   }));
+    }
+
+    public Optional<StripeCheckoutSession> getStripeCheckoutSession() {
+      throw new UnsupportedOperationException("TODO");
+    }
+
+    public Optional<KooptianSubscription> getSubscription() {
+      throw new UnsupportedOperationException("TODO");
     }
   }
 }

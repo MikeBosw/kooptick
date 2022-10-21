@@ -29,6 +29,7 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEvent;
 import com.kooptick.jooptick.entity.stripe.StripeEventBuilder;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -1185,6 +1186,22 @@ UPDATE kooptian SET enabled = FALSE;
     assertThat(countAfter).isEqualTo(1L);
   }
 
+  @Test
+  void getKooptianSubscriptions_success() {
+    jdbi.withHandle(
+        h ->
+            h
+                .createQuery(
+                    """
+SELECT * FROM kooptian_subscription
+INNER JOIN kooptian
+ON kooptian.id = kooptian_subscription.kooptian_id
+""")
+                .mapTo(KooptianSubscription.class)
+                .stream()
+                .collect(toImmutableSet()));
+  }
+
   private Long countStripeEvents(StripeEvent event) {
     return jdbiRestricted.withHandle(
         h ->
@@ -1209,16 +1226,6 @@ SELECT count(*) FROM webhook_stripe WHERE id = :id
 UPDATE kooptian SET enabled = TRUE
 """).execute()));
     jdbi.useHandle(
-        h ->
-            h.useTransaction(
-                t ->
-                    t.createUpdate(
-                            """
-UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
-""")
-                        .bind("kooptian_id", TestEntities.SOMEBODY.id())
-                        .execute()));
-    jdbi.useHandle(
         handle ->
             KtdbTestSupport.TABLES_TO_NUKE.forEach(
                 table -> {
@@ -1228,5 +1235,15 @@ UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
                     logger.atSevere().withCause(e).log("could not delete from %s", table);
                   }
                 }));
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t ->
+                    t.createUpdate(
+                            """
+                        UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
+                        """)
+                        .bind("kooptian_id", TestEntities.SOMEBODY.id())
+                        .execute()));
   }
 }

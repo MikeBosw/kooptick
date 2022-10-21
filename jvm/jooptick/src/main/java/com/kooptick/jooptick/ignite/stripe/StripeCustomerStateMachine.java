@@ -25,7 +25,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class StripeCustomerStateMachine implements StateMachine<Kooptian> {
+class StripeCustomerStateMachine implements StateMachine<Kooptian> {
   private static final FluentLogger logger = forEnclosingClass();
 
   private final Ktdb ktdb;

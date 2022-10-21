@@ -1,20 +1,25 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.common.thread.async.StateMachine;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 
-public class StripeCheckoutStateMachine
-    implements StateMachine<StripeCheckoutStateMachine.CheckoutWorkRef> {
-  @Override
-  public void init() {
-    throw new UnsupportedOperationException("TODO");
+@Singleton
+class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
+  private final Ktdb ktdb;
+
+  @Inject
+  StripeCheckoutStateMachine(Ktdb ktdb) {
+    this.ktdb = ktdb;
   }
 
   @Override
-  public void step(CheckoutWorkRef ref, Runnable onNeedsFurtherAttention) {
+  public void init() {}
+
+  @Override
+  public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
     throw new UnsupportedOperationException("TODO");
   }
-
-  public record CheckoutWorkRef(Kooptian kooptian, StripeCustomer customer) {}
 }

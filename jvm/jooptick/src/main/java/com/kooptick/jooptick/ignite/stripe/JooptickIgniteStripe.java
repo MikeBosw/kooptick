@@ -11,7 +11,6 @@ import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
-import com.kooptick.jooptick.ignite.stripe.StripeCheckoutStateMachine.CheckoutWorkRef;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -34,9 +33,10 @@ import javax.inject.Singleton;
 public final class JooptickIgniteStripe {
   private static final FluentLogger logger = forEnclosingClass();
   private final StateMachineLoop<Kooptian> customerLoop;
-  private final StateMachineLoop<CheckoutWorkRef> checkoutLoop;
+  private final StateMachineLoop<Kooptian> checkoutLoop;
   private final Ktdb ktdb;
   private final Keychain keychain;
+  private final WallClock clock;
 
   @Inject
   JooptickIgniteStripe(
@@ -45,9 +45,11 @@ public final class JooptickIgniteStripe {
       @SuppressWarnings("TypeMayBeWeakened") StripeCheckoutStateMachine checkoutMachine,
       Ktdb ktdb,
       Keychain keychain,
-      EventBus bus) {
+      EventBus bus,
+      WallClock clock) {
     this.ktdb = ktdb;
     this.keychain = keychain;
+    this.clock = clock;
     customerLoop =
         loops.create(
             "stripe-customer-creation",
@@ -72,9 +74,10 @@ public final class JooptickIgniteStripe {
         .collect(toImmutableSet());
   }
 
-  private Collection<CheckoutWorkRef> pollKooptiansNeedingCheckout() {
-    return ktdb.getKooptiansNeedingCheckout().entrySet().stream()
-        .map(e -> new CheckoutWorkRef(e.getKey(), e.getValue()))
+  private Collection<Kooptian> pollKooptiansNeedingCheckout() {
+    return ktdb.getStripeCheckoutSessions().entrySet().stream()
+        .filter(e -> e.getValue().map(c -> c.whenExpired().isBefore(clock.rightNow())).orElse(true))
+        .map(Map.Entry::getKey)
         .collect(toImmutableSet());
   }
 
@@ -113,6 +116,6 @@ public final class JooptickIgniteStripe {
 
   @Subscribe
   public void onStripeCustomerCreate(StripeCustomerCreated event) {
-    checkoutLoop.addWork(new CheckoutWorkRef(event.kooptian(), event.customer()));
+    checkoutLoop.addWork(event.kooptian());
   }
 }

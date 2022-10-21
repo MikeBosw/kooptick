@@ -1,7 +1,6 @@
 package com.worthworth.scaffold.bootstrap;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -10,7 +9,6 @@ import com.kooptick.jooptick.alert.AlertModule;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedHttpModule;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickNettedHttpModule;
@@ -21,6 +19,7 @@ import com.kooptick.jooptick.ignite.email.EmailConfigModule;
 import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteHttpModule;
 import com.kooptick.jooptick.imp.ImpModule;
 import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
+import com.kooptick.jooptick.ktdb.KtdbModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -30,7 +29,6 @@ import com.worthworth.scaffold.common.bus.EventBusModule;
 import com.worthworth.scaffold.common.email.EmailModule;
 import com.worthworth.scaffold.common.http.HttpModule;
 import com.worthworth.scaffold.common.id.IdModule;
-import com.worthworth.scaffold.common.jdbi.JdbiBindableRecords;
 import com.worthworth.scaffold.common.jdbi.JdbiModule;
 import com.worthworth.scaffold.common.json.JsonModule;
 import com.worthworth.scaffold.common.random.RandomModule;
@@ -102,9 +100,7 @@ public final class Modules {
         new AlertModule(),
         new HostfullyIntegrationModule(),
         new EmailConfigModule(),
-        (b) ->
-            b.bind(JdbiBindableRecords.class)
-                .toInstance(new JdbiBindableRecords(ImmutableSet.of(KooptianEvent.class))),
+        new KtdbModule(),
         endpointModule,
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
