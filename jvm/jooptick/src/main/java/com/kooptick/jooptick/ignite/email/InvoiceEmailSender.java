@@ -52,8 +52,7 @@ final class InvoiceEmailSender {
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),
-            new Kooptian(
-                UUID.randomUUID(), "info@booknola.com", "kooptian", Optional.empty(), true),
+            new Kooptian(UUID.randomUUID(), "info@booknola.com", "kooptian"),
             new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
             Env.TEST,
             InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);

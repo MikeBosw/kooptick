@@ -14,38 +14,14 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.kooptick.jooptick.entity.Booking;
-import com.kooptick.jooptick.entity.Client;
-import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.Realty;
-import com.kooptick.jooptick.entity.StreetAddress;
-import com.kooptick.jooptick.entity.TimeZoneLatLng;
-import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.*;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
 import com.kooptick.jooptick.entity.email.KooptianEmailHistory;
-import com.kooptick.jooptick.entity.hostfully.HostfullyBookingNormalized;
-import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOrderId;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
-import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
-import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpHistory;
-import com.kooptick.jooptick.entity.imp.ImpSpec;
-import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
-import com.kooptick.jooptick.entity.imp.ImpSpecId;
-import com.kooptick.jooptick.entity.imp.ImpState;
-import com.kooptick.jooptick.entity.imp.ImpStatus;
-import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.hostfully.*;
+import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
@@ -57,6 +33,7 @@ import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
 import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.MichaelException;
+import com.worthworth.scaffold.common.jdbi.TableAwareRow;
 import com.worthworth.scaffold.common.json.ImmutableJsonElement;
 import com.worthworth.scaffold.common.json.ImmutableJsonObject;
 import com.worthworth.scaffold.common.json.Json;
@@ -66,7 +43,10 @@ import java.sql.ResultSet;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -80,10 +60,12 @@ import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.generic.GenericType;
 import org.jdbi.v3.core.mapper.JoinRow;
 import org.jdbi.v3.core.mapper.JoinRowMapper;
+import org.jdbi.v3.core.mapper.RowMapperFactory;
 import org.jdbi.v3.core.mapper.reflect.ConstructorMapper;
 import org.jdbi.v3.core.result.RowView;
 import org.jdbi.v3.core.statement.PreparedBatch;
 import org.jdbi.v3.core.statement.Query;
+import org.jdbi.v3.core.statement.StatementContext;
 
 @Singleton
 public final class Ktdb {
@@ -103,6 +85,12 @@ public final class Ktdb {
     this.env = env;
     this.clock = clock;
     lockByKooptian = Maps.newConcurrentMap();
+    jdbi.registerRowMapper(
+        RowMapperFactory.of(
+            StripeCustomer.class,
+            (rs, ctx) -> new StripeCustomer(rs.getString("stripe_customer_id"))));
+    jdbi.registerRowMapper(ConstructorMapper.factory(Kooptian.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(KooptianSubscription.class));
   }
 
   private static void checkFresh(boolean condition, String fmt, Object... args) {
@@ -185,18 +173,18 @@ public final class Ktdb {
   }
 
   public ImmutableList<ImpAttempt> getImpAttempts() {
-    return jdbi.withHandle(h -> getImpAttempts(h, Optional.empty()));
+    return jdbi.withHandle(h -> h.inTransaction(t -> getImpAttempts(t, Optional.empty())));
   }
 
   private ImmutableList<ImpAttempt> getImpAttempts(Handle h, Optional<ImpAttempt.RequestId> id) {
+    ImmutableMap<UUID, Kooptian> kooptians =
+        getKooptians(h).stream().collect(toImmutableMap(Kooptian::id, k -> k));
     String sql =
         """
         SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
           r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
-          r.needs_resurrection, username, role, enabled,
-          test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee,
-          irh.when_acknowledged_cumulative, ir.created_ts as target_created_ts, ir.id as target_id,
-          ir.most_recent_attempt_ts
+          r.needs_resurrection, irh.when_acknowledged_cumulative,
+          ir.created_ts as target_created_ts, ir.id as target_id, ir.most_recent_attempt_ts
         FROM import_refresh_request r
         INNER JOIN kooptian k on r.kooptian_id = k.id
         INNER JOIN import_request ir on (
@@ -222,13 +210,7 @@ public final class Ktdb {
     return (id.isPresent() ? query.bind("id", id.get().value()) : query)
         .map(
             r -> {
-              Kooptian kooptian =
-                  new Kooptian(
-                      r.getColumn("kooptian_id", UUID.class),
-                      r.getColumn("username", String.class),
-                      r.getColumn("role", String.class),
-                      Optional.ofNullable(r.getColumn("username_of_clonee", String.class)),
-                      r.getColumn("enabled", Boolean.class));
+              Kooptian kooptian = kooptians.get(r.getColumn("kooptian_id", UUID.class));
               HostfullyCredentials credentials =
                   new HostfullyCredentials(r.getColumn("vendor_key", String.class));
               return new ImpAttempt(
@@ -266,34 +248,6 @@ public final class Ktdb {
         .collect(toImmutableList());
   }
 
-  public ImmutableMap<Kooptian, Optional<StripeCustomer>> getStripeCustomers() {
-    return jdbi.withHandle(
-        h ->
-            h.createQuery(
-                    """
-SELECT
-  id,
-  username,
-  role,
-  stripe_customer_id,
-  test__username_of_kooptian_whose_vendor_data_to_clone AS clonee,
-  enabled
-  FROM kooptian
-      """)
-                .map(
-                    r ->
-                        new KooptianDetailed(
-                            new Kooptian(
-                                r.getColumn("id", UUID.class),
-                                r.getColumn("username", String.class),
-                                r.getColumn("role", String.class),
-                                Optional.ofNullable(r.getColumn("clonee", String.class)),
-                                r.getColumn("enabled", Boolean.class)),
-                            Optional.ofNullable(r.getColumn("stripe_customer_id", String.class))
-                                .map(StripeCustomer::new)))
-                .collect(toImmutableMap(KooptianDetailed::kooptian, KooptianDetailed::customer)));
-  }
-
   /** From oldest to most recent (ascending timestamp order). */
   public ImmutableListMultimap<Kooptian, KooptianEvent> getUnreportedKooptianAlerts() {
     record WhoWhat(Kooptian kooptian, KooptianEvent event) {}
@@ -326,8 +280,9 @@ SELECT
       kooptian.id as kooptian_id,
       kooptian.username as kooptian_username,
       kooptian.role as kooptian_role,
-      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_test__username_of_kooptian_whose_vendor_data_to_clone,
-      kooptian.enabled as kooptian_enabled
+      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_username_of_clonee,
+      kooptian.enabled as kooptian_enabled,
+      kooptian.stripe_customer_id as kooptian_stripe_customer_id
     FROM kooptian_event
     INNER JOIN kooptian ON kooptian_event.kooptian_id = kooptian.id
     WHERE severity >= 2 AND when_reported IS NULL
@@ -358,11 +313,8 @@ SELECT e.id,
   batch_id,
   pdf_spec::text,
   i.name,
-  k.id as k_id,
-  k.username as k_username,
-  k.role as k_role,
-  k.test__username_of_kooptian_whose_vendor_data_to_clone as k_username_of_clonee,
-  k.enabled,
+  k.*,
+  k.test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee,
   rrh.cumulative_acks
 FROM invoice_email e
 INNER JOIN invoice i on e.invoice_id = i.id
@@ -379,34 +331,39 @@ WHERE when_acked IS NULL OR (
                 .collect(toImmutableList()));
   }
 
-  private InvoiceEmailKooptianHistory rowToInvoiceEmail(RowView r) {
+  private InvoiceEmailKooptianHistory rowToInvoiceEmail(ResultSet rs, StatementContext ctx) {
+    TableAwareRow tar = new TableAwareRow(rs, ctx);
     Kooptian kooptian =
         new Kooptian(
-            r.getColumn("k_id", UUID.class),
-            r.getColumn("k_username", String.class),
-            r.getColumn("k_role", String.class),
-            Optional.ofNullable(r.getColumn("k_username_of_clonee", String.class)),
-            r.getColumn("enabled", Boolean.class));
+            tar.table("kooptian").getColumn("id", UUID.class),
+            tar.table("kooptian").getColumn("username", String.class),
+            tar.table("kooptian").getColumn("role", String.class),
+            Optional.ofNullable(
+                tar.table("kooptian").getColumn("username_of_clonee", String.class)),
+            tar.table("kooptian").getColumn("enabled", Boolean.class),
+            Optional.ofNullable(tar.table("kooptian").getColumn("stripe_customer_id", String.class))
+                .map(StripeCustomer::new));
     return new InvoiceEmailKooptianHistory(
         new InvoiceEmail(
-            new InvoiceEmailId(r.getColumn("id", UUID.class)),
-            r.getColumn("name", String.class),
-            r.getColumn("recipient", String.class),
-            Strings.nullToEmpty(r.getColumn("recipient_first_name", String.class)),
-            r.getColumn("when_requested", Instant.class),
-            Optional.ofNullable(r.getColumn("when_acked", Instant.class)),
-            Optional.ofNullable(r.getColumn("when_succeeded", Instant.class)),
-            Optional.ofNullable(r.getColumn("when_failed", Instant.class)),
-            Optional.ofNullable(r.getColumn("error_remark", String.class)),
-            Optional.ofNullable(r.getColumn("rejection_remark", String.class)),
+            new InvoiceEmailId(tar.getColumn("id", UUID.class).value()),
+            tar.getColumn("name", String.class).value(),
+            tar.getColumn("recipient", String.class).value(),
+            Strings.nullToEmpty(tar.getColumn("recipient_first_name", String.class).value()),
+            tar.getColumn("when_requested", Instant.class).value(),
+            Optional.ofNullable(tar.getColumn("when_acked", Instant.class).value()),
+            Optional.ofNullable(tar.getColumn("when_succeeded", Instant.class).value()),
+            Optional.ofNullable(tar.getColumn("when_failed", Instant.class).value()),
+            Optional.ofNullable(tar.getColumn("error_remark", String.class).value()),
+            Optional.ofNullable(tar.getColumn("rejection_remark", String.class).value()),
             kooptian,
-            gson.fromJson(r.getColumn("pdf_spec", String.class), InvoicePdf.class),
+            gson.fromJson(tar.getColumn("pdf_spec", String.class).value(), InvoicePdf.class),
             env,
             InvoiceEmail.DirectConstructionJustification.STRAIGHT_FROM_DB),
         new KooptianEmailHistory(
             kooptian,
             Arrays.stream(
-                    r.getColumn("cumulative_acks", new GenericType<Optional<Long[]>>() {})
+                    tar.getColumn("cumulative_acks", new GenericType<Optional<Long[]>>() {})
+                        .value()
                         .orElse(new Long[] {}))
                 .map(Instant::ofEpochMilli)
                 .collect(toImmutableList())));
@@ -417,7 +374,8 @@ WHERE when_acked IS NULL OR (
   }
 
   public Optional<ImpAttempt> getImpAttempt(ImpAttempt.RequestId id) {
-    return jdbi.withHandle(h -> getImpAttempts(h, Optional.of(id))).stream().findAny();
+    return jdbi.withHandle(h -> h.inTransaction(t -> getImpAttempts(t, Optional.of(id)))).stream()
+        .findAny();
   }
 
   public ImpAttempt.History getImpAttemptHistory(Kooptian kooptian, Vendor vendor) {
@@ -445,10 +403,6 @@ WHERE when_acked IS NULL OR (
                 .orElse(new ImpAttempt.History(ImmutableList.of())));
   }
 
-  /**
-   * Returns imps that were terminated prior to the given instant, <i>omitting</i> the massive
-   * vendor blob. Excludes test Kooptian imps.
-   */
   public ImmutableList<ImpSpecAndState> getImpsTerminatedBefore(Instant time) {
     return jdbi
         .withHandle(
@@ -458,11 +412,9 @@ WHERE when_acked IS NULL OR (
                         """
                     SELECT
                       kooptian_id,
-                      kooptian.username,
-                      kooptian.role,
+                      kooptian.*,
                       kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
                         as username_of_clonee,
-                      kooptian.enabled,
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.vendor,
@@ -500,12 +452,7 @@ WHERE when_acked IS NULL OR (
                     new ImpSpec(
                         new ImpSpecId(row.requestId),
                         row.created,
-                        new Kooptian(
-                            row.kooptianId,
-                            row.username,
-                            row.role,
-                            row.usernameOfClonee,
-                            row.kooptianEnabled),
+                        row.kooptian,
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state.withRerunReadiness(),
@@ -514,13 +461,23 @@ WHERE when_acked IS NULL OR (
   }
 
   private ImpStateRow toImpStateRow(RowView row) {
-    UUID requestId = row.getColumn("request_id", UUID.class);
     String role = row.getColumn("role", String.class);
     String username = row.getColumn("username", String.class);
     Optional<String> usernameOfClonee =
         Optional.ofNullable(row.getColumn("username_of_clonee", String.class));
     boolean kooptianEnabled = row.getColumn("enabled", Boolean.class);
     UUID kooptianId = row.getColumn("kooptian_id", UUID.class);
+    Optional<String> stripeCustomerId =
+        Optional.ofNullable(row.getColumn("stripe_customer_id", String.class));
+    Kooptian kooptian =
+        new Kooptian(
+            kooptianId,
+            username,
+            role,
+            usernameOfClonee,
+            kooptianEnabled,
+            stripeCustomerId.map(StripeCustomer::new));
+    UUID requestId = row.getColumn("request_id", UUID.class);
     Instant created = row.getColumn("created", Instant.class);
     HostfullyCredentials credentials =
         new HostfullyCredentials(row.getColumn("vendor_key", String.class));
@@ -544,11 +501,7 @@ WHERE when_acked IS NULL OR (
         Optional.ofNullable(row.getColumn("hostfully_blob", String.class))
             .map(s -> gson.fromJson(s, HostfullyImpBlob.class));
     return new ImpStateRow(
-        kooptianId,
-        username,
-        role,
-        usernameOfClonee,
-        kooptianEnabled,
+        kooptian,
         requestId,
         created,
         credentials,
@@ -577,11 +530,9 @@ WHERE when_acked IS NULL OR (
             """
         SELECT
           kooptian_id,
-          kooptian.username,
-          kooptian.role,
+          kooptian.*,
           kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
             as username_of_clonee,
-          kooptian.enabled,
           import_request.id as request_id,
           import_request.created_ts as created,
           import_request.vendor,
@@ -616,12 +567,7 @@ WHERE when_acked IS NULL OR (
                     new ImpSpec(
                         new ImpSpecId(row.requestId),
                         row.created,
-                        new Kooptian(
-                            row.kooptianId,
-                            row.username,
-                            row.role,
-                            row.usernameOfClonee,
-                            row.kooptianEnabled),
+                        row.kooptian,
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state,
@@ -638,11 +584,9 @@ WHERE when_acked IS NULL OR (
                         """
                     SELECT
                       kooptian_id,
-                      kooptian.username,
-                      kooptian.role,
+                      kooptian.*,
                       kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
                         as username_of_clonee,
-                      kooptian.enabled,
                       import_request.id as request_id,
                       import_request.created_ts as created,
                       import_request.vendor,
@@ -678,12 +622,7 @@ WHERE when_acked IS NULL OR (
                     new ImpSpec(
                         new ImpSpecId(row.requestId),
                         row.created,
-                        new Kooptian(
-                            row.kooptianId,
-                            row.username,
-                            row.role,
-                            row.usernameOfClonee,
-                            row.kooptianEnabled),
+                        row.kooptian,
                         Vendor.HOSTFULLY,
                         Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
                     row.state,
@@ -745,27 +684,51 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
                 .execute());
   }
 
+  public Kooptian getKooptian(UUID uuid) {
+    return jdbi.withHandle(
+        h ->
+            h
+                .createQuery(
+                    """
+                SELECT *,
+                  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
+                  FROM kooptian WHERE id = :id
+                                """)
+                .bind("id", uuid)
+                .mapTo(Kooptian.class)
+                .stream()
+                .findFirst()
+                .orElseThrow(
+                    () ->
+                        new IllegalArgumentException(
+                            "no Kooptian exists with id %s".formatted(uuid))));
+  }
+
   public Optional<Kooptian> findKooptian(String username) {
     return jdbi.withHandle(
         h ->
             h
                 .createQuery(
                     """
-SELECT id, username, role,
-  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee, enabled
+SELECT *,
+  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
   FROM kooptian WHERE username = :username
                 """)
                 .bind("username", username)
-                .map(
-                    (r, k) ->
-                        new Kooptian(
-                            r.getObject("id", UUID.class),
-                            r.getObject("username", String.class),
-                            r.getObject("role", String.class),
-                            Optional.ofNullable(r.getObject("username_of_clonee", String.class)),
-                            r.getBoolean("enabled")))
+                .mapTo(Kooptian.class)
                 .stream()
                 .findFirst());
+  }
+
+  private ImmutableList<Kooptian> getKooptians(Handle h) {
+    return h.createQuery(
+            """
+SELECT *,
+  test__username_of_kooptian_whose_vendor_data_to_clone AS username_of_clonee
+  FROM kooptian
+""")
+        .mapTo(Kooptian.class)
+        .collect(toImmutableList());
   }
 
   public WithAdmin admin() {
@@ -775,9 +738,12 @@ SELECT id, username, role,
     return new WithAdmin();
   }
 
-  /** Returns the imp's current state - including the massive vendor blob. */
   public Optional<ImpState> getFullImpState(ImpSpec request) {
     return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
+  }
+
+  public void updateImp(Kooptian kooptian, ImpState current) {
+    of(kooptian).updateImp(current);
   }
 
   private Optional<ImpStateRow> getImpState(Handle h, ImpSpecId requestId) {
@@ -786,11 +752,9 @@ SELECT id, username, role,
 
             SELECT
               kooptian_id,
-              kooptian.username,
-              kooptian.role,
+              kooptian.*,
               kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
                 as username_of_clonee,
-              kooptian.enabled,
               import_request.id as request_id,
               import_request.created_ts as created,
               import_request.vendor,
@@ -851,7 +815,7 @@ INSERT INTO webhook_stripe (
             h
                 .createQuery(
                     """
-SELECT * FROM kooptian
+SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
 INNER JOIN kooptian_subscription
 ON kooptian.id = kooptian_subscription.kooptian_id
 """)
@@ -860,24 +824,14 @@ ON kooptian.id = kooptian_subscription.kooptian_id
                 .collect(toImmutableSet()));
   }
 
-  public interface UseWriteLock {
-    void run(Consumer<DbOfKooptian> command);
+  public ImmutableList<Kooptian> getKooptians() {
+    return jdbi.withHandle(this::getKooptians);
   }
-
-  public interface WithWriteLock {
-    <T> T run(Function<DbOfKooptian, T> command);
-  }
-
-  private record KooptianDetailed(Kooptian kooptian, Optional<StripeCustomer> customer) {}
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
 
   private record ImpStateRow(
-      UUID kooptianId,
-      String username,
-      String role,
-      Optional<String> usernameOfClonee,
-      boolean kooptianEnabled,
+      Kooptian kooptian,
       UUID requestId,
       Instant created,
       HostfullyCredentials credentials,
@@ -961,10 +915,6 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       } finally {
         lock.unlock();
       }
-    }
-
-    public Optional<StripeCustomer> getStripeCustomer() {
-      return withLock(() -> jdbi.withHandle(this::getStripeCustomer));
     }
 
     <T> T withLock(Supplier<T> supplier) {
@@ -2153,11 +2103,8 @@ SELECT e.id,
   batch_id,
   pdf_spec::text,
   i.name,
-  k.id as k_id,
-  k.username as k_username,
-  k.role as k_role,
-  k.test__username_of_kooptian_whose_vendor_data_to_clone as k_username_of_clonee,
-  k.enabled,
+  k.*,
+  k.test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee,
   rrh.cumulative_acks
 FROM invoice_email e
 INNER JOIN invoice i on e.invoice_id = i.id

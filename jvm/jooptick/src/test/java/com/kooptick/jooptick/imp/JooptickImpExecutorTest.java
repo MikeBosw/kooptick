@@ -6,11 +6,8 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.truth.Truth.assertThat;
 import static com.kooptick.jooptick.common.testing.TestEntities.HOSTFULLY_API_KEY;
 import static com.kooptick.jooptick.common.testing.TestEntities.SOMEBODY;
-import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
-import static com.kooptick.jooptick.imp.JooptickImpExecutor.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableList;
@@ -19,16 +16,11 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.common.testing.TestEntities;
+import com.kooptick.jooptick.common.testing.TestIds;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpSpec;
-import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
-import com.kooptick.jooptick.entity.imp.ImpState;
-import com.kooptick.jooptick.entity.imp.ImpTask;
-import com.kooptick.jooptick.entity.imp.ImpTasklet;
+import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.alert.entity.Alert;
 import com.worthworth.scaffold.common.logging.Logging;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
@@ -42,20 +34,19 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.Timeout;
 import org.mockito.Mockito;
 
 class JooptickImpExecutorTest {
 
+  static final boolean DID_NOT_SUCCEED = false;
+  static final boolean DOES_NOT_NEED_RESURRECTION = false;
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final boolean FAIL_AT_FIRST = true;
   private static final boolean DO_NOT_FAIL = false;
   private static final ImpSpec REQUEST = TestEntities.createRequest(new UUID(0, 0));
   private static final ImpState BLANK_IMPORT_STATE =
       TestEntities.createInProgressImportState(new UUID(0, 0));
-  static final boolean DID_NOT_SUCCEED = false;
-  static final boolean DOES_NOT_NEED_RESURRECTION = false;
-
   private Ktdb ktdb;
   private FakeClock clock;
   private AdminAlertSender adminAlerter;
@@ -71,16 +62,14 @@ class JooptickImpExecutorTest {
   @BeforeEach
   void setUp() {
     ktdb = Mockito.mock(Ktdb.class);
+    Ktdb.DbOfKooptian dbOfKooptian = mock(Ktdb.DbOfKooptian.class);
     clock = new FakeClock();
     adminAlerter = Mockito.mock(AdminAlertSender.class);
     when(ktdb.getImpsTerminatedBefore(any())).thenReturn(ImmutableList.of());
+    when(ktdb.of(any(Kooptian.class))).thenReturn(dbOfKooptian);
   }
 
-  private JooptickImpExecutor createScheduler(FakeImpStepper stepper) {
-    return new JooptickImpExecutor(
-        ktdb, clock, adminAlerter, new ImpStepperMultiVendor(ImmutableSet.of(stepper)));
-  }
-
+  @Timeout(3)
   @SuppressWarnings("BusyWait")
   @Test
   void start_stop__success() throws InterruptedException {
@@ -93,7 +82,7 @@ class JooptickImpExecutorTest {
     ImpAttempt impAttempt =
         new ImpAttempt(
             new ImpAttempt.Request(
-                new ImpAttempt.RequestId(UUID_0),
+                new ImpAttempt.RequestId(TestIds.IMPORT_REQ_UUID_A),
                 SOMEBODY,
                 Vendor.HOSTFULLY,
                 Optional.of(HOSTFULLY_API_KEY),
@@ -116,7 +105,7 @@ class JooptickImpExecutorTest {
     scheduler = createScheduler(stepper);
 
     scheduler.start();
-    scheduler.runRequest(impAttempt.request().requestId(), now.plus(Duration.ofSeconds(15)));
+    kickOffWork(now, impAttempt);
     while (stepper.preparationCompletions.size() < 15) {
       Thread.sleep(10);
     }
@@ -126,20 +115,47 @@ class JooptickImpExecutorTest {
   }
 
   @SuppressWarnings("BusyWait")
+  @Timeout(value = 3)
   @Test
   void start_stop__withTemporaryFailures__retrySucceeds() throws InterruptedException {
+    ImpSpecAndState specAndState =
+        new ImpSpecAndState(
+            TestEntities.createRequest(new UUID(0, 0)),
+            TestEntities.createInProgressImportState(new UUID(0, 0)),
+            false);
     when(ktdb.getUnstartedImps())
-        .thenReturn(
-            ImmutableList.of(
-                new ImpSpecAndState(
-                    TestEntities.createRequest(new UUID(0, 0)),
-                    TestEntities.createInProgressImportState(new UUID(0, 0)),
-                    false)))
+        .thenReturn(ImmutableList.of(specAndState))
         .thenReturn(ImmutableList.of());
+    ImpSpec target = specAndState.request();
+    Instant now = clock.rightNow();
+    ImpAttempt impAttempt =
+        new ImpAttempt(
+            new ImpAttempt.Request(
+                new ImpAttempt.RequestId(TestIds.IMPORT_REQ_UUID_A),
+                SOMEBODY,
+                Vendor.HOSTFULLY,
+                Optional.of(HOSTFULLY_API_KEY),
+                ImpAttempt.Origin.IGNITE),
+            new ImpAttempt.State(
+                now,
+                Optional.of(now),
+                Optional.of(now.plus(Duration.ofSeconds(15))),
+                Optional.empty(),
+                DID_NOT_SUCCEED,
+                Optional.empty(),
+                DOES_NOT_NEED_RESURRECTION),
+            target,
+            true,
+            of());
+    when(ktdb.getImpAttempt(impAttempt.request().requestId())).thenReturn(Optional.of(impAttempt));
+    when(ktdb.getFullImpState(specAndState.request()))
+        .thenReturn(Optional.of(specAndState.state()));
+
     stepper = new FakeImpStepper(new Phases(3), FAIL_AT_FIRST);
     scheduler = createScheduler(stepper);
 
     scheduler.start();
+    kickOffWork(now, impAttempt);
     while (stepper.preparationCompletions.size() < 15) {
       Thread.sleep(10);
       clock.set(clock.rightNow().plus(Duration.ofSeconds(1)));
@@ -149,35 +165,27 @@ class JooptickImpExecutorTest {
     assertThat(stepper.failures).hasSize(15);
   }
 
-  @SuppressWarnings("BusyWait")
-  @Test
-  void start_stop__withUnrecoverableFailures__taskFails() throws InterruptedException {
-    when(ktdb.getUnstartedImps())
-        .thenReturn(
-            ImmutableList.of(
-                new ImpSpecAndState(
-                    TestEntities.createRequest(new UUID(0, 0)),
-                    TestEntities.createInProgressImportState(new UUID(0, 0)),
-                    false)))
-        .thenReturn(ImmutableList.of());
-    stepper = new FakeImpStepper(new Phases(4), FAIL_AT_FIRST);
-    scheduler = createScheduler(stepper);
-    @SuppressWarnings("unchecked")
-    ArgumentCaptor<Alert<Kooptian>> alertCaptor = ArgumentCaptor.forClass(Alert.class);
-
-    scheduler.start();
-    while (stepper.failures.size() < 20) {
-      Thread.sleep(10);
-      clock.set(clock.rightNow().plus(Duration.ofSeconds(1)));
-    }
-    scheduler.stop();
-
-    assertThat(stepper.preparationCompletions).hasSize(15);
-    verify(adminAlerter, atLeastOnce()).send(alertCaptor.capture());
-    assertThat(alertCaptor.getValue().key()).isEqualTo(createFailureNotificationKey(REQUEST));
+  private JooptickImpExecutor createScheduler(ImpStepper stepper) {
+    return new JooptickImpExecutor(
+        ktdb,
+        clock,
+        adminAlerter,
+        new ImpStepperMultiVendor(ImmutableSet.of(stepper)),
+        Duration.ofMillis(10),
+        Duration.ofMillis(10));
   }
 
-  private static record Phases(int phases) {}
+  private void kickOffWork(Instant now, ImpAttempt impAttempt) {
+    Thread work =
+        new Thread(
+            () ->
+                scheduler.runRequest(
+                    impAttempt.request().requestId(), now.plus(Duration.ofSeconds(30))));
+    work.setDaemon(true);
+    work.start();
+  }
+
+  private record Phases(int phases) {}
 
   private static class FakeImpStepper implements ImpStepper {
     private final AtomicInteger phase = new AtomicInteger();
@@ -272,6 +280,6 @@ class JooptickImpExecutorTest {
       return phases.get(phase.getAndIncrement());
     }
 
-    private static record FakeTasklet(int phase, int index, String name) {}
+    private record FakeTasklet(int phase, int index, String name) {}
   }
 }

@@ -42,48 +42,52 @@ import java.util.UUID;
 import org.jetbrains.annotations.NotNull;
 
 public final class TestEntities {
-  public static final UUID UUID_0 = new UUID(0, 0);
-  public static final UUID UUID_1 = new UUID(0, 1);
-  public static final UUID UUID_20 = new UUID(20, 1);
-  public static final UUID UUID_21 = new UUID(21, 1);
-
-  public static final Kooptian SOMEBODY =
-      new Kooptian(UUID_0, "somebody", "kooptian", Optional.empty(), true);
-  public static final Kooptian SOMEBODY_ELSE =
-      new Kooptian(UUID_1, "somebody_else", "kooptian", Optional.empty(), true);
-  public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
-  public static final ImpSpec IMPORT_SPEC_1 =
-      new ImpSpec(
-          new ImpSpecId(UUID_20),
-          Instant.EPOCH,
-          TestEntities.SOMEBODY,
-          Vendor.HOSTFULLY,
-          Optional.of(TestEntities.HOSTFULLY_API_KEY));
-  public static final ImpAttempt.Request REFRESH_REQUEST =
-      new ImpAttempt.Request(
-          new ImpAttempt.RequestId(TestEntities.UUID_0),
-          TestEntities.SOMEBODY,
-          Vendor.HOSTFULLY,
-          Optional.of(HOSTFULLY_API_KEY),
-          ImpAttempt.Origin.KOOPTIAN);
+  public static final String STRIPE_CUSTOMER_ID = "xyz_stripe_id";
+  public static final StripeCustomer STRIPE_CUSTOMER = new StripeCustomer(STRIPE_CUSTOMER_ID);
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
+  public static final Kooptian SOMEBODY_ELSE =
+      new Kooptian(
+          TestIds.KOOPTIAN_UUID_B,
+          "somebody_else",
+          "kooptian",
+          Optional.empty(),
+          true,
+          Optional.of(STRIPE_CUSTOMER));
   public static final ImpSpec IMPORT_SPEC_2 =
       new ImpSpec(
-          new ImpSpecId(UUID_21),
+          new ImpSpecId(TestIds.IMPORT_SPEC_UUID_B),
           Instant.EPOCH,
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
           Optional.of(TestEntities.HOSTFULLY_API_KEY_2));
   public static final ImpAttempt.Request REFRESH_REQUEST_2 =
       new ImpAttempt.Request(
-          new ImpAttempt.RequestId(TestEntities.UUID_1),
+          new ImpAttempt.RequestId(TestIds.IMPORT_REQ_UUID_B),
           TestEntities.SOMEBODY_ELSE,
           Vendor.HOSTFULLY,
-          Optional.of(HOSTFULLY_API_KEY_2),
+          Optional.of(TestEntities.HOSTFULLY_API_KEY_2),
+          ImpAttempt.Origin.KOOPTIAN);
+  public static final StripeCustomer STRIPE_CUSTOMER_ALT = new StripeCustomer("xyz_stripe_alt_id");
+  public static final Kooptian SOMEBODY =
+      new Kooptian(TestIds.KOOPTIAN_UUID_A, "somebody", "kooptian");
+  public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
+  public static final ImpSpec IMPORT_SPEC_1 =
+      new ImpSpec(
+          new ImpSpecId(TestIds.IMPORT_SPEC_UUID_A),
+          Instant.EPOCH,
+          TestEntities.SOMEBODY,
+          Vendor.HOSTFULLY,
+          Optional.of(TestEntities.HOSTFULLY_API_KEY));
+  public static final ImpAttempt.Request REFRESH_REQUEST =
+      new ImpAttempt.Request(
+          new ImpAttempt.RequestId(TestIds.IMPORT_REQ_UUID_A),
+          TestEntities.SOMEBODY,
+          Vendor.HOSTFULLY,
+          Optional.of(HOSTFULLY_API_KEY),
           ImpAttempt.Origin.KOOPTIAN);
   public static final Client CLIENT =
       new Client(
-          UUID_0,
+          TestIds.CLIENT_UUID_A,
           "Client",
           "Clientson",
           "client.clientson@kooptick.com",
@@ -92,7 +96,7 @@ public final class TestEntities {
           Optional.of(new BigDecimal("0.2")));
   public static final Client CLIENT_ALT =
       new Client(
-          UUID_1,
+          TestIds.CLIENT_UUID_B,
           "Client",
           "Clientson",
           "client.clientson@kooptick.com",
@@ -102,7 +106,7 @@ public final class TestEntities {
   public static final ZoneId TIME_ZONE = ZoneId.of("America/Chicago");
   public static final Realty REALTY =
       new Realty(
-          UUID_0,
+          TestIds.REALTY_UUID_A,
           "somewhere",
           new StreetAddress(
               "some street address, some city",
@@ -114,7 +118,7 @@ public final class TestEntities {
           false);
   public static final Realty REALTY_WITH_ALT_OWNER =
       new Realty(
-          UUID_0,
+          TestIds.REALTY_UUID_A,
           "somewhere",
           new StreetAddress(
               "some street address, some city",
@@ -126,38 +130,34 @@ public final class TestEntities {
           false);
   public static final Booking BOOKING =
       new Booking(
-          UUID_0,
+          TestIds.BOOKING_UUID_A,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           Optional.empty());
 
   public static final Booking BOOKING_CANCELLED =
       new Booking(
-          UUID_0,
+          TestIds.BOOKING_UUID_A,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           "CANCELLED");
 
   public static final Booking BOOKING_ARCHIVED =
       new Booking(
-          UUID_0,
+          TestIds.BOOKING_UUID_A,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           "ARCHIVED");
 
   public static final KooptianEvent KOOPTIAN_EVENT =
       new KooptianEvent(
-          UUID_0,
+          TestIds.KOOPTIAN_UUID_A,
           "some alert key",
           Json.parseImmutable("{\"error\": \"wrongness was\"}").toString(),
           KooptianEvent.Severity.ERROR.asInt,
           Instant.EPOCH,
           Instant.EPOCH,
           Optional.empty());
-
-  public static final String STRIPE_CUSTOMER_ID = "xyz_stripe_id";
-  public static final StripeCustomer STRIPE_CUSTOMER = new StripeCustomer(STRIPE_CUSTOMER_ID);
-  public static final StripeCustomer STRIPE_CUSTOMER_ALT = new StripeCustomer("xyz_stripe_alt_id");
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();
@@ -182,7 +182,7 @@ public final class TestEntities {
                                 """
                                 {"uid": "%s"}
                                 """
-                                    .formatted(UUID_0))
+                                    .formatted(TestIds.HOSTFULLY_AGENCY_UUID_A))
                             .getAsJsonObject())),
                 Optional.empty(),
                 Optional.empty())),
@@ -236,25 +236,26 @@ public final class TestEntities {
   public static final class Hostfully {
     public static final HostfullyOwner OWNER =
         new HostfullyOwner(
-            new HostfullyOwnerId(UUID_0.toString()),
+            new HostfullyOwnerId(TestIds.HOSTFULLY_OWNER_UUID_A.toString()),
             Optional.of(new BigDecimal("0.2")),
             Json.toImmutable(
                 JsonParser.parseString(
                         """
 {"uid": "%s", "commissionRate": 80}
                           """
-                            .formatted(UUID_0))
+                            .formatted(TestIds.HOSTFULLY_OWNER_UUID_A))
                     .getAsJsonObject()));
 
     public static final HostfullyOwner OWNER_ALT =
         new HostfullyOwner(
-            new HostfullyOwnerId(UUID_1.toString()),
+            new HostfullyOwnerId(TestIds.HOSTFULLY_OWNER_UUID_B.toString()),
             Optional.of(new BigDecimal("0.15")),
             Json.toImmutable(
                 JsonParser.parseString(
                         """
 {"uid": "%s", "commissionRate": 85}
-              """.formatted(UUID_1))
+              """
+                            .formatted(TestIds.HOSTFULLY_OWNER_UUID_B))
                     .getAsJsonObject()));
 
     public static final HostfullyOwnerOrNobody OWNER_KNOWN =
@@ -269,7 +270,7 @@ public final class TestEntities {
                     """
 {"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26"}
       """
-                        .formatted(UUID_0))
+                        .formatted(TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsJsonObject());
 
     public static final HostfullyLead LEAD_CANCELLED =
@@ -278,12 +279,12 @@ public final class TestEntities {
                     """
 {"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "status": "CANCELLED"}
       """
-                        .formatted(UUID_0))
+                        .formatted(TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsJsonObject());
 
     public static final HostfullyOrder ORDER =
         new HostfullyOrder(
-            Optional.of(new HostfullyOrderId(UUID_0.toString())),
+            Optional.of(new HostfullyOrderId(TestIds.HOSTFULLY_ORDER_UUID_A.toString())),
             LEAD.id(),
             Json.parseImmutable(
                     """
@@ -294,14 +295,14 @@ public final class TestEntities {
 "subTotal": "810.10"
 }
     """
-                        .formatted(UUID_0, UUID_0))
+                        .formatted(TestIds.HOSTFULLY_ORDER_UUID_A, TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsImmutableJsonObject());
 
     public static final HostfullyLeadAndOrder LEAD_AND_ORDER =
         new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER));
 
     public static final HostfullyProperty PROPERTY =
-        new HostfullyProperty(new HostfullyPropertyId(UUID_0.toString()))
+        new HostfullyProperty(new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_A.toString()))
             .withBlob(
                 JsonParser.parseString(
                         """
@@ -310,7 +311,7 @@ public final class TestEntities {
   "name": "some property"
 }
                 """
-                            .formatted(UUID_0))
+                            .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_A))
                     .getAsJsonObject())
             .withLeads(ImmutableList.of(LEAD))
             .withOrders(ImmutableList.of(ORDER))

@@ -66,11 +66,10 @@ public final class JooptickIgniteStripe {
   }
 
   private Collection<Kooptian> pollKooptiansLackingCustomerId() {
-    return ktdb.getStripeCustomers().entrySet().stream()
-        .filter(e -> e.getKey().enabled())
-        .filter(e -> e.getValue().isEmpty())
-        .filter(e -> Text.isEmail(e.getKey().username()))
-        .map(Map.Entry::getKey)
+    return ktdb.getKooptians().stream()
+        .filter(Kooptian::enabled)
+        .filter(k -> Text.isEmail(k.username()))
+        .filter(k -> k.stripeCustomer().isEmpty())
         .collect(toImmutableSet());
   }
 

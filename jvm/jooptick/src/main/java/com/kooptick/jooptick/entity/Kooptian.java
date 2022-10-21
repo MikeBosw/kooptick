@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.entity;
 
+import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.mapper.reflect.ColumnName;
@@ -9,14 +10,48 @@ public record Kooptian(
     UUID id,
     String username,
     String role,
-    @ColumnName("test__username_of_kooptian_whose_vendor_data_to_clone")
-        Optional<String> usernameOfClonee,
-    boolean enabled) {
+    Optional<String> usernameOfClonee,
+    boolean enabled,
+    @ColumnName("stripe_customer_id") Optional<StripeCustomer> stripeCustomer)
+    implements HasId<UUID> {
+
   @JdbiConstructor
-  public Kooptian {}
+  public Kooptian(
+      UUID id,
+      String username,
+      String role,
+      boolean enabled,
+      Optional<String> usernameOfClonee,
+      @ColumnName("stripe_customer_id") Optional<String> stripeCustomerId) {
+    this(id, username, role, usernameOfClonee, enabled, stripeCustomerId.map(StripeCustomer::new));
+  }
+
+  public Kooptian(UUID id, String username, String role) {
+    this(id, username, role, Optional.empty(), true, Optional.empty());
+  }
 
   @Override
   public String toString() {
     return "Kooptian \"%s\"".formatted(username);
+  }
+
+  /**
+   * Returns whether this Kooptian's account is enabled.
+   *
+   * <p><b>Warning: make sure you have the latest Kooptian instance from the DB.</b>
+   */
+  @Override
+  public boolean enabled() {
+    return enabled;
+  }
+
+  /**
+   * Returns the Stripe customer id associated with this Kooptian.
+   *
+   * <p><b>Warning: make sure you have the latest Kooptian instance from the DB.</b>
+   */
+  @Override
+  public Optional<StripeCustomer> stripeCustomer() {
+    return stripeCustomer;
   }
 }

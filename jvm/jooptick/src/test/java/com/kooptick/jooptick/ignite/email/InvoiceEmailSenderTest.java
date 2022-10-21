@@ -1,17 +1,14 @@
 package com.kooptick.jooptick.ignite.email;
 
 import static com.google.common.truth.Truth.assertThat;
-import static com.kooptick.jooptick.common.testing.TestEntities.UUID_0;
-import static com.kooptick.jooptick.common.testing.TestEntities.UUID_1;
 import static java.util.stream.Collectors.joining;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.kooptick.jooptick.common.testing.TestIds;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
@@ -170,7 +167,7 @@ Content-Disposition: attachment; filename=%s
   @NotNull
   private InvoiceEmail createEmail() {
     return new InvoiceEmail(
-        new InvoiceEmailId(UUID_0),
+        new InvoiceEmailId(TestIds.INVOICE_EMAIL_UUID_A),
         "Invoice Title",
         "recipient@nowhere.com",
         "Odinson",
@@ -180,7 +177,7 @@ Content-Disposition: attachment; filename=%s
         Optional.empty(),
         Optional.empty(),
         Optional.empty(),
-        new Kooptian(UUID_1, "info@booknola.com", "kooptian", Optional.empty(), true),
+        new Kooptian(TestIds.KOOPTIAN_UUID_A, "info@booknola.com", "kooptian"),
         new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
         Env.TEST,
         InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);

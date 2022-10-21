@@ -73,7 +73,8 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
       return;
     }
     {
-      Optional<StripeCustomer> inDb = ktdb.of(ref).getStripeCustomer();
+      // we do a call to getKooptian here to ensure we have the latest state
+      Optional<StripeCustomer> inDb = ktdb.getKooptian(ref.id()).stripeCustomer();
       if (inDb.isPresent()) {
         stateByKooptian.computeIfPresent(ref, (k, v) -> v.withCustomer(inDb));
         return;

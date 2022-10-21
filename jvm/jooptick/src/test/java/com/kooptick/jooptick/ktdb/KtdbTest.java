@@ -16,6 +16,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.TestEntities;
+import com.kooptick.jooptick.common.testing.TestIds;
 import com.kooptick.jooptick.entity.*;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
@@ -29,7 +30,6 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEvent;
 import com.kooptick.jooptick.entity.stripe.StripeEventBuilder;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -158,6 +158,13 @@ class KtdbTest {
   }
 
   @Test
+  void getKooptians_success() {
+    ImmutableList<Kooptian> kooptians = ktdbAll.getKooptians();
+
+    assertThat(kooptians).containsExactlyElementsIn(ImmutableList.of(SOMEBODY, SOMEBODY_ELSE));
+  }
+
+  @Test
   void getEmailsRequested_success() {
     setUpInvoiceEmail();
 
@@ -179,7 +186,7 @@ INSERT INTO booking_valuation (id, net_income_formula, named_fee_formulas, field
 VALUES (:id, '{"x": 1}'::jsonb, '{"a": 5}'::jsonb, '{"someField"}'::text[], :kooptian_id);
 """)
                       .bind("kooptian_id", TestEntities.SOMEBODY.id())
-                      .bind("id", UUID_0)
+                      .bind("id", TestIds.BOOKING_VALUATION_UUID_A)
                       .execute();
                   t.createUpdate(
                           """
@@ -187,7 +194,7 @@ INSERT INTO invoice_valuation (id, formula, kooptian_id, is_default) VALUES (
 :id, '{"a":1}'::jsonb, :kooptian_id, true
 );
 """)
-                      .bind("id", UUID_0)
+                      .bind("id", TestIds.INVOICE_VALUATION_UUID_A)
                       .bind("kooptian_id", TestEntities.SOMEBODY.id())
                       .execute();
                   t.createUpdate(
@@ -203,11 +210,13 @@ invoice_valuation_id
 :id,
 :client_id,
 'some invoice',
-:id,
-:id
+:default_booking_valuation_id,
+:invoice_valuation_id
 )
 """)
-                      .bind("id", UUID_0)
+                      .bind("id", TestIds.INVOICE_UUID_A)
+                      .bind("default_booking_valuation_id", TestIds.BOOKING_VALUATION_UUID_A)
+                      .bind("invoice_valuation_id", TestIds.INVOICE_VALUATION_UUID_A)
                       .bind("client_id", TestEntities.CLIENT.id())
                       .execute();
                   t.createUpdate(
@@ -216,10 +225,12 @@ invoice_valuation_id
 INSERT INTO invoice_email (
 id, invoice_id, batch_id, pdf_spec, terminated
 ) VALUES (
-:id, :id, :id, '{}'::jsonb, false
+:id, :invoice_id, :batch_id, '{}'::jsonb, false
 )
 """)
-                      .bind("id", UUID_0)
+                      .bind("id", TestIds.INVOICE_EMAIL_UUID_A)
+                      .bind("invoice_id", TestIds.INVOICE_UUID_A)
+                      .bind("batch_id", TestIds.INVOICE_EMAIL_BATCH_UUID_A)
                       .execute();
                 }));
   }
@@ -227,7 +238,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   @Test
   void updateEmails_success() {
     setUpInvoiceEmail();
-    InvoiceEmailId id = new InvoiceEmailId(UUID_0);
+    InvoiceEmailId id = new InvoiceEmailId(TestIds.INVOICE_EMAIL_UUID_A);
     assertThat(k1db.getInvoiceEmail(id).orElseThrow().history().acks()).isEmpty();
     InvoiceEmail.Update update =
         k1db.getInvoiceEmail(id)
@@ -1093,8 +1104,7 @@ UPDATE kooptian SET enabled = FALSE;
   @Test
   void getSingleAlert_success() {
     KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
-    KooptianEvent expected = TestEntities.KOOPTIAN_EVENT;
-    assertThat(event).isEqualTo(withWhenPersisted(event, expected));
+    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.KOOPTIAN_EVENT));
   }
 
   @NotNull
@@ -1117,18 +1127,18 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getStripeCustomer_absent_success() {
-    Optional<StripeCustomer> result = k1db.getStripeCustomer();
+    Optional<StripeCustomer> result = ktdbAll.getKooptian(SOMEBODY.id()).stripeCustomer();
 
     assertThat(result).isEmpty();
   }
 
   @Test
   void updateStripeCustomerIfAbsent_absent_success() {
-    Optional<StripeCustomer> stateBefore = k1db.getStripeCustomer();
+    Optional<StripeCustomer> stateBefore = ktdbAll.getKooptian(SOMEBODY.id()).stripeCustomer();
     assertThat(stateBefore).isEmpty();
 
     k1db.setStripeCustomerIfAbsent(TestEntities.STRIPE_CUSTOMER_ALT);
-    Optional<StripeCustomer> stateAfter = k1db.getStripeCustomer();
+    Optional<StripeCustomer> stateAfter = ktdbAll.getKooptian(SOMEBODY.id()).stripeCustomer();
 
     assertThat(stateAfter).hasValue(TestEntities.STRIPE_CUSTOMER_ALT);
   }
@@ -1136,41 +1146,27 @@ UPDATE kooptian SET enabled = FALSE;
   @Test
   void updateStripeCustomerIfAbsent_present_success() {
     assertThat(TestEntities.STRIPE_CUSTOMER).isNotEqualTo(STRIPE_CUSTOMER_ALT);
-    Optional<StripeCustomer> stateBefore = k2db.getStripeCustomer();
+    Optional<StripeCustomer> stateBefore = ktdbAll.getKooptian(SOMEBODY_ELSE.id()).stripeCustomer();
     assertThat(stateBefore).hasValue(TestEntities.STRIPE_CUSTOMER);
 
     k2db.setStripeCustomerIfAbsent(TestEntities.STRIPE_CUSTOMER_ALT);
-    Optional<StripeCustomer> stateAfter = k2db.getStripeCustomer();
+    Optional<StripeCustomer> stateAfter = ktdbAll.getKooptian(SOMEBODY_ELSE.id()).stripeCustomer();
 
     assertThat(stateAfter).hasValue(TestEntities.STRIPE_CUSTOMER);
   }
 
   @Test
   void getStripeCustomer_present_success() {
-    Optional<StripeCustomer> result = k2db.getStripeCustomer();
+    Optional<StripeCustomer> result = ktdbAll.getKooptian(SOMEBODY_ELSE.id()).stripeCustomer();
 
     assertThat(result).hasValue(new StripeCustomer(TestEntities.STRIPE_CUSTOMER_ID));
-  }
-
-  @Test
-  void getStripeCustomers_success() {
-    var expected =
-        ImmutableMap.of(
-            TestEntities.SOMEBODY,
-            Optional.empty(),
-            TestEntities.SOMEBODY_ELSE,
-            Optional.of(new StripeCustomer(TestEntities.STRIPE_CUSTOMER_ID)));
-
-    ImmutableMap<Kooptian, Optional<StripeCustomer>> customers = ktdbAll.getStripeCustomers();
-
-    assertThat(customers).containsExactlyEntriesIn(expected);
   }
 
   @Test
   void storeStripeEvent_success() {
     StripeEvent event =
         StripeEventBuilder.builder()
-            .id(UUID_21)
+            .id(TestIds.STRIPE_EVENT_UUID_A)
             .stripeEventType("evt_type")
             .stripeEventId("evt_id")
             .stripeWhenCreated(clock.ago(Duration.ofSeconds(13)))
@@ -1187,19 +1183,8 @@ UPDATE kooptian SET enabled = FALSE;
   }
 
   @Test
-  void getKooptianSubscriptions_success() {
-    jdbi.withHandle(
-        h ->
-            h
-                .createQuery(
-                    """
-SELECT * FROM kooptian_subscription
-INNER JOIN kooptian
-ON kooptian.id = kooptian_subscription.kooptian_id
-""")
-                .mapTo(KooptianSubscription.class)
-                .stream()
-                .collect(toImmutableSet()));
+  void getKooptianSubscriptions_noSubscriptions_success() {
+    ktdbAll.getKooptianSubscriptions();
   }
 
   private Long countStripeEvents(StripeEvent event) {
