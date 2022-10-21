@@ -27,10 +27,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.imp.*;
-import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
-import com.kooptick.jooptick.entity.stripe.StripeCustomer;
-import com.kooptick.jooptick.entity.stripe.StripeEvent;
-import com.kooptick.jooptick.entity.stripe.StripeEventBuilder;
+import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
@@ -1184,6 +1181,18 @@ UPDATE kooptian SET enabled = FALSE;
     assertThat(countAfter).isEqualTo(1L);
   }
 
+  private Long countStripeEvents(StripeEvent event) {
+    return jdbiRestricted.withHandle(
+        h ->
+            h.createQuery("""
+SELECT count(*) FROM webhook_stripe WHERE id = :id
+""")
+                .bind("id", event.id())
+                .mapTo(Long.class)
+                .findFirst()
+                .orElseThrow());
+  }
+
   @Test
   void getKooptianSubscriptions_noSubscriptions_success() {
     ImmutableMap<Kooptian, Optional<KooptianSubscription>> result =
@@ -1210,22 +1219,30 @@ UPDATE kooptian SET enabled = FALSE;
   }
 
   @Test
+  void upsertCheckoutSession_success() {
+    Optional<StripeCheckoutSession> before = k1db.getStripeCheckoutSession();
+    assertThat(before.isEmpty());
+    Instant now = clock.rightNow();
+    StripeCheckoutSession session =
+        StripeCheckoutSessionBuilder.builder()
+            .kooptian(SOMEBODY)
+            .checkoutUrl("https://foobar.com/lulz")
+            .stripeId(STRIPE_CHECKOUT_SESSION_ID)
+            .whenCreated(now)
+            .whenExpired(now.plus(Duration.ofDays(1)))
+            .build();
+
+    k1db.upsertCheckoutSession(session);
+    Optional<StripeCheckoutSession> result = k1db.getStripeCheckoutSession();
+
+    assertThat(result).hasValue(session);
+  }
+
+  @Test
   void getKooptianSubscription_noSession_success() {
     Optional<KooptianSubscription> result = k1db.getSubscription();
 
     assertThat(result.isEmpty());
-  }
-
-  private Long countStripeEvents(StripeEvent event) {
-    return jdbiRestricted.withHandle(
-        h ->
-            h.createQuery("""
-SELECT count(*) FROM webhook_stripe WHERE id = :id
-""")
-                .bind("id", event.id())
-                .mapTo(Long.class)
-                .findFirst()
-                .orElseThrow());
   }
 
   @AfterEach

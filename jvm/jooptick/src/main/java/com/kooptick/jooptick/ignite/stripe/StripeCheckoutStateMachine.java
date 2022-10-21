@@ -19,7 +19,5 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
   public void init() {}
 
   @Override
-  public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
-    throw new UnsupportedOperationException("TODO");
-  }
+  public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {}
 }

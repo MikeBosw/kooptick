@@ -43,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class TestEntities {
   public static final String STRIPE_CUSTOMER_ID = "xyz_stripe_id";
+  public static final String STRIPE_CHECKOUT_SESSION_ID = "xyz_stripe_checkout_session_id";
   public static final StripeCustomer STRIPE_CUSTOMER = new StripeCustomer(STRIPE_CUSTOMER_ID);
   public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
   public static final Kooptian SOMEBODY_ELSE =

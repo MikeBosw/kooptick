@@ -2156,6 +2156,29 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
                   }));
     }
 
+    public void upsertCheckoutSession(StripeCheckoutSession session) {
+      checkArgument(session.kooptian().id().equals(kooptian.id()));
+      useLock(
+          () -> {
+            jdbi.withHandle(
+                h ->
+                    h.createUpdate(
+                            """
+INSERT INTO stripe_checkout_session (
+  kooptian_id, stripe_id, when_created, when_expired, checkout_url
+) VALUES (:kooptian_id, :stripeId, :whenCreated, :whenExpired, :checkoutUrl)
+ON CONFLICT (kooptian_id) DO UPDATE
+SET stripe_id = :stripeId,
+  when_created = :whenCreated,
+  when_expired = :whenExpired,
+  checkout_url = :checkoutUrl
+""")
+                        .bindMethods(session)
+                        .bind("kooptian_id", session.kooptian().id())
+                        .execute());
+          });
+    }
+
     private Optional<StripeCustomer> getStripeCustomer(Handle h) {
       return h.registerRowMapper(
               StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
