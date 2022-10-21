@@ -12,7 +12,7 @@ public record Kooptian(
     String role,
     Optional<String> usernameOfClonee,
     boolean enabled,
-    @ColumnName("stripe_customer_id") Optional<StripeCustomer> stripeCustomer)
+    Optional<StripeCustomer> stripeCustomer)
     implements HasId<UUID> {
 
   @JdbiConstructor

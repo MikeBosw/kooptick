@@ -13,6 +13,7 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.worthworth.scaffold.common.alert.entity.Alert;
 import com.worthworth.scaffold.common.alert.entity.AlertKey;
 import com.worthworth.scaffold.common.error.ClientException;
 import com.worthworth.scaffold.common.error.RateLimitException;
@@ -37,7 +38,7 @@ import static com.google.common.base.Preconditions.*;
 public final class JooptickImpExecutor {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final int TASKLET_RUNNER_COUNT = 8;
-  private static final int MAX_TASK_FAILURES_EXCLUDING_RATE_LIMIT = 3;
+  private static final int MAX_CUMULATIVE_TASK_FAILURES_EXCLUDING_RATE_LIMIT = 3;
 
   private final Ktdb db;
   private final WallClock clock;
@@ -57,11 +58,12 @@ public final class JooptickImpExecutor {
   private final AtomicInteger failures;
   private final Duration delayAfterFailure;
   private final Duration delayBeforeExit;
+  private final int maxCumulativeFailures;
 
   @Inject
   JooptickImpExecutor(
       Ktdb db, WallClock clock, AdminAlertSender adminAlerter, ImpStepperMultiVendor stepper) {
-    this(db, clock, adminAlerter, stepper, Duration.ofSeconds(5), Duration.ofSeconds(5));
+    this(db, clock, adminAlerter, stepper, Duration.ofSeconds(5), Duration.ofSeconds(5), MAX_CUMULATIVE_TASK_FAILURES_EXCLUDING_RATE_LIMIT);
   }
 
   @VisibleForTesting
@@ -71,13 +73,15 @@ public final class JooptickImpExecutor {
       AdminAlertSender adminAlerter,
       ImpStepperMultiVendor stepper,
       Duration delayAfterFailure,
-      Duration delayBeforeExit) {
+      Duration delayBeforeExit,
+      int maxCumulativeFailures) {
     this.db = db;
     this.clock = clock;
     this.adminAlerter = adminAlerter;
     this.stepper = stepper;
     this.delayAfterFailure = delayAfterFailure;
     this.delayBeforeExit = delayBeforeExit;
+    this.maxCumulativeFailures = maxCumulativeFailures;
     events = new LinkedBlockingQueue<>();
     markedCompleteInDb = new IrreversibleCondition("marked complete in DB");
     currentState = new AtomicReference<>();
@@ -186,6 +190,73 @@ public final class JooptickImpExecutor {
         Optional.of(importState.get().successness()));
   }
 
+  /** This is where the clone operation (if applicable) happens. */
+  private Optional<ImpState> getStartingImpState(ImpAttempt.Request request, ImpSpec target) {
+    try {
+      boolean impInProgress = db.isImpInProgress(target);
+      if (impInProgress) {
+        logger.atInfo().log("resuming incomplete import: %s", request);
+      }
+      ImpState impStateUnmodified =
+          db.getFullImpState(target)
+              .orElseThrow(
+                  () ->
+                      new IllegalStateException(
+                          "attempted to run an imp for %s but they have no existing imp state in db"
+                              .formatted(target.kooptian())));
+      ImpState state;
+      if (target.kooptian().usernameOfClonee().isEmpty()) {
+        state = impStateUnmodified;
+      } else {
+        Kooptian clonee =
+            db.findKooptian(target.kooptian().usernameOfClonee().get())
+                .orElseThrow(
+                    () ->
+                        new IllegalStateException(
+                            "clonee does not exist: %s"
+                                .formatted(target.kooptian().usernameOfClonee())));
+        ImpSpecAndState successfulImp =
+            db.getImpsTerminatedBefore(clock.rightNow()).stream()
+                .filter(i -> i.request().kooptian().equals(clonee))
+                .filter(ImpSpecAndState::succeededEver)
+                .findAny()
+                .orElseThrow(
+                    () ->
+                        new IllegalStateException(
+                            "tried to clone %s but they have no successful import"
+                                .formatted(clonee)));
+        HostfullyImpBlob blob =
+            db.getFullImpState(successfulImp.request())
+                .orElseThrow()
+                .blobFromHostfully()
+                .orElseThrow(
+                    () ->
+                        new IllegalStateException(
+                            "tried to clone %s but they have no vendor blob".formatted(clonee)));
+        state = impStateUnmodified.withBlobFromHostfully(blob);
+      }
+      return Optional.of(impInProgress ? state : state.withoutBlobFromHostfully());
+    } catch (IllegalStateException e) {
+      logger.atSevere().withCause(e).log();
+      return Optional.empty();
+    }
+  }
+
+  /** Returns the import's final state, or {@link Optional#empty()} if something went very wrong. */
+  private Optional<ImpState> runAndAwait(
+      ImpSpec target, ImpState state, boolean hasPastImp, Instant timeout) {
+    if (hasPastImp) {
+      logger.atInfo().log(
+          "enqueued an import rerun for %s (history and blob omitted): %s",
+          target.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
+    } else {
+      logger.atInfo().log("enqueued a first-time import for %s", target.kooptian());
+    }
+    events.add(new ImpTaskInit(target, state, hasPastImp, timeout));
+    markedCompleteInDb.awaitInterruptibly(Duration.between(clock.rightNow(), timeout));
+    return Optional.ofNullable(currentState.get()).map(ImpTask::impState);
+  }
+
   private void runTaskToCompletion() {
     while (Optional.ofNullable(currentState.get())
             .map(t -> t.impState().status())
@@ -289,9 +360,13 @@ public final class JooptickImpExecutor {
   private Runnable withRetry(ImpTasklet tasklet) {
     return () -> {
       while (true) {
+        boolean failedEver = false;
         boolean interrupted;
         try {
           events.add(new TaskletCompletion(tasklet, tasklet.step().prepareTransformation()));
+          if (failedEver) {
+            logger.atInfo().log("tasklet recovered: %s", tasklet.id());
+          }
           break;
         } catch (RateLimitException e) {
           logger.atWarning().log("tasklet %s got rate-limited", tasklet);
@@ -299,24 +374,24 @@ public final class JooptickImpExecutor {
           Duration timeToWait = Duration.between(clock.rightNow(), whenToRetry);
           interrupted = Threads.sleepInterruptibly(timeToWait);
         } catch (Exception e) {
+          failedEver = true;
           int failures = this.failures.incrementAndGet();
-          if (failures >= MAX_TASK_FAILURES_EXCLUDING_RATE_LIMIT
+          if (failures >= maxCumulativeFailures
               || e instanceof ReadableException) {
             ImpSpec request = currentState.get().request();
             Alerts.builder()
-                .affecting(request.kooptian())
-                .about(createFailureNotificationKey(request))
-                .saying(
-                    """
-                        %s is aborting task %s due to max failures limit or ReadableException: "%s"
+                    .affecting(request.kooptian())
+                    .about(createFailureNotificationKey(request))
+                    .saying(
+                            """
+                                    %s is aborting task %s due to max failures limit or ReadableException: "%s"
 
-                        Stack trace:
+                                    Stack trace:
 
-                        %s""",
-                    Thread.currentThread().getName(),
-                    request.toString(),
-                    Throwables.getStackTraceAsString(e))
-                .send(adminAlerter);
+                                    %s""".formatted(Thread.currentThread().getName(), tasklet.id(),
+                                    request.toString(),
+                                    Throwables.getStackTraceAsString(e))
+                    ).send(adminAlerter);
             events.add(new MaxFailuresReached(tasklet, e));
             break;
           }
@@ -376,73 +451,6 @@ public final class JooptickImpExecutor {
           "unable to persist %s to ktdb, pausing for 5s; will keep trying", current);
       Threads.sleepInterruptibly(Duration.ofSeconds(5));
     }
-  }
-
-  /** This is where the clone operation (if applicable) happens. */
-  private Optional<ImpState> getStartingImpState(ImpAttempt.Request request, ImpSpec target) {
-    try {
-      boolean impInProgress = db.isImpInProgress(target);
-      if (impInProgress) {
-        logger.atInfo().log("resuming incomplete import: %s", request);
-      }
-      ImpState impStateUnmodified =
-          db.getFullImpState(target)
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "attempted to run an imp for %s but they have no existing imp state in db"
-                              .formatted(target.kooptian())));
-      ImpState state;
-      if (target.kooptian().usernameOfClonee().isEmpty()) {
-        state = impStateUnmodified;
-      } else {
-        Kooptian clonee =
-            db.findKooptian(target.kooptian().usernameOfClonee().get())
-                .orElseThrow(
-                    () ->
-                        new IllegalStateException(
-                            "clonee does not exist: %s"
-                                .formatted(target.kooptian().usernameOfClonee())));
-        ImpSpecAndState successfulImp =
-            db.getImpsTerminatedBefore(clock.rightNow()).stream()
-                .filter(i -> i.request().kooptian().equals(clonee))
-                .filter(ImpSpecAndState::succeededEver)
-                .findAny()
-                .orElseThrow(
-                    () ->
-                        new IllegalStateException(
-                            "tried to clone %s but they have no successful import"
-                                .formatted(clonee)));
-        HostfullyImpBlob blob =
-            db.getFullImpState(successfulImp.request())
-                .orElseThrow()
-                .blobFromHostfully()
-                .orElseThrow(
-                    () ->
-                        new IllegalStateException(
-                            "tried to clone %s but they have no vendor blob".formatted(clonee)));
-        state = impStateUnmodified.withBlobFromHostfully(blob);
-      }
-      return Optional.of(impInProgress ? state : state.withoutBlobFromHostfully());
-    } catch (IllegalStateException e) {
-      logger.atSevere().withCause(e).log();
-      return Optional.empty();
-    }
-  }
-
-  /** Returns the import's final state, or {@link Optional#empty()} if something went very wrong. */
-  private Optional<ImpState> runAndAwait(
-      ImpSpec target, ImpState state, boolean hasPastImp, Instant timeout) {
-    if (hasPastImp) {
-      logger.atInfo().log(
-          "enqueued an import rerun for %s (history and blob omitted): %s",
-          target.kooptian(), state.withoutFailures().withoutBlobFromHostfully());
-    } else {
-      logger.atInfo().log("enqueued a first-time import for %s", target.kooptian());
-    }
-    events.add(new ImpTaskInit(target, state, hasPastImp, timeout));
-    markedCompleteInDb.awaitInterruptibly(Duration.between(clock.rightNow(), timeout));
-    return Optional.ofNullable(currentState.get()).map(ImpTask::impState);
   }
 
   interface ImpEvent {}
