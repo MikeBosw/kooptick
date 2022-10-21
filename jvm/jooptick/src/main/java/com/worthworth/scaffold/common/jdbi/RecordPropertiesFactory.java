@@ -102,7 +102,9 @@ final class RecordPropertiesFactory<T> implements PojoPropertiesFactory {
           @Override
           public void set(String property, Object value) {
             throw new UnsupportedOperationException(
-                "To create record types, use the general-purpose tools, e.g., ConstructorMapper.");
+                ("To create record types, use the general-purpose tools, e.g., ConstructorMapper. "
+                        + "Cannot set property %s of %s to %s.")
+                    .formatted(property, getType(), value));
           }
 
           @Override
