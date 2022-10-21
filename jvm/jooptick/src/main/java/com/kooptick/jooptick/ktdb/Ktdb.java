@@ -829,19 +829,24 @@ ON kooptian.id = stripe_checkout_session.kooptian_id
                 }));
   }
 
-  public ImmutableSet<KooptianSubscription> getKooptianSubscriptions() {
+  public ImmutableMap<Kooptian, Optional<KooptianSubscription>> getKooptianSubscriptions() {
     return jdbi.withHandle(
-        h ->
-            h
-                .createQuery(
-                    """
+        h -> {
+          ImmutableMap<Kooptian, KooptianSubscription> subscriptionByKooptian =
+              h
+                  .createQuery(
+                      """
 SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
 INNER JOIN kooptian_subscription
 ON kooptian.id = kooptian_subscription.kooptian_id
 """)
-                .mapTo(KooptianSubscription.class)
-                .stream()
-                .collect(toImmutableSet()));
+                  .mapTo(KooptianSubscription.class)
+                  .stream()
+                  .collect(toImmutableMap(KooptianSubscription::kooptian, ks -> ks));
+          return getKooptians(h).stream()
+              .collect(
+                  toImmutableMap(k -> k, k -> Optional.ofNullable(subscriptionByKooptian.get(k))));
+        });
   }
 
   public ImmutableList<Kooptian> getKooptians() {
@@ -2165,11 +2170,37 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
     }
 
     public Optional<StripeCheckoutSession> getStripeCheckoutSession() {
-      throw new UnsupportedOperationException("TODO");
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                  h ->
+                      h.createQuery(
+                              """
+SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
+INNER JOIN stripe_checkout_session
+ON kooptian.id = stripe_checkout_session.kooptian_id
+WHERE kooptian_id = :kooptian_id
+""")
+                          .bind("kooptian_id", kooptian.id())
+                          .mapTo(StripeCheckoutSession.class)
+                          .findOne()));
     }
 
     public Optional<KooptianSubscription> getSubscription() {
-      throw new UnsupportedOperationException("TODO");
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                  h ->
+                      h.createQuery(
+                              """
+SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
+INNER JOIN kooptian_subscription
+ON kooptian.id = kooptian_subscription.kooptian_id
+WHERE kooptian_id = :kooptian_id
+""")
+                          .bind("kooptian_id", kooptian.id())
+                          .mapTo(KooptianSubscription.class)
+                          .findOne()));
     }
   }
 }

@@ -14,4 +14,4 @@ public record KooptianSubscription(
     Instant whenPaymentDue,
     Instant whenCreated,
     Integer centsLastPaid,
-    KooptianSubscriptionTier tierCurrentlyActive) {}
+    KooptianSubscriptionTier tierLastActivated) {}

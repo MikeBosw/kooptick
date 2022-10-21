@@ -27,9 +27,11 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.imp.*;
+import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEvent;
 import com.kooptick.jooptick.entity.stripe.StripeEventBuilder;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -1184,12 +1186,34 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getKooptianSubscriptions_noSubscriptions_success() {
-    ktdbAll.getKooptianSubscriptions();
+    ImmutableMap<Kooptian, Optional<KooptianSubscription>> result =
+        ktdbAll.getKooptianSubscriptions();
+
+    assertThat(result.values())
+        .containsExactlyElementsIn(ImmutableList.of(Optional.empty(), Optional.empty()));
   }
 
   @Test
   void getCheckoutSessions_noSessions_success() {
-    ktdbAll.getStripeCheckoutSessions();
+    ImmutableMap<Kooptian, Optional<StripeCheckoutSession>> result =
+        ktdbAll.getStripeCheckoutSessions();
+
+    assertThat(result.values())
+        .containsExactlyElementsIn(ImmutableList.of(Optional.empty(), Optional.empty()));
+  }
+
+  @Test
+  void getCheckoutSession_noSession_success() {
+    Optional<StripeCheckoutSession> result = k1db.getStripeCheckoutSession();
+
+    assertThat(result.isEmpty());
+  }
+
+  @Test
+  void getKooptianSubscription_noSession_success() {
+    Optional<KooptianSubscription> result = k1db.getSubscription();
+
+    assertThat(result.isEmpty());
   }
 
   private Long countStripeEvents(StripeEvent event) {
