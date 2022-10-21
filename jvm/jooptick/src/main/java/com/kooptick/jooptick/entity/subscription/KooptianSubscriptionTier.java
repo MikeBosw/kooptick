@@ -1,6 +1,6 @@
 package com.kooptick.jooptick.entity.subscription;
 
 public enum KooptianSubscriptionTier {
-  STARTUP,
+  STARTER,
   PRO,
 }

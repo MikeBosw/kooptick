@@ -29,6 +29,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionBuilder;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
@@ -1243,6 +1245,25 @@ SELECT count(*) FROM webhook_stripe WHERE id = :id
     Optional<KooptianSubscription> result = k1db.getSubscription();
 
     assertThat(result.isEmpty());
+  }
+
+  @Test
+  void upsertKooptianSubscription_success() {
+    Optional<KooptianSubscription> before = k1db.getSubscription();
+    assertThat(before.isEmpty());
+    Instant now = clock.rightNow();
+    KooptianSubscription subscription =
+        KooptianSubscriptionBuilder.builder()
+            .kooptian(SOMEBODY)
+            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .whenCreated(now)
+            .whenPaymentDue(now.plus(Duration.ofDays(30)))
+            .build();
+
+    k1db.upsertSubscription(subscription);
+    Optional<KooptianSubscription> result = k1db.getSubscription();
+
+    assertThat(result).hasValue(subscription);
   }
 
   @AfterEach

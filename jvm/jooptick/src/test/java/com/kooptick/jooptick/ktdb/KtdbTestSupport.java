@@ -39,6 +39,7 @@ public final class KtdbTestSupport {
           "req_rep_history",
           "kooptian_event",
           "kooptian_revision",
+          "kooptian_subscription_revision",
           "kooptian_subscription",
           "webhook_stripe",
           "webhook_stripe_customer",

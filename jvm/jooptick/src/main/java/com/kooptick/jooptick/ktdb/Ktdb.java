@@ -2179,6 +2179,49 @@ SET stripe_id = :stripeId,
           });
     }
 
+    public void upsertSubscription(KooptianSubscription subscription) {
+      checkArgument(subscription.kooptian().id().equals(kooptian.id()));
+      useLock(
+          () -> {
+            jdbi.withHandle(
+                h ->
+                    h.createUpdate(
+                            """
+INSERT INTO kooptian_subscription (
+  kooptian_id,
+  cancelled_by_kooptian,
+  cents_last_paid,
+  tier_last_activated,
+  tier_preferred,
+  when_created,
+  when_last_paid,
+  when_payment_due
+) VALUES (
+  :kooptianId,
+  :cancelledByKooptian,
+  :centsLastPaid,
+  :tierLastActivated,
+  :tierPreferred,
+  :whenCreated,
+  :whenLastPaid,
+  :whenPaymentDue
+)
+ON CONFLICT (kooptian_id) DO UPDATE
+SET
+  cancelled_by_kooptian = :cancelledByKooptian,
+  cents_last_paid = :centsLastPaid,
+  tier_last_activated = :tierLastActivated,
+  tier_preferred = :tierPreferred,
+  when_created = :whenCreated,
+  when_last_paid = :whenLastPaid,
+  when_payment_due = :whenPaymentDue
+""")
+                        .bindMethods(subscription)
+                        .bind("kooptianId", subscription.kooptian().id())
+                        .execute());
+          });
+    }
+
     private Optional<StripeCustomer> getStripeCustomer(Handle h) {
       return h.registerRowMapper(
               StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
