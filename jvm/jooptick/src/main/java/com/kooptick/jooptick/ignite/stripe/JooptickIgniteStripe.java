@@ -41,8 +41,8 @@ public final class JooptickIgniteStripe {
   @Inject
   JooptickIgniteStripe(
       StateMachineLoop.Factory loops,
-      @SuppressWarnings("TypeMayBeWeakened") StripeCustomerStateMachine customerMachine,
-      @SuppressWarnings("TypeMayBeWeakened") StripeCheckoutStateMachine checkoutMachine,
+      StripeCustomerStateMachine customerMachine,
+      StripeCheckoutStateMachine checkoutMachine,
       Ktdb ktdb,
       Keychain keychain,
       EventBus bus,
