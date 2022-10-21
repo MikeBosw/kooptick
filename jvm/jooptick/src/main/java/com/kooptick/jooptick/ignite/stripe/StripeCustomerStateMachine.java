@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.ignite.stripe;
 
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.Maps;
@@ -18,6 +19,7 @@ import com.worthworth.scaffold.common.time.WallClock;
 import io.soabase.recordbuilder.core.RecordBuilder;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -50,6 +52,14 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
     this.eventBus = eventBus;
     stateByKooptian = Maps.newHashMap();
     stripeHttpExecutor = Threads.newSingleThreadExecutor("stripe-http");
+  }
+
+  Collection<Kooptian> pollKooptiansLackingCustomerId() {
+    return ktdb.getKooptians().stream()
+        .filter(Kooptian::enabled)
+        .filter(k -> Text.isEmail(k.username()))
+        .filter(k -> k.stripeCustomer().isEmpty())
+        .collect(toImmutableSet());
   }
 
   @Override

@@ -1,6 +1,5 @@
 package com.kooptick.jooptick.ignite.stripe;
 
-import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.eventbus.EventBus;
@@ -11,18 +10,14 @@ import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
-import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.EnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
-import com.worthworth.scaffold.common.text.Text;
 import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
 import com.worthworth.scaffold.common.time.WallClock;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.Collection;
-import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -34,50 +29,29 @@ public final class JooptickIgniteStripe {
   private static final FluentLogger logger = forEnclosingClass();
   private final StateMachineLoop<Kooptian> customerLoop;
   private final StateMachineLoop<Kooptian> checkoutLoop;
-  private final Ktdb ktdb;
   private final Keychain keychain;
-  private final WallClock clock;
 
   @Inject
   JooptickIgniteStripe(
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
-      Ktdb ktdb,
       Keychain keychain,
-      EventBus bus,
-      WallClock clock) {
-    this.ktdb = ktdb;
+      EventBus bus) {
     this.keychain = keychain;
-    this.clock = clock;
     customerLoop =
         loops.create(
             "stripe-customer-creation",
             customerMachine,
-            this::pollKooptiansLackingCustomerId,
+            customerMachine::pollKooptiansLackingCustomerId,
             Duration.ofSeconds(5));
     checkoutLoop =
         loops.create(
             "stripe-checkout-session",
             checkoutMachine,
-            this::pollKooptiansNeedingCheckout,
+            checkoutMachine::pollKooptiansNeedingCheckoutSession,
             Duration.ofSeconds(23));
     bus.register(this);
-  }
-
-  private Collection<Kooptian> pollKooptiansLackingCustomerId() {
-    return ktdb.getKooptians().stream()
-        .filter(Kooptian::enabled)
-        .filter(k -> Text.isEmail(k.username()))
-        .filter(k -> k.stripeCustomer().isEmpty())
-        .collect(toImmutableSet());
-  }
-
-  private Collection<Kooptian> pollKooptiansNeedingCheckout() {
-    return ktdb.getStripeCheckoutSessions().entrySet().stream()
-        .filter(e -> e.getValue().map(c -> c.whenExpired().isBefore(clock.rightNow())).orElse(true))
-        .map(Map.Entry::getKey)
-        .collect(toImmutableSet());
   }
 
   // for testing purposes
