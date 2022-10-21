@@ -1187,6 +1187,11 @@ UPDATE kooptian SET enabled = FALSE;
     ktdbAll.getKooptianSubscriptions();
   }
 
+  @Test
+  void getCheckoutSessions_noSessions_success() {
+    ktdbAll.getStripeCheckoutSessions();
+  }
+
   private Long countStripeEvents(StripeEvent event) {
     return jdbiRestricted.withHandle(
         h ->

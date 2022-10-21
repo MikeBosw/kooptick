@@ -91,6 +91,7 @@ public final class Ktdb {
             (rs, ctx) -> new StripeCustomer(rs.getString("stripe_customer_id"))));
     jdbi.registerRowMapper(ConstructorMapper.factory(Kooptian.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(KooptianSubscription.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(StripeCheckoutSession.class));
   }
 
   private static void checkFresh(boolean condition, String fmt, Object... args) {
@@ -245,6 +246,17 @@ public final class Ktdb {
                       .map(Instant::ofEpochMilli)
                       .collect(toImmutableList()));
             })
+        .collect(toImmutableList());
+  }
+
+  private ImmutableList<Kooptian> getKooptians(Handle h) {
+    return h.createQuery(
+            """
+SELECT *,
+  test__username_of_kooptian_whose_vendor_data_to_clone AS username_of_clonee
+  FROM kooptian
+""")
+        .mapTo(Kooptian.class)
         .collect(toImmutableList());
   }
 
@@ -720,17 +732,6 @@ SELECT *,
                 .findFirst());
   }
 
-  private ImmutableList<Kooptian> getKooptians(Handle h) {
-    return h.createQuery(
-            """
-SELECT *,
-  test__username_of_kooptian_whose_vendor_data_to_clone AS username_of_clonee
-  FROM kooptian
-""")
-        .mapTo(Kooptian.class)
-        .collect(toImmutableList());
-  }
-
   public WithAdmin admin() {
     checkState(
         app == App.CLI_TOOL || env == Env.TEST,
@@ -740,10 +741,6 @@ SELECT *,
 
   public Optional<ImpState> getFullImpState(ImpSpec request) {
     return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
-  }
-
-  public void updateImp(Kooptian kooptian, ImpState current) {
-    of(kooptian).updateImp(current);
   }
 
   private Optional<ImpStateRow> getImpState(Handle h, ImpSpecId requestId) {
@@ -782,6 +779,10 @@ SELECT *,
         .findOne();
   }
 
+  public void updateImp(Kooptian kooptian, ImpState current) {
+    of(kooptian).updateImp(current);
+  }
+
   public void storeStripeEvent(StripeEvent event) {
     logger.atInfo().log("storing Stripe event: %s", event);
     jdbi.useHandle(
@@ -806,7 +807,26 @@ INSERT INTO webhook_stripe (
   }
 
   public ImmutableMap<Kooptian, Optional<StripeCheckoutSession>> getStripeCheckoutSessions() {
-    throw new UnsupportedOperationException();
+    return jdbi.withHandle(
+        z ->
+            z.inTransaction(
+                h -> {
+                  ImmutableMap<Kooptian, StripeCheckoutSession> sessionByKooptian =
+                      h
+                          .createQuery(
+                              """
+SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
+INNER JOIN stripe_checkout_session
+ON kooptian.id = stripe_checkout_session.kooptian_id
+""")
+                          .mapTo(StripeCheckoutSession.class)
+                          .stream()
+                          .collect(toImmutableMap(StripeCheckoutSession::kooptian, s -> s));
+                  return getKooptians(h).stream()
+                      .collect(
+                          toImmutableMap(
+                              k -> k, k -> Optional.ofNullable(sessionByKooptian.get(k))));
+                }));
   }
 
   public ImmutableSet<KooptianSubscription> getKooptianSubscriptions() {
@@ -917,29 +937,6 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       }
     }
 
-    <T> T withLock(Supplier<T> supplier) {
-      ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (k) -> new ReentrantLock(true));
-      lock.lock();
-      try {
-        return supplier.get();
-      } finally {
-        lock.unlock();
-      }
-    }
-
-    private Optional<StripeCustomer> getStripeCustomer(Handle h) {
-      return h.registerRowMapper(
-              StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
-          .createQuery(
-              """
-                              SELECT stripe_customer_id FROM kooptian
-                                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
-                              """)
-          .bind("kooptian_id", kooptian.id())
-          .mapTo(StripeCustomer.class)
-          .findOne();
-    }
-
     public KooptianEvent getKooptianEvent(UUID eventId) {
       return withLock(
           () ->
@@ -957,6 +954,16 @@ WHERE id = :event_id AND kooptian_id = :kooptian_id
                           .bind("kooptian_id", kooptian.id())
                           .mapTo(KooptianEvent.class)
                           .one()));
+    }
+
+    <T> T withLock(Supplier<T> supplier) {
+      ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (k) -> new ReentrantLock(true));
+      lock.lock();
+      try {
+        return supplier.get();
+      } finally {
+        lock.unlock();
+      }
     }
 
     public void upsertKooptianEvent(KooptianEvent event) {
@@ -2142,6 +2149,19 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
                         .execute();
                     return customer;
                   }));
+    }
+
+    private Optional<StripeCustomer> getStripeCustomer(Handle h) {
+      return h.registerRowMapper(
+              StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
+          .createQuery(
+              """
+                              SELECT stripe_customer_id FROM kooptian
+                                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
+                              """)
+          .bind("kooptian_id", kooptian.id())
+          .mapTo(StripeCustomer.class)
+          .findOne();
     }
 
     public Optional<StripeCheckoutSession> getStripeCheckoutSession() {
