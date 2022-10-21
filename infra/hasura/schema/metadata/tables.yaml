@@ -1611,13 +1611,14 @@
     - role: kooptian
       permission:
         columns:
-          - kooptian_id
-          - when_last_paid
-          - tier_selected
           - cancelled_by_kooptian
-          - when_payment_due
-          - when_created
           - cents_last_paid
+          - kooptian_id
+          - tier_last_activated
+          - tier_preferred
+          - when_created
+          - when_last_paid
+          - when_payment_due
         filter:
           kooptian:
             username:

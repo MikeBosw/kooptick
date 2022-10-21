@@ -11895,7 +11895,9 @@ export type KooptianSubscription = {
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
-  readonly tier_selected: Scalars["String"]
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  readonly tier_preferred: Scalars["String"]
   readonly when_created: Scalars["timestamptz"]
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due: Scalars["timestamptz"]
@@ -11945,7 +11947,8 @@ export type KooptianSubscriptionBoolExp = {
   readonly cents_last_paid?: Maybe<IntComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
-  readonly tier_selected?: Maybe<StringComparisonExp>
+  readonly tier_last_activated?: Maybe<StringComparisonExp>
+  readonly tier_preferred?: Maybe<StringComparisonExp>
   readonly when_created?: Maybe<TimestamptzComparisonExp>
   readonly when_last_paid?: Maybe<TimestamptzComparisonExp>
   readonly when_payment_due?: Maybe<TimestamptzComparisonExp>
@@ -11968,7 +11971,9 @@ export type KooptianSubscriptionInsertInput = {
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -11979,7 +11984,9 @@ export type KooptianSubscriptionMaxFields = {
   readonly __typename?: "kooptian_subscription_max_fields"
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -11990,7 +11997,9 @@ export type KooptianSubscriptionMinFields = {
   readonly __typename?: "kooptian_subscription_min_fields"
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -12018,7 +12027,8 @@ export type KooptianSubscriptionOrderBy = {
   readonly cents_last_paid?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
-  readonly tier_selected?: Maybe<OrderBy>
+  readonly tier_last_activated?: Maybe<OrderBy>
+  readonly tier_preferred?: Maybe<OrderBy>
   readonly when_created?: Maybe<OrderBy>
   readonly when_last_paid?: Maybe<OrderBy>
   readonly when_payment_due?: Maybe<OrderBy>
@@ -12037,7 +12047,8 @@ export type KooptianSubscriptionRevision = {
   readonly kooptian_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
-  readonly tier_selected: Scalars["String"]
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  readonly tier_preferred: Scalars["String"]
   readonly when_created: Scalars["timestamptz"]
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due: Scalars["timestamptz"]
@@ -12089,7 +12100,8 @@ export type KooptianSubscriptionRevisionBoolExp = {
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
-  readonly tier_selected?: Maybe<StringComparisonExp>
+  readonly tier_last_activated?: Maybe<StringComparisonExp>
+  readonly tier_preferred?: Maybe<StringComparisonExp>
   readonly when_created?: Maybe<TimestamptzComparisonExp>
   readonly when_last_paid?: Maybe<TimestamptzComparisonExp>
   readonly when_payment_due?: Maybe<TimestamptzComparisonExp>
@@ -12114,7 +12126,8 @@ export type KooptianSubscriptionRevisionInsertInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -12127,7 +12140,8 @@ export type KooptianSubscriptionRevisionMaxFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -12140,7 +12154,8 @@ export type KooptianSubscriptionRevisionMinFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -12169,7 +12184,8 @@ export type KooptianSubscriptionRevisionOrderBy = {
   readonly kooptian_id?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
-  readonly tier_selected?: Maybe<OrderBy>
+  readonly tier_last_activated?: Maybe<OrderBy>
+  readonly tier_preferred?: Maybe<OrderBy>
   readonly when_created?: Maybe<OrderBy>
   readonly when_last_paid?: Maybe<OrderBy>
   readonly when_payment_due?: Maybe<OrderBy>
@@ -12194,7 +12210,9 @@ export enum KooptianSubscriptionRevisionSelectColumn {
   /** column name */
   RevisionTs = "revision_ts",
   /** column name */
-  TierSelected = "tier_selected",
+  TierLastActivated = "tier_last_activated",
+  /** column name */
+  TierPreferred = "tier_preferred",
   /** column name */
   WhenCreated = "when_created",
   /** column name */
@@ -12210,7 +12228,8 @@ export type KooptianSubscriptionRevisionSetInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -12257,7 +12276,9 @@ export enum KooptianSubscriptionRevisionUpdateColumn {
   /** column name */
   RevisionTs = "revision_ts",
   /** column name */
-  TierSelected = "tier_selected",
+  TierLastActivated = "tier_last_activated",
+  /** column name */
+  TierPreferred = "tier_preferred",
   /** column name */
   WhenCreated = "when_created",
   /** column name */
@@ -12296,7 +12317,9 @@ export enum KooptianSubscriptionSelectColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
-  TierSelected = "tier_selected",
+  TierLastActivated = "tier_last_activated",
+  /** column name */
+  TierPreferred = "tier_preferred",
   /** column name */
   WhenCreated = "when_created",
   /** column name */
@@ -12310,7 +12333,9 @@ export type KooptianSubscriptionSetInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly tier_selected?: Maybe<Scalars["String"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
@@ -12349,7 +12374,9 @@ export enum KooptianSubscriptionUpdateColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
-  TierSelected = "tier_selected",
+  TierLastActivated = "tier_last_activated",
+  /** column name */
+  TierPreferred = "tier_preferred",
   /** column name */
   WhenCreated = "when_created",
   /** column name */
