@@ -779,10 +779,6 @@ SELECT *,
         .findOne();
   }
 
-  public void updateImp(Kooptian kooptian, ImpState current) {
-    of(kooptian).updateImp(current);
-  }
-
   public void storeStripeEvent(StripeEvent event) {
     logger.atInfo().log("storing Stripe event: %s", event);
     jdbi.useHandle(
