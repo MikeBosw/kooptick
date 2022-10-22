@@ -5,7 +5,7 @@ import static com.google.common.base.Preconditions.checkState;
 import com.google.common.flogger.FluentLogger;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.AppEnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.http.server.HttpServer;
 import com.worthworth.scaffold.common.logging.Logging;
@@ -34,7 +34,7 @@ public abstract class ServerMain {
       checkState(main == null, "already started using %s", main);
       Logging.setFormat(caller);
       Flags.initFlagz(args);
-      main = Modules.injector(EnvFlagz.env(), app).getInstance(caller);
+      main = Modules.injector(AppEnvFlagz.env(), app).getInstance(caller);
     }
     main.start();
   }

@@ -5,7 +5,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.AppEnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.logging.Logging;
 import java.util.Optional;
@@ -26,7 +26,7 @@ final class BookingDebugTool {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
-    Modules.injector(EnvFlagz.env(), App.CLI_TOOL).getInstance(BookingDebugTool.class).run();
+    Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(BookingDebugTool.class).run();
   }
 
   private void run() {

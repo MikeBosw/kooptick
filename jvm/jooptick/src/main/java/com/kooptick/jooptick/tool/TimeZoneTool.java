@@ -5,7 +5,7 @@ import static com.google.common.base.Preconditions.checkState;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.AppEnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.logging.Logging;
 import java.util.logging.Level;
@@ -15,7 +15,7 @@ final class TimeZoneTool {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
-    var tzs = Modules.injector(EnvFlagz.env(), App.CLI_TOOL).getInstance(TimeZoneService.class);
+    var tzs = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(TimeZoneService.class);
     var lat = 29.939545;
     var lng = -90.082031;
     var unfetched = System.currentTimeMillis();

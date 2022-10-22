@@ -5,7 +5,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.hostfully.HostfullyHttp;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.AppEnvFlagz;
 import com.worthworth.scaffold.common.error.RateLimitException;
 import com.worthworth.scaffold.common.flags.Flags;
 import java.io.IOException;
@@ -27,7 +27,7 @@ final class HostfullyDownloadTool {
   public static void main(String[] args) throws RateLimitException, IOException {
     Flags.initFlagz(args);
     logger.atInfo().log("running downloader with uri=%s, out=%s", URI.get(), OUT.get());
-    var http = Modules.injector(EnvFlagz.env(), App.CLI_TOOL).getInstance(HostfullyHttp.class);
+    var http = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(HostfullyHttp.class);
     var result = http.get(URI.get(), new HostfullyCredentials(ToolFlagz.API_KEY.get()));
     logger.atInfo().log("writing result to %s:\n%s", OUT.get(), result);
     Files.writeString(Path.of(OUT.get()), result.toString());

@@ -34,9 +34,9 @@ import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
 import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.jdbi.Flagz;
 import com.worthworth.scaffold.common.jdbi.JdbiCredentialsBuilder;
 import com.worthworth.scaffold.common.jdbi.JdbiFactory;
+import com.worthworth.scaffold.common.jdbi.JdbiFlagz;
 import com.worthworth.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -72,8 +72,8 @@ class KtdbTest {
     jdbiRestricted =
         jdbiFactory.create(
             JdbiCredentialsBuilder.builder()
-                .host(Flagz.DB_HOST.get())
-                .db(Flagz.DB_DATABASE.get())
+                .host(JdbiFlagz.DB_HOST.get())
+                .db(JdbiFlagz.DB_DATABASE.get())
                 .user("webhook_stripe_rw")
                 .pass("")
                 .build());

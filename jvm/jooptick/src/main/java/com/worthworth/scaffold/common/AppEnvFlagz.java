@@ -5,7 +5,7 @@ import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
-public final class EnvFlagz {
+public final class AppEnvFlagz {
 
   @FlagInfo(name = "env", help = "One of: PROD, DEV, TEST")
   private static final Flag<String> ENV_FLAG =
@@ -17,5 +17,5 @@ public final class EnvFlagz {
     return Env.valueOf(ENV_FLAG.get().toUpperCase());
   }
 
-  private EnvFlagz() {}
+  private AppEnvFlagz() {}
 }

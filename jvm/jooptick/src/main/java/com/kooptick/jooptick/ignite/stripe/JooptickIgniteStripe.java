@@ -12,7 +12,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.AppEnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
 import com.worthworth.scaffold.common.time.WallClock;
@@ -57,7 +57,7 @@ public final class JooptickIgniteStripe {
   // for testing purposes
   public static void main(String[] args) throws IOException {
     Flags.initFlagz(args);
-    Injector injector = Modules.injector(EnvFlagz.env(), App.JOOPTICK);
+    Injector injector = Modules.injector(AppEnvFlagz.env(), App.JOOPTICK);
     injector.getInstance(WallClock.class);
     JooptickIgniteStripe ignite;
     try {

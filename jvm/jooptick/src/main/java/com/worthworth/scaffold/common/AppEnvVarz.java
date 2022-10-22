@@ -6,7 +6,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import com.google.common.collect.Maps;
 import java.util.concurrent.ConcurrentMap;
 
-public final class EnvVarz {
+public final class AppEnvVarz {
   private static final ConcurrentMap<String, Object> vars = Maps.newConcurrentMap();
 
   private static <T> void setOnce(String name, T value) {

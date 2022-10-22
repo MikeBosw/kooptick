@@ -4,7 +4,7 @@ import com.google.common.base.Strings;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 
-public final class Flagz {
+public final class JdbiFlagz {
   @FlagInfo(name = "db", altName = "database", help = "the name of the database")
   public static final Flag<String> DB_DATABASE = org.flagz.Flagz.valueOf("kooptick");
 
@@ -16,5 +16,5 @@ public final class Flagz {
   @FlagInfo(name = "db_host", altName = "database_host", help = "the database host")
   public static final Flag<String> DB_HOST = org.flagz.Flagz.valueOf("ktdb");
 
-  private Flagz() {}
+  private JdbiFlagz() {}
 }

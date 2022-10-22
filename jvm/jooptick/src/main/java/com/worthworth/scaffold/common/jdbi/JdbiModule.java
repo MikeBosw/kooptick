@@ -11,10 +11,10 @@ public final class JdbiModule extends AbstractModule {
   Jdbi provideJdbi(JdbiFactory factory) {
     return factory.create(
         JdbiCredentialsBuilder.builder()
-            .db(com.worthworth.scaffold.common.jdbi.Flagz.DB_DATABASE.get())
-            .host(com.worthworth.scaffold.common.jdbi.Flagz.DB_HOST.get())
-            .user(com.worthworth.scaffold.common.jdbi.Flagz.DB_USER.get())
-            .pass(com.worthworth.scaffold.common.jdbi.Flagz.DB_PASS)
+            .db(JdbiFlagz.DB_DATABASE.get())
+            .host(JdbiFlagz.DB_HOST.get())
+            .user(JdbiFlagz.DB_USER.get())
+            .pass(JdbiFlagz.DB_PASS)
             .build());
   }
 }

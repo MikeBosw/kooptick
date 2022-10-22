@@ -14,7 +14,7 @@ import com.kooptick.jooptick.imp.JooptickImpExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.worthworth.scaffold.bootstrap.Modules;
 import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.EnvFlagz;
+import com.worthworth.scaffold.common.AppEnvFlagz;
 import com.worthworth.scaffold.common.flags.Flags;
 import com.worthworth.scaffold.common.logging.Logging;
 import java.nio.file.Files;
@@ -40,7 +40,7 @@ final class HostfullySingleImpTool {
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
     HostfullyCredentials credentials = new HostfullyCredentials(ToolFlagz.API_KEY.get());
-    Injector injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
+    Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     Ktdb ktdb = injector.getInstance(Ktdb.class);
     Kooptian kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();
     ImpAttempt.RequestId requestId = new ImpAttempt.RequestId(UUID.randomUUID());
@@ -83,7 +83,7 @@ final class HostfullySingleImpTool {
   }
 
   private ImpAttempt.Result runMultiThreaded(ImpAttempt.RequestId requestId, Instant deadline) {
-    Injector injector = Modules.injector(EnvFlagz.env(), App.CLI_TOOL);
+    Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     EventBus bus = injector.getInstance(EventBus.class);
     bus.register(this);
     JooptickImpExecutor scheduler = injector.getInstance(JooptickImpExecutor.class);

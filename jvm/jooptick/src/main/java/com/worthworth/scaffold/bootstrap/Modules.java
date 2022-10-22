@@ -22,9 +22,9 @@ import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
 import com.kooptick.jooptick.ktdb.KtdbModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import com.worthworth.scaffold.common.App;
+import com.worthworth.scaffold.common.AppEnvModule;
+import com.worthworth.scaffold.common.AppEnvVarz;
 import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.EnvModule;
-import com.worthworth.scaffold.common.EnvVarz;
 import com.worthworth.scaffold.common.bus.EventBusModule;
 import com.worthworth.scaffold.common.email.EmailModule;
 import com.worthworth.scaffold.common.http.HttpModule;
@@ -69,7 +69,7 @@ public final class Modules {
         if (injector != null) {
           return injector;
         }
-        EnvVarz.setApp(app);
+        AppEnvVarz.setApp(app);
         injector = Guice.createInjector(modules(env, app, customModules));
       }
     }
@@ -109,7 +109,7 @@ public final class Modules {
 
   private static ImmutableList<Module> getCommonModules(Env env, App app) {
     return ImmutableList.of(
-        new EnvModule(env, app),
+        new AppEnvModule(env, app),
         new JsonModule(),
         new TimeModule(),
         new IdModule(),
