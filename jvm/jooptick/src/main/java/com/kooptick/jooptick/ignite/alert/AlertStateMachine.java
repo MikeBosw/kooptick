@@ -63,10 +63,9 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
     this.clock = clock;
     statusByRef = Maps.newHashMap();
     limitByMinute = limits.create(Duration.ofMinutes(4), 2);
-    emailBatcher = Threads.newSingleThreadScheduledExecutor("alert-email-batcher");
+    emailBatcher = Threads.newSingleThreadScheduledExecutor("alert-email-batcher", shutdown);
     eventsToReport = new ConcurrentLinkedQueue<>();
     prettyPrinter = new GsonBuilder().setPrettyPrinting().create();
-    shutdown.addCeremony("stop alert-email-batcher thread", emailBatcher::shutdownNow);
   }
 
   @Override

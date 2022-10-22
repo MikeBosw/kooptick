@@ -39,10 +39,9 @@ public final class JooptickIgniteEmail {
     this.ktdb = ktdb;
     this.clock = clock;
     this.shutdown = shutdown;
-    mutator = Threads.newSingleThreadScheduledExecutor("email-ignite-loop");
-    requestPollExecutor = Threads.newSingleThreadScheduledExecutor("email-request-poll");
+    mutator = Threads.newSingleThreadScheduledExecutor("email-ignite-loop", shutdown);
+    requestPollExecutor = Threads.newSingleThreadScheduledExecutor("email-request-poll", shutdown);
     inNeedOfAttention = new LinkedBlockingDeque<>(20000);
-    shutdown.addCeremony("stop %s threads".formatted(this.getClass().getSimpleName()), this::stop);
   }
 
   public void start() {
@@ -132,11 +131,5 @@ public final class JooptickIgniteEmail {
       logger.atSevere().withCause(e).log("error polling for new email requests, waiting 15s");
       Threads.sleepInterruptibly(Duration.ofSeconds(15));
     }
-  }
-
-  private void stop() {
-    stateMachine.stop();
-    mutator.shutdownNow();
-    requestPollExecutor.shutdownNow();
   }
 }

@@ -55,15 +55,10 @@ public final class StateMachineLoop<R> {
     this.stateMachine = stateMachine;
     this.entityPoller = entityPoller;
     this.pollInterval = pollInterval;
-    mutator = Threads.newSingleThreadScheduledExecutor(name + "-state-mutation-thread");
-    workPollExecutor = Threads.newSingleThreadScheduledExecutor(name + "-work-polling-thread");
+    mutator = Threads.newSingleThreadScheduledExecutor(name + "-state-mutation-thread", shutdown);
+    workPollExecutor =
+        Threads.newSingleThreadScheduledExecutor(name + "-work-polling-thread", shutdown);
     inNeedOfAttention = new LinkedBlockingDeque<>(20000);
-    shutdown.addCeremony("stop-%s-state-machine-loop".formatted(name), this::stop);
-  }
-
-  private void stop() {
-    mutator.shutdownNow();
-    workPollExecutor.shutdownNow();
   }
 
   public void start() {

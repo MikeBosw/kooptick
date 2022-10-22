@@ -93,17 +93,11 @@ public final class JooptickIgniteImports {
     this.shutdown = shutdown;
     this.bus = bus;
     this.env = env;
-    mutator = Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop");
-    requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll");
-    autoRefreshExecutor = Threads.newSingleThreadScheduledExecutor("import-auto-refresh");
+    mutator =
+        Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop", shutdown);
+    requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll", shutdown);
+    autoRefreshExecutor = Threads.newSingleThreadScheduledExecutor("import-auto-refresh", shutdown);
     needsAttention = new LinkedBlockingDeque<>();
-    shutdown.addCeremony("stop %s threads".formatted(this.getClass().getSimpleName()), this::stop);
-  }
-
-  private void stop() {
-    requestPollExecutor.shutdownNow();
-    autoRefreshExecutor.shutdownNow();
-    mutator.shutdownNow();
   }
 
   public void start() {

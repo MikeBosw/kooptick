@@ -14,6 +14,8 @@ import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
+import com.kooptick.jooptick.entity.stripe.StripeCheckoutSessionBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
@@ -36,6 +38,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentMap;
@@ -199,10 +202,11 @@ class StripeHttp {
 
   /**
    * Creates a Stripe checkout session for this Kooptian. Must already have a Stripe customer id.
+   * What happens if there's an existing Stripe checkout session for the customer? Does this fail?
    *
    * @throws IllegalArgumentException if the Kooptian has no Stripe customer id.
    */
-  Session createCheckoutSession(Kooptian kooptian) {
+  StripeCheckoutSession createCheckoutSession(Kooptian kooptian) {
     checkArgument(
         kooptian.stripeCustomer().isPresent(),
         "cannot create checkout session for Kooptian lacking customer id: %s",
@@ -224,8 +228,18 @@ class StripeHttp {
             .build();
     RequestOptions auth =
         RequestOptions.builder().setApiKey(keychain.getKey(KeyUsage.STRIPE_API).toString()).build();
-    return getResponse(
-        new SdkHttpCmd<>(() -> Session.create(params, auth), params, kooptian), rateLimitNormal, 2);
+    Session session =
+        getResponse(
+            new SdkHttpCmd<>(() -> Session.create(params, auth), params, kooptian),
+            rateLimitNormal,
+            2);
+    return StripeCheckoutSessionBuilder.builder()
+        .kooptian(kooptian)
+        .stripeId(session.getId())
+        .whenCreated(clock.rightNow())
+        .whenExpired(Instant.ofEpochSecond(session.getExpiresAt()))
+        .checkoutUrl(session.getUrl())
+        .build();
   }
 
   private HttpRequest.Builder request(Verb verb) {

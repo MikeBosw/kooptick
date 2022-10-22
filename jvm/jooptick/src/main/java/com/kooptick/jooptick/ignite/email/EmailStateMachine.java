@@ -9,6 +9,7 @@ import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
 import com.kooptick.jooptick.entity.email.KooptianEmailHistory;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Instant;
 import java.util.Optional;
@@ -34,7 +35,11 @@ final class EmailStateMachine {
 
   @Inject
   EmailStateMachine(
-      InvoiceEmailSender invoiceEmailSender, Ktdb ktdb, WallClock clock, EmailLimits limits) {
+      InvoiceEmailSender invoiceEmailSender,
+      Ktdb ktdb,
+      WallClock clock,
+      EmailLimits limits,
+      Shutdown shutdown) {
     this.invoiceEmailSender = invoiceEmailSender;
     this.limits = limits;
     this.ktdb =
@@ -50,6 +55,7 @@ final class EmailStateMachine {
             new SynchronousQueue<>(),
             (r) -> new Thread(r, "email-imp-loop-" + System.currentTimeMillis()));
     outcomeByEmailId = Maps.newConcurrentMap();
+    shutdown.addCeremony("shut down email-imp-loop service", emailExecutor::shutdownNow);
   }
 
   public void step(InvoiceEmailRef ref, Consumer<InvoiceEmailRef> onNeedsFurtherAttention) {
@@ -133,9 +139,5 @@ final class EmailStateMachine {
             onNeedsFurtherAttention.accept(ref);
           }
         });
-  }
-
-  public void stop() {
-    emailExecutor.shutdownNow();
   }
 }

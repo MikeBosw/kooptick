@@ -11,4 +11,9 @@ public record StripeCheckoutSession(
     String stripeId,
     Instant whenCreated,
     Instant whenExpired,
-    String checkoutUrl) {}
+    String checkoutUrl) {
+
+  public boolean isStillLiveAsOf(Instant instant) {
+    return whenExpired.isAfter(instant);
+  }
+}

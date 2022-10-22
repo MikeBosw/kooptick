@@ -1,6 +1,7 @@
 package com.loopathena.scaffold.common.thread;
 
 import com.google.common.flogger.FluentLogger;
+import com.loopathena.scaffold.common.process.Shutdown;
 import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -26,11 +27,17 @@ public final class Threads {
     }
   }
 
-  public static ScheduledExecutorService newSingleThreadScheduledExecutor(String threadName) {
-    return Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, threadName));
+  public static ScheduledExecutorService newSingleThreadScheduledExecutor(
+      String threadName, Shutdown shutdown) {
+    ScheduledExecutorService service =
+        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, threadName));
+    shutdown.addCeremony("stop " + threadName, service::shutdownNow);
+    return service;
   }
 
-  public static ExecutorService newSingleThreadExecutor(String threadName) {
-    return Executors.newSingleThreadExecutor(r -> new Thread(r, threadName));
+  public static ExecutorService newSingleThreadExecutor(String threadName, Shutdown shutdown) {
+    ExecutorService service = Executors.newSingleThreadExecutor(r -> new Thread(r, threadName));
+    shutdown.addCeremony("stop " + threadName, service::shutdownNow);
+    return service;
   }
 }

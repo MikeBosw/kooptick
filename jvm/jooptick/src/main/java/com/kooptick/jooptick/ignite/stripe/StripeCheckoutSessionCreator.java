@@ -1,0 +1,85 @@
+package com.kooptick.jooptick.ignite.stripe;
+
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
+import com.google.common.collect.Maps;
+import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.thread.Threads;
+import java.util.concurrent.*;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+/**
+ * Creator of Stripe checkout sessions that ensures only one Stripe communication per Kooptian is
+ * underway at a given time.
+ */
+@Singleton
+final class StripeCheckoutSessionCreator {
+  private static final FluentLogger logger = forEnclosingClass();
+  private final BlockingQueue<Request> requests = new LinkedBlockingQueue<>(100);
+  private final ConcurrentMap<Kooptian, CompletionCallback> underway = Maps.newConcurrentMap();
+  private final ExecutorService workers = Executors.newFixedThreadPool(5);
+  private final ExecutorService manager;
+  private final StripeHttp stripe;
+  private final Ktdb ktdb;
+
+  @Inject
+  StripeCheckoutSessionCreator(Shutdown shutdown, StripeHttp stripe, Ktdb ktdb) {
+    manager = Threads.newSingleThreadExecutor("stripe-checkout-overlord", shutdown);
+    this.stripe = stripe;
+    this.ktdb = ktdb;
+    shutdown.addCeremony("stop stripe-checkout-workers loop", workers::shutdownNow);
+  }
+
+  public void init() {
+    manager.submit(this::runManagerLoop);
+  }
+
+  private void runManagerLoop() {
+    while (!Thread.currentThread().isInterrupted()) {
+      Request request;
+      try {
+        request = requests.take();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        break;
+      }
+      workers.submit(() -> handle(request));
+    }
+    logger.atInfo().log("stripe checkout manager loop exiting due to shutdown");
+  }
+
+  private void handle(Request request) {
+    CompletionCallback extant = underway.putIfAbsent(request.kooptian, request.onComplete::run);
+    if (extant != null) {
+      return;
+    }
+    try {
+      createAndPersistSession(request.kooptian);
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log(
+          "error creating checkout session for %s", request.kooptian);
+    } finally {
+      underway.remove(request.kooptian);
+    }
+  }
+
+  private void createAndPersistSession(Kooptian kooptian) {
+    StripeCheckoutSession session = stripe.createCheckoutSession(kooptian);
+    ktdb.of(kooptian).upsertCheckoutSession(session);
+  }
+
+  void createAndPersistSession(Kooptian kooptian, Runnable onComplete) {
+    requests.add(new Request(kooptian, onComplete));
+  }
+
+  private interface CompletionCallback {
+    void run();
+  }
+
+  private record Request(Kooptian kooptian, Runnable onComplete) {}
+}

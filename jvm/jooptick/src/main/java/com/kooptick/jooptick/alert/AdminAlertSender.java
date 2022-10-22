@@ -14,6 +14,7 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.util.Optional;
@@ -37,13 +38,13 @@ public final class AdminAlertSender
   private final ExecutorService executor;
 
   @Inject
-  public AdminAlertSender(Ktdb ktdb, WallClock clock) {
+  public AdminAlertSender(Ktdb ktdb, WallClock clock, Shutdown shutdown) {
     this.ktdb = ktdb;
     this.clock = clock;
     limit = RateLimiter.create(1);
     admin = new AtomicReference<>();
     alerts = new LinkedBlockingDeque<>(1000);
-    executor = Threads.newSingleThreadExecutor("alert-persister");
+    executor = Threads.newSingleThreadExecutor("alert-persister", shutdown);
   }
 
   public void init() {

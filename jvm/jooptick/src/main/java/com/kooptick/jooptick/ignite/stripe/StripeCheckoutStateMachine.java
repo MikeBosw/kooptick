@@ -18,37 +18,46 @@ import javax.inject.Singleton;
 class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
   private final Ktdb ktdb;
   private final WallClock clock;
+  private final StripeCheckoutSessionCreator stripeCheckout;
 
   @Inject
-  StripeCheckoutStateMachine(Ktdb ktdb, WallClock clock) {
+  StripeCheckoutStateMachine(
+      Ktdb ktdb, WallClock clock, StripeCheckoutSessionCreator stripeCheckout) {
     this.ktdb = ktdb;
     this.clock = clock;
+    this.stripeCheckout = stripeCheckout;
   }
 
   @Override
-  public void init() {}
+  public void init() {
+    this.stripeCheckout.init();
+  }
 
   @Override
-  public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {}
+  public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
+    if (ktdb.of(ref)
+        .getStripeCheckoutSession()
+        .filter(s -> s.isStillLiveAsOf(clock.rightNow()))
+        .isPresent()) {
+      return;
+    }
+    if (ktdb.of(ref).getSubscription().flatMap(KooptianSubscription::centsLastPaid).isPresent()) {
+      // the checkout session is just for creating the subscription.
+      // from that point on, the Kooptian can use Stripe's customer portal.
+      return;
+    }
+    stripeCheckout.createAndPersistSession(ref, onNeedsFurtherAttention);
+  }
 
   Collection<Kooptian> pollKooptiansNeedingCheckoutSession() {
     ImmutableMap<Kooptian, Optional<KooptianSubscription>> subscriptions =
         ktdb.getKooptianSubscriptions();
     return ktdb.getStripeCheckoutSessions().entrySet().stream()
-        .filter(e -> e.getValue().map(c -> c.whenExpired().isBefore(clock.rightNow())).orElse(true))
+        .filter(e -> e.getValue().filter(c -> c.isStillLiveAsOf(clock.rightNow())).isEmpty())
         .map(Map.Entry::getKey)
         .filter(Kooptian::enabled)
         .filter(k -> k.stripeCustomer().isPresent())
-        .filter(
-            k ->
-                subscriptions
-                    .get(k)
-                    .map(
-                        s -> {
-                          boolean inGoodStanding = s.whenPaymentDue().isAfter(clock.rightNow());
-                          return !inGoodStanding && !s.cancelledByKooptian();
-                        })
-                    .orElse(true))
+        .filter(k -> subscriptions.get(k).flatMap(KooptianSubscription::centsLastPaid).isEmpty())
         .collect(toImmutableSet());
   }
 }

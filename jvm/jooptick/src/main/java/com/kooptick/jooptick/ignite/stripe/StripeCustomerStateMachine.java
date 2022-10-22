@@ -12,6 +12,7 @@ import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
+import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.text.Text;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
@@ -44,14 +45,15 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
       WallClock clock,
       StripeHttp stripe,
       AdminAlertSender<Kooptian> alerts,
-      EventBus eventBus) {
+      EventBus eventBus,
+      Shutdown shutdown) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.stripe = stripe;
     this.alerts = alerts;
     this.eventBus = eventBus;
     stateByKooptian = Maps.newHashMap();
-    stripeHttpExecutor = Threads.newSingleThreadExecutor("stripe-http");
+    stripeHttpExecutor = Threads.newSingleThreadExecutor("stripe-http", shutdown);
   }
 
   Collection<Kooptian> pollKooptiansLackingCustomerId() {
