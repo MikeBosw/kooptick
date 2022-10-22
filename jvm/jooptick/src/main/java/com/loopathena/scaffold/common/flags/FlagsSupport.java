@@ -6,19 +6,14 @@ import java.util.function.Consumer;
 public final class FlagsSupport {
   private FlagsSupport() {}
 
-  public sealed interface EnvVar<T> permits AbstractEnvVar {
-    T get();
-
-    String name();
-  }
-
-  public static final class AbstractEnvVar<T> implements EnvVar<T> {
+  public static final class AbstractVar<T> implements Var<T> {
     private final String name;
     private final T fallback;
     private final FromString<T> parser;
     private final Class<T> type;
+    private volatile T value;
 
-    AbstractEnvVar(String name, T fallback, FromString<T> parser, Class<T> type) {
+    AbstractVar(String name, T fallback, FromString<T> parser, Class<T> type) {
       this.name = name;
       this.fallback = fallback;
       this.parser = parser;
@@ -27,11 +22,18 @@ public final class FlagsSupport {
 
     @Override
     public T get() {
-      return Optional.ofNullable(System.getenv(name))
-          .map(String::strip)
-          .filter(s -> !s.isBlank())
-          .map(parser::parse)
-          .orElse(fallback);
+      if (value != null) {
+        return value;
+      }
+      // the computation is deterministic and the value field is volatile. if multiple threads
+      // update value, that's ok.
+      value =
+          Optional.ofNullable(System.getenv(name))
+              .map(String::strip)
+              .filter(s -> !s.isBlank())
+              .map(parser::parse)
+              .orElse(fallback);
+      return value;
     }
 
     @Override
@@ -55,41 +57,40 @@ public final class FlagsSupport {
 
   public static final class EnvVarBuilder {
     private final String name;
-    private final Consumer<AbstractEnvVar<?>> listener;
+    private final Consumer<AbstractVar<?>> listener;
 
-    EnvVarBuilder(String name, Consumer<AbstractEnvVar<?>> listener) {
+    EnvVarBuilder(String name, Consumer<AbstractVar<?>> listener) {
       this.name = name;
       this.listener = listener;
     }
 
-    public AbstractEnvVar<Boolean> value(boolean fallback) {
-      var flag = new AbstractEnvVar<>(name, fallback, FlagsSupport::parseBoolean, Boolean.class);
+    public AbstractVar<Boolean> value(boolean fallback) {
+      var flag = new AbstractVar<>(name, fallback, FlagsSupport::parseBoolean, Boolean.class);
       listener.accept(flag);
       return flag;
     }
 
-    public AbstractEnvVar<Double> value(double fallback) {
+    public AbstractVar<Double> value(double fallback) {
       var flag =
-          new AbstractEnvVar<>(name, fallback, s -> Double.parseDouble(s.strip()), Double.class);
+          new AbstractVar<>(name, fallback, s -> Double.parseDouble(s.strip()), Double.class);
       listener.accept(flag);
       return flag;
     }
 
-    public AbstractEnvVar<Integer> value(int fallback) {
-      var flag =
-          new AbstractEnvVar<>(name, fallback, s -> Integer.parseInt(s.strip()), Integer.class);
+    public AbstractVar<Integer> value(int fallback) {
+      var flag = new AbstractVar<>(name, fallback, s -> Integer.parseInt(s.strip()), Integer.class);
       listener.accept(flag);
       return flag;
     }
 
-    public AbstractEnvVar<Long> value(long fallback) {
-      var flag = new AbstractEnvVar<>(name, fallback, s -> Long.parseLong(s.strip()), Long.class);
+    public AbstractVar<Long> value(long fallback) {
+      var flag = new AbstractVar<>(name, fallback, s -> Long.parseLong(s.strip()), Long.class);
       listener.accept(flag);
       return flag;
     }
 
-    public AbstractEnvVar<String> value(String fallback) {
-      var flag = new AbstractEnvVar<>(name, fallback, String::strip, String.class);
+    public AbstractVar<String> value(String fallback) {
+      var flag = new AbstractVar<>(name, fallback, String::strip, String.class);
       listener.accept(flag);
       return flag;
     }
