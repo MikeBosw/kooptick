@@ -4,8 +4,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.HasId;
-import com.worthworth.scaffold.common.json.ImmutableJsonObject;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
+import com.loopathena.scaffold.common.json.Json;
 import java.util.Optional;
 import java.util.UUID;
 

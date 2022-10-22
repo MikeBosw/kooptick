@@ -7,7 +7,7 @@ import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
-import com.worthworth.scaffold.common.Env;
+import com.loopathena.scaffold.common.Env;
 import java.time.Instant;
 import java.util.Optional;
 

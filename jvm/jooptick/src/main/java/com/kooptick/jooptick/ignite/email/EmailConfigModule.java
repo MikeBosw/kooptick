@@ -4,8 +4,8 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
-import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.email.EmailConfig;
+import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.email.EmailConfig;
 import java.util.Optional;
 import javax.inject.Inject;
 

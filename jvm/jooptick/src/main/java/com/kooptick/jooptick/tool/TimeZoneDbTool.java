@@ -1,11 +1,11 @@
 package com.kooptick.jooptick.tool;
 
 import com.kooptick.jooptick.geo.TimeZoneService;
-import com.worthworth.scaffold.bootstrap.Modules;
-import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.flags.Flags;
-import com.worthworth.scaffold.common.logging.Logging;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.flags.Flags;
+import com.loopathena.scaffold.common.logging.Logging;
 import java.util.Optional;
 import java.util.TimeZone;
 import java.util.logging.Level;

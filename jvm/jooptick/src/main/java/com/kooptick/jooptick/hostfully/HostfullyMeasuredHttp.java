@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.worthworth.scaffold.common.error.RateLimitException;
+import com.loopathena.scaffold.common.error.RateLimitException;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;

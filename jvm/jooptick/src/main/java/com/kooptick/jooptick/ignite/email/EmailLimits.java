@@ -3,7 +3,7 @@ package com.kooptick.jooptick.ignite.email;
 import static com.google.common.base.Preconditions.checkState;
 
 import com.google.common.collect.ImmutableList;
-import com.worthworth.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
 import javax.inject.Inject;

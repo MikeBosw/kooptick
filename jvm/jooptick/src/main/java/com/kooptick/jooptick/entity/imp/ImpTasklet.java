@@ -2,7 +2,7 @@ package com.kooptick.jooptick.entity.imp;
 
 import com.google.common.base.Objects;
 import com.kooptick.jooptick.entity.HasId;
-import com.worthworth.scaffold.common.error.RateLimitException;
+import com.loopathena.scaffold.common.error.RateLimitException;
 import java.util.Optional;
 import java.util.UUID;
 

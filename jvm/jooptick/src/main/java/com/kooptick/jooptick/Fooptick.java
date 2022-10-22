@@ -3,10 +3,10 @@ package com.kooptick.jooptick;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
-import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.http.server.HttpServer;
-import com.worthworth.scaffold.common.process.Shutdown;
-import com.worthworth.scaffold.main.ServerMain;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.http.server.HttpServer;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
 
 /**

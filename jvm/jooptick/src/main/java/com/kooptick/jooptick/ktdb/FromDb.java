@@ -6,8 +6,8 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.worthworth.scaffold.common.json.ImmutableJsonObject;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
+import com.loopathena.scaffold.common.json.Json;
 import java.util.Optional;
 
 final class FromDb {

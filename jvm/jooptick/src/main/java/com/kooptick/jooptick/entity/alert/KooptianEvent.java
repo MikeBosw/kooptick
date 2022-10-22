@@ -2,8 +2,8 @@ package com.kooptick.jooptick.entity.alert;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.worthworth.scaffold.common.json.ImmutableJsonElement;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.ImmutableJsonElement;
+import com.loopathena.scaffold.common.json.Json;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;

@@ -3,11 +3,11 @@ package com.kooptick.jooptick.tool;
 import static com.google.common.base.Preconditions.checkState;
 
 import com.kooptick.jooptick.geo.TimeZoneService;
-import com.worthworth.scaffold.bootstrap.Modules;
-import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.AppEnvFlagz;
-import com.worthworth.scaffold.common.flags.Flags;
-import com.worthworth.scaffold.common.logging.Logging;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.AppEnvFlagz;
+import com.loopathena.scaffold.common.flags.Flags;
+import com.loopathena.scaffold.common.logging.Logging;
 import java.util.logging.Level;
 
 final class TimeZoneTool {

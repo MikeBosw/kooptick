@@ -9,10 +9,10 @@ import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
 import com.kooptick.jooptick.imp.JooptickImpBot;
-import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.http.server.HttpServer;
-import com.worthworth.scaffold.common.process.Shutdown;
-import com.worthworth.scaffold.main.ServerMain;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.http.server.HttpServer;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
 
 public final class Jooptick extends ServerMain {

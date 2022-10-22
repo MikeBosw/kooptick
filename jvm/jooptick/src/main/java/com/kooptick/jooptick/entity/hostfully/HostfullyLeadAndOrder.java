@@ -4,9 +4,9 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
-import com.worthworth.scaffold.common.json.ImmutableJsonElement;
-import com.worthworth.scaffold.common.json.ImmutableJsonObject;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.ImmutableJsonElement;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
+import com.loopathena.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.stream.Stream;

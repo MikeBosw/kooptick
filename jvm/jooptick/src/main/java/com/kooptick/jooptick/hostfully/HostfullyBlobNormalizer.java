@@ -32,7 +32,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.Optional;

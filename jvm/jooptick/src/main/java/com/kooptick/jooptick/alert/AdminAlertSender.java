@@ -7,14 +7,14 @@ import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.bootstrap.Modules;
-import com.worthworth.scaffold.common.App;
-import com.worthworth.scaffold.common.Env;
-import com.worthworth.scaffold.common.alert.entity.Alert;
-import com.worthworth.scaffold.common.alert.entity.AlertKey;
-import com.worthworth.scaffold.common.json.Json;
-import com.worthworth.scaffold.common.thread.RateLimit;
-import com.worthworth.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.alert.entity.Alert;
+import com.loopathena.scaffold.common.alert.entity.AlertKey;
+import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +25,7 @@ import javax.inject.Singleton;
 
 @Singleton
 public final class AdminAlertSender
-    implements com.worthworth.scaffold.common.alert.admin.AdminAlertSender<Kooptian> {
+    implements com.loopathena.scaffold.common.alert.admin.AdminAlertSender<Kooptian> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;

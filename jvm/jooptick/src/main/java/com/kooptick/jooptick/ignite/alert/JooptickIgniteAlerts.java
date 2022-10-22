@@ -7,7 +7,7 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.thread.async.StateMachineLoop;
+import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;

@@ -31,7 +31,7 @@ import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;

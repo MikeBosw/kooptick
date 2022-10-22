@@ -6,16 +6,14 @@ import com.google.common.base.Objects;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.HasId;
-import com.worthworth.scaffold.common.json.ImmutableJsonObject;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
 import java.util.UUID;
 
 public record HostfullyOwner(
-    HostfullyOwnerId id,
-    Optional<BigDecimal> managementRate,
-    com.worthworth.scaffold.common.json.ImmutableJsonObject blob)
+    HostfullyOwnerId id, Optional<BigDecimal> managementRate, ImmutableJsonObject blob)
     implements HasId<HostfullyOwnerId> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 

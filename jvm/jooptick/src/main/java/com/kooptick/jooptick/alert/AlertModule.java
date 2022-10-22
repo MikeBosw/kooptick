@@ -8,7 +8,7 @@ public final class AlertModule extends AbstractModule {
   @Override
   protected void configure() {
     bind(new TypeLiteral<
-            com.worthworth.scaffold.common.alert.admin.AdminAlertSender<Kooptian>>() {})
+            com.loopathena.scaffold.common.alert.admin.AdminAlertSender<Kooptian>>() {})
         .to(AdminAlertSender.class);
   }
 }

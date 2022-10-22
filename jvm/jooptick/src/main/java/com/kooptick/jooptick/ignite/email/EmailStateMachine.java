@@ -9,7 +9,7 @@ import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
 import com.kooptick.jooptick.entity.email.KooptianEmailHistory;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.worthworth.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;

@@ -6,9 +6,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.HasId;
 import com.kooptick.jooptick.entity.TimeZoneResult;
-import com.worthworth.scaffold.common.json.ImmutableJsonElement;
-import com.worthworth.scaffold.common.json.ImmutableJsonObject;
-import com.worthworth.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.json.ImmutableJsonElement;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
+import com.loopathena.scaffold.common.json.Json;
 import java.util.Optional;
 import java.util.UUID;
 

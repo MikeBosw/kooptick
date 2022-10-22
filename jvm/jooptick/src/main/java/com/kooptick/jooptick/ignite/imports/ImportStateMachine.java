@@ -14,7 +14,7 @@ import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.Ktdb.DbOfKooptian;
-import com.worthworth.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
