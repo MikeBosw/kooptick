@@ -18,7 +18,7 @@ import javax.inject.Singleton;
  * underway at a given time.
  */
 @Singleton
-final class StripeCheckoutSessionCreator {
+final class StripeCheckout {
   private static final FluentLogger logger = forEnclosingClass();
   private final BlockingQueue<Request> requests = new LinkedBlockingQueue<>(100);
   private final ConcurrentMap<Kooptian, CompletionCallback> underway = Maps.newConcurrentMap();
@@ -28,7 +28,7 @@ final class StripeCheckoutSessionCreator {
   private final Ktdb ktdb;
 
   @Inject
-  StripeCheckoutSessionCreator(Shutdown shutdown, StripeHttp stripe, Ktdb ktdb) {
+  StripeCheckout(Shutdown shutdown, StripeHttp stripe, Ktdb ktdb) {
     manager = Threads.newSingleThreadExecutor("stripe-checkout-overlord", shutdown);
     this.stripe = stripe;
     this.ktdb = ktdb;
@@ -48,18 +48,22 @@ final class StripeCheckoutSessionCreator {
         Thread.currentThread().interrupt();
         break;
       }
-      workers.submit(() -> handle(request));
+      if (underway.containsKey(request.kooptian)) {
+        // this is purely a performance optimization. no need to submit work already underway.
+        continue;
+      }
+      workers.submit(() -> createSessionIfNotAlreadyBegun(request));
     }
     logger.atInfo().log("stripe checkout manager loop exiting due to shutdown");
   }
 
-  private void handle(Request request) {
+  private void createSessionIfNotAlreadyBegun(Request request) {
     CompletionCallback extant = underway.putIfAbsent(request.kooptian, request.onComplete::run);
     if (extant != null) {
       return;
     }
     try {
-      createAndPersistSession(request.kooptian);
+      createSession(request.kooptian);
     } catch (Exception e) {
       logger.atSevere().withCause(e).log(
           "error creating checkout session for %s", request.kooptian);
@@ -68,12 +72,13 @@ final class StripeCheckoutSessionCreator {
     }
   }
 
-  private void createAndPersistSession(Kooptian kooptian) {
+  private void createSession(Kooptian kooptian) {
     StripeCheckoutSession session = stripe.createCheckoutSession(kooptian);
     ktdb.of(kooptian).upsertCheckoutSession(session);
   }
 
-  void createAndPersistSession(Kooptian kooptian, Runnable onComplete) {
+  /** Creates a Stripe checkout session for the Kooptian, saving the created session to the db. */
+  void createSession(Kooptian kooptian, Runnable onComplete) {
     requests.add(new Request(kooptian, onComplete));
   }
 

@@ -18,11 +18,10 @@ import javax.inject.Singleton;
 class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
   private final Ktdb ktdb;
   private final WallClock clock;
-  private final StripeCheckoutSessionCreator stripeCheckout;
+  private final StripeCheckout stripeCheckout;
 
   @Inject
-  StripeCheckoutStateMachine(
-      Ktdb ktdb, WallClock clock, StripeCheckoutSessionCreator stripeCheckout) {
+  StripeCheckoutStateMachine(Ktdb ktdb, WallClock clock, StripeCheckout stripeCheckout) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.stripeCheckout = stripeCheckout;
@@ -35,6 +34,9 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
 
   @Override
   public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
+    if (!ktdb.getKooptian(ref.id()).enabled()) {
+      return;
+    }
     if (ktdb.of(ref)
         .getStripeCheckoutSession()
         .filter(s -> s.isStillLiveAsOf(clock.rightNow()))
@@ -46,7 +48,7 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
       // from that point on, the Kooptian can use Stripe's customer portal.
       return;
     }
-    stripeCheckout.createAndPersistSession(ref, onNeedsFurtherAttention);
+    stripeCheckout.createSession(ref, onNeedsFurtherAttention);
   }
 
   Collection<Kooptian> pollKooptiansNeedingCheckoutSession() {
