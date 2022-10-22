@@ -38,6 +38,7 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
         .filter(e -> e.getValue().map(c -> c.whenExpired().isBefore(clock.rightNow())).orElse(true))
         .map(Map.Entry::getKey)
         .filter(Kooptian::enabled)
+        .filter(k -> k.stripeCustomer().isPresent())
         .filter(
             k ->
                 subscriptions
