@@ -55,29 +55,43 @@ public final class FlagsSupport {
 
   public static final class EnvVarBuilder {
     private final String name;
+    private final Consumer<AbstractEnvVar<?>> listener;
 
     EnvVarBuilder(String name, Consumer<AbstractEnvVar<?>> listener) {
       this.name = name;
+      this.listener = listener;
     }
 
     public AbstractEnvVar<Boolean> value(boolean fallback) {
-      return new AbstractEnvVar<>(name, fallback, FlagsSupport::parseBoolean, Boolean.class);
+      var flag = new AbstractEnvVar<>(name, fallback, FlagsSupport::parseBoolean, Boolean.class);
+      listener.accept(flag);
+      return flag;
     }
 
     public AbstractEnvVar<Double> value(double fallback) {
-      return new AbstractEnvVar<>(name, fallback, s -> Double.parseDouble(s.strip()), Double.class);
+      var flag =
+          new AbstractEnvVar<>(name, fallback, s -> Double.parseDouble(s.strip()), Double.class);
+      listener.accept(flag);
+      return flag;
     }
 
     public AbstractEnvVar<Integer> value(int fallback) {
-      return new AbstractEnvVar<>(name, fallback, s -> Integer.parseInt(s.strip()), Integer.class);
+      var flag =
+          new AbstractEnvVar<>(name, fallback, s -> Integer.parseInt(s.strip()), Integer.class);
+      listener.accept(flag);
+      return flag;
     }
 
     public AbstractEnvVar<Long> value(long fallback) {
-      return new AbstractEnvVar<>(name, fallback, s -> Long.parseLong(s.strip()), Long.class);
+      var flag = new AbstractEnvVar<>(name, fallback, s -> Long.parseLong(s.strip()), Long.class);
+      listener.accept(flag);
+      return flag;
     }
 
     public AbstractEnvVar<String> value(String fallback) {
-      return new AbstractEnvVar<>(name, fallback, String::strip, String.class);
+      var flag = new AbstractEnvVar<>(name, fallback, String::strip, String.class);
+      listener.accept(flag);
+      return flag;
     }
   }
 
