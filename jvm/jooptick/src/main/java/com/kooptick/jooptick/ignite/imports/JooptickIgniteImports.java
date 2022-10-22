@@ -28,7 +28,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
-import org.flagz.Flagz;
 
 /**
  * Launches one-off instances of JooptickImp, either in response to a Kooptian's data refresh
@@ -60,7 +59,7 @@ public final class JooptickIgniteImports {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @FlagInfo(help = "whether to disable auto-refresh when in dev", name = "disable_auto_refresh")
-  private static final Flag<Boolean> DISABLE_AUTO_REFRESH_IN_DEV = Flagz.valueOf(false);
+  private static final Flag<Boolean> DISABLE_AUTO_REFRESH_IN_DEV = org.flagz.Flagz.valueOf(false);
 
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
@@ -221,7 +220,7 @@ public final class JooptickIgniteImports {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("pretending no imps need a refresh");
       return;
     }
-    Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flags.REFRESH_INTERVAL_SEC.get()));
+    Instant nHoursAgo = clock.ago(Duration.ofSeconds(Flagz.REFRESH_INTERVAL_SEC.get()));
     ImmutableList<ImpSpecAndState> imps = ktdb.getImpsTerminatedBefore(nHoursAgo);
     if (imps.isEmpty()) {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no imps need a refresh right now");
