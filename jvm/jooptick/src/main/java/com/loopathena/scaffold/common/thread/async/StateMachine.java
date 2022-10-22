@@ -49,9 +49,10 @@ public interface StateMachine<R> {
    *
    * @param ref a reference, such as a UUID, that specifies the entity on which to do work
    * @param onNeedsFurtherAttention immediately re-enqueues the given entity for further attention.
-   *     Can be called from any thread. Note that the purpose of onNeedsFurtherAttention is just to
-   *     improve responsiveness. If the entity needs further attention, {@link StateMachineLoop}
-   *     will detect as much at some point anyway, whether or not you use this callback.
+   *     Can be called from any thread. Can be cached if necessary on a per-entity basis. Note that
+   *     the purpose of onNeedsFurtherAttention is just to improve responsiveness. If the entity
+   *     needs further attention, {@link StateMachineLoop} will detect as much at some point anyway,
+   *     whether or not you use this callback.
    */
   void step(R ref, Runnable onNeedsFurtherAttention);
 }
