@@ -128,7 +128,19 @@ public final class StateMachineLoop<R> {
 
   private void pollForWork() {
     checkState(initialized, "%s pollForWork somehow called before init", name);
-    Collection<R> attentionNeeded = entityPoller.get();
+    Collection<R> attentionNeeded;
+    try {
+      attentionNeeded = entityPoller.get();
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("trouble in pollForWork (%s)", name);
+      try {
+        Thread.sleep(Duration.ofSeconds(5).toMillis() + (long) (Math.random() * 1000));
+      } catch (InterruptedException ex) {
+        Thread.currentThread().interrupt();
+        throw new RuntimeException(ex);
+      }
+      return;
+    }
     inNeedOfAttention.addAll(attentionNeeded);
     if (attentionNeeded.isEmpty()) {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
