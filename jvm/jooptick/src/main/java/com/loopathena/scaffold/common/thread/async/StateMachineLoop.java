@@ -138,7 +138,7 @@ public final class StateMachineLoop<R> {
     }
     inNeedOfAttention.addAll(attentionNeeded);
     if (attentionNeeded.isEmpty()) {
-      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
+      logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log(
           "no %s-related work to be done right now", name);
     }
   }

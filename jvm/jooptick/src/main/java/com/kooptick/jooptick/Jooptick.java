@@ -5,6 +5,9 @@
  */
 package com.kooptick.jooptick;
 
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
+import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
@@ -16,7 +19,7 @@ import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
 
 public final class Jooptick extends ServerMain {
-
+  private static final FluentLogger logger = forEnclosingClass();
   private final JooptickImpBot importBot;
   private final JooptickIgniteBot igniteBot;
   private final AdminAlertSender alerter;

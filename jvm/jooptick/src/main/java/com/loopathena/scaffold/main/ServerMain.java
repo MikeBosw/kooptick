@@ -10,7 +10,6 @@ import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.process.Shutdown;
-
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -31,6 +30,12 @@ public abstract class ServerMain {
 
   public static <T extends ServerMain> void run(String[] args, Class<T> caller, App app)
       throws Exception {
+    Thread.currentThread()
+        .setUncaughtExceptionHandler(
+            (t, e) -> {
+              logger.atSevere().withCause(e).log("uncaught exception in main");
+              logger.atSevere().withCause(e.getCause()).log("cause of uncaught exception in main");
+            });
     synchronized (lock) {
       checkState(main == null, "already started using %s", main);
       Logging.setFormat(caller);

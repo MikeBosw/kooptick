@@ -273,7 +273,7 @@ final class ImportStateMachine {
             s ->
                 s.withNewAck(
                     clock.rightNow(),
-                    clock.rightNow().plusSeconds(Flagz.ATTEMPT_TIMEOUT_SEC.get())));
+                    clock.rightNow().plusSeconds(ImportFlagz.ATTEMPT_TIMEOUT_SEC.get())));
     ImpAttempt updated = db.updateAttemptState(update);
     ignition.launchJooptick(
         attempt.request(), updated.state().deadline().orElseThrow(), this::onResult);

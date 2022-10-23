@@ -2,9 +2,7 @@ package com.kooptick.jooptick.ignite.alert;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableListMultimap.toImmutableListMultimap;
-import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.HELP_EMAIL;
-import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.NOBODY_EMAIL;
-import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.SERVICE_EMAIL;
+import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.*;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
@@ -17,6 +15,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.entity.alert.KooptianEvent.Severity;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.email.Email;
 import com.loopathena.scaffold.common.email.EmailSenderAsync;
 import com.loopathena.scaffold.common.process.Shutdown;
@@ -37,11 +36,15 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.flagz.Flag;
+import org.flagz.Flagz;
 
 @Singleton
 final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private static final Flag<Boolean> enableEmailAlertsInDev = Flagz.valueOf(false);
 
+  private final Env env;
   private final EmailSenderAsync emailSender;
   private final Ktdb ktdb;
   private final WallClock clock;
@@ -53,11 +56,13 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
 
   @Inject
   AlertStateMachine(
+      Env env,
       EmailSenderAsync emailSender,
       Ktdb ktdb,
       WallClock clock,
       Shutdown shutdown,
       RateLimit.Factory limits) {
+    this.env = env;
     this.emailSender = emailSender;
     this.ktdb = ktdb;
     this.clock = clock;
@@ -89,7 +94,11 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
     ImmutableList<KooptianKooptianEvent> events = popAll();
     Email email = constructEmail(events);
     logger.atInfo().log("sending out email containing %s alert(s)".formatted(events.size()));
-    emailSender.sendSoon(email);
+    if (env != Env.PROD && !enableEmailAlertsInDev.get()) {
+      logger.atInfo().log("in dev mode, not actually sending out this email: %s", email);
+    } else {
+      emailSender.sendSoon(email);
+    }
   }
 
   private Email constructEmail(ImmutableList<KooptianKooptianEvent> events) {

@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
@@ -63,7 +64,7 @@ final class StripeCheckout {
       return;
     }
     try {
-      createSession(request.kooptian);
+      createSession(request.kooptian, request.tier);
     } catch (Exception e) {
       logger.atSevere().withCause(e).log(
           "error creating checkout session for %s", request.kooptian);
@@ -72,19 +73,19 @@ final class StripeCheckout {
     }
   }
 
-  private void createSession(Kooptian kooptian) {
-    StripeCheckoutSession session = stripe.createCheckoutSession(kooptian);
+  private void createSession(Kooptian kooptian, KooptianSubscriptionTier tier) {
+    StripeCheckoutSession session = stripe.createCheckoutSession(kooptian, tier);
     ktdb.of(kooptian).upsertCheckoutSession(session);
   }
 
   /** Creates a Stripe checkout session for the Kooptian, saving the created session to the db. */
-  void createSession(Kooptian kooptian, Runnable onComplete) {
-    requests.add(new Request(kooptian, onComplete));
+  void createSession(Kooptian kooptian, KooptianSubscriptionTier tier, Runnable onComplete) {
+    requests.add(new Request(kooptian, tier, onComplete));
   }
 
   private interface CompletionCallback {
     void run();
   }
 
-  private record Request(Kooptian kooptian, Runnable onComplete) {}
+  private record Request(Kooptian kooptian, KooptianSubscriptionTier tier, Runnable onComplete) {}
 }

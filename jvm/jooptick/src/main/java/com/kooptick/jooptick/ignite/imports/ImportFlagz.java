@@ -4,7 +4,7 @@ import java.time.Duration;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 
-final class Flagz {
+final class ImportFlagz {
   @FlagInfo(name = "attempt_timeout_sec", help = "how many seconds each attempt is given to run")
   static final Flag<Integer> ATTEMPT_TIMEOUT_SEC = org.flagz.Flagz.valueOf(120);
 

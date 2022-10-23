@@ -34,7 +34,8 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
 
   @Override
   public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
-    if (!ktdb.getKooptian(ref.id()).enabled()) {
+    Kooptian kooptian = ktdb.getKooptian(ref.id());
+    if (!kooptian.enabled() || kooptian.stripeCustomer().isEmpty()) {
       return;
     }
     if (ktdb.of(ref)
@@ -43,14 +44,26 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
         .isPresent()) {
       return;
     }
-    if (ktdb.of(ref).getSubscription().flatMap(KooptianSubscription::centsLastPaid).isPresent()) {
-      // the checkout session is just for creating the subscription.
-      // from that point on, the Kooptian can use Stripe's customer portal.
+    Optional<KooptianSubscription> subscriptionOrNot = ktdb.of(ref).getSubscription();
+    if (subscriptionOrNot.isEmpty()) {
+      // this will be created by the front-end when the Kooptian selects a tier
       return;
     }
-    stripeCheckout.createSession(ref, onNeedsFurtherAttention);
+    KooptianSubscription subscription = subscriptionOrNot.get();
+    if (subscription.tierLastActivated().isPresent()) {
+      // The checkout session is just for creating the subscription. Upgrades, we handle ourselves.
+      // We can't use Stripe's customer portal to manage upgrades because the portal doesn't support
+      // usage-based bills, per the docs. But surely we can use it to update payment info. (Right!?)
+      return;
+    }
+    stripeCheckout.createSession(ref, subscription.tierPreferred(), onNeedsFurtherAttention);
   }
 
+  /**
+   * Returns Kooptians in need of a new checkout session.
+   *
+   * <p>This is the batch-level equivalent of {@link #step}.
+   */
   Collection<Kooptian> pollKooptiansNeedingCheckoutSession() {
     ImmutableMap<Kooptian, Optional<KooptianSubscription>> subscriptions =
         ktdb.getKooptianSubscriptions();
@@ -59,7 +72,14 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
         .map(Map.Entry::getKey)
         .filter(Kooptian::enabled)
         .filter(k -> k.stripeCustomer().isPresent())
-        .filter(k -> subscriptions.get(k).flatMap(KooptianSubscription::centsLastPaid).isEmpty())
+        .filter(
+            k ->
+                // subscription will be created by the front-end when the Kooptian selects a tier
+                subscriptions.get(k).isPresent()
+                    && subscriptions
+                        .get(k)
+                        .flatMap(KooptianSubscription::tierLastActivated)
+                        .isEmpty())
         .collect(toImmutableSet());
   }
 }

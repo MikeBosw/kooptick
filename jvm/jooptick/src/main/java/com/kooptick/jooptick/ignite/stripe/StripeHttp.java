@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.api.client.util.Preconditions.checkArgument;
+import static com.google.api.client.util.Preconditions.checkState;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -17,6 +18,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSessionBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
@@ -54,7 +56,10 @@ class StripeHttp {
   private static final FluentLogger logger = forEnclosingClass();
   private static final Var<String> KT_DOMAIN =
       Flags.env("KT_DOMAIN").value("https://www.kooptick.com");
-  private static final Var<String> STRIPE_PRICE_ID = Flags.env("KT_PRICE_ID").value("");
+  private static final Var<String> STRIPE_PRICE_ID_STARTER =
+      Flags.env("JT_STRIPE_PRICE_ID_STARTER").value("");
+  private static final Var<String> STRIPE_PRICE_ID_PRO =
+      Flags.env("JT_STRIPE_PRICE_ID_PRO").value("");
 
   private final WallClock clock;
   private final HttpClient client;
@@ -88,11 +93,13 @@ class StripeHttp {
     failuresByKooptianId = Maps.newConcurrentMap();
     // per Stripe, the rate limit is 100 per second for prod and 25 for dev, except for search API
     // endpoints, which are 20 per second in both environments.
-    if (STRIPE_PRICE_ID.get().isBlank()) {
+    if (STRIPE_PRICE_ID_STARTER.get().isBlank() || STRIPE_PRICE_ID_PRO.get().isBlank()) {
       Alerts.builder()
           .affectingSomeone()
           .about("Missing env var for Stripe price id")
-          .saying("STRIPE_PRICE_ID env var is blank, will not be able to create checkout sessions")
+          .saying(
+              "blank STRIPE_PRICE_ID_STARTER or STRIPE_PRICE_ID_PRO env var, "
+                  + "will not be able to create checkout sessions")
           .send(alerts);
     }
   }
@@ -206,11 +213,13 @@ class StripeHttp {
    *
    * @throws IllegalArgumentException if the Kooptian has no Stripe customer id.
    */
-  StripeCheckoutSession createCheckoutSession(Kooptian kooptian) {
+  StripeCheckoutSession createCheckoutSession(Kooptian kooptian, KooptianSubscriptionTier tier) {
     checkArgument(
         kooptian.stripeCustomer().isPresent(),
         "cannot create checkout session for Kooptian lacking customer id: %s",
         kooptian.username());
+    checkState(!STRIPE_PRICE_ID_STARTER.get().isBlank());
+    checkState(!STRIPE_PRICE_ID_PRO.get().isBlank());
     SessionCreateParams params =
         SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
@@ -223,7 +232,10 @@ class StripeHttp {
                     .setQuantity(1L)
                     // Provide the exact Price ID (for example, pr_1234) of the product you want to
                     // sell
-                    .setPrice(STRIPE_PRICE_ID.get())
+                    .setPrice(
+                        tier == KooptianSubscriptionTier.STARTER
+                            ? STRIPE_PRICE_ID_STARTER.get()
+                            : STRIPE_PRICE_ID_PRO.get())
                     .build())
             .build();
     RequestOptions auth =

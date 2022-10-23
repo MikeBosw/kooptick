@@ -1842,6 +1842,21 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+  event_triggers:
+    - name: webhook_stripe__on_insert
+      definition:
+        enable_manual: false
+        insert:
+          columns: '*'
+      retry_conf:
+        num_retries: 2
+        interval_sec: 10
+        timeout_sec: 60
+      webhook_from_env: JOOPTICK_KTG_ENDPOINT_STRIPE
+      request_transform:
+        body: '{{$body.event.data.new}}'
+        content_type: application/json
+        template_engine: Kriti
 - table:
     schema: public
     name: webhook_stripe_customer

@@ -4,7 +4,6 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.alert.KooptianEvent;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
@@ -20,14 +19,9 @@ public final class JooptickIgniteAlerts {
   private final Ktdb ktdb;
 
   @Inject
-  JooptickIgniteAlerts(
-      Ktdb ktdb,
-      StateMachineLoop.Factory loops,
-      AlertStateMachine machine,
-      AdminAlertSender sender) {
+  JooptickIgniteAlerts(Ktdb ktdb, StateMachineLoop.Factory loops, AlertStateMachine machine) {
     this.ktdb = ktdb;
     loop = loops.create("alert", machine, this::pollUnreportedEvents, Duration.ofSeconds(5));
-    sender.init();
   }
 
   private ImmutableList<KooptianEvent.Ref> pollUnreportedEvents() {
