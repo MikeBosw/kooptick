@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- GRANT USAGE, SELECT ON SEQUENCE webhook_stripe_event_tracking_number_seq TO webhook_stripe_rw;

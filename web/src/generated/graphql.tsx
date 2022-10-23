@@ -14730,6 +14730,7 @@ export type MutationRootUpdateWebhookStripeArgs = {
   _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
   _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
   _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
+  _inc?: Maybe<WebhookStripeIncInput>
   _prepend?: Maybe<WebhookStripePrependInput>
   _set?: Maybe<WebhookStripeSetInput>
   where: WebhookStripeBoolExp
@@ -14741,6 +14742,7 @@ export type MutationRootUpdateWebhookStripeByPkArgs = {
   _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
   _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
   _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
+  _inc?: Maybe<WebhookStripeIncInput>
   _prepend?: Maybe<WebhookStripePrependInput>
   _set?: Maybe<WebhookStripeSetInput>
   pk_columns: WebhookStripePkColumnsInput
@@ -19614,6 +19616,8 @@ export type VendorImportStateVarianceFields = {
 export type WebhookStripe = {
   readonly __typename?: "webhook_stripe"
   readonly blob: Scalars["jsonb"]
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number: Scalars["Int"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian?: Maybe<Kooptian>
@@ -19646,9 +19650,17 @@ export type WebhookStripeAggregate = {
 /** aggregate fields of "webhook_stripe" */
 export type WebhookStripeAggregateFields = {
   readonly __typename?: "webhook_stripe_aggregate_fields"
+  readonly avg?: Maybe<WebhookStripeAvgFields>
   readonly count: Scalars["Int"]
   readonly max?: Maybe<WebhookStripeMaxFields>
   readonly min?: Maybe<WebhookStripeMinFields>
+  readonly stddev?: Maybe<WebhookStripeStddevFields>
+  readonly stddev_pop?: Maybe<WebhookStripeStddevPopFields>
+  readonly stddev_samp?: Maybe<WebhookStripeStddevSampFields>
+  readonly sum?: Maybe<WebhookStripeSumFields>
+  readonly var_pop?: Maybe<WebhookStripeVarPopFields>
+  readonly var_samp?: Maybe<WebhookStripeVarSampFields>
+  readonly variance?: Maybe<WebhookStripeVarianceFields>
 }
 
 /** aggregate fields of "webhook_stripe" */
@@ -19662,12 +19674,20 @@ export type WebhookStripeAppendInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
 }
 
+/** aggregate avg on columns */
+export type WebhookStripeAvgFields = {
+  readonly __typename?: "webhook_stripe_avg_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
+}
+
 /** Boolean expression to filter rows from the table "webhook_stripe". All fields are combined with a logical 'AND'. */
 export type WebhookStripeBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
   readonly _not?: Maybe<WebhookStripeBoolExp>
   readonly _or?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
   readonly blob?: Maybe<JsonbComparisonExp>
+  readonly event_tracking_number?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly stripe_customer_id?: Maybe<StringComparisonExp>
@@ -19804,9 +19824,17 @@ export type WebhookStripeDeleteKeyInput = {
   readonly blob?: Maybe<Scalars["String"]>
 }
 
+/** input type for incrementing numeric columns in table "webhook_stripe" */
+export type WebhookStripeIncInput = {
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
+}
+
 /** input type for inserting data into table "webhook_stripe" */
 export type WebhookStripeInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
@@ -19821,6 +19849,8 @@ export type WebhookStripeInsertInput = {
 /** aggregate max on columns */
 export type WebhookStripeMaxFields = {
   readonly __typename?: "webhook_stripe_max_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
@@ -19834,6 +19864,8 @@ export type WebhookStripeMaxFields = {
 /** aggregate min on columns */
 export type WebhookStripeMinFields = {
   readonly __typename?: "webhook_stripe_min_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
@@ -19863,6 +19895,7 @@ export type WebhookStripeOnConflict = {
 /** Ordering options when selecting data from "webhook_stripe". */
 export type WebhookStripeOrderBy = {
   readonly blob?: Maybe<OrderBy>
+  readonly event_tracking_number?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
@@ -19887,6 +19920,8 @@ export enum WebhookStripeSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
+  EventTrackingNumber = "event_tracking_number",
+  /** column name */
   Id = "id",
   /** column name */
   StripeCustomerId = "stripe_customer_id",
@@ -19903,6 +19938,8 @@ export enum WebhookStripeSelectColumn {
 /** input type for updating data in table "webhook_stripe" */
 export type WebhookStripeSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
@@ -19913,10 +19950,40 @@ export type WebhookStripeSetInput = {
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
 }
 
+/** aggregate stddev on columns */
+export type WebhookStripeStddevFields = {
+  readonly __typename?: "webhook_stripe_stddev_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type WebhookStripeStddevPopFields = {
+  readonly __typename?: "webhook_stripe_stddev_pop_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type WebhookStripeStddevSampFields = {
+  readonly __typename?: "webhook_stripe_stddev_samp_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate sum on columns */
+export type WebhookStripeSumFields = {
+  readonly __typename?: "webhook_stripe_sum_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
+}
+
 /** update columns of table "webhook_stripe" */
 export enum WebhookStripeUpdateColumn {
   /** column name */
   Blob = "blob",
+  /** column name */
+  EventTrackingNumber = "event_tracking_number",
   /** column name */
   Id = "id",
   /** column name */
@@ -19929,6 +19996,27 @@ export enum WebhookStripeUpdateColumn {
   StripeWhenCreated = "stripe_when_created",
   /** column name */
   WhenPersisted = "when_persisted",
+}
+
+/** aggregate var_pop on columns */
+export type WebhookStripeVarPopFields = {
+  readonly __typename?: "webhook_stripe_var_pop_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type WebhookStripeVarSampFields = {
+  readonly __typename?: "webhook_stripe_var_samp_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type WebhookStripeVarianceFields = {
+  readonly __typename?: "webhook_stripe_variance_fields"
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Float"]>
 }
 
 export type InsertKooptianAlertMutationVariables = Exact<{

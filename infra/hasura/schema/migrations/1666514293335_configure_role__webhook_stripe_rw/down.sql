@@ -1,0 +1,6 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- -- ensure event_tracking_number smoothly increases from 1 to infinity without skipping
+-- -- no reason for the Stripe webhook to update or delete events anyways
+-- REVOKE UPDATE ON webhook_stripe FROM webhook_stripe_rw;
+-- REVOKE DELETE ON webhook_stripe FROM webhook_stripe_rw;

@@ -1,0 +1,1 @@
+comment on column "public"."webhook_stripe"."event_tracking_number" is E'Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already.';
