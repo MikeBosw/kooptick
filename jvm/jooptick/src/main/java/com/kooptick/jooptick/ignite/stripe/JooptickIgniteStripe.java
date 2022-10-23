@@ -71,17 +71,10 @@ public final class JooptickIgniteStripe {
     }
     ignite.start();
     System.out.println("started Jooptick ignite, press any key to exit");
-    System.in.read();
   }
 
   public void start() {
-    try {
-      // once we have a working Stripe account in Production we can remove this
-      keychain.getKey(KeyUsage.STRIPE_API);
-    } catch (Exception e) {
-      logger.atInfo().log("not going to start this component because STRIPE_API_KEY not in env");
-      return;
-    }
+    keychain.getKey(KeyUsage.STRIPE_API);
     customerLoop.start();
     checkoutLoop.start();
     eventEtl.start();

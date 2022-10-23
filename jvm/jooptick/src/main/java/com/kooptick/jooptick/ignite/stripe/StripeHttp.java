@@ -96,7 +96,7 @@ class StripeHttp {
     if (STRIPE_PRICE_ID_STARTER.get().isBlank() || STRIPE_PRICE_ID_PRO.get().isBlank()) {
       Alerts.builder()
           .affectingSomeone()
-          .about("Missing env var for Stripe price id")
+          .about("StripeHttp constructor detected missing env var for Stripe price id")
           .saying(
               "blank STRIPE_PRICE_ID_STARTER or STRIPE_PRICE_ID_PRO env var, "
                   + "will not be able to create checkout sessions")

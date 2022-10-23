@@ -7,11 +7,7 @@ import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
  * kooptian_subscription or stripe_checkout_session accordingly.
  */
 public class StripeEventEtl {
-  public void start() {
-    throw new UnsupportedOperationException("TODO");
-  }
+  public void start() {}
 
-  public void addWork(StripeEventFromDb event) {
-    throw new UnsupportedOperationException("TODO");
-  }
+  public void addWork(StripeEventFromDb event) {}
 }

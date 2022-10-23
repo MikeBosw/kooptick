@@ -8,7 +8,10 @@ import com.loopathena.scaffold.endpoint.echo.EchoHttp;
 
 public class JooptickIgniteHttpModule extends AbstractModule {
   @Provides
-  HttpServerConfig provideConfig(EchoHttp echo, JooptickKtgNewKooptianEndpoint awaken) {
-    return new HttpServerConfig(ImmutableSet.of(echo, awaken));
+  HttpServerConfig provideConfig(
+      EchoHttp echo,
+      JooptickKtgNewKooptianEndpoint kooptian,
+      JooptickKtgNewStripeEventEndpoint stripe) {
+    return new HttpServerConfig(ImmutableSet.of(echo, kooptian, stripe));
   }
 }
