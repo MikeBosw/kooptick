@@ -10,8 +10,8 @@ import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
-import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedHttpModule;
-import com.kooptick.jooptick.fooptick.endpoint.FooptickNettedHttpModule;
+import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule;
+import com.kooptick.jooptick.fooptick.endpoint.FooptickNettedEndpointModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
@@ -21,20 +21,19 @@ import com.kooptick.jooptick.imp.ImpModule;
 import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
 import com.kooptick.jooptick.ktdb.KtdbModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
-import com.loopathena.scaffold.common.bus.EventBusModule;
-import com.loopathena.scaffold.common.http.HttpModule;
-import com.loopathena.scaffold.common.thread.ThreadModule;
-import com.loopathena.scaffold.common.time.TimeModule;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvModule;
 import com.loopathena.scaffold.common.AppEnvVarz;
 import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.bus.EventBusModule;
 import com.loopathena.scaffold.common.email.EmailModule;
+import com.loopathena.scaffold.common.http.HttpModule;
 import com.loopathena.scaffold.common.id.IdModule;
 import com.loopathena.scaffold.common.jdbi.JdbiModule;
 import com.loopathena.scaffold.common.json.JsonModule;
 import com.loopathena.scaffold.common.random.RandomModule;
-
+import com.loopathena.scaffold.common.thread.ThreadModule;
+import com.loopathena.scaffold.common.time.TimeModule;
 import java.util.Arrays;
 import javax.annotation.concurrent.GuardedBy;
 import org.flagz.Flag;
@@ -88,8 +87,8 @@ public final class Modules {
     }
     Module endpointModule =
         switch (app) {
-          case FOOPTICK_NETTED -> new FooptickNettedHttpModule();
-          case FOOPTICK_HOOKED -> new FooptickHookedHttpModule();
+          case FOOPTICK_NETTED -> new FooptickNettedEndpointModule();
+          case FOOPTICK_HOOKED -> new FooptickHookedEndpointModule();
           case JOOPTICK -> JooptickFlagz.IGNITE.get()
               ? new JooptickIgniteHttpModule()
               : new JooptickHttpModule();

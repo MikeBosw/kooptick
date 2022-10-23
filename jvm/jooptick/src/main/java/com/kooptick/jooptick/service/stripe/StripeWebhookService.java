@@ -5,9 +5,10 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import com.kooptick.jooptick.entity.stripe.StripeEvent;
+import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.id.UuidSource;
+import com.loopathena.scaffold.common.json.Json;
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
 import java.time.Instant;
@@ -15,7 +16,17 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-/** A handler for ingesting webhook events sent from Stripe and storing them in the db. */
+/**
+ * A handler for storing Stripe-sent webhook events in the db.
+ *
+ * <p>See {@link com.kooptick.jooptick.ignite.endpoint.JooptickIgniteAwakenService} for the logic
+ * that interprets these events and turns them into something of actual use.
+ *
+ * <p>Note that this handler runs within a permission-restricted process. (For more details, see
+ * {@link com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule}.) Its only
+ * capability is to write what it receives to the webhook_stripe db table. Once that happens, ktg
+ * wakes up JooptickIgnite by sending a notification that a new Stripe event needs to be handled.
+ */
 @Singleton
 public final class StripeWebhookService {
   private static final FluentLogger logger = forEnclosingClass();
@@ -37,14 +48,14 @@ public final class StripeWebhookService {
   public void onStripeEvent(Event event, StripeObject object) {
     logger.atInfo().log("received Stripe event JSON is: \n%s", event.toJson());
     logger.atInfo().log("received Stripe object JSON is: \n%s", object.toJson());
-    StripeEvent eventNormalized =
-        new StripeEvent(
+    StripeEventExternal eventNormalized =
+        new StripeEventExternal(
             uuids.uuid(),
             event.getType(),
             event.getId(),
             Instant.ofEpochMilli(event.getCreated()),
             getStripeCustomerId(object),
-            event.getRawJsonObject());
+            Json.toImmutable(event.getRawJsonObject()));
     ktdb.storeStripeEvent(eventNormalized);
   }
 

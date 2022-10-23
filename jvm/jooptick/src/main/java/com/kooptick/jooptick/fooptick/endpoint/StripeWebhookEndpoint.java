@@ -24,13 +24,13 @@ import spark.Request;
 import spark.Response;
 
 @Path("stripe")
-public class StripeWebhookHttp implements Endpoint {
+public class StripeWebhookEndpoint implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
   private final Keychain keychain;
   private final StripeWebhookService stripeWebhookService;
 
   @Inject
-  StripeWebhookHttp(Keychain keychain, StripeWebhookService stripeWebhookService) {
+  StripeWebhookEndpoint(Keychain keychain, StripeWebhookService stripeWebhookService) {
     this.keychain = keychain;
     this.stripeWebhookService = stripeWebhookService;
   }

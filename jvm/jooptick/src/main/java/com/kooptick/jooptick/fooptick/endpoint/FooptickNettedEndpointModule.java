@@ -10,9 +10,9 @@ import com.loopathena.scaffold.endpoint.echo.EchoHttp;
  * This Fooptick forwards PDF generation work to that one free service I found online. That's why it
  * has network access - including to the DB, unfortunately. It <b>has no DB credentials</b>, though.
  */
-public final class FooptickNettedHttpModule extends AbstractModule {
+public final class FooptickNettedEndpointModule extends AbstractModule {
   @Provides
-  HttpServerConfig provideConfig(EchoHttp echo, PdfHttp pdf) {
+  HttpServerConfig provideConfig(EchoHttp echo, PdfEndpoint pdf) {
     /*
      * Depending on which Fooptick instance this is, either PdfHttp will be useless or
      * StripeWebhookHttp will be useless. PdfHttp because the internet is blocked, or

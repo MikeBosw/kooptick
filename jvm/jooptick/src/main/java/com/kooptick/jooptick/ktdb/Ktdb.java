@@ -25,7 +25,8 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
-import com.kooptick.jooptick.entity.stripe.StripeEvent;
+import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
+import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
@@ -92,6 +93,10 @@ public final class Ktdb {
     jdbi.registerRowMapper(ConstructorMapper.factory(Kooptian.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(KooptianSubscription.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(StripeCheckoutSession.class));
+    jdbi.registerColumnMapper(
+        ImmutableJsonObject.class,
+        (rs, col, ctx) ->
+            Json.parseImmutable(rs.getObject(col, String.class)).getAsImmutableJsonObject());
   }
 
   private static void checkFresh(boolean condition, String fmt, Object... args) {
@@ -779,7 +784,21 @@ SELECT *,
         .findOne();
   }
 
-  public void storeStripeEvent(StripeEvent event) {
+  public Optional<StripeEventFromDb> getStripeEvent(UUID uuid) {
+    return jdbi.withExtension(KtDao.class, (dao) -> dao.getStripeEvent(uuid));
+  }
+
+  public ImmutableList<StripeEventFromDb> getStripeEventsFrom(Instant begin) {
+    return jdbi.withExtension(
+        KtDao.class, (dao) -> ImmutableList.copyOf(dao.listStripeEvents(begin)));
+  }
+
+  public ImmutableList<StripeEventFromDb> getStripeEventsFrom(long begin) {
+    return jdbi.withExtension(
+        KtDao.class, (dao) -> ImmutableList.copyOf(dao.listStripeEvents(begin)));
+  }
+
+  public void storeStripeEvent(StripeEventExternal event) {
     logger.atInfo().log("storing Stripe event: %s", event);
     jdbi.useHandle(
         h ->

@@ -13,7 +13,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.common.testing.TestIds;
@@ -37,6 +36,7 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.jdbi.JdbiCredentialsBuilder;
 import com.loopathena.scaffold.common.jdbi.JdbiFactory;
 import com.loopathena.scaffold.common.jdbi.JdbiFlagz;
+import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -59,7 +59,6 @@ class KtdbTest {
   private Ktdb ktdbAll;
   private Ktdb ktdbAllRestricted;
   private Jdbi jdbi;
-  private Jdbi jdbiRestricted;
   private FakeClock clock;
   private Ktdb.DbOfKooptian k1db;
   private Ktdb.DbOfKooptian k2db;
@@ -69,7 +68,7 @@ class KtdbTest {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
     jdbi = injector.getInstance(Jdbi.class);
     JdbiFactory jdbiFactory = injector.getInstance(JdbiFactory.class);
-    jdbiRestricted =
+    Jdbi jdbiRestricted =
         jdbiFactory.create(
             JdbiCredentialsBuilder.builder()
                 .host(JdbiFlagz.DB_HOST.get())
@@ -1165,34 +1164,37 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void storeStripeEvent_success() {
-    StripeEvent event =
-        StripeEventBuilder.builder()
+    StripeEventExternal event =
+        StripeEventExternalBuilder.builder()
             .id(TestIds.STRIPE_EVENT_UUID_A)
             .stripeEventType("evt_type")
             .stripeEventId("evt_id")
             .stripeWhenCreated(clock.ago(Duration.ofSeconds(13)))
             .stripeCustomerId(Optional.of(TestEntities.STRIPE_CUSTOMER_ID))
-            .blob(new JsonObject())
+            .blob(Json.parseImmutable("{}").getAsImmutableJsonObject())
             .build();
-    Long countBefore = countStripeEvents(event);
-    assertThat(countBefore).isEqualTo(0L);
+    Instant now = getDbNow();
+    Optional<StripeEventFromDb> before1 = ktdbAll.getStripeEvent(event.id());
+    assertThat(before1).isEmpty();
+    ImmutableList<StripeEventFromDb> before2 = ktdbAll.getStripeEventsFrom(now);
+    assertThat(before2).isEmpty();
+    ImmutableList<StripeEventFromDb> before3 = ktdbAll.getStripeEventsFrom(0);
+    assertThat(before3).isEmpty();
 
     ktdbAllRestricted.storeStripeEvent(event);
-    Long countAfter = countStripeEvents(event);
+    Optional<StripeEventFromDb> after1 = ktdbAll.getStripeEvent(event.id());
+    ImmutableList<StripeEventFromDb> after2 = ktdbAll.getStripeEventsFrom(now);
+    ImmutableList<StripeEventFromDb> after3 = ktdbAll.getStripeEventsFrom(0);
 
-    assertThat(countAfter).isEqualTo(1L);
+    assertThat(after1.map(StripeEventFromDb::toExternal)).hasValue(event);
+    assertThat(after2.stream().map(StripeEventFromDb::toExternal)).containsExactly(event);
+    assertThat(after3.stream().map(StripeEventFromDb::toExternal)).containsExactly(event);
   }
 
-  private Long countStripeEvents(StripeEvent event) {
-    return jdbiRestricted.withHandle(
-        h ->
-            h.createQuery("""
-SELECT count(*) FROM webhook_stripe WHERE id = :id
-""")
-                .bind("id", event.id())
-                .mapTo(Long.class)
-                .findFirst()
-                .orElseThrow());
+  @NotNull
+  private Instant getDbNow() {
+    return jdbi.withHandle(
+        h -> h.createQuery("SELECT now();").mapTo(Instant.class).findOne().orElseThrow());
   }
 
   @Test

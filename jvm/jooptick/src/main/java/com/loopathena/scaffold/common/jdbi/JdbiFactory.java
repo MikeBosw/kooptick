@@ -5,9 +5,8 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.base.Strings;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
-import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.Env;
-
+import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import java.sql.Types;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -21,6 +20,7 @@ import org.jdbi.v3.core.mapper.reflect.internal.PojoTypes;
 import org.jdbi.v3.gson2.Gson2Config;
 import org.jdbi.v3.gson2.Gson2Plugin;
 import org.jdbi.v3.postgres.PostgresPlugin;
+import org.jdbi.v3.sqlobject.SqlObjectPlugin;
 
 @Singleton
 public final class JdbiFactory {
@@ -49,6 +49,7 @@ public final class JdbiFactory {
     Jdbi jdbi = Jdbi.create(url, credentials.user(), credentials.pass());
     jdbi.installPlugin(new Gson2Plugin());
     jdbi.installPlugin(new PostgresPlugin());
+    jdbi.installPlugin(new SqlObjectPlugin());
     jdbi.getConfig(Gson2Config.class).setGson(gson);
     jdbi.registerArgument(
         new AbstractArgumentFactory<ImmutableJsonElement>(Types.JAVA_OBJECT) {

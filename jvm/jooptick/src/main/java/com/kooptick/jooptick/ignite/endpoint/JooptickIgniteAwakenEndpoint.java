@@ -2,7 +2,7 @@ package com.kooptick.jooptick.ignite.endpoint;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
-import com.kooptick.jooptick.entity.ignite.KtgEvent;
+import com.kooptick.jooptick.entity.ignite.KtgTriggeredEvent;
 import com.loopathena.scaffold.common.http.server.Endpoint;
 import com.loopathena.scaffold.common.http.server.Verb;
 import com.loopathena.scaffold.common.http.server.VerbType;
@@ -13,19 +13,19 @@ import spark.Request;
 import spark.Response;
 
 @Path("notify")
-public final class JooptickIgniteAwakenHttp implements Endpoint {
+public final class JooptickIgniteAwakenEndpoint implements Endpoint {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final JooptickIgniteAwakenService service;
   private final Gson gson;
 
   @Inject
-  public JooptickIgniteAwakenHttp(JooptickIgniteAwakenService service, Gson gson) {
+  public JooptickIgniteAwakenEndpoint(JooptickIgniteAwakenService service, Gson gson) {
     this.service = service;
     this.gson = gson;
   }
 
   @POST
-  public String onEvent(KtgEvent event) {
+  public String onEvent(KtgTriggeredEvent event) {
     logger.atInfo().log("received event: %s", event);
     service.onKtgEvent(event);
     return "";
@@ -38,6 +38,6 @@ public final class JooptickIgniteAwakenHttp implements Endpoint {
 
   @Override
   public Object handle(Request request, Response response) throws Exception {
-    return onEvent(gson.fromJson(request.body(), KtgEvent.class));
+    return onEvent(gson.fromJson(request.body(), KtgTriggeredEvent.class));
   }
 }

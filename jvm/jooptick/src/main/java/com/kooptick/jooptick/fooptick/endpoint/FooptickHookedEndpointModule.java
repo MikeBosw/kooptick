@@ -33,9 +33,9 @@ import com.loopathena.scaffold.endpoint.echo.EchoHttp;
  * potentially trick us into saving bogus data, validating subscriptions for Kooptians willy nilly.
  * The secret webhook token is not the same as the secret API key, for Stripe at least.
  */
-public final class FooptickHookedHttpModule extends AbstractModule {
+public final class FooptickHookedEndpointModule extends AbstractModule {
   @Provides
-  HttpServerConfig provideConfig(EchoHttp echo, StripeWebhookHttp stripe) {
+  HttpServerConfig provideConfig(EchoHttp echo, StripeWebhookEndpoint stripe) {
     /*
      * Depending on which Fooptick instance this is, either PdfHttp will be useless or
      * StripeWebhookHttp will be useless. PdfHttp because the internet is blocked, or

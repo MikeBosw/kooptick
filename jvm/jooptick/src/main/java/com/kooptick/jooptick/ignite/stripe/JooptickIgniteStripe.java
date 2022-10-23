@@ -10,6 +10,7 @@ import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
+import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
@@ -27,18 +28,21 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteStripe {
   private static final FluentLogger logger = forEnclosingClass();
+  private final Keychain keychain;
   private final StateMachineLoop<Kooptian> customerLoop;
   private final StateMachineLoop<Kooptian> checkoutLoop;
-  private final Keychain keychain;
+  private final StripeEventEtl eventEtl;
 
   @Inject
   JooptickIgniteStripe(
+      Keychain keychain,
+      EventBus bus,
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
-      Keychain keychain,
-      EventBus bus) {
+      StripeEventEtl eventEtl) {
     this.keychain = keychain;
+    this.eventEtl = eventEtl;
     customerLoop =
         loops.create(
             "stripe-customer-creation",
@@ -80,6 +84,7 @@ public final class JooptickIgniteStripe {
     }
     customerLoop.start();
     checkoutLoop.start();
+    eventEtl.start();
     logger.atInfo().log("started JooptickIgniteStripe");
   }
 
@@ -90,5 +95,9 @@ public final class JooptickIgniteStripe {
   @Subscribe
   public void onStripeCustomerCreate(StripeCustomerCreated event) {
     checkoutLoop.addWork(event.kooptian());
+  }
+
+  public void onWebhookEvent(StripeEventFromDb event) {
+    eventEtl.addWork(event);
   }
 }

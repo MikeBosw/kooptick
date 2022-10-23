@@ -22,13 +22,13 @@ import spark.Response;
 
 /** Forwards requests to the PDF generating service. */
 @Path("pdf")
-public final class PdfHttp implements Endpoint {
+public final class PdfEndpoint implements Endpoint {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final PdfService pdfService;
   private final Gson gson;
 
   @Inject
-  PdfHttp(PdfService pdfService, Gson gson) {
+  PdfEndpoint(PdfService pdfService, Gson gson) {
     logger.atInfo().log("initializing PdfHttp");
     this.pdfService = pdfService;
     this.gson = gson;
