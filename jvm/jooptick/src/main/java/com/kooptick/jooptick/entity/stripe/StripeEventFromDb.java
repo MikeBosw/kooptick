@@ -11,7 +11,7 @@ public record StripeEventFromDb(
     UUID id,
     String stripeEventType,
     String stripeEventId,
-    Instant stripeWhenCreated,
+    Optional<Instant> stripeWhenCreated,
     Optional<String> stripeCustomerId,
     @ColumnName("json") ImmutableJsonObject blob,
     Long eventTrackingNumber,

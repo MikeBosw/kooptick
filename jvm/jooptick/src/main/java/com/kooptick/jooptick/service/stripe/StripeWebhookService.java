@@ -53,7 +53,7 @@ public final class StripeWebhookService {
             uuids.uuid(),
             event.getType(),
             event.getId(),
-            Instant.ofEpochMilli(event.getCreated()),
+            Optional.of(Instant.ofEpochMilli(event.getCreated())),
             getStripeCustomerId(object),
             Json.toImmutable(event.getRawJsonObject()));
     ktdb.storeStripeEvent(eventNormalized);
