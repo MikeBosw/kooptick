@@ -10,8 +10,6 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
     networks:
       - default
-    profiles:
-      - dev
   ktdb-ssh-proxy:
     ports:
       - "5432:5432"
@@ -31,8 +29,6 @@ services:
       isolated:
         aliases:
           - ktdb
-    profiles:
-      - ops
   hasura:
     build:
       context: ./hasura/docker
