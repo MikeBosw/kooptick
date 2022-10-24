@@ -12579,6 +12579,10 @@ export type MutationRoot = {
   >
   /** delete single row from the table: "kooptian_subscription_revision" */
   readonly delete_kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** delete data from the table: "one_time_migration" */
+  readonly delete_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
+  /** delete single row from the table: "one_time_migration" */
+  readonly delete_one_time_migration_by_pk?: Maybe<OneTimeMigration>
   /** delete data from the table: "realty" */
   readonly delete_realty?: Maybe<RealtyMutationResponse>
   /** delete single row from the table: "realty" */
@@ -12753,6 +12757,10 @@ export type MutationRoot = {
   >
   /** insert a single row into the table: "kooptian_subscription_revision" */
   readonly insert_kooptian_subscription_revision_one?: Maybe<KooptianSubscriptionRevision>
+  /** insert data into the table: "one_time_migration" */
+  readonly insert_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
+  /** insert a single row into the table: "one_time_migration" */
+  readonly insert_one_time_migration_one?: Maybe<OneTimeMigration>
   /** insert data into the table: "realty" */
   readonly insert_realty?: Maybe<RealtyMutationResponse>
   /** insert a single row into the table: "realty" */
@@ -12929,6 +12937,10 @@ export type MutationRoot = {
   >
   /** update single row of the table: "kooptian_subscription_revision" */
   readonly update_kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** update data of the table: "one_time_migration" */
+  readonly update_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
+  /** update single row of the table: "one_time_migration" */
+  readonly update_one_time_migration_by_pk?: Maybe<OneTimeMigration>
   /** update data of the table: "realty" */
   readonly update_realty?: Maybe<RealtyMutationResponse>
   /** update single row of the table: "realty" */
@@ -13311,6 +13323,16 @@ export type MutationRootDeleteKooptianSubscriptionRevisionArgs = {
 export type MutationRootDeleteKooptianSubscriptionRevisionByPkArgs = {
   kooptian_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** mutation root */
+export type MutationRootDeleteOneTimeMigrationArgs = {
+  where: OneTimeMigrationBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteOneTimeMigrationByPkArgs = {
+  migration_name: Scalars["String"]
 }
 
 /** mutation root */
@@ -13795,6 +13817,18 @@ export type MutationRootInsertKooptianSubscriptionRevisionArgs = {
 export type MutationRootInsertKooptianSubscriptionRevisionOneArgs = {
   object: KooptianSubscriptionRevisionInsertInput
   on_conflict?: Maybe<KooptianSubscriptionRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertOneTimeMigrationArgs = {
+  objects: ReadonlyArray<OneTimeMigrationInsertInput>
+  on_conflict?: Maybe<OneTimeMigrationOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertOneTimeMigrationOneArgs = {
+  object: OneTimeMigrationInsertInput
+  on_conflict?: Maybe<OneTimeMigrationOnConflict>
 }
 
 /** mutation root */
@@ -14558,6 +14592,18 @@ export type MutationRootUpdateKooptianSubscriptionRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateOneTimeMigrationArgs = {
+  _set?: Maybe<OneTimeMigrationSetInput>
+  where: OneTimeMigrationBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateOneTimeMigrationByPkArgs = {
+  _set?: Maybe<OneTimeMigrationSetInput>
+  pk_columns: OneTimeMigrationPkColumnsInput
+}
+
+/** mutation root */
 export type MutationRootUpdateRealtyArgs = {
   _append?: Maybe<RealtyAppendInput>
   _delete_at_path?: Maybe<RealtyDeleteAtPathInput>
@@ -14726,6 +14772,134 @@ export type NumericComparisonExp = {
   readonly _lte?: Maybe<Scalars["numeric"]>
   readonly _neq?: Maybe<Scalars["numeric"]>
   readonly _nin?: Maybe<ReadonlyArray<Scalars["numeric"]>>
+}
+
+/**
+ * For the occasional one-time migrations of which we may have need, tracks which ones have been done already.
+ *
+ *
+ * columns and relationships of "one_time_migration"
+ */
+export type OneTimeMigration = {
+  readonly __typename?: "one_time_migration"
+  readonly comment: Scalars["String"]
+  readonly migration_name: Scalars["String"]
+  readonly when_performed: Scalars["timestamptz"]
+}
+
+/** aggregated selection of "one_time_migration" */
+export type OneTimeMigrationAggregate = {
+  readonly __typename?: "one_time_migration_aggregate"
+  readonly aggregate?: Maybe<OneTimeMigrationAggregateFields>
+  readonly nodes: ReadonlyArray<OneTimeMigration>
+}
+
+/** aggregate fields of "one_time_migration" */
+export type OneTimeMigrationAggregateFields = {
+  readonly __typename?: "one_time_migration_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<OneTimeMigrationMaxFields>
+  readonly min?: Maybe<OneTimeMigrationMinFields>
+}
+
+/** aggregate fields of "one_time_migration" */
+export type OneTimeMigrationAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<OneTimeMigrationSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** Boolean expression to filter rows from the table "one_time_migration". All fields are combined with a logical 'AND'. */
+export type OneTimeMigrationBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<OneTimeMigrationBoolExp>>
+  readonly _not?: Maybe<OneTimeMigrationBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<OneTimeMigrationBoolExp>>
+  readonly comment?: Maybe<StringComparisonExp>
+  readonly migration_name?: Maybe<StringComparisonExp>
+  readonly when_performed?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "one_time_migration" */
+export enum OneTimeMigrationConstraint {
+  /** unique or primary key constraint */
+  OneTimeMigrationPkey = "one_time_migration_pkey",
+}
+
+/** input type for inserting data into table "one_time_migration" */
+export type OneTimeMigrationInsertInput = {
+  readonly comment?: Maybe<Scalars["String"]>
+  readonly migration_name?: Maybe<Scalars["String"]>
+  readonly when_performed?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type OneTimeMigrationMaxFields = {
+  readonly __typename?: "one_time_migration_max_fields"
+  readonly comment?: Maybe<Scalars["String"]>
+  readonly migration_name?: Maybe<Scalars["String"]>
+  readonly when_performed?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type OneTimeMigrationMinFields = {
+  readonly __typename?: "one_time_migration_min_fields"
+  readonly comment?: Maybe<Scalars["String"]>
+  readonly migration_name?: Maybe<Scalars["String"]>
+  readonly when_performed?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "one_time_migration" */
+export type OneTimeMigrationMutationResponse = {
+  readonly __typename?: "one_time_migration_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<OneTimeMigration>
+}
+
+/** on conflict condition type for table "one_time_migration" */
+export type OneTimeMigrationOnConflict = {
+  readonly constraint: OneTimeMigrationConstraint
+  readonly update_columns?: ReadonlyArray<OneTimeMigrationUpdateColumn>
+  readonly where?: Maybe<OneTimeMigrationBoolExp>
+}
+
+/** Ordering options when selecting data from "one_time_migration". */
+export type OneTimeMigrationOrderBy = {
+  readonly comment?: Maybe<OrderBy>
+  readonly migration_name?: Maybe<OrderBy>
+  readonly when_performed?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: one_time_migration */
+export type OneTimeMigrationPkColumnsInput = {
+  readonly migration_name: Scalars["String"]
+}
+
+/** select columns of table "one_time_migration" */
+export enum OneTimeMigrationSelectColumn {
+  /** column name */
+  Comment = "comment",
+  /** column name */
+  MigrationName = "migration_name",
+  /** column name */
+  WhenPerformed = "when_performed",
+}
+
+/** input type for updating data in table "one_time_migration" */
+export type OneTimeMigrationSetInput = {
+  readonly comment?: Maybe<Scalars["String"]>
+  readonly migration_name?: Maybe<Scalars["String"]>
+  readonly when_performed?: Maybe<Scalars["timestamptz"]>
+}
+
+/** update columns of table "one_time_migration" */
+export enum OneTimeMigrationUpdateColumn {
+  /** column name */
+  Comment = "comment",
+  /** column name */
+  MigrationName = "migration_name",
+  /** column name */
+  WhenPerformed = "when_performed",
 }
 
 /** column ordering options */
@@ -14944,6 +15118,12 @@ export type QueryRoot = {
   readonly kooptian_subscription_revision_aggregate: KooptianSubscriptionRevisionAggregate
   /** fetch data from the table: "kooptian_subscription_revision" using primary key columns */
   readonly kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** fetch data from the table: "one_time_migration" */
+  readonly one_time_migration: ReadonlyArray<OneTimeMigration>
+  /** fetch aggregated fields from the table: "one_time_migration" */
+  readonly one_time_migration_aggregate: OneTimeMigrationAggregate
+  /** fetch data from the table: "one_time_migration" using primary key columns */
+  readonly one_time_migration_by_pk?: Maybe<OneTimeMigration>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -15672,6 +15852,26 @@ export type QueryRootKooptianSubscriptionRevisionAggregateArgs = {
 export type QueryRootKooptianSubscriptionRevisionByPkArgs = {
   kooptian_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type QueryRootOneTimeMigrationArgs = {
+  distinct_on?: Maybe<ReadonlyArray<OneTimeMigrationSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<OneTimeMigrationOrderBy>>
+  where?: Maybe<OneTimeMigrationBoolExp>
+}
+
+export type QueryRootOneTimeMigrationAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<OneTimeMigrationSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<OneTimeMigrationOrderBy>>
+  where?: Maybe<OneTimeMigrationBoolExp>
+}
+
+export type QueryRootOneTimeMigrationByPkArgs = {
+  migration_name: Scalars["String"]
 }
 
 export type QueryRootRealtyArgs = {
@@ -17565,6 +17765,12 @@ export type SubscriptionRoot = {
   readonly kooptian_subscription_revision_aggregate: KooptianSubscriptionRevisionAggregate
   /** fetch data from the table: "kooptian_subscription_revision" using primary key columns */
   readonly kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** fetch data from the table: "one_time_migration" */
+  readonly one_time_migration: ReadonlyArray<OneTimeMigration>
+  /** fetch aggregated fields from the table: "one_time_migration" */
+  readonly one_time_migration_aggregate: OneTimeMigrationAggregate
+  /** fetch data from the table: "one_time_migration" using primary key columns */
+  readonly one_time_migration_by_pk?: Maybe<OneTimeMigration>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -18293,6 +18499,26 @@ export type SubscriptionRootKooptianSubscriptionRevisionAggregateArgs = {
 export type SubscriptionRootKooptianSubscriptionRevisionByPkArgs = {
   kooptian_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type SubscriptionRootOneTimeMigrationArgs = {
+  distinct_on?: Maybe<ReadonlyArray<OneTimeMigrationSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<OneTimeMigrationOrderBy>>
+  where?: Maybe<OneTimeMigrationBoolExp>
+}
+
+export type SubscriptionRootOneTimeMigrationAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<OneTimeMigrationSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<OneTimeMigrationOrderBy>>
+  where?: Maybe<OneTimeMigrationBoolExp>
+}
+
+export type SubscriptionRootOneTimeMigrationByPkArgs = {
+  migration_name: Scalars["String"]
 }
 
 export type SubscriptionRootRealtyArgs = {

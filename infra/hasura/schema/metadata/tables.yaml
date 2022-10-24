@@ -1630,6 +1630,9 @@
     name: kooptian_subscription_revision
 - table:
     schema: public
+    name: one_time_migration
+- table:
+    schema: public
     name: realty
   configuration:
     custom_root_fields: {}

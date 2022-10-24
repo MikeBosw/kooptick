@@ -1,0 +1,1 @@
+CREATE TABLE "public"."one_time_migration" ("migration_name" text NOT NULL, "when_performed" timestamptz NOT NULL DEFAULT now(), "comment" text NOT NULL, PRIMARY KEY ("migration_name") , UNIQUE ("migration_name"));COMMENT ON TABLE "public"."one_time_migration" IS E'For the occasional one-time migrations of which we may have need, tracks which ones have been done already.';
