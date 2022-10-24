@@ -5,6 +5,7 @@ import com.google.gson.TypeAdapter;
 import com.google.gson.TypeAdapterFactory;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.time.Instant;
@@ -35,8 +36,12 @@ final class InstantTypeAdapterFactory implements TypeAdapterFactory {
 
       @Override
       public Instant read(JsonReader in) throws IOException {
-        ImitationInstant instant = adapter.read(in);
-        return Instant.ofEpochSecond(instant.seconds, instant.nanos);
+        if (in.peek() == JsonToken.STRING) {
+          return Instant.parse(in.nextString());
+        } else {
+          ImitationInstant instant = adapter.read(in);
+          return Instant.ofEpochSecond(instant.seconds, instant.nanos);
+        }
       }
     };
   }

@@ -39,7 +39,7 @@ final class RecordTypeAdapterFactory implements TypeAdapterFactory {
       if (argTypeByName.containsKey(name)) {
         argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
       } else if (argTypeByName.containsKey(camel)) {
-        argsMapBuilder.put(camel, gson.getAdapter(argTypeByName.get(name)).read(reader));
+        argsMapBuilder.put(camel, gson.getAdapter(argTypeByName.get(camel)).read(reader));
       } else {
         // just ignore extraneous fields
         reader.skipValue();

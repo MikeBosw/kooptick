@@ -5,12 +5,12 @@ import com.google.gson.TypeAdapter;
 import com.google.gson.TypeAdapterFactory;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Optional;
-import javax.annotation.Nullable;
 
 /** For Java 16 compatibility, until / unless Gson fixes it. */
 final class OptionalTypeAdapterFactory implements TypeAdapterFactory {
@@ -29,45 +29,35 @@ final class OptionalTypeAdapterFactory implements TypeAdapterFactory {
       return null;
     }
     Type valueType = ((ParameterizedType) type.getType()).getActualTypeArguments()[0];
-    TypeToken<?> imitation = TypeToken.getParameterized(ImitationOptional.class, valueType);
-    TypeAdapter<?> adapter = gson.getDelegateAdapter(this, imitation);
+    TypeAdapter<?> adapter = gson.getAdapter(TypeToken.get(valueType));
     @SuppressWarnings("rawtypes")
     OptionalTypeAdapter optionalTypeAdapter = new OptionalTypeAdapter(adapter);
     return optionalTypeAdapter;
   }
 
-  public static class ImitationOptional<T> {
-    @SuppressWarnings("FieldMayBeFinal")
-    private volatile T value;
-
-    public ImitationOptional(@Nullable T value) {
-      this.value = value;
-    }
-
-    static <E> ImitationOptional<E> copyOf(Optional<E> optional) {
-      return new ImitationOptional<>(optional.orElse(null));
-    }
-
-    Optional<T> toOptional() {
-      return Optional.ofNullable(value);
-    }
-  }
-
   private static class OptionalTypeAdapter<E> extends TypeAdapter<Optional<E>> {
-    private final TypeAdapter<ImitationOptional<E>> adapter;
+    private final TypeAdapter<E> adapter;
 
-    public OptionalTypeAdapter(TypeAdapter<ImitationOptional<E>> adapter) {
+    public OptionalTypeAdapter(TypeAdapter<E> adapter) {
       this.adapter = adapter;
     }
 
     @Override
     public void write(JsonWriter out, Optional<E> value) throws IOException {
-      adapter.write(out, ImitationOptional.copyOf(value));
+      if (value.isPresent()) {
+        adapter.write(out, value.get());
+      } else {
+        out.jsonValue("null");
+      }
     }
 
     @Override
     public Optional<E> read(JsonReader in) throws IOException {
-      return adapter.read(in).toOptional();
+      if (in.peek() == JsonToken.NULL) {
+        in.nextNull();
+        return Optional.empty();
+      }
+      return Optional.ofNullable(adapter.read(in));
     }
   }
 }
