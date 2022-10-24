@@ -34,6 +34,11 @@ final class RecordTypeAdapterFactory implements TypeAdapterFactory {
     reader.beginObject();
     while (reader.hasNext()) {
       String name = reader.nextName();
+      if (!argTypeByName.containsKey(name)) {
+        // permit extraneous fields, just ignore them
+        reader.skipValue();
+        continue;
+      }
       argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
     }
     reader.endObject();
