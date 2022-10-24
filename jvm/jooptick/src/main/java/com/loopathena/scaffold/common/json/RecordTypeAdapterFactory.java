@@ -2,8 +2,11 @@ package com.loopathena.scaffold.common.json;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 
+import com.google.common.base.Joiner;
+import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Multimap;
 import com.google.gson.Gson;
 import com.google.gson.TypeAdapter;
 import com.google.gson.TypeAdapterFactory;
@@ -16,6 +19,8 @@ import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.RecordComponent;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 
 final class RecordTypeAdapterFactory implements TypeAdapterFactory {
 
@@ -32,21 +37,37 @@ final class RecordTypeAdapterFactory implements TypeAdapterFactory {
             .collect(
                 toImmutableMap(RecordComponent::getName, c -> TypeToken.get(c.getGenericType())));
     ImmutableMap.Builder<String, Object> argsMapBuilder = ImmutableMap.builder();
+    Multimap<String, String> matched = HashMultimap.create();
     reader.beginObject();
     while (reader.hasNext()) {
       String name = reader.nextName();
       String camel = Text.lowerSnakeToCamel(name);
-      if (argTypeByName.containsKey(name)) {
-        argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
-      } else if (argTypeByName.containsKey(camel)) {
-        argsMapBuilder.put(camel, gson.getAdapter(argTypeByName.get(camel)).read(reader));
+      // prefer the name as given, but if it's not there, try the camel-case version
+      @Nullable
+      String key =
+          argTypeByName.containsKey(name) ? name : argTypeByName.containsKey(camel) ? camel : null;
+      if (key != null) {
+        Object value = gson.getAdapter(argTypeByName.get(key)).read(reader);
+        matched.put(key, name + "=" + value.toString());
+        argsMapBuilder.put(key, value);
       } else {
         // just ignore extraneous fields
         reader.skipValue();
       }
     }
     reader.endObject();
-    return argsMapBuilder.build();
+    try {
+      return argsMapBuilder.build();
+    } catch (IllegalArgumentException e) {
+      long count = matched.asMap().values().stream().filter(v -> v.size() > 1).count();
+      String dupes =
+          matched.asMap().values().stream()
+              .filter(v -> v.size() > 1)
+              .map(c -> Joiner.on(" vs ").join(c))
+              .collect(Collectors.joining("; "));
+      throw new DuplicateFieldDefinition(
+          "duplicate field definition%s: %s".formatted(count == 1 ? "" : "s", dupes), e);
+    }
   }
 
   @Override
