@@ -127,7 +127,7 @@ services:
       APP: FOOPTICK_HOOKED
       STRIPE_WEBHOOK_KEY: ${STRIPE_WEBHOOK_KEY}
       DB_HOST: ktdb-rate-limited
-      DB_USER: webhook-stripe-rw
+      DB_USER: webhook_stripe_rw
       DB_PASS: ${FOOPTICK_STRIPE_DB_PASS}
     ports:
       - "8182:8181"
