@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- GRANT EXECUTE ON FUNCTION hdb_catalog."notify_hasura_webhook_stripe__on_insert_INSERT"() TO webhook_stripe_rw;
+-- GRANT INSERT ON ALL TABLES IN SCHEMA hdb_catalog TO webhook_stripe_rw;

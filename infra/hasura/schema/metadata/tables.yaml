@@ -1854,7 +1854,10 @@
         timeout_sec: 60
       webhook_from_env: JOOPTICK_KTG_ENDPOINT_STRIPE
       request_transform:
-        body: '{{$body.event.data.new}}'
+        body: |-
+          {
+            "event": {{$body.event.data.new}}
+          }
         content_type: application/json
         template_engine: Kriti
 - table:

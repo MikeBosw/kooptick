@@ -11896,7 +11896,6 @@ export type KooptianSubscription = {
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
   readonly tier_preferred: Scalars["String"]
   readonly when_created: Scalars["timestamptz"]
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -11972,7 +11971,6 @@ export type KooptianSubscriptionInsertInput = {
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -11985,7 +11983,6 @@ export type KooptianSubscriptionMaxFields = {
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -11998,7 +11995,6 @@ export type KooptianSubscriptionMinFields = {
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -12047,7 +12043,6 @@ export type KooptianSubscriptionRevision = {
   readonly kooptian_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
-  readonly tier_last_activated?: Maybe<Scalars["String"]>
   readonly tier_preferred: Scalars["String"]
   readonly when_created: Scalars["timestamptz"]
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -12100,7 +12095,6 @@ export type KooptianSubscriptionRevisionBoolExp = {
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
-  readonly tier_last_activated?: Maybe<StringComparisonExp>
   readonly tier_preferred?: Maybe<StringComparisonExp>
   readonly when_created?: Maybe<TimestamptzComparisonExp>
   readonly when_last_paid?: Maybe<TimestamptzComparisonExp>
@@ -12126,7 +12120,6 @@ export type KooptianSubscriptionRevisionInsertInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_last_activated?: Maybe<Scalars["String"]>
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -12140,7 +12133,6 @@ export type KooptianSubscriptionRevisionMaxFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_last_activated?: Maybe<Scalars["String"]>
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -12154,7 +12146,6 @@ export type KooptianSubscriptionRevisionMinFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_last_activated?: Maybe<Scalars["String"]>
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -12184,7 +12175,6 @@ export type KooptianSubscriptionRevisionOrderBy = {
   readonly kooptian_id?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
-  readonly tier_last_activated?: Maybe<OrderBy>
   readonly tier_preferred?: Maybe<OrderBy>
   readonly when_created?: Maybe<OrderBy>
   readonly when_last_paid?: Maybe<OrderBy>
@@ -12210,8 +12200,6 @@ export enum KooptianSubscriptionRevisionSelectColumn {
   /** column name */
   RevisionTs = "revision_ts",
   /** column name */
-  TierLastActivated = "tier_last_activated",
-  /** column name */
   TierPreferred = "tier_preferred",
   /** column name */
   WhenCreated = "when_created",
@@ -12228,7 +12216,6 @@ export type KooptianSubscriptionRevisionSetInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
-  readonly tier_last_activated?: Maybe<Scalars["String"]>
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -12275,8 +12262,6 @@ export enum KooptianSubscriptionRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
-  /** column name */
-  TierLastActivated = "tier_last_activated",
   /** column name */
   TierPreferred = "tier_preferred",
   /** column name */
@@ -12334,7 +12319,6 @@ export type KooptianSubscriptionSetInput = {
   readonly cents_last_paid?: Maybe<Scalars["Int"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
@@ -13350,7 +13334,7 @@ export type MutationRootDeleteStripeCheckoutSessionArgs = {
 
 /** mutation root */
 export type MutationRootDeleteStripeCheckoutSessionByPkArgs = {
-  kooptian_id: Scalars["uuid"]
+  id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -14730,7 +14714,6 @@ export type MutationRootUpdateWebhookStripeArgs = {
   _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
   _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
   _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
-  _inc?: Maybe<WebhookStripeIncInput>
   _prepend?: Maybe<WebhookStripePrependInput>
   _set?: Maybe<WebhookStripeSetInput>
   where: WebhookStripeBoolExp
@@ -14742,7 +14725,6 @@ export type MutationRootUpdateWebhookStripeByPkArgs = {
   _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
   _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
   _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
-  _inc?: Maybe<WebhookStripeIncInput>
   _prepend?: Maybe<WebhookStripePrependInput>
   _set?: Maybe<WebhookStripeSetInput>
   pk_columns: WebhookStripePkColumnsInput
@@ -15803,7 +15785,7 @@ export type QueryRootStripeCheckoutSessionAggregateArgs = {
 }
 
 export type QueryRootStripeCheckoutSessionByPkArgs = {
-  kooptian_id: Scalars["uuid"]
+  id: Scalars["uuid"]
 }
 
 export type QueryRootSystemEventArgs = {
@@ -17288,6 +17270,7 @@ export enum ReqRepHistoryUpdateColumn {
 export type StripeCheckoutSession = {
   readonly __typename?: "stripe_checkout_session"
   readonly checkout_url: Scalars["String"]
+  readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
@@ -17323,6 +17306,7 @@ export type StripeCheckoutSessionBoolExp = {
   readonly _not?: Maybe<StripeCheckoutSessionBoolExp>
   readonly _or?: Maybe<ReadonlyArray<StripeCheckoutSessionBoolExp>>
   readonly checkout_url?: Maybe<StringComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly stripe_id?: Maybe<StringComparisonExp>
@@ -17341,6 +17325,7 @@ export enum StripeCheckoutSessionConstraint {
 /** input type for inserting data into table "stripe_checkout_session" */
 export type StripeCheckoutSessionInsertInput = {
   readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
@@ -17352,6 +17337,7 @@ export type StripeCheckoutSessionInsertInput = {
 export type StripeCheckoutSessionMaxFields = {
   readonly __typename?: "stripe_checkout_session_max_fields"
   readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
@@ -17362,6 +17348,7 @@ export type StripeCheckoutSessionMaxFields = {
 export type StripeCheckoutSessionMinFields = {
   readonly __typename?: "stripe_checkout_session_min_fields"
   readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
@@ -17387,6 +17374,7 @@ export type StripeCheckoutSessionOnConflict = {
 /** Ordering options when selecting data from "stripe_checkout_session". */
 export type StripeCheckoutSessionOrderBy = {
   readonly checkout_url?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly stripe_id?: Maybe<OrderBy>
@@ -17396,13 +17384,15 @@ export type StripeCheckoutSessionOrderBy = {
 
 /** primary key columns input for table: stripe_checkout_session */
 export type StripeCheckoutSessionPkColumnsInput = {
-  readonly kooptian_id: Scalars["uuid"]
+  readonly id: Scalars["uuid"]
 }
 
 /** select columns of table "stripe_checkout_session" */
 export enum StripeCheckoutSessionSelectColumn {
   /** column name */
   CheckoutUrl = "checkout_url",
+  /** column name */
+  Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -17416,6 +17406,7 @@ export enum StripeCheckoutSessionSelectColumn {
 /** input type for updating data in table "stripe_checkout_session" */
 export type StripeCheckoutSessionSetInput = {
   readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly stripe_id?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
@@ -17426,6 +17417,8 @@ export type StripeCheckoutSessionSetInput = {
 export enum StripeCheckoutSessionUpdateColumn {
   /** column name */
   CheckoutUrl = "checkout_url",
+  /** column name */
+  Id = "id",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -18450,7 +18443,7 @@ export type SubscriptionRootStripeCheckoutSessionAggregateArgs = {
 }
 
 export type SubscriptionRootStripeCheckoutSessionByPkArgs = {
-  kooptian_id: Scalars["uuid"]
+  id: Scalars["uuid"]
 }
 
 export type SubscriptionRootSystemEventArgs = {
@@ -19616,8 +19609,6 @@ export type VendorImportStateVarianceFields = {
 export type WebhookStripe = {
   readonly __typename?: "webhook_stripe"
   readonly blob: Scalars["jsonb"]
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number: Scalars["Int"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian?: Maybe<Kooptian>
@@ -19650,17 +19641,9 @@ export type WebhookStripeAggregate = {
 /** aggregate fields of "webhook_stripe" */
 export type WebhookStripeAggregateFields = {
   readonly __typename?: "webhook_stripe_aggregate_fields"
-  readonly avg?: Maybe<WebhookStripeAvgFields>
   readonly count: Scalars["Int"]
   readonly max?: Maybe<WebhookStripeMaxFields>
   readonly min?: Maybe<WebhookStripeMinFields>
-  readonly stddev?: Maybe<WebhookStripeStddevFields>
-  readonly stddev_pop?: Maybe<WebhookStripeStddevPopFields>
-  readonly stddev_samp?: Maybe<WebhookStripeStddevSampFields>
-  readonly sum?: Maybe<WebhookStripeSumFields>
-  readonly var_pop?: Maybe<WebhookStripeVarPopFields>
-  readonly var_samp?: Maybe<WebhookStripeVarSampFields>
-  readonly variance?: Maybe<WebhookStripeVarianceFields>
 }
 
 /** aggregate fields of "webhook_stripe" */
@@ -19674,20 +19657,12 @@ export type WebhookStripeAppendInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
 }
 
-/** aggregate avg on columns */
-export type WebhookStripeAvgFields = {
-  readonly __typename?: "webhook_stripe_avg_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
-}
-
 /** Boolean expression to filter rows from the table "webhook_stripe". All fields are combined with a logical 'AND'. */
 export type WebhookStripeBoolExp = {
   readonly _and?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
   readonly _not?: Maybe<WebhookStripeBoolExp>
   readonly _or?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
   readonly blob?: Maybe<JsonbComparisonExp>
-  readonly event_tracking_number?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly stripe_customer_id?: Maybe<StringComparisonExp>
@@ -19824,17 +19799,9 @@ export type WebhookStripeDeleteKeyInput = {
   readonly blob?: Maybe<Scalars["String"]>
 }
 
-/** input type for incrementing numeric columns in table "webhook_stripe" */
-export type WebhookStripeIncInput = {
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Int"]>
-}
-
 /** input type for inserting data into table "webhook_stripe" */
 export type WebhookStripeInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
@@ -19849,8 +19816,6 @@ export type WebhookStripeInsertInput = {
 /** aggregate max on columns */
 export type WebhookStripeMaxFields = {
   readonly __typename?: "webhook_stripe_max_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
@@ -19864,8 +19829,6 @@ export type WebhookStripeMaxFields = {
 /** aggregate min on columns */
 export type WebhookStripeMinFields = {
   readonly __typename?: "webhook_stripe_min_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
@@ -19895,7 +19858,6 @@ export type WebhookStripeOnConflict = {
 /** Ordering options when selecting data from "webhook_stripe". */
 export type WebhookStripeOrderBy = {
   readonly blob?: Maybe<OrderBy>
-  readonly event_tracking_number?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly stripe_customer_id?: Maybe<OrderBy>
@@ -19920,8 +19882,6 @@ export enum WebhookStripeSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
-  EventTrackingNumber = "event_tracking_number",
-  /** column name */
   Id = "id",
   /** column name */
   StripeCustomerId = "stripe_customer_id",
@@ -19938,8 +19898,6 @@ export enum WebhookStripeSelectColumn {
 /** input type for updating data in table "webhook_stripe" */
 export type WebhookStripeSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
@@ -19950,40 +19908,10 @@ export type WebhookStripeSetInput = {
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
 }
 
-/** aggregate stddev on columns */
-export type WebhookStripeStddevFields = {
-  readonly __typename?: "webhook_stripe_stddev_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate stddev_pop on columns */
-export type WebhookStripeStddevPopFields = {
-  readonly __typename?: "webhook_stripe_stddev_pop_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate stddev_samp on columns */
-export type WebhookStripeStddevSampFields = {
-  readonly __typename?: "webhook_stripe_stddev_samp_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate sum on columns */
-export type WebhookStripeSumFields = {
-  readonly __typename?: "webhook_stripe_sum_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Int"]>
-}
-
 /** update columns of table "webhook_stripe" */
 export enum WebhookStripeUpdateColumn {
   /** column name */
   Blob = "blob",
-  /** column name */
-  EventTrackingNumber = "event_tracking_number",
   /** column name */
   Id = "id",
   /** column name */
@@ -19996,27 +19924,6 @@ export enum WebhookStripeUpdateColumn {
   StripeWhenCreated = "stripe_when_created",
   /** column name */
   WhenPersisted = "when_persisted",
-}
-
-/** aggregate var_pop on columns */
-export type WebhookStripeVarPopFields = {
-  readonly __typename?: "webhook_stripe_var_pop_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate var_samp on columns */
-export type WebhookStripeVarSampFields = {
-  readonly __typename?: "webhook_stripe_var_samp_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate variance on columns */
-export type WebhookStripeVarianceFields = {
-  readonly __typename?: "webhook_stripe_variance_fields"
-  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
-  readonly event_tracking_number?: Maybe<Scalars["Float"]>
 }
 
 export type InsertKooptianAlertMutationVariables = Exact<{
