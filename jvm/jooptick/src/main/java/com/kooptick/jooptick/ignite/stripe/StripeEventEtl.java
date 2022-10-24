@@ -38,7 +38,7 @@ final class StripeEventEtl {
 
   private void runEtlLoop() {
     while (!Thread.currentThread().isInterrupted()) {
-      StripeEventFromDb event = null;
+      StripeEventFromDb event;
       try {
         event = inbound.take();
       } catch (InterruptedException e) {
@@ -46,12 +46,14 @@ final class StripeEventEtl {
         break;
       }
       logger.atInfo().log("inbound Stripe event: %s", event);
+      handled.put(event.id(), true);
     }
     logger.atInfo().log("exiting stripe-event-etl loop due to shutdown");
   }
 
   public void addWork(StripeEventFromDb event) {
     if (Optional.ofNullable(handled.getIfPresent(event.id())).orElse(false)) {
+      logger.atInfo().log("ignoring duplicate Stripe event: %s", event);
       return;
     }
     inbound.add(event);

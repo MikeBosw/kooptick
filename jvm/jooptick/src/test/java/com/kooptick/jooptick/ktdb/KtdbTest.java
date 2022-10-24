@@ -1169,7 +1169,7 @@ UPDATE kooptian SET enabled = FALSE;
             .id(TestIds.STRIPE_EVENT_UUID_A)
             .stripeEventType("evt_type")
             .stripeEventId("evt_id")
-            .stripeWhenCreated(clock.ago(Duration.ofSeconds(13)))
+            .stripeWhenCreated(Optional.of(clock.ago(Duration.ofSeconds(13))))
             .stripeCustomerId(Optional.of(TestEntities.STRIPE_CUSTOMER_ID))
             .blob(Json.parseImmutable("{}").getAsImmutableJsonObject())
             .build();
