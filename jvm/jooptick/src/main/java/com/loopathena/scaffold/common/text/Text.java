@@ -1,5 +1,6 @@
 package com.loopathena.scaffold.common.text;
 
+import com.google.common.base.CaseFormat;
 import java.util.regex.Pattern;
 
 public final class Text {
@@ -12,5 +13,10 @@ public final class Text {
   /** Verifies that the given string matches an email pattern. */
   public static boolean isEmail(String string) {
     return EMAIL_PATTERN.matcher(string.toLowerCase()).matches();
+  }
+
+  /** Converts a String in lower-camel case to lower-snake case. */
+  public static String lowerSnakeToCamel(String string) {
+    return CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.LOWER_CAMEL, string);
   }
 }

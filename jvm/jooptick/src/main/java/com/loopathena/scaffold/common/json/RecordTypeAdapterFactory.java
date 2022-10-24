@@ -11,6 +11,7 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
+import com.loopathena.scaffold.common.text.Text;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -34,12 +35,15 @@ final class RecordTypeAdapterFactory implements TypeAdapterFactory {
     reader.beginObject();
     while (reader.hasNext()) {
       String name = reader.nextName();
-      if (!argTypeByName.containsKey(name)) {
-        // permit extraneous fields, just ignore them
+      String camel = Text.lowerSnakeToCamel(name);
+      if (argTypeByName.containsKey(name)) {
+        argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
+      } else if (argTypeByName.containsKey(camel)) {
+        argsMapBuilder.put(camel, gson.getAdapter(argTypeByName.get(name)).read(reader));
+      } else {
+        // just ignore extraneous fields
         reader.skipValue();
-        continue;
       }
-      argsMapBuilder.put(name, gson.getAdapter(argTypeByName.get(name)).read(reader));
     }
     reader.endObject();
     return argsMapBuilder.build();
