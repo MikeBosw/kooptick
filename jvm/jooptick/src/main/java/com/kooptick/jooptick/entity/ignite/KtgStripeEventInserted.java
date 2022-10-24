@@ -1,5 +1,5 @@
 package com.kooptick.jooptick.entity.ignite;
 
-import java.util.UUID;
+import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 
-public record KtgStripeEventInserted(UUID id) implements KtgTriggeredEvent {}
+public record KtgStripeEventInserted(StripeEventFromDb event) implements KtgTriggeredEvent {}

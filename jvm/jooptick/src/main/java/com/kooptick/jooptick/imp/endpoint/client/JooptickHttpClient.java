@@ -34,7 +34,7 @@ import org.flagz.Flagz;
 public final class JooptickHttpClient {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  @FlagInfo(name = "jooptick_url", help = "the URL of the Jooptick service")
+  @FlagInfo(name = "jooptick_url", help = "the URL of the Jooptick GCR service")
   private static final Flag<String> JOOPTICK_URL =
       Flagz.valueOf("").withValidator(s -> !s.isBlank());
 

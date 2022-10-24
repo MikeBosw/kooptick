@@ -110,6 +110,14 @@ gets their subscriptions to work with caching.
 
 6. Make sure postgres has a kooptick database.
 
+## Performance
+
+### KTDB
+
+If we have too many queries, places to revisit:
+
+`com.kooptick.jooptick.ignite.endpoint.JooptickIgniteAwakenService.onNewStripeEvent`
+
 ## Assumptions / Know-How
 
 - Invoices are *default-immutable*. Only when changes are made directly by the Kooptian should an invoice ever change,

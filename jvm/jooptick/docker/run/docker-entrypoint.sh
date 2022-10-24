@@ -20,17 +20,28 @@ trap on_int INT
 export DB_PASS
 
 if [ "${ENV:-}" = "dev" ] ; then
-  java --enable-preview -jar /usr/src/app/jooptick.jar \
-    --db_host="${DB_HOST}" \
-    --env=DEV \
-    --hostfully_recording_dir=/usr/src/app/cache/hostfully \
-    --fall_back_to_real_http \
-    --use_simulated_hostfully \
-    --fake_time_zone_service_response=America/Chicago \
-    --ignite="${IGNITE:-false}" \
-    --jooptick_url='http://localhost:8181/api/v1/' \
-    "$@" &
-  child=$!
+  if [ "${IGNITE:-false}" = "true" ]; then
+    java --enable-preview -jar /usr/src/app/jooptick.jar \
+      --db_host="${DB_HOST}" \
+      --env=DEV \
+      --ignite=true \
+      --jooptick_url='ignored' \
+      --disable_imps \
+       "$@" &
+     child=$!
+  else
+    java --enable-preview -jar /usr/src/app/jooptick.jar \
+      --db_host="${DB_HOST}" \
+      --env=DEV \
+      --hostfully_recording_dir=/usr/src/app/cache/hostfully \
+      --fall_back_to_real_http \
+      --use_simulated_hostfully \
+      --fake_time_zone_service_response=America/Chicago \
+      --ignite="${IGNITE:-false}" \
+      --jooptick_url='http://localhost:8181/api/v1/' \
+      "$@" &
+    child=$!
+  fi
 else
   java --enable-preview -jar /usr/src/app/jooptick.jar \
     --db_host="${DB_HOST}" \

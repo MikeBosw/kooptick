@@ -12,7 +12,6 @@ import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import java.util.Optional;
-import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -43,15 +42,19 @@ public final class JooptickIgniteAwakenService {
   public void onKtgEvent(KtgTriggeredEvent event) {
     switch (event) {
       case KtgKooptianInserted kc -> onNewKooptian(kc.username());
-      case KtgStripeEventInserted se -> onNewStripeEvent(se.id());
+      case KtgStripeEventInserted se -> onNewStripeEvent(se.event());
     }
   }
 
-  private void onNewStripeEvent(UUID id) {
+  private void onNewStripeEvent(StripeEventFromDb got) {
     rateLimitStripe.acquire();
-    Optional<StripeEventFromDb> event = ktdb.getStripeEvent(id);
+    // as a security precaution, load the event directly from the database. the attack vector of
+    // concern here would be somebody successfully forging a Stripe message and successfully
+    // reaching Jooptick's internal endpoint, which seems improbable, but I think we can afford the
+    // extra db call for now.
+    Optional<StripeEventFromDb> event = ktdb.getStripeEvent(got.id());
     if (event.isEmpty()) {
-      logger.atSevere().log("received KtgStripeEventInserted for event id not in db: %s", id);
+      logger.atSevere().log("received KtgStripeEventInserted for event id not in db: %s", got.id());
       return;
     }
     stripe.onWebhookEvent(event.get());
