@@ -5,9 +5,6 @@
  */
 package com.kooptick.jooptick;
 
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
-
-import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
@@ -19,7 +16,6 @@ import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
 
 public final class Jooptick extends ServerMain {
-  private static final FluentLogger logger = forEnclosingClass();
   private final JooptickImpBot importBot;
   private final JooptickIgniteBot igniteBot;
   private final AdminAlertSender alerter;
@@ -38,7 +34,11 @@ public final class Jooptick extends ServerMain {
   }
 
   public static void main(String[] args) throws Exception {
-    ServerMain.run(args, Jooptick.class, App.JOOPTICK);
+    ServerMain.run(args, Jooptick.class, Jooptick::getAppFromFlag);
+  }
+
+  private static App getAppFromFlag() {
+    return JooptickFlagz.IGNITE.get() ? App.JOOPTICK_IGNITE : App.JOOPTICK_IMP;
   }
 
   @Override

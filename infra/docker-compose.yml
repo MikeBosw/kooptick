@@ -148,7 +148,7 @@ services:
       context: ../jvm/jooptick/docker/run-fooptick
     environment:
       ENV: ${ENV}
-      APP: FOOPTICK_NETTED
+      APP: FOOPTICK_CHATTY
     ports:
       - "8181:8181"
     restart: unless-stopped

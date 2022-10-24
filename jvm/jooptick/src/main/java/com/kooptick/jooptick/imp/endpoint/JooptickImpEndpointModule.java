@@ -6,9 +6,9 @@ import com.google.inject.Provides;
 import com.loopathena.scaffold.common.http.server.HttpServerConfig;
 import com.loopathena.scaffold.endpoint.echo.EchoHttp;
 
-public final class JooptickHttpModule extends AbstractModule {
+public final class JooptickImpEndpointModule extends AbstractModule {
   @Provides
-  HttpServerConfig provideConfig(EchoHttp echo, JooptickHttp jooptick) {
+  HttpServerConfig provideConfig(EchoHttp echo, JooptickEndpoint jooptick) {
     return new HttpServerConfig(ImmutableSet.of(echo, jooptick));
   }
 }

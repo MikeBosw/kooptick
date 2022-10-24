@@ -11,8 +11,8 @@ import { KtgClient } from "../../lib/ktg/ktg"
 import Kooptian from "../../entity/kooptian"
 
 const INSERT_KOOPTIAN_ALERT = gql`
-  mutation InsertKooptianAlert($alert: kooptian_event_insert_input!) {
-    insert_kooptian_event_one(object: $alert) {
+  mutation InsertKooptianAlert($alert: event_insert_input!) {
+    insert_event_one(object: $alert) {
       id
     }
   }

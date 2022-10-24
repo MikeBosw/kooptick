@@ -8,6 +8,6 @@ import org.junit.jupiter.api.Test;
 class JooptickTest {
   @Test
   void test_createInjector_success() {
-    Modules.injector(Env.DEV, App.JOOPTICK).getInstance(Jooptick.class);
+    Modules.injector(Env.DEV, App.JOOPTICK_IGNITE).getInstance(Jooptick.class);
   }
 }

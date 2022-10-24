@@ -6,7 +6,7 @@ import com.google.inject.Provides;
 import com.loopathena.scaffold.common.http.server.HttpServerConfig;
 import com.loopathena.scaffold.endpoint.echo.EchoHttp;
 
-public class JooptickIgniteHttpModule extends AbstractModule {
+public class JooptickIgniteEndpointModule extends AbstractModule {
   @Provides
   HttpServerConfig provideConfig(
       EchoHttp echo,

@@ -1,0 +1,1 @@
+ALTER FUNCTION kooptian_event__before_insert RENAME TO event__before_insert;

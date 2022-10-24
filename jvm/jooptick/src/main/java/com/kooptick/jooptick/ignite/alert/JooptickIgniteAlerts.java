@@ -4,7 +4,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
+import com.kooptick.jooptick.entity.alert.Event;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
 import java.time.Duration;
@@ -15,7 +15,7 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteAlerts {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private final StateMachineLoop<KooptianEvent.Ref> loop;
+  private final StateMachineLoop<Event.Ref> loop;
   private final Ktdb ktdb;
 
   @Inject
@@ -24,10 +24,10 @@ public final class JooptickIgniteAlerts {
     loop = loops.create("alert", machine, this::pollUnreportedEvents, Duration.ofSeconds(5));
   }
 
-  private ImmutableList<KooptianEvent.Ref> pollUnreportedEvents() {
-    ImmutableList<KooptianEvent.Ref> events =
+  private ImmutableList<Event.Ref> pollUnreportedEvents() {
+    ImmutableList<Event.Ref> events =
         ktdb.getUnreportedKooptianAlerts().entries().stream()
-            .map(e -> new KooptianEvent.Ref(e.getKey(), e.getValue().id()))
+            .map(e -> new Event.Ref(e.getKey(), e.getValue().id()))
             .collect(toImmutableList());
     if (events.isEmpty()) {
       logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no unreported events");

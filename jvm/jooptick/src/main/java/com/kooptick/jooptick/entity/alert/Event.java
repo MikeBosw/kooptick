@@ -2,31 +2,37 @@ package com.kooptick.jooptick.entity.alert;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.Json;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+
+import io.soabase.recordbuilder.core.RecordBuilder;
 import org.jdbi.v3.core.mapper.reflect.JdbiConstructor;
 
-public record KooptianEvent(
+@RecordBuilder
+public record Event(
     UUID id,
     String topic,
     ImmutableJsonElement detail,
     Severity severity,
     Instant whenObserved,
     Optional<Instant> whenPersisted,
-    Optional<Instant> whenReported) {
+    Optional<Instant> whenReported,
+    App service) {
 
   @JdbiConstructor
-  public KooptianEvent(
+  public Event(
       UUID id,
       String topic,
       String detail,
       Integer severity,
       Instant whenObserved,
       Instant whenPersisted,
-      Optional<Instant> whenReported) {
+      Optional<Instant> whenReported,
+      App service) {
     this(
         id,
         topic,
@@ -36,18 +42,33 @@ public record KooptianEvent(
                 () -> new RuntimeException("severity was < 0 or > 3: %s".formatted(severity))),
         whenObserved,
         Optional.of(whenPersisted),
-        whenReported);
+        whenReported,
+        service);
   }
 
-  public KooptianEvent withReported(Instant whenReported) {
-    return new KooptianEvent(
-        id, topic, detail, severity, whenObserved, whenPersisted, Optional.of(whenReported));
+  public Event withReported(Instant whenReported) {
+    return new Event(
+        id,
+        topic,
+        detail,
+        severity,
+        whenObserved,
+        whenPersisted,
+        Optional.of(whenReported),
+        service);
   }
 
   @VisibleForTesting
-  public KooptianEvent withPersisted(Instant whenPersisted) {
-    return new KooptianEvent(
-        id, topic, detail, severity, whenObserved, Optional.of(whenPersisted), whenReported);
+  public Event withPersisted(Instant whenPersisted) {
+    return new Event(
+        id,
+        topic,
+        detail,
+        severity,
+        whenObserved,
+        Optional.of(whenPersisted),
+        whenReported,
+        service);
   }
 
   public enum Severity {

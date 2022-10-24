@@ -10,6 +10,7 @@ import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.process.Shutdown;
+import java.util.function.Supplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -28,8 +29,15 @@ public abstract class ServerMain {
     this.shutdown = shutdown;
   }
 
-  public static <T extends ServerMain> void run(String[] args, Class<T> caller, App app)
-      throws Exception {
+  /**
+   * Calls {@link Logging#setFormat(Class[])} on the caller class, then {@link Flags#initFlagz},
+   * then Guice-instantiates the caller class, then calls {@link #start}. If you don't want the HTTP
+   * server to be started, override {@link #skipHttpStart}.
+   *
+   * @param app a supplier rather than a constant because flagz can thus be used to determine which
+   *     app this is.
+   */
+  public static <T extends ServerMain> void run(String[] args, Class<T> caller, Supplier<App> app) {
     Thread.currentThread()
         .setUncaughtExceptionHandler(
             (t, e) -> {
@@ -40,7 +48,7 @@ public abstract class ServerMain {
       checkState(main == null, "already started using %s", main);
       Logging.setFormat(caller);
       Flags.initFlagz(args);
-      main = Modules.injector(AppEnvFlagz.env(), app).getInstance(caller);
+      main = Modules.injector(AppEnvFlagz.env(), app.get()).getInstance(caller);
     }
     main.start();
   }

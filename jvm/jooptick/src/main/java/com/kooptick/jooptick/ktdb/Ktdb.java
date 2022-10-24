@@ -15,7 +15,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.*;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
+import com.kooptick.jooptick.entity.alert.Event;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
@@ -266,16 +266,14 @@ SELECT *,
   }
 
   /** From oldest to most recent (ascending timestamp order). */
-  public ImmutableListMultimap<Kooptian, KooptianEvent> getUnreportedKooptianAlerts() {
-    record WhoWhat(Kooptian kooptian, KooptianEvent event) {}
+  public ImmutableListMultimap<Kooptian, Event> getUnreportedKooptianAlerts() {
+    record WhoWhat(Kooptian kooptian, Event event) {}
     return jdbi.withHandle(
             h -> {
-              h.registerRowMapper(
-                  KooptianEvent.class,
-                  ConstructorMapper.of(KooptianEvent.class, "kooptian_event_"));
+              h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, "event_"));
               h.registerRowMapper(
                   Kooptian.class, ConstructorMapper.of(Kooptian.class, "kooptian_"));
-              h.registerRowMapper(JoinRowMapper.forTypes(Kooptian.class, KooptianEvent.class));
+              h.registerRowMapper(JoinRowMapper.forTypes(Kooptian.class, Event.class));
               h.registerColumnMapper(
                   ImmutableJsonElement.class,
                   (r, columnNumber, ctx) -> {
@@ -287,27 +285,28 @@ SELECT *,
                   .createQuery(
                       """
     SELECT
-      kooptian_event.id as kooptian_event_id,
-      kooptian_event.topic as kooptian_event_topic,
-      kooptian_event.detail as kooptian_event_detail,
-      kooptian_event.severity as kooptian_event_severity,
-      kooptian_event.when_observed as kooptian_event_when_observed,
-      kooptian_event.when_persisted as kooptian_event_when_persisted,
-      kooptian_event.when_reported as kooptian_event_when_reported,
+      event.id as event_id,
+      event.topic as event_topic,
+      event.detail as event_detail,
+      event.severity as event_severity,
+      event.when_observed as event_when_observed,
+      event.when_persisted as event_when_persisted,
+      event.when_reported as event_when_reported,
+      event.service as event_service,
       kooptian.id as kooptian_id,
       kooptian.username as kooptian_username,
       kooptian.role as kooptian_role,
       kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_username_of_clonee,
       kooptian.enabled as kooptian_enabled,
       kooptian.stripe_customer_id as kooptian_stripe_customer_id
-    FROM kooptian_event
-    INNER JOIN kooptian ON kooptian_event.kooptian_id = kooptian.id
+    FROM event
+    INNER JOIN kooptian ON event.kooptian_id = kooptian.id
     WHERE severity >= 2 AND when_reported IS NULL
     ORDER BY when_observed
           """)
                   .mapTo(JoinRow.class)
                   .stream()
-                  .map(r -> new WhoWhat(r.get(Kooptian.class), r.get(KooptianEvent.class)));
+                  .map(r -> new WhoWhat(r.get(Kooptian.class), r.get(Event.class)));
             })
         .collect(toImmutableListMultimap(WhoWhat::kooptian, WhoWhat::event));
   }
@@ -935,6 +934,44 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
           });
     }
   }
+  /** Return the event with the given id. */
+
+  public Event getSystemEvent(UUID eventId) {
+    return jdbi.withHandle(
+        h ->
+            h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, ""))
+                .createQuery(
+                    """
+      SELECT id,
+             topic,
+             detail::text as detail,
+             severity,
+             when_observed,
+             when_persisted,
+             when_reported,
+             service
+      FROM event
+      WHERE id = :event_id
+      """)
+                .bind("event_id", eventId)
+                .mapTo(Event.class)
+                .one());
+  }
+
+  public void upsertEvent(Event event) {
+    jdbi.useHandle(
+        h ->
+            h.createUpdate(
+                    """
+INSERT INTO event (
+id, topic, detail, severity, when_observed, when_reported, service
+) VALUES (
+:id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported, :service
+) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
+""")
+                .bindPojo(event)
+                .execute());
+  }
 
   public class DbOfKooptian {
     private final Kooptian kooptian;
@@ -957,22 +994,22 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
       }
     }
 
-    public KooptianEvent getKooptianEvent(UUID eventId) {
+    public Event getEvent(UUID eventId) {
       return withLock(
           () ->
               jdbi.withHandle(
                   h ->
-                      h.registerRowMapper(
-                              KooptianEvent.class, ConstructorMapper.of(KooptianEvent.class, ""))
+                      h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, ""))
                           .createQuery(
                               """
-SELECT id, topic, detail::text as detail, severity, when_observed, when_persisted, when_reported
-FROM kooptian_event
+SELECT
+  id, topic, detail::text as detail, severity, when_observed, when_persisted, when_reported, service
+FROM event
 WHERE id = :event_id AND kooptian_id = :kooptian_id
 """)
                           .bind("event_id", eventId)
                           .bind("kooptian_id", kooptian.id())
-                          .mapTo(KooptianEvent.class)
+                          .mapTo(Event.class)
                           .one()));
     }
 
@@ -986,17 +1023,17 @@ WHERE id = :event_id AND kooptian_id = :kooptian_id
       }
     }
 
-    public void upsertKooptianEvent(KooptianEvent event) {
+    public void upsertEvent(Event event) {
       useLock(
           () ->
               jdbi.useHandle(
                   h ->
                       h.createUpdate(
                               """
-INSERT INTO kooptian_event (
-id, kooptian_id, topic, detail, severity, when_observed, when_reported
+INSERT INTO event (
+id, kooptian_id, topic, detail, severity, when_observed, when_reported, service
 ) VALUES (
-:id, :kooptian_id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported
+:id, :kooptian_id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported, :service
 ) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
 """)
                           .bindPojo(event)

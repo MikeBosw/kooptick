@@ -25,4 +25,6 @@ public class TestIds {
   public static final UUID INVOICE_EMAIL_UUID_A = new UUID(1000, 4);
   public static final UUID INVOICE_EMAIL_BATCH_UUID_A = new UUID(1000, 5);
   public static final UUID STRIPE_EVENT_UUID_A = new UUID(2000, 0);
+  public static final UUID EVENT_KOOPTIAN_UUID_A = new UUID(2100, 0);
+  public static final UUID EVENT_SYSTEM_UUID_A = new UUID(2101, 0);
 }

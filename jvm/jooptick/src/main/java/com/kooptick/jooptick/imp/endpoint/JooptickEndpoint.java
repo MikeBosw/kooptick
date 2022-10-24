@@ -15,13 +15,13 @@ import spark.Request;
 import spark.Response;
 
 @Path("refresh")
-public final class JooptickHttp implements Endpoint {
+public final class JooptickEndpoint implements Endpoint {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private final JooptickHttpService service;
+  private final JooptickService service;
   private final Gson gson;
 
   @Inject
-  public JooptickHttp(JooptickHttpService service, Gson gson) {
+  public JooptickEndpoint(JooptickService service, Gson gson) {
     this.service = service;
     this.gson = gson;
   }

@@ -14,13 +14,13 @@ import javax.inject.Inject;
  * service to handle special-case API needs unsatisfied by Hasura (like CORS proxying, email, etc),
  * rather than adding yet another type of infrastructure to our stack.
  *
- * <p>But as it turns out, we definitely need to have an actual serverless function: Jooptick
- * itself. As such, we probably want Fooptick to go away. Whatever functionality it provides can be
- * merged into JooptickIgnite. The PDF download can be accomplished by using a Hasura mutation to
- * make the JooptickIgnite process aware of a PDF job to be run, precipitating the generation of a
- * PDF made available at a particular URL using whatever the GCP equivalent is of S3. This process
- * can be handled either directly by JooptickIgnite or indirectly by having JooptickIgnite launch
- * some PDF-creating cloud function.
+ * <p>But as it turns out, we definitely need to have an actual serverless function: the vendor
+ * import itself. As such, we probably want Fooptick to go away. Whatever functionality it provides
+ * can be merged into JooptickIgnite. The PDF download can be accomplished by using a Hasura
+ * mutation to make the JooptickIgnite process aware of a PDF job to be run, precipitating the
+ * generation of a PDF made available at a particular URL using whatever the GCP equivalent is of
+ * S3. This process can be handled either directly by JooptickIgnite or indirectly by having
+ * JooptickIgnite launch some PDF-creating cloud function.
  *
  * <p>The benefit of eliminating Fooptick is that, apart from the load balancer, only Hasura then
  * speaks directly with the UI. (1) Hasura already handles authorization. (2) Scaling Hasura can
@@ -42,7 +42,7 @@ public final class Fooptick extends ServerMain {
   }
 
   public static void main(String[] args) throws Exception {
-    ServerMain.run(args, Fooptick.class, App.valueOf(System.getenv("APP")));
+    ServerMain.run(args, Fooptick.class, () -> App.valueOf(System.getenv("APP")));
   }
 
   private void assertWebhookKey() {

@@ -6,7 +6,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.imp.endpoint.JooptickHttp;
+import com.kooptick.jooptick.imp.endpoint.JooptickEndpoint;
 import com.kooptick.jooptick.imp.endpoint.entity.JooptickRequest;
 import com.kooptick.jooptick.imp.endpoint.entity.JooptickResponse;
 import com.loopathena.scaffold.bootstrap.Modules;
@@ -64,7 +64,7 @@ public final class JooptickHttpClient {
   public Optional<JooptickResponse> refresh(ImpAttempt.Request request, Instant timeout)
       throws ConnectException {
     Response response =
-        request(new JooptickRequest(request.requestId(), timeout), JooptickHttp.class);
+        request(new JooptickRequest(request.requestId(), timeout), JooptickEndpoint.class);
     if (response.status() != 200) {
       return Optional.empty();
     }

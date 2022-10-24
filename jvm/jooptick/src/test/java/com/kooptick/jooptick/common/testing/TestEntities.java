@@ -9,7 +9,7 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
+import com.kooptick.jooptick.entity.alert.Event;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -31,6 +31,7 @@ import com.kooptick.jooptick.entity.imp.ImpState;
 import com.kooptick.jooptick.entity.imp.ImpStatus;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -150,15 +151,27 @@ public final class TestEntities {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           "ARCHIVED");
 
-  public static final KooptianEvent KOOPTIAN_EVENT =
-      new KooptianEvent(
-          TestIds.KOOPTIAN_UUID_A,
+  public static final Event EVENT_KOOPTIAN =
+      new Event(
+          TestIds.EVENT_KOOPTIAN_UUID_A,
           "some alert key",
           Json.parseImmutable("{\"error\": \"wrongness was\"}").toString(),
-          KooptianEvent.Severity.ERROR.asInt,
+          Event.Severity.ERROR.asInt,
           Instant.EPOCH,
           Instant.EPOCH,
-          Optional.empty());
+          Optional.empty(),
+          App.JOOPTICK_IGNITE);
+
+  public static final Event EVENT_SYSTEM =
+      new Event(
+          TestIds.EVENT_SYSTEM_UUID_A,
+          "some alert key",
+          Json.parseImmutable("{\"error\": \"wrongness was\"}").toString(),
+          Event.Severity.ERROR.asInt,
+          Instant.EPOCH,
+          Instant.EPOCH,
+          Optional.empty(),
+          App.JOOPTICK_IGNITE);
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();

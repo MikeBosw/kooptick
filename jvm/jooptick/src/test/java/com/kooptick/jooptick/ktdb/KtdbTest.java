@@ -17,7 +17,7 @@ import com.google.inject.Injector;
 import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.common.testing.TestIds;
 import com.kooptick.jooptick.entity.*;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
+import com.kooptick.jooptick.entity.alert.Event;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
@@ -65,7 +65,7 @@ class KtdbTest {
 
   @BeforeEach
   void setUp() {
-    Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
+    Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
     jdbi = injector.getInstance(Jdbi.class);
     JdbiFactory jdbiFactory = injector.getInstance(JdbiFactory.class);
     Jdbi jdbiRestricted =
@@ -77,7 +77,8 @@ class KtdbTest {
                 .pass("")
                 .build());
     ktdbAllRestricted =
-        new Ktdb(jdbiRestricted, injector.getInstance(Gson.class), App.JOOPTICK, Env.TEST, clock);
+        new Ktdb(
+            jdbiRestricted, injector.getInstance(Gson.class), App.JOOPTICK_IGNITE, Env.TEST, clock);
     ktdbAll = injector.getInstance(Ktdb.class);
     clock = injector.getInstance(FakeClock.class);
     clock.freeze();
@@ -107,7 +108,8 @@ class KtdbTest {
                   ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_2);
                 }));
     ktdbAll.storeTimeZoneId(TIME_ZONE_ID, LAT, LNG);
-    k1db.upsertKooptianEvent(TestEntities.KOOPTIAN_EVENT);
+    k1db.upsertEvent(TestEntities.EVENT_KOOPTIAN);
+    k1db.upsertEvent(TestEntities.EVENT_SYSTEM);
   }
 
   @Test
@@ -1097,31 +1099,44 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getUnreportedKooptianAlerts_success() {
-    ImmutableListMultimap<Kooptian, KooptianEvent> alerts = ktdbAll.getUnreportedKooptianAlerts();
+    ImmutableListMultimap<Kooptian, Event> alerts = ktdbAll.getUnreportedKooptianAlerts();
     assertThat(alerts).isNotEmpty();
   }
 
   @Test
   void getSingleAlert_success() {
-    KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
-    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.KOOPTIAN_EVENT));
+    Event event = k1db.getEvent(TestEntities.EVENT_KOOPTIAN.id());
+    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.EVENT_KOOPTIAN));
   }
 
   @NotNull
-  private KooptianEvent withWhenPersisted(KooptianEvent event, KooptianEvent expected) {
+  private Event withWhenPersisted(Event event, Event expected) {
     return event.whenPersisted().map(expected::withPersisted).orElse(expected);
   }
 
   @Test
   void updateSingleAlert_success() {
-    KooptianEvent event = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
-    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.KOOPTIAN_EVENT));
+    Event event = k1db.getEvent(TestEntities.EVENT_KOOPTIAN.id());
+    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.EVENT_KOOPTIAN));
 
-    k1db.upsertKooptianEvent(event.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
-    KooptianEvent result = k1db.getKooptianEvent(TestEntities.KOOPTIAN_EVENT.id());
+    k1db.upsertEvent(event.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
+    Event result = k1db.getEvent(TestEntities.EVENT_KOOPTIAN.id());
 
-    KooptianEvent expected =
-        TestEntities.KOOPTIAN_EVENT.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1)));
+    Event expected =
+        TestEntities.EVENT_KOOPTIAN.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1)));
+    assertThat(result).isEqualTo(withWhenPersisted(event, expected));
+  }
+
+  @Test
+  void updateSingleAlert_noKooptian_success() {
+    Event event = ktdbAll.getSystemEvent(TestEntities.EVENT_SYSTEM.id());
+    assertThat(event).isEqualTo(withWhenPersisted(event, TestEntities.EVENT_SYSTEM));
+
+    ktdbAll.upsertEvent(event.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1))));
+    Event result = ktdbAll.getSystemEvent(TestEntities.EVENT_SYSTEM.id());
+
+    Event expected =
+        TestEntities.EVENT_SYSTEM.withReported(Instant.EPOCH.plus(Duration.ofMinutes(1)));
     assertThat(result).isEqualTo(withWhenPersisted(event, expected));
   }
 

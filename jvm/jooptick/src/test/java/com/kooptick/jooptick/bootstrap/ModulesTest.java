@@ -8,6 +8,6 @@ import org.junit.jupiter.api.Test;
 class ModulesTest {
   @Test
   void createInjector_success() {
-    Modules.injector(Env.TEST, App.JOOPTICK);
+    Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
   }
 }

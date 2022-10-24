@@ -61,7 +61,7 @@ public final class JooptickIgniteStripe {
   // for testing purposes
   public static void main(String[] args) throws IOException {
     Flags.initFlagz(args);
-    Injector injector = Modules.injector(AppEnvFlagz.env(), App.JOOPTICK);
+    Injector injector = Modules.injector(AppEnvFlagz.env(), App.JOOPTICK_IGNITE);
     injector.getInstance(WallClock.class);
     JooptickIgniteStripe ignite;
     try {

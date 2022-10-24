@@ -1,0 +1,1 @@
+ALTER TRIGGER kooptian_event__before_insert_trigger ON event RENAME TO event__before_insert_trigger;

@@ -6,7 +6,8 @@ import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
+import com.kooptick.jooptick.entity.alert.Event;
+import com.kooptick.jooptick.entity.alert.EventBuilder;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
@@ -36,11 +37,13 @@ public final class AdminAlertSender
   private final AtomicReference<Kooptian> admin;
   private final BlockingDeque<Alert<Kooptian>> alerts;
   private final ExecutorService executor;
+  private final App app;
 
   @Inject
-  public AdminAlertSender(Ktdb ktdb, WallClock clock, Shutdown shutdown) {
+  public AdminAlertSender(Ktdb ktdb, WallClock clock, Shutdown shutdown, App app) {
     this.ktdb = ktdb;
     this.clock = clock;
+    this.app = app;
     limit = RateLimiter.create(1);
     admin = new AtomicReference<>();
     alerts = new LinkedBlockingDeque<>(1000);
@@ -69,19 +72,22 @@ public final class AdminAlertSender
         break;
       }
       try {
-        // This is a hack, but in the system as-is we don't yet use the system_event table, only the
-        // kooptian_event table, meaning we only support alerts going out that have a Kooptian
-        // associated with the alert. Associate the admin with the alert.
-        ktdb.of(alert.victim().orElse(admin.get()))
-            .upsertKooptianEvent(
-                new KooptianEvent(
-                    UUID.randomUUID(),
-                    alert.key().value(),
-                    Json.toImmutable(new JsonPrimitive(alert.detail())),
-                    KooptianEvent.Severity.ERROR,
-                    clock.rightNow(),
-                    Optional.empty(),
-                    Optional.empty()));
+        Event event =
+            EventBuilder.builder()
+                .id(UUID.randomUUID())
+                .topic(alert.key().value())
+                .detail(Json.toImmutable(new JsonPrimitive(alert.detail())))
+                .severity(Event.Severity.ERROR)
+                .whenObserved(clock.rightNow())
+                .whenPersisted(Optional.empty())
+                .whenReported(Optional.empty())
+                .service(app)
+                .build();
+        if (alert.victim().isPresent()) {
+          ktdb.of(alert.victim().get()).upsertEvent(event);
+        } else {
+          ktdb.upsertEvent(event);
+        }
         backoff = backoff / 2;
       } catch (Exception e) {
         logger.atSevere().withCause(e).log("could not write alert to database: %s", alert);

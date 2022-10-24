@@ -14,9 +14,9 @@ import com.loopathena.scaffold.endpoint.echo.EchoHttp;
  * service is neither the one nor the other.
  *
  * <p><br>
- * So we want to address the possibility of an outsider compromising Fooptick. To that end, courtesy
- * of the docker config, the webhook-y Fooptick instance <b>cannot directly access the internet</b>.
- * Two internal services are whitelisted:
+ * So we want to address the possibility of an outsider compromising this Fooptick instance. To that
+ * end, courtesy of the docker config, the webhook-y Fooptick instance <b>cannot directly access the
+ * internet</b>. Two internal services are whitelisted:
  *
  * <ol>
  *   <li>So that inbound requests can reach this service, the public-facing nginx load-balancer.
@@ -30,7 +30,7 @@ import com.loopathena.scaffold.endpoint.echo.EchoHttp;
  * pertaining to the vendor data sent to us via webhooks.
  *
  * <p>Our hacker would nonetheless be able to access our secret webhook token(s) and could thus
- * potentially trick us into saving bogus data, validating subscriptions for Kooptians willy nilly.
+ * potentially trick us into saving bogus data, validating subscriptions for Kooptians willy-nilly.
  * The secret webhook token is not the same as the secret API key, for Stripe at least.
  */
 public final class FooptickHookedEndpointModule extends AbstractModule {

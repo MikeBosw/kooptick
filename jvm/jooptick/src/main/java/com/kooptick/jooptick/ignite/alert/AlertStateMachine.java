@@ -12,8 +12,8 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.alert.KooptianEvent;
-import com.kooptick.jooptick.entity.alert.KooptianEvent.Severity;
+import com.kooptick.jooptick.entity.alert.Event;
+import com.kooptick.jooptick.entity.alert.Event.Severity;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.email.Email;
@@ -40,7 +40,7 @@ import org.flagz.Flag;
 import org.flagz.Flagz;
 
 @Singleton
-final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
+final class AlertStateMachine implements StateMachine<Event.Ref> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final Flag<Boolean> enableEmailAlertsInDev = Flagz.valueOf(false);
 
@@ -48,7 +48,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
   private final EmailSenderAsync emailSender;
   private final Ktdb ktdb;
   private final WallClock clock;
-  private final Map<KooptianEvent.Ref, AlertStatus> statusByRef;
+  private final Map<Event.Ref, AlertStatus> statusByRef;
   private final RateLimit limitByMinute;
   private final ScheduledExecutorService emailBatcher;
   private final ConcurrentLinkedQueue<KooptianKooptianEvent> eventsToReport;
@@ -229,11 +229,11 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
   }
 
   @Override
-  public void step(KooptianEvent.Ref ref, Runnable onNeedsFurtherAttention) {
+  public void step(Event.Ref ref, Runnable onNeedsFurtherAttention) {
     ktdb.useWriteLock(ref.kooptian())
         .run(
             db -> {
-              KooptianEvent event = db.getKooptianEvent(ref.eventId());
+              Event event = db.getEvent(ref.eventId());
               if (event.whenReported().isPresent()) {
                 logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
                     "was given an event to report that was already reported; ignoring: %s", event);
@@ -256,7 +256,7 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
               eventsToReport.add(new KooptianKooptianEvent(ref.kooptian(), event));
               // We might drop some alerts if there's a restart or outage right when this email
               // attempt is initiated, but I'm ok with that.
-              db.upsertKooptianEvent(event.withReported(clock.rightNow()));
+              db.upsertEvent(event.withReported(clock.rightNow()));
             });
   }
 
@@ -265,5 +265,5 @@ final class AlertStateMachine implements StateMachine<KooptianEvent.Ref> {
     EMAIL_ATTEMPTED,
   }
 
-  private record KooptianKooptianEvent(Kooptian who, KooptianEvent what) {}
+  private record KooptianKooptianEvent(Kooptian who, Event what) {}
 }

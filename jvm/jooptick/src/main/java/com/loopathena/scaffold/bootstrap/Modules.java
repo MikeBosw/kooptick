@@ -10,15 +10,15 @@ import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
+import com.kooptick.jooptick.fooptick.endpoint.FooptickChattyEndpointModule;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule;
-import com.kooptick.jooptick.fooptick.endpoint.FooptickNettedEndpointModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientSimulatedModule;
 import com.kooptick.jooptick.hostfully.HostfullyIntegrationModule;
 import com.kooptick.jooptick.ignite.email.EmailConfigModule;
-import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteHttpModule;
+import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteEndpointModule;
 import com.kooptick.jooptick.imp.ImpModule;
-import com.kooptick.jooptick.imp.endpoint.JooptickHttpModule;
+import com.kooptick.jooptick.imp.endpoint.JooptickImpEndpointModule;
 import com.kooptick.jooptick.ktdb.KtdbModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import com.loopathena.scaffold.common.App;
@@ -87,11 +87,11 @@ public final class Modules {
     }
     Module endpointModule =
         switch (app) {
-          case FOOPTICK_NETTED -> new FooptickNettedEndpointModule();
+          case FOOPTICK_CHATTY -> new FooptickChattyEndpointModule();
           case FOOPTICK_HOOKED -> new FooptickHookedEndpointModule();
-          case JOOPTICK -> JooptickFlagz.IGNITE.get()
-              ? new JooptickIgniteHttpModule()
-              : new JooptickHttpModule();
+          case JOOPTICK_IGNITE -> JooptickFlagz.IGNITE.get()
+              ? new JooptickIgniteEndpointModule()
+              : new JooptickImpEndpointModule();
           default -> new NoHttpModule();
         };
     return ImmutableList.of(

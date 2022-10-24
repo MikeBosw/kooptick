@@ -7,10 +7,11 @@ import com.loopathena.scaffold.common.http.server.HttpServerConfig;
 import com.loopathena.scaffold.endpoint.echo.EchoHttp;
 
 /**
- * This Fooptick forwards PDF generation work to that one free service I found online. That's why it
- * has network access - including to the DB, unfortunately. It <b>has no DB credentials</b>, though.
+ * This Fooptick instance receives requests directly from users and forwards them to that one free
+ * service I found online for PDF generation. That's why it has network access - including network
+ * access to the DB, unfortunately. It does <b>not</b> have DB <b>credentials</b>, though.
  */
-public final class FooptickNettedEndpointModule extends AbstractModule {
+public final class FooptickChattyEndpointModule extends AbstractModule {
   @Provides
   HttpServerConfig provideConfig(EchoHttp echo, PdfEndpoint pdf) {
     /*

@@ -40,7 +40,7 @@ class HostfullyBlobNormalizerTest {
 
   @BeforeEach
   void setUp() {
-    Injector injector = Modules.injector(Env.TEST, App.JOOPTICK);
+    Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
     jdbi = injector.getInstance(Jdbi.class);
     var ktdbAll = injector.getInstance(Ktdb.class);
     gson = injector.getInstance(Gson.class);

@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.inject.Inject;
 
 @Singleton
-public final class JooptickHttpService {
+public final class JooptickService {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final AtomicBoolean unused = new AtomicBoolean(true);
   private final ScheduledExecutorService service;
@@ -26,7 +26,7 @@ public final class JooptickHttpService {
   private final WallClock clock;
 
   @Inject
-  JooptickHttpService(JooptickImpExecutor scheduler, Shutdown shutdown, WallClock clock) {
+  JooptickService(JooptickImpExecutor scheduler, Shutdown shutdown, WallClock clock) {
     this.scheduler = scheduler;
     this.shutdown = shutdown;
     this.clock = clock;
