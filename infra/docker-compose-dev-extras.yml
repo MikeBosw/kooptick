@@ -9,7 +9,7 @@ version: '3'
 services:
   hasura:
     environment:
-      JOOPTICK_KTG_ENDPOINT_STRIPE: host.docker.internal:8181/api/v1/notify
+      JOOPTICK_KTG_ENDPOINT_STRIPE: http://host.docker.internal:8181/api/v1/notify/stripe
     extra_hosts:
       # allows hasura to connect to Jooptick running from the IDE instead of within Docker
       - "host.docker.internal:host-gateway"
