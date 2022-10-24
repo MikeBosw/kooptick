@@ -29,20 +29,24 @@ public final class JooptickIgniteBot {
   private final JooptickIgniteAlerts alerts;
   private final JooptickIgniteStripe stripe;
   private final JooptickIgniteImports imports;
+  private final OneOffMigrations migrations;
 
   @Inject
   JooptickIgniteBot(
       JooptickIgniteEmail email,
       JooptickIgniteAlerts alerts,
       JooptickIgniteStripe stripe,
-      JooptickIgniteImports imports) {
+      JooptickIgniteImports imports,
+      OneOffMigrations migrations) {
     this.email = email;
     this.alerts = alerts;
     this.stripe = stripe;
     this.imports = imports;
+    this.migrations = migrations;
   }
 
   public void start() {
+    migrations.run();
     imports.start();
     email.start();
     alerts.start();
