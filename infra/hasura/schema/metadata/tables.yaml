@@ -1845,7 +1845,7 @@
   event_triggers:
     - name: webhook_stripe__on_insert
       definition:
-        enable_manual: false
+        enable_manual: true
         insert:
           columns: '*'
       retry_conf:

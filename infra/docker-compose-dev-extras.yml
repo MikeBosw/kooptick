@@ -1,0 +1,15 @@
+version: '3'
+
+# To activate these dev-only settings, add the extras file as an additional -f argument to docker-compose. For example:
+#
+#   docker-dev -f infra/docker-compose-dev-extras.yml up -d hasura
+#
+# ...assuming docker-dev has been aliased to a command
+
+services:
+  hasura:
+    environment:
+      JOOPTICK_KTG_ENDPOINT_STRIPE: host.docker.internal:8181/api/v1/notify
+    extra_hosts:
+      # allows hasura to connect to Jooptick running from the IDE instead of within Docker
+      - "host.docker.internal:host-gateway"
