@@ -1850,7 +1850,7 @@
           columns: '*'
       retry_conf:
         num_retries: 2
-        interval_sec: 10
+        interval_sec: 15
         timeout_sec: 60
       webhook_from_env: JOOPTICK_KTG_ENDPOINT_STRIPE
       request_transform:
