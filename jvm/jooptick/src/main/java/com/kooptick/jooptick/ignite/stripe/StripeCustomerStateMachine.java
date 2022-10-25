@@ -4,11 +4,9 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.Maps;
-import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
@@ -37,7 +35,6 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
   private final ExecutorService stripeHttpExecutor;
   private final StripeHttp stripe;
   private final AdminAlertSender<Kooptian> alerts;
-  private final EventBus eventBus;
 
   @Inject
   StripeCustomerStateMachine(
@@ -45,13 +42,11 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
       WallClock clock,
       StripeHttp stripe,
       AdminAlertSender<Kooptian> alerts,
-      EventBus eventBus,
       Shutdown shutdown) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.stripe = stripe;
     this.alerts = alerts;
-    this.eventBus = eventBus;
     stateByKooptian = Maps.newHashMap();
     stripeHttpExecutor = Threads.newSingleThreadExecutor("stripe-http", shutdown);
   }
@@ -134,8 +129,6 @@ but did not apparently succeed; will retry""",
                               """
                           .formatted(stored, customer))
                   .send(alerts);
-            } else {
-              eventBus.post(new StripeCustomerCreated(ref, customer));
             }
           } catch (Exception e) {
             logger.atSevere().withCause(e).log("somehow failed to set stripe customer for %s", ref);

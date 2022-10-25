@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.entity.ignite;
+package com.kooptick.jooptick.ignite.endpoint;
 
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 

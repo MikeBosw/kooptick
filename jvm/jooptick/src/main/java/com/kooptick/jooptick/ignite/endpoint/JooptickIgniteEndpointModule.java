@@ -10,8 +10,9 @@ public class JooptickIgniteEndpointModule extends AbstractModule {
   @Provides
   HttpServerConfig provideConfig(
       EchoHttp echo,
-      JooptickKtgNewKooptianEndpoint kooptian,
-      JooptickKtgNewStripeEventEndpoint stripe) {
-    return new HttpServerConfig(ImmutableSet.of(echo, kooptian, stripe));
+      JooptickKtgEndpointKooptian kooptian,
+      JooptickKtgEndpointStripe stripe,
+      JooptickKtgEndpointSubscription subscription) {
+    return new HttpServerConfig(ImmutableSet.of(echo, kooptian, stripe, subscription));
   }
 }

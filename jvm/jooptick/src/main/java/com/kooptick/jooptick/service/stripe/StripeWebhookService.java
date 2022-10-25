@@ -6,6 +6,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
+import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteService;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.json.Json;
@@ -19,8 +20,8 @@ import javax.inject.Singleton;
 /**
  * A handler for storing Stripe-sent webhook events in the db.
  *
- * <p>See {@link com.kooptick.jooptick.ignite.endpoint.JooptickIgniteAwakenService} for the logic
- * that interprets these events and turns them into something of actual use.
+ * <p>See {@link JooptickIgniteService} for the logic that interprets these events and turns them
+ * into something of actual use.
  *
  * <p>Note that this handler runs within a permission-restricted process. (For more details, see
  * {@link com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule}.) Its only

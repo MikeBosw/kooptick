@@ -5,13 +5,11 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.ignite.KtgKooptianInserted;
-import com.kooptick.jooptick.entity.ignite.KtgStripeEventInserted;
-import com.kooptick.jooptick.entity.ignite.KtgTriggeredEvent;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import java.util.Optional;
+import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -23,7 +21,7 @@ import javax.inject.Singleton;
  * com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule}.)
  */
 @Singleton
-public final class JooptickIgniteAwakenService {
+public final class JooptickIgniteService {
   private static final FluentLogger logger = forEnclosingClass();
 
   private final JooptickIgniteStripe stripe;
@@ -32,7 +30,7 @@ public final class JooptickIgniteAwakenService {
   private final RateLimiter rateLimitStripe;
 
   @Inject
-  JooptickIgniteAwakenService(JooptickIgniteStripe stripe, Ktdb ktdb) {
+  JooptickIgniteService(JooptickIgniteStripe stripe, Ktdb ktdb) {
     this.stripe = stripe;
     this.ktdb = ktdb;
     rateLimit = RateLimiter.create(10);
@@ -43,7 +41,14 @@ public final class JooptickIgniteAwakenService {
     switch (event) {
       case KtgKooptianInserted kc -> onNewKooptian(kc.username());
       case KtgStripeEventInserted se -> onNewStripeEvent(se.event());
+      case KtgSubscriptionUpserted su -> onSubscriptionChange(su.kooptianId());
     }
+  }
+
+  private void onSubscriptionChange(UUID kooptianId) {
+    rateLimit.acquire();
+    Kooptian kooptian = ktdb.getKooptian(kooptianId);
+    stripe.onSubscriptionUpserted(kooptian);
   }
 
   private void onNewStripeEvent(StripeEventFromDb got) {

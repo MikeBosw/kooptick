@@ -2,14 +2,11 @@ package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
-import com.google.common.eventbus.EventBus;
-import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.ignite.StripeCustomerCreated;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
@@ -36,7 +33,6 @@ public final class JooptickIgniteStripe {
   @Inject
   JooptickIgniteStripe(
       Keychain keychain,
-      EventBus bus,
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
@@ -55,7 +51,6 @@ public final class JooptickIgniteStripe {
             checkoutMachine,
             checkoutMachine::pollKooptiansNeedingCheckoutSession,
             Duration.ofSeconds(23));
-    bus.register(this);
   }
 
   // for testing purposes
@@ -85,9 +80,8 @@ public final class JooptickIgniteStripe {
     customerLoop.addWork(kooptian);
   }
 
-  @Subscribe
-  public void onStripeCustomerCreate(StripeCustomerCreated event) {
-    checkoutLoop.addWork(event.kooptian());
+  public void onSubscriptionUpserted(Kooptian kooptian) {
+    checkoutLoop.addWork(kooptian);
   }
 
   public void onWebhookEvent(StripeEventFromDb event) {
