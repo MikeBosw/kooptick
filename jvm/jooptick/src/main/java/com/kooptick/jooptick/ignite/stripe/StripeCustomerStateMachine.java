@@ -3,6 +3,7 @@ package com.kooptick.jooptick.ignite.stripe;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.Alerts;
@@ -22,6 +23,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -52,11 +54,16 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
   }
 
   Collection<Kooptian> pollKooptiansLackingCustomerId() {
-    return ktdb.getKooptians().stream()
-        .filter(Kooptian::enabled)
-        .filter(k -> Text.isEmail(k.username()))
-        .filter(k -> k.stripeCustomer().isEmpty())
-        .collect(toImmutableSet());
+    ImmutableSet<Kooptian> work =
+        ktdb.getKooptians().stream()
+            .filter(Kooptian::enabled)
+            .filter(k -> Text.isEmail(k.username()))
+            .filter(k -> k.stripeCustomer().isEmpty())
+            .collect(toImmutableSet());
+    if (work.isEmpty()) {
+      logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no work to be done right now");
+    }
+    return work;
   }
 
   @Override

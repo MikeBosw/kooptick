@@ -221,11 +221,12 @@ class StripeHttp {
     checkState(
         !STRIPE_PRICE_ID_STARTER.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_STARTER.name());
     checkState(!STRIPE_PRICE_ID_PRO.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_PRO.name());
+    logger.atInfo().log("requesting Stripe checkout session for %s at %s", kooptian, tier);
     SessionCreateParams params =
         SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
-            .setSuccessUrl(KT_DOMAIN + "/dashboard?success=true")
-            .setCancelUrl(KT_DOMAIN + "/dashboard?canceled=true")
+            .setSuccessUrl(KT_DOMAIN.get() + "/dashboard?success=true")
+            .setCancelUrl(KT_DOMAIN.get() + "/dashboard?canceled=true")
             .setCustomer(kooptian.stripeCustomer().orElseThrow().id())
             .setAutomaticTax(SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
             .addLineItem(

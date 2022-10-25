@@ -1,8 +1,11 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -11,11 +14,14 @@ import com.loopathena.scaffold.common.time.WallClock;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
 class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
+  private static final FluentLogger logger = forEnclosingClass();
+
   private final Ktdb ktdb;
   private final WallClock clock;
   private final StripeCheckout stripeCheckout;
@@ -67,19 +73,25 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
   Collection<Kooptian> pollKooptiansNeedingCheckoutSession() {
     ImmutableMap<Kooptian, Optional<KooptianSubscription>> subscriptions =
         ktdb.getKooptianSubscriptions();
-    return ktdb.getStripeCheckoutSessions().entrySet().stream()
-        .filter(e -> e.getValue().filter(c -> c.isStillLiveAsOf(clock.rightNow())).isEmpty())
-        .map(Map.Entry::getKey)
-        .filter(Kooptian::enabled)
-        .filter(k -> k.stripeCustomer().isPresent())
-        .filter(
-            k ->
-                // subscription will be created by the front-end when the Kooptian selects a tier
-                subscriptions.get(k).isPresent()
-                    && subscriptions
-                        .get(k)
-                        .flatMap(KooptianSubscription::tierLastActivated)
-                        .isEmpty())
-        .collect(toImmutableSet());
+    ImmutableSet<Kooptian> work =
+        ktdb.getStripeCheckoutSessions().entrySet().stream()
+            .filter(e -> e.getValue().filter(c -> c.isStillLiveAsOf(clock.rightNow())).isEmpty())
+            .map(Map.Entry::getKey)
+            .filter(Kooptian::enabled)
+            .filter(k -> k.stripeCustomer().isPresent())
+            .filter(
+                k ->
+                    // subscription will be created by the front-end when the Kooptian selects a
+                    // tier
+                    subscriptions.get(k).isPresent()
+                        && subscriptions
+                            .get(k)
+                            .flatMap(KooptianSubscription::tierLastActivated)
+                            .isEmpty())
+            .collect(toImmutableSet());
+    if (work.isEmpty()) {
+      logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no work to be done right now");
+    }
+    return work;
   }
 }

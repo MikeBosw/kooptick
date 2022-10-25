@@ -97,6 +97,8 @@ public final class StateMachineLoop<R> {
           stateMachine.step(ref, () -> returnToQueue(ref));
           long seconds = Duration.between(whenStarted, clock.rightNow()).abs().getSeconds();
           if (seconds > 6) {
+            // bug: the atMostEvery call is atMostEvery across *all* state machine loops.
+            // flogger doesn't support by-key atMostEvery.
             logger.atSevere().atMostEvery(15, TimeUnit.SECONDS).log(
                 "took more than 5 seconds to iterate on %s task: %s", name, ref);
           } else if (seconds > 3) {
