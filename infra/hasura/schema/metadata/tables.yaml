@@ -1625,6 +1625,23 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+  event_triggers:
+    - name: kooptian_subscription__on_upsert
+      definition:
+        enable_manual: true
+        insert:
+          columns: '*'
+        update:
+          columns: '*'
+      retry_conf:
+        num_retries: 0
+        interval_sec: 10
+        timeout_sec: 60
+      webhook_from_env: JOOPTICK_KTG_ENDPOINT_SUBSCRIPTION
+      request_transform:
+        body: '{{$body.event.data.new}}'
+        content_type: application/json
+        template_engine: Kriti
 - table:
     schema: public
     name: kooptian_subscription_revision
