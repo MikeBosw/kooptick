@@ -4,6 +4,8 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonSyntaxException;
+import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.service.stripe.StripeWebhookService;
@@ -30,9 +32,19 @@ public class StripeWebhookEndpoint implements Endpoint {
   private final StripeWebhookService stripeWebhookService;
 
   @Inject
-  StripeWebhookEndpoint(Keychain keychain, StripeWebhookService stripeWebhookService) {
+  StripeWebhookEndpoint(
+      Keychain keychain, StripeWebhookService stripeWebhookService, AdminAlertSender alerts) {
     this.keychain = keychain;
     this.stripeWebhookService = stripeWebhookService;
+    try {
+      keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
+    } catch (Keychain.NoSuchKeyException e) {
+      Alerts.builder()
+          .affectingSomeone()
+          .about("missing %s key".formatted(KeyUsage.STRIPE_WEBHOOK))
+          .saying("will not be able to parse incoming Stripe events")
+          .send(alerts);
+    }
   }
 
   @Override

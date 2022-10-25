@@ -37,6 +37,14 @@ public interface ImmutableJsonElement {
     return false;
   }
 
+  default boolean isObject() {
+    return false;
+  }
+
+  default boolean isArray() {
+    return false;
+  }
+
   default int getAsInt() {
     return getAsPrimitive().getAsInt();
   }

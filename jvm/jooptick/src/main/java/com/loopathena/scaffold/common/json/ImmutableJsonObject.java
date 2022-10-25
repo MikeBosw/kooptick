@@ -42,6 +42,11 @@ public final class ImmutableJsonObject
   }
 
   @Override
+  public boolean isObject() {
+    return true;
+  }
+
+  @Override
   public Set<String> keySet() {
     return elements.keySet();
   }

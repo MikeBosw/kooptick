@@ -4,11 +4,13 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
 import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteService;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.id.UuidSource;
+import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.Json;
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
@@ -49,6 +51,7 @@ public final class StripeWebhookService {
   public void onStripeEvent(Event event, StripeObject object) {
     logger.atInfo().log("received Stripe event JSON is: \n%s", event.toJson());
     logger.atInfo().log("received Stripe object JSON is: \n%s", object.toJson());
+    ImmutableJsonElement json = Json.parseImmutable(event.toJson());
     StripeEventExternal eventNormalized =
         new StripeEventExternal(
             uuids.uuid(),
@@ -56,12 +59,19 @@ public final class StripeWebhookService {
             event.getId(),
             Optional.of(Instant.ofEpochMilli(event.getCreated())),
             getStripeCustomerId(object),
-            Json.toImmutable(event.getRawJsonObject()));
+            json.isObject()
+                ? json.getAsImmutableJsonObject()
+                : Json.parseImmutable("""
+{"payload": %s}
+""".formatted(event.toJson()))
+                    .getAsImmutableJsonObject());
     ktdb.storeStripeEvent(eventNormalized);
   }
 
   private Optional<String> getStripeCustomerId(StripeObject object) {
-    return Optional.of(object.getRawJsonObject())
+    return Optional.of(JsonParser.parseString(object.toJson()))
+        .filter(JsonElement::isJsonObject)
+        .map(JsonElement::getAsJsonObject)
         .filter(evt -> evt.has("customer"))
         .map(evt -> evt.get("customer"))
         .filter(JsonElement::isJsonObject)

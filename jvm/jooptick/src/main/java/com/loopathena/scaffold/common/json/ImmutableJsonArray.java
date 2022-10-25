@@ -52,4 +52,9 @@ public final class ImmutableJsonArray
   public JsonArray getAsJsonArray() {
     return array.deepCopy();
   }
+
+  @Override
+  public boolean isArray() {
+    return true;
+  }
 }
