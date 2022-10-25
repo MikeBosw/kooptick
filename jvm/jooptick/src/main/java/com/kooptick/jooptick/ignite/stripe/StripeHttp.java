@@ -218,8 +218,9 @@ class StripeHttp {
         kooptian.stripeCustomer().isPresent(),
         "cannot create checkout session for Kooptian lacking customer id: %s",
         kooptian.username());
-    checkState(!STRIPE_PRICE_ID_STARTER.get().isBlank());
-    checkState(!STRIPE_PRICE_ID_PRO.get().isBlank());
+    checkState(
+        !STRIPE_PRICE_ID_STARTER.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_STARTER.name());
+    checkState(!STRIPE_PRICE_ID_PRO.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_PRO.name());
     SessionCreateParams params =
         SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.SUBSCRIPTION)

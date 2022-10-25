@@ -52,7 +52,7 @@ if [ "${KTDB}" = "yes" ]; then
 fi
 
 if [ "${KTG}" = "yes" ]; then
-  docker_compose up -d hasura
+  docker_compose -f "${REPO}/infra/docker-compose-dev-extras.yml" up -d hasura
 fi
 
 if [ "${FE}" = "yes" ]; then
