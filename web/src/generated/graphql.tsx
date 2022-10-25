@@ -14775,7 +14775,7 @@ export type NumericComparisonExp = {
 }
 
 /**
- * For the occasional one-time migrations of which we may have need, tracks which ones have been done already.
+ * For the occasional one-time migrations of which we may have need, tracks which have been already performed.
  *
  *
  * columns and relationships of "one_time_migration"
