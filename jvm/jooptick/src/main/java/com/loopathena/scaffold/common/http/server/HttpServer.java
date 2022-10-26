@@ -15,7 +15,6 @@ import com.google.gson.Gson;
 import com.loopathena.scaffold.common.error.ClientException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.json.Json;
-
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletResponse;
@@ -55,6 +54,11 @@ public final class HttpServer {
       }
       logger.atInfo().log(
           "registered %s endpoint at /%s", endpoint.getClass().getSimpleName(), endpoint.path());
+    }
+    if (config.endpoints().isEmpty()) {
+      logger.atWarning().log("no HTTP endpoints specified, nothing to serve: %s", config);
+    } else {
+      logger.atInfo().log("finishing registered HTTP endpoints");
     }
   }
 
