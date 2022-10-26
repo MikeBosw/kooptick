@@ -9,7 +9,6 @@ import com.kooptick.jooptick.alert.AlertModule;
 import com.kooptick.jooptick.auth.AuthModule;
 import com.kooptick.jooptick.auth.key.KeychainModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
-import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickChattyEndpointModule;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule;
 import com.kooptick.jooptick.hostfully.HostfullyClientModule;
@@ -89,9 +88,8 @@ public final class Modules {
         switch (app) {
           case FOOPTICK_CHATTY -> new FooptickChattyEndpointModule();
           case FOOPTICK_HOOKED -> new FooptickHookedEndpointModule();
-          case JOOPTICK_IGNITE -> JooptickFlagz.IGNITE.get()
-              ? new JooptickIgniteEndpointModule()
-              : new JooptickImpEndpointModule();
+          case JOOPTICK_IGNITE -> new JooptickIgniteEndpointModule();
+          case JOOPTICK_IMP -> new JooptickImpEndpointModule();
           default -> new NoHttpModule();
         };
     return ImmutableList.of(
