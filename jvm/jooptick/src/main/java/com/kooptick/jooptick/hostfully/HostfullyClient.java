@@ -52,7 +52,7 @@ final class HostfullyClient {
       this.credentials = credentials;
     }
 
-    public HostfullyAgency getAgency() throws RateLimitException {
+    public HostfullyAgency getAgency() throws RateLimitException, InterruptedException {
       var agencies = http.get("/agencies", credentials).getAsJsonArray();
       if (agencies.size() > 1) {
         throw new ReadableException(
@@ -69,7 +69,7 @@ final class HostfullyClient {
     }
 
     public ImmutableList<HostfullyProperty> getProperties(HostfullyAgency agency)
-        throws RateLimitException {
+        throws RateLimitException, InterruptedException {
       var propertyUids =
           http.get(
                   "/properties?agencyUid=%s&limit=1000".formatted(agency.id().value()), credentials)
@@ -82,7 +82,7 @@ final class HostfullyClient {
     }
 
     public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
-        throws RateLimitException {
+        throws RateLimitException, InterruptedException {
       checkArgument(property.leads().isEmpty());
       var leads =
           http.get("/leads?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
@@ -93,7 +93,7 @@ final class HostfullyClient {
     }
 
     public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
-        throws RateLimitException {
+        throws RateLimitException, InterruptedException {
       checkArgument(property.orders().isEmpty());
       var orders =
           http.get(
@@ -105,7 +105,7 @@ final class HostfullyClient {
     }
 
     public Optional<HostfullyOwner> getOwner(HostfullyProperty property)
-        throws RateLimitException, WrongNumberOfOwnersException {
+        throws RateLimitException, WrongNumberOfOwnersException, InterruptedException {
       checkArgument(property.owner().flatMap(HostfullyOwnerOrNobody::owner).isEmpty());
       var owners =
           http.get("/owners?propertyUid=%s".formatted(property.id().value()), credentials)
@@ -120,7 +120,7 @@ final class HostfullyClient {
     }
 
     public HostfullyProperty getPropertyWithBlob(HostfullyProperty property)
-        throws RateLimitException {
+        throws RateLimitException, InterruptedException {
       checkArgument(property.blob().isEmpty());
       var blob =
           http.get("/properties/%s".formatted(property.id().value()), credentials)
@@ -129,7 +129,7 @@ final class HostfullyClient {
     }
 
     public ImmutableSet<HostfullyOwner> getOwners(HostfullyAgency agency)
-        throws RateLimitException {
+        throws RateLimitException, InterruptedException {
       var blob =
           http.get("/owners?agencyUid=%s".formatted(agency.id().value()), credentials)
               .getAsJsonArray();

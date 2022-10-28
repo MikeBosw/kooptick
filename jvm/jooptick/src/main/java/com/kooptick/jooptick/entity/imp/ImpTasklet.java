@@ -46,7 +46,7 @@ public record ImpTasklet(
   public record TaskletOwner(String id) {}
 
   public interface IntegrationStep {
-    ImpStateTransformer prepareTransformation() throws RateLimitException;
+    ImpStateTransformer prepareTransformation() throws RateLimitException, InterruptedException;
   }
 
   public interface ImpStateTransformer {

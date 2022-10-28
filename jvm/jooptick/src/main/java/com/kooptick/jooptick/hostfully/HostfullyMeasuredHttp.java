@@ -25,7 +25,8 @@ final class HostfullyMeasuredHttp implements HostfullyHttp {
     queriesByCredentials = Maps.newConcurrentMap();
   }
 
-  public JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException {
+  public JsonElement get(String uri, HostfullyCredentials credentials)
+      throws RateLimitException, InterruptedException {
     init();
     queriesByCredentials.computeIfAbsent(credentials, c -> new AtomicInteger()).incrementAndGet();
     return http.get(uri, credentials);

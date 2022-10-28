@@ -364,8 +364,8 @@ public final class JooptickImpExecutor {
 
   private Runnable withRetry(ImpTasklet tasklet) {
     return () -> {
+      boolean failedEver = false;
       while (true) {
-        boolean failedEver = false;
         boolean interrupted;
         try {
           events.add(new TaskletCompletion(tasklet, tasklet.step().prepareTransformation()));
@@ -378,6 +378,8 @@ public final class JooptickImpExecutor {
           Instant whenToRetry = e.getWhenToRetry();
           Duration timeToWait = Duration.between(clock.rightNow(), whenToRetry);
           interrupted = Threads.sleepInterruptibly(timeToWait);
+        } catch (InterruptedException e) {
+          interrupted = true;
         } catch (Exception e) {
           failedEver = true;
           int failures = this.failures.incrementAndGet();
@@ -388,11 +390,11 @@ public final class JooptickImpExecutor {
                 .about(createFailureNotificationKey(request))
                 .saying(
                     """
-                                    %s is aborting task %s due to max failures limit or ReadableException: "%s"
+%s is aborting task %s due to max failures limit or ReadableException: "%s"
 
-                                    Stack trace:
+Stack trace:
 
-                                    %s"""
+%s"""
                         .formatted(
                             Thread.currentThread().getName(),
                             tasklet.id(),
@@ -409,6 +411,7 @@ public final class JooptickImpExecutor {
           logger.atInfo().log(
               "%s quitting tasklet because interruption requested: %s",
               Thread.currentThread().getName(), tasklet);
+          Thread.currentThread().interrupt();
           break;
         }
       }

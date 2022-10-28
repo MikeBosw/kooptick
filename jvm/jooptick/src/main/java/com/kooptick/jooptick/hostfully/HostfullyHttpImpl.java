@@ -55,7 +55,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   }
 
   @Override
-  public JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException {
+  public JsonElement get(String uri, HostfullyCredentials credentials)
+      throws RateLimitException, InterruptedException {
     checkArgument(uri.startsWith("/"));
     JsonElement json;
     try {
@@ -116,7 +117,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
         logger.atSevere().withCause(e).log("could not determine remaining Hostfully quota");
       }
       json = JsonParser.parseString(response.body());
-    } catch (InterruptedException | IOException e) {
+    } catch (IOException e) {
       throw new RuntimeException(e);
     } finally {
       connections.release();

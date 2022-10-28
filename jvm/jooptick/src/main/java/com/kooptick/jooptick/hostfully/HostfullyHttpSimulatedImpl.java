@@ -10,6 +10,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.error.RateLimitException;
 import java.io.IOException;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -27,7 +28,7 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final HostfullyHttpImpl realHttp;
-  private final ReentrantLock recordingByUriLock = new ReentrantLock();
+  private final Lock recordingByUriLock = new ReentrantLock();
   private final HostfullyHttpRecorder recorder;
   private volatile ImmutableMap<Pair<HostfullyCredentials, String>, JsonElement>
       recordingByAuthUri = null;
@@ -59,7 +60,8 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   }
 
   @Override
-  public JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException {
+  public JsonElement get(String uri, HostfullyCredentials credentials)
+      throws RateLimitException, InterruptedException {
     try {
       load();
     } catch (IOException e) {

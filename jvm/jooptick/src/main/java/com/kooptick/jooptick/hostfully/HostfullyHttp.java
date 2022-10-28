@@ -5,5 +5,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.error.RateLimitException;
 
 public interface HostfullyHttp {
-  JsonElement get(String uri, HostfullyCredentials credentials) throws RateLimitException;
+  JsonElement get(String uri, HostfullyCredentials credentials)
+      throws RateLimitException, InterruptedException;
 }
