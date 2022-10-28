@@ -12,10 +12,16 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.process.Startup;
+import com.loopathena.scaffold.common.thread.Threads;
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -35,11 +41,31 @@ public final class StripeWebhookService {
   private static final FluentLogger logger = forEnclosingClass();
   private final UuidSource uuids;
   private final Ktdb ktdb;
+  private final ExecutorService dbWorker;
+  private final BlockingQueue<StripeEventExternal> events;
 
   @Inject
-  StripeWebhookService(UuidSource uuids, Ktdb ktdb) {
+  StripeWebhookService(UuidSource uuids, Ktdb ktdb, Startup startup, Shutdown shutdown) {
     this.uuids = uuids;
     this.ktdb = ktdb;
+    dbWorker = Threads.newSingleThreadScheduledExecutor("StripeWebhookService db worker", shutdown);
+    startup.addCeremony("StripeWebhookService", () -> dbWorker.submit(this::runPersistenceLoop));
+    events = new LinkedBlockingQueue<>();
+  }
+
+  private void runPersistenceLoop() {
+    while (!Thread.currentThread().isInterrupted()) {
+      StripeEventExternal event;
+      try {
+        event = events.take();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        break;
+      }
+      logger.atInfo().log("storing Stripe event: %s", event);
+      ktdb.storeStripeEvent(event);
+    }
+    logger.atInfo().log("ending StripeWebhookService loop due to shutdown");
   }
 
   /**
@@ -49,23 +75,28 @@ public final class StripeWebhookService {
    * @param object The parsed payload of the Stripe event.
    */
   public void onStripeEvent(Event event, StripeObject object) {
-    logger.atInfo().log("received Stripe event JSON is: \n%s", event.toJson());
-    logger.atInfo().log("received Stripe object JSON is: \n%s", object.toJson());
-    ImmutableJsonElement json = Json.parseImmutable(event.toJson());
-    StripeEventExternal eventNormalized =
-        new StripeEventExternal(
-            uuids.uuid(),
-            event.getType(),
-            event.getId(),
-            Optional.of(Instant.ofEpochMilli(event.getCreated())),
-            getStripeCustomerId(object),
-            json.isObject()
-                ? json.getAsImmutableJsonObject()
-                : Json.parseImmutable("""
+    StripeEventExternal eventNormalized;
+    try {
+      ImmutableJsonElement json = Json.parseImmutable(event.toJson());
+      eventNormalized =
+          new StripeEventExternal(
+              uuids.uuid(),
+              event.getType(),
+              event.getId(),
+              Optional.of(Instant.ofEpochMilli(event.getCreated())),
+              getStripeCustomerId(object),
+              json.isObject()
+                  ? json.getAsImmutableJsonObject()
+                  : Json.parseImmutable("""
 {"payload": %s}
 """.formatted(event.toJson()))
-                    .getAsImmutableJsonObject());
-    ktdb.storeStripeEvent(eventNormalized);
+                      .getAsImmutableJsonObject());
+    } catch (RuntimeException e) {
+      logger.atSevere().log("unparseable Stripe event JSON is: \n%s", event.toJson());
+      logger.atSevere().log("unparseable Stripe object JSON is: \n%s", object.toJson());
+      throw e;
+    }
+    events.add(eventNormalized);
   }
 
   private Optional<String> getStripeCustomerId(StripeObject object) {

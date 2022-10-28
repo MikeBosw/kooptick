@@ -10,6 +10,7 @@ import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.process.Startup;
 import java.util.function.Supplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -21,11 +22,13 @@ public abstract class ServerMain {
   private static final Object lock = new Object();
   private static ServerMain main;
   private final HttpServer server;
+  private final Startup startup;
   private final Shutdown shutdown;
 
   @Inject
-  protected ServerMain(HttpServer server, Shutdown shutdown) {
+  protected ServerMain(HttpServer server, Startup startup, Shutdown shutdown) {
     this.server = server;
+    this.startup = startup;
     this.shutdown = shutdown;
   }
 
@@ -57,6 +60,7 @@ public abstract class ServerMain {
     shutdown.addCeremony("stop %s".formatted(this), this::stop);
     try {
       initBeforeServerStart();
+      startup.init();
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("error on startup; shutting down");
       shutdown.initiate();
@@ -69,6 +73,7 @@ public abstract class ServerMain {
     shutdown.installAndLockCeremonies();
   }
 
+  /** Executed synchronously prior to starting the app. {@link Startup#init} runs just after. */
   protected abstract void initBeforeServerStart();
 
   protected abstract void stop();

@@ -6,6 +6,7 @@ import com.kooptick.jooptick.auth.key.Keychain;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
 
@@ -36,8 +37,8 @@ public final class Fooptick extends ServerMain {
   private final Keychain keychain;
 
   @Inject
-  Fooptick(HttpServer server, Shutdown shutdown, Keychain keychain) {
-    super(server, shutdown);
+  Fooptick(HttpServer server, Startup startup, Shutdown shutdown, Keychain keychain) {
+    super(server, startup, shutdown);
     this.keychain = keychain;
   }
 

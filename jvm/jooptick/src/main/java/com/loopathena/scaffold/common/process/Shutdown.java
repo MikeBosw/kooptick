@@ -28,14 +28,17 @@ public final class Shutdown {
     onShutdown = Lists.newArrayList();
   }
 
-  public void addCeremony(String name, Runnable onShutdown) {
+  /**
+   * @param action for example, "stop FoobarService db worker"
+   */
+  public void addCeremony(String action, Runnable onShutdown) {
     try {
       lock.lock();
       checkState(!installed.get(), "too late to add to ceremonies; they were installed already");
-      logger.atInfo().log("adding shutdown ceremony: %s", name);
+      logger.atInfo().log("adding shutdown ceremony: %s", action);
       this.onShutdown.add(
           () -> {
-            logger.atInfo().log("running shutdown ceremony: %s", name);
+            logger.atInfo().log("running shutdown ceremony: %s", action);
             onShutdown.run();
           });
     } finally {
@@ -48,6 +51,7 @@ public final class Shutdown {
     Runtime.getRuntime().addShutdownHook(new Thread(this::initiate));
     Signal.handle(new Signal("TERM"), ignored -> this.initiate());
     Signal.handle(new Signal("INT"), ignored -> this.initiate());
+    logger.atInfo().log("finished adding shutdown ceremonies");
   }
 
   public void initiate() {

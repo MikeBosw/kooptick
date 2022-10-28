@@ -47,7 +47,7 @@ public final class AdminAlertSender
     limit = RateLimiter.create(1);
     admin = new AtomicReference<>();
     alerts = new LinkedBlockingDeque<>(1000);
-    executor = Threads.newSingleThreadExecutor("alert-persister", shutdown);
+    executor = Threads.newSingleThreadExecutor("AdminAlertSender db worker", shutdown);
   }
 
   public void init() {

@@ -12,6 +12,7 @@ import com.kooptick.jooptick.imp.JooptickImpBot;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
 
@@ -23,11 +24,12 @@ public final class Jooptick extends ServerMain {
   @Inject
   Jooptick(
       HttpServer server,
+      Startup startup,
       Shutdown shutdown,
       JooptickImpBot importBot,
       JooptickIgniteBot igniteBot,
       AdminAlertSender alerter) {
-    super(server, shutdown);
+    super(server, startup, shutdown);
     this.importBot = importBot;
     this.igniteBot = igniteBot;
     this.alerter = alerter;
