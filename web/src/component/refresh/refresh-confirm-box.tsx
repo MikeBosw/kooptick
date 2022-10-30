@@ -14,9 +14,9 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
   if (error || loading) {
     return <span />
   }
-  const didSucceed = data?.import?.most_recent_succeeded
-  const whenAttempted = data?.import?.most_recent_attempt_ts
-  const whenRefreshed = (didSucceed && whenAttempted && moment(whenAttempted).toDate()) || undefined
+
+  const whenRefreshedTs = data?.import?.most_recent_success_ts || undefined
+  const whenRefreshed = (whenRefreshedTs && moment(whenRefreshedTs).toDate()) || undefined
   const lastRefreshTime = whenRefreshed && `${whenRefreshed.toLocaleTimeString()}`
   const lastRefreshDate = whenRefreshed && `${whenRefreshed.toLocaleDateString()}`
   let lastRefresh: string

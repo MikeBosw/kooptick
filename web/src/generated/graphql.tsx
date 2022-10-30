@@ -21943,6 +21943,7 @@ export type InitImportStateQuery = { readonly __typename?: "query_root" } & {
           | "most_recent_terminated"
           | "most_recent_succeeded"
           | "most_recent_summary"
+          | "most_recent_success_ts"
         >
       >
       readonly booking_valuations: ReadonlyArray<
@@ -21969,6 +21970,7 @@ export type StreamImportStateSubscription = { readonly __typename?: "subscriptio
           | "most_recent_terminated"
           | "most_recent_succeeded"
           | "most_recent_summary"
+          | "most_recent_success_ts"
         >
       >
       readonly booking_valuations: ReadonlyArray<
@@ -24535,6 +24537,7 @@ export const InitImportStateDocument = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
+        most_recent_success_ts
       }
       booking_valuations {
         is_default
@@ -24592,6 +24595,7 @@ export const StreamImportStateDocument = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
+        most_recent_success_ts
       }
       booking_valuations {
         is_default

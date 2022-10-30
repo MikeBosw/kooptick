@@ -103,6 +103,7 @@ const INIT_IMPORT_STATE = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
+        most_recent_success_ts
       }
       booking_valuations {
         is_default
@@ -122,6 +123,7 @@ const STREAM_IMPORT_STATE = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
+        most_recent_success_ts
       }
       booking_valuations {
         is_default
