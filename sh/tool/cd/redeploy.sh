@@ -56,7 +56,7 @@ else
 fi
 
 echo "rebuilding Jooptick"
-"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true install
+"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true -DgitCommit="${NEW_COMMIT}" install
 echo "deploying Jooptick"
 docker_compose kill jooptick
 docker_compose rm -f jooptick
@@ -65,7 +65,7 @@ docker_compose up --build -d jooptick
 if [ "${FOOPTICK:-}" = "true" ]; then
   echo "rebuilding Fooptick"
   "${REPO}"/jvm/jooptick/docker/build.sh \
-    mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick install
+    mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick -DgitCommit="${NEW_COMMIT}" install
   echo "deploying Fooptick"
   docker_compose kill fooptick fooptick-isolated
   docker_compose rm -f fooptick fooptick-isolated

@@ -21,6 +21,8 @@
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <jarName>jooptick</jarName>
         <app>Jooptick</app>
+        <!-- overwrite this with something from the env, e.g., -DgitCommit=$(git rev-parse HEAD) -->
+        <gitCommit>unspecifed</gitCommit>
     </properties>
 
     <build>
@@ -121,25 +123,6 @@
                 <version>3.0.0-M5</version>
                 <configuration>
                     <argLine>--enable-preview</argLine>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>buildnumber-maven-plugin</artifactId>
-                <version>3.0.0</version>
-                <executions>
-                    <execution>
-                        <phase>validate</phase>
-                        <goals>
-                            <goal>create</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <getRevisionOnlyOnce>true</getRevisionOnlyOnce>
-                    <shortRevisionLength>8</shortRevisionLength>
-                    <attach>true</attach>
-                    <addOutputDirectoryToResources>true</addOutputDirectoryToResources>
                 </configuration>
             </plugin>
         </plugins>
