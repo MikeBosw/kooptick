@@ -851,18 +851,19 @@
     - role: kooptian
       permission:
         columns:
-          - id
-          - vendor
           - created_ts
-          - kooptian_id
-          - vendor_key
-          - most_recent_attempt_ts
-          - version
-          - most_recent_terminated
-          - most_recent_succeeded
           - ever_succeeded
-          - past_failures
+          - id
+          - kooptian_id
+          - most_recent_attempt_ts
+          - most_recent_succeeded
+          - most_recent_success_ts
           - most_recent_summary
+          - most_recent_terminated
+          - past_failures
+          - vendor
+          - vendor_key
+          - version
         filter:
           kooptian:
             username:
