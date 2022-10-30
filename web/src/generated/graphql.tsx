@@ -102,12 +102,7 @@ export type TextComparisonExp = {
   readonly _nin?: Maybe<ReadonlyArray<Scalars["_text"]>>
 }
 
-/**
- * activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs.
- *
- *
- * columns and relationships of "activity"
- */
+/** activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs. */
 export type Activity = {
   readonly __typename?: "activity"
   /** An array relationship */
@@ -133,12 +128,7 @@ export type Activity = {
   readonly realty_id?: Maybe<Scalars["uuid"]>
 }
 
-/**
- * activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs.
- *
- *
- * columns and relationships of "activity"
- */
+/** activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs. */
 export type ActivityActivityRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivityRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -147,12 +137,7 @@ export type ActivityActivityRevisionsArgs = {
   where?: Maybe<ActivityRevisionBoolExp>
 }
 
-/**
- * activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs.
- *
- *
- * columns and relationships of "activity"
- */
+/** activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs. */
 export type ActivityActivityRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivityRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -161,12 +146,7 @@ export type ActivityActivityRevisionsAggregateArgs = {
   where?: Maybe<ActivityRevisionBoolExp>
 }
 
-/**
- * activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs.
- *
- *
- * columns and relationships of "activity"
- */
+/** activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs. */
 export type ActivityInvoiceActivitiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -175,12 +155,7 @@ export type ActivityInvoiceActivitiesArgs = {
   where?: Maybe<InvoiceActivityBoolExp>
 }
 
-/**
- * activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs.
- *
- *
- * columns and relationships of "activity"
- */
+/** activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs. */
 export type ActivityInvoiceActivitiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -236,7 +211,7 @@ export type ActivityAggregateOrderBy = {
 /** input type for inserting array relation for remote table "activity" */
 export type ActivityArrRelInsertInput = {
   readonly data: ReadonlyArray<ActivityInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ActivityOnConflict>
 }
 
@@ -272,7 +247,7 @@ export type ActivityBoolExp = {
 
 /** unique or primary key constraints on table "activity" */
 export enum ActivityConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   ActivityPkey = "activity_pkey",
 }
 
@@ -355,11 +330,11 @@ export type ActivityMutationResponse = {
 /** input type for inserting object relation for remote table "activity" */
 export type ActivityObjRelInsertInput = {
   readonly data: ActivityInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ActivityOnConflict>
 }
 
-/** on conflict condition type for table "activity" */
+/** on_conflict condition type for table "activity" */
 export type ActivityOnConflict = {
   readonly constraint: ActivityConstraint
   readonly update_columns?: ReadonlyArray<ActivityUpdateColumn>
@@ -454,7 +429,7 @@ export type ActivityRevisionAggregateOrderBy = {
 /** input type for inserting array relation for remote table "activity_revision" */
 export type ActivityRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<ActivityRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ActivityRevisionOnConflict>
 }
 
@@ -492,7 +467,7 @@ export type ActivityRevisionBoolExp = {
 
 /** unique or primary key constraints on table "activity_revision" */
 export enum ActivityRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   ActivityRevisionPkey = "activity_revision_pkey",
 }
 
@@ -584,11 +559,11 @@ export type ActivityRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "activity_revision" */
 export type ActivityRevisionObjRelInsertInput = {
   readonly data: ActivityRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ActivityRevisionOnConflict>
 }
 
-/** on conflict condition type for table "activity_revision" */
+/** on_conflict condition type for table "activity_revision" */
 export type ActivityRevisionOnConflict = {
   readonly constraint: ActivityRevisionConstraint
   readonly update_columns?: ReadonlyArray<ActivityRevisionUpdateColumn>
@@ -691,6 +666,27 @@ export type ActivityRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "activity_revision" */
+export type ActivityRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ActivityRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ActivityRevisionStreamCursorValueInput = {
+  readonly client_id?: Maybe<Scalars["uuid"]>
+  readonly cost_cents?: Maybe<Scalars["Int"]>
+  readonly details?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly name?: Maybe<Scalars["String"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type ActivityRevisionSumFields = {
   readonly __typename?: "activity_revision_sum_fields"
@@ -724,6 +720,14 @@ export enum ActivityRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type ActivityRevisionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<ActivityRevisionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ActivityRevisionSetInput>
+  readonly where: ActivityRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -827,6 +831,25 @@ export type ActivityStddevSampOrderBy = {
   readonly cost_cents?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "activity" */
+export type ActivityStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ActivityStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ActivityStreamCursorValueInput = {
+  readonly client_id?: Maybe<Scalars["uuid"]>
+  readonly cost_cents?: Maybe<Scalars["Int"]>
+  readonly details?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly name?: Maybe<Scalars["String"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+}
+
 /** aggregate sum on columns */
 export type ActivitySumFields = {
   readonly __typename?: "activity_sum_fields"
@@ -854,6 +877,14 @@ export enum ActivityUpdateColumn {
   Name = "name",
   /** column name */
   RealtyId = "realty_id",
+}
+
+export type ActivityUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<ActivityIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ActivitySetInput>
+  readonly where: ActivityBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -889,12 +920,7 @@ export type ActivityVarianceOrderBy = {
   readonly cost_cents?: Maybe<OrderBy>
 }
 
-/**
- * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "booking"
- */
+/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type Booking = {
   readonly __typename?: "booking"
   /** An array relationship */
@@ -927,12 +953,7 @@ export type Booking = {
   readonly status?: Maybe<Scalars["String"]>
 }
 
-/**
- * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "booking"
- */
+/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type BookingBookingRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -941,12 +962,7 @@ export type BookingBookingRevisionsArgs = {
   where?: Maybe<BookingRevisionBoolExp>
 }
 
-/**
- * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "booking"
- */
+/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type BookingBookingRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -955,12 +971,7 @@ export type BookingBookingRevisionsAggregateArgs = {
   where?: Maybe<BookingRevisionBoolExp>
 }
 
-/**
- * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "booking"
- */
+/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type BookingInvoiceBookingsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -969,12 +980,7 @@ export type BookingInvoiceBookingsArgs = {
   where?: Maybe<InvoiceBookingBoolExp>
 }
 
-/**
- * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "booking"
- */
+/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type BookingInvoiceBookingsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -983,12 +989,7 @@ export type BookingInvoiceBookingsAggregateArgs = {
   where?: Maybe<InvoiceBookingBoolExp>
 }
 
-/**
- * bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "booking"
- */
+/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type BookingNamedFeesArgs = {
   path?: Maybe<Scalars["String"]>
 }
@@ -1045,7 +1046,7 @@ export type BookingAppendInput = {
 /** input type for inserting array relation for remote table "booking" */
 export type BookingArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingOnConflict>
 }
 
@@ -1094,9 +1095,9 @@ export type BookingBoolExp = {
 
 /** unique or primary key constraints on table "booking" */
 export enum BookingConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   BookingPkey = "booking_pkey",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_lead_id", "realty_id" */
   BookingRealtyIdHostfullyLeadIdKey = "booking_realty_id_hostfully_lead_id_key",
 }
 
@@ -1228,11 +1229,11 @@ export type BookingMutationResponse = {
 /** input type for inserting object relation for remote table "booking" */
 export type BookingObjRelInsertInput = {
   readonly data: BookingInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingOnConflict>
 }
 
-/** on conflict condition type for table "booking" */
+/** on_conflict condition type for table "booking" */
 export type BookingOnConflict = {
   readonly constraint: BookingConstraint
   readonly update_columns?: ReadonlyArray<BookingUpdateColumn>
@@ -1358,7 +1359,7 @@ export type BookingRevisionAppendInput = {
 /** input type for inserting array relation for remote table "booking_revision" */
 export type BookingRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingRevisionOnConflict>
 }
 
@@ -1410,7 +1411,7 @@ export type BookingRevisionBoolExp = {
 
 /** unique or primary key constraints on table "booking_revision" */
 export enum BookingRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   BookingRevisionPkey = "booking_revision_pkey",
 }
 
@@ -1552,11 +1553,11 @@ export type BookingRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "booking_revision" */
 export type BookingRevisionObjRelInsertInput = {
   readonly data: BookingRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingRevisionOnConflict>
 }
 
-/** on conflict condition type for table "booking_revision" */
+/** on_conflict condition type for table "booking_revision" */
 export type BookingRevisionOnConflict = {
   readonly constraint: BookingRevisionConstraint
   readonly update_columns?: ReadonlyArray<BookingRevisionUpdateColumn>
@@ -1711,6 +1712,34 @@ export type BookingRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "booking_revision" */
+export type BookingRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: BookingRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type BookingRevisionStreamCursorValueInput = {
+  readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  readonly guest_first_name?: Maybe<Scalars["String"]>
+  readonly guest_last_name?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly named_fees?: Maybe<Scalars["jsonb"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly revenue_cents?: Maybe<Scalars["Int"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly start_ts?: Maybe<Scalars["timestamptz"]>
+  readonly status?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type BookingRevisionSumFields = {
   readonly __typename?: "booking_revision_sum_fields"
@@ -1764,6 +1793,24 @@ export enum BookingRevisionUpdateColumn {
   StartTs = "start_ts",
   /** column name */
   Status = "status",
+}
+
+export type BookingRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<BookingRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<BookingRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<BookingRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<BookingRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<BookingRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<BookingRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<BookingRevisionSetInput>
+  readonly where: BookingRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -1924,6 +1971,32 @@ export type BookingStddevSampOrderBy = {
   readonly revenue_cents?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "booking" */
+export type BookingStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: BookingStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type BookingStreamCursorValueInput = {
+  readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  readonly guest_first_name?: Maybe<Scalars["String"]>
+  readonly guest_last_name?: Maybe<Scalars["String"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_revision?: Maybe<Scalars["Int"]>
+  readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly named_fees?: Maybe<Scalars["jsonb"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly revenue_cents?: Maybe<Scalars["Int"]>
+  readonly start_ts?: Maybe<Scalars["timestamptz"]>
+  readonly status?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type BookingSumFields = {
   readonly __typename?: "booking_sum_fields"
@@ -1973,12 +2046,25 @@ export enum BookingUpdateColumn {
   Status = "status",
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+export type BookingUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<BookingAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<BookingDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<BookingDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<BookingDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<BookingIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<BookingPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<BookingSetInput>
+  readonly where: BookingBoolExp
+}
+
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuation = {
   readonly __typename?: "booking_valuation"
   /** An array relationship */
@@ -2005,12 +2091,7 @@ export type BookingValuation = {
   readonly vendor: Scalars["String"]
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuationBookingValuationRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingValuationRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2019,12 +2100,7 @@ export type BookingValuationBookingValuationRevisionsArgs = {
   where?: Maybe<BookingValuationRevisionBoolExp>
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuationBookingValuationRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingValuationRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2033,12 +2109,7 @@ export type BookingValuationBookingValuationRevisionsAggregateArgs = {
   where?: Maybe<BookingValuationRevisionBoolExp>
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuationInvoiceBookingsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2047,12 +2118,7 @@ export type BookingValuationInvoiceBookingsArgs = {
   where?: Maybe<InvoiceBookingBoolExp>
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuationInvoiceBookingsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2061,22 +2127,12 @@ export type BookingValuationInvoiceBookingsAggregateArgs = {
   where?: Maybe<InvoiceBookingBoolExp>
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuationNamedFeeFormulasArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong.
- *
- *
- * columns and relationships of "booking_valuation"
- */
+/** formulas for booking valuation, which can be applied to any number of bookings. I'm envisioning this table as append-only but I've included a _revision table in case I'm wrong. */
 export type BookingValuationNetIncomeFormulaArgs = {
   path?: Maybe<Scalars["String"]>
 }
@@ -2120,7 +2176,7 @@ export type BookingValuationAppendInput = {
 /** input type for inserting array relation for remote table "booking_valuation" */
 export type BookingValuationArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingValuationInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingValuationOnConflict>
 }
 
@@ -2144,9 +2200,9 @@ export type BookingValuationBoolExp = {
 
 /** unique or primary key constraints on table "booking_valuation" */
 export enum BookingValuationConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "is_default", "kooptian_id" */
   BookingValuationKooptianIdIsDefaultIdx = "booking_valuation_kooptian_id_is_default_idx",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   BookingValuationPkey = "booking_valuation_pkey",
 }
 
@@ -2235,11 +2291,11 @@ export type BookingValuationMutationResponse = {
 /** input type for inserting object relation for remote table "booking_valuation" */
 export type BookingValuationObjRelInsertInput = {
   readonly data: BookingValuationInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingValuationOnConflict>
 }
 
-/** on conflict condition type for table "booking_valuation" */
+/** on_conflict condition type for table "booking_valuation" */
 export type BookingValuationOnConflict = {
   readonly constraint: BookingValuationConstraint
   readonly update_columns?: ReadonlyArray<BookingValuationUpdateColumn>
@@ -2356,7 +2412,7 @@ export type BookingValuationRevisionAppendInput = {
 /** input type for inserting array relation for remote table "booking_valuation_revision" */
 export type BookingValuationRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingValuationRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingValuationRevisionOnConflict>
 }
 
@@ -2392,7 +2448,7 @@ export type BookingValuationRevisionBoolExp = {
 
 /** unique or primary key constraints on table "booking_valuation_revision" */
 export enum BookingValuationRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   BookingValuationRevisionPkey = "booking_valuation_revision_pkey",
 }
 
@@ -2485,11 +2541,11 @@ export type BookingValuationRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "booking_valuation_revision" */
 export type BookingValuationRevisionObjRelInsertInput = {
   readonly data: BookingValuationRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<BookingValuationRevisionOnConflict>
 }
 
-/** on conflict condition type for table "booking_valuation_revision" */
+/** on_conflict condition type for table "booking_valuation_revision" */
 export type BookingValuationRevisionOnConflict = {
   readonly constraint: BookingValuationRevisionConstraint
   readonly update_columns?: ReadonlyArray<BookingValuationRevisionUpdateColumn>
@@ -2595,6 +2651,28 @@ export type BookingValuationRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "booking_valuation_revision" */
+export type BookingValuationRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: BookingValuationRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type BookingValuationRevisionStreamCursorValueInput = {
+  readonly field_names?: Maybe<Scalars["_text"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly isPlaceholder?: Maybe<Scalars["Boolean"]>
+  readonly is_default?: Maybe<Scalars["Boolean"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly named_fee_formulas?: Maybe<Scalars["jsonb"]>
+  readonly net_income_formula?: Maybe<Scalars["jsonb"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type BookingValuationRevisionSumFields = {
   readonly __typename?: "booking_valuation_revision_sum_fields"
@@ -2628,6 +2706,24 @@ export enum BookingValuationRevisionUpdateColumn {
   RevisionTs = "revision_ts",
   /** column name */
   Vendor = "vendor",
+}
+
+export type BookingValuationRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<BookingValuationRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<BookingValuationRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<BookingValuationRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<BookingValuationRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<BookingValuationRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<BookingValuationRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<BookingValuationRevisionSetInput>
+  readonly where: BookingValuationRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -2699,6 +2795,30 @@ export type BookingValuationSetInput = {
   readonly vendor?: Maybe<Scalars["String"]>
 }
 
+/** Streaming cursor of the table "booking_valuation" */
+export type BookingValuationStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: BookingValuationStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type BookingValuationStreamCursorValueInput = {
+  /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
+  readonly field_names?: Maybe<Scalars["_text"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  /** When true, indicates that all of this booking valuation's fields should be completely ignored and the default booking valuation's fields should be used instead. This happens when a user first edits a booking (causing a custom valuation to be created) and then decides to reset their changes. For ease of front-end implementation we let the valuation that was reset continue to exist, but if for example the Kooptian changes the valuation for the client (or for the invoice), those changes should be applied to this valuation. Logically, at least. */
+  readonly isPlaceholder?: Maybe<Scalars["Boolean"]>
+  readonly is_default?: Maybe<Scalars["Boolean"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  /** a collection of named formulas for the fees, which may be displayed as line items */
+  readonly named_fee_formulas?: Maybe<Scalars["jsonb"]>
+  /** the complete formula for calculating net income, meaning both revenue and fees */
+  readonly net_income_formula?: Maybe<Scalars["jsonb"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+}
+
 /** update columns of table "booking_valuation" */
 export enum BookingValuationUpdateColumn {
   /** column name */
@@ -2717,6 +2837,22 @@ export enum BookingValuationUpdateColumn {
   NetIncomeFormula = "net_income_formula",
   /** column name */
   Vendor = "vendor",
+}
+
+export type BookingValuationUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<BookingValuationAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<BookingValuationDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<BookingValuationDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<BookingValuationDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<BookingValuationPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<BookingValuationSetInput>
+  readonly where: BookingValuationBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -2770,12 +2906,7 @@ export type BookingVarianceOrderBy = {
   readonly revenue_cents?: Maybe<OrderBy>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type Client = {
   readonly __typename?: "client"
   /** An array relationship */
@@ -2819,12 +2950,7 @@ export type Client = {
   readonly realties_aggregate: RealtyAggregate
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientActivitiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2833,12 +2959,7 @@ export type ClientActivitiesArgs = {
   where?: Maybe<ActivityBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientActivitiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2847,12 +2968,7 @@ export type ClientActivitiesAggregateArgs = {
   where?: Maybe<ActivityBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientClientRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2861,12 +2977,7 @@ export type ClientClientRevisionsArgs = {
   where?: Maybe<ClientRevisionBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientClientRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2875,12 +2986,7 @@ export type ClientClientRevisionsAggregateArgs = {
   where?: Maybe<ClientRevisionBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientInvoicesArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2889,12 +2995,7 @@ export type ClientInvoicesArgs = {
   where?: Maybe<InvoiceBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientInvoicesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2903,22 +3004,12 @@ export type ClientInvoicesAggregateArgs = {
   where?: Maybe<InvoiceBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientPrefsArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientRealtiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2927,12 +3018,7 @@ export type ClientRealtiesArgs = {
   where?: Maybe<RealtyBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientRealtiesByCustomClientIdArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2941,12 +3027,7 @@ export type ClientRealtiesByCustomClientIdArgs = {
   where?: Maybe<RealtyBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientRealtiesByCustomClientIdAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -2955,12 +3036,7 @@ export type ClientRealtiesByCustomClientIdAggregateArgs = {
   where?: Maybe<RealtyBoolExp>
 }
 
-/**
- * clients of a Kooptian
- *
- *
- * columns and relationships of "client"
- */
+/** clients of a Kooptian */
 export type ClientRealtiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -3021,7 +3097,7 @@ export type ClientAppendInput = {
 /** input type for inserting array relation for remote table "client" */
 export type ClientArrRelInsertInput = {
   readonly data: ReadonlyArray<ClientInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ClientOnConflict>
 }
 
@@ -3067,7 +3143,7 @@ export type ClientBoolExp = {
 
 /** unique or primary key constraints on table "client" */
 export enum ClientConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   ClientPkey = "client_pkey",
 }
 
@@ -3195,11 +3271,11 @@ export type ClientMutationResponse = {
 /** input type for inserting object relation for remote table "client" */
 export type ClientObjRelInsertInput = {
   readonly data: ClientInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ClientOnConflict>
 }
 
-/** on conflict condition type for table "client" */
+/** on_conflict condition type for table "client" */
 export type ClientOnConflict = {
   readonly constraint: ClientConstraint
   readonly update_columns?: ReadonlyArray<ClientUpdateColumn>
@@ -3368,7 +3444,7 @@ export type ClientRevisionAppendInput = {
 /** input type for inserting array relation for remote table "client_revision" */
 export type ClientRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<ClientRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ClientRevisionOnConflict>
 }
 
@@ -3416,7 +3492,7 @@ export type ClientRevisionBoolExp = {
 
 /** unique or primary key constraints on table "client_revision" */
 export enum ClientRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   ClientRevisionPkey = "client_revision_pkey",
 }
 
@@ -3548,11 +3624,11 @@ export type ClientRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "client_revision" */
 export type ClientRevisionObjRelInsertInput = {
   readonly data: ClientRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ClientRevisionOnConflict>
 }
 
-/** on conflict condition type for table "client_revision" */
+/** on_conflict condition type for table "client_revision" */
 export type ClientRevisionOnConflict = {
   readonly constraint: ClientRevisionConstraint
   readonly update_columns?: ReadonlyArray<ClientRevisionUpdateColumn>
@@ -3689,6 +3765,32 @@ export type ClientRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "client_revision" */
+export type ClientRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ClientRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ClientRevisionStreamCursorValueInput = {
+  readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly email?: Maybe<Scalars["String"]>
+  readonly first_name?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly last_name?: Maybe<Scalars["String"]>
+  readonly mailing_address?: Maybe<Scalars["String"]>
+  readonly management_rate?: Maybe<Scalars["numeric"]>
+  readonly phone_number?: Maybe<Scalars["String"]>
+  readonly prefs?: Maybe<Scalars["jsonb"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type ClientRevisionSumFields = {
   readonly __typename?: "client_revision_sum_fields"
@@ -3734,6 +3836,24 @@ export enum ClientRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type ClientRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<ClientRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<ClientRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<ClientRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<ClientRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<ClientRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<ClientRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ClientRevisionSetInput>
+  readonly where: ClientRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -3865,6 +3985,31 @@ export type ClientStddevSampOrderBy = {
   readonly management_rate?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "client" */
+export type ClientStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ClientStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ClientStreamCursorValueInput = {
+  readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly email?: Maybe<Scalars["String"]>
+  readonly first_name?: Maybe<Scalars["String"]>
+  /** We should also have hostfully_revision here but it may not be necessary just yet. */
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly last_name?: Maybe<Scalars["String"]>
+  readonly mailing_address?: Maybe<Scalars["String"]>
+  readonly management_rate?: Maybe<Scalars["numeric"]>
+  readonly phone_number?: Maybe<Scalars["String"]>
+  readonly prefs?: Maybe<Scalars["jsonb"]>
+}
+
 /** aggregate sum on columns */
 export type ClientSumFields = {
   readonly __typename?: "client_sum_fields"
@@ -3906,6 +4051,24 @@ export enum ClientUpdateColumn {
   Prefs = "prefs",
 }
 
+export type ClientUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<ClientAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<ClientDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<ClientDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<ClientDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<ClientIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<ClientPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ClientSetInput>
+  readonly where: ClientBoolExp
+}
+
 /** aggregate var_pop on columns */
 export type ClientVarPopFields = {
   readonly __typename?: "client_var_pop_fields"
@@ -3945,12 +4108,15 @@ export type ClientVarianceOrderBy = {
   readonly management_rate?: Maybe<OrderBy>
 }
 
-/**
- * Event reporting for debug purposes, metrics, health checks, and potentially product research.
- *
- *
- * columns and relationships of "event"
- */
+/** ordering argument of a cursor */
+export enum CursorOrdering {
+  /** ascending ordering of the cursor */
+  Asc = "ASC",
+  /** descending ordering of the cursor */
+  Desc = "DESC",
+}
+
+/** Event reporting for debug purposes, metrics, health checks, and potentially product research. */
 export type Event = {
   readonly __typename?: "event"
   readonly detail: Scalars["jsonb"]
@@ -3967,12 +4133,7 @@ export type Event = {
   readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
-/**
- * Event reporting for debug purposes, metrics, health checks, and potentially product research.
- *
- *
- * columns and relationships of "event"
- */
+/** Event reporting for debug purposes, metrics, health checks, and potentially product research. */
 export type EventDetailArgs = {
   path?: Maybe<Scalars["String"]>
 }
@@ -4029,7 +4190,7 @@ export type EventAppendInput = {
 /** input type for inserting array relation for remote table "event" */
 export type EventArrRelInsertInput = {
   readonly data: ReadonlyArray<EventInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<EventOnConflict>
 }
 
@@ -4065,7 +4226,7 @@ export type EventBoolExp = {
 
 /** unique or primary key constraints on table "event" */
 export enum EventConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   KooptianEventPkey = "kooptian_event_pkey",
 }
 
@@ -4168,7 +4329,7 @@ export type EventMutationResponse = {
   readonly returning: ReadonlyArray<Event>
 }
 
-/** on conflict condition type for table "event" */
+/** on_conflict condition type for table "event" */
 export type EventOnConflict = {
   readonly constraint: EventConstraint
   readonly update_columns?: ReadonlyArray<EventUpdateColumn>
@@ -4274,6 +4435,28 @@ export type EventStddevSampOrderBy = {
   readonly severity?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "event" */
+export type EventStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: EventStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type EventStreamCursorValueInput = {
+  readonly detail?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly service?: Maybe<Scalars["String"]>
+  /** 0 = benign, 3 = critical */
+  readonly severity?: Maybe<Scalars["Int"]>
+  readonly topic?: Maybe<Scalars["String"]>
+  readonly when_observed?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  readonly when_reported?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type EventSumFields = {
   readonly __typename?: "event_sum_fields"
@@ -4307,6 +4490,24 @@ export enum EventUpdateColumn {
   WhenPersisted = "when_persisted",
   /** column name */
   WhenReported = "when_reported",
+}
+
+export type EventUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<EventAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<EventDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<EventDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<EventDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<EventIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<EventPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<EventSetInput>
+  readonly where: EventBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -4348,12 +4549,7 @@ export type EventVarianceOrderBy = {
   readonly severity?: Maybe<OrderBy>
 }
 
-/**
- * booking date info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_lead"
- */
+/** booking date info imported from hostfully */
 export type HostfullyBookingLead = {
   readonly __typename?: "hostfully_booking_lead"
   readonly blob: Scalars["jsonb"]
@@ -4370,22 +4566,12 @@ export type HostfullyBookingLead = {
   readonly status?: Maybe<Scalars["String"]>
 }
 
-/**
- * booking date info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_lead"
- */
+/** booking date info imported from hostfully */
 export type HostfullyBookingLeadBlobArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * booking date info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_lead"
- */
+/** booking date info imported from hostfully */
 export type HostfullyBookingLeadBookingsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -4394,12 +4580,7 @@ export type HostfullyBookingLeadBookingsArgs = {
   where?: Maybe<BookingBoolExp>
 }
 
-/**
- * booking date info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_lead"
- */
+/** booking date info imported from hostfully */
 export type HostfullyBookingLeadBookingsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -4451,9 +4632,9 @@ export type HostfullyBookingLeadBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_booking_lead" */
 export enum HostfullyBookingLeadConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id" */
   HostfullyBookingLeadHostfullyIdKey = "hostfully_booking_lead_hostfully_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id" */
   HostfullyBookingLeadPkey = "hostfully_booking_lead_pkey",
 }
 
@@ -4516,11 +4697,11 @@ export type HostfullyBookingLeadMutationResponse = {
 /** input type for inserting object relation for remote table "hostfully_booking_lead" */
 export type HostfullyBookingLeadObjRelInsertInput = {
   readonly data: HostfullyBookingLeadInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<HostfullyBookingLeadOnConflict>
 }
 
-/** on conflict condition type for table "hostfully_booking_lead" */
+/** on_conflict condition type for table "hostfully_booking_lead" */
 export type HostfullyBookingLeadOnConflict = {
   readonly constraint: HostfullyBookingLeadConstraint
   readonly update_columns?: ReadonlyArray<HostfullyBookingLeadUpdateColumn>
@@ -4647,7 +4828,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_booking_lead_revision" */
 export enum HostfullyBookingLeadRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id", "revision" */
   HostfullyBookingLeadRevisionPkey = "hostfully_booking_lead_revision_pkey",
 }
 
@@ -4720,11 +4901,11 @@ export type HostfullyBookingLeadRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionObjRelInsertInput = {
   readonly data: HostfullyBookingLeadRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<HostfullyBookingLeadRevisionOnConflict>
 }
 
-/** on conflict condition type for table "hostfully_booking_lead_revision" */
+/** on_conflict condition type for table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionOnConflict = {
   readonly constraint: HostfullyBookingLeadRevisionConstraint
   readonly update_columns?: ReadonlyArray<HostfullyBookingLeadRevisionUpdateColumn>
@@ -4805,6 +4986,26 @@ export type HostfullyBookingLeadRevisionStddevSampFields = {
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "hostfully_booking_lead_revision" */
+export type HostfullyBookingLeadRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyBookingLeadRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyBookingLeadRevisionStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly guest_first_name?: Maybe<Scalars["String"]>
+  readonly guest_last_name?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly status?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type HostfullyBookingLeadRevisionSumFields = {
   readonly __typename?: "hostfully_booking_lead_revision_sum_fields"
@@ -4829,6 +5030,24 @@ export enum HostfullyBookingLeadRevisionUpdateColumn {
   RevisionTs = "revision_ts",
   /** column name */
   Status = "status",
+}
+
+export type HostfullyBookingLeadRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyBookingLeadRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyBookingLeadRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyBookingLeadRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyBookingLeadRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<HostfullyBookingLeadRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyBookingLeadRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyBookingLeadRevisionSetInput>
+  readonly where: HostfullyBookingLeadRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -4875,6 +5094,24 @@ export type HostfullyBookingLeadSetInput = {
   readonly status?: Maybe<Scalars["String"]>
 }
 
+/** Streaming cursor of the table "hostfully_booking_lead" */
+export type HostfullyBookingLeadStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyBookingLeadStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyBookingLeadStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly guest_first_name?: Maybe<Scalars["String"]>
+  readonly guest_last_name?: Maybe<Scalars["String"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly status?: Maybe<Scalars["String"]>
+}
+
 /** update columns of table "hostfully_booking_lead" */
 export enum HostfullyBookingLeadUpdateColumn {
   /** column name */
@@ -4891,12 +5128,23 @@ export enum HostfullyBookingLeadUpdateColumn {
   Status = "status",
 }
 
-/**
- * booking payment info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_order"
- */
+export type HostfullyBookingLeadUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyBookingLeadAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyBookingLeadDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyBookingLeadDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyBookingLeadDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyBookingLeadPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyBookingLeadSetInput>
+  readonly where: HostfullyBookingLeadBoolExp
+}
+
+/** booking payment info imported from hostfully */
 export type HostfullyBookingOrder = {
   readonly __typename?: "hostfully_booking_order"
   readonly blob: Scalars["jsonb"]
@@ -4913,22 +5161,12 @@ export type HostfullyBookingOrder = {
   readonly import_ts: Scalars["timestamptz"]
 }
 
-/**
- * booking payment info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_order"
- */
+/** booking payment info imported from hostfully */
 export type HostfullyBookingOrderBlobArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * booking payment info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_order"
- */
+/** booking payment info imported from hostfully */
 export type HostfullyBookingOrderBookingsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -4937,12 +5175,7 @@ export type HostfullyBookingOrderBookingsArgs = {
   where?: Maybe<BookingBoolExp>
 }
 
-/**
- * booking payment info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_booking_order"
- */
+/** booking payment info imported from hostfully */
 export type HostfullyBookingOrderBookingsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -4992,11 +5225,11 @@ export type HostfullyBookingOrderBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_booking_order" */
 export enum HostfullyBookingOrderConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id" */
   HostfullyBookingOrderHostfullyIdKey = "hostfully_booking_order_hostfully_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_lead_id" */
   HostfullyBookingOrderHostfullyLeadIdKey = "hostfully_booking_order_hostfully_lead_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_lead_id" */
   HostfullyBookingOrderPkey = "hostfully_booking_order_pkey",
 }
 
@@ -5059,11 +5292,11 @@ export type HostfullyBookingOrderMutationResponse = {
 /** input type for inserting object relation for remote table "hostfully_booking_order" */
 export type HostfullyBookingOrderObjRelInsertInput = {
   readonly data: HostfullyBookingOrderInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<HostfullyBookingOrderOnConflict>
 }
 
-/** on conflict condition type for table "hostfully_booking_order" */
+/** on_conflict condition type for table "hostfully_booking_order" */
 export type HostfullyBookingOrderOnConflict = {
   readonly constraint: HostfullyBookingOrderConstraint
   readonly update_columns?: ReadonlyArray<HostfullyBookingOrderUpdateColumn>
@@ -5185,7 +5418,7 @@ export type HostfullyBookingOrderRevisionBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_booking_order_revision" */
 export enum HostfullyBookingOrderRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "hostfully_lead_id" */
   HostfullyBookingOrderRevisionPkey = "hostfully_booking_order_revision_pkey",
 }
 
@@ -5252,11 +5485,11 @@ export type HostfullyBookingOrderRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionObjRelInsertInput = {
   readonly data: HostfullyBookingOrderRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<HostfullyBookingOrderRevisionOnConflict>
 }
 
-/** on conflict condition type for table "hostfully_booking_order_revision" */
+/** on_conflict condition type for table "hostfully_booking_order_revision" */
 export type HostfullyBookingOrderRevisionOnConflict = {
   readonly constraint: HostfullyBookingOrderRevisionConstraint
   readonly update_columns?: ReadonlyArray<HostfullyBookingOrderRevisionUpdateColumn>
@@ -5329,6 +5562,24 @@ export type HostfullyBookingOrderRevisionStddevSampFields = {
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "hostfully_booking_order_revision" */
+export type HostfullyBookingOrderRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyBookingOrderRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyBookingOrderRevisionStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type HostfullyBookingOrderRevisionSumFields = {
   readonly __typename?: "hostfully_booking_order_revision_sum_fields"
@@ -5349,6 +5600,24 @@ export enum HostfullyBookingOrderRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type HostfullyBookingOrderRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyBookingOrderRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyBookingOrderRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyBookingOrderRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyBookingOrderRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<HostfullyBookingOrderRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyBookingOrderRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyBookingOrderRevisionSetInput>
+  readonly where: HostfullyBookingOrderRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -5391,6 +5660,24 @@ export type HostfullyBookingOrderSetInput = {
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
+/** Streaming cursor of the table "hostfully_booking_order" */
+export type HostfullyBookingOrderStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyBookingOrderStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyBookingOrderStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  /** this field can be null because Hostfully didn't start giving these entities IDs until November 2019 */
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  /** every single order corresponds uniquely to a single lead. To everyone outside Hostfully, an order and a lead are conceptually the same thing. Inside of Hostfully, orders are where booking financial info goes and leads are where booking date info goes. */
+  readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** update columns of table "hostfully_booking_order" */
 export enum HostfullyBookingOrderUpdateColumn {
   /** column name */
@@ -5403,12 +5690,23 @@ export enum HostfullyBookingOrderUpdateColumn {
   ImportTs = "import_ts",
 }
 
-/**
- * client info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_client"
- */
+export type HostfullyBookingOrderUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyBookingOrderAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyBookingOrderDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyBookingOrderDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyBookingOrderDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyBookingOrderPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyBookingOrderSetInput>
+  readonly where: HostfullyBookingOrderBoolExp
+}
+
+/** client info imported from hostfully */
 export type HostfullyClient = {
   readonly __typename?: "hostfully_client"
   readonly blob: Scalars["jsonb"]
@@ -5420,22 +5718,12 @@ export type HostfullyClient = {
   readonly import_ts: Scalars["timestamptz"]
 }
 
-/**
- * client info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_client"
- */
+/** client info imported from hostfully */
 export type HostfullyClientBlobArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * client info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_client"
- */
+/** client info imported from hostfully */
 export type HostfullyClientClientsArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -5444,12 +5732,7 @@ export type HostfullyClientClientsArgs = {
   where?: Maybe<ClientBoolExp>
 }
 
-/**
- * client info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_client"
- */
+/** client info imported from hostfully */
 export type HostfullyClientClientsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -5497,7 +5780,7 @@ export type HostfullyClientBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_client" */
 export enum HostfullyClientConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id" */
   HostfullyClientPkey = "hostfully_client_pkey",
 }
 
@@ -5550,11 +5833,11 @@ export type HostfullyClientMutationResponse = {
 /** input type for inserting object relation for remote table "hostfully_client" */
 export type HostfullyClientObjRelInsertInput = {
   readonly data: HostfullyClientInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<HostfullyClientOnConflict>
 }
 
-/** on conflict condition type for table "hostfully_client" */
+/** on_conflict condition type for table "hostfully_client" */
 export type HostfullyClientOnConflict = {
   readonly constraint: HostfullyClientConstraint
   readonly update_columns?: ReadonlyArray<HostfullyClientUpdateColumn>
@@ -5648,7 +5931,7 @@ export type HostfullyClientRevisionBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_client_revision" */
 export enum HostfullyClientRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id", "revision" */
   HostfullyClientRevisionPkey = "hostfully_client_revision_pkey",
 }
 
@@ -5708,7 +5991,7 @@ export type HostfullyClientRevisionMutationResponse = {
   readonly returning: ReadonlyArray<HostfullyClientRevision>
 }
 
-/** on conflict condition type for table "hostfully_client_revision" */
+/** on_conflict condition type for table "hostfully_client_revision" */
 export type HostfullyClientRevisionOnConflict = {
   readonly constraint: HostfullyClientRevisionConstraint
   readonly update_columns?: ReadonlyArray<HostfullyClientRevisionUpdateColumn>
@@ -5776,6 +6059,23 @@ export type HostfullyClientRevisionStddevSampFields = {
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "hostfully_client_revision" */
+export type HostfullyClientRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyClientRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyClientRevisionStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type HostfullyClientRevisionSumFields = {
   readonly __typename?: "hostfully_client_revision_sum_fields"
@@ -5794,6 +6094,24 @@ export enum HostfullyClientRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type HostfullyClientRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyClientRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyClientRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyClientRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyClientRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<HostfullyClientRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyClientRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyClientRevisionSetInput>
+  readonly where: HostfullyClientRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -5831,6 +6149,21 @@ export type HostfullyClientSetInput = {
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
+/** Streaming cursor of the table "hostfully_client" */
+export type HostfullyClientStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyClientStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyClientStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** update columns of table "hostfully_client" */
 export enum HostfullyClientUpdateColumn {
   /** column name */
@@ -5841,12 +6174,23 @@ export enum HostfullyClientUpdateColumn {
   ImportTs = "import_ts",
 }
 
-/**
- * realty info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_realty"
- */
+export type HostfullyClientUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyClientAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyClientDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyClientDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyClientDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyClientPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyClientSetInput>
+  readonly where: HostfullyClientBoolExp
+}
+
+/** realty info imported from hostfully */
 export type HostfullyRealty = {
   readonly __typename?: "hostfully_realty"
   readonly blob: Scalars["jsonb"]
@@ -5858,22 +6202,12 @@ export type HostfullyRealty = {
   readonly realties_aggregate: RealtyAggregate
 }
 
-/**
- * realty info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_realty"
- */
+/** realty info imported from hostfully */
 export type HostfullyRealtyBlobArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * realty info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_realty"
- */
+/** realty info imported from hostfully */
 export type HostfullyRealtyRealtiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -5882,12 +6216,7 @@ export type HostfullyRealtyRealtiesArgs = {
   where?: Maybe<RealtyBoolExp>
 }
 
-/**
- * realty info imported from hostfully
- *
- *
- * columns and relationships of "hostfully_realty"
- */
+/** realty info imported from hostfully */
 export type HostfullyRealtyRealtiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -5935,9 +6264,9 @@ export type HostfullyRealtyBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_realty" */
 export enum HostfullyRealtyConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id" */
   HostfullyRealtyHostfullyIdKey = "hostfully_realty_hostfully_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id" */
   HostfullyRealtyPkey = "hostfully_realty_pkey",
 }
 
@@ -5987,7 +6316,7 @@ export type HostfullyRealtyMutationResponse = {
   readonly returning: ReadonlyArray<HostfullyRealty>
 }
 
-/** on conflict condition type for table "hostfully_realty" */
+/** on_conflict condition type for table "hostfully_realty" */
 export type HostfullyRealtyOnConflict = {
   readonly constraint: HostfullyRealtyConstraint
   readonly update_columns?: ReadonlyArray<HostfullyRealtyUpdateColumn>
@@ -6081,7 +6410,7 @@ export type HostfullyRealtyRevisionBoolExp = {
 
 /** unique or primary key constraints on table "hostfully_realty_revision" */
 export enum HostfullyRealtyRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "hostfully_id", "revision" */
   HostfullyRealtyRevisionPkey = "hostfully_realty_revision_pkey",
 }
 
@@ -6141,7 +6470,7 @@ export type HostfullyRealtyRevisionMutationResponse = {
   readonly returning: ReadonlyArray<HostfullyRealtyRevision>
 }
 
-/** on conflict condition type for table "hostfully_realty_revision" */
+/** on_conflict condition type for table "hostfully_realty_revision" */
 export type HostfullyRealtyRevisionOnConflict = {
   readonly constraint: HostfullyRealtyRevisionConstraint
   readonly update_columns?: ReadonlyArray<HostfullyRealtyRevisionUpdateColumn>
@@ -6209,6 +6538,23 @@ export type HostfullyRealtyRevisionStddevSampFields = {
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "hostfully_realty_revision" */
+export type HostfullyRealtyRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyRealtyRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyRealtyRevisionStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type HostfullyRealtyRevisionSumFields = {
   readonly __typename?: "hostfully_realty_revision_sum_fields"
@@ -6227,6 +6573,24 @@ export enum HostfullyRealtyRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type HostfullyRealtyRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyRealtyRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyRealtyRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyRealtyRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyRealtyRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<HostfullyRealtyRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyRealtyRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyRealtyRevisionSetInput>
+  readonly where: HostfullyRealtyRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -6264,6 +6628,21 @@ export type HostfullyRealtySetInput = {
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
 }
 
+/** Streaming cursor of the table "hostfully_realty" */
+export type HostfullyRealtyStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: HostfullyRealtyStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type HostfullyRealtyStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly import_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** update columns of table "hostfully_realty" */
 export enum HostfullyRealtyUpdateColumn {
   /** column name */
@@ -6274,12 +6653,23 @@ export enum HostfullyRealtyUpdateColumn {
   ImportTs = "import_ts",
 }
 
-/**
- * Tracks how many refreshes have been run in a certain time frame. The time frame is defined by Jooptick Ignite. Not accessible to the frontend.
- *
- *
- * columns and relationships of "import_refresh_history"
- */
+export type HostfullyRealtyUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<HostfullyRealtyAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<HostfullyRealtyDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<HostfullyRealtyDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<HostfullyRealtyDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<HostfullyRealtyPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<HostfullyRealtySetInput>
+  readonly where: HostfullyRealtyBoolExp
+}
+
+/** Tracks how many refreshes have been run in a certain time frame. The time frame is defined by Jooptick Ignite. Not accessible to the frontend. */
 export type ImportRefreshHistory = {
   readonly __typename?: "import_refresh_history"
   /** An object relationship */
@@ -6325,7 +6715,7 @@ export type ImportRefreshHistoryBoolExp = {
 
 /** unique or primary key constraints on table "import_refresh_history" */
 export enum ImportRefreshHistoryConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "vendor_key", "vendor", "kooptian_id" */
   ImportRefreshHistoryPkey = "import_refresh_history_pkey",
 }
 
@@ -6363,7 +6753,7 @@ export type ImportRefreshHistoryMutationResponse = {
   readonly returning: ReadonlyArray<ImportRefreshHistory>
 }
 
-/** on conflict condition type for table "import_refresh_history" */
+/** on_conflict condition type for table "import_refresh_history" */
 export type ImportRefreshHistoryOnConflict = {
   readonly constraint: ImportRefreshHistoryConstraint
   readonly update_columns?: ReadonlyArray<ImportRefreshHistoryUpdateColumn>
@@ -6406,6 +6796,22 @@ export type ImportRefreshHistorySetInput = {
   readonly when_acknowledged_cumulative?: Maybe<Scalars["_int8"]>
 }
 
+/** Streaming cursor of the table "import_refresh_history" */
+export type ImportRefreshHistoryStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ImportRefreshHistoryStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ImportRefreshHistoryStreamCursorValueInput = {
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_acknowledged_cumulative?: Maybe<Scalars["_int8"]>
+}
+
 /** update columns of table "import_refresh_history" */
 export enum ImportRefreshHistoryUpdateColumn {
   /** column name */
@@ -6418,12 +6824,13 @@ export enum ImportRefreshHistoryUpdateColumn {
   WhenAcknowledgedCumulative = "when_acknowledged_cumulative",
 }
 
-/**
- * One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. It also enforces that only one refresh request exists at a time for each API key. The frontend can only create and delete requests and can specify only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian is *not* permitted by Hasura to delete a request if the backend hasn't yet marked it as terminated.
- *
- *
- * columns and relationships of "import_refresh_request"
- */
+export type ImportRefreshHistoryUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ImportRefreshHistorySetInput>
+  readonly where: ImportRefreshHistoryBoolExp
+}
+
+/** One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. It also enforces that only one refresh request exists at a time for each API key. The frontend can only create and delete requests and can specify only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian is *not* permitted by Hasura to delete a request if the backend hasn't yet marked it as terminated. */
 export type ImportRefreshRequest = {
   readonly __typename?: "import_refresh_request"
   readonly deadline?: Maybe<Scalars["timestamptz"]>
@@ -6488,11 +6895,11 @@ export type ImportRefreshRequestBoolExp = {
 
 /** unique or primary key constraints on table "import_refresh_request" */
 export enum ImportRefreshRequestConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "kooptian_id" */
   ImportRefreshRequestKooptianIdKey = "import_refresh_request_kooptian_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   ImportRefreshRequestPkey = "import_refresh_request_pkey",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "vendor_key", "vendor" */
   ImportRefreshRequestVendorVendorKeyKey = "import_refresh_request_vendor_vendor_key_key",
 }
 
@@ -6551,7 +6958,7 @@ export type ImportRefreshRequestMutationResponse = {
   readonly returning: ReadonlyArray<ImportRefreshRequest>
 }
 
-/** on conflict condition type for table "import_refresh_request" */
+/** on_conflict condition type for table "import_refresh_request" */
 export type ImportRefreshRequestOnConflict = {
   readonly constraint: ImportRefreshRequestConstraint
   readonly update_columns?: ReadonlyArray<ImportRefreshRequestUpdateColumn>
@@ -6625,6 +7032,30 @@ export type ImportRefreshRequestSetInput = {
   readonly when_terminated?: Maybe<Scalars["timestamptz"]>
 }
 
+/** Streaming cursor of the table "import_refresh_request" */
+export type ImportRefreshRequestStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ImportRefreshRequestStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ImportRefreshRequestStreamCursorValueInput = {
+  readonly deadline?: Maybe<Scalars["timestamptz"]>
+  readonly did_succeed?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly needs_resurrection?: Maybe<Scalars["Boolean"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  readonly requested_by_ignite?: Maybe<Scalars["Boolean"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_acknowledged?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_terminated?: Maybe<Scalars["timestamptz"]>
+}
+
 /** update columns of table "import_refresh_request" */
 export enum ImportRefreshRequestUpdateColumn {
   /** column name */
@@ -6653,12 +7084,13 @@ export enum ImportRefreshRequestUpdateColumn {
   WhenTerminated = "when_terminated",
 }
 
-/**
- * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
- *
- *
- * columns and relationships of "import_request"
- */
+export type ImportRefreshRequestUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ImportRefreshRequestSetInput>
+  readonly where: ImportRefreshRequestBoolExp
+}
+
+/** a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates. */
 export type ImportRequest = {
   readonly __typename?: "import_request"
   readonly created_ts: Scalars["timestamptz"]
@@ -6670,6 +7102,7 @@ export type ImportRequest = {
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_succeeded: Scalars["Boolean"]
+  readonly most_recent_success_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
   readonly most_recent_terminated: Scalars["Boolean"]
   readonly most_recent_update_ts: Scalars["timestamptz"]
@@ -6681,22 +7114,12 @@ export type ImportRequest = {
   readonly version: Scalars["Int"]
 }
 
-/**
- * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
- *
- *
- * columns and relationships of "import_request"
- */
+/** a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates. */
 export type ImportRequestMostRecentSummaryArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates.
- *
- *
- * columns and relationships of "import_request"
- */
+/** a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates. */
 export type ImportRequestPastFailuresArgs = {
   path?: Maybe<Scalars["String"]>
 }
@@ -6754,7 +7177,7 @@ export type ImportRequestAppendInput = {
 /** input type for inserting array relation for remote table "import_request" */
 export type ImportRequestArrRelInsertInput = {
   readonly data: ReadonlyArray<ImportRequestInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ImportRequestOnConflict>
 }
 
@@ -6781,6 +7204,7 @@ export type ImportRequestBoolExp = {
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly most_recent_attempt_ts?: Maybe<TimestamptzComparisonExp>
   readonly most_recent_succeeded?: Maybe<BooleanComparisonExp>
+  readonly most_recent_success_ts?: Maybe<TimestamptzComparisonExp>
   readonly most_recent_summary?: Maybe<JsonbComparisonExp>
   readonly most_recent_terminated?: Maybe<BooleanComparisonExp>
   readonly most_recent_update_ts?: Maybe<TimestamptzComparisonExp>
@@ -6793,9 +7217,9 @@ export type ImportRequestBoolExp = {
 
 /** unique or primary key constraints on table "import_request" */
 export enum ImportRequestConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "vendor_key", "vendor", "kooptian_id" */
   ImportRequestKooptianIdVendorVendorKeyKey = "import_request_kooptian_id_vendor_vendor_key_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   ImportRequestPkey = "import_request_pkey",
 }
 
@@ -6832,6 +7256,7 @@ export type ImportRequestInsertInput = {
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_success_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
   readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
   readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
@@ -6850,6 +7275,7 @@ export type ImportRequestMaxFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_success_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
@@ -6863,6 +7289,7 @@ export type ImportRequestMaxOrderBy = {
   readonly kooptian_id?: Maybe<OrderBy>
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly most_recent_success_ts?: Maybe<OrderBy>
   readonly most_recent_update_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
@@ -6877,6 +7304,7 @@ export type ImportRequestMinFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_success_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
@@ -6890,6 +7318,7 @@ export type ImportRequestMinOrderBy = {
   readonly kooptian_id?: Maybe<OrderBy>
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
+  readonly most_recent_success_ts?: Maybe<OrderBy>
   readonly most_recent_update_ts?: Maybe<OrderBy>
   readonly vendor?: Maybe<OrderBy>
   readonly vendor_key?: Maybe<OrderBy>
@@ -6908,11 +7337,11 @@ export type ImportRequestMutationResponse = {
 /** input type for inserting object relation for remote table "import_request" */
 export type ImportRequestObjRelInsertInput = {
   readonly data: ImportRequestInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<ImportRequestOnConflict>
 }
 
-/** on conflict condition type for table "import_request" */
+/** on_conflict condition type for table "import_request" */
 export type ImportRequestOnConflict = {
   readonly constraint: ImportRequestConstraint
   readonly update_columns?: ReadonlyArray<ImportRequestUpdateColumn>
@@ -6928,6 +7357,7 @@ export type ImportRequestOrderBy = {
   readonly kooptian_id?: Maybe<OrderBy>
   readonly most_recent_attempt_ts?: Maybe<OrderBy>
   readonly most_recent_succeeded?: Maybe<OrderBy>
+  readonly most_recent_success_ts?: Maybe<OrderBy>
   readonly most_recent_summary?: Maybe<OrderBy>
   readonly most_recent_terminated?: Maybe<OrderBy>
   readonly most_recent_update_ts?: Maybe<OrderBy>
@@ -6964,6 +7394,8 @@ export enum ImportRequestSelectColumn {
   /** column name */
   MostRecentSucceeded = "most_recent_succeeded",
   /** column name */
+  MostRecentSuccessTs = "most_recent_success_ts",
+  /** column name */
   MostRecentSummary = "most_recent_summary",
   /** column name */
   MostRecentTerminated = "most_recent_terminated",
@@ -6988,6 +7420,7 @@ export type ImportRequestSetInput = {
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
   readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_success_ts?: Maybe<Scalars["timestamptz"]>
   readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
   readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
   readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
@@ -7030,6 +7463,33 @@ export type ImportRequestStddevSampOrderBy = {
   readonly version?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "import_request" */
+export type ImportRequestStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ImportRequestStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ImportRequestStreamCursorValueInput = {
+  readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly ever_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_success_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_summary?: Maybe<Scalars["jsonb"]>
+  readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_update_ts?: Maybe<Scalars["timestamptz"]>
+  readonly past_failures?: Maybe<Scalars["jsonb"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+}
+
 /** aggregate sum on columns */
 export type ImportRequestSumFields = {
   readonly __typename?: "import_request_sum_fields"
@@ -7056,6 +7516,8 @@ export enum ImportRequestUpdateColumn {
   /** column name */
   MostRecentSucceeded = "most_recent_succeeded",
   /** column name */
+  MostRecentSuccessTs = "most_recent_success_ts",
+  /** column name */
   MostRecentSummary = "most_recent_summary",
   /** column name */
   MostRecentTerminated = "most_recent_terminated",
@@ -7069,6 +7531,24 @@ export enum ImportRequestUpdateColumn {
   VendorKey = "vendor_key",
   /** column name */
   Version = "version",
+}
+
+export type ImportRequestUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<ImportRequestAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<ImportRequestDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<ImportRequestDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<ImportRequestDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<ImportRequestIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<ImportRequestPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ImportRequestSetInput>
+  readonly where: ImportRequestBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -7104,12 +7584,7 @@ export type ImportRequestVarianceOrderBy = {
   readonly version?: Maybe<OrderBy>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type Invoice = {
   readonly __typename?: "invoice"
   readonly archived: Scalars["Boolean"]
@@ -7149,12 +7624,7 @@ export type Invoice = {
   readonly name: Scalars["String"]
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceActivitiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7163,12 +7633,7 @@ export type InvoiceInvoiceActivitiesArgs = {
   where?: Maybe<InvoiceActivityBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceActivitiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7177,12 +7642,7 @@ export type InvoiceInvoiceActivitiesAggregateArgs = {
   where?: Maybe<InvoiceActivityBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceBookingsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7191,12 +7651,7 @@ export type InvoiceInvoiceBookingsArgs = {
   where?: Maybe<InvoiceBookingBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceBookingsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7205,12 +7660,7 @@ export type InvoiceInvoiceBookingsAggregateArgs = {
   where?: Maybe<InvoiceBookingBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceEmailsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7219,12 +7669,7 @@ export type InvoiceInvoiceEmailsArgs = {
   where?: Maybe<InvoiceEmailBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceEmailsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceEmailSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7233,12 +7678,7 @@ export type InvoiceInvoiceEmailsAggregateArgs = {
   where?: Maybe<InvoiceEmailBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7247,12 +7687,7 @@ export type InvoiceInvoiceRevisionsArgs = {
   where?: Maybe<InvoiceRevisionBoolExp>
 }
 
-/**
- * an invoice for a client
- *
- *
- * columns and relationships of "invoice"
- */
+/** an invoice for a client */
 export type InvoiceInvoiceRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7261,12 +7696,7 @@ export type InvoiceInvoiceRevisionsAggregateArgs = {
   where?: Maybe<InvoiceRevisionBoolExp>
 }
 
-/**
- * the activity or activities that an invoice has included
- *
- *
- * columns and relationships of "invoice_activity"
- */
+/** the activity or activities that an invoice has included */
 export type InvoiceActivity = {
   readonly __typename?: "invoice_activity"
   /** An object relationship */
@@ -7294,12 +7724,7 @@ export type InvoiceActivity = {
   readonly starting_at_invoice_revision: Scalars["Int"]
 }
 
-/**
- * the activity or activities that an invoice has included
- *
- *
- * columns and relationships of "invoice_activity"
- */
+/** the activity or activities that an invoice has included */
 export type InvoiceActivityInvoiceActivityRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceActivityRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7308,12 +7733,7 @@ export type InvoiceActivityInvoiceActivityRevisionsArgs = {
   where?: Maybe<InvoiceActivityRevisionBoolExp>
 }
 
-/**
- * the activity or activities that an invoice has included
- *
- *
- * columns and relationships of "invoice_activity"
- */
+/** the activity or activities that an invoice has included */
 export type InvoiceActivityInvoiceActivityRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceActivityRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -7369,7 +7789,7 @@ export type InvoiceActivityAggregateOrderBy = {
 /** input type for inserting array relation for remote table "invoice_activity" */
 export type InvoiceActivityArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceActivityInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceActivityOnConflict>
 }
 
@@ -7412,7 +7832,7 @@ export type InvoiceActivityBoolExp = {
 
 /** unique or primary key constraints on table "invoice_activity" */
 export enum InvoiceActivityConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   InvoiceActivityPkey = "invoice_activity_pkey",
 }
 
@@ -7504,11 +7924,11 @@ export type InvoiceActivityMutationResponse = {
 /** input type for inserting object relation for remote table "invoice_activity" */
 export type InvoiceActivityObjRelInsertInput = {
   readonly data: InvoiceActivityInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceActivityOnConflict>
 }
 
-/** on conflict condition type for table "invoice_activity" */
+/** on_conflict condition type for table "invoice_activity" */
 export type InvoiceActivityOnConflict = {
   readonly constraint: InvoiceActivityConstraint
   readonly update_columns?: ReadonlyArray<InvoiceActivityUpdateColumn>
@@ -7608,7 +8028,7 @@ export type InvoiceActivityRevisionAggregateOrderBy = {
 /** input type for inserting array relation for remote table "invoice_activity_revision" */
 export type InvoiceActivityRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceActivityRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceActivityRevisionOnConflict>
 }
 
@@ -7652,7 +8072,7 @@ export type InvoiceActivityRevisionBoolExp = {
 
 /** unique or primary key constraints on table "invoice_activity_revision" */
 export enum InvoiceActivityRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   InvoiceActivityRevisionPkey = "invoice_activity_revision_pkey",
 }
 
@@ -7749,7 +8169,7 @@ export type InvoiceActivityRevisionMutationResponse = {
   readonly returning: ReadonlyArray<InvoiceActivityRevision>
 }
 
-/** on conflict condition type for table "invoice_activity_revision" */
+/** on_conflict condition type for table "invoice_activity_revision" */
 export type InvoiceActivityRevisionOnConflict = {
   readonly constraint: InvoiceActivityRevisionConstraint
   readonly update_columns?: ReadonlyArray<InvoiceActivityRevisionUpdateColumn>
@@ -7872,6 +8292,29 @@ export type InvoiceActivityRevisionStddevSampOrderBy = {
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_activity_revision" */
+export type InvoiceActivityRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceActivityRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceActivityRevisionStreamCursorValueInput = {
+  readonly activity_id?: Maybe<Scalars["uuid"]>
+  readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
+  readonly happened_ts?: Maybe<Scalars["timestamptz"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceActivityRevisionSumFields = {
   readonly __typename?: "invoice_activity_revision_sum_fields"
@@ -7913,6 +8356,14 @@ export enum InvoiceActivityRevisionUpdateColumn {
   RevisionTs = "revision_ts",
   /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
+}
+
+export type InvoiceActivityRevisionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceActivityRevisionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceActivityRevisionSetInput>
+  readonly where: InvoiceActivityRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -8046,6 +8497,27 @@ export type InvoiceActivityStddevSampOrderBy = {
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_activity" */
+export type InvoiceActivityStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceActivityStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceActivityStreamCursorValueInput = {
+  readonly activity_id?: Maybe<Scalars["uuid"]>
+  readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
+  readonly happened_ts?: Maybe<Scalars["timestamptz"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  readonly realty_revision?: Maybe<Scalars["Int"]>
+  readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceActivitySumFields = {
   readonly __typename?: "invoice_activity_sum_fields"
@@ -8081,6 +8553,14 @@ export enum InvoiceActivityUpdateColumn {
   RealtyRevision = "realty_revision",
   /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
+}
+
+export type InvoiceActivityUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceActivityIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceActivitySetInput>
+  readonly where: InvoiceActivityBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -8175,7 +8655,7 @@ export type InvoiceAggregateOrderBy = {
 /** input type for inserting array relation for remote table "invoice" */
 export type InvoiceArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceOnConflict>
 }
 
@@ -8194,12 +8674,7 @@ export type InvoiceAvgOrderBy = {
   readonly invoice_valuation_revision?: Maybe<OrderBy>
 }
 
-/**
- * the booking(s) that an invoice has included
- *
- *
- * columns and relationships of "invoice_booking"
- */
+/** the booking(s) that an invoice has included */
 export type InvoiceBooking = {
   readonly __typename?: "invoice_booking"
   readonly booking_id: Scalars["uuid"]
@@ -8222,12 +8697,7 @@ export type InvoiceBooking = {
   readonly starting_at_invoice_revision: Scalars["Int"]
 }
 
-/**
- * the booking(s) that an invoice has included
- *
- *
- * columns and relationships of "invoice_booking"
- */
+/** the booking(s) that an invoice has included */
 export type InvoiceBookingInvoiceBookingRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -8236,12 +8706,7 @@ export type InvoiceBookingInvoiceBookingRevisionsArgs = {
   where?: Maybe<InvoiceBookingRevisionBoolExp>
 }
 
-/**
- * the booking(s) that an invoice has included
- *
- *
- * columns and relationships of "invoice_booking"
- */
+/** the booking(s) that an invoice has included */
 export type InvoiceBookingInvoiceBookingRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceBookingRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -8297,7 +8762,7 @@ export type InvoiceBookingAggregateOrderBy = {
 /** input type for inserting array relation for remote table "invoice_booking" */
 export type InvoiceBookingArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceBookingInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceBookingOnConflict>
 }
 
@@ -8337,9 +8802,9 @@ export type InvoiceBookingBoolExp = {
 
 /** unique or primary key constraints on table "invoice_booking" */
 export enum InvoiceBookingConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "invoice_id", "booking_id" */
   InvoiceBookingInvoiceIdBookingIdKey = "invoice_booking_invoice_id_booking_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   InvoiceBookingPkey = "invoice_booking_pkey",
 }
 
@@ -8424,11 +8889,11 @@ export type InvoiceBookingMutationResponse = {
 /** input type for inserting object relation for remote table "invoice_booking" */
 export type InvoiceBookingObjRelInsertInput = {
   readonly data: InvoiceBookingInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceBookingOnConflict>
 }
 
-/** on conflict condition type for table "invoice_booking" */
+/** on_conflict condition type for table "invoice_booking" */
 export type InvoiceBookingOnConflict = {
   readonly constraint: InvoiceBookingConstraint
   readonly update_columns?: ReadonlyArray<InvoiceBookingUpdateColumn>
@@ -8526,7 +8991,7 @@ export type InvoiceBookingRevisionAggregateOrderBy = {
 /** input type for inserting array relation for remote table "invoice_booking_revision" */
 export type InvoiceBookingRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceBookingRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceBookingRevisionOnConflict>
 }
 
@@ -8570,7 +9035,7 @@ export type InvoiceBookingRevisionBoolExp = {
 
 /** unique or primary key constraints on table "invoice_booking_revision" */
 export enum InvoiceBookingRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   InvoiceBookingRevisionPkey = "invoice_booking_revision_pkey",
 }
 
@@ -8663,7 +9128,7 @@ export type InvoiceBookingRevisionMutationResponse = {
   readonly returning: ReadonlyArray<InvoiceBookingRevision>
 }
 
-/** on conflict condition type for table "invoice_booking_revision" */
+/** on_conflict condition type for table "invoice_booking_revision" */
 export type InvoiceBookingRevisionOnConflict = {
   readonly constraint: InvoiceBookingRevisionConstraint
   readonly update_columns?: ReadonlyArray<InvoiceBookingRevisionUpdateColumn>
@@ -8783,6 +9248,28 @@ export type InvoiceBookingRevisionStddevSampOrderBy = {
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_booking_revision" */
+export type InvoiceBookingRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceBookingRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceBookingRevisionStreamCursorValueInput = {
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly booking_revision?: Maybe<Scalars["Int"]>
+  readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceBookingRevisionSumFields = {
   readonly __typename?: "invoice_booking_revision_sum_fields"
@@ -8822,6 +9309,14 @@ export enum InvoiceBookingRevisionUpdateColumn {
   RevisionTs = "revision_ts",
   /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
+}
+
+export type InvoiceBookingRevisionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceBookingRevisionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceBookingRevisionSetInput>
+  readonly where: InvoiceBookingRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -8952,6 +9447,26 @@ export type InvoiceBookingStddevSampOrderBy = {
   readonly starting_at_invoice_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_booking" */
+export type InvoiceBookingStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceBookingStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceBookingStreamCursorValueInput = {
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly booking_revision?: Maybe<Scalars["Int"]>
+  readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted_from_invoice?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceBookingSumFields = {
   readonly __typename?: "invoice_booking_sum_fields"
@@ -8985,6 +9500,14 @@ export enum InvoiceBookingUpdateColumn {
   InvoiceId = "invoice_id",
   /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
+}
+
+export type InvoiceBookingUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceBookingIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceBookingSetInput>
+  readonly where: InvoiceBookingBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -9060,18 +9583,13 @@ export type InvoiceBoolExp = {
 
 /** unique or primary key constraints on table "invoice" */
 export enum InvoiceConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "name", "deleted", "client_id" */
   InvoiceClientIdNameDeletedKey = "invoice_client_id_name_deleted_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   InvoicePkey = "invoice_pkey",
 }
 
-/**
- * The RWH (RPC watering hole) for emailing of invoice PDFs to clients.
- *
- *
- * columns and relationships of "invoice_email"
- */
+/** The RWH (RPC watering hole) for emailing of invoice PDFs to clients. */
 export type InvoiceEmail = {
   readonly __typename?: "invoice_email"
   readonly batch_id: Scalars["uuid"]
@@ -9094,12 +9612,7 @@ export type InvoiceEmail = {
   readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
 }
 
-/**
- * The RWH (RPC watering hole) for emailing of invoice PDFs to clients.
- *
- *
- * columns and relationships of "invoice_email"
- */
+/** The RWH (RPC watering hole) for emailing of invoice PDFs to clients. */
 export type InvoiceEmailPdfSpecArgs = {
   path?: Maybe<Scalars["String"]>
 }
@@ -9157,7 +9670,7 @@ export type InvoiceEmailAppendInput = {
 /** input type for inserting array relation for remote table "invoice_email" */
 export type InvoiceEmailArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceEmailInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceEmailOnConflict>
 }
 
@@ -9195,11 +9708,11 @@ export type InvoiceEmailBoolExp = {
 
 /** unique or primary key constraints on table "invoice_email" */
 export enum InvoiceEmailConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "terminated", "invoice_id" */
   InvoiceEmailOnlyOneUnterminatedEmailPerInvoiceId = "invoice_email__only_one_unterminated_email_per_invoice_id",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "invoice_id", "batch_id" */
   InvoiceEmailInvoiceIdBatchIdKey = "invoice_email_invoice_id_batch_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   InvoiceEmailPkey = "invoice_email_pkey",
 }
 
@@ -9313,7 +9826,7 @@ export type InvoiceEmailMutationResponse = {
   readonly returning: ReadonlyArray<InvoiceEmail>
 }
 
-/** on conflict condition type for table "invoice_email" */
+/** on_conflict condition type for table "invoice_email" */
 export type InvoiceEmailOnConflict = {
   readonly constraint: InvoiceEmailConstraint
   readonly update_columns?: ReadonlyArray<InvoiceEmailUpdateColumn>
@@ -9428,6 +9941,32 @@ export type InvoiceEmailStddevSampOrderBy = {
   readonly invoice_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_email" */
+export type InvoiceEmailStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceEmailStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceEmailStreamCursorValueInput = {
+  readonly batch_id?: Maybe<Scalars["uuid"]>
+  readonly error_remark?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: Maybe<Scalars["jsonb"]>
+  readonly rejection_remark?: Maybe<Scalars["String"]>
+  /** although this field is redundant, given when_succeeded and when_failed, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable. */
+  readonly terminated?: Maybe<Scalars["Boolean"]>
+  readonly when_acked?: Maybe<Scalars["timestamptz"]>
+  readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  readonly when_requested?: Maybe<Scalars["timestamptz"]>
+  readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceEmailSumFields = {
   readonly __typename?: "invoice_email_sum_fields"
@@ -9465,6 +10004,24 @@ export enum InvoiceEmailUpdateColumn {
   WhenRequested = "when_requested",
   /** column name */
   WhenSucceeded = "when_succeeded",
+}
+
+export type InvoiceEmailUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<InvoiceEmailAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<InvoiceEmailDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<InvoiceEmailDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<InvoiceEmailDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceEmailIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<InvoiceEmailPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceEmailSetInput>
+  readonly where: InvoiceEmailBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -9596,11 +10153,11 @@ export type InvoiceMutationResponse = {
 /** input type for inserting object relation for remote table "invoice" */
 export type InvoiceObjRelInsertInput = {
   readonly data: InvoiceInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceOnConflict>
 }
 
-/** on conflict condition type for table "invoice" */
+/** on_conflict condition type for table "invoice" */
 export type InvoiceOnConflict = {
   readonly constraint: InvoiceConstraint
   readonly update_columns?: ReadonlyArray<InvoiceUpdateColumn>
@@ -9770,7 +10327,7 @@ export type InvoiceRevisionAggregateOrderBy = {
 /** input type for inserting array relation for remote table "invoice_revision" */
 export type InvoiceRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceRevisionOnConflict>
 }
 
@@ -9818,7 +10375,7 @@ export type InvoiceRevisionBoolExp = {
 
 /** unique or primary key constraints on table "invoice_revision" */
 export enum InvoiceRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   InvoiceRevisionPkey = "invoice_revision_pkey",
 }
 
@@ -9926,11 +10483,11 @@ export type InvoiceRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "invoice_revision" */
 export type InvoiceRevisionObjRelInsertInput = {
   readonly data: InvoiceRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceRevisionOnConflict>
 }
 
-/** on conflict condition type for table "invoice_revision" */
+/** on_conflict condition type for table "invoice_revision" */
 export type InvoiceRevisionOnConflict = {
   readonly constraint: InvoiceRevisionConstraint
   readonly update_columns?: ReadonlyArray<InvoiceRevisionUpdateColumn>
@@ -10063,6 +10620,31 @@ export type InvoiceRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_revision" */
+export type InvoiceRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceRevisionStreamCursorValueInput = {
+  readonly archived?: Maybe<Scalars["Boolean"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
+  readonly client_revision?: Maybe<Scalars["Int"]>
+  readonly date?: Maybe<Scalars["timestamptz"]>
+  readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly name?: Maybe<Scalars["String"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceRevisionSumFields = {
   readonly __typename?: "invoice_revision_sum_fields"
@@ -10108,6 +10690,14 @@ export enum InvoiceRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type InvoiceRevisionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceRevisionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceRevisionSetInput>
+  readonly where: InvoiceRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -10247,6 +10837,29 @@ export type InvoiceStddevSampOrderBy = {
   readonly invoice_valuation_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice" */
+export type InvoiceStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceStreamCursorValueInput = {
+  readonly archived?: Maybe<Scalars["Boolean"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
+  readonly client_revision?: Maybe<Scalars["Int"]>
+  readonly date?: Maybe<Scalars["timestamptz"]>
+  readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly deleted?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly name?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceSumFields = {
   readonly __typename?: "invoice_sum_fields"
@@ -10288,12 +10901,15 @@ export enum InvoiceUpdateColumn {
   Name = "name",
 }
 
-/**
- * The formula defining how to calculate the payout amount or the amount to charge.
- *
- *
- * columns and relationships of "invoice_valuation"
- */
+export type InvoiceUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceSetInput>
+  readonly where: InvoiceBoolExp
+}
+
+/** The formula defining how to calculate the payout amount or the amount to charge. */
 export type InvoiceValuation = {
   readonly __typename?: "invoice_valuation"
   readonly formula: Scalars["jsonb"]
@@ -10312,22 +10928,12 @@ export type InvoiceValuation = {
   readonly kooptianId: Scalars["uuid"]
 }
 
-/**
- * The formula defining how to calculate the payout amount or the amount to charge.
- *
- *
- * columns and relationships of "invoice_valuation"
- */
+/** The formula defining how to calculate the payout amount or the amount to charge. */
 export type InvoiceValuationFormulaArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * The formula defining how to calculate the payout amount or the amount to charge.
- *
- *
- * columns and relationships of "invoice_valuation"
- */
+/** The formula defining how to calculate the payout amount or the amount to charge. */
 export type InvoiceValuationInvoiceValuationRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceValuationRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -10336,12 +10942,7 @@ export type InvoiceValuationInvoiceValuationRevisionsArgs = {
   where?: Maybe<InvoiceValuationRevisionBoolExp>
 }
 
-/**
- * The formula defining how to calculate the payout amount or the amount to charge.
- *
- *
- * columns and relationships of "invoice_valuation"
- */
+/** The formula defining how to calculate the payout amount or the amount to charge. */
 export type InvoiceValuationInvoiceValuationRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceValuationRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -10350,12 +10951,7 @@ export type InvoiceValuationInvoiceValuationRevisionsAggregateArgs = {
   where?: Maybe<InvoiceValuationRevisionBoolExp>
 }
 
-/**
- * The formula defining how to calculate the payout amount or the amount to charge.
- *
- *
- * columns and relationships of "invoice_valuation"
- */
+/** The formula defining how to calculate the payout amount or the amount to charge. */
 export type InvoiceValuationInvoicesArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -10364,12 +10960,7 @@ export type InvoiceValuationInvoicesArgs = {
   where?: Maybe<InvoiceBoolExp>
 }
 
-/**
- * The formula defining how to calculate the payout amount or the amount to charge.
- *
- *
- * columns and relationships of "invoice_valuation"
- */
+/** The formula defining how to calculate the payout amount or the amount to charge. */
 export type InvoiceValuationInvoicesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -10414,7 +11005,7 @@ export type InvoiceValuationAppendInput = {
 /** input type for inserting array relation for remote table "invoice_valuation" */
 export type InvoiceValuationArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceValuationInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceValuationOnConflict>
 }
 
@@ -10434,9 +11025,9 @@ export type InvoiceValuationBoolExp = {
 
 /** unique or primary key constraints on table "invoice_valuation" */
 export enum InvoiceValuationConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "is_default", "kooptian_id" */
   InvoiceValuationKooptianIdIsDefaultIdx = "invoice_valuation_kooptian_id_is_default_idx",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   InvoiceValuationPkey = "invoice_valuation_pkey",
 }
 
@@ -10504,11 +11095,11 @@ export type InvoiceValuationMutationResponse = {
 /** input type for inserting object relation for remote table "invoice_valuation" */
 export type InvoiceValuationObjRelInsertInput = {
   readonly data: InvoiceValuationInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceValuationOnConflict>
 }
 
-/** on conflict condition type for table "invoice_valuation" */
+/** on_conflict condition type for table "invoice_valuation" */
 export type InvoiceValuationOnConflict = {
   readonly constraint: InvoiceValuationConstraint
   readonly update_columns?: ReadonlyArray<InvoiceValuationUpdateColumn>
@@ -10608,7 +11199,7 @@ export type InvoiceValuationRevisionAppendInput = {
 /** input type for inserting array relation for remote table "invoice_valuation_revision" */
 export type InvoiceValuationRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<InvoiceValuationRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceValuationRevisionOnConflict>
 }
 
@@ -10640,7 +11231,7 @@ export type InvoiceValuationRevisionBoolExp = {
 
 /** unique or primary key constraints on table "invoice_valuation_revision" */
 export enum InvoiceValuationRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   InvoiceValuationRevisionPkey = "invoice_valuation_revision_pkey",
 }
 
@@ -10722,11 +11313,11 @@ export type InvoiceValuationRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "invoice_valuation_revision" */
 export type InvoiceValuationRevisionObjRelInsertInput = {
   readonly data: InvoiceValuationRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<InvoiceValuationRevisionOnConflict>
 }
 
-/** on conflict condition type for table "invoice_valuation_revision" */
+/** on_conflict condition type for table "invoice_valuation_revision" */
 export type InvoiceValuationRevisionOnConflict = {
   readonly constraint: InvoiceValuationRevisionConstraint
   readonly update_columns?: ReadonlyArray<InvoiceValuationRevisionUpdateColumn>
@@ -10815,6 +11406,24 @@ export type InvoiceValuationRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "invoice_valuation_revision" */
+export type InvoiceValuationRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceValuationRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceValuationRevisionStreamCursorValueInput = {
+  readonly formula?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly isDefault?: Maybe<Scalars["Boolean"]>
+  readonly kooptianId?: Maybe<Scalars["uuid"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type InvoiceValuationRevisionSumFields = {
   readonly __typename?: "invoice_valuation_revision_sum_fields"
@@ -10840,6 +11449,24 @@ export enum InvoiceValuationRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+}
+
+export type InvoiceValuationRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<InvoiceValuationRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<InvoiceValuationRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<InvoiceValuationRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<InvoiceValuationRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<InvoiceValuationRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<InvoiceValuationRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceValuationRevisionSetInput>
+  readonly where: InvoiceValuationRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -10895,6 +11522,22 @@ export type InvoiceValuationSetInput = {
   readonly kooptianId?: Maybe<Scalars["uuid"]>
 }
 
+/** Streaming cursor of the table "invoice_valuation" */
+export type InvoiceValuationStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceValuationStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceValuationStreamCursorValueInput = {
+  readonly formula?: Maybe<Scalars["jsonb"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly isDefault?: Maybe<Scalars["Boolean"]>
+  readonly kooptianId?: Maybe<Scalars["uuid"]>
+}
+
 /** update columns of table "invoice_valuation" */
 export enum InvoiceValuationUpdateColumn {
   /** column name */
@@ -10905,6 +11548,22 @@ export enum InvoiceValuationUpdateColumn {
   IsDefault = "isDefault",
   /** column name */
   KooptianId = "kooptianId",
+}
+
+export type InvoiceValuationUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<InvoiceValuationAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<InvoiceValuationDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<InvoiceValuationDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<InvoiceValuationDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<InvoiceValuationPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<InvoiceValuationSetInput>
+  readonly where: InvoiceValuationBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -10952,8 +11611,13 @@ export type InvoiceVarianceOrderBy = {
   readonly invoice_valuation_revision?: Maybe<OrderBy>
 }
 
+export type JsonbCastExp = {
+  readonly String?: Maybe<StringComparisonExp>
+}
+
 /** Boolean expression to compare columns of type "jsonb". All fields are combined with logical 'AND'. */
 export type JsonbComparisonExp = {
+  readonly _cast?: Maybe<JsonbCastExp>
   /** is the column contained in the given json value */
   readonly _contained_in?: Maybe<Scalars["jsonb"]>
   /** does the column contain the given json value at the top level */
@@ -10975,12 +11639,7 @@ export type JsonbComparisonExp = {
   readonly _nin?: Maybe<ReadonlyArray<Scalars["jsonb"]>>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type Kooptian = {
   readonly __typename?: "kooptian"
   /** An array relationship */
@@ -11031,12 +11690,7 @@ export type Kooptian = {
   readonly username: Scalars["String"]
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianActivitiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11045,12 +11699,7 @@ export type KooptianActivitiesArgs = {
   where?: Maybe<ActivityBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianActivitiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11059,12 +11708,7 @@ export type KooptianActivitiesAggregateArgs = {
   where?: Maybe<ActivityBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianBookingValuationsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingValuationSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11073,12 +11717,7 @@ export type KooptianBookingValuationsArgs = {
   where?: Maybe<BookingValuationBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianBookingValuationsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingValuationSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11087,12 +11726,7 @@ export type KooptianBookingValuationsAggregateArgs = {
   where?: Maybe<BookingValuationBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianClientsArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11101,12 +11735,7 @@ export type KooptianClientsArgs = {
   where?: Maybe<ClientBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianClientsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11115,12 +11744,7 @@ export type KooptianClientsAggregateArgs = {
   where?: Maybe<ClientBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianImportRequestsArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11129,12 +11753,7 @@ export type KooptianImportRequestsArgs = {
   where?: Maybe<ImportRequestBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianImportRequestsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11143,12 +11762,7 @@ export type KooptianImportRequestsAggregateArgs = {
   where?: Maybe<ImportRequestBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianInvoiceValuationRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceValuationRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11157,12 +11771,7 @@ export type KooptianInvoiceValuationRevisionsArgs = {
   where?: Maybe<InvoiceValuationRevisionBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianInvoiceValuationRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceValuationRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11171,12 +11780,7 @@ export type KooptianInvoiceValuationRevisionsAggregateArgs = {
   where?: Maybe<InvoiceValuationRevisionBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianInvoiceValuationsArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceValuationSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11185,12 +11789,7 @@ export type KooptianInvoiceValuationsArgs = {
   where?: Maybe<InvoiceValuationBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianInvoiceValuationsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceValuationSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11199,12 +11798,7 @@ export type KooptianInvoiceValuationsAggregateArgs = {
   where?: Maybe<InvoiceValuationBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianKooptianEventsArgs = {
   distinct_on?: Maybe<ReadonlyArray<EventSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11213,12 +11807,7 @@ export type KooptianKooptianEventsArgs = {
   where?: Maybe<EventBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianKooptianEventsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<EventSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11227,12 +11816,7 @@ export type KooptianKooptianEventsAggregateArgs = {
   where?: Maybe<EventBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianKooptianRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<KooptianRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11241,12 +11825,7 @@ export type KooptianKooptianRevisionsArgs = {
   where?: Maybe<KooptianRevisionBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianKooptianRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<KooptianRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11255,22 +11834,12 @@ export type KooptianKooptianRevisionsAggregateArgs = {
   where?: Maybe<KooptianRevisionBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianPrefsArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianRealtiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11279,12 +11848,7 @@ export type KooptianRealtiesArgs = {
   where?: Maybe<RealtyBoolExp>
 }
 
-/**
- * Kooptick users
- *
- *
- * columns and relationships of "kooptian"
- */
+/** Kooptick users */
 export type KooptianRealtiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -11346,11 +11910,11 @@ export type KooptianBoolExp = {
 
 /** unique or primary key constraints on table "kooptian" */
 export enum KooptianConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   KooptianPkey = "kooptian_pkey",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "stripe_customer_id" */
   KooptianStripeCustomerIdKey = "kooptian_stripe_customer_id_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "username" */
   KooptianUsernameKey = "kooptian_username_key",
 }
 
@@ -11428,11 +11992,11 @@ export type KooptianMutationResponse = {
 /** input type for inserting object relation for remote table "kooptian" */
 export type KooptianObjRelInsertInput = {
   readonly data: KooptianInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<KooptianOnConflict>
 }
 
-/** on conflict condition type for table "kooptian" */
+/** on_conflict condition type for table "kooptian" */
 export type KooptianOnConflict = {
   readonly constraint: KooptianConstraint
   readonly update_columns?: ReadonlyArray<KooptianUpdateColumn>
@@ -11546,7 +12110,7 @@ export type KooptianRevisionAppendInput = {
 /** input type for inserting array relation for remote table "kooptian_revision" */
 export type KooptianRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<KooptianRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<KooptianRevisionOnConflict>
 }
 
@@ -11582,7 +12146,7 @@ export type KooptianRevisionBoolExp = {
 
 /** unique or primary key constraints on table "kooptian_revision" */
 export enum KooptianRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   KooptianRevisionPkey = "kooptian_revision_pkey",
 }
 
@@ -11681,7 +12245,7 @@ export type KooptianRevisionMutationResponse = {
   readonly returning: ReadonlyArray<KooptianRevision>
 }
 
-/** on conflict condition type for table "kooptian_revision" */
+/** on_conflict condition type for table "kooptian_revision" */
 export type KooptianRevisionOnConflict = {
   readonly constraint: KooptianRevisionConstraint
   readonly update_columns?: ReadonlyArray<KooptianRevisionUpdateColumn>
@@ -11789,6 +12353,29 @@ export type KooptianRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "kooptian_revision" */
+export type KooptianRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: KooptianRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type KooptianRevisionStreamCursorValueInput = {
+  readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly enabled?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly prefs?: Maybe<Scalars["jsonb"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly test?: Maybe<Scalars["Boolean"]>
+  readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type KooptianRevisionSumFields = {
   readonly __typename?: "kooptian_revision_sum_fields"
@@ -11824,6 +12411,24 @@ export enum KooptianRevisionUpdateColumn {
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
   Username = "username",
+}
+
+export type KooptianRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<KooptianRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<KooptianRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<KooptianRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<KooptianRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<KooptianRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<KooptianRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<KooptianRevisionSetInput>
+  readonly where: KooptianRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -11895,12 +12500,29 @@ export type KooptianSetInput = {
   readonly username?: Maybe<Scalars["String"]>
 }
 
-/**
- * Tracks Kooptian subscriptions. The subscription state is needed not just by the front-end but also by the backends to enforce payment-based restrictions.
- *
- *
- * columns and relationships of "kooptian_subscription"
- */
+/** Streaming cursor of the table "kooptian" */
+export type KooptianStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: KooptianStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type KooptianStreamCursorValueInput = {
+  readonly created_ts?: Maybe<Scalars["timestamptz"]>
+  readonly enabled?: Maybe<Scalars["Boolean"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly prefs?: Maybe<Scalars["jsonb"]>
+  /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
+  readonly role?: Maybe<Scalars["String"]>
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly test?: Maybe<Scalars["Boolean"]>
+  readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** Tracks Kooptian subscriptions. The subscription state is needed not just by the front-end but also by the backends to enforce payment-based restrictions. */
 export type KooptianSubscription = {
   readonly __typename?: "kooptian_subscription"
   readonly cancelled_by_kooptian: Scalars["Boolean"]
@@ -11969,7 +12591,7 @@ export type KooptianSubscriptionBoolExp = {
 
 /** unique or primary key constraints on table "kooptian_subscription" */
 export enum KooptianSubscriptionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "kooptian_id" */
   KooptianSubscriptionPkey = "kooptian_subscription_pkey",
 }
 
@@ -12027,7 +12649,7 @@ export type KooptianSubscriptionMutationResponse = {
   readonly returning: ReadonlyArray<KooptianSubscription>
 }
 
-/** on conflict condition type for table "kooptian_subscription" */
+/** on_conflict condition type for table "kooptian_subscription" */
 export type KooptianSubscriptionOnConflict = {
   readonly constraint: KooptianSubscriptionConstraint
   readonly update_columns?: ReadonlyArray<KooptianSubscriptionUpdateColumn>
@@ -12122,7 +12744,7 @@ export type KooptianSubscriptionRevisionBoolExp = {
 
 /** unique or primary key constraints on table "kooptian_subscription_revision" */
 export enum KooptianSubscriptionRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "kooptian_id" */
   KooptianSubscriptionRevisionPkey = "kooptian_subscription_revision_pkey",
 }
 
@@ -12183,7 +12805,7 @@ export type KooptianSubscriptionRevisionMutationResponse = {
   readonly returning: ReadonlyArray<KooptianSubscriptionRevision>
 }
 
-/** on conflict condition type for table "kooptian_subscription_revision" */
+/** on_conflict condition type for table "kooptian_subscription_revision" */
 export type KooptianSubscriptionRevisionOnConflict = {
   readonly constraint: KooptianSubscriptionRevisionConstraint
   readonly update_columns?: ReadonlyArray<KooptianSubscriptionRevisionUpdateColumn>
@@ -12269,6 +12891,28 @@ export type KooptianSubscriptionRevisionStddevSampFields = {
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "kooptian_subscription_revision" */
+export type KooptianSubscriptionRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: KooptianSubscriptionRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type KooptianSubscriptionRevisionStreamCursorValueInput = {
+  readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  readonly tier_preferred?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type KooptianSubscriptionRevisionSumFields = {
   readonly __typename?: "kooptian_subscription_revision_sum_fields"
@@ -12298,6 +12942,14 @@ export enum KooptianSubscriptionRevisionUpdateColumn {
   WhenLastPaid = "when_last_paid",
   /** column name */
   WhenPaymentDue = "when_payment_due",
+}
+
+export type KooptianSubscriptionRevisionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<KooptianSubscriptionRevisionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<KooptianSubscriptionRevisionSetInput>
+  readonly where: KooptianSubscriptionRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -12372,6 +13024,27 @@ export type KooptianSubscriptionStddevSampFields = {
   readonly cents_last_paid?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "kooptian_subscription" */
+export type KooptianSubscriptionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: KooptianSubscriptionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type KooptianSubscriptionStreamCursorValueInput = {
+  readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
+  readonly cents_last_paid?: Maybe<Scalars["Int"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly tier_last_activated?: Maybe<Scalars["String"]>
+  /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  readonly tier_preferred?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type KooptianSubscriptionSumFields = {
   readonly __typename?: "kooptian_subscription_sum_fields"
@@ -12396,6 +13069,14 @@ export enum KooptianSubscriptionUpdateColumn {
   WhenLastPaid = "when_last_paid",
   /** column name */
   WhenPaymentDue = "when_payment_due",
+}
+
+export type KooptianSubscriptionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<KooptianSubscriptionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<KooptianSubscriptionSetInput>
+  readonly where: KooptianSubscriptionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -12436,6 +13117,22 @@ export enum KooptianUpdateColumn {
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
   Username = "username",
+}
+
+export type KooptianUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<KooptianAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<KooptianDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<KooptianDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<KooptianDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<KooptianPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<KooptianSetInput>
+  readonly where: KooptianBoolExp
 }
 
 /** mutation root */
@@ -12803,172 +13500,308 @@ export type MutationRoot = {
   readonly update_activity?: Maybe<ActivityMutationResponse>
   /** update single row of the table: "activity" */
   readonly update_activity_by_pk?: Maybe<Activity>
+  /** update multiples rows of table: "activity" */
+  readonly update_activity_many?: Maybe<ReadonlyArray<Maybe<ActivityMutationResponse>>>
   /** update data of the table: "activity_revision" */
   readonly update_activity_revision?: Maybe<ActivityRevisionMutationResponse>
   /** update single row of the table: "activity_revision" */
   readonly update_activity_revision_by_pk?: Maybe<ActivityRevision>
+  /** update multiples rows of table: "activity_revision" */
+  readonly update_activity_revision_many?: Maybe<
+    ReadonlyArray<Maybe<ActivityRevisionMutationResponse>>
+  >
   /** update data of the table: "booking" */
   readonly update_booking?: Maybe<BookingMutationResponse>
   /** update single row of the table: "booking" */
   readonly update_booking_by_pk?: Maybe<Booking>
+  /** update multiples rows of table: "booking" */
+  readonly update_booking_many?: Maybe<ReadonlyArray<Maybe<BookingMutationResponse>>>
   /** update data of the table: "booking_revision" */
   readonly update_booking_revision?: Maybe<BookingRevisionMutationResponse>
   /** update single row of the table: "booking_revision" */
   readonly update_booking_revision_by_pk?: Maybe<BookingRevision>
+  /** update multiples rows of table: "booking_revision" */
+  readonly update_booking_revision_many?: Maybe<
+    ReadonlyArray<Maybe<BookingRevisionMutationResponse>>
+  >
   /** update data of the table: "booking_valuation" */
   readonly update_booking_valuation?: Maybe<BookingValuationMutationResponse>
   /** update single row of the table: "booking_valuation" */
   readonly update_booking_valuation_by_pk?: Maybe<BookingValuation>
+  /** update multiples rows of table: "booking_valuation" */
+  readonly update_booking_valuation_many?: Maybe<
+    ReadonlyArray<Maybe<BookingValuationMutationResponse>>
+  >
   /** update data of the table: "booking_valuation_revision" */
   readonly update_booking_valuation_revision?: Maybe<BookingValuationRevisionMutationResponse>
   /** update single row of the table: "booking_valuation_revision" */
   readonly update_booking_valuation_revision_by_pk?: Maybe<BookingValuationRevision>
+  /** update multiples rows of table: "booking_valuation_revision" */
+  readonly update_booking_valuation_revision_many?: Maybe<
+    ReadonlyArray<Maybe<BookingValuationRevisionMutationResponse>>
+  >
   /** update data of the table: "client" */
   readonly update_client?: Maybe<ClientMutationResponse>
   /** update single row of the table: "client" */
   readonly update_client_by_pk?: Maybe<Client>
+  /** update multiples rows of table: "client" */
+  readonly update_client_many?: Maybe<ReadonlyArray<Maybe<ClientMutationResponse>>>
   /** update data of the table: "client_revision" */
   readonly update_client_revision?: Maybe<ClientRevisionMutationResponse>
   /** update single row of the table: "client_revision" */
   readonly update_client_revision_by_pk?: Maybe<ClientRevision>
+  /** update multiples rows of table: "client_revision" */
+  readonly update_client_revision_many?: Maybe<ReadonlyArray<Maybe<ClientRevisionMutationResponse>>>
   /** update data of the table: "event" */
   readonly update_event?: Maybe<EventMutationResponse>
   /** update single row of the table: "event" */
   readonly update_event_by_pk?: Maybe<Event>
+  /** update multiples rows of table: "event" */
+  readonly update_event_many?: Maybe<ReadonlyArray<Maybe<EventMutationResponse>>>
   /** update data of the table: "hostfully_booking_lead" */
   readonly update_hostfully_booking_lead?: Maybe<HostfullyBookingLeadMutationResponse>
   /** update single row of the table: "hostfully_booking_lead" */
   readonly update_hostfully_booking_lead_by_pk?: Maybe<HostfullyBookingLead>
+  /** update multiples rows of table: "hostfully_booking_lead" */
+  readonly update_hostfully_booking_lead_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyBookingLeadMutationResponse>>
+  >
   /** update data of the table: "hostfully_booking_lead_revision" */
   readonly update_hostfully_booking_lead_revision?: Maybe<
     HostfullyBookingLeadRevisionMutationResponse
   >
   /** update single row of the table: "hostfully_booking_lead_revision" */
   readonly update_hostfully_booking_lead_revision_by_pk?: Maybe<HostfullyBookingLeadRevision>
+  /** update multiples rows of table: "hostfully_booking_lead_revision" */
+  readonly update_hostfully_booking_lead_revision_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyBookingLeadRevisionMutationResponse>>
+  >
   /** update data of the table: "hostfully_booking_order" */
   readonly update_hostfully_booking_order?: Maybe<HostfullyBookingOrderMutationResponse>
   /** update single row of the table: "hostfully_booking_order" */
   readonly update_hostfully_booking_order_by_pk?: Maybe<HostfullyBookingOrder>
+  /** update multiples rows of table: "hostfully_booking_order" */
+  readonly update_hostfully_booking_order_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyBookingOrderMutationResponse>>
+  >
   /** update data of the table: "hostfully_booking_order_revision" */
   readonly update_hostfully_booking_order_revision?: Maybe<
     HostfullyBookingOrderRevisionMutationResponse
   >
   /** update single row of the table: "hostfully_booking_order_revision" */
   readonly update_hostfully_booking_order_revision_by_pk?: Maybe<HostfullyBookingOrderRevision>
+  /** update multiples rows of table: "hostfully_booking_order_revision" */
+  readonly update_hostfully_booking_order_revision_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyBookingOrderRevisionMutationResponse>>
+  >
   /** update data of the table: "hostfully_client" */
   readonly update_hostfully_client?: Maybe<HostfullyClientMutationResponse>
   /** update single row of the table: "hostfully_client" */
   readonly update_hostfully_client_by_pk?: Maybe<HostfullyClient>
+  /** update multiples rows of table: "hostfully_client" */
+  readonly update_hostfully_client_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyClientMutationResponse>>
+  >
   /** update data of the table: "hostfully_client_revision" */
   readonly update_hostfully_client_revision?: Maybe<HostfullyClientRevisionMutationResponse>
   /** update single row of the table: "hostfully_client_revision" */
   readonly update_hostfully_client_revision_by_pk?: Maybe<HostfullyClientRevision>
+  /** update multiples rows of table: "hostfully_client_revision" */
+  readonly update_hostfully_client_revision_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyClientRevisionMutationResponse>>
+  >
   /** update data of the table: "hostfully_realty" */
   readonly update_hostfully_realty?: Maybe<HostfullyRealtyMutationResponse>
   /** update single row of the table: "hostfully_realty" */
   readonly update_hostfully_realty_by_pk?: Maybe<HostfullyRealty>
+  /** update multiples rows of table: "hostfully_realty" */
+  readonly update_hostfully_realty_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyRealtyMutationResponse>>
+  >
   /** update data of the table: "hostfully_realty_revision" */
   readonly update_hostfully_realty_revision?: Maybe<HostfullyRealtyRevisionMutationResponse>
   /** update single row of the table: "hostfully_realty_revision" */
   readonly update_hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
+  /** update multiples rows of table: "hostfully_realty_revision" */
+  readonly update_hostfully_realty_revision_many?: Maybe<
+    ReadonlyArray<Maybe<HostfullyRealtyRevisionMutationResponse>>
+  >
   /** update data of the table: "import_refresh_history" */
   readonly update_import_refresh_history?: Maybe<ImportRefreshHistoryMutationResponse>
   /** update single row of the table: "import_refresh_history" */
   readonly update_import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
+  /** update multiples rows of table: "import_refresh_history" */
+  readonly update_import_refresh_history_many?: Maybe<
+    ReadonlyArray<Maybe<ImportRefreshHistoryMutationResponse>>
+  >
   /** update data of the table: "import_refresh_request" */
   readonly update_import_refresh_request?: Maybe<ImportRefreshRequestMutationResponse>
   /** update single row of the table: "import_refresh_request" */
   readonly update_import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
+  /** update multiples rows of table: "import_refresh_request" */
+  readonly update_import_refresh_request_many?: Maybe<
+    ReadonlyArray<Maybe<ImportRefreshRequestMutationResponse>>
+  >
   /** update data of the table: "import_request" */
   readonly update_import_request?: Maybe<ImportRequestMutationResponse>
   /** update single row of the table: "import_request" */
   readonly update_import_request_by_pk?: Maybe<ImportRequest>
+  /** update multiples rows of table: "import_request" */
+  readonly update_import_request_many?: Maybe<ReadonlyArray<Maybe<ImportRequestMutationResponse>>>
   /** update data of the table: "invoice" */
   readonly update_invoice?: Maybe<InvoiceMutationResponse>
   /** update data of the table: "invoice_activity" */
   readonly update_invoice_activity?: Maybe<InvoiceActivityMutationResponse>
   /** update single row of the table: "invoice_activity" */
   readonly update_invoice_activity_by_pk?: Maybe<InvoiceActivity>
+  /** update multiples rows of table: "invoice_activity" */
+  readonly update_invoice_activity_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceActivityMutationResponse>>
+  >
   /** update data of the table: "invoice_activity_revision" */
   readonly update_invoice_activity_revision?: Maybe<InvoiceActivityRevisionMutationResponse>
   /** update single row of the table: "invoice_activity_revision" */
   readonly update_invoice_activity_revision_by_pk?: Maybe<InvoiceActivityRevision>
+  /** update multiples rows of table: "invoice_activity_revision" */
+  readonly update_invoice_activity_revision_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceActivityRevisionMutationResponse>>
+  >
   /** update data of the table: "invoice_booking" */
   readonly update_invoice_booking?: Maybe<InvoiceBookingMutationResponse>
   /** update single row of the table: "invoice_booking" */
   readonly update_invoice_booking_by_pk?: Maybe<InvoiceBooking>
+  /** update multiples rows of table: "invoice_booking" */
+  readonly update_invoice_booking_many?: Maybe<ReadonlyArray<Maybe<InvoiceBookingMutationResponse>>>
   /** update data of the table: "invoice_booking_revision" */
   readonly update_invoice_booking_revision?: Maybe<InvoiceBookingRevisionMutationResponse>
   /** update single row of the table: "invoice_booking_revision" */
   readonly update_invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
+  /** update multiples rows of table: "invoice_booking_revision" */
+  readonly update_invoice_booking_revision_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceBookingRevisionMutationResponse>>
+  >
   /** update single row of the table: "invoice" */
   readonly update_invoice_by_pk?: Maybe<Invoice>
   /** update data of the table: "invoice_email" */
   readonly update_invoice_email?: Maybe<InvoiceEmailMutationResponse>
   /** update single row of the table: "invoice_email" */
   readonly update_invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** update multiples rows of table: "invoice_email" */
+  readonly update_invoice_email_many?: Maybe<ReadonlyArray<Maybe<InvoiceEmailMutationResponse>>>
+  /** update multiples rows of table: "invoice" */
+  readonly update_invoice_many?: Maybe<ReadonlyArray<Maybe<InvoiceMutationResponse>>>
   /** update data of the table: "invoice_revision" */
   readonly update_invoice_revision?: Maybe<InvoiceRevisionMutationResponse>
   /** update single row of the table: "invoice_revision" */
   readonly update_invoice_revision_by_pk?: Maybe<InvoiceRevision>
+  /** update multiples rows of table: "invoice_revision" */
+  readonly update_invoice_revision_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceRevisionMutationResponse>>
+  >
   /** update data of the table: "invoice_valuation" */
   readonly update_invoice_valuation?: Maybe<InvoiceValuationMutationResponse>
   /** update single row of the table: "invoice_valuation" */
   readonly update_invoice_valuation_by_pk?: Maybe<InvoiceValuation>
+  /** update multiples rows of table: "invoice_valuation" */
+  readonly update_invoice_valuation_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceValuationMutationResponse>>
+  >
   /** update data of the table: "invoice_valuation_revision" */
   readonly update_invoice_valuation_revision?: Maybe<InvoiceValuationRevisionMutationResponse>
   /** update single row of the table: "invoice_valuation_revision" */
   readonly update_invoice_valuation_revision_by_pk?: Maybe<InvoiceValuationRevision>
+  /** update multiples rows of table: "invoice_valuation_revision" */
+  readonly update_invoice_valuation_revision_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceValuationRevisionMutationResponse>>
+  >
   /** update data of the table: "kooptian" */
   readonly update_kooptian?: Maybe<KooptianMutationResponse>
   /** update single row of the table: "kooptian" */
   readonly update_kooptian_by_pk?: Maybe<Kooptian>
+  /** update multiples rows of table: "kooptian" */
+  readonly update_kooptian_many?: Maybe<ReadonlyArray<Maybe<KooptianMutationResponse>>>
   /** update data of the table: "kooptian_revision" */
   readonly update_kooptian_revision?: Maybe<KooptianRevisionMutationResponse>
   /** update single row of the table: "kooptian_revision" */
   readonly update_kooptian_revision_by_pk?: Maybe<KooptianRevision>
+  /** update multiples rows of table: "kooptian_revision" */
+  readonly update_kooptian_revision_many?: Maybe<
+    ReadonlyArray<Maybe<KooptianRevisionMutationResponse>>
+  >
   /** update data of the table: "kooptian_subscription" */
   readonly update_kooptian_subscription?: Maybe<KooptianSubscriptionMutationResponse>
   /** update single row of the table: "kooptian_subscription" */
   readonly update_kooptian_subscription_by_pk?: Maybe<KooptianSubscription>
+  /** update multiples rows of table: "kooptian_subscription" */
+  readonly update_kooptian_subscription_many?: Maybe<
+    ReadonlyArray<Maybe<KooptianSubscriptionMutationResponse>>
+  >
   /** update data of the table: "kooptian_subscription_revision" */
   readonly update_kooptian_subscription_revision?: Maybe<
     KooptianSubscriptionRevisionMutationResponse
   >
   /** update single row of the table: "kooptian_subscription_revision" */
   readonly update_kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** update multiples rows of table: "kooptian_subscription_revision" */
+  readonly update_kooptian_subscription_revision_many?: Maybe<
+    ReadonlyArray<Maybe<KooptianSubscriptionRevisionMutationResponse>>
+  >
   /** update data of the table: "one_time_migration" */
   readonly update_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
   /** update single row of the table: "one_time_migration" */
   readonly update_one_time_migration_by_pk?: Maybe<OneTimeMigration>
+  /** update multiples rows of table: "one_time_migration" */
+  readonly update_one_time_migration_many?: Maybe<
+    ReadonlyArray<Maybe<OneTimeMigrationMutationResponse>>
+  >
   /** update data of the table: "realty" */
   readonly update_realty?: Maybe<RealtyMutationResponse>
   /** update single row of the table: "realty" */
   readonly update_realty_by_pk?: Maybe<Realty>
+  /** update multiples rows of table: "realty" */
+  readonly update_realty_many?: Maybe<ReadonlyArray<Maybe<RealtyMutationResponse>>>
   /** update data of the table: "realty_revision" */
   readonly update_realty_revision?: Maybe<RealtyRevisionMutationResponse>
   /** update single row of the table: "realty_revision" */
   readonly update_realty_revision_by_pk?: Maybe<RealtyRevision>
+  /** update multiples rows of table: "realty_revision" */
+  readonly update_realty_revision_many?: Maybe<ReadonlyArray<Maybe<RealtyRevisionMutationResponse>>>
   /** update data of the table: "req_rep_history" */
   readonly update_req_rep_history?: Maybe<ReqRepHistoryMutationResponse>
   /** update single row of the table: "req_rep_history" */
   readonly update_req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** update multiples rows of table: "req_rep_history" */
+  readonly update_req_rep_history_many?: Maybe<ReadonlyArray<Maybe<ReqRepHistoryMutationResponse>>>
   /** update data of the table: "stripe_checkout_session" */
   readonly update_stripe_checkout_session?: Maybe<StripeCheckoutSessionMutationResponse>
   /** update single row of the table: "stripe_checkout_session" */
   readonly update_stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
+  /** update multiples rows of table: "stripe_checkout_session" */
+  readonly update_stripe_checkout_session_many?: Maybe<
+    ReadonlyArray<Maybe<StripeCheckoutSessionMutationResponse>>
+  >
   /** update data of the table: "time_zone" */
   readonly update_time_zone?: Maybe<TimeZoneMutationResponse>
   /** update single row of the table: "time_zone" */
   readonly update_time_zone_by_pk?: Maybe<TimeZone>
+  /** update multiples rows of table: "time_zone" */
+  readonly update_time_zone_many?: Maybe<ReadonlyArray<Maybe<TimeZoneMutationResponse>>>
   /** update data of the table: "vendor_import_state" */
   readonly update_vendor_import_state?: Maybe<VendorImportStateMutationResponse>
   /** update data of the table: "vendor_import_state_blob_revision" */
   readonly update_vendor_import_state_blob_revision?: Maybe<
     VendorImportStateBlobRevisionMutationResponse
   >
+  /** update multiples rows of table: "vendor_import_state_blob_revision" */
+  readonly update_vendor_import_state_blob_revision_many?: Maybe<
+    ReadonlyArray<Maybe<VendorImportStateBlobRevisionMutationResponse>>
+  >
   /** update single row of the table: "vendor_import_state" */
   readonly update_vendor_import_state_by_pk?: Maybe<VendorImportState>
+  /** update multiples rows of table: "vendor_import_state" */
+  readonly update_vendor_import_state_many?: Maybe<
+    ReadonlyArray<Maybe<VendorImportStateMutationResponse>>
+  >
   /** update data of the table: "webhook_stripe" */
   readonly update_webhook_stripe?: Maybe<WebhookStripeMutationResponse>
   /** update single row of the table: "webhook_stripe" */
@@ -12977,6 +13810,12 @@ export type MutationRoot = {
   readonly update_webhook_stripe_customer?: Maybe<WebhookStripeCustomerMutationResponse>
   /** update single row of the table: "webhook_stripe_customer" */
   readonly update_webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
+  /** update multiples rows of table: "webhook_stripe_customer" */
+  readonly update_webhook_stripe_customer_many?: Maybe<
+    ReadonlyArray<Maybe<WebhookStripeCustomerMutationResponse>>
+  >
+  /** update multiples rows of table: "webhook_stripe" */
+  readonly update_webhook_stripe_many?: Maybe<ReadonlyArray<Maybe<WebhookStripeMutationResponse>>>
 }
 
 /** mutation root */
@@ -13952,6 +14791,11 @@ export type MutationRootUpdateActivityByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateActivityManyArgs = {
+  updates: ReadonlyArray<ActivityUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateActivityRevisionArgs = {
   _inc?: Maybe<ActivityRevisionIncInput>
   _set?: Maybe<ActivityRevisionSetInput>
@@ -13963,6 +14807,11 @@ export type MutationRootUpdateActivityRevisionByPkArgs = {
   _inc?: Maybe<ActivityRevisionIncInput>
   _set?: Maybe<ActivityRevisionSetInput>
   pk_columns: ActivityRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateActivityRevisionManyArgs = {
+  updates: ReadonlyArray<ActivityRevisionUpdates>
 }
 
 /** mutation root */
@@ -13990,6 +14839,11 @@ export type MutationRootUpdateBookingByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateBookingManyArgs = {
+  updates: ReadonlyArray<BookingUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateBookingRevisionArgs = {
   _append?: Maybe<BookingRevisionAppendInput>
   _delete_at_path?: Maybe<BookingRevisionDeleteAtPathInput>
@@ -14014,6 +14868,11 @@ export type MutationRootUpdateBookingRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateBookingRevisionManyArgs = {
+  updates: ReadonlyArray<BookingRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateBookingValuationArgs = {
   _append?: Maybe<BookingValuationAppendInput>
   _delete_at_path?: Maybe<BookingValuationDeleteAtPathInput>
@@ -14033,6 +14892,11 @@ export type MutationRootUpdateBookingValuationByPkArgs = {
   _prepend?: Maybe<BookingValuationPrependInput>
   _set?: Maybe<BookingValuationSetInput>
   pk_columns: BookingValuationPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateBookingValuationManyArgs = {
+  updates: ReadonlyArray<BookingValuationUpdates>
 }
 
 /** mutation root */
@@ -14060,6 +14924,11 @@ export type MutationRootUpdateBookingValuationRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateBookingValuationRevisionManyArgs = {
+  updates: ReadonlyArray<BookingValuationRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateClientArgs = {
   _append?: Maybe<ClientAppendInput>
   _delete_at_path?: Maybe<ClientDeleteAtPathInput>
@@ -14081,6 +14950,11 @@ export type MutationRootUpdateClientByPkArgs = {
   _prepend?: Maybe<ClientPrependInput>
   _set?: Maybe<ClientSetInput>
   pk_columns: ClientPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateClientManyArgs = {
+  updates: ReadonlyArray<ClientUpdates>
 }
 
 /** mutation root */
@@ -14108,6 +14982,11 @@ export type MutationRootUpdateClientRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateClientRevisionManyArgs = {
+  updates: ReadonlyArray<ClientRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateEventArgs = {
   _append?: Maybe<EventAppendInput>
   _delete_at_path?: Maybe<EventDeleteAtPathInput>
@@ -14132,6 +15011,11 @@ export type MutationRootUpdateEventByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateEventManyArgs = {
+  updates: ReadonlyArray<EventUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateHostfullyBookingLeadArgs = {
   _append?: Maybe<HostfullyBookingLeadAppendInput>
   _delete_at_path?: Maybe<HostfullyBookingLeadDeleteAtPathInput>
@@ -14151,6 +15035,11 @@ export type MutationRootUpdateHostfullyBookingLeadByPkArgs = {
   _prepend?: Maybe<HostfullyBookingLeadPrependInput>
   _set?: Maybe<HostfullyBookingLeadSetInput>
   pk_columns: HostfullyBookingLeadPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateHostfullyBookingLeadManyArgs = {
+  updates: ReadonlyArray<HostfullyBookingLeadUpdates>
 }
 
 /** mutation root */
@@ -14178,6 +15067,11 @@ export type MutationRootUpdateHostfullyBookingLeadRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateHostfullyBookingLeadRevisionManyArgs = {
+  updates: ReadonlyArray<HostfullyBookingLeadRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateHostfullyBookingOrderArgs = {
   _append?: Maybe<HostfullyBookingOrderAppendInput>
   _delete_at_path?: Maybe<HostfullyBookingOrderDeleteAtPathInput>
@@ -14197,6 +15091,11 @@ export type MutationRootUpdateHostfullyBookingOrderByPkArgs = {
   _prepend?: Maybe<HostfullyBookingOrderPrependInput>
   _set?: Maybe<HostfullyBookingOrderSetInput>
   pk_columns: HostfullyBookingOrderPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateHostfullyBookingOrderManyArgs = {
+  updates: ReadonlyArray<HostfullyBookingOrderUpdates>
 }
 
 /** mutation root */
@@ -14224,6 +15123,11 @@ export type MutationRootUpdateHostfullyBookingOrderRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateHostfullyBookingOrderRevisionManyArgs = {
+  updates: ReadonlyArray<HostfullyBookingOrderRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateHostfullyClientArgs = {
   _append?: Maybe<HostfullyClientAppendInput>
   _delete_at_path?: Maybe<HostfullyClientDeleteAtPathInput>
@@ -14243,6 +15147,11 @@ export type MutationRootUpdateHostfullyClientByPkArgs = {
   _prepend?: Maybe<HostfullyClientPrependInput>
   _set?: Maybe<HostfullyClientSetInput>
   pk_columns: HostfullyClientPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateHostfullyClientManyArgs = {
+  updates: ReadonlyArray<HostfullyClientUpdates>
 }
 
 /** mutation root */
@@ -14270,6 +15179,11 @@ export type MutationRootUpdateHostfullyClientRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateHostfullyClientRevisionManyArgs = {
+  updates: ReadonlyArray<HostfullyClientRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateHostfullyRealtyArgs = {
   _append?: Maybe<HostfullyRealtyAppendInput>
   _delete_at_path?: Maybe<HostfullyRealtyDeleteAtPathInput>
@@ -14289,6 +15203,11 @@ export type MutationRootUpdateHostfullyRealtyByPkArgs = {
   _prepend?: Maybe<HostfullyRealtyPrependInput>
   _set?: Maybe<HostfullyRealtySetInput>
   pk_columns: HostfullyRealtyPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateHostfullyRealtyManyArgs = {
+  updates: ReadonlyArray<HostfullyRealtyUpdates>
 }
 
 /** mutation root */
@@ -14316,6 +15235,11 @@ export type MutationRootUpdateHostfullyRealtyRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateHostfullyRealtyRevisionManyArgs = {
+  updates: ReadonlyArray<HostfullyRealtyRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateImportRefreshHistoryArgs = {
   _set?: Maybe<ImportRefreshHistorySetInput>
   where: ImportRefreshHistoryBoolExp
@@ -14328,6 +15252,11 @@ export type MutationRootUpdateImportRefreshHistoryByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateImportRefreshHistoryManyArgs = {
+  updates: ReadonlyArray<ImportRefreshHistoryUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateImportRefreshRequestArgs = {
   _set?: Maybe<ImportRefreshRequestSetInput>
   where: ImportRefreshRequestBoolExp
@@ -14337,6 +15266,11 @@ export type MutationRootUpdateImportRefreshRequestArgs = {
 export type MutationRootUpdateImportRefreshRequestByPkArgs = {
   _set?: Maybe<ImportRefreshRequestSetInput>
   pk_columns: ImportRefreshRequestPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateImportRefreshRequestManyArgs = {
+  updates: ReadonlyArray<ImportRefreshRequestUpdates>
 }
 
 /** mutation root */
@@ -14364,6 +15298,11 @@ export type MutationRootUpdateImportRequestByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateImportRequestManyArgs = {
+  updates: ReadonlyArray<ImportRequestUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceArgs = {
   _inc?: Maybe<InvoiceIncInput>
   _set?: Maybe<InvoiceSetInput>
@@ -14385,6 +15324,11 @@ export type MutationRootUpdateInvoiceActivityByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceActivityManyArgs = {
+  updates: ReadonlyArray<InvoiceActivityUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceActivityRevisionArgs = {
   _inc?: Maybe<InvoiceActivityRevisionIncInput>
   _set?: Maybe<InvoiceActivityRevisionSetInput>
@@ -14396,6 +15340,11 @@ export type MutationRootUpdateInvoiceActivityRevisionByPkArgs = {
   _inc?: Maybe<InvoiceActivityRevisionIncInput>
   _set?: Maybe<InvoiceActivityRevisionSetInput>
   pk_columns: InvoiceActivityRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceActivityRevisionManyArgs = {
+  updates: ReadonlyArray<InvoiceActivityRevisionUpdates>
 }
 
 /** mutation root */
@@ -14413,6 +15362,11 @@ export type MutationRootUpdateInvoiceBookingByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceBookingManyArgs = {
+  updates: ReadonlyArray<InvoiceBookingUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceBookingRevisionArgs = {
   _inc?: Maybe<InvoiceBookingRevisionIncInput>
   _set?: Maybe<InvoiceBookingRevisionSetInput>
@@ -14424,6 +15378,11 @@ export type MutationRootUpdateInvoiceBookingRevisionByPkArgs = {
   _inc?: Maybe<InvoiceBookingRevisionIncInput>
   _set?: Maybe<InvoiceBookingRevisionSetInput>
   pk_columns: InvoiceBookingRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceBookingRevisionManyArgs = {
+  updates: ReadonlyArray<InvoiceBookingRevisionUpdates>
 }
 
 /** mutation root */
@@ -14458,6 +15417,16 @@ export type MutationRootUpdateInvoiceEmailByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceEmailManyArgs = {
+  updates: ReadonlyArray<InvoiceEmailUpdates>
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceManyArgs = {
+  updates: ReadonlyArray<InvoiceUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceRevisionArgs = {
   _inc?: Maybe<InvoiceRevisionIncInput>
   _set?: Maybe<InvoiceRevisionSetInput>
@@ -14469,6 +15438,11 @@ export type MutationRootUpdateInvoiceRevisionByPkArgs = {
   _inc?: Maybe<InvoiceRevisionIncInput>
   _set?: Maybe<InvoiceRevisionSetInput>
   pk_columns: InvoiceRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceRevisionManyArgs = {
+  updates: ReadonlyArray<InvoiceRevisionUpdates>
 }
 
 /** mutation root */
@@ -14491,6 +15465,11 @@ export type MutationRootUpdateInvoiceValuationByPkArgs = {
   _prepend?: Maybe<InvoiceValuationPrependInput>
   _set?: Maybe<InvoiceValuationSetInput>
   pk_columns: InvoiceValuationPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceValuationManyArgs = {
+  updates: ReadonlyArray<InvoiceValuationUpdates>
 }
 
 /** mutation root */
@@ -14518,6 +15497,11 @@ export type MutationRootUpdateInvoiceValuationRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceValuationRevisionManyArgs = {
+  updates: ReadonlyArray<InvoiceValuationRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateKooptianArgs = {
   _append?: Maybe<KooptianAppendInput>
   _delete_at_path?: Maybe<KooptianDeleteAtPathInput>
@@ -14537,6 +15521,11 @@ export type MutationRootUpdateKooptianByPkArgs = {
   _prepend?: Maybe<KooptianPrependInput>
   _set?: Maybe<KooptianSetInput>
   pk_columns: KooptianPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateKooptianManyArgs = {
+  updates: ReadonlyArray<KooptianUpdates>
 }
 
 /** mutation root */
@@ -14564,6 +15553,11 @@ export type MutationRootUpdateKooptianRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateKooptianRevisionManyArgs = {
+  updates: ReadonlyArray<KooptianRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateKooptianSubscriptionArgs = {
   _inc?: Maybe<KooptianSubscriptionIncInput>
   _set?: Maybe<KooptianSubscriptionSetInput>
@@ -14575,6 +15569,11 @@ export type MutationRootUpdateKooptianSubscriptionByPkArgs = {
   _inc?: Maybe<KooptianSubscriptionIncInput>
   _set?: Maybe<KooptianSubscriptionSetInput>
   pk_columns: KooptianSubscriptionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateKooptianSubscriptionManyArgs = {
+  updates: ReadonlyArray<KooptianSubscriptionUpdates>
 }
 
 /** mutation root */
@@ -14592,6 +15591,11 @@ export type MutationRootUpdateKooptianSubscriptionRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateKooptianSubscriptionRevisionManyArgs = {
+  updates: ReadonlyArray<KooptianSubscriptionRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateOneTimeMigrationArgs = {
   _set?: Maybe<OneTimeMigrationSetInput>
   where: OneTimeMigrationBoolExp
@@ -14601,6 +15605,11 @@ export type MutationRootUpdateOneTimeMigrationArgs = {
 export type MutationRootUpdateOneTimeMigrationByPkArgs = {
   _set?: Maybe<OneTimeMigrationSetInput>
   pk_columns: OneTimeMigrationPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateOneTimeMigrationManyArgs = {
+  updates: ReadonlyArray<OneTimeMigrationUpdates>
 }
 
 /** mutation root */
@@ -14628,6 +15637,11 @@ export type MutationRootUpdateRealtyByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateRealtyManyArgs = {
+  updates: ReadonlyArray<RealtyUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateRealtyRevisionArgs = {
   _append?: Maybe<RealtyRevisionAppendInput>
   _delete_at_path?: Maybe<RealtyRevisionDeleteAtPathInput>
@@ -14652,6 +15666,11 @@ export type MutationRootUpdateRealtyRevisionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateRealtyRevisionManyArgs = {
+  updates: ReadonlyArray<RealtyRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateReqRepHistoryArgs = {
   _set?: Maybe<ReqRepHistorySetInput>
   where: ReqRepHistoryBoolExp
@@ -14661,6 +15680,11 @@ export type MutationRootUpdateReqRepHistoryArgs = {
 export type MutationRootUpdateReqRepHistoryByPkArgs = {
   _set?: Maybe<ReqRepHistorySetInput>
   pk_columns: ReqRepHistoryPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateReqRepHistoryManyArgs = {
+  updates: ReadonlyArray<ReqRepHistoryUpdates>
 }
 
 /** mutation root */
@@ -14676,6 +15700,11 @@ export type MutationRootUpdateStripeCheckoutSessionByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateStripeCheckoutSessionManyArgs = {
+  updates: ReadonlyArray<StripeCheckoutSessionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateTimeZoneArgs = {
   _inc?: Maybe<TimeZoneIncInput>
   _set?: Maybe<TimeZoneSetInput>
@@ -14687,6 +15716,11 @@ export type MutationRootUpdateTimeZoneByPkArgs = {
   _inc?: Maybe<TimeZoneIncInput>
   _set?: Maybe<TimeZoneSetInput>
   pk_columns: TimeZonePkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateTimeZoneManyArgs = {
+  updates: ReadonlyArray<TimeZoneUpdates>
 }
 
 /** mutation root */
@@ -14714,6 +15748,11 @@ export type MutationRootUpdateVendorImportStateBlobRevisionArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateVendorImportStateBlobRevisionManyArgs = {
+  updates: ReadonlyArray<VendorImportStateBlobRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateVendorImportStateByPkArgs = {
   _append?: Maybe<VendorImportStateAppendInput>
   _delete_at_path?: Maybe<VendorImportStateDeleteAtPathInput>
@@ -14723,6 +15762,11 @@ export type MutationRootUpdateVendorImportStateByPkArgs = {
   _prepend?: Maybe<VendorImportStatePrependInput>
   _set?: Maybe<VendorImportStateSetInput>
   pk_columns: VendorImportStatePkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateVendorImportStateManyArgs = {
+  updates: ReadonlyArray<VendorImportStateUpdates>
 }
 
 /** mutation root */
@@ -14761,6 +15805,16 @@ export type MutationRootUpdateWebhookStripeCustomerByPkArgs = {
   pk_columns: WebhookStripeCustomerPkColumnsInput
 }
 
+/** mutation root */
+export type MutationRootUpdateWebhookStripeCustomerManyArgs = {
+  updates: ReadonlyArray<WebhookStripeCustomerUpdates>
+}
+
+/** mutation root */
+export type MutationRootUpdateWebhookStripeManyArgs = {
+  updates: ReadonlyArray<WebhookStripeUpdates>
+}
+
 /** Boolean expression to compare columns of type "numeric". All fields are combined with logical 'AND'. */
 export type NumericComparisonExp = {
   readonly _eq?: Maybe<Scalars["numeric"]>
@@ -14774,12 +15828,7 @@ export type NumericComparisonExp = {
   readonly _nin?: Maybe<ReadonlyArray<Scalars["numeric"]>>
 }
 
-/**
- * For the occasional one-time migrations of which we may have need, tracks which have been already performed.
- *
- *
- * columns and relationships of "one_time_migration"
- */
+/** For the occasional one-time migrations of which we may have need, tracks which have been already performed. */
 export type OneTimeMigration = {
   readonly __typename?: "one_time_migration"
   readonly comment: Scalars["String"]
@@ -14820,7 +15869,7 @@ export type OneTimeMigrationBoolExp = {
 
 /** unique or primary key constraints on table "one_time_migration" */
 export enum OneTimeMigrationConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "migration_name" */
   OneTimeMigrationPkey = "one_time_migration_pkey",
 }
 
@@ -14856,7 +15905,7 @@ export type OneTimeMigrationMutationResponse = {
   readonly returning: ReadonlyArray<OneTimeMigration>
 }
 
-/** on conflict condition type for table "one_time_migration" */
+/** on_conflict condition type for table "one_time_migration" */
 export type OneTimeMigrationOnConflict = {
   readonly constraint: OneTimeMigrationConstraint
   readonly update_columns?: ReadonlyArray<OneTimeMigrationUpdateColumn>
@@ -14892,6 +15941,21 @@ export type OneTimeMigrationSetInput = {
   readonly when_performed?: Maybe<Scalars["timestamptz"]>
 }
 
+/** Streaming cursor of the table "one_time_migration" */
+export type OneTimeMigrationStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: OneTimeMigrationStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type OneTimeMigrationStreamCursorValueInput = {
+  readonly comment?: Maybe<Scalars["String"]>
+  readonly migration_name?: Maybe<Scalars["String"]>
+  readonly when_performed?: Maybe<Scalars["timestamptz"]>
+}
+
 /** update columns of table "one_time_migration" */
 export enum OneTimeMigrationUpdateColumn {
   /** column name */
@@ -14900,6 +15964,12 @@ export enum OneTimeMigrationUpdateColumn {
   MigrationName = "migration_name",
   /** column name */
   WhenPerformed = "when_performed",
+}
+
+export type OneTimeMigrationUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<OneTimeMigrationSetInput>
+  readonly where: OneTimeMigrationBoolExp
 }
 
 /** column ordering options */
@@ -16053,12 +17123,7 @@ export type QueryRootWebhookStripeCustomerByPkArgs = {
   stripe_customer_id: Scalars["String"]
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type Realty = {
   readonly __typename?: "realty"
   /** An array relationship */
@@ -16095,12 +17160,7 @@ export type Realty = {
   readonly time_zone_id: Scalars["String"]
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyActivitiesArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -16109,12 +17169,7 @@ export type RealtyActivitiesArgs = {
   where?: Maybe<ActivityBoolExp>
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyActivitiesAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ActivitySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -16123,22 +17178,12 @@ export type RealtyActivitiesAggregateArgs = {
   where?: Maybe<ActivityBoolExp>
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyAddressArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyBookingsArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -16147,12 +17192,7 @@ export type RealtyBookingsArgs = {
   where?: Maybe<BookingBoolExp>
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyBookingsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -16161,12 +17201,7 @@ export type RealtyBookingsAggregateArgs = {
   where?: Maybe<BookingBoolExp>
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyRealtyRevisionsArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtyRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -16175,12 +17210,7 @@ export type RealtyRealtyRevisionsArgs = {
   where?: Maybe<RealtyRevisionBoolExp>
 }
 
-/**
- * realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.
- *
- *
- * columns and relationships of "realty"
- */
+/** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type RealtyRealtyRevisionsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<RealtyRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -16241,7 +17271,7 @@ export type RealtyAppendInput = {
 /** input type for inserting array relation for remote table "realty" */
 export type RealtyArrRelInsertInput = {
   readonly data: ReadonlyArray<RealtyInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<RealtyOnConflict>
 }
 
@@ -16294,7 +17324,7 @@ export type RealtyBoolExp = {
 
 /** unique or primary key constraints on table "realty" */
 export enum RealtyConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   RealtyPkey = "realty_pkey",
 }
 
@@ -16430,11 +17460,11 @@ export type RealtyMutationResponse = {
 /** input type for inserting object relation for remote table "realty" */
 export type RealtyObjRelInsertInput = {
   readonly data: RealtyInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<RealtyOnConflict>
 }
 
-/** on conflict condition type for table "realty" */
+/** on_conflict condition type for table "realty" */
 export type RealtyOnConflict = {
   readonly constraint: RealtyConstraint
   readonly update_columns?: ReadonlyArray<RealtyUpdateColumn>
@@ -16580,7 +17610,7 @@ export type RealtyRevisionAppendInput = {
 /** input type for inserting array relation for remote table "realty_revision" */
 export type RealtyRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<RealtyRevisionInsertInput>
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<RealtyRevisionOnConflict>
 }
 
@@ -16632,7 +17662,7 @@ export type RealtyRevisionBoolExp = {
 
 /** unique or primary key constraints on table "realty_revision" */
 export enum RealtyRevisionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "revision", "id" */
   RealtyRevisionPkey = "realty_revision_pkey",
 }
 
@@ -16766,11 +17796,11 @@ export type RealtyRevisionMutationResponse = {
 /** input type for inserting object relation for remote table "realty_revision" */
 export type RealtyRevisionObjRelInsertInput = {
   readonly data: RealtyRevisionInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<RealtyRevisionOnConflict>
 }
 
-/** on conflict condition type for table "realty_revision" */
+/** on_conflict condition type for table "realty_revision" */
 export type RealtyRevisionOnConflict = {
   readonly constraint: RealtyRevisionConstraint
   readonly update_columns?: ReadonlyArray<RealtyRevisionUpdateColumn>
@@ -16925,6 +17955,34 @@ export type RealtyRevisionStddevSampOrderBy = {
   readonly revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "realty_revision" */
+export type RealtyRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: RealtyRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type RealtyRevisionStreamCursorValueInput = {
+  readonly address?: Maybe<Scalars["jsonb"]>
+  readonly archived?: Maybe<Scalars["Boolean"]>
+  readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
+  readonly client_revision?: Maybe<Scalars["Int"]>
+  readonly custom_cleaning_fee_cents?: Maybe<Scalars["Int"]>
+  readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly name?: Maybe<Scalars["String"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly time_zone_id?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type RealtyRevisionSumFields = {
   readonly __typename?: "realty_revision_sum_fields"
@@ -16978,6 +18036,24 @@ export enum RealtyRevisionUpdateColumn {
   RevisionTs = "revision_ts",
   /** column name */
   TimeZoneId = "time_zone_id",
+}
+
+export type RealtyRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<RealtyRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<RealtyRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<RealtyRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<RealtyRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<RealtyRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<RealtyRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<RealtyRevisionSetInput>
+  readonly where: RealtyRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -17152,6 +18228,34 @@ export type RealtyStddevSampOrderBy = {
   readonly hostfully_revision?: Maybe<OrderBy>
 }
 
+/** Streaming cursor of the table "realty" */
+export type RealtyStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: RealtyStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type RealtyStreamCursorValueInput = {
+  readonly address?: Maybe<Scalars["jsonb"]>
+  readonly archived?: Maybe<Scalars["Boolean"]>
+  /** cleaning fee as imported from the vendor */
+  readonly cleaningFeeCents?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
+  readonly client_revision?: Maybe<Scalars["Int"]>
+  /** legacy. should not be used. should remove. */
+  readonly customCleaningFeeCents?: Maybe<Scalars["Int"]>
+  readonly custom_client_id?: Maybe<Scalars["uuid"]>
+  readonly disabled_by_vendor?: Maybe<Scalars["Boolean"]>
+  readonly hostfully_id?: Maybe<Scalars["uuid"]>
+  readonly hostfully_revision?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly name?: Maybe<Scalars["String"]>
+  readonly time_zone_id?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type RealtySumFields = {
   readonly __typename?: "realty_sum_fields"
@@ -17203,6 +18307,24 @@ export enum RealtyUpdateColumn {
   Name = "name",
   /** column name */
   TimeZoneId = "time_zone_id",
+}
+
+export type RealtyUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<RealtyAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<RealtyDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<RealtyDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<RealtyDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<RealtyIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<RealtyPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<RealtySetInput>
+  readonly where: RealtyBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -17268,12 +18390,7 @@ export type RealtyVarianceOrderBy = {
   readonly hostfully_revision?: Maybe<OrderBy>
 }
 
-/**
- * For rate limiting RWH (RPC watering hole) requests.
- *
- *
- * columns and relationships of "req_rep_history"
- */
+/** For rate limiting RWH (RPC watering hole) requests. */
 export type ReqRepHistory = {
   readonly __typename?: "req_rep_history"
   readonly cumulative_acks: Scalars["_int8"]
@@ -17317,9 +18434,9 @@ export type ReqRepHistoryBoolExp = {
 
 /** unique or primary key constraints on table "req_rep_history" */
 export enum ReqRepHistoryConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "is_invoice_email", "kooptian_id" */
   ReqRepHistoryOnlyOneInvoiceEmailHistoryPerKooptian = "req_rep_history__only_one_invoice_email_history_per_kooptian",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   RequestHistoryPkey = "request_history_pkey",
 }
 
@@ -17355,7 +18472,7 @@ export type ReqRepHistoryMutationResponse = {
   readonly returning: ReadonlyArray<ReqRepHistory>
 }
 
-/** on conflict condition type for table "req_rep_history" */
+/** on_conflict condition type for table "req_rep_history" */
 export type ReqRepHistoryOnConflict = {
   readonly constraint: ReqRepHistoryConstraint
   readonly update_columns?: ReadonlyArray<ReqRepHistoryUpdateColumn>
@@ -17396,6 +18513,23 @@ export type ReqRepHistorySetInput = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
 }
 
+/** Streaming cursor of the table "req_rep_history" */
+export type ReqRepHistoryStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ReqRepHistoryStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ReqRepHistoryStreamCursorValueInput = {
+  readonly cumulative_acks?: Maybe<Scalars["_int8"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  /** This column exists because there will be others later. */
+  readonly is_invoice_email?: Maybe<Scalars["Boolean"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+}
+
 /** update columns of table "req_rep_history" */
 export enum ReqRepHistoryUpdateColumn {
   /** column name */
@@ -17408,12 +18542,13 @@ export enum ReqRepHistoryUpdateColumn {
   KooptianId = "kooptian_id",
 }
 
-/**
- * Stripe checkout sessions created by Jooptick on behalf of Kooptians.
- *
- *
- * columns and relationships of "stripe_checkout_session"
- */
+export type ReqRepHistoryUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<ReqRepHistorySetInput>
+  readonly where: ReqRepHistoryBoolExp
+}
+
+/** Stripe checkout sessions created by Jooptick on behalf of Kooptians. */
 export type StripeCheckoutSession = {
   readonly __typename?: "stripe_checkout_session"
   readonly checkout_url: Scalars["String"]
@@ -17461,9 +18596,9 @@ export type StripeCheckoutSessionBoolExp = {
 
 /** unique or primary key constraints on table "stripe_checkout_session" */
 export enum StripeCheckoutSessionConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "kooptian_id" */
   StripeCheckoutSessionPkey = "stripe_checkout_session_pkey",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "stripe_id" */
   StripeCheckoutSessionStripeIdKey = "stripe_checkout_session_stripe_id_key",
 }
 
@@ -17506,7 +18641,7 @@ export type StripeCheckoutSessionMutationResponse = {
   readonly returning: ReadonlyArray<StripeCheckoutSession>
 }
 
-/** on conflict condition type for table "stripe_checkout_session" */
+/** on_conflict condition type for table "stripe_checkout_session" */
 export type StripeCheckoutSessionOnConflict = {
   readonly constraint: StripeCheckoutSessionConstraint
   readonly update_columns?: ReadonlyArray<StripeCheckoutSessionUpdateColumn>
@@ -17551,6 +18686,23 @@ export type StripeCheckoutSessionSetInput = {
   readonly when_expired?: Maybe<Scalars["timestamptz"]>
 }
 
+/** Streaming cursor of the table "stripe_checkout_session" */
+export type StripeCheckoutSessionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: StripeCheckoutSessionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type StripeCheckoutSessionStreamCursorValueInput = {
+  readonly checkout_url?: Maybe<Scalars["String"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly stripe_id?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expired?: Maybe<Scalars["timestamptz"]>
+}
+
 /** update columns of table "stripe_checkout_session" */
 export enum StripeCheckoutSessionUpdateColumn {
   /** column name */
@@ -17563,6 +18715,12 @@ export enum StripeCheckoutSessionUpdateColumn {
   WhenCreated = "when_created",
   /** column name */
   WhenExpired = "when_expired",
+}
+
+export type StripeCheckoutSessionUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<StripeCheckoutSessionSetInput>
+  readonly where: StripeCheckoutSessionBoolExp
 }
 
 export type SubscriptionRoot = {
@@ -17579,6 +18737,10 @@ export type SubscriptionRoot = {
   readonly activity_revision_aggregate: ActivityRevisionAggregate
   /** fetch data from the table: "activity_revision" using primary key columns */
   readonly activity_revision_by_pk?: Maybe<ActivityRevision>
+  /** fetch data from the table in a streaming manner : "activity_revision" */
+  readonly activity_revision_stream: ReadonlyArray<ActivityRevision>
+  /** fetch data from the table in a streaming manner : "activity" */
+  readonly activity_stream: ReadonlyArray<Activity>
   /** fetch data from the table: "booking" */
   readonly booking: ReadonlyArray<Booking>
   /** fetch aggregated fields from the table: "booking" */
@@ -17591,6 +18753,10 @@ export type SubscriptionRoot = {
   readonly booking_revision_aggregate: BookingRevisionAggregate
   /** fetch data from the table: "booking_revision" using primary key columns */
   readonly booking_revision_by_pk?: Maybe<BookingRevision>
+  /** fetch data from the table in a streaming manner : "booking_revision" */
+  readonly booking_revision_stream: ReadonlyArray<BookingRevision>
+  /** fetch data from the table in a streaming manner : "booking" */
+  readonly booking_stream: ReadonlyArray<Booking>
   /** fetch data from the table: "booking_valuation" */
   readonly booking_valuation: ReadonlyArray<BookingValuation>
   /** fetch aggregated fields from the table: "booking_valuation" */
@@ -17603,6 +18769,10 @@ export type SubscriptionRoot = {
   readonly booking_valuation_revision_aggregate: BookingValuationRevisionAggregate
   /** fetch data from the table: "booking_valuation_revision" using primary key columns */
   readonly booking_valuation_revision_by_pk?: Maybe<BookingValuationRevision>
+  /** fetch data from the table in a streaming manner : "booking_valuation_revision" */
+  readonly booking_valuation_revision_stream: ReadonlyArray<BookingValuationRevision>
+  /** fetch data from the table in a streaming manner : "booking_valuation" */
+  readonly booking_valuation_stream: ReadonlyArray<BookingValuation>
   /** fetch data from the table: "client" */
   readonly client: ReadonlyArray<Client>
   /** fetch aggregated fields from the table: "client" */
@@ -17615,12 +18785,18 @@ export type SubscriptionRoot = {
   readonly client_revision_aggregate: ClientRevisionAggregate
   /** fetch data from the table: "client_revision" using primary key columns */
   readonly client_revision_by_pk?: Maybe<ClientRevision>
+  /** fetch data from the table in a streaming manner : "client_revision" */
+  readonly client_revision_stream: ReadonlyArray<ClientRevision>
+  /** fetch data from the table in a streaming manner : "client" */
+  readonly client_stream: ReadonlyArray<Client>
   /** fetch data from the table: "event" */
   readonly event: ReadonlyArray<Event>
   /** fetch aggregated fields from the table: "event" */
   readonly event_aggregate: EventAggregate
   /** fetch data from the table: "event" using primary key columns */
   readonly event_by_pk?: Maybe<Event>
+  /** fetch data from the table in a streaming manner : "event" */
+  readonly event_stream: ReadonlyArray<Event>
   /** fetch data from the table: "hostfully_booking_lead" */
   readonly hostfully_booking_lead: ReadonlyArray<HostfullyBookingLead>
   /** fetch aggregated fields from the table: "hostfully_booking_lead" */
@@ -17633,6 +18809,10 @@ export type SubscriptionRoot = {
   readonly hostfully_booking_lead_revision_aggregate: HostfullyBookingLeadRevisionAggregate
   /** fetch data from the table: "hostfully_booking_lead_revision" using primary key columns */
   readonly hostfully_booking_lead_revision_by_pk?: Maybe<HostfullyBookingLeadRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_booking_lead_revision" */
+  readonly hostfully_booking_lead_revision_stream: ReadonlyArray<HostfullyBookingLeadRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_booking_lead" */
+  readonly hostfully_booking_lead_stream: ReadonlyArray<HostfullyBookingLead>
   /** fetch data from the table: "hostfully_booking_order" */
   readonly hostfully_booking_order: ReadonlyArray<HostfullyBookingOrder>
   /** fetch aggregated fields from the table: "hostfully_booking_order" */
@@ -17645,6 +18825,10 @@ export type SubscriptionRoot = {
   readonly hostfully_booking_order_revision_aggregate: HostfullyBookingOrderRevisionAggregate
   /** fetch data from the table: "hostfully_booking_order_revision" using primary key columns */
   readonly hostfully_booking_order_revision_by_pk?: Maybe<HostfullyBookingOrderRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_booking_order_revision" */
+  readonly hostfully_booking_order_revision_stream: ReadonlyArray<HostfullyBookingOrderRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_booking_order" */
+  readonly hostfully_booking_order_stream: ReadonlyArray<HostfullyBookingOrder>
   /** fetch data from the table: "hostfully_client" */
   readonly hostfully_client: ReadonlyArray<HostfullyClient>
   /** fetch aggregated fields from the table: "hostfully_client" */
@@ -17657,6 +18841,10 @@ export type SubscriptionRoot = {
   readonly hostfully_client_revision_aggregate: HostfullyClientRevisionAggregate
   /** fetch data from the table: "hostfully_client_revision" using primary key columns */
   readonly hostfully_client_revision_by_pk?: Maybe<HostfullyClientRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_client_revision" */
+  readonly hostfully_client_revision_stream: ReadonlyArray<HostfullyClientRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_client" */
+  readonly hostfully_client_stream: ReadonlyArray<HostfullyClient>
   /** fetch data from the table: "hostfully_realty" */
   readonly hostfully_realty: ReadonlyArray<HostfullyRealty>
   /** fetch aggregated fields from the table: "hostfully_realty" */
@@ -17669,24 +18857,34 @@ export type SubscriptionRoot = {
   readonly hostfully_realty_revision_aggregate: HostfullyRealtyRevisionAggregate
   /** fetch data from the table: "hostfully_realty_revision" using primary key columns */
   readonly hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_realty_revision" */
+  readonly hostfully_realty_revision_stream: ReadonlyArray<HostfullyRealtyRevision>
+  /** fetch data from the table in a streaming manner : "hostfully_realty" */
+  readonly hostfully_realty_stream: ReadonlyArray<HostfullyRealty>
   /** fetch data from the table: "import_refresh_history" */
   readonly import_refresh_history: ReadonlyArray<ImportRefreshHistory>
   /** fetch aggregated fields from the table: "import_refresh_history" */
   readonly import_refresh_history_aggregate: ImportRefreshHistoryAggregate
   /** fetch data from the table: "import_refresh_history" using primary key columns */
   readonly import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
+  /** fetch data from the table in a streaming manner : "import_refresh_history" */
+  readonly import_refresh_history_stream: ReadonlyArray<ImportRefreshHistory>
   /** fetch data from the table: "import_refresh_request" */
   readonly import_refresh_request: ReadonlyArray<ImportRefreshRequest>
   /** fetch aggregated fields from the table: "import_refresh_request" */
   readonly import_refresh_request_aggregate: ImportRefreshRequestAggregate
   /** fetch data from the table: "import_refresh_request" using primary key columns */
   readonly import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
+  /** fetch data from the table in a streaming manner : "import_refresh_request" */
+  readonly import_refresh_request_stream: ReadonlyArray<ImportRefreshRequest>
   /** fetch data from the table: "import_request" */
   readonly import_request: ReadonlyArray<ImportRequest>
   /** fetch aggregated fields from the table: "import_request" */
   readonly import_request_aggregate: ImportRequestAggregate
   /** fetch data from the table: "import_request" using primary key columns */
   readonly import_request_by_pk?: Maybe<ImportRequest>
+  /** fetch data from the table in a streaming manner : "import_request" */
+  readonly import_request_stream: ReadonlyArray<ImportRequest>
   /** fetch data from the table: "invoice" */
   readonly invoice: ReadonlyArray<Invoice>
   /** fetch data from the table: "invoice_activity" */
@@ -17701,6 +18899,10 @@ export type SubscriptionRoot = {
   readonly invoice_activity_revision_aggregate: InvoiceActivityRevisionAggregate
   /** fetch data from the table: "invoice_activity_revision" using primary key columns */
   readonly invoice_activity_revision_by_pk?: Maybe<InvoiceActivityRevision>
+  /** fetch data from the table in a streaming manner : "invoice_activity_revision" */
+  readonly invoice_activity_revision_stream: ReadonlyArray<InvoiceActivityRevision>
+  /** fetch data from the table in a streaming manner : "invoice_activity" */
+  readonly invoice_activity_stream: ReadonlyArray<InvoiceActivity>
   /** fetch aggregated fields from the table: "invoice" */
   readonly invoice_aggregate: InvoiceAggregate
   /** fetch data from the table: "invoice_booking" */
@@ -17715,6 +18917,10 @@ export type SubscriptionRoot = {
   readonly invoice_booking_revision_aggregate: InvoiceBookingRevisionAggregate
   /** fetch data from the table: "invoice_booking_revision" using primary key columns */
   readonly invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
+  /** fetch data from the table in a streaming manner : "invoice_booking_revision" */
+  readonly invoice_booking_revision_stream: ReadonlyArray<InvoiceBookingRevision>
+  /** fetch data from the table in a streaming manner : "invoice_booking" */
+  readonly invoice_booking_stream: ReadonlyArray<InvoiceBooking>
   /** fetch data from the table: "invoice" using primary key columns */
   readonly invoice_by_pk?: Maybe<Invoice>
   /** fetch data from the table: "invoice_email" */
@@ -17723,12 +18929,18 @@ export type SubscriptionRoot = {
   readonly invoice_email_aggregate: InvoiceEmailAggregate
   /** fetch data from the table: "invoice_email" using primary key columns */
   readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** fetch data from the table in a streaming manner : "invoice_email" */
+  readonly invoice_email_stream: ReadonlyArray<InvoiceEmail>
   /** fetch data from the table: "invoice_revision" */
   readonly invoice_revision: ReadonlyArray<InvoiceRevision>
   /** fetch aggregated fields from the table: "invoice_revision" */
   readonly invoice_revision_aggregate: InvoiceRevisionAggregate
   /** fetch data from the table: "invoice_revision" using primary key columns */
   readonly invoice_revision_by_pk?: Maybe<InvoiceRevision>
+  /** fetch data from the table in a streaming manner : "invoice_revision" */
+  readonly invoice_revision_stream: ReadonlyArray<InvoiceRevision>
+  /** fetch data from the table in a streaming manner : "invoice" */
+  readonly invoice_stream: ReadonlyArray<Invoice>
   /** fetch data from the table: "invoice_valuation" */
   readonly invoice_valuation: ReadonlyArray<InvoiceValuation>
   /** fetch aggregated fields from the table: "invoice_valuation" */
@@ -17741,6 +18953,10 @@ export type SubscriptionRoot = {
   readonly invoice_valuation_revision_aggregate: InvoiceValuationRevisionAggregate
   /** fetch data from the table: "invoice_valuation_revision" using primary key columns */
   readonly invoice_valuation_revision_by_pk?: Maybe<InvoiceValuationRevision>
+  /** fetch data from the table in a streaming manner : "invoice_valuation_revision" */
+  readonly invoice_valuation_revision_stream: ReadonlyArray<InvoiceValuationRevision>
+  /** fetch data from the table in a streaming manner : "invoice_valuation" */
+  readonly invoice_valuation_stream: ReadonlyArray<InvoiceValuation>
   /** fetch data from the table: "kooptian" */
   readonly kooptian: ReadonlyArray<Kooptian>
   /** fetch aggregated fields from the table: "kooptian" */
@@ -17753,6 +18969,10 @@ export type SubscriptionRoot = {
   readonly kooptian_revision_aggregate: KooptianRevisionAggregate
   /** fetch data from the table: "kooptian_revision" using primary key columns */
   readonly kooptian_revision_by_pk?: Maybe<KooptianRevision>
+  /** fetch data from the table in a streaming manner : "kooptian_revision" */
+  readonly kooptian_revision_stream: ReadonlyArray<KooptianRevision>
+  /** fetch data from the table in a streaming manner : "kooptian" */
+  readonly kooptian_stream: ReadonlyArray<Kooptian>
   /** fetch data from the table: "kooptian_subscription" */
   readonly kooptian_subscription: ReadonlyArray<KooptianSubscription>
   /** fetch aggregated fields from the table: "kooptian_subscription" */
@@ -17765,12 +18985,18 @@ export type SubscriptionRoot = {
   readonly kooptian_subscription_revision_aggregate: KooptianSubscriptionRevisionAggregate
   /** fetch data from the table: "kooptian_subscription_revision" using primary key columns */
   readonly kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** fetch data from the table in a streaming manner : "kooptian_subscription_revision" */
+  readonly kooptian_subscription_revision_stream: ReadonlyArray<KooptianSubscriptionRevision>
+  /** fetch data from the table in a streaming manner : "kooptian_subscription" */
+  readonly kooptian_subscription_stream: ReadonlyArray<KooptianSubscription>
   /** fetch data from the table: "one_time_migration" */
   readonly one_time_migration: ReadonlyArray<OneTimeMigration>
   /** fetch aggregated fields from the table: "one_time_migration" */
   readonly one_time_migration_aggregate: OneTimeMigrationAggregate
   /** fetch data from the table: "one_time_migration" using primary key columns */
   readonly one_time_migration_by_pk?: Maybe<OneTimeMigration>
+  /** fetch data from the table in a streaming manner : "one_time_migration" */
+  readonly one_time_migration_stream: ReadonlyArray<OneTimeMigration>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -17783,24 +19009,34 @@ export type SubscriptionRoot = {
   readonly realty_revision_aggregate: RealtyRevisionAggregate
   /** fetch data from the table: "realty_revision" using primary key columns */
   readonly realty_revision_by_pk?: Maybe<RealtyRevision>
+  /** fetch data from the table in a streaming manner : "realty_revision" */
+  readonly realty_revision_stream: ReadonlyArray<RealtyRevision>
+  /** fetch data from the table in a streaming manner : "realty" */
+  readonly realty_stream: ReadonlyArray<Realty>
   /** fetch data from the table: "req_rep_history" */
   readonly req_rep_history: ReadonlyArray<ReqRepHistory>
   /** fetch aggregated fields from the table: "req_rep_history" */
   readonly req_rep_history_aggregate: ReqRepHistoryAggregate
   /** fetch data from the table: "req_rep_history" using primary key columns */
   readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
+  /** fetch data from the table in a streaming manner : "req_rep_history" */
+  readonly req_rep_history_stream: ReadonlyArray<ReqRepHistory>
   /** fetch data from the table: "stripe_checkout_session" */
   readonly stripe_checkout_session: ReadonlyArray<StripeCheckoutSession>
   /** fetch aggregated fields from the table: "stripe_checkout_session" */
   readonly stripe_checkout_session_aggregate: StripeCheckoutSessionAggregate
   /** fetch data from the table: "stripe_checkout_session" using primary key columns */
   readonly stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
+  /** fetch data from the table in a streaming manner : "stripe_checkout_session" */
+  readonly stripe_checkout_session_stream: ReadonlyArray<StripeCheckoutSession>
   /** fetch data from the table: "time_zone" */
   readonly time_zone: ReadonlyArray<TimeZone>
   /** fetch aggregated fields from the table: "time_zone" */
   readonly time_zone_aggregate: TimeZoneAggregate
   /** fetch data from the table: "time_zone" using primary key columns */
   readonly time_zone_by_pk?: Maybe<TimeZone>
+  /** fetch data from the table in a streaming manner : "time_zone" */
+  readonly time_zone_stream: ReadonlyArray<TimeZone>
   /** fetch data from the table: "vendor_import_state" */
   readonly vendor_import_state: ReadonlyArray<VendorImportState>
   /** fetch aggregated fields from the table: "vendor_import_state" */
@@ -17809,8 +19045,12 @@ export type SubscriptionRoot = {
   readonly vendor_import_state_blob_revision: ReadonlyArray<VendorImportStateBlobRevision>
   /** fetch aggregated fields from the table: "vendor_import_state_blob_revision" */
   readonly vendor_import_state_blob_revision_aggregate: VendorImportStateBlobRevisionAggregate
+  /** fetch data from the table in a streaming manner : "vendor_import_state_blob_revision" */
+  readonly vendor_import_state_blob_revision_stream: ReadonlyArray<VendorImportStateBlobRevision>
   /** fetch data from the table: "vendor_import_state" using primary key columns */
   readonly vendor_import_state_by_pk?: Maybe<VendorImportState>
+  /** fetch data from the table in a streaming manner : "vendor_import_state" */
+  readonly vendor_import_state_stream: ReadonlyArray<VendorImportState>
   /** fetch data from the table: "webhook_stripe" */
   readonly webhook_stripe: ReadonlyArray<WebhookStripe>
   /** fetch aggregated fields from the table: "webhook_stripe" */
@@ -17823,6 +19063,10 @@ export type SubscriptionRoot = {
   readonly webhook_stripe_customer_aggregate: WebhookStripeCustomerAggregate
   /** fetch data from the table: "webhook_stripe_customer" using primary key columns */
   readonly webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
+  /** fetch data from the table in a streaming manner : "webhook_stripe_customer" */
+  readonly webhook_stripe_customer_stream: ReadonlyArray<WebhookStripeCustomer>
+  /** fetch data from the table in a streaming manner : "webhook_stripe" */
+  readonly webhook_stripe_stream: ReadonlyArray<WebhookStripe>
 }
 
 export type SubscriptionRootActivityArgs = {
@@ -17866,6 +19110,18 @@ export type SubscriptionRootActivityRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootActivityRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ActivityRevisionStreamCursorInput>>
+  where?: Maybe<ActivityRevisionBoolExp>
+}
+
+export type SubscriptionRootActivityStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ActivityStreamCursorInput>>
+  where?: Maybe<ActivityBoolExp>
+}
+
 export type SubscriptionRootBookingArgs = {
   distinct_on?: Maybe<ReadonlyArray<BookingSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -17905,6 +19161,18 @@ export type SubscriptionRootBookingRevisionAggregateArgs = {
 export type SubscriptionRootBookingRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type SubscriptionRootBookingRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<BookingRevisionStreamCursorInput>>
+  where?: Maybe<BookingRevisionBoolExp>
+}
+
+export type SubscriptionRootBookingStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<BookingStreamCursorInput>>
+  where?: Maybe<BookingBoolExp>
 }
 
 export type SubscriptionRootBookingValuationArgs = {
@@ -17948,6 +19216,18 @@ export type SubscriptionRootBookingValuationRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootBookingValuationRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<BookingValuationRevisionStreamCursorInput>>
+  where?: Maybe<BookingValuationRevisionBoolExp>
+}
+
+export type SubscriptionRootBookingValuationStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<BookingValuationStreamCursorInput>>
+  where?: Maybe<BookingValuationBoolExp>
+}
+
 export type SubscriptionRootClientArgs = {
   distinct_on?: Maybe<ReadonlyArray<ClientSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -17989,6 +19269,18 @@ export type SubscriptionRootClientRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootClientRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ClientRevisionStreamCursorInput>>
+  where?: Maybe<ClientRevisionBoolExp>
+}
+
+export type SubscriptionRootClientStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ClientStreamCursorInput>>
+  where?: Maybe<ClientBoolExp>
+}
+
 export type SubscriptionRootEventArgs = {
   distinct_on?: Maybe<ReadonlyArray<EventSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18007,6 +19299,12 @@ export type SubscriptionRootEventAggregateArgs = {
 
 export type SubscriptionRootEventByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type SubscriptionRootEventStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<EventStreamCursorInput>>
+  where?: Maybe<EventBoolExp>
 }
 
 export type SubscriptionRootHostfullyBookingLeadArgs = {
@@ -18050,6 +19348,18 @@ export type SubscriptionRootHostfullyBookingLeadRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootHostfullyBookingLeadRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyBookingLeadRevisionStreamCursorInput>>
+  where?: Maybe<HostfullyBookingLeadRevisionBoolExp>
+}
+
+export type SubscriptionRootHostfullyBookingLeadStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyBookingLeadStreamCursorInput>>
+  where?: Maybe<HostfullyBookingLeadBoolExp>
+}
+
 export type SubscriptionRootHostfullyBookingOrderArgs = {
   distinct_on?: Maybe<ReadonlyArray<HostfullyBookingOrderSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18089,6 +19399,18 @@ export type SubscriptionRootHostfullyBookingOrderRevisionAggregateArgs = {
 export type SubscriptionRootHostfullyBookingOrderRevisionByPkArgs = {
   hostfully_lead_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type SubscriptionRootHostfullyBookingOrderRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyBookingOrderRevisionStreamCursorInput>>
+  where?: Maybe<HostfullyBookingOrderRevisionBoolExp>
+}
+
+export type SubscriptionRootHostfullyBookingOrderStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyBookingOrderStreamCursorInput>>
+  where?: Maybe<HostfullyBookingOrderBoolExp>
 }
 
 export type SubscriptionRootHostfullyClientArgs = {
@@ -18132,6 +19454,18 @@ export type SubscriptionRootHostfullyClientRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootHostfullyClientRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyClientRevisionStreamCursorInput>>
+  where?: Maybe<HostfullyClientRevisionBoolExp>
+}
+
+export type SubscriptionRootHostfullyClientStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyClientStreamCursorInput>>
+  where?: Maybe<HostfullyClientBoolExp>
+}
+
 export type SubscriptionRootHostfullyRealtyArgs = {
   distinct_on?: Maybe<ReadonlyArray<HostfullyRealtySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18173,6 +19507,18 @@ export type SubscriptionRootHostfullyRealtyRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootHostfullyRealtyRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyRealtyRevisionStreamCursorInput>>
+  where?: Maybe<HostfullyRealtyRevisionBoolExp>
+}
+
+export type SubscriptionRootHostfullyRealtyStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<HostfullyRealtyStreamCursorInput>>
+  where?: Maybe<HostfullyRealtyBoolExp>
+}
+
 export type SubscriptionRootImportRefreshHistoryArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRefreshHistorySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18195,6 +19541,12 @@ export type SubscriptionRootImportRefreshHistoryByPkArgs = {
   vendor_key: Scalars["String"]
 }
 
+export type SubscriptionRootImportRefreshHistoryStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ImportRefreshHistoryStreamCursorInput>>
+  where?: Maybe<ImportRefreshHistoryBoolExp>
+}
+
 export type SubscriptionRootImportRefreshRequestArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRefreshRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18215,6 +19567,12 @@ export type SubscriptionRootImportRefreshRequestByPkArgs = {
   id: Scalars["uuid"]
 }
 
+export type SubscriptionRootImportRefreshRequestStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ImportRefreshRequestStreamCursorInput>>
+  where?: Maybe<ImportRefreshRequestBoolExp>
+}
+
 export type SubscriptionRootImportRequestArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18233,6 +19591,12 @@ export type SubscriptionRootImportRequestAggregateArgs = {
 
 export type SubscriptionRootImportRequestByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type SubscriptionRootImportRequestStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ImportRequestStreamCursorInput>>
+  where?: Maybe<ImportRequestBoolExp>
 }
 
 export type SubscriptionRootInvoiceArgs = {
@@ -18284,6 +19648,18 @@ export type SubscriptionRootInvoiceActivityRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootInvoiceActivityRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceActivityRevisionStreamCursorInput>>
+  where?: Maybe<InvoiceActivityRevisionBoolExp>
+}
+
+export type SubscriptionRootInvoiceActivityStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceActivityStreamCursorInput>>
+  where?: Maybe<InvoiceActivityBoolExp>
+}
+
 export type SubscriptionRootInvoiceAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18333,6 +19709,18 @@ export type SubscriptionRootInvoiceBookingRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootInvoiceBookingRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceBookingRevisionStreamCursorInput>>
+  where?: Maybe<InvoiceBookingRevisionBoolExp>
+}
+
+export type SubscriptionRootInvoiceBookingStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceBookingStreamCursorInput>>
+  where?: Maybe<InvoiceBookingBoolExp>
+}
+
 export type SubscriptionRootInvoiceByPkArgs = {
   id: Scalars["uuid"]
 }
@@ -18357,6 +19745,12 @@ export type SubscriptionRootInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
 }
 
+export type SubscriptionRootInvoiceEmailStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceEmailStreamCursorInput>>
+  where?: Maybe<InvoiceEmailBoolExp>
+}
+
 export type SubscriptionRootInvoiceRevisionArgs = {
   distinct_on?: Maybe<ReadonlyArray<InvoiceRevisionSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18376,6 +19770,18 @@ export type SubscriptionRootInvoiceRevisionAggregateArgs = {
 export type SubscriptionRootInvoiceRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type SubscriptionRootInvoiceRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceRevisionStreamCursorInput>>
+  where?: Maybe<InvoiceRevisionBoolExp>
+}
+
+export type SubscriptionRootInvoiceStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceStreamCursorInput>>
+  where?: Maybe<InvoiceBoolExp>
 }
 
 export type SubscriptionRootInvoiceValuationArgs = {
@@ -18419,6 +19825,18 @@ export type SubscriptionRootInvoiceValuationRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootInvoiceValuationRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceValuationRevisionStreamCursorInput>>
+  where?: Maybe<InvoiceValuationRevisionBoolExp>
+}
+
+export type SubscriptionRootInvoiceValuationStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<InvoiceValuationStreamCursorInput>>
+  where?: Maybe<InvoiceValuationBoolExp>
+}
+
 export type SubscriptionRootKooptianArgs = {
   distinct_on?: Maybe<ReadonlyArray<KooptianSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18458,6 +19876,18 @@ export type SubscriptionRootKooptianRevisionAggregateArgs = {
 export type SubscriptionRootKooptianRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type SubscriptionRootKooptianRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<KooptianRevisionStreamCursorInput>>
+  where?: Maybe<KooptianRevisionBoolExp>
+}
+
+export type SubscriptionRootKooptianStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<KooptianStreamCursorInput>>
+  where?: Maybe<KooptianBoolExp>
 }
 
 export type SubscriptionRootKooptianSubscriptionArgs = {
@@ -18501,6 +19931,18 @@ export type SubscriptionRootKooptianSubscriptionRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootKooptianSubscriptionRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<KooptianSubscriptionRevisionStreamCursorInput>>
+  where?: Maybe<KooptianSubscriptionRevisionBoolExp>
+}
+
+export type SubscriptionRootKooptianSubscriptionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<KooptianSubscriptionStreamCursorInput>>
+  where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
 export type SubscriptionRootOneTimeMigrationArgs = {
   distinct_on?: Maybe<ReadonlyArray<OneTimeMigrationSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18519,6 +19961,12 @@ export type SubscriptionRootOneTimeMigrationAggregateArgs = {
 
 export type SubscriptionRootOneTimeMigrationByPkArgs = {
   migration_name: Scalars["String"]
+}
+
+export type SubscriptionRootOneTimeMigrationStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<OneTimeMigrationStreamCursorInput>>
+  where?: Maybe<OneTimeMigrationBoolExp>
 }
 
 export type SubscriptionRootRealtyArgs = {
@@ -18562,6 +20010,18 @@ export type SubscriptionRootRealtyRevisionByPkArgs = {
   revision: Scalars["Int"]
 }
 
+export type SubscriptionRootRealtyRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<RealtyRevisionStreamCursorInput>>
+  where?: Maybe<RealtyRevisionBoolExp>
+}
+
+export type SubscriptionRootRealtyStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<RealtyStreamCursorInput>>
+  where?: Maybe<RealtyBoolExp>
+}
+
 export type SubscriptionRootReqRepHistoryArgs = {
   distinct_on?: Maybe<ReadonlyArray<ReqRepHistorySelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18580,6 +20040,12 @@ export type SubscriptionRootReqRepHistoryAggregateArgs = {
 
 export type SubscriptionRootReqRepHistoryByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type SubscriptionRootReqRepHistoryStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<ReqRepHistoryStreamCursorInput>>
+  where?: Maybe<ReqRepHistoryBoolExp>
 }
 
 export type SubscriptionRootStripeCheckoutSessionArgs = {
@@ -18602,6 +20068,12 @@ export type SubscriptionRootStripeCheckoutSessionByPkArgs = {
   kooptian_id: Scalars["uuid"]
 }
 
+export type SubscriptionRootStripeCheckoutSessionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<StripeCheckoutSessionStreamCursorInput>>
+  where?: Maybe<StripeCheckoutSessionBoolExp>
+}
+
 export type SubscriptionRootTimeZoneArgs = {
   distinct_on?: Maybe<ReadonlyArray<TimeZoneSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18621,6 +20093,12 @@ export type SubscriptionRootTimeZoneAggregateArgs = {
 export type SubscriptionRootTimeZoneByPkArgs = {
   latitude: Scalars["numeric"]
   longitude: Scalars["numeric"]
+}
+
+export type SubscriptionRootTimeZoneStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<TimeZoneStreamCursorInput>>
+  where?: Maybe<TimeZoneBoolExp>
 }
 
 export type SubscriptionRootVendorImportStateArgs = {
@@ -18655,9 +20133,21 @@ export type SubscriptionRootVendorImportStateBlobRevisionAggregateArgs = {
   where?: Maybe<VendorImportStateBlobRevisionBoolExp>
 }
 
+export type SubscriptionRootVendorImportStateBlobRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<VendorImportStateBlobRevisionStreamCursorInput>>
+  where?: Maybe<VendorImportStateBlobRevisionBoolExp>
+}
+
 export type SubscriptionRootVendorImportStateByPkArgs = {
   vendor: Scalars["String"]
   vendor_key: Scalars["String"]
+}
+
+export type SubscriptionRootVendorImportStateStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<VendorImportStateStreamCursorInput>>
+  where?: Maybe<VendorImportStateBoolExp>
 }
 
 export type SubscriptionRootWebhookStripeArgs = {
@@ -18700,12 +20190,19 @@ export type SubscriptionRootWebhookStripeCustomerByPkArgs = {
   stripe_customer_id: Scalars["String"]
 }
 
-/**
- * cache of time zone ids
- *
- *
- * columns and relationships of "time_zone"
- */
+export type SubscriptionRootWebhookStripeCustomerStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<WebhookStripeCustomerStreamCursorInput>>
+  where?: Maybe<WebhookStripeCustomerBoolExp>
+}
+
+export type SubscriptionRootWebhookStripeStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<WebhookStripeStreamCursorInput>>
+  where?: Maybe<WebhookStripeBoolExp>
+}
+
+/** cache of time zone ids */
 export type TimeZone = {
   readonly __typename?: "time_zone"
   readonly latitude: Scalars["numeric"]
@@ -18761,9 +20258,9 @@ export type TimeZoneBoolExp = {
 
 /** unique or primary key constraints on table "time_zone" */
 export enum TimeZoneConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "longitude", "latitude" */
   TimeZoneLatitudeLongitudeKey = "time_zone_latitude_longitude_key",
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "longitude", "latitude" */
   TimeZonePkey = "time_zone_pkey",
 }
 
@@ -18805,7 +20302,7 @@ export type TimeZoneMutationResponse = {
   readonly returning: ReadonlyArray<TimeZone>
 }
 
-/** on conflict condition type for table "time_zone" */
+/** on_conflict condition type for table "time_zone" */
 export type TimeZoneOnConflict = {
   readonly constraint: TimeZoneConstraint
   readonly update_columns?: ReadonlyArray<TimeZoneUpdateColumn>
@@ -18863,6 +20360,21 @@ export type TimeZoneStddevSampFields = {
   readonly longitude?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "time_zone" */
+export type TimeZoneStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: TimeZoneStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type TimeZoneStreamCursorValueInput = {
+  readonly latitude?: Maybe<Scalars["numeric"]>
+  readonly longitude?: Maybe<Scalars["numeric"]>
+  readonly time_zone_id?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type TimeZoneSumFields = {
   readonly __typename?: "time_zone_sum_fields"
@@ -18878,6 +20390,14 @@ export enum TimeZoneUpdateColumn {
   Longitude = "longitude",
   /** column name */
   TimeZoneId = "time_zone_id",
+}
+
+export type TimeZoneUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<TimeZoneIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<TimeZoneSetInput>
+  readonly where: TimeZoneBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -18927,12 +20447,7 @@ export type UuidComparisonExp = {
   readonly _nin?: Maybe<ReadonlyArray<Scalars["uuid"]>>
 }
 
-/**
- * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
- *
- *
- * columns and relationships of "vendor_import_state"
- */
+/** Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data. */
 export type VendorImportState = {
   readonly __typename?: "vendor_import_state"
   readonly blob?: Maybe<Scalars["jsonb"]>
@@ -18950,22 +20465,12 @@ export type VendorImportState = {
   readonly version_ts: Scalars["timestamptz"]
 }
 
-/**
- * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
- *
- *
- * columns and relationships of "vendor_import_state"
- */
+/** Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data. */
 export type VendorImportStateBlobArgs = {
   path?: Maybe<Scalars["String"]>
 }
 
-/**
- * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
- *
- *
- * columns and relationships of "vendor_import_state"
- */
+/** Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data. */
 export type VendorImportStateImportRequestsArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -18974,12 +20479,7 @@ export type VendorImportStateImportRequestsArgs = {
   where?: Maybe<ImportRequestBoolExp>
 }
 
-/**
- * Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data.
- *
- *
- * columns and relationships of "vendor_import_state"
- */
+/** Where the vendor data goes. If multiple Kooptians use the same vendor key, they can share this data. */
 export type VendorImportStateImportRequestsAggregateArgs = {
   distinct_on?: Maybe<ReadonlyArray<ImportRequestSelectColumn>>
   limit?: Maybe<Scalars["Int"]>
@@ -19206,10 +20706,45 @@ export type VendorImportStateBlobRevisionStddevSampFields = {
   readonly revision?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "vendor_import_state_blob_revision" */
+export type VendorImportStateBlobRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: VendorImportStateBlobRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type VendorImportStateBlobRevisionStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+}
+
 /** aggregate sum on columns */
 export type VendorImportStateBlobRevisionSumFields = {
   readonly __typename?: "vendor_import_state_blob_revision_sum_fields"
   readonly revision?: Maybe<Scalars["Int"]>
+}
+
+export type VendorImportStateBlobRevisionUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<VendorImportStateBlobRevisionAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<VendorImportStateBlobRevisionDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<VendorImportStateBlobRevisionDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<VendorImportStateBlobRevisionDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<VendorImportStateBlobRevisionIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<VendorImportStateBlobRevisionPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<VendorImportStateBlobRevisionSetInput>
+  readonly where: VendorImportStateBlobRevisionBoolExp
 }
 
 /** aggregate var_pop on columns */
@@ -19249,7 +20784,7 @@ export type VendorImportStateBoolExp = {
 
 /** unique or primary key constraints on table "vendor_import_state" */
 export enum VendorImportStateConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "vendor_key", "vendor" */
   VendorBlobPkey = "vendor_blob_pkey",
 }
 
@@ -19319,11 +20854,11 @@ export type VendorImportStateMutationResponse = {
 /** input type for inserting object relation for remote table "vendor_import_state" */
 export type VendorImportStateObjRelInsertInput = {
   readonly data: VendorImportStateInsertInput
-  /** on conflict condition */
+  /** upsert condition */
   readonly on_conflict?: Maybe<VendorImportStateOnConflict>
 }
 
-/** on conflict condition type for table "vendor_import_state" */
+/** on_conflict condition type for table "vendor_import_state" */
 export type VendorImportStateOnConflict = {
   readonly constraint: VendorImportStateConstraint
   readonly update_columns?: ReadonlyArray<VendorImportStateUpdateColumn>
@@ -19408,6 +20943,27 @@ export type VendorImportStateStddevSampFields = {
   readonly version?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "vendor_import_state" */
+export type VendorImportStateStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: VendorImportStateStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type VendorImportStateStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly ever_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_attempt_ts?: Maybe<Scalars["timestamptz"]>
+  readonly most_recent_succeeded?: Maybe<Scalars["Boolean"]>
+  readonly most_recent_terminated?: Maybe<Scalars["Boolean"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly version?: Maybe<Scalars["Int"]>
+  readonly version_ts?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type VendorImportStateSumFields = {
   readonly __typename?: "vendor_import_state_sum_fields"
@@ -19436,6 +20992,24 @@ export enum VendorImportStateUpdateColumn {
   VersionTs = "version_ts",
 }
 
+export type VendorImportStateUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<VendorImportStateAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<VendorImportStateDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<VendorImportStateDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<VendorImportStateDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<VendorImportStateIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<VendorImportStatePrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<VendorImportStateSetInput>
+  readonly where: VendorImportStateBoolExp
+}
+
 /** aggregate var_pop on columns */
 export type VendorImportStateVarPopFields = {
   readonly __typename?: "vendor_import_state_var_pop_fields"
@@ -19454,12 +21028,7 @@ export type VendorImportStateVarianceFields = {
   readonly version?: Maybe<Scalars["Float"]>
 }
 
-/**
- * Stripe webhook events are stored here.
- *
- *
- * columns and relationships of "webhook_stripe"
- */
+/** Stripe webhook events are stored here. */
 export type WebhookStripe = {
   readonly __typename?: "webhook_stripe"
   readonly blob: Scalars["jsonb"]
@@ -19477,12 +21046,7 @@ export type WebhookStripe = {
   readonly when_persisted: Scalars["timestamptz"]
 }
 
-/**
- * Stripe webhook events are stored here.
- *
- *
- * columns and relationships of "webhook_stripe"
- */
+/** Stripe webhook events are stored here. */
 export type WebhookStripeBlobArgs = {
   path?: Maybe<Scalars["String"]>
 }
@@ -19546,16 +21110,11 @@ export type WebhookStripeBoolExp = {
 
 /** unique or primary key constraints on table "webhook_stripe" */
 export enum WebhookStripeConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "id" */
   StripeWebhookPkey = "stripe_webhook_pkey",
 }
 
-/**
- * This table exists solely as a kludge to make restrictions work. In particular, since we don't want the webhook_stripe_rw to be able to read the kooptian table, we can't look up valid customer ids there, so we duplicate the valid customer ids from the kooptian table to webhook_stripe_customer.
- *
- *
- * columns and relationships of "webhook_stripe_customer"
- */
+/** This table exists solely as a kludge to make restrictions work. In particular, since we don't want the webhook_stripe_rw to be able to read the kooptian table, we can't look up valid customer ids there, so we duplicate the valid customer ids from the kooptian table to webhook_stripe_customer. */
 export type WebhookStripeCustomer = {
   readonly __typename?: "webhook_stripe_customer"
   readonly stripe_customer_id: Scalars["String"]
@@ -19592,7 +21151,7 @@ export type WebhookStripeCustomerBoolExp = {
 
 /** unique or primary key constraints on table "webhook_stripe_customer" */
 export enum WebhookStripeCustomerConstraint {
-  /** unique or primary key constraint */
+  /** unique or primary key constraint on columns "stripe_customer_id" */
   WebhookStripeCustomerPkey = "webhook_stripe_customer_pkey",
 }
 
@@ -19622,7 +21181,7 @@ export type WebhookStripeCustomerMutationResponse = {
   readonly returning: ReadonlyArray<WebhookStripeCustomer>
 }
 
-/** on conflict condition type for table "webhook_stripe_customer" */
+/** on_conflict condition type for table "webhook_stripe_customer" */
 export type WebhookStripeCustomerOnConflict = {
   readonly constraint: WebhookStripeCustomerConstraint
   readonly update_columns?: ReadonlyArray<WebhookStripeCustomerUpdateColumn>
@@ -19650,10 +21209,29 @@ export type WebhookStripeCustomerSetInput = {
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
 }
 
+/** Streaming cursor of the table "webhook_stripe_customer" */
+export type WebhookStripeCustomerStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: WebhookStripeCustomerStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type WebhookStripeCustomerStreamCursorValueInput = {
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+}
+
 /** update columns of table "webhook_stripe_customer" */
 export enum WebhookStripeCustomerUpdateColumn {
   /** column name */
   StripeCustomerId = "stripe_customer_id",
+}
+
+export type WebhookStripeCustomerUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<WebhookStripeCustomerSetInput>
+  readonly where: WebhookStripeCustomerBoolExp
 }
 
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
@@ -19732,7 +21310,7 @@ export type WebhookStripeMutationResponse = {
   readonly returning: ReadonlyArray<WebhookStripe>
 }
 
-/** on conflict condition type for table "webhook_stripe" */
+/** on_conflict condition type for table "webhook_stripe" */
 export type WebhookStripeOnConflict = {
   readonly constraint: WebhookStripeConstraint
   readonly update_columns?: ReadonlyArray<WebhookStripeUpdateColumn>
@@ -19818,6 +21396,29 @@ export type WebhookStripeStddevSampFields = {
   readonly event_tracking_number?: Maybe<Scalars["Float"]>
 }
 
+/** Streaming cursor of the table "webhook_stripe" */
+export type WebhookStripeStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: WebhookStripeStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type WebhookStripeStreamCursorValueInput = {
+  readonly blob?: Maybe<Scalars["jsonb"]>
+  /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
+  readonly event_tracking_number?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  /** Specified only if the customer id corresponds to the stripe_customer_id of a Kooptian in the kooptian table. Events for unrecognized Stripe customers will be stored with no stripe_customer_id. */
+  readonly stripe_customer_id?: Maybe<Scalars["String"]>
+  readonly stripe_event_id?: Maybe<Scalars["String"]>
+  readonly stripe_event_type?: Maybe<Scalars["String"]>
+  /** The "created" field of the com.stripe.model.Event as parsed by our webhook receiver. */
+  readonly stripe_when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+}
+
 /** aggregate sum on columns */
 export type WebhookStripeSumFields = {
   readonly __typename?: "webhook_stripe_sum_fields"
@@ -19843,6 +21444,24 @@ export enum WebhookStripeUpdateColumn {
   StripeWhenCreated = "stripe_when_created",
   /** column name */
   WhenPersisted = "when_persisted",
+}
+
+export type WebhookStripeUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: Maybe<WebhookStripeAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: Maybe<WebhookStripeDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: Maybe<WebhookStripeDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: Maybe<WebhookStripeDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<WebhookStripeIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: Maybe<WebhookStripePrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<WebhookStripeSetInput>
+  readonly where: WebhookStripeBoolExp
 }
 
 /** aggregate var_pop on columns */

@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- alter table "public"."import_request" add column "most_recent_success_ts" timestamptz
+--  null;

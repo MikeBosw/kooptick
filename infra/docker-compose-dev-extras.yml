@@ -8,6 +8,10 @@ version: '3'
 
 services:
   hasura:
+    environment:
+      # when using the Hasura browser app, serve assets from the image directly instead of from the CDN.
+      # originally added to resolve a CDN-related React issue with version 2.1, but maybe useful for offline dev!
+      HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
     extra_hosts:
       # allows hasura to connect to Jooptick running from the IDE instead of within Docker
       - "jooptick:host-gateway"
