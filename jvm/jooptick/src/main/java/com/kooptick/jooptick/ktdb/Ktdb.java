@@ -935,7 +935,6 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
     }
   }
   /** Return the event with the given id. */
-
   public Event getSystemEvent(UUID eventId) {
     return jdbi.withHandle(
         h ->
@@ -1226,7 +1225,8 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
       most_recent_summary = :summary::jsonb,
       past_failures = :past_failures::jsonb,
       version = :version,
-      ever_succeeded = ever_succeeded or :succeeded
+      ever_succeeded = ever_succeeded or :succeeded,
+      most_recent_success_ts = CASE WHEN :succeeded THEN :now ELSE most_recent_success_ts END
   WHERE id = :request_id
   """)
                               .bind("request_id", newState.requestId().value())
