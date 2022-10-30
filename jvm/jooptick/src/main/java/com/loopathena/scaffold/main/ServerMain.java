@@ -8,10 +8,12 @@ import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.http.server.HttpServer;
+import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -49,8 +51,7 @@ public abstract class ServerMain {
             });
     synchronized (lock) {
       checkState(main == null, "already started using %s", main);
-      Logging.setFormat(caller);
-      Flags.initFlagz(args);
+      Init.init(args, Level.INFO);
       main = Modules.injector(AppEnvFlagz.env(), app.get()).getInstance(caller);
     }
     main.start();
