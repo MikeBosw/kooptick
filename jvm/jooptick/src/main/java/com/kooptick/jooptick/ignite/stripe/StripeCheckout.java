@@ -76,7 +76,7 @@ final class StripeCheckout {
   private void createSession(Kooptian kooptian, KooptianSubscriptionTier tier) {
     StripeCheckoutSession session = stripe.createCheckoutSession(kooptian, tier);
     ktdb.of(kooptian).upsertCheckoutSession(session);
-    logger.atInfo().log("have Stripe checkout session for %s at %s: %s", kooptian, tier, session);
+    logger.atInfo().log("made Stripe checkout session for %s at %s: %s", kooptian, tier, session);
   }
 
   /** Creates a Stripe checkout session for the Kooptian, saving the created session to the db. */

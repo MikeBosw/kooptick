@@ -279,7 +279,9 @@ class StripeHttp {
       logger.atSevere().withCause(e).log(
           "request failure, %s retries left: %s", retries, cmd.info());
       if (retries <= 0) {
-        failuresByKooptianId.get(cmd.kooptian().id()).incrementAndGet();
+        failuresByKooptianId
+            .computeIfAbsent(cmd.kooptian().id(), (ignored) -> new AtomicLong())
+            .incrementAndGet();
         throw new RuntimeException(e);
       }
       // If we got a failure, it may or may not mean that the request we sent was processed. If our

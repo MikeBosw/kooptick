@@ -4,6 +4,7 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
@@ -62,7 +63,6 @@ public final class StripeWebhookService {
         Thread.currentThread().interrupt();
         break;
       }
-      logger.atInfo().log("storing Stripe event: %s", event);
       ktdb.storeStripeEvent(event);
     }
     logger.atInfo().log("ending StripeWebhookService loop due to shutdown");
@@ -78,13 +78,14 @@ public final class StripeWebhookService {
     StripeEventExternal eventNormalized;
     try {
       ImmutableJsonElement json = Json.parseImmutable(event.toJson());
+      Optional<String> customer = getStripeCustomerId(object);
       eventNormalized =
           new StripeEventExternal(
               uuids.uuid(),
               event.getType(),
               event.getId(),
               Optional.of(Instant.ofEpochMilli(event.getCreated())),
-              getStripeCustomerId(object),
+              customer,
               json.isObject()
                   ? json.getAsImmutableJsonObject()
                   : Json.parseImmutable("""
@@ -100,18 +101,47 @@ public final class StripeWebhookService {
   }
 
   private Optional<String> getStripeCustomerId(StripeObject object) {
-    return Optional.of(JsonParser.parseString(object.toJson()))
-        .filter(JsonElement::isJsonObject)
-        .map(JsonElement::getAsJsonObject)
-        .filter(evt -> evt.has("customer"))
-        .map(evt -> evt.get("customer"))
-        .filter(JsonElement::isJsonObject)
-        .map(JsonElement::getAsJsonObject)
-        .filter(customer -> customer.has("id"))
-        .map(customer -> customer.get("id"))
+    Optional<JsonObject> root =
+        Optional.of(JsonParser.parseString(object.toJson()))
+            .filter(JsonElement::isJsonObject)
+            .map(JsonElement::getAsJsonObject);
+    if (root.filter(evt -> evt.has("object"))
+        .map(evt -> evt.get("object"))
         .filter(JsonElement::isJsonPrimitive)
         .map(JsonElement::getAsJsonPrimitive)
         .filter(JsonPrimitive::isString)
-        .map(JsonPrimitive::getAsString);
+        .map(JsonPrimitive::getAsString)
+        .filter("customer"::equals)
+        .isPresent()) {
+      return Optional.ofNullable(root.orElseThrow().get("id").getAsString());
+    }
+    Optional<JsonElement> customerElement =
+        root.filter(evt -> evt.has("customer")).map(evt -> evt.get("customer"));
+    if (customerElement.isEmpty()) {
+      return Optional.empty();
+    }
+    Optional<String> asRawId =
+        customerElement
+            .filter(JsonElement::isJsonPrimitive)
+            .map(JsonElement::getAsJsonPrimitive)
+            .filter(JsonPrimitive::isString)
+            .map(JsonPrimitive::getAsString);
+    if (asRawId.isPresent()) {
+      return asRawId;
+    }
+    Optional<String> fromCustomerObject =
+        customerElement
+            .filter(JsonElement::isJsonObject)
+            .map(JsonElement::getAsJsonObject)
+            .filter(customer -> customer.has("id"))
+            .map(customer -> customer.get("id"))
+            .filter(JsonElement::isJsonPrimitive)
+            .map(JsonElement::getAsJsonPrimitive)
+            .filter(JsonPrimitive::isString)
+            .map(JsonPrimitive::getAsString);
+    if (fromCustomerObject.isEmpty()) {
+      logger.atSevere().log("could not determine customer id of Stripe event: %s", object);
+    }
+    return fromCustomerObject;
   }
 }
