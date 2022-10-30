@@ -210,7 +210,7 @@ final class ImportStateMachine {
       }
       // this import *may* still be running; if not (outage), we'll know after the deadline.
       // do not trust isAttemptSecretlySuccessful until the deadline has been met.
-      logger.atInfo().log("will ignore attempt; it is underway or suffered an outage: %s", attempt);
+      logger.atInfo().log("will ignore attempt; it is (supposedly) underway: %s", attempt);
       return Need.NONE;
     }
     if (attempt.request().origin() == ImpAttempt.Origin.IGNITE) {
