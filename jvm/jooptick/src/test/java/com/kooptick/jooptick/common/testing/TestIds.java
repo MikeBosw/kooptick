@@ -27,4 +27,6 @@ public class TestIds {
   public static final UUID STRIPE_EVENT_UUID_A = new UUID(2000, 0);
   public static final UUID EVENT_KOOPTIAN_UUID_A = new UUID(2100, 0);
   public static final UUID EVENT_SYSTEM_UUID_A = new UUID(2101, 0);
+  public static final String STRIPE_SUBSCRIPTION_ITEM_STARTER = new UUID(3000, 0).toString();
+  public static final String STRIPE_SUBSCRIPTION_ITEM_PRO = new UUID(3000, 1).toString();
 }

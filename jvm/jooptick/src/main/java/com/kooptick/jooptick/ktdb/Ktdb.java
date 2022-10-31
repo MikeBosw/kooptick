@@ -2292,7 +2292,8 @@ tier_preferred,
 when_created,
 when_last_paid,
 when_payment_due,
-tier_active
+tier_active,
+last_stripe_subscription_id
 ) VALUES (
 :kooptianId,
 :cancelledByKooptian,
@@ -2301,7 +2302,8 @@ tier_active
 :whenCreated,
 :whenLastPaid,
 :whenPaymentDue,
-:tierActive
+:tierActive,
+:lastStripeSubscriptionId
 )
 ON CONFLICT (kooptian_id) DO UPDATE
 SET
@@ -2310,7 +2312,8 @@ tier_last_activated = :tierLastActivated,
 tier_preferred = :tierPreferred,
 when_created = :whenCreated,
 when_payment_due = :whenPaymentDue,
-tier_active = :tierActive
+tier_active = :tierActive,
+last_stripe_subscription_id = :lastStripeSubscriptionId
 """)
           .bindMethods(subscription)
           .bind("kooptianId", subscription.kooptian().id())
@@ -2385,7 +2388,7 @@ WHERE kooptian_id = :kooptian_id
                           })));
     }
 
-    public void activateSubscription(KooptianSubscriptionTier tier) {
+    public void activateSubscription(KooptianSubscriptionTier tier, String stripeSubscriptionId) {
       useLock(
           () ->
               jdbi.useHandle(
@@ -2402,6 +2405,7 @@ WHERE kooptian_id = :kooptian_id
                                     .with()
                                     .tierLastActivated(Optional.of(tier))
                                     .tierActive(Optional.of(tier))
+                                    .lastStripeSubscriptionId(Optional.of(stripeSubscriptionId))
                                     .build());
                           })));
     }

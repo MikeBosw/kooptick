@@ -1379,7 +1379,8 @@ UPDATE kooptian SET enabled = FALSE;
     Optional<KooptianSubscription> added = k1db.getSubscription();
     assertThat(added).hasValue(subscription);
     assertThat(subscription.tierActive()).isEmpty();
-    k1db.activateSubscription(KooptianSubscriptionTier.STARTER);
+    k1db.activateSubscription(
+        KooptianSubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
     Optional<KooptianSubscription> active = k1db.getSubscription();
     assertThat(active)
         .hasValue(
@@ -1387,9 +1388,10 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
                 .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
 
-    k1db.activateSubscription(KooptianSubscriptionTier.PRO);
+    k1db.activateSubscription(KooptianSubscriptionTier.PRO, TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO);
     Optional<KooptianSubscription> result = k1db.getSubscription();
 
     assertThat(result)
@@ -1398,6 +1400,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.PRO))
                 .tierActive(Optional.of(KooptianSubscriptionTier.PRO))
+                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO))
                 .build());
   }
 
@@ -1417,7 +1420,8 @@ UPDATE kooptian SET enabled = FALSE;
     Optional<KooptianSubscription> added = k1db.getSubscription();
     assertThat(added).hasValue(subscription);
     assertThat(subscription.tierActive()).isEmpty();
-    k1db.activateSubscription(KooptianSubscriptionTier.STARTER);
+    k1db.activateSubscription(
+        KooptianSubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
     Optional<KooptianSubscription> active = k1db.getSubscription();
     assertThat(active)
         .hasValue(
@@ -1425,6 +1429,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
                 .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
 
     k1db.cancelSubscription(false);
@@ -1453,7 +1458,8 @@ UPDATE kooptian SET enabled = FALSE;
     assertThat(added).hasValue(subscription);
     assertThat(subscription.tierActive()).isEmpty();
 
-    k1db.activateSubscription(KooptianSubscriptionTier.STARTER);
+    k1db.activateSubscription(
+        KooptianSubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
     Optional<KooptianSubscription> result = k1db.getSubscription();
 
     assertThat(result)
@@ -1462,6 +1468,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
                 .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
   }
 

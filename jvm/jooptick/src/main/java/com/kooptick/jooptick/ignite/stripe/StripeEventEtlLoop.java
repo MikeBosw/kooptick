@@ -205,9 +205,25 @@ Subscriptions:
             .map(Optional::orElseThrow)
             .collect(toImmutableList());
     if (tiers.contains(KooptianSubscriptionTier.PRO)) {
-      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.PRO);
+      SubscriptionItem item =
+          subscription.getItems().getData().stream()
+              .filter(
+                  i ->
+                      StripeFlagz.getTier(i.getPrice().getId()).orElseThrow()
+                          == KooptianSubscriptionTier.PRO)
+              .findFirst()
+              .orElseThrow();
+      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.PRO, item.getId());
     } else if (tiers.contains(KooptianSubscriptionTier.STARTER)) {
-      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.STARTER);
+      SubscriptionItem item =
+          subscription.getItems().getData().stream()
+              .filter(
+                  i ->
+                      StripeFlagz.getTier(i.getPrice().getId()).orElseThrow()
+                          == KooptianSubscriptionTier.STARTER)
+              .findFirst()
+              .orElseThrow();
+      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.STARTER, item.getId());
     }
     if (tiers.size() != activePrices.size()) {
       Alerts.builder()

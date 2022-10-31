@@ -17,4 +17,5 @@ public record KooptianSubscription(
     Instant whenPaymentDue,
     Instant whenCreated,
     Optional<KooptianSubscriptionTier> tierLastActivated,
-    Optional<KooptianSubscriptionTier> tierActive) {}
+    Optional<KooptianSubscriptionTier> tierActive,
+    Optional<String> lastStripeSubscriptionId) {}
