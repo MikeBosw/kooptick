@@ -1634,6 +1634,7 @@
         columns:
           - cancelled_by_kooptian
           - kooptian_id
+          - tier_active
           - tier_last_activated
           - tier_preferred
           - when_created
@@ -1643,6 +1644,16 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - tier_preferred
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check: null
   event_triggers:
     - name: kooptian_subscription__on_upsert
       definition:
