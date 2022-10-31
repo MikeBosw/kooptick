@@ -1633,7 +1633,6 @@
       permission:
         columns:
           - cancelled_by_kooptian
-          - cents_last_paid
           - kooptian_id
           - tier_last_activated
           - tier_preferred
