@@ -8,10 +8,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
+import com.kooptick.jooptick.entity.stripe.StripeEventExternalBuilder;
 import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteService;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
@@ -63,7 +65,7 @@ public final class StripeWebhookService {
         Thread.currentThread().interrupt();
         break;
       }
-      ktdb.storeStripeEvent(event);
+      ktdb.insertStripeEvent(event);
     }
     logger.atInfo().log("ending StripeWebhookService loop due to shutdown");
   }
@@ -79,19 +81,24 @@ public final class StripeWebhookService {
     try {
       ImmutableJsonElement json = Json.parseImmutable(event.toJson());
       Optional<String> customer = getStripeCustomerId(object);
+      ImmutableJsonObject blob =
+          json.isObject()
+              ? json.getAsImmutableJsonObject()
+              : Json.parseImmutable(
+                      """
+                      {"payload": %s}
+                      """
+                          .formatted(event.toJson()))
+                  .getAsImmutableJsonObject();
       eventNormalized =
-          new StripeEventExternal(
-              uuids.uuid(),
-              event.getType(),
-              event.getId(),
-              Optional.of(Instant.ofEpochMilli(event.getCreated())),
-              customer,
-              json.isObject()
-                  ? json.getAsImmutableJsonObject()
-                  : Json.parseImmutable("""
-{"payload": %s}
-""".formatted(event.toJson()))
-                      .getAsImmutableJsonObject());
+          StripeEventExternalBuilder.builder()
+              .id(uuids.uuid())
+              .stripeEventType(event.getType())
+              .stripeEventId(event.getId())
+              .stripeWhenCreated(Optional.of(Instant.ofEpochMilli(event.getCreated())))
+              .stripeCustomerId(customer)
+              .blob(blob)
+              .build();
     } catch (RuntimeException e) {
       logger.atSevere().log("unparseable Stripe event JSON is: \n%s", event.toJson());
       logger.atSevere().log("unparseable Stripe object JSON is: \n%s", object.toJson());

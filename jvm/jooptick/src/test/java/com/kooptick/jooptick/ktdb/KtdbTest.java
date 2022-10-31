@@ -6,6 +6,7 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth8.assertThat;
 import static com.kooptick.jooptick.common.testing.TestEntities.*;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
@@ -1178,7 +1179,7 @@ UPDATE kooptian SET enabled = FALSE;
   }
 
   @Test
-  void storeStripeEvent_success() {
+  void insertStripeEvent_restrictedUser_success() {
     StripeEventExternal event =
         StripeEventExternalBuilder.builder()
             .id(TestIds.STRIPE_EVENT_UUID_A)
@@ -1196,7 +1197,7 @@ UPDATE kooptian SET enabled = FALSE;
     ImmutableList<StripeEventFromDb> before3 = ktdbAll.getStripeEventsFrom(0);
     assertThat(before3).isEmpty();
 
-    ktdbAllRestricted.storeStripeEvent(event);
+    ktdbAllRestricted.insertStripeEvent(event);
     Optional<StripeEventFromDb> after1 = ktdbAll.getStripeEvent(event.id());
     ImmutableList<StripeEventFromDb> after2 = ktdbAll.getStripeEventsFrom(now);
     ImmutableList<StripeEventFromDb> after3 = ktdbAll.getStripeEventsFrom(0);
@@ -1204,6 +1205,68 @@ UPDATE kooptian SET enabled = FALSE;
     assertThat(after1.map(StripeEventFromDb::toExternal)).hasValue(event);
     assertThat(after2.stream().map(StripeEventFromDb::toExternal)).containsExactly(event);
     assertThat(after3.stream().map(StripeEventFromDb::toExternal)).containsExactly(event);
+  }
+
+  @Test
+  void updateStripeEvent_restrictedUser_throwsException() {
+    StripeEventExternal event =
+        StripeEventExternalBuilder.builder()
+            .id(TestIds.STRIPE_EVENT_UUID_A)
+            .stripeEventType("evt_type")
+            .stripeEventId("evt_id")
+            .stripeWhenCreated(Optional.of(clock.ago(Duration.ofSeconds(13))))
+            .stripeCustomerId(Optional.of(TestEntities.STRIPE_CUSTOMER_ID))
+            .blob(Json.parseImmutable("{}").getAsImmutableJsonObject())
+            .build();
+    Instant now = getDbNow();
+    Optional<StripeEventFromDb> before1 = ktdbAll.getStripeEvent(event.id());
+    assertThat(before1).isEmpty();
+    ImmutableList<StripeEventFromDb> before2 = ktdbAll.getStripeEventsFrom(now);
+    assertThat(before2).isEmpty();
+    ImmutableList<StripeEventFromDb> before3 = ktdbAll.getStripeEventsFrom(0);
+    assertThat(before3).isEmpty();
+    ktdbAllRestricted.insertStripeEvent(event);
+    StripeEventFromDb inserted = ktdbAll.getStripeEvent(event.id()).orElseThrow();
+
+    try {
+      ktdbAllRestricted.updateStripeEvent(inserted);
+      fail("expected to be unable to update Stripe event as restricted user");
+    } catch (Exception ignored) {
+    }
+  }
+
+  @Test
+  void updateStripeEvent_success() {
+    StripeEventExternal event =
+        StripeEventExternalBuilder.builder()
+            .id(TestIds.STRIPE_EVENT_UUID_A)
+            .stripeEventType("evt_type")
+            .stripeEventId("evt_id")
+            .stripeWhenCreated(Optional.of(clock.ago(Duration.ofSeconds(13))))
+            .stripeCustomerId(Optional.of(TestEntities.STRIPE_CUSTOMER_ID))
+            .blob(Json.parseImmutable("{}").getAsImmutableJsonObject())
+            .build();
+    Instant now = getDbNow();
+    Optional<StripeEventFromDb> before1 = ktdbAll.getStripeEvent(event.id());
+    assertThat(before1).isEmpty();
+    ImmutableList<StripeEventFromDb> before2 = ktdbAll.getStripeEventsFrom(now);
+    assertThat(before2).isEmpty();
+    ImmutableList<StripeEventFromDb> before3 = ktdbAll.getStripeEventsFrom(0);
+    assertThat(before3).isEmpty();
+    ktdbAllRestricted.insertStripeEvent(event);
+    Optional<StripeEventFromDb> added = ktdbAll.getStripeEvent(event.id());
+    assertThat(added.map(StripeEventFromDb::etlStatus)).hasValue(StripeEtlStatus.NOTHING_DONE);
+
+    try {
+      ktdbAll.updateStripeEvent(
+          StripeEventFromDbBuilder.builder(added.orElseThrow())
+              .etlStatus(StripeEtlStatus.OK)
+              .build());
+    } catch (Exception ignored) {
+    }
+
+    Optional<StripeEventFromDb> after = ktdbAll.getStripeEvent(event.id());
+    assertThat(after.map(StripeEventFromDb::etlStatus)).hasValue(StripeEtlStatus.OK);
   }
 
   @NotNull

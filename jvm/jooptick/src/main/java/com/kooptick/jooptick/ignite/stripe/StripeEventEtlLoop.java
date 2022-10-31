@@ -1,7 +1,5 @@
 package com.kooptick.jooptick.ignite.stripe;
 
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
-
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
@@ -11,17 +9,20 @@ import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+
+import javax.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.*;
-import javax.inject.Inject;
+
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 /**
  * ETL service that interprets recently inserted Stripe events and updates the appropriate rows in
  * kooptian_subscription or stripe_checkout_session accordingly.
  */
-final class StripeEventEtl {
+final class StripeEventEtlLoop {
   private static final FluentLogger logger = forEnclosingClass();
   private final BlockingQueue<StripeEventFromDb> inbound = new LinkedBlockingQueue<>();
   private final ConcurrentMap<UUID, Instant> noticed = Maps.newConcurrentMap();
@@ -33,7 +34,7 @@ final class StripeEventEtl {
   private final AdminAlertSender alerts;
 
   @Inject
-  StripeEventEtl(Shutdown shutdown, WallClock clock, AdminAlertSender alerts) {
+  StripeEventEtlLoop(Shutdown shutdown, WallClock clock, AdminAlertSender alerts) {
     this.alerts = alerts;
     this.clock = clock;
     thread = Threads.newSingleThreadExecutor("stripe-event-etl", shutdown);
@@ -62,7 +63,15 @@ final class StripeEventEtl {
       cleanup.schedule(() -> noticed.remove(event.id()), 2, TimeUnit.DAYS);
       logger.atInfo().log("inbound Stripe event: %s", event);
       // HERE is where we must interpret checkout-success events and subscription-update events.
-
+      try {
+        handleEvent(event);
+        markHandled(event);
+      } catch (Exception e) {
+        if (Thread.currentThread().isInterrupted()) {
+          break;
+        }
+        markFailure(event, e);
+      }
     }
     logger.atInfo().log("exiting stripe-event-etl loop due to shutdown");
   }
@@ -82,5 +91,17 @@ final class StripeEventEtl {
       return;
     }
     inbound.add(event);
+  }
+
+  private void handleEvent(StripeEventFromDb event) {
+    throw new UnsupportedOperationException("TODO");
+  }
+
+  private void markHandled(StripeEventFromDb event) {
+    throw new UnsupportedOperationException("TODO");
+  }
+
+  private void markFailure(StripeEventFromDb event, Exception e) {
+    throw new UnsupportedOperationException("TODO");
   }
 }

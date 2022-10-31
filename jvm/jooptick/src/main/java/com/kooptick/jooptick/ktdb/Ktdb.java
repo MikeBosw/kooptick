@@ -797,7 +797,7 @@ SELECT *,
         KtDao.class, (dao) -> ImmutableList.copyOf(dao.listStripeEvents(begin)));
   }
 
-  public void storeStripeEvent(StripeEventExternal event) {
+  public void insertStripeEvent(StripeEventExternal event) {
     logger.atInfo().log("storing Stripe event: %s", event);
     jdbi.useHandle(
         h ->
@@ -808,16 +808,44 @@ SELECT *,
 INSERT INTO webhook_stripe (
   id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_customer_id
 ) VALUES (
-  :id, :stripe_event_type, :stripe_event_id, :stripe_when_created, :blob::jsonb, :stripe_customer_id
+  :id, :stripeEventType, :stripeEventId, :stripeWhenCreated, :blob::jsonb, :stripeCustomerId
 )
 """)
-                        .bind("id", event.id())
-                        .bind("stripe_event_type", event.stripeEventType())
-                        .bind("stripe_event_id", event.stripeEventId())
-                        .bind("stripe_when_created", event.stripeWhenCreated())
-                        .bind("blob", event.blob().toString())
-                        .bind("stripe_customer_id", event.stripeCustomerId())
+                        .bindMethods(event)
                         .execute()));
+  }
+
+  public void updateStripeEvent(StripeEventFromDb event) {
+    logger.atInfo().log("updating Stripe event: %s", event);
+    jdbi.useHandle(
+        h ->
+            h.useTransaction(
+                t -> {
+                  Integer count =
+                      t.createQuery("""
+SELECT COUNT(*) FROM webhook_stripe WHERE id = :id
+""")
+                          .bind("id", event.id())
+                          .mapTo(Integer.class)
+                          .findOne()
+                          .orElseThrow();
+                  if (count == 0) {
+                    throw new RuntimeException(
+                        "no Stripe event exists in db with id %s".formatted(event.id()));
+                  }
+                  t.createUpdate(
+                          """
+INSERT INTO webhook_stripe (
+  id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_customer_id,
+  etl_status, etl_comment
+) VALUES (
+  :id, :stripeEventType, :stripeEventId, :stripeWhenCreated, :blob::jsonb, :stripeCustomerId,
+  :etlStatus, :etlComment
+) ON CONFLICT (id) DO UPDATE SET etl_status = :etlStatus, etl_comment = :etlComment
+""")
+                      .bindMethods(event)
+                      .execute();
+                }));
   }
 
   public ImmutableMap<Kooptian, Optional<StripeCheckoutSession>> getStripeCheckoutSessions() {

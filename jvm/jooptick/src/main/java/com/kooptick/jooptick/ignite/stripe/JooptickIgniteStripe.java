@@ -28,7 +28,7 @@ public final class JooptickIgniteStripe {
   private final Keychain keychain;
   private final StateMachineLoop<Kooptian> customerLoop;
   private final StateMachineLoop<Kooptian> checkoutLoop;
-  private final StripeEventEtl eventEtl;
+  private final StripeEventEtlLoop eventEtl;
 
   @Inject
   JooptickIgniteStripe(
@@ -36,7 +36,7 @@ public final class JooptickIgniteStripe {
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
-      StripeEventEtl eventEtl) {
+      StripeEventEtlLoop eventEtl) {
     this.keychain = keychain;
     this.eventEtl = eventEtl;
     customerLoop =
