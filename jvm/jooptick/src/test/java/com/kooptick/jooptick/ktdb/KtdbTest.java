@@ -161,6 +161,23 @@ class KtdbTest {
   }
 
   @Test
+  void findKooptianByStripeCustomerId_matches_success() {
+    Optional<Kooptian> result =
+        ktdbAll.findKooptianByStripeCustomerId(
+            TestEntities.SOMEBODY_ELSE.stripeCustomer().orElseThrow());
+
+    assertThat(result).hasValue(TestEntities.SOMEBODY_ELSE);
+  }
+
+  @Test
+  void findKooptianByStripeCustomerId_noMatch_nothingFound() {
+    Optional<Kooptian> result =
+        ktdbAll.findKooptianByStripeCustomerId(new StripeCustomer("nonsense"));
+
+    assertThat(result).isEmpty();
+  }
+
+  @Test
   void getKooptians_success() {
     ImmutableList<Kooptian> kooptians = ktdbAll.getKooptians();
 

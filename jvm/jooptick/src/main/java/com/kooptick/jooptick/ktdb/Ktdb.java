@@ -28,6 +28,7 @@ import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.loopathena.scaffold.common.App;
@@ -736,6 +737,22 @@ SELECT *,
                 .findFirst());
   }
 
+  public Optional<Kooptian> findKooptianByStripeCustomerId(StripeCustomer customer) {
+    return jdbi.withHandle(
+        h ->
+            h
+                .createQuery(
+                    """
+                SELECT *,
+                  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
+                  FROM kooptian WHERE stripe_customer_id = :stripeCustomerId
+                                """)
+                .bind("stripeCustomerId", customer.id())
+                .mapTo(Kooptian.class)
+                .stream()
+                .findFirst());
+  }
+
   public WithAdmin admin() {
     checkState(
         app == App.CLI_TOOL || env == Env.TEST,
@@ -893,6 +910,14 @@ ON kooptian.id = kooptian_subscription.kooptian_id
 
   public ImmutableList<Kooptian> getKooptians() {
     return jdbi.withHandle(this::getKooptians);
+  }
+
+  public void cancelSubscription(Kooptian kooptian) {
+    throw new UnsupportedOperationException("TODO");
+  }
+
+  public void activateSubscription(Kooptian kooptian, KooptianSubscriptionTier tier) {
+    throw new UnsupportedOperationException("TODO");
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
@@ -2269,7 +2294,6 @@ checkout_url = :checkoutUrl
 INSERT INTO kooptian_subscription (
 kooptian_id,
 cancelled_by_kooptian,
-cents_last_paid,
 tier_last_activated,
 tier_preferred,
 when_created,
@@ -2278,7 +2302,6 @@ when_payment_due
 ) VALUES (
 :kooptianId,
 :cancelledByKooptian,
-:centsLastPaid,
 :tierLastActivated,
 :tierPreferred,
 :whenCreated,
@@ -2288,7 +2311,6 @@ when_payment_due
 ON CONFLICT (kooptian_id) DO UPDATE
 SET
 cancelled_by_kooptian = :cancelledByKooptian,
-cents_last_paid = :centsLastPaid,
 tier_last_activated = :tierLastActivated,
 tier_preferred = :tierPreferred,
 when_created = :whenCreated,

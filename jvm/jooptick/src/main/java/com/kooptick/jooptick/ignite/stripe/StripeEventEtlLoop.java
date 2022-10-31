@@ -1,22 +1,36 @@
 package com.kooptick.jooptick.ignite.stripe;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
+import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEtlStatus;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDbBuilder;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.stripe.model.Event;
+import com.stripe.model.StripeObject;
+import com.stripe.model.Subscription;
+import com.stripe.model.SubscriptionItem;
+import com.stripe.model.checkout.Session;
+import com.stripe.net.ApiResource;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.*;
@@ -71,17 +85,144 @@ final class StripeEventEtlLoop {
       }
       cleanup.schedule(() -> noticed.remove(event.id()), 2, TimeUnit.DAYS);
       logger.atInfo().log("inbound Stripe event: %s", event);
+      Optional<Kooptian> kooptian;
       try {
-        handleEvent(event);
+        kooptian = getKooptian(event);
+      } catch (Exception e) {
+        if (Thread.currentThread().isInterrupted()) {
+          break;
+        }
+        markFailure(event, e, Optional.empty());
+        continue;
+      }
+      if (kooptian.isEmpty()
+          && event
+              .stripeEventType()
+              .matches(
+                  "checkout.session.completed|customer.subscription.updated|customer.subscription.created|customer.subscription.deleted")) {
+        markFailure(
+            event,
+            "no Kooptian corresponds to Stripe event, yet event is important",
+            Optional.empty());
+        continue;
+      }
+      try {
+        kooptian.ifPresent(value -> handleEvent(event, value));
         markHandled(event);
       } catch (Exception e) {
         if (Thread.currentThread().isInterrupted()) {
           break;
         }
-        markFailure(event, e);
+        markFailure(event, e, kooptian);
       }
     }
     logger.atInfo().log("exiting stripe-event-etl loop due to shutdown");
+  }
+
+  private Optional<Kooptian> getKooptian(StripeEventFromDb fromDb) {
+    if (fromDb.stripeCustomerId().isEmpty()) {
+      return Optional.empty();
+    }
+    return ktdb.findKooptian(fromDb.stripeCustomerId().get());
+  }
+
+  private void markFailure(StripeEventFromDb event, Exception e, Optional<Kooptian> kooptian) {
+    String comment =
+        "message: %s, trace: \n%s".formatted(e.getMessage(), Throwables.getStackTraceAsString(e));
+    markFailure(event, comment, kooptian);
+  }
+
+  private void markFailure(StripeEventFromDb event, String comment, Optional<Kooptian> kooptian) {
+    ktdb.updateStripeEvent(
+        StripeEventFromDbBuilder.from(event)
+            .with()
+            .etlStatus(StripeEtlStatus.ERROR)
+            .etlComment(Optional.of(comment))
+            .build());
+    new Alert.NotificationBuilderWithVictim<>(kooptian)
+        .about("error handling Stripe event")
+        .saying(comment)
+        .send(alerts);
+  }
+
+  private void handleEvent(StripeEventFromDb fromDb, Kooptian kooptian) {
+    // Here is where we must interpret checkout- and subscription-related events.
+    Event event = ApiResource.GSON.fromJson(fromDb.blob().toString(), Event.class);
+    StripeObject object = event.getDataObjectDeserializer().getObject().orElseThrow();
+    switch (object) {
+      case Subscription subscription -> onSubscriptionUpsert(subscription, kooptian);
+      case Session checkout -> onCheckoutUpsert(checkout, kooptian);
+      default -> logger.atInfo().log("no handler for type %s, nothing to do", object.getClass());
+    }
+  }
+
+  private void markHandled(StripeEventFromDb event) {
+    ktdb.updateStripeEvent(StripeEventFromDbBuilder.from(event).withEtlStatus(StripeEtlStatus.OK));
+  }
+
+  private void onSubscriptionUpsert(Subscription subscription, Kooptian kooptian) {
+    List<SubscriptionItem> items = subscription.getItems().getData();
+    long activePlanCount =
+        items.stream()
+            .filter(i -> i.getPlan().getActive())
+            .filter(i -> !i.getPlan().getDeleted())
+            .count();
+    ImmutableSet<String> activePrices =
+        items.stream()
+            .filter(i -> i.getPrice().getActive())
+            .filter(i -> !i.getPrice().getDeleted())
+            .map(i -> i.getPrice().getId())
+            .collect(toImmutableSet());
+    if (activePlanCount > 1) {
+      Alerts.builder()
+          .affecting(kooptian)
+          .about("multiple active Stripe subscriptions for %s!".formatted(kooptian))
+          .saying("subscriptions: %s".formatted(subscription.getItems()))
+          .send(alerts);
+    }
+    if (activePlanCount != activePrices.size()) {
+      Alerts.builder()
+          .affecting(kooptian)
+          .about("not sure how to interpret Stripe subscription update for %s".formatted(kooptian))
+          .saying(
+              """
+Number of active plans = %s, but number of active plans = %s.
+What subscriptions does the Kooptian actually have?
+Subscriptions:
+%s"""
+                  .formatted(activePlanCount, activePrices.size(), subscription.getItems()))
+          .send(alerts);
+    }
+    if (activePlanCount == 0) {
+      ktdb.cancelSubscription(kooptian);
+      return;
+    }
+    ImmutableList<KooptianSubscriptionTier> tiers =
+        activePrices.stream()
+            .map(StripeFlagz::getTier)
+            .filter(Optional::isPresent)
+            .map(Optional::orElseThrow)
+            .collect(toImmutableList());
+    if (tiers.contains(KooptianSubscriptionTier.PRO)) {
+      ktdb.activateSubscription(kooptian, KooptianSubscriptionTier.PRO);
+    } else if (tiers.contains(KooptianSubscriptionTier.STARTER)) {
+      ktdb.activateSubscription(kooptian, KooptianSubscriptionTier.STARTER);
+    }
+    if (tiers.size() != activePrices.size()) {
+      Alerts.builder()
+          .affecting(kooptian)
+          .about("Kooptian has >= 1 active Stripe subscriptions that do not correspond to a tier")
+          .saying("Subscriptions: \n%s".formatted(subscription.getItems()))
+          .send(alerts);
+    }
+  }
+
+  private void onCheckoutUpsert(Session checkout, Kooptian kooptian) {
+    if ("complete".equals(checkout.getStatus())) {
+      // the subscription update listener suffices to track subscription status.
+      // we don't have checkout sessions for anything non-subscription.
+      logger.atInfo().log("%s paid for subscription %s", kooptian, checkout.getSubscription());
+    }
   }
 
   public void addWork(StripeEventFromDb event) {
@@ -90,7 +231,7 @@ final class StripeEventEtlLoop {
         Alerts.builder()
             .affectingSomeone()
             .about("troubling number of unique incoming Stripe events")
-            .saying("we have %s Stripe events currently in memory: ".formatted(noticed.size()))
+            .saying("We have %s Stripe events currently in memory: ".formatted(noticed.size()))
             .send(alerts);
       }
     }
@@ -99,26 +240,5 @@ final class StripeEventEtlLoop {
       return;
     }
     inbound.add(event);
-  }
-
-  private void handleEvent(StripeEventFromDb event) {
-    // HERE is where we must interpret checkout-success events and subscription-update events.
-    throw new UnsupportedOperationException("TODO");
-  }
-
-  private void markHandled(StripeEventFromDb event) {
-    ktdb.updateStripeEvent(StripeEventFromDbBuilder.from(event).withEtlStatus(StripeEtlStatus.OK));
-  }
-
-  private void markFailure(StripeEventFromDb event, Exception e) {
-    ktdb.updateStripeEvent(
-        StripeEventFromDbBuilder.from(event)
-            .with()
-            .etlStatus(StripeEtlStatus.ERROR)
-            .etlComment(
-                Optional.of(
-                    "message: %s, trace: \n%s"
-                        .formatted(e.getMessage(), Throwables.getStackTraceAsString(e))))
-            .build());
   }
 }

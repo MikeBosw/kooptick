@@ -14,5 +14,4 @@ public record KooptianSubscription(
     boolean cancelledByKooptian,
     Instant whenPaymentDue,
     Instant whenCreated,
-    Optional<Integer> centsLastPaid,
     Optional<KooptianSubscriptionTier> tierLastActivated) {}

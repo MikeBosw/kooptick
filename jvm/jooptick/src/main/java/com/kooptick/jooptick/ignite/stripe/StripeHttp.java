@@ -56,10 +56,6 @@ class StripeHttp {
   private static final FluentLogger logger = forEnclosingClass();
   private static final Var<String> KT_DOMAIN =
       Flags.env("KT_DOMAIN").value("https://www.kooptick.com");
-  private static final Var<String> STRIPE_PRICE_ID_STARTER =
-      Flags.env("JT_STRIPE_PRICE_ID_STARTER").value("");
-  private static final Var<String> STRIPE_PRICE_ID_PRO =
-      Flags.env("JT_STRIPE_PRICE_ID_PRO").value("");
 
   private final WallClock clock;
   private final HttpClient client;
@@ -93,7 +89,8 @@ class StripeHttp {
     failuresByKooptianId = Maps.newConcurrentMap();
     // per Stripe, the rate limit is 100 per second for prod and 25 for dev, except for search API
     // endpoints, which are 20 per second in both environments.
-    if (STRIPE_PRICE_ID_STARTER.get().isBlank() || STRIPE_PRICE_ID_PRO.get().isBlank()) {
+    if (StripeFlagz.STRIPE_PRICE_ID_STARTER.get().isBlank()
+        || StripeFlagz.STRIPE_PRICE_ID_PRO.get().isBlank()) {
       Alerts.builder()
           .affectingSomeone()
           .about("StripeHttp constructor detected missing env var for Stripe price id")
@@ -219,8 +216,13 @@ class StripeHttp {
         "cannot create checkout session for Kooptian lacking customer id: %s",
         kooptian.username());
     checkState(
-        !STRIPE_PRICE_ID_STARTER.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_STARTER.name());
-    checkState(!STRIPE_PRICE_ID_PRO.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_PRO.name());
+        !StripeFlagz.STRIPE_PRICE_ID_STARTER.get().isBlank(),
+        "%s not defined",
+        StripeFlagz.STRIPE_PRICE_ID_STARTER.name());
+    checkState(
+        !StripeFlagz.STRIPE_PRICE_ID_PRO.get().isBlank(),
+        "%s not defined",
+        StripeFlagz.STRIPE_PRICE_ID_PRO.name());
     logger.atInfo().log("requesting Stripe checkout session for %s at %s", kooptian, tier);
     SessionCreateParams params =
         SessionCreateParams.builder()
@@ -236,8 +238,8 @@ class StripeHttp {
                     // sell
                     .setPrice(
                         tier == KooptianSubscriptionTier.STARTER
-                            ? STRIPE_PRICE_ID_STARTER.get()
-                            : STRIPE_PRICE_ID_PRO.get())
+                            ? StripeFlagz.STRIPE_PRICE_ID_STARTER.get()
+                            : StripeFlagz.STRIPE_PRICE_ID_PRO.get())
                     .build())
             .build();
     RequestOptions auth =
