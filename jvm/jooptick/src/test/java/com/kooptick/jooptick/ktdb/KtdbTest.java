@@ -1363,6 +1363,108 @@ UPDATE kooptian SET enabled = FALSE;
     assertThat(result).hasValue(subscription);
   }
 
+  @Test
+  void upgradeKooptianSubscription_success() {
+    Optional<KooptianSubscription> before = k1db.getSubscription();
+    assertThat(before.isEmpty());
+    Instant now = clock.rightNow();
+    KooptianSubscription subscription =
+        KooptianSubscriptionBuilder.builder()
+            .kooptian(SOMEBODY)
+            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .whenCreated(now)
+            .whenPaymentDue(now.plus(Duration.ofDays(30)))
+            .build();
+    k1db.upsertSubscription(subscription);
+    Optional<KooptianSubscription> added = k1db.getSubscription();
+    assertThat(added).hasValue(subscription);
+    assertThat(subscription.tierActive()).isEmpty();
+    k1db.activateSubscription(KooptianSubscriptionTier.STARTER);
+    Optional<KooptianSubscription> active = k1db.getSubscription();
+    assertThat(active)
+        .hasValue(
+            KooptianSubscriptionBuilder.from(subscription)
+                .with()
+                .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
+                .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .build());
+
+    k1db.activateSubscription(KooptianSubscriptionTier.PRO);
+    Optional<KooptianSubscription> result = k1db.getSubscription();
+
+    assertThat(result)
+        .hasValue(
+            KooptianSubscriptionBuilder.from(active.orElseThrow())
+                .with()
+                .tierLastActivated(Optional.of(KooptianSubscriptionTier.PRO))
+                .tierActive(Optional.of(KooptianSubscriptionTier.PRO))
+                .build());
+  }
+
+  @Test
+  void cancelKooptianSubscription_success() {
+    Optional<KooptianSubscription> before = k1db.getSubscription();
+    assertThat(before.isEmpty());
+    Instant now = clock.rightNow();
+    KooptianSubscription subscription =
+        KooptianSubscriptionBuilder.builder()
+            .kooptian(SOMEBODY)
+            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .whenCreated(now)
+            .whenPaymentDue(now.plus(Duration.ofDays(30)))
+            .build();
+    k1db.upsertSubscription(subscription);
+    Optional<KooptianSubscription> added = k1db.getSubscription();
+    assertThat(added).hasValue(subscription);
+    assertThat(subscription.tierActive()).isEmpty();
+    k1db.activateSubscription(KooptianSubscriptionTier.STARTER);
+    Optional<KooptianSubscription> active = k1db.getSubscription();
+    assertThat(active)
+        .hasValue(
+            KooptianSubscriptionBuilder.from(subscription)
+                .with()
+                .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
+                .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .build());
+
+    k1db.cancelSubscription(false);
+    Optional<KooptianSubscription> result = k1db.getSubscription();
+
+    assertThat(result)
+        .hasValue(
+            KooptianSubscriptionBuilder.from(active.orElseThrow())
+                .withTierActive(Optional.empty()));
+  }
+
+  @Test
+  void activateKooptianSubscription_success() {
+    Optional<KooptianSubscription> before = k1db.getSubscription();
+    assertThat(before.isEmpty());
+    Instant now = clock.rightNow();
+    KooptianSubscription subscription =
+        KooptianSubscriptionBuilder.builder()
+            .kooptian(SOMEBODY)
+            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .whenCreated(now)
+            .whenPaymentDue(now.plus(Duration.ofDays(30)))
+            .build();
+    k1db.upsertSubscription(subscription);
+    Optional<KooptianSubscription> added = k1db.getSubscription();
+    assertThat(added).hasValue(subscription);
+    assertThat(subscription.tierActive()).isEmpty();
+
+    k1db.activateSubscription(KooptianSubscriptionTier.STARTER);
+    Optional<KooptianSubscription> result = k1db.getSubscription();
+
+    assertThat(result)
+        .hasValue(
+            KooptianSubscriptionBuilder.from(subscription)
+                .with()
+                .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
+                .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .build());
+  }
+
   @AfterEach
   void tearDown() {
     if ("true".equals(System.getenv("NO_FAKE_DATA"))) {

@@ -194,7 +194,8 @@ Subscriptions:
           .send(alerts);
     }
     if (activePlanCount == 0) {
-      ktdb.cancelSubscription(kooptian);
+      // for now, I'm not distinguishing between Kooptian-initiated cancellation and expiration
+      ktdb.of(kooptian).cancelSubscription(false);
       return;
     }
     ImmutableList<KooptianSubscriptionTier> tiers =
@@ -204,9 +205,9 @@ Subscriptions:
             .map(Optional::orElseThrow)
             .collect(toImmutableList());
     if (tiers.contains(KooptianSubscriptionTier.PRO)) {
-      ktdb.activateSubscription(kooptian, KooptianSubscriptionTier.PRO);
+      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.PRO);
     } else if (tiers.contains(KooptianSubscriptionTier.STARTER)) {
-      ktdb.activateSubscription(kooptian, KooptianSubscriptionTier.STARTER);
+      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.STARTER);
     }
     if (tiers.size() != activePrices.size()) {
       Alerts.builder()

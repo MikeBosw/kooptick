@@ -28,6 +28,7 @@ import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionBuilder;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
@@ -910,14 +911,6 @@ ON kooptian.id = kooptian_subscription.kooptian_id
 
   public ImmutableList<Kooptian> getKooptians() {
     return jdbi.withHandle(this::getKooptians);
-  }
-
-  public void cancelSubscription(Kooptian kooptian) {
-    throw new UnsupportedOperationException("TODO");
-  }
-
-  public void activateSubscription(Kooptian kooptian, KooptianSubscriptionTier tier) {
-    throw new UnsupportedOperationException("TODO");
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
@@ -2285,12 +2278,12 @@ checkout_url = :checkoutUrl
 
     public void upsertSubscription(KooptianSubscription subscription) {
       checkArgument(subscription.kooptian().id().equals(kooptian.id()));
-      useLock(
-          () ->
-              jdbi.withHandle(
-                  h ->
-                      h.createUpdate(
-                              """
+      useLock(() -> jdbi.useHandle(h -> upsertSubscription(subscription, h)));
+    }
+
+    private void upsertSubscription(KooptianSubscription subscription, Handle h) {
+      h.createUpdate(
+              """
 INSERT INTO kooptian_subscription (
 kooptian_id,
 cancelled_by_kooptian,
@@ -2298,7 +2291,8 @@ tier_last_activated,
 tier_preferred,
 when_created,
 when_last_paid,
-when_payment_due
+when_payment_due,
+tier_active
 ) VALUES (
 :kooptianId,
 :cancelledByKooptian,
@@ -2306,7 +2300,8 @@ when_payment_due
 :tierPreferred,
 :whenCreated,
 :whenLastPaid,
-:whenPaymentDue
+:whenPaymentDue,
+:tierActive
 )
 ON CONFLICT (kooptian_id) DO UPDATE
 SET
@@ -2314,12 +2309,12 @@ cancelled_by_kooptian = :cancelledByKooptian,
 tier_last_activated = :tierLastActivated,
 tier_preferred = :tierPreferred,
 when_created = :whenCreated,
-when_last_paid = :whenLastPaid,
-when_payment_due = :whenPaymentDue
+when_payment_due = :whenPaymentDue,
+tier_active = :tierActive
 """)
-                          .bindMethods(subscription)
-                          .bind("kooptianId", subscription.kooptian().id())
-                          .execute()));
+          .bindMethods(subscription)
+          .bind("kooptianId", subscription.kooptian().id())
+          .execute();
     }
 
     private Optional<StripeCustomer> getStripeCustomer(Handle h) {
@@ -2353,20 +2348,62 @@ WHERE kooptian_id = :kooptian_id
     }
 
     public Optional<KooptianSubscription> getSubscription() {
-      return withLock(
-          () ->
-              jdbi.withHandle(
-                  h ->
-                      h.createQuery(
-                              """
+      return withLock(() -> jdbi.withHandle(this::getSubscription));
+    }
+
+    private Optional<KooptianSubscription> getSubscription(Handle h) {
+      return h.createQuery(
+              """
 SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
 INNER JOIN kooptian_subscription
 ON kooptian.id = kooptian_subscription.kooptian_id
 WHERE kooptian_id = :kooptian_id
 """)
-                          .bind("kooptian_id", kooptian.id())
-                          .mapTo(KooptianSubscription.class)
-                          .findOne()));
+          .bind("kooptian_id", kooptian.id())
+          .mapTo(KooptianSubscription.class)
+          .findOne();
+    }
+
+    public void cancelSubscription(boolean kooptianInitiated) {
+      useLock(
+          () ->
+              jdbi.useHandle(
+                  z ->
+                      z.useTransaction(
+                          h -> {
+                            Optional<KooptianSubscription> current = getSubscription(h);
+                            if (current.isEmpty()) {
+                              throw new IllegalStateException(
+                                  "no subscription pending activation for %s".formatted(kooptian));
+                            }
+                            upsertSubscription(
+                                KooptianSubscriptionBuilder.from(current.orElseThrow())
+                                    .with()
+                                    .tierActive(Optional.empty())
+                                    .cancelledByKooptian(kooptianInitiated)
+                                    .build());
+                          })));
+    }
+
+    public void activateSubscription(KooptianSubscriptionTier tier) {
+      useLock(
+          () ->
+              jdbi.useHandle(
+                  z ->
+                      z.useTransaction(
+                          h -> {
+                            Optional<KooptianSubscription> current = getSubscription(h);
+                            if (current.isEmpty()) {
+                              throw new IllegalStateException(
+                                  "no subscription pending activation for %s".formatted(kooptian));
+                            }
+                            upsertSubscription(
+                                KooptianSubscriptionBuilder.from(current.orElseThrow())
+                                    .with()
+                                    .tierLastActivated(Optional.of(tier))
+                                    .tierActive(Optional.of(tier))
+                                    .build());
+                          })));
     }
   }
 }

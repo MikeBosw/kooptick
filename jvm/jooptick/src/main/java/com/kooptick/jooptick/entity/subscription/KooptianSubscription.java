@@ -9,9 +9,12 @@ import org.jdbi.v3.core.mapper.Nested;
 @RecordBuilder
 public record KooptianSubscription(
     @Nested Kooptian kooptian,
+    /* Not currently used or populated. */
     Optional<Instant> whenLastPaid,
     KooptianSubscriptionTier tierPreferred,
     boolean cancelledByKooptian,
+    /* Not currently used or populated. */
     Instant whenPaymentDue,
     Instant whenCreated,
-    Optional<KooptianSubscriptionTier> tierLastActivated) {}
+    Optional<KooptianSubscriptionTier> tierLastActivated,
+    Optional<KooptianSubscriptionTier> tierActive) {}
