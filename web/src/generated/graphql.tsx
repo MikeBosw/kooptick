@@ -21032,6 +21032,8 @@ export type VendorImportStateVarianceFields = {
 export type WebhookStripe = {
   readonly __typename?: "webhook_stripe"
   readonly blob: Scalars["jsonb"]
+  readonly etl_comment?: Maybe<Scalars["String"]>
+  readonly etl_status: Scalars["String"]
   /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
   readonly event_tracking_number: Scalars["Int"]
   readonly id: Scalars["uuid"]
@@ -21098,6 +21100,8 @@ export type WebhookStripeBoolExp = {
   readonly _not?: Maybe<WebhookStripeBoolExp>
   readonly _or?: Maybe<ReadonlyArray<WebhookStripeBoolExp>>
   readonly blob?: Maybe<JsonbComparisonExp>
+  readonly etl_comment?: Maybe<StringComparisonExp>
+  readonly etl_status?: Maybe<StringComparisonExp>
   readonly event_tracking_number?: Maybe<IntComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
@@ -21258,6 +21262,8 @@ export type WebhookStripeIncInput = {
 /** input type for inserting data into table "webhook_stripe" */
 export type WebhookStripeInsertInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly etl_comment?: Maybe<Scalars["String"]>
+  readonly etl_status?: Maybe<Scalars["String"]>
   /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
   readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -21274,6 +21280,8 @@ export type WebhookStripeInsertInput = {
 /** aggregate max on columns */
 export type WebhookStripeMaxFields = {
   readonly __typename?: "webhook_stripe_max_fields"
+  readonly etl_comment?: Maybe<Scalars["String"]>
+  readonly etl_status?: Maybe<Scalars["String"]>
   /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
   readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -21289,6 +21297,8 @@ export type WebhookStripeMaxFields = {
 /** aggregate min on columns */
 export type WebhookStripeMinFields = {
   readonly __typename?: "webhook_stripe_min_fields"
+  readonly etl_comment?: Maybe<Scalars["String"]>
+  readonly etl_status?: Maybe<Scalars["String"]>
   /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
   readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -21320,6 +21330,8 @@ export type WebhookStripeOnConflict = {
 /** Ordering options when selecting data from "webhook_stripe". */
 export type WebhookStripeOrderBy = {
   readonly blob?: Maybe<OrderBy>
+  readonly etl_comment?: Maybe<OrderBy>
+  readonly etl_status?: Maybe<OrderBy>
   readonly event_tracking_number?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
@@ -21345,6 +21357,10 @@ export enum WebhookStripeSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
+  EtlComment = "etl_comment",
+  /** column name */
+  EtlStatus = "etl_status",
+  /** column name */
   EventTrackingNumber = "event_tracking_number",
   /** column name */
   Id = "id",
@@ -21363,6 +21379,8 @@ export enum WebhookStripeSelectColumn {
 /** input type for updating data in table "webhook_stripe" */
 export type WebhookStripeSetInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly etl_comment?: Maybe<Scalars["String"]>
+  readonly etl_status?: Maybe<Scalars["String"]>
   /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
   readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -21407,6 +21425,8 @@ export type WebhookStripeStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type WebhookStripeStreamCursorValueInput = {
   readonly blob?: Maybe<Scalars["jsonb"]>
+  readonly etl_comment?: Maybe<Scalars["String"]>
+  readonly etl_status?: Maybe<Scalars["String"]>
   /** Assumed to increment by exactly 1 without skipping any numbers in between as events are inserted. Helps JT keep track of which events have been handled already. */
   readonly event_tracking_number?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -21430,6 +21450,10 @@ export type WebhookStripeSumFields = {
 export enum WebhookStripeUpdateColumn {
   /** column name */
   Blob = "blob",
+  /** column name */
+  EtlComment = "etl_comment",
+  /** column name */
+  EtlStatus = "etl_status",
   /** column name */
   EventTrackingNumber = "event_tracking_number",
   /** column name */
