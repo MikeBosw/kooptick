@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- alter table "public"."kooptian_subscription" add column "last_stripe_subscription_id" text
+--  null;
