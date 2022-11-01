@@ -1,11 +1,13 @@
 package com.kooptick.jooptick.entity;
 
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import io.soabase.recordbuilder.core.RecordBuilder;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.mapper.reflect.ColumnName;
 import org.jdbi.v3.core.mapper.reflect.JdbiConstructor;
 
+@RecordBuilder
 public record Kooptian(
     UUID id,
     String username,

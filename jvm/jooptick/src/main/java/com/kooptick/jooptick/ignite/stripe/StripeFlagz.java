@@ -1,9 +1,10 @@
 package com.kooptick.jooptick.ignite.stripe;
 
+import static com.google.api.client.util.Preconditions.checkState;
+
 import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
-
 import java.util.Optional;
 
 public final class StripeFlagz {
@@ -14,10 +15,17 @@ public final class StripeFlagz {
       Flags.env("JT_STRIPE_PRICE_ID_PRO").value("");
 
   public static Optional<KooptianSubscriptionTier> getTier(String priceId) {
-    return switch (priceId) {
-      case String ignored && priceId.equals(STRIPE_PRICE_ID_STARTER.get()) -> Optional.of(KooptianSubscriptionTier.STARTER);
-      case String ignored && priceId.equals(STRIPE_PRICE_ID_PRO.get()) -> Optional.of(KooptianSubscriptionTier.PRO);
-      default -> Optional.empty();
-    };
+    if (priceId.equals(STRIPE_PRICE_ID_STARTER.get())) {
+      return Optional.of(KooptianSubscriptionTier.STARTER);
+    }
+    if (priceId.equals(STRIPE_PRICE_ID_PRO.get())) {
+      return Optional.of(KooptianSubscriptionTier.PRO);
+    }
+    return Optional.empty();
+  }
+
+  public static void checkStripeVarsDefined() throws IllegalStateException {
+    checkState(!STRIPE_PRICE_ID_STARTER.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_STARTER);
+    checkState(!STRIPE_PRICE_ID_PRO.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_PRO);
   }
 }

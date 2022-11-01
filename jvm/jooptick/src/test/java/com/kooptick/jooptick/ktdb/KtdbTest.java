@@ -1388,7 +1388,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
                 .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
-                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
+                .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
 
     k1db.activateSubscription(KooptianSubscriptionTier.PRO, TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO);
@@ -1400,7 +1400,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.PRO))
                 .tierActive(Optional.of(KooptianSubscriptionTier.PRO))
-                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO))
+                .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO))
                 .build());
   }
 
@@ -1429,7 +1429,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
                 .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
-                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
+                .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
 
     k1db.cancelSubscription(false);
@@ -1468,7 +1468,7 @@ UPDATE kooptian SET enabled = FALSE;
                 .with()
                 .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
                 .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
-                .lastStripeSubscriptionId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
+                .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
   }
 

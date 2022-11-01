@@ -2293,7 +2293,7 @@ when_created,
 when_last_paid,
 when_payment_due,
 tier_active,
-last_stripe_subscription_id
+last_stripe_subscription_item_id
 ) VALUES (
 :kooptianId,
 :cancelledByKooptian,
@@ -2303,7 +2303,7 @@ last_stripe_subscription_id
 :whenLastPaid,
 :whenPaymentDue,
 :tierActive,
-:lastStripeSubscriptionId
+:lastStripeSubscriptionItemId
 )
 ON CONFLICT (kooptian_id) DO UPDATE
 SET
@@ -2313,7 +2313,7 @@ tier_preferred = :tierPreferred,
 when_created = :whenCreated,
 when_payment_due = :whenPaymentDue,
 tier_active = :tierActive,
-last_stripe_subscription_id = :lastStripeSubscriptionId
+last_stripe_subscription_item_id = :lastStripeSubscriptionItemId
 """)
           .bindMethods(subscription)
           .bind("kooptianId", subscription.kooptian().id())
@@ -2405,7 +2405,7 @@ WHERE kooptian_id = :kooptian_id
                                     .with()
                                     .tierLastActivated(Optional.of(tier))
                                     .tierActive(Optional.of(tier))
-                                    .lastStripeSubscriptionId(Optional.of(stripeSubscriptionId))
+                                    .lastStripeSubscriptionItemId(Optional.of(stripeSubscriptionId))
                                     .build());
                           })));
     }

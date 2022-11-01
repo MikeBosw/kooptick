@@ -165,7 +165,7 @@ final class StripeEventEtlLoop {
   }
 
   private void onSubscriptionUpsert(Subscription subscription, Kooptian kooptian) {
-    if (!ImmutableSet.of("active", "trialing").contains(subscription.getStatus())) {
+    if (StripeSubscriptions.isDead(subscription)) {
       ktdb.of(kooptian).cancelSubscription("canceled".equals(subscription.getStatus()));
       return;
     }
