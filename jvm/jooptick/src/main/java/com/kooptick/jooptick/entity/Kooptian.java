@@ -17,6 +17,7 @@ public record Kooptian(
     Optional<StripeCustomer> stripeCustomer)
     implements HasId<UUID> {
 
+  @SuppressWarnings("BooleanParameter")
   @JdbiConstructor
   public Kooptian(
       UUID id,

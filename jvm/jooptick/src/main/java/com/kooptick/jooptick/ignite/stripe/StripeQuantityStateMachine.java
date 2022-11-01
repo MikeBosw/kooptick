@@ -1,7 +1,9 @@
 package com.kooptick.jooptick.ignite.stripe;
 
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -14,7 +16,8 @@ import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.Time;
 import com.loopathena.scaffold.common.time.WallClock;
-import java.time.*;
+import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ScheduledExecutorService;
@@ -22,8 +25,9 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+/** Reports to Stripe how many realties a Kooptian has made use of in a given month. */
 @Singleton
-class StripeSubscriptionStateMachine implements StateMachine<Kooptian> {
+class StripeQuantityStateMachine implements StateMachine<Kooptian> {
   private static final FluentLogger logger = forEnclosingClass();
   private final ConcurrentMap<Kooptian, Object> tracked = Maps.newConcurrentMap();
   private final ScheduledExecutorService usageWork;
@@ -32,8 +36,8 @@ class StripeSubscriptionStateMachine implements StateMachine<Kooptian> {
   private final WallClock clock;
 
   @Inject
-  StripeSubscriptionStateMachine(Shutdown shutdown, Ktdb ktdb, StripeHttp http, WallClock clock) {
-    usageWork = Threads.newMultiThreadScheduledExecutor("subscription-usage-reporter", shutdown, 5);
+  StripeQuantityStateMachine(Shutdown shutdown, Ktdb ktdb, StripeHttp http, WallClock clock) {
+    usageWork = Threads.newMultiThreadScheduledExecutor("subscription-usage-reporter", shutdown, 2);
     this.ktdb = ktdb;
     this.http = http;
     this.clock = clock;
@@ -47,7 +51,7 @@ class StripeSubscriptionStateMachine implements StateMachine<Kooptian> {
           if (subscription.isEmpty()) {
             return;
           }
-          // this is burst-y and will cause problems given a sufficient number of Kooptians,
+          // this is burst-y and will cause problems given a sufficient number of Kooptians, but
           // not fixing it until we have said problems.
           usageWork.scheduleAtFixedRate(() -> reportUsageIfActive(kooptian), 0, 1, TimeUnit.DAYS);
           tracked.put(kooptian, true);
@@ -88,5 +92,13 @@ class StripeSubscriptionStateMachine implements StateMachine<Kooptian> {
     } else {
       usageWork.submit(() -> this.reportUsageIfActive(kooptian));
     }
+  }
+
+  public ImmutableSet<Kooptian> pollKooptiansNeedingUsageReport() {
+    var subscriptions = ktdb.getKooptianSubscriptions();
+    return subscriptions.entrySet().stream()
+        .filter((e) -> e.getValue().isPresent())
+        .map(Map.Entry::getKey)
+        .collect(toImmutableSet());
   }
 }

@@ -165,7 +165,10 @@ class StripeHttp {
     logger.atInfo().log("setting Stripe subscription tier to %s: %s", tier, subscription);
     runMutation(
         new SdkHttpCmd<>(
-            SubscriptionItemUpdateParams.builder().setPrice(StripeFlagz.getPriceId(tier)).build(),
+            SubscriptionItemUpdateParams.builder()
+                .setPrice(StripeFlagz.getPriceId(tier))
+                .setQuantity(item.getQuantity())
+                .build(),
             item::update,
             "set tier of %s to %s at %s".formatted(item.getId(), tier, usageTimestamp)),
         idempotencyForUsageReporting);

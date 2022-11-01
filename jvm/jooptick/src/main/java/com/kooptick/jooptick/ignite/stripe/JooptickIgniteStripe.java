@@ -28,6 +28,7 @@ public final class JooptickIgniteStripe {
   private final Keychain keychain;
   private final StateMachineLoop<Kooptian> customerLoop;
   private final StateMachineLoop<Kooptian> checkoutLoop;
+  private final StateMachineLoop<Kooptian> quantityLoop;
   private final StripeEventEtlLoop eventEtl;
 
   @Inject
@@ -36,6 +37,7 @@ public final class JooptickIgniteStripe {
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
+      StripeQuantityStateMachine quantityMachine,
       StripeEventEtlLoop eventEtl) {
     this.keychain = keychain;
     this.eventEtl = eventEtl;
@@ -51,6 +53,12 @@ public final class JooptickIgniteStripe {
             checkoutMachine,
             checkoutMachine::pollKooptiansNeedingCheckoutSession,
             Duration.ofSeconds(23));
+    quantityLoop =
+        loops.create(
+            "stripe-quantity-reporting",
+            quantityMachine,
+            quantityMachine::pollKooptiansNeedingUsageReport,
+            Duration.ofHours(12));
   }
 
   // for testing purposes
@@ -72,6 +80,7 @@ public final class JooptickIgniteStripe {
     keychain.getKey(KeyUsage.STRIPE_API);
     customerLoop.start();
     checkoutLoop.start();
+    quantityLoop.start();
     eventEtl.start();
     logger.atInfo().log("started JooptickIgniteStripe");
   }
@@ -82,6 +91,7 @@ public final class JooptickIgniteStripe {
 
   public void onSubscriptionUpserted(Kooptian kooptian) {
     checkoutLoop.addWork(kooptian);
+    quantityLoop.addWork(kooptian);
   }
 
   public void onWebhookEvent(StripeEventFromDb event) {
