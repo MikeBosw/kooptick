@@ -35,6 +35,15 @@ public final class Threads {
     return service;
   }
 
+  public static ScheduledExecutorService newMultiThreadScheduledExecutor(
+      String poolName, Shutdown shutdown, int threads) {
+    ScheduledExecutorService service =
+        Executors.newScheduledThreadPool(
+            threads, r -> new Thread(r, poolName + "-" + System.currentTimeMillis()));
+    shutdown.addCeremony("stop " + poolName, service::shutdownNow);
+    return service;
+  }
+
   public static ExecutorService newSingleThreadExecutor(String threadName, Shutdown shutdown) {
     ExecutorService service = Executors.newSingleThreadExecutor(r -> new Thread(r, threadName));
     shutdown.addCeremony("stop " + threadName, service::shutdownNow);
