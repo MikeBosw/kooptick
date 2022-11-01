@@ -47,7 +47,7 @@ public final class FlagsSupport {
 
     @Override
     public String toString() {
-      return "EnvVar{" + "name='" + name + '\'' + ", type=" + type.getSimpleName() + '}';
+      return "env[" + name + "]";
     }
   }
 
