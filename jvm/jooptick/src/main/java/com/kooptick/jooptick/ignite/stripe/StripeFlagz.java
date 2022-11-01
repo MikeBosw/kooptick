@@ -28,4 +28,11 @@ public final class StripeFlagz {
     checkState(!STRIPE_PRICE_ID_STARTER.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_STARTER);
     checkState(!STRIPE_PRICE_ID_PRO.get().isBlank(), "%s not defined", STRIPE_PRICE_ID_PRO);
   }
+
+  public static String getPriceId(KooptianSubscriptionTier tier) {
+    return switch (tier) {
+      case STARTER -> STRIPE_PRICE_ID_STARTER.get();
+      case PRO -> STRIPE_PRICE_ID_PRO.get();
+    };
+  }
 }

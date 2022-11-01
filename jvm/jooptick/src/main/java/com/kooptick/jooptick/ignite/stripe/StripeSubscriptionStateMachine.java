@@ -72,7 +72,7 @@ class StripeSubscriptionStateMachine implements StateMachine<Kooptian> {
     Instant firstOfMonth = Time.firstInstantOfMonth(now, TimeZones.HOME);
     Instant lastOfMonth = Time.lastInstantOfMonth(now, TimeZones.HOME);
     var realties = ktdb.of(kooptian).getRealtiesActiveBetween(firstOfMonth, lastOfMonth);
-    http.setUsageTo(subscription.get(), realties.size());
+    http.setUsage(subscription.get(), realties.size());
   }
 
   @Override

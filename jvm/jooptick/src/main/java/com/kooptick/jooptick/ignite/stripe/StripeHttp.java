@@ -158,10 +158,36 @@ class StripeHttp {
     return found.map(customer -> new StripeCustomer(customer.getId()));
   }
 
-  public void setUsageTo(KooptianSubscription subscription, long realties) {
-    Kooptian kooptian = subscription.kooptian();
+  public void setTier(KooptianSubscription subscription, KooptianSubscriptionTier tier) {
+    SubscriptionItem item = getSubscriptionItem(subscription);
+    Instant cycleStart = getSubscriptionCycleStart(subscription, item);
+    long usageTimestamp = cycleStart.plus(Duration.ofSeconds(1)).getEpochSecond();
+    logger.atInfo().log("setting Stripe subscription tier to %s: %s", tier, subscription);
+    runMutation(
+        new SdkHttpCmd<>(
+            SubscriptionItemUpdateParams.builder().setPrice(StripeFlagz.getPriceId(tier)).build(),
+            item::update,
+            "set tier of %s to %s at %s".formatted(item.getId(), tier, usageTimestamp)),
+        idempotencyForUsageReporting);
+  }
+
+  public void setUsage(KooptianSubscription subscription, long realties) {
+    SubscriptionItem item = getSubscriptionItem(subscription);
+    Instant cycleStart = getSubscriptionCycleStart(subscription, item);
+    long usageTimestamp = cycleStart.plus(Duration.ofSeconds(1)).getEpochSecond();
+    logger.atInfo().log("setting Stripe usage to %s: %s", realties, subscription);
+    runMutation(
+        new SdkHttpCmd<>(
+            SubscriptionItemUpdateParams.builder().setQuantity(realties).build(),
+            item::update,
+            "set usage record of %s to %s at %s".formatted(item.getId(), realties, usageTimestamp)),
+        idempotencyForUsageReporting);
+  }
+
+  private SubscriptionItem getSubscriptionItem(KooptianSubscription subscription) {
     checkStripeVarsDefined();
-    checkPresent(kooptian.stripeCustomer(), "no Stripe customer id: %s", subscription);
+    checkPresent(
+        subscription.kooptian().stripeCustomer(), "no Stripe customer id: %s", subscription);
     checkPresent(
         subscription.lastStripeSubscriptionItemId(), "no Stripe subscription id: %s", subscription);
     checkPresent(subscription.tierActive(), "cannot update usage for inactive %s", subscription);
@@ -176,6 +202,11 @@ class StripeHttp {
       throw new IllegalStateException(
           "cannot update usage for inactive subscription item: %s".formatted(item));
     }
+    return item;
+  }
+
+  private Instant getSubscriptionCycleStart(
+      KooptianSubscription subscription, SubscriptionItem item) {
     Subscription fromStripe =
         getSubscriptionNotEndingSoon(
             new SdkHttpCmd<>(
@@ -186,28 +217,13 @@ class StripeHttp {
       throw new IllegalStateException(
           "cannot update usage for inactive subscription: %s".formatted(fromStripe));
     }
-    if (Optional.ofNullable(fromStripe.getEndedAt())
+    return Optional.ofNullable(fromStripe.getCurrentPeriodStart())
         .map(Instant::ofEpochSecond)
-        .orElse(Instant.MAX)
-        .isBefore(clock.rightNow())) {
-      logger.atWarning().log("why are we updating usage for a dead subscription? %s", subscription);
-    }
-    Instant cycleStart =
-        Optional.ofNullable(fromStripe.getCurrentPeriodStart())
-            .map(Instant::ofEpochSecond)
-            .orElseThrow(
-                () ->
-                    new IllegalStateException(
-                        "cannot update usage of Subscription with non-existent cycle start date: %s"
-                            .formatted(subscription)));
-    logger.atInfo().log("setting Stripe usage to %s: %s", realties, subscription);
-    long usageTimestamp = cycleStart.plus(Duration.ofSeconds(1)).getEpochSecond();
-    runMutation(
-        new SdkHttpCmd<>(
-            SubscriptionItemUpdateParams.builder().setQuantity(realties).build(),
-            item::update,
-            "set usage record of %s to %s at %s".formatted(item.getId(), usageTimestamp, realties)),
-        idempotencyForUsageReporting);
+        .orElseThrow(
+            () ->
+                new IllegalStateException(
+                    "cannot update usage of Subscription with non-existent cycle start date: %s"
+                        .formatted(subscription)));
   }
 
   private Subscription getSubscriptionNotEndingSoon(HttpCmd<Subscription> retrieve) {
@@ -411,7 +427,7 @@ class StripeHttp {
               .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
               .lastStripeSubscriptionItemId(Optional.of("si_MiouE6ifDyWqI4"))
               .build();
-      stripe.setUsageTo(subscription, 28);
+      stripe.setTier(subscription, KooptianSubscriptionTier.PRO);
     }
   }
 }
