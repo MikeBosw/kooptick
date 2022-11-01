@@ -98,8 +98,12 @@ final class StripeEventEtlLoop {
       if (kooptian.isEmpty()
           && event
               .stripeEventType()
+              .strip()
               .matches(
-                  "checkout.session.completed|customer.subscription.updated|customer.subscription.created|customer.subscription.deleted")) {
+                  "checkout\\.session\\.completed"
+                      + "|customer\\.subscription\\.updated"
+                      + "|customer\\.subscription\\.created"
+                      + "|customer\\.subscription\\.deleted")) {
         markFailure(
             event,
             "no Kooptian corresponds to Stripe event, yet event is important",
@@ -161,40 +165,28 @@ final class StripeEventEtlLoop {
   }
 
   private void onSubscriptionUpsert(Subscription subscription, Kooptian kooptian) {
+    if (!ImmutableSet.of("active", "trialing").contains(subscription.getStatus())) {
+      ktdb.of(kooptian).cancelSubscription("canceled".equals(subscription.getStatus()));
+      return;
+    }
     List<SubscriptionItem> items = subscription.getItems().getData();
-    long activePlanCount =
-        items.stream()
-            .filter(i -> i.getPlan().getActive())
-            .filter(i -> !i.getPlan().getDeleted())
-            .count();
     ImmutableSet<String> activePrices =
         items.stream()
-            .filter(i -> i.getPrice().getActive())
-            .filter(i -> !i.getPrice().getDeleted())
+            .filter(i -> Boolean.TRUE.equals(i.getPrice().getActive()))
+            .filter(i -> Boolean.FALSE.equals(i.getPrice().getDeleted()))
             .map(i -> i.getPrice().getId())
             .collect(toImmutableSet());
-    if (activePlanCount > 1) {
+    if (activePrices.size() > 1) {
       Alerts.builder()
           .affecting(kooptian)
           .about("multiple active Stripe subscriptions for %s!".formatted(kooptian))
           .saying("subscriptions: %s".formatted(subscription.getItems()))
           .send(alerts);
     }
-    if (activePlanCount != activePrices.size()) {
-      Alerts.builder()
-          .affecting(kooptian)
-          .about("not sure how to interpret Stripe subscription update for %s".formatted(kooptian))
-          .saying(
-              """
-Number of active plans = %s, but number of active plans = %s.
-What subscriptions does the Kooptian actually have?
-Subscriptions:
-%s"""
-                  .formatted(activePlanCount, activePrices.size(), subscription.getItems()))
-          .send(alerts);
-    }
-    if (activePlanCount == 0) {
-      // for now, I'm not distinguishing between Kooptian-initiated cancellation and expiration
+    if (activePrices.size() == 0) {
+      // For now, I'm not distinguishing between Kooptian-initiated cancellation and expiration
+      // ...because I don't know how to check for that at the per-item level. Why is there "active"
+      // at both the subscription level and the subscription-item level?
       ktdb.of(kooptian).cancelSubscription(false);
       return;
     }
@@ -228,7 +220,7 @@ Subscriptions:
     if (tiers.size() != activePrices.size()) {
       Alerts.builder()
           .affecting(kooptian)
-          .about("Kooptian has >= 1 active Stripe subscriptions that do not correspond to a tier")
+          .about("Kooptian has >= 1 Stripe subscriptions that do not correspond to a known tier")
           .saying("Subscriptions: \n%s".formatted(subscription.getItems()))
           .send(alerts);
     }
