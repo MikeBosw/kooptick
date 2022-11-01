@@ -1,0 +1,2 @@
+comment on column "public"."kooptian_subscription"."last_stripe_subscription_id" is E'The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though.';
+alter table "public"."kooptian_subscription" rename column "last_stripe_subscription_id" to "last_stripe_subscription_item_id";

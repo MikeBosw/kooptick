@@ -12529,7 +12529,8 @@ export type KooptianSubscription = {
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly tier_active?: Maybe<Scalars["String"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
@@ -12568,7 +12569,7 @@ export type KooptianSubscriptionBoolExp = {
   readonly cancelled_by_kooptian?: Maybe<BooleanComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
-  readonly last_stripe_subscription_id?: Maybe<StringComparisonExp>
+  readonly last_stripe_subscription_item_id?: Maybe<StringComparisonExp>
   readonly tier_active?: Maybe<StringComparisonExp>
   readonly tier_last_activated?: Maybe<StringComparisonExp>
   readonly tier_preferred?: Maybe<StringComparisonExp>
@@ -12588,7 +12589,8 @@ export type KooptianSubscriptionInsertInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly tier_active?: Maybe<Scalars["String"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
@@ -12602,7 +12604,8 @@ export type KooptianSubscriptionInsertInput = {
 export type KooptianSubscriptionMaxFields = {
   readonly __typename?: "kooptian_subscription_max_fields"
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly tier_active?: Maybe<Scalars["String"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
@@ -12616,7 +12619,8 @@ export type KooptianSubscriptionMaxFields = {
 export type KooptianSubscriptionMinFields = {
   readonly __typename?: "kooptian_subscription_min_fields"
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly tier_active?: Maybe<Scalars["String"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
@@ -12647,7 +12651,7 @@ export type KooptianSubscriptionOrderBy = {
   readonly cancelled_by_kooptian?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
-  readonly last_stripe_subscription_id?: Maybe<OrderBy>
+  readonly last_stripe_subscription_item_id?: Maybe<OrderBy>
   readonly tier_active?: Maybe<OrderBy>
   readonly tier_last_activated?: Maybe<OrderBy>
   readonly tier_preferred?: Maybe<OrderBy>
@@ -12666,7 +12670,7 @@ export type KooptianSubscriptionRevision = {
   readonly __typename?: "kooptian_subscription_revision"
   readonly cancelled_by_kooptian: Scalars["Boolean"]
   readonly kooptian_id: Scalars["uuid"]
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly tier_active?: Maybe<Scalars["String"]>
@@ -12719,7 +12723,7 @@ export type KooptianSubscriptionRevisionBoolExp = {
   readonly _or?: Maybe<ReadonlyArray<KooptianSubscriptionRevisionBoolExp>>
   readonly cancelled_by_kooptian?: Maybe<BooleanComparisonExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
-  readonly last_stripe_subscription_id?: Maybe<StringComparisonExp>
+  readonly last_stripe_subscription_item_id?: Maybe<StringComparisonExp>
   readonly revision?: Maybe<IntComparisonExp>
   readonly revision_ts?: Maybe<TimestamptzComparisonExp>
   readonly tier_active?: Maybe<StringComparisonExp>
@@ -12745,7 +12749,7 @@ export type KooptianSubscriptionRevisionIncInput = {
 export type KooptianSubscriptionRevisionInsertInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly tier_active?: Maybe<Scalars["String"]>
@@ -12760,7 +12764,7 @@ export type KooptianSubscriptionRevisionInsertInput = {
 export type KooptianSubscriptionRevisionMaxFields = {
   readonly __typename?: "kooptian_subscription_revision_max_fields"
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly tier_active?: Maybe<Scalars["String"]>
@@ -12775,7 +12779,7 @@ export type KooptianSubscriptionRevisionMaxFields = {
 export type KooptianSubscriptionRevisionMinFields = {
   readonly __typename?: "kooptian_subscription_revision_min_fields"
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly tier_active?: Maybe<Scalars["String"]>
@@ -12806,7 +12810,7 @@ export type KooptianSubscriptionRevisionOnConflict = {
 export type KooptianSubscriptionRevisionOrderBy = {
   readonly cancelled_by_kooptian?: Maybe<OrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
-  readonly last_stripe_subscription_id?: Maybe<OrderBy>
+  readonly last_stripe_subscription_item_id?: Maybe<OrderBy>
   readonly revision?: Maybe<OrderBy>
   readonly revision_ts?: Maybe<OrderBy>
   readonly tier_active?: Maybe<OrderBy>
@@ -12830,7 +12834,7 @@ export enum KooptianSubscriptionRevisionSelectColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
-  LastStripeSubscriptionId = "last_stripe_subscription_id",
+  LastStripeSubscriptionItemId = "last_stripe_subscription_item_id",
   /** column name */
   Revision = "revision",
   /** column name */
@@ -12853,7 +12857,7 @@ export enum KooptianSubscriptionRevisionSelectColumn {
 export type KooptianSubscriptionRevisionSetInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly tier_active?: Maybe<Scalars["String"]>
@@ -12894,7 +12898,7 @@ export type KooptianSubscriptionRevisionStreamCursorInput = {
 export type KooptianSubscriptionRevisionStreamCursorValueInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly tier_active?: Maybe<Scalars["String"]>
@@ -12918,7 +12922,7 @@ export enum KooptianSubscriptionRevisionUpdateColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
-  LastStripeSubscriptionId = "last_stripe_subscription_id",
+  LastStripeSubscriptionItemId = "last_stripe_subscription_item_id",
   /** column name */
   Revision = "revision",
   /** column name */
@@ -12970,7 +12974,7 @@ export enum KooptianSubscriptionSelectColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
-  LastStripeSubscriptionId = "last_stripe_subscription_id",
+  LastStripeSubscriptionItemId = "last_stripe_subscription_item_id",
   /** column name */
   TierActive = "tier_active",
   /** column name */
@@ -12989,7 +12993,8 @@ export enum KooptianSubscriptionSelectColumn {
 export type KooptianSubscriptionSetInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly tier_active?: Maybe<Scalars["String"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
@@ -13011,7 +13016,8 @@ export type KooptianSubscriptionStreamCursorInput = {
 export type KooptianSubscriptionStreamCursorValueInput = {
   readonly cancelled_by_kooptian?: Maybe<Scalars["Boolean"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly last_stripe_subscription_id?: Maybe<Scalars["String"]>
+  /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
+  readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
   readonly tier_active?: Maybe<Scalars["String"]>
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
@@ -13028,7 +13034,7 @@ export enum KooptianSubscriptionUpdateColumn {
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
-  LastStripeSubscriptionId = "last_stripe_subscription_id",
+  LastStripeSubscriptionItemId = "last_stripe_subscription_item_id",
   /** column name */
   TierActive = "tier_active",
   /** column name */
