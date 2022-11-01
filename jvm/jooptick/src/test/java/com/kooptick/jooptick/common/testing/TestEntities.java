@@ -118,6 +118,20 @@ public final class TestEntities {
           Optional.of(TIME_ZONE),
           Optional.of(125),
           false);
+
+  public static final Realty REALTY_B =
+      new Realty(
+          TestIds.REALTY_UUID_B,
+          "somewhere",
+          new StreetAddress(
+              "some street address, some city",
+              "some street address",
+              JsonParser.parseString("{}").getAsJsonObject()),
+          Optional.of(CLIENT),
+          Optional.of(TIME_ZONE),
+          Optional.of(125),
+          false);
+
   public static final Realty REALTY_WITH_ALT_OWNER =
       new Realty(
           TestIds.REALTY_UUID_A,
@@ -272,11 +286,41 @@ public final class TestEntities {
                             .formatted(TestIds.HOSTFULLY_OWNER_UUID_B))
                     .getAsJsonObject()));
 
+    public static final HostfullyOwner OWNER_C =
+        new HostfullyOwner(
+            new HostfullyOwnerId(TestIds.HOSTFULLY_OWNER_UUID_C.toString()),
+            Optional.of(new BigDecimal("0.15")),
+            Json.toImmutable(
+                JsonParser.parseString(
+                        """
+{"uid": "%s", "commissionRate": 85}
+              """
+                            .formatted(TestIds.HOSTFULLY_OWNER_UUID_C))
+                    .getAsJsonObject()));
+
+    public static final HostfullyOwner OWNER_D =
+        new HostfullyOwner(
+            new HostfullyOwnerId(TestIds.HOSTFULLY_OWNER_UUID_D.toString()),
+            Optional.of(new BigDecimal("0.15")),
+            Json.toImmutable(
+                JsonParser.parseString(
+                        """
+{"uid": "%s", "commissionRate": 85}
+              """
+                            .formatted(TestIds.HOSTFULLY_OWNER_UUID_D))
+                    .getAsJsonObject()));
+
     public static final HostfullyOwnerOrNobody OWNER_KNOWN =
         new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER));
 
     public static final HostfullyOwnerOrNobody OWNER_KNOWN_ALT =
         new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER_ALT));
+
+    public static final HostfullyOwnerOrNobody OWNER_KNOWN_C =
+        new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER_C));
+
+    public static final HostfullyOwnerOrNobody OWNER_KNOWN_D =
+        new HostfullyOwnerOrNobody(Optional.of(Hostfully.OWNER_D));
 
     public static final HostfullyLead LEAD =
         new HostfullyLead(
@@ -315,7 +359,7 @@ public final class TestEntities {
     public static final HostfullyLeadAndOrder LEAD_AND_ORDER =
         new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER));
 
-    public static final HostfullyProperty PROPERTY =
+    public static final HostfullyProperty PROPERTY_A =
         new HostfullyProperty(new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_A.toString()))
             .withBlob(
                 JsonParser.parseString(
@@ -332,7 +376,22 @@ public final class TestEntities {
             .withOwner(OWNER_KNOWN)
             .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
 
+    public static final HostfullyProperty PROPERTY_B =
+        new HostfullyProperty(new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_B.toString()))
+            .withBlob(
+                JsonParser.parseString(
+                        """
+{
+  "uid": "%s",
+  "name": "some property"
+}
+                """
+                            .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_B))
+                    .getAsJsonObject())
+            .withOwner(OWNER_KNOWN)
+            .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
+
     public static final HostfullyProperty PROPERTY_WITH_ALT_OWNER =
-        PROPERTY.withOwner(OWNER_KNOWN_ALT);
+        PROPERTY_A.withOwner(OWNER_KNOWN_ALT);
   }
 }

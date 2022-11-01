@@ -117,7 +117,7 @@ class KtdbTest {
   void upsertBookings_absentBooking_bookingInserted() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
 
     k1db.upsertBookings(
         TestEntities.REALTY,
@@ -339,7 +339,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_insignificantlyAlteredLead_nothingDone() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -377,7 +377,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_significantlyAlteredLead_leadUpdated() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -415,7 +415,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_leadGoesFromCancelToArchived_bookingStaysCancelled() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD_CANCELLED.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -456,7 +456,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_unchangedLeadNoOrder_nothingDone() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -489,7 +489,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_unchangedLeadInsignificantlyAlteredOrder_nothingDone() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -532,7 +532,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_unchangedLeadImpactfullyAlteredOrder_orderAndBookingUpdated() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -573,7 +573,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_unchangedLeadCreatedOrder_orderInserted() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(
@@ -608,7 +608,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
   void upsertBookings_unchangedLeadUnchangedOrder_nothingDone() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
         ImmutableMap.of(TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING));
@@ -646,12 +646,12 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var expected =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY,
-            TestEntities.Hostfully.PROPERTY.id(),
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow());
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
 
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     Optional<FromDb.RealtyHostfully> result =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
 
@@ -666,6 +666,46 @@ id, invoice_id, batch_id, pdf_spec, terminated
 
   private int countHostfullyRealtyRevisions() {
     return countRevisions("hostfully_realty_revision");
+  }
+
+  @Test
+  void getRealtiesActiveBetween_success() throws InterruptedException {
+    Instant dbTs1 = getDbNow();
+    Thread.sleep(50);
+    upsertRealties_ownerChanged_ownerUpdatedAndBookingUpdated();
+    Instant dbTs2 = getDbNow();
+    Thread.sleep(50);
+    jdbi.useHandle(h -> h.createUpdate("UPDATE realty SET disabled_by_vendor = TRUE;").execute());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_B, TestEntities.REALTY_B));
+    Instant dbTs3 = getDbNow();
+    Thread.sleep(50);
+    jdbi.useHandle(h -> h.createUpdate("UPDATE realty SET disabled_by_vendor = TRUE;").execute());
+    Instant dbTs4 = getDbNow();
+    Thread.sleep(50);
+    jdbi.useHandle(h -> h.createUpdate("UPDATE realty SET disabled_by_vendor = FALSE;").execute());
+    Instant dbTs5 = getDbNow();
+    ImmutableSet<UUID> before =
+        k1db.getRealtiesActiveBetween(dbTs1, dbTs1.plus(Duration.ofMillis(40)));
+    ImmutableSet<UUID> active =
+        k1db.getRealtiesActiveBetween(dbTs2, dbTs2.plus(Duration.ofMillis(40)));
+    ImmutableSet<UUID> wounds =
+        k1db.getRealtiesActiveBetween(dbTs3, dbTs3.plus(Duration.ofMillis(40)));
+    ImmutableSet<UUID> killed =
+        k1db.getRealtiesActiveBetween(dbTs4, dbTs4.plus(Duration.ofMillis(40)));
+    ImmutableSet<UUID> reborn = k1db.getRealtiesActiveBetween(dbTs4, dbTs5);
+    ImmutableSet<UUID> entire = k1db.getRealtiesActiveBetween(dbTs1, dbTs5);
+    assertThat(before).containsExactly();
+    assertThat(active).containsExactly(TestIds.REALTY_UUID_A);
+    assertThat(wounds).containsExactly(TestIds.REALTY_UUID_B);
+    assertThat(killed).containsExactly();
+    assertThat(reborn).containsExactly(TestIds.REALTY_UUID_A, TestIds.REALTY_UUID_B);
+    assertThat(entire).containsExactly(TestIds.REALTY_UUID_A, TestIds.REALTY_UUID_B);
+  }
+
+  @NotNull
+  private Instant getDbNow() {
+    return jdbi.withHandle(
+        h -> h.createQuery("SELECT now();").mapTo(Instant.class).findOne().orElseThrow());
   }
 
   @Test
@@ -688,11 +728,11 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var realtyExpectedAtFirst =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY,
-            TestEntities.Hostfully.PROPERTY.id(),
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow());
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     Optional<FromDb.RealtyHostfully> realtyAtFirst =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     assertThat(realtyAtFirst).hasValue(realtyExpectedAtFirst);
     k1db.upsertBookings(
         TestEntities.REALTY,
@@ -708,7 +748,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
         ImmutableMap.of(
             TestEntities.Hostfully.PROPERTY_WITH_ALT_OWNER, TestEntities.REALTY_WITH_ALT_OWNER));
     Optional<FromDb.RealtyHostfully> result =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
     long bookingRealtyRevision = getRealtyRevision(TestEntities.BOOKING);
@@ -737,14 +777,14 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var expected =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY,
-            TestEntities.Hostfully.PROPERTY.id(),
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow());
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
-    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id())).hasValue(expected);
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
+    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id())).hasValue(expected);
 
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     Optional<FromDb.RealtyHostfully> result =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
 
@@ -760,21 +800,21 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var before =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY,
-            TestEntities.Hostfully.PROPERTY.id(),
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow());
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
-    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id())).hasValue(before);
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
+    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id())).hasValue(before);
     var property =
-        TestEntities.Hostfully.PROPERTY.withBlob(
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow().withProperty("a", "b"));
+        TestEntities.Hostfully.PROPERTY_A.withBlob(
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow().withProperty("a", "b"));
     var realty = TestEntities.REALTY.withName("foo");
     var expected =
         new FromDb.RealtyHostfully(
-            realty, TestEntities.Hostfully.PROPERTY.id(), property.blob().orElseThrow());
+            realty, TestEntities.Hostfully.PROPERTY_A.id(), property.blob().orElseThrow());
 
     k1db.upsertRealties(ImmutableMap.of(property, realty));
     Optional<FromDb.RealtyHostfully> result =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
 
     assertThat(result).hasValue(expected);
@@ -788,13 +828,13 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var vanilla =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY,
-            TestEntities.Hostfully.PROPERTY.id(),
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow());
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
-    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id())).hasValue(vanilla);
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
+    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id())).hasValue(vanilla);
     var property =
-        TestEntities.Hostfully.PROPERTY.withBlob(
-            TestEntities.Hostfully.PROPERTY
+        TestEntities.Hostfully.PROPERTY_A.withBlob(
+            TestEntities.Hostfully.PROPERTY_A
                 .blob()
                 .orElseThrow()
                 .withProperty("new info", 5)
@@ -802,12 +842,12 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var expected =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY.withName("hallo"),
-            TestEntities.Hostfully.PROPERTY.id(),
+            TestEntities.Hostfully.PROPERTY_A.id(),
             property.blob().orElseThrow());
 
     k1db.upsertRealties(ImmutableMap.of(property, TestEntities.REALTY.withName("hallo")));
     Optional<FromDb.RealtyHostfully> result =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
 
@@ -823,17 +863,17 @@ id, invoice_id, batch_id, pdf_spec, terminated
     var expected =
         new FromDb.RealtyHostfully(
             TestEntities.REALTY,
-            TestEntities.Hostfully.PROPERTY.id(),
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow());
-    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY, TestEntities.REALTY));
-    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id())).hasValue(expected);
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
+    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id())).hasValue(expected);
     var property =
-        TestEntities.Hostfully.PROPERTY.withBlob(
-            TestEntities.Hostfully.PROPERTY.blob().orElseThrow().withProperty("new info", 5));
+        TestEntities.Hostfully.PROPERTY_A.withBlob(
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow().withProperty("new info", 5));
 
     k1db.upsertRealties(ImmutableMap.of(property, TestEntities.REALTY));
     Optional<FromDb.RealtyHostfully> result =
-        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY.id());
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
     int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
     int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
 
@@ -1284,12 +1324,6 @@ UPDATE kooptian SET enabled = FALSE;
 
     Optional<StripeEventFromDb> after = ktdbAll.getStripeEvent(event.id());
     assertThat(after.map(StripeEventFromDb::etlStatus)).hasValue(StripeEtlStatus.OK);
-  }
-
-  @NotNull
-  private Instant getDbNow() {
-    return jdbi.withHandle(
-        h -> h.createQuery("SELECT now();").mapTo(Instant.class).findOne().orElseThrow());
   }
 
   @Test

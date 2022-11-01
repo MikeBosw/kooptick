@@ -12,13 +12,17 @@ public class TestIds {
   public static final UUID CLIENT_UUID_A = new UUID(40, 0);
   public static final UUID CLIENT_UUID_B = new UUID(40, 1);
   public static final UUID REALTY_UUID_A = new UUID(50, 0);
+  public static final UUID REALTY_UUID_B = new UUID(50, 1);
   public static final UUID BOOKING_UUID_A = new UUID(60, 0);
   public static final UUID HOSTFULLY_AGENCY_UUID_A = new UUID(70, 0);
   public static final UUID HOSTFULLY_OWNER_UUID_A = new UUID(80, 0);
   public static final UUID HOSTFULLY_OWNER_UUID_B = new UUID(80, 1);
+  public static final UUID HOSTFULLY_OWNER_UUID_C = new UUID(80, 2);
+  public static final UUID HOSTFULLY_OWNER_UUID_D = new UUID(80, 3);
   public static final UUID HOSTFULLY_LEAD_UUID_A = new UUID(100, 0);
   public static final UUID HOSTFULLY_ORDER_UUID_A = new UUID(110, 0);
   public static final UUID HOSTFULLY_PROPERTY_UUID_A = new UUID(120, 0);
+  public static final UUID HOSTFULLY_PROPERTY_UUID_B = new UUID(120, 1);
   public static final UUID BOOKING_VALUATION_UUID_A = new UUID(1000, 1);
   public static final UUID INVOICE_VALUATION_UUID_A = new UUID(1000, 2);
   public static final UUID INVOICE_UUID_A = new UUID(1000, 3);

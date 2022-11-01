@@ -1,62 +1,52 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.api.client.util.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import static com.kooptick.jooptick.ignite.stripe.StripeFlagz.checkStripeVarsDefined;
 import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Streams;
+import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
+import com.google.inject.Injector;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.KooptianBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSessionBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
+import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionBuilder;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
-import com.loopathena.scaffold.common.http.Http;
-import com.loopathena.scaffold.common.http.Http.HttpRequestDetails;
-import com.loopathena.scaffold.common.http.server.Verb;
-import com.loopathena.scaffold.common.json.ImmutableJsonArray;
-import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.exception.StripeException;
-import com.stripe.model.Subscription;
-import com.stripe.model.SubscriptionItem;
-import com.stripe.model.UsageRecord;
+import com.stripe.model.*;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
-import com.stripe.param.UsageRecordCreateOnSubscriptionItemParams;
+import com.stripe.param.CustomerCreateParams;
+import com.stripe.param.CustomerSearchParams;
+import com.stripe.param.SubscriptionItemUpdateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import javax.ws.rs.core.MediaType;
 
 @Singleton
 class StripeHttp {
@@ -66,14 +56,14 @@ class StripeHttp {
   private static final int DEFAULT_NUM_RETRIES = 2;
 
   private final WallClock clock;
-  private final HttpClient client;
   private final Keychain keychain;
   private final AdminAlertSender alerts;
   /** Solely for testing purposes. Lets us mock out the part where we talk to the internet. */
   private final StripeHttpCmdRunner runner;
 
-  /** Used to generate idempotency keys ingested by Stripe. */
-  private final ConcurrentMap<UUID, AtomicLong> failuresByKooptianId;
+  private final StripeIdempotencySource idempotencyForCustomerCreation;
+  private final StripeIdempotencySource idempotencyForUsageReporting;
+  private final StripeIdempotencySource idempotencyForCheckoutSessionCreation;
 
   private final RateLimiter rateLimitNormal;
   private final RateLimiter rateLimitSearch;
@@ -87,14 +77,12 @@ class StripeHttp {
       Keychain keychain,
       AdminAlertSender alerts,
       StripeHttpCmdRunner runner) {
-    this.client = client;
     this.keychain = keychain;
     this.alerts = alerts;
     this.clock = clock;
     this.runner = runner;
     this.rateLimitNormal = RateLimiter.create(env == Env.PROD ? 50 : 12);
     this.rateLimitSearch = RateLimiter.create(10);
-    failuresByKooptianId = Maps.newConcurrentMap();
     // per Stripe, the rate limit is 100 per second for prod and 25 for dev, except for search API
     // endpoints, which are 20 per second in both environments.
     if (StripeFlagz.STRIPE_PRICE_ID_STARTER.get().isBlank()
@@ -107,6 +95,9 @@ class StripeHttp {
                   + "will not be able to create checkout sessions")
           .send(alerts);
     }
+    idempotencyForCustomerCreation = new StripeIdempotencySource(clock);
+    idempotencyForUsageReporting = new StripeIdempotencySource(clock);
+    idempotencyForCheckoutSessionCreation = new StripeIdempotencySource(clock);
   }
 
   private static Duration increaseBackoff(Duration duration) {
@@ -115,17 +106,6 @@ class StripeHttp {
 
   private static Duration decreaseBackoff(Duration duration) {
     return duration.toMillis() >= 2000 ? duration.dividedBy(2) : Duration.ZERO;
-  }
-
-  private static String toBodyData(ImmutableList<Param> params) {
-    return params.stream()
-        .map(
-            p ->
-                "%s=%s"
-                    .formatted(
-                        URLEncoder.encode(p.key(), StandardCharsets.UTF_8),
-                        URLEncoder.encode(p.value(), StandardCharsets.UTF_8)))
-        .collect(Collectors.joining("&"));
   }
 
   /**
@@ -137,66 +117,33 @@ class StripeHttp {
       // During normal operations this shouldn't happen, but in the dev environment, it will. The
       // reason being, we create mb@kooptick.com and ms@kooptick.com in the dev DB without their
       // Stripe customer ids.
+      logger.atInfo().log("customer already exists for %s: %s", kooptian, existingPriorToCreation);
       return existingPriorToCreation.get();
     }
-    /*
-     * Per https://stripe.com/docs/api/idempotent_requests?lang=curl:
-     *
-     * Stripe's idempotency works by saving the resulting status code and body of the first request
-     * made for any given idempotency key, regardless of whether it succeeded or failed. Subsequent
-     * requests with the same key return the same result, including 500 errors.
-     *
-     * Results are only saved if an API endpoint started executing. If incoming parameters failed
-     * validation, or the request conflicted with another that was executing concurrently, no
-     * idempotent result is saved because no API endpoint began execution. It is safe to retry these
-     * requests.
-     */
-    String idempotencyKey =
-        "create-customer-%s-%s"
-            .formatted(
-                kooptian.id(),
-                failuresByKooptianId
-                    .computeIfAbsent(
-                        kooptian.id(), (id) -> new AtomicLong(clock.rightNow().toEpochMilli()))
-                    .get());
-    String body =
-        toBodyData(
-            ImmutableList.of(
-                new Param("email", kooptian.username()),
-                new Param("metadata[kooptian_id]", kooptian.id().toString())));
-    HttpRequest request =
-        request(Verb.POST)
-            .header("Idempotency-Key", idempotencyKey)
-            .POST(HttpRequest.BodyPublishers.ofString(body))
-            .uri(URI.create("https://api.stripe.com/v1/customers"))
-            .build();
-    HttpResponse<String> response = runMutation(new ManualHttpCmd(kooptian, request));
-    String json = response.body();
-    String id = Json.parseImmutable(json).getAsJsonObject().get("id").getAsString();
-    logger.atInfo().log(
-        "successfully created customer %s for %s, %s, result: %s", id, kooptian, response, json);
-    return new StripeCustomer(id);
+    Customer customer =
+        runMutation(
+            new SdkHttpCmd<>(
+                CustomerCreateParams.builder()
+                    .setEmail(kooptian.username())
+                    .putMetadata("kooptian_id", kooptian.id().toString())
+                    .build(),
+                Customer::create,
+                "create customer for %s".formatted(kooptian)),
+            idempotencyForCustomerCreation);
+    logger.atInfo().log("created customer %s for %s: %s", customer.getId(), kooptian, customer);
+    return new StripeCustomer(customer.getId());
   }
 
   Optional<StripeCustomer> getCustomer(Kooptian kooptian) {
-    HttpRequest request =
-        request(Verb.GET)
-            .GET()
-            .uri(
-                URI.create(
-                    "https://api.stripe.com/v1/customers/search?query=%s"
-                        .formatted(
-                            URLEncoder.encode(
-                                "metadata[\"kooptian_id\"]:\"%s\"".formatted(kooptian.id()),
-                                StandardCharsets.UTF_8))))
-            .build();
-    HttpResponse<String> response = runQuery(new ManualHttpCmd(kooptian, request));
-    ImmutableJsonArray customers =
-        Json.parseImmutable(response.body())
-            .getAsImmutableJsonObject()
-            .get("data")
-            .getAsImmutableJsonArray();
-    if (customers.getAsJsonArray().size() > 1) {
+    CustomerSearchResult customers =
+        runQuery(
+            new SdkHttpCmd<>(
+                CustomerSearchParams.builder()
+                    .setQuery("metadata[\"kooptian_id\"]:\"%s\"".formatted(kooptian.id()))
+                    .build(),
+                Customer::search,
+                "get customer for %s".formatted(kooptian)));
+    if (customers.getData().size() > 1) {
       Alerts.builder()
           .affecting(kooptian)
           .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
@@ -204,37 +151,45 @@ class StripeHttp {
           .withDebugInfo(customers.toString())
           .send(alerts);
     }
-    return Streams.stream(customers)
-        .map(data -> new StripeCustomer(data.getAsJsonObject().get("id").getAsString()))
-        .sorted()
-        .findFirst();
+    Optional<Customer> found =
+        customers.getData().stream()
+            .min((a, b) -> Ordering.natural().compare(a.getId(), b.getId()));
+    found.ifPresent(customer -> logger.atInfo().log("customer for %s is: %s", kooptian, found));
+    return found.map(customer -> new StripeCustomer(customer.getId()));
   }
 
-  public void setUsage(KooptianSubscription subscription, Integer propertyCount) {
+  public void setUsageTo(KooptianSubscription subscription, long realties) {
     Kooptian kooptian = subscription.kooptian();
     checkStripeVarsDefined();
     checkPresent(kooptian.stripeCustomer(), "no Stripe customer id: %s", subscription);
-    checkPresent(subscription.lastStripeSubscriptionItemId(), "no Stripe id: %s", subscription);
+    checkPresent(
+        subscription.lastStripeSubscriptionItemId(), "no Stripe subscription id: %s", subscription);
     checkPresent(subscription.tierActive(), "cannot update usage for inactive %s", subscription);
     String subscriptionItemId = subscription.lastStripeSubscriptionItemId().orElseThrow();
-    var item = runQuery(new SdkHttpCmd<>(subscriptionItemId, SubscriptionItem::retrieve, kooptian));
-    checkState(
-        StripeSubscriptions.isLive(item),
-        "cannot update usage for inactive subscription item: %s",
-        item);
+    var item =
+        runQuery(
+            new SdkHttpCmd<>(
+                subscriptionItemId,
+                SubscriptionItem::retrieve,
+                "get subscription item %s".formatted(subscriptionItemId)));
+    if (StripeSubscriptions.isDead(item)) {
+      throw new IllegalStateException(
+          "cannot update usage for inactive subscription item: %s".formatted(item));
+    }
     Subscription fromStripe =
         getSubscriptionNotEndingSoon(
-            new SdkHttpCmd<>(item.getSubscription(), Subscription::retrieve, kooptian));
-    checkState(
-        StripeSubscriptions.isLive(fromStripe),
-        "cannot update usage for inactive subscription: %s",
-        fromStripe);
-    Instant now = clock.rightNow();
-    Instant ended =
-        Optional.ofNullable(fromStripe.getEndedAt())
-            .map(Instant::ofEpochSecond)
-            .orElse(Instant.MAX);
-    if (ended.isBefore(now)) {
+            new SdkHttpCmd<>(
+                item.getSubscription(),
+                Subscription::retrieve,
+                "get subscription %s".formatted(item.getSubscription())));
+    if (StripeSubscriptions.isDead(fromStripe)) {
+      throw new IllegalStateException(
+          "cannot update usage for inactive subscription: %s".formatted(fromStripe));
+    }
+    if (Optional.ofNullable(fromStripe.getEndedAt())
+        .map(Instant::ofEpochSecond)
+        .orElse(Instant.MAX)
+        .isBefore(clock.rightNow())) {
       logger.atWarning().log("why are we updating usage for a dead subscription? %s", subscription);
     }
     Instant cycleStart =
@@ -245,15 +200,14 @@ class StripeHttp {
                     new IllegalStateException(
                         "cannot update usage of Subscription with non-existent cycle start date: %s"
                             .formatted(subscription)));
+    logger.atInfo().log("setting Stripe usage to %s: %s", realties, subscription);
+    long usageTimestamp = cycleStart.plus(Duration.ofSeconds(1)).getEpochSecond();
     runMutation(
         new SdkHttpCmd<>(
-            UsageRecordCreateOnSubscriptionItemParams.builder()
-                .setAction(UsageRecordCreateOnSubscriptionItemParams.Action.SET)
-                .setTimestamp(cycleStart.plus(Duration.ofSeconds(1)).getEpochSecond())
-                .setQuantity((long) propertyCount)
-                .build(),
-            (params, auth) -> UsageRecord.createOnSubscriptionItem(item.getId(), params, auth),
-            kooptian));
+            SubscriptionItemUpdateParams.builder().setQuantity(realties).build(),
+            item::update,
+            "set usage record of %s to %s at %s".formatted(item.getId(), usageTimestamp, realties)),
+        idempotencyForUsageReporting);
   }
 
   private Subscription getSubscriptionNotEndingSoon(HttpCmd<Subscription> retrieve) {
@@ -294,30 +248,35 @@ class StripeHttp {
     checkStripeVarsDefined();
     checkArgument(kooptian.stripeCustomer().isPresent(), "%s has no customer id", kooptian);
     logger.atInfo().log("requesting Stripe checkout session for %s at %s", kooptian, tier);
-    HttpCmd<Session> cmd =
-        new SdkHttpCmd<>(
-            SessionCreateParams.builder()
-                .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
-                .setSuccessUrl(KT_DOMAIN.get() + "/dashboard?success=true")
-                .setCancelUrl(KT_DOMAIN.get() + "/dashboard?canceled=true")
-                .setCustomer(kooptian.stripeCustomer().orElseThrow().id())
-                .setAutomaticTax(
-                    SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
-                .addLineItem(
-                    SessionCreateParams.LineItem.builder()
-                        .setQuantity(1L)
-                        // Provide the exact Price ID (for example, pr_1234) of the product
-                        // you want to
-                        // sell
-                        .setPrice(
-                            tier == KooptianSubscriptionTier.STARTER
-                                ? StripeFlagz.STRIPE_PRICE_ID_STARTER.get()
-                                : StripeFlagz.STRIPE_PRICE_ID_PRO.get())
-                        .build())
-                .build(),
-            Session::create,
-            kooptian);
-    Session session = runMutation(cmd);
+    String requestKey = "create Checkout session %s for %s".formatted(tier, kooptian);
+    // we may be in the business of creating checkout sessions multiple times a day. always rotate.
+    // we will still benefit from retry-safety logic.
+    idempotencyForCheckoutSessionCreation.rotateKey(requestKey);
+    Session session =
+        runMutation(
+            new SdkHttpCmd<>(
+                SessionCreateParams.builder()
+                    .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
+                    .setSuccessUrl(KT_DOMAIN.get() + "/dashboard?success=true")
+                    .setCancelUrl(KT_DOMAIN.get() + "/dashboard?canceled=true")
+                    .setCustomer(kooptian.stripeCustomer().orElseThrow().id())
+                    .setAutomaticTax(
+                        SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
+                    .addLineItem(
+                        SessionCreateParams.LineItem.builder()
+                            .setQuantity(1L)
+                            // Provide the exact Price ID (for example, pr_1234) of the product
+                            // you want to
+                            // sell
+                            .setPrice(
+                                tier == KooptianSubscriptionTier.STARTER
+                                    ? StripeFlagz.STRIPE_PRICE_ID_STARTER.get()
+                                    : StripeFlagz.STRIPE_PRICE_ID_PRO.get())
+                            .build())
+                    .build(),
+                Session::create,
+                requestKey),
+            idempotencyForCheckoutSessionCreation);
     return StripeCheckoutSessionBuilder.builder()
         .kooptian(kooptian)
         .stripeId(session.getId())
@@ -327,26 +286,19 @@ class StripeHttp {
         .build();
   }
 
-  private HttpRequest.Builder request(Verb verb) {
-    return Http.withBasicAuth(keychain.getKey(KeyUsage.STRIPE_API).toString(), "")
-        .header(
-            "Content-Type",
-            switch (verb) {
-              case GET -> MediaType.APPLICATION_JSON;
-              case POST -> MediaType.APPLICATION_FORM_URLENCODED;
-            })
-        .timeout(Duration.ofSeconds(30));
-  }
-
   private <T> T runQuery(HttpCmd<T> cmd) {
-    return getResponse(cmd, rateLimitSearch, DEFAULT_NUM_RETRIES);
+    return getResponse(cmd, rateLimitSearch, DEFAULT_NUM_RETRIES, Optional.empty());
   }
 
-  private <T> T runMutation(HttpCmd<T> cmd) {
-    return getResponse(cmd, rateLimitNormal, DEFAULT_NUM_RETRIES);
+  private <T> T runMutation(HttpCmd<T> cmd, StripeIdempotencySource idempotency) {
+    return getResponse(cmd, rateLimitNormal, DEFAULT_NUM_RETRIES, Optional.of(idempotency));
   }
 
-  private <T> T getResponse(HttpCmd<T> cmd, RateLimiter limiter, int retries) {
+  private <T> T getResponse(
+      HttpCmd<T> cmd,
+      RateLimiter limiter,
+      int retries,
+      Optional<StripeIdempotencySource> idempotency) {
     try {
       Thread.sleep(backoff.get().toMillis());
     } catch (InterruptedException e) {
@@ -354,14 +306,14 @@ class StripeHttp {
       throw new RuntimeException(e);
     }
     try {
-      return runner.run(cmd, limiter);
+      return runner.run(cmd, limiter, idempotency);
     } catch (StripeException | IOException e) {
       logger.atSevere().withCause(e).log(
-          "request failure, %s retries left: %s", retries, cmd.info());
+          "request failure, %s retries left: %s", retries, cmd.requestKey());
       if (retries <= 0) {
-        failuresByKooptianId
-            .computeIfAbsent(cmd.kooptian().id(), (ignored) -> new AtomicLong())
-            .incrementAndGet();
+        // ok, let's treat this as a real failure and not just some network blip.
+        // time for a new idempotency key.
+        idempotency.ifPresent(s -> s.rotateKey(cmd.requestKey()));
         throw new RuntimeException(e);
       }
       // If we got a failure, it may or may not mean that the request we sent was processed. If our
@@ -372,7 +324,7 @@ class StripeHttp {
       // work. We don't change the idempotency key until we've run out of retries (the retries <= 0
       // clause above), at which point we treat it as an error on our part. This way we minimize the
       // risk of duplicate mutations, e.g., double-creation of a customer.
-      return getResponse(cmd, limiter, retries - 1);
+      return getResponse(cmd, limiter, retries - 1, idempotency);
     }
   }
 
@@ -381,58 +333,45 @@ class StripeHttp {
   }
 
   private interface HttpCmd<T> {
-    T runWithoutBackoff(RateLimiter limit) throws StripeException, IOException;
+    T runWithoutBackoff(RateLimiter limit, Optional<StripeIdempotencySource> idempotency)
+        throws StripeException, IOException;
 
-    Object info();
-
-    Kooptian kooptian();
+    String requestKey();
   }
 
-  public static final class StripeHttpException extends IOException {
-    private final Kooptian kooptian;
-    private final int statusCode;
-
-    public StripeHttpException(Kooptian kooptian, int statusCode, String detail) {
-      super(detail);
-      this.kooptian = kooptian;
-      this.statusCode = statusCode;
-    }
-
-    @Override
-    public String toString() {
-      return "StripeHttpException{kooptian=%s, statusCode=%d, detail=%s}"
-          .formatted(kooptian.username(), statusCode, this.getMessage());
+  @VisibleForTesting
+  static final class StripeHttpCmdRunner {
+    <T> T run(HttpCmd<T> cmd, RateLimiter limiter, Optional<StripeIdempotencySource> idempotency)
+        throws StripeException, IOException {
+      return cmd.runWithoutBackoff(limiter, idempotency);
     }
   }
-
-  private record Param(String key, String value) {}
 
   private class SdkHttpCmd<T, P> implements HttpCmd<T> {
     private final StripeSdkCmd<T, P> cmd;
     private final P params;
-    private final Kooptian kooptian;
+    private final String semanticRequestKey;
 
-    private SdkHttpCmd(P params, StripeSdkCmd<T, P> cmd, Kooptian kooptian) {
+    private SdkHttpCmd(P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey) {
       this.cmd = cmd;
       this.params = params;
-      this.kooptian = kooptian;
+      this.semanticRequestKey = semanticRequestKey;
     }
 
     @Override
-    public T runWithoutBackoff(RateLimiter limit) throws StripeException {
+    public T runWithoutBackoff(RateLimiter limit, Optional<StripeIdempotencySource> idempotency)
+        throws StripeException {
       T response;
       try {
         limit.acquire();
-        RequestOptions auth =
-            RequestOptions.builder()
-                .setApiKey(keychain.getKey(KeyUsage.STRIPE_API).toString())
-                .build();
-        response = cmd.run(params, auth);
+        String apiKey = keychain.getKey(KeyUsage.STRIPE_API).toString();
+        RequestOptions.RequestOptionsBuilder auth = RequestOptions.builder().setApiKey(apiKey);
+        idempotency.ifPresent(i -> auth.setIdempotencyKey(i.getCurrentKey(semanticRequestKey)));
+        response = cmd.run(params, auth.build());
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new RuntimeException(
-            "aborted Stripe query for customer corresponding to %s because process is terminal"
-                .formatted(kooptian));
+            "aborted Stripe query %s because process is terminal".formatted(params));
       } catch (StripeException e) {
         backoff.updateAndGet(StripeHttp::increaseBackoff);
         throw e;
@@ -442,77 +381,37 @@ class StripeHttp {
     }
 
     @Override
-    public P info() {
-      return params;
-    }
-
-    @Override
-    public Kooptian kooptian() {
-      return kooptian;
+    public String requestKey() {
+      return semanticRequestKey;
     }
   }
 
-  private class ManualHttpCmd implements HttpCmd<HttpResponse<String>> {
-    private final HttpRequest request;
-    private final Kooptian kooptian;
-
-    public ManualHttpCmd(Kooptian kooptian, HttpRequest request) {
-      this.request = request;
-      this.kooptian = kooptian;
-    }
-
-    @Override
-    public HttpResponse<String> runWithoutBackoff(RateLimiter limit) throws IOException {
-      HttpResponse<String> response;
-      try {
-        limit.acquire();
-        response = client.send(request, HttpResponse.BodyHandlers.ofString());
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-        throw new RuntimeException(
-            "aborted Stripe query for customer corresponding to %s because process is shutting down"
-                .formatted(kooptian));
-      } catch (IOException e) {
-        backoff.updateAndGet(StripeHttp::increaseBackoff);
-        throw e;
-      }
-      if (response.statusCode() >= 400) {
-        backoff.updateAndGet(StripeHttp::increaseBackoff);
-        if (response.statusCode() == 429) {
-          // we hit a rate limit. increase the backoff twice.
-          backoff.updateAndGet(StripeHttp::increaseBackoff);
-        }
-        HttpRequestDetails details = HttpRequestDetails.from(request);
-        logger.atSevere().log("failed request with id=%s: %s", details.hashCode(), details);
-        throw new StripeHttpException(
-            kooptian,
-            response.statusCode(),
-            "error from Stripe for req id=%s, status=%s, headers=%s, data:\n%s"
-                .formatted(
-                    details.hashCode(),
-                    response.statusCode(),
-                    response.headers(),
-                    response.body()));
-      } else {
-        backoff.updateAndGet(StripeHttp::decreaseBackoff);
-      }
-      return response;
-    }
-
-    public Object info() {
-      return HttpRequestDetails.from(request);
-    }
-
-    @Override
-    public Kooptian kooptian() {
-      return kooptian;
-    }
-  }
-
-  @VisibleForTesting
-  static final class StripeHttpCmdRunner {
-    <T> T run(HttpCmd<T> cmd, RateLimiter limiter) throws StripeException, IOException {
-      return cmd.runWithoutBackoff(limiter);
+  private static class StripeHttpManualTest {
+    public static void main(String[] args) throws InterruptedException {
+      Init.init(args);
+      Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
+      var stripe = injector.getInstance(StripeHttp.class);
+      Kooptian nobody = new Kooptian(new UUID(123, 456), "nobody@kooptick.com", "kooptian");
+      Kooptian nola =
+          new Kooptian(
+              UUID.fromString("8137672d-7bbf-47bb-83b7-f5a6c6860feb"),
+              "info@booknola.com",
+              "kooptian");
+      System.out.println(stripe.getCustomer(nobody));
+      System.out.println(stripe.getCustomer(nola));
+      Kooptian meWithout =
+          new Kooptian(
+              UUID.fromString("c0d1c2a0-eea1-40b3-8736-33a7456ddd9e"), "mb@kooptick.com", "admin");
+      var meInStripe = stripe.getCustomer(meWithout);
+      System.out.println(meInStripe);
+      Kooptian me = KooptianBuilder.from(meWithout).withStripeCustomer(meInStripe);
+      KooptianSubscription subscription =
+          KooptianSubscriptionBuilder.builder()
+              .kooptian(me)
+              .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+              .lastStripeSubscriptionItemId(Optional.of("si_MiouE6ifDyWqI4"))
+              .build();
+      stripe.setUsageTo(subscription, 28);
     }
   }
 }

@@ -913,6 +913,44 @@ ON kooptian.id = kooptian_subscription.kooptian_id
     return jdbi.withHandle(this::getKooptians);
   }
 
+  /** Return the event with the given id. */
+  public Event getSystemEvent(UUID eventId) {
+    return jdbi.withHandle(
+        h ->
+            h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, ""))
+                .createQuery(
+                    """
+      SELECT id,
+             topic,
+             detail::text as detail,
+             severity,
+             when_observed,
+             when_persisted,
+             when_reported,
+             service
+      FROM event
+      WHERE id = :event_id
+      """)
+                .bind("event_id", eventId)
+                .mapTo(Event.class)
+                .one());
+  }
+
+  public void upsertEvent(Event event) {
+    jdbi.useHandle(
+        h ->
+            h.createUpdate(
+                    """
+INSERT INTO event (
+id, topic, detail, severity, when_observed, when_reported, service
+) VALUES (
+:id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported, :service
+) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
+""")
+                .bindPojo(event)
+                .execute());
+  }
+
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
 
   private record ImpStateRow(
@@ -979,43 +1017,6 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
                 .execute();
           });
     }
-  }
-  /** Return the event with the given id. */
-  public Event getSystemEvent(UUID eventId) {
-    return jdbi.withHandle(
-        h ->
-            h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, ""))
-                .createQuery(
-                    """
-      SELECT id,
-             topic,
-             detail::text as detail,
-             severity,
-             when_observed,
-             when_persisted,
-             when_reported,
-             service
-      FROM event
-      WHERE id = :event_id
-      """)
-                .bind("event_id", eventId)
-                .mapTo(Event.class)
-                .one());
-  }
-
-  public void upsertEvent(Event event) {
-    jdbi.useHandle(
-        h ->
-            h.createUpdate(
-                    """
-INSERT INTO event (
-id, topic, detail, severity, when_observed, when_reported, service
-) VALUES (
-:id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported, :service
-) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
-""")
-                .bindPojo(event)
-                .execute());
   }
 
   public class DbOfKooptian {
@@ -2254,6 +2255,19 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
                   }));
     }
 
+    private Optional<StripeCustomer> getStripeCustomer(Handle h) {
+      return h.registerRowMapper(
+              StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
+          .createQuery(
+              """
+                              SELECT stripe_customer_id FROM kooptian
+                                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
+                              """)
+          .bind("kooptian_id", kooptian.id())
+          .mapTo(StripeCustomer.class)
+          .findOne();
+    }
+
     public void upsertCheckoutSession(StripeCheckoutSession session) {
       checkArgument(session.kooptian().id().equals(kooptian.id()));
       useLock(
@@ -2274,63 +2288,6 @@ checkout_url = :checkoutUrl
                           .bindMethods(session)
                           .bind("kooptian_id", session.kooptian().id())
                           .execute()));
-    }
-
-    public void upsertSubscription(KooptianSubscription subscription) {
-      checkArgument(subscription.kooptian().id().equals(kooptian.id()));
-      useLock(() -> jdbi.useHandle(h -> upsertSubscription(subscription, h)));
-    }
-
-    private void upsertSubscription(KooptianSubscription subscription, Handle h) {
-      h.createUpdate(
-              """
-INSERT INTO kooptian_subscription (
-kooptian_id,
-cancelled_by_kooptian,
-tier_last_activated,
-tier_preferred,
-when_created,
-when_last_paid,
-when_payment_due,
-tier_active,
-last_stripe_subscription_item_id
-) VALUES (
-:kooptianId,
-:cancelledByKooptian,
-:tierLastActivated,
-:tierPreferred,
-:whenCreated,
-:whenLastPaid,
-:whenPaymentDue,
-:tierActive,
-:lastStripeSubscriptionItemId
-)
-ON CONFLICT (kooptian_id) DO UPDATE
-SET
-cancelled_by_kooptian = :cancelledByKooptian,
-tier_last_activated = :tierLastActivated,
-tier_preferred = :tierPreferred,
-when_created = :whenCreated,
-when_payment_due = :whenPaymentDue,
-tier_active = :tierActive,
-last_stripe_subscription_item_id = :lastStripeSubscriptionItemId
-""")
-          .bindMethods(subscription)
-          .bind("kooptianId", subscription.kooptian().id())
-          .execute();
-    }
-
-    private Optional<StripeCustomer> getStripeCustomer(Handle h) {
-      return h.registerRowMapper(
-              StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
-          .createQuery(
-              """
-                              SELECT stripe_customer_id FROM kooptian
-                                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
-                              """)
-          .bind("kooptian_id", kooptian.id())
-          .mapTo(StripeCustomer.class)
-          .findOne();
     }
 
     public Optional<StripeCheckoutSession> getStripeCheckoutSession() {
@@ -2388,6 +2345,50 @@ WHERE kooptian_id = :kooptian_id
                           })));
     }
 
+    public void upsertSubscription(KooptianSubscription subscription) {
+      checkArgument(subscription.kooptian().id().equals(kooptian.id()));
+      useLock(() -> jdbi.useHandle(h -> upsertSubscription(subscription, h)));
+    }
+
+    private void upsertSubscription(KooptianSubscription subscription, Handle h) {
+      h.createUpdate(
+              """
+INSERT INTO kooptian_subscription (
+kooptian_id,
+cancelled_by_kooptian,
+tier_last_activated,
+tier_preferred,
+when_created,
+when_last_paid,
+when_payment_due,
+tier_active,
+last_stripe_subscription_item_id
+) VALUES (
+:kooptianId,
+:cancelledByKooptian,
+:tierLastActivated,
+:tierPreferred,
+:whenCreated,
+:whenLastPaid,
+:whenPaymentDue,
+:tierActive,
+:lastStripeSubscriptionItemId
+)
+ON CONFLICT (kooptian_id) DO UPDATE
+SET
+cancelled_by_kooptian = :cancelledByKooptian,
+tier_last_activated = :tierLastActivated,
+tier_preferred = :tierPreferred,
+when_created = :whenCreated,
+when_payment_due = :whenPaymentDue,
+tier_active = :tierActive,
+last_stripe_subscription_item_id = :lastStripeSubscriptionItemId
+""")
+          .bindMethods(subscription)
+          .bind("kooptianId", subscription.kooptian().id())
+          .execute();
+    }
+
     public void activateSubscription(KooptianSubscriptionTier tier, String stripeSubscriptionId) {
       useLock(
           () ->
@@ -2407,6 +2408,55 @@ WHERE kooptian_id = :kooptian_id
                                     .tierActive(Optional.of(tier))
                                     .lastStripeSubscriptionItemId(Optional.of(stripeSubscriptionId))
                                     .build());
+                          })));
+    }
+
+    /**
+     * Returns a list of ids of the realties that were active at any period in the given date range.
+     */
+    public ImmutableSet<UUID> getRealtiesActiveBetween(Instant fromInclusive, Instant toInclusive) {
+      checkArgument(
+          !fromInclusive.isAfter(toInclusive),
+          "fromInclusive must be before or the same as toInclusive, got from=%s and to=%s",
+          fromInclusive,
+          toInclusive);
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                  x ->
+                      x.inTransaction(
+                          h -> {
+                            // First find what was active going into the period.
+                            ImmutableSet<UUID> headingIntoPeriod =
+                                h.createQuery(
+                                        """
+SELECT id FROM realty_revision WHERE NOT disabled_by_vendor AND (id, revision) IN (
+  SELECT id, max(revision) FROM realty_revision WHERE revision_ts < :from GROUP BY id
+) AND kooptian_id = :kooptian_id;
+""")
+                                    .bind("from", fromInclusive)
+                                    .bind("to", toInclusive)
+                                    .bind("kooptian_id", kooptian.id())
+                                    .mapTo(UUID.class)
+                                    .collect(toImmutableSet());
+
+                            // Then find anything even momentarily active during the period.
+                            ImmutableSet<UUID> activeDuringPeriod =
+                                h.createQuery(
+                                        """
+SELECT id FROM realty_revision
+  WHERE revision_ts >= :from
+  AND revision_ts <= :to
+  AND kooptian_id = :kooptian_id
+  AND NOT disabled_by_vendor;
+""")
+                                    .bind("from", fromInclusive)
+                                    .bind("to", toInclusive)
+                                    .bind("kooptian_id", kooptian.id())
+                                    .mapTo(UUID.class)
+                                    .collect(toImmutableSet());
+                            return ImmutableSet.copyOf(
+                                Sets.union(headingIntoPeriod, activeDuringPeriod));
                           })));
     }
   }
