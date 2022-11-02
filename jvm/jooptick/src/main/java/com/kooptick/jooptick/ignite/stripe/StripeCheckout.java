@@ -10,6 +10,7 @@ import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
+import java.time.Instant;
 import java.util.concurrent.*;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -70,16 +71,22 @@ final class StripeCheckout {
           "error creating checkout session for %s", request.kooptian);
     } finally {
       underway.remove(request.kooptian);
+      try {
+        request.onComplete().run();
+      } catch (Exception e) {
+        logger.atSevere().withCause(e).log("error running on-complete callback for %s", request);
+      }
     }
   }
 
   private void createSession(Kooptian kooptian, KooptianSubscriptionTier tier) {
-    StripeCheckoutSession session = stripe.createCheckoutSession(kooptian, tier);
+    int realties = ktdb.of(kooptian).getRealtiesActiveBetween(Instant.now(), Instant.MAX).size();
+    StripeCheckoutSession session = stripe.createCheckoutSession(kooptian, tier, realties);
     ktdb.of(kooptian).upsertCheckoutSession(session);
     logger.atInfo().log("made Stripe checkout session for %s at %s: %s", kooptian, tier, session);
   }
 
-  /** Creates a Stripe checkout session for the Kooptian, saving the created session to the db. */
+  /** Asynchronously creates a Checkout session, saving the details to the db. */
   void createSession(Kooptian kooptian, KooptianSubscriptionTier tier, Runnable onComplete) {
     requests.add(new Request(kooptian, tier, onComplete));
   }

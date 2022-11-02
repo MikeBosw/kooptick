@@ -1,34 +1,29 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.api.client.util.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import static com.kooptick.jooptick.ignite.stripe.StripeFlagz.checkStripeVarsDefined;
 import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
-import com.google.inject.Injector;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.KooptianBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCheckoutSessionBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionBuilder;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
-import com.loopathena.scaffold.bootstrap.Modules;
-import com.loopathena.scaffold.common.App;
-import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
-import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.exception.StripeException;
 import com.stripe.model.*;
@@ -42,9 +37,10 @@ import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -187,6 +183,45 @@ class StripeHttp {
         idempotencyForUsageReporting);
   }
 
+  /** Returns the current subscription, be it active or not, for this Kooptian. */
+  public Optional<Subscription> getCurrentSubscription(Kooptian kooptian) {
+    checkStripeVarsDefined();
+    checkPresent(kooptian.stripeCustomer(), "no Stripe customer id: %s", kooptian);
+    Optional<Customer> customer = getCustomer(kooptian.stripeCustomer().orElseThrow());
+    if (customer.isEmpty()) {
+      return Optional.empty();
+    }
+    ImmutableList<Subscription> subscriptions =
+        customer.get().getSubscriptions().getData().stream().collect(toImmutableList());
+    ImmutableList<Subscription> actives =
+        subscriptions.stream().filter(StripeSubscriptions::isLive).collect(toImmutableList());
+    if (actives.size() == 0) {
+      return subscriptions.stream().min(Comparator.comparing(Subscription::getId));
+    }
+    if (actives.size() > 1) {
+      Alerts.builder()
+          .affecting(kooptian)
+          .about(StripeAlerts.DUPLICATE_SUBSCRIPTIONS)
+          .saying(
+              "Multiple subscriptions active for same human:\n\n%s"
+                  .formatted(
+                      subscriptions.stream()
+                          .filter(StripeSubscriptions::isLive)
+                          .map(StripeObject::toString)
+                          .collect(Collectors.joining("\n\n"))))
+          .send(alerts);
+    }
+    Subscription active =
+        actives.stream().min(Comparator.comparing(Subscription::getId)).orElseThrow();
+    return Optional.of(active);
+  }
+
+  private Optional<Customer> getCustomer(StripeCustomer fromDb) {
+    return Optional.of(
+        runQuery(
+            new SdkHttpCmd<>(fromDb.id(), Customer::retrieve, "retrieve Stripe customer by id")));
+  }
+
   private SubscriptionItem getSubscriptionItem(KooptianSubscription subscription) {
     checkStripeVarsDefined();
     checkPresent(
@@ -263,7 +298,8 @@ class StripeHttp {
    *
    * @throws IllegalArgumentException if the Kooptian has no Stripe customer id.
    */
-  StripeCheckoutSession createCheckoutSession(Kooptian kooptian, KooptianSubscriptionTier tier) {
+  StripeCheckoutSession createCheckoutSession(
+      Kooptian kooptian, KooptianSubscriptionTier tier, int realties) {
     checkStripeVarsDefined();
     checkArgument(kooptian.stripeCustomer().isPresent(), "%s has no customer id", kooptian);
     logger.atInfo().log("requesting Stripe checkout session for %s at %s", kooptian, tier);
@@ -283,14 +319,8 @@ class StripeHttp {
                         SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
                     .addLineItem(
                         SessionCreateParams.LineItem.builder()
-                            .setQuantity(1L)
-                            // Provide the exact Price ID (for example, pr_1234) of the product
-                            // you want to
-                            // sell
-                            .setPrice(
-                                tier == KooptianSubscriptionTier.STARTER
-                                    ? StripeFlagz.STRIPE_PRICE_ID_STARTER.get()
-                                    : StripeFlagz.STRIPE_PRICE_ID_PRO.get())
+                            .setQuantity((long) realties)
+                            .setPrice(StripeFlagz.getPriceId(tier))
                             .build())
                     .build(),
                 Session::create,
@@ -325,14 +355,14 @@ class StripeHttp {
       throw new RuntimeException(e);
     }
     try {
-      return runner.run(cmd, limiter, idempotency);
+      return runner.run(cmd, limiter, idempotency, backoff, keychain);
     } catch (StripeException | IOException e) {
       logger.atSevere().withCause(e).log(
-          "request failure, %s retries left: %s", retries, cmd.requestKey());
+          "request failure, %s retries left: %s", retries, cmd.semanticRequestKey());
       if (retries <= 0) {
         // ok, let's treat this as a real failure and not just some network blip.
         // time for a new idempotency key.
-        idempotency.ifPresent(s -> s.rotateKey(cmd.requestKey()));
+        idempotency.ifPresent(s -> s.rotateKey(cmd.semanticRequestKey()));
         throw new RuntimeException(e);
       }
       // If we got a failure, it may or may not mean that the request we sent was processed. If our
@@ -352,33 +382,37 @@ class StripeHttp {
   }
 
   private interface HttpCmd<T> {
-    T runWithoutBackoff(RateLimiter limit, Optional<StripeIdempotencySource> idempotency)
+    T runWithoutBackoff(
+        RateLimiter limit,
+        Optional<StripeIdempotencySource> idempotency,
+        AtomicReference<Duration> backoff,
+        Keychain keychain)
         throws StripeException, IOException;
 
-    String requestKey();
+    String semanticRequestKey();
   }
 
   @VisibleForTesting
   static final class StripeHttpCmdRunner {
-    <T> T run(HttpCmd<T> cmd, RateLimiter limiter, Optional<StripeIdempotencySource> idempotency)
+    <T> T run(
+        HttpCmd<T> cmd,
+        RateLimiter limiter,
+        Optional<StripeIdempotencySource> idempotency,
+        AtomicReference<Duration> backoff,
+        Keychain keychain)
         throws StripeException, IOException {
-      return cmd.runWithoutBackoff(limiter, idempotency);
+      return cmd.runWithoutBackoff(limiter, idempotency, backoff, keychain);
     }
   }
 
-  private class SdkHttpCmd<T, P> implements HttpCmd<T> {
-    private final StripeSdkCmd<T, P> cmd;
-    private final P params;
-    private final String semanticRequestKey;
-
-    private SdkHttpCmd(P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey) {
-      this.cmd = cmd;
-      this.params = params;
-      this.semanticRequestKey = semanticRequestKey;
-    }
-
+  private record SdkHttpCmd<T, P>(P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey)
+      implements HttpCmd<T> {
     @Override
-    public T runWithoutBackoff(RateLimiter limit, Optional<StripeIdempotencySource> idempotency)
+    public T runWithoutBackoff(
+        RateLimiter limit,
+        Optional<StripeIdempotencySource> idempotency,
+        AtomicReference<Duration> backoff,
+        Keychain keychain)
         throws StripeException {
       T response;
       try {
@@ -397,40 +431,6 @@ class StripeHttp {
       }
       backoff.updateAndGet(StripeHttp::decreaseBackoff);
       return response;
-    }
-
-    @Override
-    public String requestKey() {
-      return semanticRequestKey;
-    }
-  }
-
-  private static class StripeHttpManualTest {
-    public static void main(String[] args) throws InterruptedException {
-      Init.init(args);
-      Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
-      var stripe = injector.getInstance(StripeHttp.class);
-      Kooptian nobody = new Kooptian(new UUID(123, 456), "nobody@kooptick.com", "kooptian");
-      Kooptian nola =
-          new Kooptian(
-              UUID.fromString("8137672d-7bbf-47bb-83b7-f5a6c6860feb"),
-              "info@booknola.com",
-              "kooptian");
-      System.out.println(stripe.getCustomer(nobody));
-      System.out.println(stripe.getCustomer(nola));
-      Kooptian meWithout =
-          new Kooptian(
-              UUID.fromString("c0d1c2a0-eea1-40b3-8736-33a7456ddd9e"), "mb@kooptick.com", "admin");
-      var meInStripe = stripe.getCustomer(meWithout);
-      System.out.println(meInStripe);
-      Kooptian me = KooptianBuilder.from(meWithout).withStripeCustomer(meInStripe);
-      KooptianSubscription subscription =
-          KooptianSubscriptionBuilder.builder()
-              .kooptian(me)
-              .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
-              .lastStripeSubscriptionItemId(Optional.of("si_MiouE6ifDyWqI4"))
-              .build();
-      stripe.setTier(subscription, KooptianSubscriptionTier.PRO);
     }
   }
 }

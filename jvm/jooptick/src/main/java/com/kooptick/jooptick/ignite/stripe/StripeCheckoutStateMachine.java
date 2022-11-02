@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+/** Ensures that a Checkout session exists in Stripe for Kooptians that need to set up payment. */
 @Singleton
 class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
   private static final FluentLogger logger = forEnclosingClass();

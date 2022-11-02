@@ -20,7 +20,7 @@ public record StripeEventFromDb(
     Instant whenPersisted,
     StripeEtlStatus etlStatus,
     Optional<String> etlComment)
-    implements HasId.ComparableById<UUID, StripeEventExternal> {
+    implements HasId.ComparableById<UUID, StripeEventExternal>, StripeStateUpdate {
 
   public StripeEventFromDb(
       UUID id,

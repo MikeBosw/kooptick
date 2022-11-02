@@ -14,4 +14,18 @@ public class Time {
     LocalDate firstOfMonth = LocalDate.of(zoned.getYear(), zoned.getMonthValue(), 1);
     return ZonedDateTime.of(firstOfMonth, LocalTime.MAX, zone).toInstant();
   }
+
+  public static ComparableDuration querying(Duration duration) {
+    return new ComparableDuration(duration);
+  }
+
+  public record ComparableDuration(Duration duration) {
+    public boolean isLongerThan(Duration other) {
+      return duration.compareTo(other) > 0;
+    }
+
+    public boolean isShorterThan(Duration other) {
+      return duration.compareTo(other) < 0;
+    }
+  }
 }

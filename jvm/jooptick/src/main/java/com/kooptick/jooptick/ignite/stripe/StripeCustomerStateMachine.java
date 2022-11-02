@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+/** Ensures that every active Kooptian has a corresponding Customer entity in Stripe. */
 @Singleton
 class StripeCustomerStateMachine implements StateMachine<Kooptian> {
   private static final FluentLogger logger = forEnclosingClass();

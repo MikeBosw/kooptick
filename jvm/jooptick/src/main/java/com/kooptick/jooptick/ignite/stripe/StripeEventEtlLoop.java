@@ -8,15 +8,14 @@ import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.stripe.StripeCustomer;
-import com.kooptick.jooptick.entity.stripe.StripeEtlStatus;
-import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
-import com.kooptick.jooptick.entity.stripe.StripeEventFromDbBuilder;
+import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
@@ -38,12 +37,13 @@ import java.util.concurrent.*;
 import javax.inject.Inject;
 
 /**
- * ETL service that interprets recently inserted Stripe events and updates the appropriate rows in
- * kooptian_subscription or stripe_checkout_session accordingly.
+ * ETL service that interprets Stripe events, be they recently inserted in the db by the Stripe
+ * webhook or synthetically generated in reaction to a polling update, and updates the appropriate
+ * rows in kooptian_subscription or stripe_checkout_session accordingly.
  */
 final class StripeEventEtlLoop {
   private static final FluentLogger logger = forEnclosingClass();
-  private final BlockingQueue<StripeEventFromDb> inbound = new LinkedBlockingQueue<>();
+  private final BlockingQueue<StripeStateUpdate> inbound = new LinkedBlockingQueue<>();
   private final ConcurrentMap<UUID, Instant> noticed = Maps.newConcurrentMap();
 
   private final ExecutorService thread;
@@ -54,13 +54,15 @@ final class StripeEventEtlLoop {
   private final Ktdb ktdb;
 
   @Inject
-  StripeEventEtlLoop(Shutdown shutdown, WallClock clock, AdminAlertSender alerts, Ktdb ktdb) {
+  StripeEventEtlLoop(
+      Shutdown shutdown, WallClock clock, AdminAlertSender alerts, Ktdb ktdb, EventBus bus) {
     this.alerts = alerts;
     this.clock = clock;
     this.ktdb = ktdb;
     thread = Threads.newSingleThreadExecutor("stripe-event-etl", shutdown);
     cleanup = Threads.newSingleThreadScheduledExecutor("stripe-event-etl-cleanup", shutdown);
     alertLimit = RateLimiter.create(1d / (double) Duration.ofHours(2).toSeconds());
+    bus.register(this);
   }
 
   public void start() {
@@ -72,17 +74,35 @@ final class StripeEventEtlLoop {
 
   private void runEtlLoop() {
     while (!Thread.currentThread().isInterrupted()) {
-      StripeEventFromDb event;
+      StripeStateUpdate update;
       try {
-        event = inbound.take();
+        update = inbound.take();
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         break;
       }
+      if (update instanceof StripeSubscriptionFromPoll event) {
+        try {
+          this.onSubscriptionUpdate(event.toStripeObject(), event.kooptian());
+        } catch (Exception e) {
+          if (Thread.currentThread().isInterrupted()) {
+            break;
+          }
+          Alerts.builder()
+              .affecting(event.kooptian())
+              .about("failed to incorporate Stripe subscription update")
+              .saying(
+                  "failed to incorporate subscription update: \n\n%s"
+                      .formatted(event.toStripeObject()))
+              .send(alerts);
+        }
+        continue;
+      }
+      StripeEventFromDb event = (StripeEventFromDb) update;
       Instant alreadyNoticed = noticed.putIfAbsent(event.id(), clock.rightNow());
       if (alreadyNoticed != null) {
         logger.atInfo().log("ignoring duplicate Stripe event: %s", event);
-        return;
+        continue;
       }
       cleanup.schedule(() -> noticed.remove(event.id()), 2, TimeUnit.DAYS);
       logger.atInfo().log("inbound Stripe event: %s", event);
@@ -155,7 +175,7 @@ final class StripeEventEtlLoop {
     Event event = ApiResource.GSON.fromJson(fromDb.blob().toString(), Event.class);
     StripeObject object = event.getDataObjectDeserializer().getObject().orElseThrow();
     switch (object) {
-      case Subscription subscription -> onSubscriptionUpsert(subscription, kooptian);
+      case Subscription subscription -> onSubscriptionUpdate(Optional.of(subscription), kooptian);
       case Session checkout -> onCheckoutUpsert(checkout, kooptian);
       default -> logger.atInfo().log("no handler for type %s, nothing to do", object.getClass());
     }
@@ -165,7 +185,12 @@ final class StripeEventEtlLoop {
     ktdb.updateStripeEvent(StripeEventFromDbBuilder.from(event).withEtlStatus(StripeEtlStatus.OK));
   }
 
-  private void onSubscriptionUpsert(Subscription subscription, Kooptian kooptian) {
+  private void onSubscriptionUpdate(Optional<Subscription> subscriptionMaybe, Kooptian kooptian) {
+    if (subscriptionMaybe.isEmpty()) {
+      ktdb.of(kooptian).cancelSubscription(false);
+      return;
+    }
+    Subscription subscription = subscriptionMaybe.get();
     if (StripeSubscriptions.isDead(subscription)) {
       ktdb.of(kooptian).cancelSubscription("canceled".equals(subscription.getStatus()));
       return;
@@ -235,6 +260,15 @@ final class StripeEventEtlLoop {
   }
 
   public void addWork(StripeEventFromDb event) {
+    alertIfTooMuchWork();
+    if (noticed.containsKey(event.id())) {
+      logger.atInfo().log("ignoring duplicate Stripe event: %s", event);
+      return;
+    }
+    inbound.add(event);
+  }
+
+  private void alertIfTooMuchWork() {
     if (noticed.size() > 10000) {
       if (alertLimit.tryAcquire()) {
         Alerts.builder()
@@ -244,10 +278,10 @@ final class StripeEventEtlLoop {
             .send(alerts);
       }
     }
-    if (noticed.containsKey(event.id())) {
-      logger.atInfo().log("ignoring duplicate Stripe event: %s", event);
-      return;
-    }
-    inbound.add(event);
+  }
+
+  @Subscribe
+  public void onSubscriptionStateImp(StripeSubscriptionFromPoll update) {
+    inbound.add(update);
   }
 }

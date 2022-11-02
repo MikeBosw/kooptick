@@ -913,6 +913,10 @@ ON kooptian.id = kooptian_subscription.kooptian_id
     return jdbi.withHandle(this::getKooptians);
   }
 
+  public ImmutableList<Kooptian> getKooptiansEnabled() {
+    return getKooptians().stream().filter(Kooptian::enabled).collect(toImmutableList());
+  }
+
   /** Return the event with the given id. */
   public Event getSystemEvent(UUID eventId) {
     return jdbi.withHandle(
