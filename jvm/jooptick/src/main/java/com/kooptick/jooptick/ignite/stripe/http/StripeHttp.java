@@ -41,6 +41,7 @@ import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -49,16 +50,10 @@ import javax.inject.Singleton;
 
 @Singleton
 class StripeHttp {
-  private enum InvalidRequestInterpretation {
-    TREAT_AS_ERROR,
-    TREAT_AS_NULL,
-  }
-
   private static final FluentLogger logger = forEnclosingClass();
   private static final Var<String> KT_DOMAIN =
       Flags.env("KT_DOMAIN").value("https://www.kooptick.com");
   private static final int DEFAULT_NUM_RETRIES = 2;
-
   private final WallClock clock;
   private final Keychain keychain;
   /** Solely for testing purposes. Lets us mock out the part where we talk to the internet. */
@@ -67,7 +62,6 @@ class StripeHttp {
   private final StripeIdempotencySource idempotencyForCustomerCreation;
   private final StripeIdempotencySource idempotencyForUsageReporting;
   private final StripeIdempotencySource idempotencyForCheckoutSessionCreation;
-
   private final RateLimiter rateLimitNormal;
   private final RateLimiter rateLimitSearch;
   private final AtomicReference<Duration> backoff = new AtomicReference<>(Duration.ZERO);
@@ -422,6 +416,11 @@ class StripeHttp {
     return prices.getData().stream().filter(p -> p.getNickname().equals(tier.id())).findAny();
   }
 
+  private enum InvalidRequestInterpretation {
+    TREAT_AS_ERROR,
+    TREAT_AS_NULL,
+  }
+
   private interface StripeSdkCmd<T, P> {
     T run(P params, RequestOptions auth) throws StripeException, InterruptedException;
   }
@@ -480,26 +479,26 @@ class StripeHttp {
   }
 
   static class StripeHttpManualTest {
-    public static final Kooptian TEST_GUY =
-        KooptianBuilder.builder()
-            .id(new UUID(0, 0))
-            .username("auth@erstwhile.name")
-            .role("kooptian")
-            .enabled(true)
-            .stripeCustomer(Optional.of(new StripeCustomer("cus_MjAGSWoc8l7fbH")))
-            .build();
 
     public static void main(String[] args) {
       Init.init(args);
       Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
       var stripe = injector.getInstance(StripeHttp.class);
+      Kooptian testGuy = getKooptian(stripe);
+      StripeSignUp checkout =
+          stripe.createCheckout(
+              testGuy,
+              KubscriptionTier.STARTER,
+              20,
+              stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
+      System.out.println(checkout);
       stripe.createOrGetProduct(KubscriptionTier.STARTER);
       stripe.createOrGetProduct(KubscriptionTier.PRO);
       Subscription subscription =
           stripe.getSubscriptionNotEndingSoon("sub_1Lzi5ALXQWhIve8m0DaQcpIe");
       Kubscription ks =
           KubscriptionBuilder.builder()
-              .kooptian(TEST_GUY)
+              .kooptian(testGuy)
               .tierActive(Optional.of(KubscriptionTier.STARTER))
               .lastStripeSubscriptionItemId(
                   subscription.getItems().getData().stream()
@@ -508,6 +507,18 @@ class StripeHttp {
               .build();
       SubscriptionItem item = stripe.getSubscriptionItem(ks);
       stripe.setSubscriptionUsage(ks.kooptian(), item, 26);
+    }
+
+    private static Kooptian getKooptian(StripeHttp stripe) {
+      Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), "mb@kooptick.com", "admin");
+      List<Customer> customers = stripe.searchCustomer(testGuySansCustomer).getData();
+      StripeCustomer customer;
+      if (customers.isEmpty()) {
+        customer = stripe.createCustomer(testGuySansCustomer);
+      } else {
+        customer = new StripeCustomer(customers.get(0).getId());
+      }
+      return KooptianBuilder.from(testGuySansCustomer).withStripeCustomer(Optional.of(customer));
     }
   }
 }
