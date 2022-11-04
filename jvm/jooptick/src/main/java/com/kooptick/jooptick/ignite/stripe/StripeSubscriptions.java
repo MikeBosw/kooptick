@@ -7,7 +7,7 @@ import com.stripe.model.SubscriptionItem;
 
 public final class StripeSubscriptions {
   /** Returns the opposite of {@link #isLive(Subscription)}. */
-  static boolean isDead(Subscription subscription) {
+  public static boolean isDead(Subscription subscription) {
     return !isLive(subscription);
   }
 
@@ -15,7 +15,7 @@ public final class StripeSubscriptions {
    * Returns whether this subscription is either active or trialing. Confirms that at least one
    * "subscription item" exists that is both active and non-deleted.
    */
-  static boolean isLive(Subscription subscription) {
+  public static boolean isLive(Subscription subscription) {
     boolean isLiveAtTopLevel =
         ImmutableSet.of("active", "trialing")
             .contains(Strings.nullToEmpty(subscription.getStatus()).strip().toLowerCase());
@@ -25,13 +25,13 @@ public final class StripeSubscriptions {
   }
 
   /** Returns whether the subscription item is both active and non-deleted. */
-  static boolean isLive(SubscriptionItem i) {
+  public static boolean isLive(SubscriptionItem i) {
     return Boolean.TRUE.equals(i.getPrice().getActive())
         && !Boolean.TRUE.equals(i.getPrice().getDeleted());
   }
 
   /** Returns the opposite of {@link #isLive(SubscriptionItem)}. */
-  static boolean isDead(SubscriptionItem i) {
+  public static boolean isDead(SubscriptionItem i) {
     return !isLive(i);
   }
 }

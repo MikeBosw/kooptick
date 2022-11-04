@@ -28,9 +28,9 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.*;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionBuilder;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
+import com.kooptick.jooptick.entity.subscription.Kubscription;
+import com.kooptick.jooptick.entity.subscription.KubscriptionBuilder;
+import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
@@ -1328,8 +1328,7 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getKooptianSubscriptions_noSubscriptions_success() {
-    ImmutableMap<Kooptian, Optional<KooptianSubscription>> result =
-        ktdbAll.getKooptianSubscriptions();
+    ImmutableMap<Kooptian, Optional<Kubscription>> result = ktdbAll.getKooptianSubscriptions();
 
     assertThat(result.values())
         .containsExactlyElementsIn(ImmutableList.of(Optional.empty(), Optional.empty()));
@@ -1337,8 +1336,7 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getCheckoutSessions_noSessions_success() {
-    ImmutableMap<Kooptian, Optional<StripeCheckoutSession>> result =
-        ktdbAll.getStripeCheckoutSessions();
+    ImmutableMap<Kooptian, Optional<StripeSignUp>> result = ktdbAll.getStripeCheckoutSessions();
 
     assertThat(result.values())
         .containsExactlyElementsIn(ImmutableList.of(Optional.empty(), Optional.empty()));
@@ -1346,18 +1344,18 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getCheckoutSession_noSession_success() {
-    Optional<StripeCheckoutSession> result = k1db.getStripeCheckoutSession();
+    Optional<StripeSignUp> result = k1db.getStripeCheckoutSession();
 
     assertThat(result.isEmpty());
   }
 
   @Test
   void upsertCheckoutSession_success() {
-    Optional<StripeCheckoutSession> before = k1db.getStripeCheckoutSession();
+    Optional<StripeSignUp> before = k1db.getStripeCheckoutSession();
     assertThat(before.isEmpty());
     Instant now = clock.rightNow();
-    StripeCheckoutSession session =
-        StripeCheckoutSessionBuilder.builder()
+    StripeSignUp session =
+        StripeSignUpBuilder.builder()
             .kooptian(SOMEBODY)
             .checkoutUrl("https://foobar.com/lulz")
             .stripeId(STRIPE_CHECKOUT_SESSION_ID)
@@ -1366,142 +1364,137 @@ UPDATE kooptian SET enabled = FALSE;
             .build();
 
     k1db.upsertCheckoutSession(session);
-    Optional<StripeCheckoutSession> result = k1db.getStripeCheckoutSession();
+    Optional<StripeSignUp> result = k1db.getStripeCheckoutSession();
 
     assertThat(result).hasValue(session);
   }
 
   @Test
   void getKooptianSubscription_noSession_success() {
-    Optional<KooptianSubscription> result = k1db.getSubscription();
+    Optional<Kubscription> result = k1db.getSubscription();
 
     assertThat(result.isEmpty());
   }
 
   @Test
   void upsertKooptianSubscription_success() {
-    Optional<KooptianSubscription> before = k1db.getSubscription();
+    Optional<Kubscription> before = k1db.getSubscription();
     assertThat(before.isEmpty());
     Instant now = clock.rightNow();
-    KooptianSubscription subscription =
-        KooptianSubscriptionBuilder.builder()
+    Kubscription subscription =
+        KubscriptionBuilder.builder()
             .kooptian(SOMEBODY)
-            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .tierPreferred(KubscriptionTier.STARTER)
             .whenCreated(now)
             .whenPaymentDue(now.plus(Duration.ofDays(30)))
             .build();
 
     k1db.upsertSubscription(subscription);
-    Optional<KooptianSubscription> result = k1db.getSubscription();
+    Optional<Kubscription> result = k1db.getSubscription();
 
     assertThat(result).hasValue(subscription);
   }
 
   @Test
   void upgradeKooptianSubscription_success() {
-    Optional<KooptianSubscription> before = k1db.getSubscription();
+    Optional<Kubscription> before = k1db.getSubscription();
     assertThat(before.isEmpty());
     Instant now = clock.rightNow();
-    KooptianSubscription subscription =
-        KooptianSubscriptionBuilder.builder()
+    Kubscription subscription =
+        KubscriptionBuilder.builder()
             .kooptian(SOMEBODY)
-            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .tierPreferred(KubscriptionTier.STARTER)
             .whenCreated(now)
             .whenPaymentDue(now.plus(Duration.ofDays(30)))
             .build();
     k1db.upsertSubscription(subscription);
-    Optional<KooptianSubscription> added = k1db.getSubscription();
+    Optional<Kubscription> added = k1db.getSubscription();
     assertThat(added).hasValue(subscription);
     assertThat(subscription.tierActive()).isEmpty();
-    k1db.activateSubscription(
-        KooptianSubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
-    Optional<KooptianSubscription> active = k1db.getSubscription();
+    k1db.activateSubscription(KubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
+    Optional<Kubscription> active = k1db.getSubscription();
     assertThat(active)
         .hasValue(
-            KooptianSubscriptionBuilder.from(subscription)
+            KubscriptionBuilder.from(subscription)
                 .with()
-                .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
-                .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .tierLastActivated(Optional.of(KubscriptionTier.STARTER))
+                .tierActive(Optional.of(KubscriptionTier.STARTER))
                 .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
 
-    k1db.activateSubscription(KooptianSubscriptionTier.PRO, TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO);
-    Optional<KooptianSubscription> result = k1db.getSubscription();
+    k1db.activateSubscription(KubscriptionTier.PRO, TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO);
+    Optional<Kubscription> result = k1db.getSubscription();
 
     assertThat(result)
         .hasValue(
-            KooptianSubscriptionBuilder.from(active.orElseThrow())
+            KubscriptionBuilder.from(active.orElseThrow())
                 .with()
-                .tierLastActivated(Optional.of(KooptianSubscriptionTier.PRO))
-                .tierActive(Optional.of(KooptianSubscriptionTier.PRO))
+                .tierLastActivated(Optional.of(KubscriptionTier.PRO))
+                .tierActive(Optional.of(KubscriptionTier.PRO))
                 .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_PRO))
                 .build());
   }
 
   @Test
   void cancelKooptianSubscription_success() {
-    Optional<KooptianSubscription> before = k1db.getSubscription();
+    Optional<Kubscription> before = k1db.getSubscription();
     assertThat(before.isEmpty());
     Instant now = clock.rightNow();
-    KooptianSubscription subscription =
-        KooptianSubscriptionBuilder.builder()
+    Kubscription subscription =
+        KubscriptionBuilder.builder()
             .kooptian(SOMEBODY)
-            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .tierPreferred(KubscriptionTier.STARTER)
             .whenCreated(now)
             .whenPaymentDue(now.plus(Duration.ofDays(30)))
             .build();
     k1db.upsertSubscription(subscription);
-    Optional<KooptianSubscription> added = k1db.getSubscription();
+    Optional<Kubscription> added = k1db.getSubscription();
     assertThat(added).hasValue(subscription);
     assertThat(subscription.tierActive()).isEmpty();
-    k1db.activateSubscription(
-        KooptianSubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
-    Optional<KooptianSubscription> active = k1db.getSubscription();
+    k1db.activateSubscription(KubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
+    Optional<Kubscription> active = k1db.getSubscription();
     assertThat(active)
         .hasValue(
-            KooptianSubscriptionBuilder.from(subscription)
+            KubscriptionBuilder.from(subscription)
                 .with()
-                .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
-                .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .tierLastActivated(Optional.of(KubscriptionTier.STARTER))
+                .tierActive(Optional.of(KubscriptionTier.STARTER))
                 .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
 
     k1db.cancelSubscription(false);
-    Optional<KooptianSubscription> result = k1db.getSubscription();
+    Optional<Kubscription> result = k1db.getSubscription();
 
     assertThat(result)
-        .hasValue(
-            KooptianSubscriptionBuilder.from(active.orElseThrow())
-                .withTierActive(Optional.empty()));
+        .hasValue(KubscriptionBuilder.from(active.orElseThrow()).withTierActive(Optional.empty()));
   }
 
   @Test
   void activateKooptianSubscription_success() {
-    Optional<KooptianSubscription> before = k1db.getSubscription();
+    Optional<Kubscription> before = k1db.getSubscription();
     assertThat(before.isEmpty());
     Instant now = clock.rightNow();
-    KooptianSubscription subscription =
-        KooptianSubscriptionBuilder.builder()
+    Kubscription subscription =
+        KubscriptionBuilder.builder()
             .kooptian(SOMEBODY)
-            .tierPreferred(KooptianSubscriptionTier.STARTER)
+            .tierPreferred(KubscriptionTier.STARTER)
             .whenCreated(now)
             .whenPaymentDue(now.plus(Duration.ofDays(30)))
             .build();
     k1db.upsertSubscription(subscription);
-    Optional<KooptianSubscription> added = k1db.getSubscription();
+    Optional<Kubscription> added = k1db.getSubscription();
     assertThat(added).hasValue(subscription);
     assertThat(subscription.tierActive()).isEmpty();
 
-    k1db.activateSubscription(
-        KooptianSubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
-    Optional<KooptianSubscription> result = k1db.getSubscription();
+    k1db.activateSubscription(KubscriptionTier.STARTER, TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER);
+    Optional<Kubscription> result = k1db.getSubscription();
 
     assertThat(result)
         .hasValue(
-            KooptianSubscriptionBuilder.from(subscription)
+            KubscriptionBuilder.from(subscription)
                 .with()
-                .tierLastActivated(Optional.of(KooptianSubscriptionTier.STARTER))
-                .tierActive(Optional.of(KooptianSubscriptionTier.STARTER))
+                .tierLastActivated(Optional.of(KubscriptionTier.STARTER))
+                .tierActive(Optional.of(KubscriptionTier.STARTER))
                 .lastStripeSubscriptionItemId(Optional.of(TestIds.STRIPE_SUBSCRIPTION_ITEM_STARTER))
                 .build());
   }

@@ -7,7 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
+import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -51,12 +51,12 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
         .isPresent()) {
       return;
     }
-    Optional<KooptianSubscription> subscriptionOrNot = ktdb.of(ref).getSubscription();
+    Optional<Kubscription> subscriptionOrNot = ktdb.of(ref).getSubscription();
     if (subscriptionOrNot.isEmpty()) {
       // this will be created by the front-end when the Kooptian selects a tier
       return;
     }
-    KooptianSubscription subscription = subscriptionOrNot.get();
+    Kubscription subscription = subscriptionOrNot.get();
     if (subscription.tierLastActivated().isPresent()) {
       // The checkout session is just for creating the subscription. Upgrades, we handle ourselves.
       // We can't use Stripe's customer portal to manage upgrades because the portal doesn't support
@@ -72,8 +72,7 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
    * <p>This is the batch-level equivalent of {@link #step}.
    */
   Collection<Kooptian> pollKooptiansNeedingCheckoutSession() {
-    ImmutableMap<Kooptian, Optional<KooptianSubscription>> subscriptions =
-        ktdb.getKooptianSubscriptions();
+    ImmutableMap<Kooptian, Optional<Kubscription>> subscriptions = ktdb.getKooptianSubscriptions();
     ImmutableSet<Kooptian> work =
         ktdb.getStripeCheckoutSessions().entrySet().stream()
             .filter(e -> e.getValue().filter(c -> c.isStillLiveAsOf(clock.rightNow())).isEmpty())
@@ -85,10 +84,7 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
                     // subscription will be created by the front-end when the Kooptian selects a
                     // tier
                     subscriptions.get(k).isPresent()
-                        && subscriptions
-                            .get(k)
-                            .flatMap(KooptianSubscription::tierLastActivated)
-                            .isEmpty())
+                        && subscriptions.get(k).flatMap(Kubscription::tierLastActivated).isEmpty())
             .collect(toImmutableSet());
     if (work.isEmpty()) {
       logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no work to be done right now");

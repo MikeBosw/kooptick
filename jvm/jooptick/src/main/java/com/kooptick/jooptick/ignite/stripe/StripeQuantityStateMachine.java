@@ -10,8 +10,9 @@ import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeSubscriptionFromPoll;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
+import com.kooptick.jooptick.entity.subscription.Kubscription;
+import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
+import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
@@ -35,7 +36,7 @@ class StripeQuantityStateMachine implements StateMachine<Kooptian> {
   private final ConcurrentMap<Kooptian, Instant> lastUpdate = Maps.newConcurrentMap();
   private final ExecutorService httpExecutor;
   private final Ktdb ktdb;
-  private final StripeHttp http;
+  private final StripeHttpApi stripe;
   private final EventBus bus;
   private final WallClock clock;
   // 1 request every 4 seconds, why not (note: does not scale if the HTTP executor has > 1 thread)
@@ -43,10 +44,10 @@ class StripeQuantityStateMachine implements StateMachine<Kooptian> {
 
   @Inject
   StripeQuantityStateMachine(
-      Shutdown shutdown, Ktdb ktdb, StripeHttp http, EventBus bus, WallClock clock) {
+      Shutdown shutdown, Ktdb ktdb, StripeHttpApi stripe, EventBus bus, WallClock clock) {
     httpExecutor = Threads.newSingleThreadExecutor("stripe-usage-reporter", shutdown);
     this.ktdb = ktdb;
-    this.http = http;
+    this.stripe = stripe;
     this.bus = bus;
     this.clock = clock;
   }
@@ -66,8 +67,8 @@ class StripeQuantityStateMachine implements StateMachine<Kooptian> {
   }
 
   private void reportUsageIfActiveUnsafe(Kooptian kooptian) throws InterruptedException {
-    Optional<KooptianSubscription> subscription = ktdb.of(kooptian).getSubscription();
-    Optional<KooptianSubscriptionTier> has = subscription.flatMap(KooptianSubscription::tierActive);
+    Optional<Kubscription> subscription = ktdb.of(kooptian).getSubscription();
+    Optional<KubscriptionTier> has = subscription.flatMap(Kubscription::tierActive);
     if (has.isEmpty()) {
       return;
     }
@@ -78,7 +79,7 @@ class StripeQuantityStateMachine implements StateMachine<Kooptian> {
     if (Thread.currentThread().isInterrupted()) {
       throw new InterruptedException();
     }
-    Optional<Subscription> fromStripe = http.getCurrentSubscription(kooptian);
+    Optional<Subscription> fromStripe = stripe.getKnownSubscription(kooptian);
     if (fromStripe.isEmpty()) {
       logger.atWarning().log("out of sync: we say %s is subscribed, but Stripe says not", kooptian);
       bus.post(StripeSubscriptionFromPoll.fromStripeObject(kooptian, fromStripe));
@@ -87,7 +88,7 @@ class StripeQuantityStateMachine implements StateMachine<Kooptian> {
     Instant start = Instant.ofEpochSecond(fromStripe.get().getCurrentPeriodStart());
     Instant end = Instant.ofEpochSecond(fromStripe.get().getCurrentPeriodEnd());
     var realties = ktdb.of(kooptian).getRealtiesActiveBetween(start, end);
-    http.setUsage(subscription.get(), realties.size());
+    stripe.setSubscriptionUsage(subscription.get(), realties.size());
   }
 
   @Override
@@ -98,8 +99,8 @@ class StripeQuantityStateMachine implements StateMachine<Kooptian> {
     if (Time.querying(elapsed).isShorterThan(Duration.ofDays(1))) {
       return;
     }
-    Optional<KooptianSubscription> subscription = ktdb.of(kooptian).getSubscription();
-    Optional<KooptianSubscriptionTier> has = subscription.flatMap(KooptianSubscription::tierActive);
+    Optional<Kubscription> subscription = ktdb.of(kooptian).getSubscription();
+    Optional<KubscriptionTier> has = subscription.flatMap(Kubscription::tierActive);
     if (has.isEmpty()) {
       return;
     }

@@ -1,4 +1,4 @@
-package com.kooptick.jooptick.ignite.stripe;
+package com.kooptick.jooptick.ignite.stripe.http;
 
 import com.google.common.collect.Maps;
 import com.loopathena.scaffold.common.time.WallClock;

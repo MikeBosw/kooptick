@@ -23,13 +23,13 @@ import com.kooptick.jooptick.entity.email.KooptianEmailHistory;
 import com.kooptick.jooptick.entity.hostfully.*;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
-import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeEventExternal;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionBuilder;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
+import com.kooptick.jooptick.entity.stripe.StripeSignUp;
+import com.kooptick.jooptick.entity.subscription.Kubscription;
+import com.kooptick.jooptick.entity.subscription.KubscriptionBuilder;
+import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ktdb.FromDb.RealtyHostfully;
 import com.loopathena.scaffold.common.App;
@@ -93,8 +93,8 @@ public final class Ktdb {
             StripeCustomer.class,
             (rs, ctx) -> new StripeCustomer(rs.getString("stripe_customer_id"))));
     jdbi.registerRowMapper(ConstructorMapper.factory(Kooptian.class));
-    jdbi.registerRowMapper(ConstructorMapper.factory(KooptianSubscription.class));
-    jdbi.registerRowMapper(ConstructorMapper.factory(StripeCheckoutSession.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(Kubscription.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(StripeSignUp.class));
     jdbi.registerColumnMapper(
         ImmutableJsonObject.class,
         (rs, col, ctx) ->
@@ -866,12 +866,12 @@ INSERT INTO webhook_stripe (
                 }));
   }
 
-  public ImmutableMap<Kooptian, Optional<StripeCheckoutSession>> getStripeCheckoutSessions() {
+  public ImmutableMap<Kooptian, Optional<StripeSignUp>> getStripeCheckoutSessions() {
     return jdbi.withHandle(
         z ->
             z.inTransaction(
                 h -> {
-                  ImmutableMap<Kooptian, StripeCheckoutSession> sessionByKooptian =
+                  ImmutableMap<Kooptian, StripeSignUp> sessionByKooptian =
                       h
                           .createQuery(
                               """
@@ -879,9 +879,9 @@ SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_c
 INNER JOIN stripe_checkout_session
 ON kooptian.id = stripe_checkout_session.kooptian_id
 """)
-                          .mapTo(StripeCheckoutSession.class)
+                          .mapTo(StripeSignUp.class)
                           .stream()
-                          .collect(toImmutableMap(StripeCheckoutSession::kooptian, s -> s));
+                          .collect(toImmutableMap(StripeSignUp::kooptian, s -> s));
                   return getKooptians(h).stream()
                       .collect(
                           toImmutableMap(
@@ -889,10 +889,10 @@ ON kooptian.id = stripe_checkout_session.kooptian_id
                 }));
   }
 
-  public ImmutableMap<Kooptian, Optional<KooptianSubscription>> getKooptianSubscriptions() {
+  public ImmutableMap<Kooptian, Optional<Kubscription>> getKooptianSubscriptions() {
     return jdbi.withHandle(
         h -> {
-          ImmutableMap<Kooptian, KooptianSubscription> subscriptionByKooptian =
+          ImmutableMap<Kooptian, Kubscription> subscriptionByKooptian =
               h
                   .createQuery(
                       """
@@ -900,9 +900,9 @@ SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_c
 INNER JOIN kooptian_subscription
 ON kooptian.id = kooptian_subscription.kooptian_id
 """)
-                  .mapTo(KooptianSubscription.class)
+                  .mapTo(Kubscription.class)
                   .stream()
-                  .collect(toImmutableMap(KooptianSubscription::kooptian, ks -> ks));
+                  .collect(toImmutableMap(Kubscription::kooptian, ks -> ks));
           return getKooptians(h).stream()
               .collect(
                   toImmutableMap(k -> k, k -> Optional.ofNullable(subscriptionByKooptian.get(k))));
@@ -2272,7 +2272,7 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
           .findOne();
     }
 
-    public void upsertCheckoutSession(StripeCheckoutSession session) {
+    public void upsertCheckoutSession(StripeSignUp session) {
       checkArgument(session.kooptian().id().equals(kooptian.id()));
       useLock(
           () ->
@@ -2294,7 +2294,7 @@ checkout_url = :checkoutUrl
                           .execute()));
     }
 
-    public Optional<StripeCheckoutSession> getStripeCheckoutSession() {
+    public Optional<StripeSignUp> getStripeCheckoutSession() {
       return withLock(
           () ->
               jdbi.withHandle(
@@ -2307,15 +2307,15 @@ ON kooptian.id = stripe_checkout_session.kooptian_id
 WHERE kooptian_id = :kooptian_id
 """)
                           .bind("kooptian_id", kooptian.id())
-                          .mapTo(StripeCheckoutSession.class)
+                          .mapTo(StripeSignUp.class)
                           .findOne()));
     }
 
-    public Optional<KooptianSubscription> getSubscription() {
+    public Optional<Kubscription> getSubscription() {
       return withLock(() -> jdbi.withHandle(this::getSubscription));
     }
 
-    private Optional<KooptianSubscription> getSubscription(Handle h) {
+    private Optional<Kubscription> getSubscription(Handle h) {
       return h.createQuery(
               """
 SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
@@ -2324,7 +2324,7 @@ ON kooptian.id = kooptian_subscription.kooptian_id
 WHERE kooptian_id = :kooptian_id
 """)
           .bind("kooptian_id", kooptian.id())
-          .mapTo(KooptianSubscription.class)
+          .mapTo(Kubscription.class)
           .findOne();
     }
 
@@ -2335,13 +2335,13 @@ WHERE kooptian_id = :kooptian_id
                   z ->
                       z.useTransaction(
                           h -> {
-                            Optional<KooptianSubscription> current = getSubscription(h);
+                            Optional<Kubscription> current = getSubscription(h);
                             if (current.isEmpty()) {
                               throw new IllegalStateException(
                                   "no subscription pending activation for %s".formatted(kooptian));
                             }
                             upsertSubscription(
-                                KooptianSubscriptionBuilder.from(current.orElseThrow())
+                                KubscriptionBuilder.from(current.orElseThrow())
                                     .with()
                                     .tierActive(Optional.empty())
                                     .cancelledByKooptian(kooptianInitiated)
@@ -2349,12 +2349,12 @@ WHERE kooptian_id = :kooptian_id
                           })));
     }
 
-    public void upsertSubscription(KooptianSubscription subscription) {
+    public void upsertSubscription(Kubscription subscription) {
       checkArgument(subscription.kooptian().id().equals(kooptian.id()));
       useLock(() -> jdbi.useHandle(h -> upsertSubscription(subscription, h)));
     }
 
-    private void upsertSubscription(KooptianSubscription subscription, Handle h) {
+    private void upsertSubscription(Kubscription subscription, Handle h) {
       h.createUpdate(
               """
 INSERT INTO kooptian_subscription (
@@ -2393,20 +2393,20 @@ last_stripe_subscription_item_id = :lastStripeSubscriptionItemId
           .execute();
     }
 
-    public void activateSubscription(KooptianSubscriptionTier tier, String stripeSubscriptionId) {
+    public void activateSubscription(KubscriptionTier tier, String stripeSubscriptionId) {
       useLock(
           () ->
               jdbi.useHandle(
                   z ->
                       z.useTransaction(
                           h -> {
-                            Optional<KooptianSubscription> current = getSubscription(h);
+                            Optional<Kubscription> current = getSubscription(h);
                             if (current.isEmpty()) {
                               throw new IllegalStateException(
                                   "no subscription pending activation for %s".formatted(kooptian));
                             }
                             upsertSubscription(
-                                KooptianSubscriptionBuilder.from(current.orElseThrow())
+                                KubscriptionBuilder.from(current.orElseThrow())
                                     .with()
                                     .tierLastActivated(Optional.of(tier))
                                     .tierActive(Optional.of(tier))

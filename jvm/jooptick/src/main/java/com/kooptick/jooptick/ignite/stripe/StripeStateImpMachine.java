@@ -6,7 +6,8 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.eventbus.EventBus;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeSubscriptionFromPoll;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscription;
+import com.kooptick.jooptick.entity.subscription.Kubscription;
+import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
@@ -27,11 +28,11 @@ import javax.inject.Singleton;
 class StripeStateImpMachine implements StateMachine<Kooptian> {
   private final ExecutorService httpExecutor;
   private final Ktdb ktdb;
-  private final StripeHttp stripe;
+  private final StripeHttpApi stripe;
   private final EventBus bus;
 
   @Inject
-  StripeStateImpMachine(Shutdown shutdown, Ktdb ktdb, StripeHttp stripe, EventBus bus) {
+  StripeStateImpMachine(Shutdown shutdown, Ktdb ktdb, StripeHttpApi stripe, EventBus bus) {
     httpExecutor = Threads.newSingleThreadExecutor("sync-state-with-stripe", shutdown);
     this.ktdb = ktdb;
     this.stripe = stripe;
@@ -43,16 +44,16 @@ class StripeStateImpMachine implements StateMachine<Kooptian> {
 
   @Override
   public void step(Kooptian ref, Runnable onNeedsFurtherAttention) {
-    Optional<KooptianSubscription> subscription = ktdb.of(ref).getSubscription();
+    Optional<Kubscription> subscription = ktdb.of(ref).getSubscription();
     if (subscription.isEmpty()) {
       return;
     }
     httpExecutor.submit(() -> syncSubscription(subscription.get()));
   }
 
-  private void syncSubscription(KooptianSubscription subscription) {
-    Optional<Subscription> fromStripe = stripe.getCurrentSubscription(subscription.kooptian());
-    bus.post(StripeSubscriptionFromPoll.fromStripeObject(subscription.kooptian(), fromStripe));
+  private void syncSubscription(Kubscription kubscription) {
+    Optional<Subscription> subscription = stripe.getKnownSubscription(kubscription.kooptian());
+    bus.post(StripeSubscriptionFromPoll.fromStripeObject(kubscription.kooptian(), subscription));
   }
 
   public ImmutableSet<Kooptian> pollKooptiansNeedingStateImp() {

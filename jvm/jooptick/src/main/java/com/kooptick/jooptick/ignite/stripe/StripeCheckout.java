@@ -5,8 +5,9 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.stripe.StripeCheckoutSession;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
+import com.kooptick.jooptick.entity.stripe.StripeSignUp;
+import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
+import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
@@ -26,11 +27,11 @@ final class StripeCheckout {
   private final ConcurrentMap<Kooptian, CompletionCallback> underway = Maps.newConcurrentMap();
   private final ExecutorService workers = Executors.newFixedThreadPool(5);
   private final ExecutorService manager;
-  private final StripeHttp stripe;
+  private final StripeHttpApi stripe;
   private final Ktdb ktdb;
 
   @Inject
-  StripeCheckout(Shutdown shutdown, StripeHttp stripe, Ktdb ktdb) {
+  StripeCheckout(Shutdown shutdown, StripeHttpApi stripe, Ktdb ktdb) {
     manager = Threads.newSingleThreadExecutor("stripe-checkout-overlord", shutdown);
     this.stripe = stripe;
     this.ktdb = ktdb;
@@ -79,15 +80,15 @@ final class StripeCheckout {
     }
   }
 
-  private void createSession(Kooptian kooptian, KooptianSubscriptionTier tier) {
+  private void createSession(Kooptian kooptian, KubscriptionTier tier) {
     int realties = ktdb.of(kooptian).getRealtiesActiveBetween(Instant.now(), Instant.MAX).size();
-    StripeCheckoutSession session = stripe.createCheckoutSession(kooptian, tier, realties);
+    StripeSignUp session = stripe.createCheckout(kooptian, tier, realties);
     ktdb.of(kooptian).upsertCheckoutSession(session);
     logger.atInfo().log("made Stripe checkout session for %s at %s: %s", kooptian, tier, session);
   }
 
   /** Asynchronously creates a Checkout session, saving the details to the db. */
-  void createSession(Kooptian kooptian, KooptianSubscriptionTier tier, Runnable onComplete) {
+  void createSession(Kooptian kooptian, KubscriptionTier tier, Runnable onComplete) {
     requests.add(new Request(kooptian, tier, onComplete));
   }
 
@@ -95,5 +96,5 @@ final class StripeCheckout {
     void run();
   }
 
-  private record Request(Kooptian kooptian, KooptianSubscriptionTier tier, Runnable onComplete) {}
+  private record Request(Kooptian kooptian, KubscriptionTier tier, Runnable onComplete) {}
 }

@@ -16,7 +16,8 @@ import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.*;
-import com.kooptick.jooptick.entity.subscription.KooptianSubscriptionTier;
+import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
+import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
@@ -52,16 +53,23 @@ final class StripeEventEtlLoop {
   private final RateLimiter alertLimit;
   private final AdminAlertSender alerts;
   private final Ktdb ktdb;
+  private final StripeHttpApi stripe;
 
   @Inject
   StripeEventEtlLoop(
-      Shutdown shutdown, WallClock clock, AdminAlertSender alerts, Ktdb ktdb, EventBus bus) {
-    this.alerts = alerts;
-    this.clock = clock;
-    this.ktdb = ktdb;
+      EventBus bus,
+      Shutdown shutdown,
+      WallClock clock,
+      AdminAlertSender alerts,
+      Ktdb ktdb,
+      StripeHttpApi stripe) {
     thread = Threads.newSingleThreadExecutor("stripe-event-etl", shutdown);
     cleanup = Threads.newSingleThreadScheduledExecutor("stripe-event-etl-cleanup", shutdown);
     alertLimit = RateLimiter.create(1d / (double) Duration.ofHours(2).toSeconds());
+    this.alerts = alerts;
+    this.clock = clock;
+    this.ktdb = ktdb;
+    this.stripe = stripe;
     bus.register(this);
   }
 
@@ -215,32 +223,32 @@ final class StripeEventEtlLoop {
       ktdb.of(kooptian).cancelSubscription(false);
       return;
     }
-    ImmutableList<KooptianSubscriptionTier> tiers =
+    ImmutableList<KubscriptionTier> tiers =
         activePrices.stream()
-            .map(StripeFlagz::getTier)
+            .map(stripe::getTierFromPrice)
             .filter(Optional::isPresent)
             .map(Optional::orElseThrow)
             .collect(toImmutableList());
-    if (tiers.contains(KooptianSubscriptionTier.PRO)) {
+    if (tiers.contains(KubscriptionTier.PRO)) {
       SubscriptionItem item =
           subscription.getItems().getData().stream()
               .filter(
                   i ->
-                      StripeFlagz.getTier(i.getPrice().getId()).orElseThrow()
-                          == KooptianSubscriptionTier.PRO)
+                      stripe.getTierFromPrice(i.getPrice().getId()).orElseThrow()
+                          == KubscriptionTier.PRO)
               .findFirst()
               .orElseThrow();
-      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.PRO, item.getId());
-    } else if (tiers.contains(KooptianSubscriptionTier.STARTER)) {
+      ktdb.of(kooptian).activateSubscription(KubscriptionTier.PRO, item.getId());
+    } else if (tiers.contains(KubscriptionTier.STARTER)) {
       SubscriptionItem item =
           subscription.getItems().getData().stream()
               .filter(
                   i ->
-                      StripeFlagz.getTier(i.getPrice().getId()).orElseThrow()
-                          == KooptianSubscriptionTier.STARTER)
+                      stripe.getTierFromPrice(i.getPrice().getId()).orElseThrow()
+                          == KubscriptionTier.STARTER)
               .findFirst()
               .orElseThrow();
-      ktdb.of(kooptian).activateSubscription(KooptianSubscriptionTier.STARTER, item.getId());
+      ktdb.of(kooptian).activateSubscription(KubscriptionTier.STARTER, item.getId());
     }
     if (tiers.size() != activePrices.size()) {
       Alerts.builder()

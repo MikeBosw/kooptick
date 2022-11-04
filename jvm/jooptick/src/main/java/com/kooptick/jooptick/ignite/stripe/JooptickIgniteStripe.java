@@ -8,10 +8,12 @@ import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
+import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.flags.Flags;
+import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
@@ -34,6 +36,8 @@ public final class JooptickIgniteStripe {
 
   @Inject
   JooptickIgniteStripe(
+      Startup startup,
+      StripeHttpApi stripe,
       Keychain keychain,
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
@@ -41,8 +45,7 @@ public final class JooptickIgniteStripe {
       StripeQuantityStateMachine quantityMachine,
       StripeEventEtlLoop eventEtl,
       StripeStateImpMachine stateImpMachine) {
-    this.keychain = keychain;
-    this.eventEtl = eventEtl;
+    startup.addCeremony("ensure Kooptick entities exist in Stripe", stripe::createEntitiesIfAbsent);
     customerLoop =
         loops.create(
             "stripe-customer-creation",
@@ -67,6 +70,8 @@ public final class JooptickIgniteStripe {
             stateImpMachine,
             stateImpMachine::pollKooptiansNeedingStateImp,
             Duration.ofHours(1));
+    this.keychain = keychain;
+    this.eventEtl = eventEtl;
   }
 
   // for testing purposes
