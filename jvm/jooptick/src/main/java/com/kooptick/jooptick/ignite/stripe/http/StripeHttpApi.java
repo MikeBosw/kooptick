@@ -15,7 +15,7 @@ import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.StripeAlerts;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
-import com.loopathena.scaffold.common.alert.entity.AlertSender;
+import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
 import com.stripe.model.*;
 import java.util.Comparator;
 import java.util.Optional;
@@ -40,10 +40,10 @@ public class StripeHttpApi {
       new AtomicReference<>(Optional.empty());
   private final AtomicReference<Optional<String>> priceIdPro =
       new AtomicReference<>(Optional.empty());
-  private final AlertSender<Kooptian> alerts;
+  private final AdminAlertSender<Kooptian> alerts;
 
   @Inject
-  StripeHttpApi(StripeHttp http, AlertSender<Kooptian> alerts) {
+  StripeHttpApi(StripeHttp http, AdminAlertSender<Kooptian> alerts) {
     this.http = http;
     this.alerts = alerts;
   }
@@ -166,11 +166,11 @@ public class StripeHttpApi {
   public void createEntitiesIfAbsent() {
     Product starter = http.createOrGetProduct(KubscriptionTier.STARTER);
     Product pro = http.createOrGetProduct(KubscriptionTier.PRO);
-    logger.atInfo().log("found or created Stripe product for Kooptick starter plan: %s", starter);
-    logger.atInfo().log("found or created Stripe product for Kooptick pro plan: %s", pro);
+    logger.atInfo().log("found or created Stripe product for starter plan: %s", starter.getId());
+    logger.atInfo().log("found or created Stripe product for pro plan: %s", pro.getId());
     String priceIdStarter = getPriceId(KubscriptionTier.STARTER);
     String priceIdPro = getPriceId(KubscriptionTier.PRO);
-    logger.atInfo().log("found or created Stripe price for starter plan: %s", priceIdStarter);
-    logger.atInfo().log("found or created Stripe price for pro plan: %s", priceIdPro);
+    logger.atInfo().log("have Stripe price for starter plan: %s", priceIdStarter);
+    logger.atInfo().log("have Stripe price for pro plan: %s", priceIdPro);
   }
 }
