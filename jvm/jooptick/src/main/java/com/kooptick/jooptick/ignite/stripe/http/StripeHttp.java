@@ -392,7 +392,7 @@ class StripeHttp {
                             .setName("Kooptick %s".formatted(tier))
                             .setDescription(StripeConstants.description(tier))
                             .setId(StripeConstants.productId(tier))
-                            .addImage("https://www.kooptick.com/kt.png")
+                            .addImage("https://www.kooptick.com/kt-plus-b.png")
                             .build(),
                         Product::create,
                         "create a Kooptick product for both tiers",
@@ -488,9 +488,9 @@ class StripeHttp {
       StripeSignUp checkout =
           stripe.createCheckout(
               testGuy,
-              KubscriptionTier.STARTER,
+              KubscriptionTier.PRO,
               20,
-              stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
+              stripe.getPrice(KubscriptionTier.PRO).orElseThrow().getId());
       System.out.println(checkout);
       stripe.createOrGetProduct(KubscriptionTier.STARTER);
       stripe.createOrGetProduct(KubscriptionTier.PRO);
