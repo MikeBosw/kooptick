@@ -1,6 +1,8 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public final class StripeConstants {
   // We have two separate Stripe products because it's the only way to display separate descriptions
@@ -36,9 +38,13 @@ public final class StripeConstants {
 
   private static String description(StripeEntities.PriceSpec price) {
     return ("Includes up to %s properties per month, "
-            + "then %s per additional property. "
+            + "then $%s per additional property. "
             + "Unlimited bookings and invoices.")
-        .formatted(price.realtiesIncluded(), price.flatRateCents() / 100);
+        .formatted(
+            price.realtiesIncluded(),
+            BigDecimal.valueOf(price.centsPerAdditional())
+                .divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP)
+                .toString());
   }
 
   public static String productId(KubscriptionTier tier) {

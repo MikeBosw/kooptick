@@ -1,5 +1,9 @@
 package com.kooptick.jooptick.ignite.stripe.http;
 
+import static com.google.api.client.util.Preconditions.checkArgument;
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
+
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
@@ -33,9 +37,6 @@ import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
 import com.stripe.param.*;
 import com.stripe.param.checkout.SessionCreateParams;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -43,13 +44,16 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static com.google.api.client.util.Preconditions.checkArgument;
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
-import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 
 @Singleton
 class StripeHttp {
+  private enum InvalidRequestInterpretation {
+    TREAT_AS_ERROR,
+    TREAT_AS_NULL,
+  }
+
   private static final FluentLogger logger = forEnclosingClass();
   private static final Var<String> KT_DOMAIN =
       Flags.env("KT_DOMAIN").value("https://www.kooptick.com");
@@ -116,7 +120,8 @@ class StripeHttp {
             .setQuery("metadata[\"kooptian_id\"]:\"%s\"".formatted(kooptian.id()))
             .build(),
         Customer::search,
-        "get customer for %s".formatted(kooptian));
+        "get customer for %s".formatted(kooptian),
+        InvalidRequestInterpretation.TREAT_AS_ERROR);
   }
 
   void setTier(Kooptian kooptian, SubscriptionItem item, KubscriptionTier tier, String priceId) {
@@ -157,7 +162,8 @@ class StripeHttp {
         runQuery(
             subscriptionItemId,
             SubscriptionItem::retrieve,
-            "get subscription item %s".formatted(subscriptionItemId));
+            "get subscription item %s".formatted(subscriptionItemId),
+            InvalidRequestInterpretation.TREAT_AS_ERROR);
     if (StripeSubscriptions.isDead(item)) {
       throw new IllegalStateException(
           "cannot update usage for inactive subscription item: %s".formatted(item));
@@ -186,7 +192,8 @@ class StripeHttp {
         runQuery(
             subscriptionId,
             Subscription::retrieve,
-            "get subscription %s".formatted(subscriptionId));
+            "get subscription %s".formatted(subscriptionId),
+            InvalidRequestInterpretation.TREAT_AS_ERROR);
     if (!isSubscriptionEndingSoon(attempt1)) {
       return attempt1;
     }
@@ -201,7 +208,8 @@ class StripeHttp {
         runQuery(
             subscriptionId,
             Subscription::retrieve,
-            "get subscription %s".formatted(subscriptionId));
+            "get subscription %s".formatted(subscriptionId),
+            InvalidRequestInterpretation.TREAT_AS_ERROR);
     if (isSubscriptionEndingSoon(attempt2)) {
       throw new IllegalStateException(
           "error retrieving subscription with not-too-close end date: %s".formatted(attempt2));
@@ -244,9 +252,7 @@ class StripeHttp {
                     SessionCreateParams.LineItem.builder()
                         .setQuantity((long) realties)
                         .setPrice(priceId)
-                        .setDescription(
-                            "Includes up to %s properties, then %s per additional property. "
-                                + "Unlimited bookings. Unlimited invoices.")
+                        .setDescription(StripeConstants.description(tier))
                         .build())
                 .build(),
             Session::create,
@@ -261,18 +267,24 @@ class StripeHttp {
         .build();
   }
 
-  private <T, P> T runQuery(P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey) {
+  private <T, P> T runQuery(
+      P params,
+      StripeSdkCmd<T, P> cmd,
+      String semanticRequestKey,
+      InvalidRequestInterpretation invalidRequestInterpretation) {
     return getResponse(
         new SdkHttpCmd<>(params, cmd, semanticRequestKey),
         rateLimitSearch,
         DEFAULT_NUM_RETRIES,
-        Optional.empty());
+        Optional.empty(),
+        invalidRequestInterpretation);
   }
 
   private <T, P> Optional<T> runQueryOptional(
       P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey) {
     try {
-      return Optional.of(runQuery(params, cmd, semanticRequestKey));
+      return Optional.ofNullable(
+          runQuery(params, cmd, semanticRequestKey, InvalidRequestInterpretation.TREAT_AS_NULL));
     } catch (RuntimeException e) {
       if (e.getCause() instanceof InvalidRequestException) {
         return Optional.empty();
@@ -290,14 +302,16 @@ class StripeHttp {
         new SdkHttpCmd<>(params, cmd, semanticRequestKey),
         rateLimitNormal,
         DEFAULT_NUM_RETRIES,
-        Optional.of(idempotency));
+        Optional.of(idempotency),
+        InvalidRequestInterpretation.TREAT_AS_ERROR);
   }
 
   private <T> T getResponse(
       HttpCmd<T> cmd,
       RateLimiter limiter,
       int retries,
-      Optional<StripeIdempotencySource> idempotency) {
+      Optional<StripeIdempotencySource> idempotency,
+      InvalidRequestInterpretation invalidRequestInterpretation) {
     try {
       Thread.sleep(backoff.get().toMillis());
     } catch (InterruptedException e) {
@@ -307,6 +321,11 @@ class StripeHttp {
     try {
       return runner.run(cmd, limiter, idempotency, backoff, keychain);
     } catch (StripeException | IOException e) {
+      if (e instanceof InvalidRequestException) {
+        if (invalidRequestInterpretation == InvalidRequestInterpretation.TREAT_AS_NULL) {
+          return null;
+        }
+      }
       logger.atSevere().withCause(e).log(
           "request failure, %s retries left: %s", retries, cmd.semanticRequestKey());
       if (retries <= 0) {
@@ -323,7 +342,7 @@ class StripeHttp {
       // work. We don't change the idempotency key until we've run out of retries (the retries <= 0
       // clause above), at which point we treat it as an error on our part. This way we minimize the
       // risk of duplicate mutations, e.g., double-creation of a customer.
-      return getResponse(cmd, limiter, retries - 1, idempotency);
+      return getResponse(cmd, limiter, retries - 1, idempotency, invalidRequestInterpretation);
     }
   }
 
@@ -379,6 +398,7 @@ class StripeHttp {
                             .setName("Kooptick %s".formatted(tier))
                             .setDescription(StripeConstants.description(tier))
                             .setId(StripeConstants.productId(tier))
+                            .addImage("https://www.kooptick.com/kt.png")
                             .build(),
                         Product::create,
                         "create a Kooptick product for both tiers",
@@ -397,7 +417,8 @@ class StripeHttp {
                 .setQuery("product:'%s'".formatted(StripeConstants.productId(tier)))
                 .build(),
             Price::search,
-            "find existing price(s) for %s plan".formatted(tier));
+            "find existing price(s) for %s plan".formatted(tier),
+            InvalidRequestInterpretation.TREAT_AS_ERROR);
     return prices.getData().stream().filter(p -> p.getNickname().equals(tier.id())).findAny();
   }
 
