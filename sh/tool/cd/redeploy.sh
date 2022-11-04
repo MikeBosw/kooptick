@@ -2,6 +2,9 @@
 
 set -eux
 
+date
+date +%s
+
 # shellcheck disable=SC1090
 . "$(cd "$(dirname "$0")"; git rev-parse --show-toplevel)/sh/init.sh"
 
@@ -73,5 +76,8 @@ if [ "${FOOPTICK:-}" = "true" ]; then
 fi
 
 echo "${NEW_COMMIT}" > "${DEPLOY_COMMIT_PATH}"
+
+date
+date +%s
 
 set +eux
