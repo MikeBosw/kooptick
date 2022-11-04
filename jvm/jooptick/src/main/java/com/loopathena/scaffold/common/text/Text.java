@@ -19,4 +19,12 @@ public final class Text {
   public static String lowerSnakeToCamel(String string) {
     return CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.LOWER_CAMEL, string);
   }
+
+  /** Converts the very first character to uppercase. */
+  public static String toSentenceCase(String string) {
+    if (string.length() <= 1) {
+      return string.toUpperCase();
+    }
+    return string.substring(0, 1).toUpperCase() + string.substring(1);
+  }
 }
