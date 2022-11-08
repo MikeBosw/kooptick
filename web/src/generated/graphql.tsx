@@ -23854,6 +23854,32 @@ export type StreamRealtiesOfClientSubscription = { readonly __typename?: "subscr
   >
 }
 
+export type InitRealtyCountQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: Maybe<RealtyBoolExp>
+}>
+
+export type InitRealtyCountQuery = { readonly __typename?: "query_root" } & {
+  readonly realty_aggregate: { readonly __typename?: "realty_aggregate" } & {
+    readonly aggregate?: Maybe<
+      { readonly __typename?: "realty_aggregate_fields" } & Pick<RealtyAggregateFields, "count">
+    >
+  }
+}
+
+export type StreamRealtyCountSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  where?: Maybe<RealtyBoolExp>
+}>
+
+export type StreamRealtyCountSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly realty_aggregate: { readonly __typename?: "realty_aggregate" } & {
+    readonly aggregate?: Maybe<
+      { readonly __typename?: "realty_aggregate_fields" } & Pick<RealtyAggregateFields, "count">
+    >
+  }
+}
+
 export type InitImportEverSucceededQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -27587,6 +27613,99 @@ export type StreamRealtiesOfClientSubscriptionHookResult = ReturnType<
 >
 export type StreamRealtiesOfClientSubscriptionResult = Apollo.SubscriptionResult<
   StreamRealtiesOfClientSubscription
+>
+export const InitRealtyCountDocument = gql`
+  query InitRealtyCount($username: String!, $where: realty_bool_exp = {}) {
+    realty_aggregate(where: { _and: [$where, { kooptian: { username: { _eq: $username } } }] }) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useInitRealtyCountQuery__
+ *
+ * To run a query within a React component, call `useInitRealtyCountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtyCountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtyCountQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitRealtyCountQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitRealtyCountQuery, InitRealtyCountQueryVariables>
+) {
+  return Apollo.useQuery<InitRealtyCountQuery, InitRealtyCountQueryVariables>(
+    InitRealtyCountDocument,
+    baseOptions
+  )
+}
+export function useInitRealtyCountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitRealtyCountQuery, InitRealtyCountQueryVariables>
+) {
+  return Apollo.useLazyQuery<InitRealtyCountQuery, InitRealtyCountQueryVariables>(
+    InitRealtyCountDocument,
+    baseOptions
+  )
+}
+export type InitRealtyCountQueryHookResult = ReturnType<typeof useInitRealtyCountQuery>
+export type InitRealtyCountLazyQueryHookResult = ReturnType<typeof useInitRealtyCountLazyQuery>
+export type InitRealtyCountQueryResult = Apollo.QueryResult<
+  InitRealtyCountQuery,
+  InitRealtyCountQueryVariables
+>
+export const StreamRealtyCountDocument = gql`
+  subscription StreamRealtyCount($username: String!, $where: realty_bool_exp = {}) {
+    realty_aggregate(where: { _and: [$where, { kooptian: { username: { _eq: $username } } }] }) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamRealtyCountSubscription__
+ *
+ * To run a query within a React component, call `useStreamRealtyCountSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamRealtyCountSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamRealtyCountSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useStreamRealtyCountSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamRealtyCountSubscription,
+    StreamRealtyCountSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamRealtyCountSubscription,
+    StreamRealtyCountSubscriptionVariables
+  >(StreamRealtyCountDocument, baseOptions)
+}
+export type StreamRealtyCountSubscriptionHookResult = ReturnType<
+  typeof useStreamRealtyCountSubscription
+>
+export type StreamRealtyCountSubscriptionResult = Apollo.SubscriptionResult<
+  StreamRealtyCountSubscription
 >
 export const InitImportEverSucceededDocument = gql`
   query InitImportEverSucceeded($username: String!) {

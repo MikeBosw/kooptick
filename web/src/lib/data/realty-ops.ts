@@ -4,6 +4,7 @@ import {
   InitRealtiesOfClientQuery,
   InitRealtiesQuery,
   InitRealtyClientCheckQuery,
+  InitRealtyCountQuery,
   RealtyBoolExp,
 } from "../../generated/graphql"
 import Client from "../../entity/client"
@@ -216,6 +217,26 @@ const STREAM_REALTIES_OF_CLIENT = gql`
   }
 `
 
+const INIT_REALTY_COUNT = gql`
+  query InitRealtyCount($username: String!, $where: realty_bool_exp = {}) {
+    realty_aggregate(where: { _and: [$where, { kooptian: { username: { _eq: $username } } }] }) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+const STREAM_REALTY_COUNT = gql`
+  subscription StreamRealtyCount($username: String!, $where: realty_bool_exp = {}) {
+    realty_aggregate(where: { _and: [$where, { kooptian: { username: { _eq: $username } } }] }) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
 export type RealtyBookings = {
   readonly realty: Realty
   readonly bookings: ReadonlyArray<Booking>
@@ -326,6 +347,23 @@ export const useRealtyStream = (
     INIT_REALTIES,
     STREAM_REALTIES,
     mapToRealties,
+    { where }
+  )
+}
+
+export const useRealtyCount = (
+  where: RealtyBoolExp = {
+    disabled_by_vendor: { _eq: false },
+    client_id: { _is_null: false },
+  }
+): KtgResult<number> => {
+  return useStream<InitRealtyCountQuery, number, { where: RealtyBoolExp }>(
+    "count_realties",
+    INIT_REALTY_COUNT,
+    STREAM_REALTY_COUNT,
+    (data) => {
+      return data.realty_aggregate.aggregate?.count || -1
+    },
     { where }
   )
 }

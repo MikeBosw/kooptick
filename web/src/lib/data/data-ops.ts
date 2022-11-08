@@ -164,7 +164,18 @@ const useStreamImpl = <
   }
   let data: T
   if (info) {
-    data = transform(info, kooptian)
+    try {
+      data = transform(info, kooptian)
+    } catch (e) {
+      console.error(`transformation failed: ${e}`, { info, kooptian })
+      let error: Error
+      if (e instanceof Error) {
+        error = e
+      } else {
+        error = new Error(`${e}`)
+      }
+      return { result: { name, loading: false, error }, fetch }
+    }
   } else {
     if (!recentInfo) {
       // not loading, no error... and yet, no data. maybe this happens when the query is initiated

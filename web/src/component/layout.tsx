@@ -22,6 +22,7 @@ import Announce from "./announce/announce"
 import { PrivacyPolicy } from "../pages/privacy"
 import { Routes } from "../lib/route/route"
 import ErrorBoundary from "./error-boundary/error-boundary"
+import { Paywall } from "./kubscription/paywall"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -186,6 +187,9 @@ const Main: React.FunctionComponent<{
   const [showPrivacy, setShowPrivacy] = useState(false)
   return (
     <div className={stylez.container}>
+      <span>
+        <Paywall />
+      </span>
       <span>
         <Announce
           open={showTos}
