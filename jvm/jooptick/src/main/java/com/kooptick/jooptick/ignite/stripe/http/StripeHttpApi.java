@@ -20,8 +20,13 @@ import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbEntities;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
+import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.model.*;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Comparator;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -47,12 +52,19 @@ public class StripeHttpApi {
       new AtomicReference<>(Optional.empty());
   private final AdminAlertSender<Kooptian> alerts;
   private final Ktdb ktdb;
+  private final WallClock clock;
 
   @Inject
-  StripeHttpApi(StripeHttp http, AdminAlertSender<Kooptian> alerts, Ktdb ktdb) {
+  StripeHttpApi(StripeHttp http, AdminAlertSender<Kooptian> alerts, Ktdb ktdb, WallClock clock) {
     this.http = http;
     this.alerts = alerts;
     this.ktdb = ktdb;
+    this.clock = clock;
+  }
+
+  public StripeSignUp createCheckout(Kooptian kooptian, KubscriptionTier tier, int realties) {
+    PriceSpec price = StripeEntities.from(ktdb.getKubscriptionTier(tier));
+    return http.createCheckout(kooptian, price, realties, getPriceId(tier));
   }
 
   private String getPriceId(KubscriptionTier tier) {
@@ -69,22 +81,6 @@ public class StripeHttpApi {
       priceId.compareAndSet(Optional.empty(), Optional.of(realId));
     }
     return priceId.get().orElseThrow();
-  }
-
-  private Price getPrice(KubscriptionTier tier) {
-    Price price = http.getPrice(tier).orElseThrow();
-    AtomicReference<Optional<String>> priceId =
-        switch (tier) {
-          case STARTER -> priceIdStarter;
-          case PRO -> priceIdPro;
-        };
-    priceId.compareAndSet(Optional.empty(), Optional.of(price.getId()));
-    return price;
-  }
-
-  public StripeSignUp createCheckout(Kooptian kooptian, KubscriptionTier tier, int realties) {
-    PriceSpec price = StripeEntities.from(ktdb.getKubscriptionTier(tier));
-    return http.createCheckout(kooptian, price, realties, getPriceId(tier));
   }
 
   /**
@@ -194,17 +190,36 @@ public class StripeHttpApi {
                   productAction.action().name().toLowerCase(),
                   tier,
                   productAction.product().getId());
-              if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
+              // we need to load Stripe's price id for each tier we offer
+              // but if we query the price id too soon after creating it, Stripe returns null
+              Price priceInStripe;
+              Instant whenBeganPolling = clock.rightNow();
+              while (true) {
+                if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
+                  boolean shuttingDown = Threads.sleepInterruptibly(Duration.ofSeconds(3));
+                  if (shuttingDown) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("shutdown in progress");
+                  }
+                }
                 try {
-                  // if we query the price id too soon after creating it, Stripe returns an error
-                  Thread.sleep(5000);
-                } catch (InterruptedException e) {
-                  Thread.currentThread().interrupt();
-                  throw new RuntimeException(e);
+                  priceInStripe = getPrice(tier);
+                  if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
+                    logger.atInfo().log(
+                        "took %s to get price id for %s",
+                        Duration.between(whenBeganPolling, clock.rightNow()).toSeconds(), tier);
+                  }
+                  break;
+                } catch (NoSuchElementException e) {
+                  if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
+                    if (Duration.between(whenBeganPolling, clock.rightNow()).toSeconds() < 15) {
+                      continue;
+                    }
+                  }
+                  throw new RuntimeException(
+                      "could not find Price entity in Stripe for tier %s".formatted(tier), e);
                 }
               }
-              Price priceInStripe = getPrice(tier);
-
               logger.atInfo().log("have Stripe price for %s Plan: %s", tier, priceInStripe.getId());
               if (!StripeEntities.from(priceInStripe).equals(price)) {
                 Alerts.builder()
@@ -224,5 +239,16 @@ Ktdb:
                     .send(alerts);
               }
             });
+  }
+
+  private Price getPrice(KubscriptionTier tier) {
+    Price price = http.getPrice(tier).orElseThrow();
+    AtomicReference<Optional<String>> priceId =
+        switch (tier) {
+          case STARTER -> priceIdStarter;
+          case PRO -> priceIdPro;
+        };
+    priceId.compareAndSet(Optional.empty(), Optional.of(price.getId()));
+    return price;
   }
 }
