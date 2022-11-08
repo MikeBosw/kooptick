@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- UPDATE kubscription_tier SET realties_included = 20 WHERE id = 'STARTER';
+-- UPDATE kubscription_tier SET realties_included = 40, cents_per_additional = 400 WHERE id = 'PRO';
