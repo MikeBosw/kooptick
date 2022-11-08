@@ -1675,6 +1675,18 @@
     name: kooptian_subscription_revision
     schema: public
 - table:
+    name: kubscription_tier
+    schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - flat_rate_cents
+          - realties_included
+          - cents_per_additional
+        filter: {}
+- table:
     name: one_time_migration
     schema: public
 - table:

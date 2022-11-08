@@ -1,0 +1,1 @@
+CREATE TABLE "public"."kubscription_tier" ("id" text NOT NULL, "flat_fee_cents" integer NOT NULL, "realties_included" integer NOT NULL, "per_realty_cents" integer NOT NULL, PRIMARY KEY ("id") );COMMENT ON TABLE "public"."kubscription_tier" IS E'Defines the possible kubscription tiers.';

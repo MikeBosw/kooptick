@@ -13093,6 +13093,288 @@ export type KooptianUpdates = {
   readonly where: KooptianBoolExp
 }
 
+/** Defines the possible kubscription tiers. */
+export type KubscriptionTier = {
+  readonly __typename?: "kubscription_tier"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional: Scalars["Int"]
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents: Scalars["Int"]
+  readonly id: Scalars["String"]
+  /** The number of realties included by the flat fee. */
+  readonly realties_included: Scalars["Int"]
+}
+
+/** aggregated selection of "kubscription_tier" */
+export type KubscriptionTierAggregate = {
+  readonly __typename?: "kubscription_tier_aggregate"
+  readonly aggregate?: Maybe<KubscriptionTierAggregateFields>
+  readonly nodes: ReadonlyArray<KubscriptionTier>
+}
+
+/** aggregate fields of "kubscription_tier" */
+export type KubscriptionTierAggregateFields = {
+  readonly __typename?: "kubscription_tier_aggregate_fields"
+  readonly avg?: Maybe<KubscriptionTierAvgFields>
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<KubscriptionTierMaxFields>
+  readonly min?: Maybe<KubscriptionTierMinFields>
+  readonly stddev?: Maybe<KubscriptionTierStddevFields>
+  readonly stddev_pop?: Maybe<KubscriptionTierStddevPopFields>
+  readonly stddev_samp?: Maybe<KubscriptionTierStddevSampFields>
+  readonly sum?: Maybe<KubscriptionTierSumFields>
+  readonly var_pop?: Maybe<KubscriptionTierVarPopFields>
+  readonly var_samp?: Maybe<KubscriptionTierVarSampFields>
+  readonly variance?: Maybe<KubscriptionTierVarianceFields>
+}
+
+/** aggregate fields of "kubscription_tier" */
+export type KubscriptionTierAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<KubscriptionTierSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** aggregate avg on columns */
+export type KubscriptionTierAvgFields = {
+  readonly __typename?: "kubscription_tier_avg_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to filter rows from the table "kubscription_tier". All fields are combined with a logical 'AND'. */
+export type KubscriptionTierBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<KubscriptionTierBoolExp>>
+  readonly _not?: Maybe<KubscriptionTierBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<KubscriptionTierBoolExp>>
+  readonly cents_per_additional?: Maybe<IntComparisonExp>
+  readonly flat_rate_cents?: Maybe<IntComparisonExp>
+  readonly id?: Maybe<StringComparisonExp>
+  readonly realties_included?: Maybe<IntComparisonExp>
+}
+
+/** unique or primary key constraints on table "kubscription_tier" */
+export enum KubscriptionTierConstraint {
+  /** unique or primary key constraint on columns "id" */
+  KubscriptionTierPkey = "kubscription_tier_pkey",
+}
+
+/** input type for incrementing numeric columns in table "kubscription_tier" */
+export type KubscriptionTierIncInput = {
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "kubscription_tier" */
+export type KubscriptionTierInsertInput = {
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["String"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate max on columns */
+export type KubscriptionTierMaxFields = {
+  readonly __typename?: "kubscription_tier_max_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["String"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate min on columns */
+export type KubscriptionTierMinFields = {
+  readonly __typename?: "kubscription_tier_min_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["String"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** response of any mutation on the table "kubscription_tier" */
+export type KubscriptionTierMutationResponse = {
+  readonly __typename?: "kubscription_tier_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<KubscriptionTier>
+}
+
+/** on_conflict condition type for table "kubscription_tier" */
+export type KubscriptionTierOnConflict = {
+  readonly constraint: KubscriptionTierConstraint
+  readonly update_columns?: ReadonlyArray<KubscriptionTierUpdateColumn>
+  readonly where?: Maybe<KubscriptionTierBoolExp>
+}
+
+/** Ordering options when selecting data from "kubscription_tier". */
+export type KubscriptionTierOrderBy = {
+  readonly cents_per_additional?: Maybe<OrderBy>
+  readonly flat_rate_cents?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly realties_included?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: kubscription_tier */
+export type KubscriptionTierPkColumnsInput = {
+  readonly id: Scalars["String"]
+}
+
+/** select columns of table "kubscription_tier" */
+export enum KubscriptionTierSelectColumn {
+  /** column name */
+  CentsPerAdditional = "cents_per_additional",
+  /** column name */
+  FlatRateCents = "flat_rate_cents",
+  /** column name */
+  Id = "id",
+  /** column name */
+  RealtiesIncluded = "realties_included",
+}
+
+/** input type for updating data in table "kubscription_tier" */
+export type KubscriptionTierSetInput = {
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["String"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate stddev on columns */
+export type KubscriptionTierStddevFields = {
+  readonly __typename?: "kubscription_tier_stddev_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type KubscriptionTierStddevPopFields = {
+  readonly __typename?: "kubscription_tier_stddev_pop_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type KubscriptionTierStddevSampFields = {
+  readonly __typename?: "kubscription_tier_stddev_samp_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
+/** Streaming cursor of the table "kubscription_tier" */
+export type KubscriptionTierStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: KubscriptionTierStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type KubscriptionTierStreamCursorValueInput = {
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  readonly id?: Maybe<Scalars["String"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate sum on columns */
+export type KubscriptionTierSumFields = {
+  readonly __typename?: "kubscription_tier_sum_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Int"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Int"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Int"]>
+}
+
+/** update columns of table "kubscription_tier" */
+export enum KubscriptionTierUpdateColumn {
+  /** column name */
+  CentsPerAdditional = "cents_per_additional",
+  /** column name */
+  FlatRateCents = "flat_rate_cents",
+  /** column name */
+  Id = "id",
+  /** column name */
+  RealtiesIncluded = "realties_included",
+}
+
+export type KubscriptionTierUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: Maybe<KubscriptionTierIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<KubscriptionTierSetInput>
+  readonly where: KubscriptionTierBoolExp
+}
+
+/** aggregate var_pop on columns */
+export type KubscriptionTierVarPopFields = {
+  readonly __typename?: "kubscription_tier_var_pop_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type KubscriptionTierVarSampFields = {
+  readonly __typename?: "kubscription_tier_var_samp_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type KubscriptionTierVarianceFields = {
+  readonly __typename?: "kubscription_tier_variance_fields"
+  /** The cost of each additional realty beyond the number included by the flat fee. */
+  readonly cents_per_additional?: Maybe<Scalars["Float"]>
+  /** The Kooptian pays at least this amount every month. */
+  readonly flat_rate_cents?: Maybe<Scalars["Float"]>
+  /** The number of realties included by the flat fee. */
+  readonly realties_included?: Maybe<Scalars["Float"]>
+}
+
 /** mutation root */
 export type MutationRoot = {
   readonly __typename?: "mutation_root"
@@ -13234,6 +13516,10 @@ export type MutationRoot = {
   >
   /** delete single row from the table: "kooptian_subscription_revision" */
   readonly delete_kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** delete data from the table: "kubscription_tier" */
+  readonly delete_kubscription_tier?: Maybe<KubscriptionTierMutationResponse>
+  /** delete single row from the table: "kubscription_tier" */
+  readonly delete_kubscription_tier_by_pk?: Maybe<KubscriptionTier>
   /** delete data from the table: "one_time_migration" */
   readonly delete_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
   /** delete single row from the table: "one_time_migration" */
@@ -13412,6 +13698,10 @@ export type MutationRoot = {
   >
   /** insert a single row into the table: "kooptian_subscription_revision" */
   readonly insert_kooptian_subscription_revision_one?: Maybe<KooptianSubscriptionRevision>
+  /** insert data into the table: "kubscription_tier" */
+  readonly insert_kubscription_tier?: Maybe<KubscriptionTierMutationResponse>
+  /** insert a single row into the table: "kubscription_tier" */
+  readonly insert_kubscription_tier_one?: Maybe<KubscriptionTier>
   /** insert data into the table: "one_time_migration" */
   readonly insert_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
   /** insert a single row into the table: "one_time_migration" */
@@ -13703,6 +13993,14 @@ export type MutationRoot = {
   /** update multiples rows of table: "kooptian_subscription_revision" */
   readonly update_kooptian_subscription_revision_many?: Maybe<
     ReadonlyArray<Maybe<KooptianSubscriptionRevisionMutationResponse>>
+  >
+  /** update data of the table: "kubscription_tier" */
+  readonly update_kubscription_tier?: Maybe<KubscriptionTierMutationResponse>
+  /** update single row of the table: "kubscription_tier" */
+  readonly update_kubscription_tier_by_pk?: Maybe<KubscriptionTier>
+  /** update multiples rows of table: "kubscription_tier" */
+  readonly update_kubscription_tier_many?: Maybe<
+    ReadonlyArray<Maybe<KubscriptionTierMutationResponse>>
   >
   /** update data of the table: "one_time_migration" */
   readonly update_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
@@ -14120,6 +14418,16 @@ export type MutationRootDeleteKooptianSubscriptionRevisionArgs = {
 export type MutationRootDeleteKooptianSubscriptionRevisionByPkArgs = {
   kooptian_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** mutation root */
+export type MutationRootDeleteKubscriptionTierArgs = {
+  where: KubscriptionTierBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteKubscriptionTierByPkArgs = {
+  id: Scalars["String"]
 }
 
 /** mutation root */
@@ -14614,6 +14922,18 @@ export type MutationRootInsertKooptianSubscriptionRevisionArgs = {
 export type MutationRootInsertKooptianSubscriptionRevisionOneArgs = {
   object: KooptianSubscriptionRevisionInsertInput
   on_conflict?: Maybe<KooptianSubscriptionRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertKubscriptionTierArgs = {
+  objects: ReadonlyArray<KubscriptionTierInsertInput>
+  on_conflict?: Maybe<KubscriptionTierOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertKubscriptionTierOneArgs = {
+  object: KubscriptionTierInsertInput
+  on_conflict?: Maybe<KubscriptionTierOnConflict>
 }
 
 /** mutation root */
@@ -15552,6 +15872,25 @@ export type MutationRootUpdateKooptianSubscriptionRevisionManyArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateKubscriptionTierArgs = {
+  _inc?: Maybe<KubscriptionTierIncInput>
+  _set?: Maybe<KubscriptionTierSetInput>
+  where: KubscriptionTierBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateKubscriptionTierByPkArgs = {
+  _inc?: Maybe<KubscriptionTierIncInput>
+  _set?: Maybe<KubscriptionTierSetInput>
+  pk_columns: KubscriptionTierPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateKubscriptionTierManyArgs = {
+  updates: ReadonlyArray<KubscriptionTierUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateOneTimeMigrationArgs = {
   _set?: Maybe<OneTimeMigrationSetInput>
   where: OneTimeMigrationBoolExp
@@ -16144,6 +16483,12 @@ export type QueryRoot = {
   readonly kooptian_subscription_revision_aggregate: KooptianSubscriptionRevisionAggregate
   /** fetch data from the table: "kooptian_subscription_revision" using primary key columns */
   readonly kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
+  /** fetch data from the table: "kubscription_tier" */
+  readonly kubscription_tier: ReadonlyArray<KubscriptionTier>
+  /** fetch aggregated fields from the table: "kubscription_tier" */
+  readonly kubscription_tier_aggregate: KubscriptionTierAggregate
+  /** fetch data from the table: "kubscription_tier" using primary key columns */
+  readonly kubscription_tier_by_pk?: Maybe<KubscriptionTier>
   /** fetch data from the table: "one_time_migration" */
   readonly one_time_migration: ReadonlyArray<OneTimeMigration>
   /** fetch aggregated fields from the table: "one_time_migration" */
@@ -16878,6 +17223,26 @@ export type QueryRootKooptianSubscriptionRevisionAggregateArgs = {
 export type QueryRootKooptianSubscriptionRevisionByPkArgs = {
   kooptian_id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type QueryRootKubscriptionTierArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KubscriptionTierSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KubscriptionTierOrderBy>>
+  where?: Maybe<KubscriptionTierBoolExp>
+}
+
+export type QueryRootKubscriptionTierAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KubscriptionTierSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KubscriptionTierOrderBy>>
+  where?: Maybe<KubscriptionTierBoolExp>
+}
+
+export type QueryRootKubscriptionTierByPkArgs = {
+  id: Scalars["String"]
 }
 
 export type QueryRootOneTimeMigrationArgs = {
@@ -18945,6 +19310,14 @@ export type SubscriptionRoot = {
   readonly kooptian_subscription_revision_stream: ReadonlyArray<KooptianSubscriptionRevision>
   /** fetch data from the table in a streaming manner : "kooptian_subscription" */
   readonly kooptian_subscription_stream: ReadonlyArray<KooptianSubscription>
+  /** fetch data from the table: "kubscription_tier" */
+  readonly kubscription_tier: ReadonlyArray<KubscriptionTier>
+  /** fetch aggregated fields from the table: "kubscription_tier" */
+  readonly kubscription_tier_aggregate: KubscriptionTierAggregate
+  /** fetch data from the table: "kubscription_tier" using primary key columns */
+  readonly kubscription_tier_by_pk?: Maybe<KubscriptionTier>
+  /** fetch data from the table in a streaming manner : "kubscription_tier" */
+  readonly kubscription_tier_stream: ReadonlyArray<KubscriptionTier>
   /** fetch data from the table: "one_time_migration" */
   readonly one_time_migration: ReadonlyArray<OneTimeMigration>
   /** fetch aggregated fields from the table: "one_time_migration" */
@@ -19897,6 +20270,32 @@ export type SubscriptionRootKooptianSubscriptionStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<Maybe<KooptianSubscriptionStreamCursorInput>>
   where?: Maybe<KooptianSubscriptionBoolExp>
+}
+
+export type SubscriptionRootKubscriptionTierArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KubscriptionTierSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KubscriptionTierOrderBy>>
+  where?: Maybe<KubscriptionTierBoolExp>
+}
+
+export type SubscriptionRootKubscriptionTierAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<KubscriptionTierSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<KubscriptionTierOrderBy>>
+  where?: Maybe<KubscriptionTierBoolExp>
+}
+
+export type SubscriptionRootKubscriptionTierByPkArgs = {
+  id: Scalars["String"]
+}
+
+export type SubscriptionRootKubscriptionTierStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<KubscriptionTierStreamCursorInput>>
+  where?: Maybe<KubscriptionTierBoolExp>
 }
 
 export type SubscriptionRootOneTimeMigrationArgs = {
@@ -23167,6 +23566,70 @@ export type CreatePrefsIfAbsentMutation = { readonly __typename?: "mutation_root
   >
 }
 
+export type InitKubscriptionQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitKubscriptionQuery = { readonly __typename?: "query_root" } & {
+  readonly kooptian_subscription: ReadonlyArray<
+    { readonly __typename?: "kooptian_subscription" } & Pick<
+      KooptianSubscription,
+      | "tier_active"
+      | "tier_last_activated"
+      | "tier_preferred"
+      | "when_created"
+      | "when_last_paid"
+      | "when_payment_due"
+      | "cancelled_by_kooptian"
+    >
+  >
+}
+
+export type StreamKubscriptionSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamKubscriptionSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly kooptian_subscription: ReadonlyArray<
+    { readonly __typename?: "kooptian_subscription" } & Pick<
+      KooptianSubscription,
+      | "tier_active"
+      | "tier_last_activated"
+      | "tier_preferred"
+      | "when_created"
+      | "when_last_paid"
+      | "when_payment_due"
+      | "cancelled_by_kooptian"
+    >
+  >
+}
+
+export type InitCheckoutSessionQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitCheckoutSessionQuery = { readonly __typename?: "query_root" } & {
+  readonly stripe_checkout_session: ReadonlyArray<
+    { readonly __typename?: "stripe_checkout_session" } & Pick<
+      StripeCheckoutSession,
+      "checkout_url" | "when_expired" | "when_created"
+    >
+  >
+}
+
+export type StreamCheckoutSessionSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamCheckoutSessionSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly stripe_checkout_session: ReadonlyArray<
+    { readonly __typename?: "stripe_checkout_session" } & Pick<
+      StripeCheckoutSession,
+      "checkout_url" | "when_expired" | "when_created"
+    >
+  >
+}
+
 export type InitRealtiesQueryVariables = Exact<{
   username: Scalars["String"]
   where?: Maybe<RealtyBoolExp>
@@ -23367,6 +23830,32 @@ export type StreamRealtiesOfClientSubscription = { readonly __typename?: "subscr
         >
       }
   >
+}
+
+export type InitRealtyCountQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: Maybe<RealtyBoolExp>
+}>
+
+export type InitRealtyCountQuery = { readonly __typename?: "query_root" } & {
+  readonly realty_aggregate: { readonly __typename?: "realty_aggregate" } & {
+    readonly aggregate?: Maybe<
+      { readonly __typename?: "realty_aggregate_fields" } & Pick<RealtyAggregateFields, "count">
+    >
+  }
+}
+
+export type StreamRealtyCountSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  where?: Maybe<RealtyBoolExp>
+}>
+
+export type StreamRealtyCountSubscription = { readonly __typename?: "subscription_root" } & {
+  readonly realty_aggregate: { readonly __typename?: "realty_aggregate" } & {
+    readonly aggregate?: Maybe<
+      { readonly __typename?: "realty_aggregate_fields" } & Pick<RealtyAggregateFields, "count">
+    >
+  }
 }
 
 export type InitImportEverSucceededQueryVariables = Exact<{
@@ -26378,6 +26867,201 @@ export type CreatePrefsIfAbsentMutationOptions = Apollo.BaseMutationOptions<
   CreatePrefsIfAbsentMutation,
   CreatePrefsIfAbsentMutationVariables
 >
+export const InitKubscriptionDocument = gql`
+  query InitKubscription($username: String!) {
+    kooptian_subscription(where: { kooptian: { username: { _eq: $username } } }) {
+      tier_active
+      tier_last_activated
+      tier_preferred
+      when_created
+      when_last_paid
+      when_payment_due
+      cancelled_by_kooptian
+    }
+  }
+`
+
+/**
+ * __useInitKubscriptionQuery__
+ *
+ * To run a query within a React component, call `useInitKubscriptionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitKubscriptionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitKubscriptionQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitKubscriptionQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitKubscriptionQuery, InitKubscriptionQueryVariables>
+) {
+  return Apollo.useQuery<InitKubscriptionQuery, InitKubscriptionQueryVariables>(
+    InitKubscriptionDocument,
+    baseOptions
+  )
+}
+export function useInitKubscriptionLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitKubscriptionQuery, InitKubscriptionQueryVariables>
+) {
+  return Apollo.useLazyQuery<InitKubscriptionQuery, InitKubscriptionQueryVariables>(
+    InitKubscriptionDocument,
+    baseOptions
+  )
+}
+export type InitKubscriptionQueryHookResult = ReturnType<typeof useInitKubscriptionQuery>
+export type InitKubscriptionLazyQueryHookResult = ReturnType<typeof useInitKubscriptionLazyQuery>
+export type InitKubscriptionQueryResult = Apollo.QueryResult<
+  InitKubscriptionQuery,
+  InitKubscriptionQueryVariables
+>
+export const StreamKubscriptionDocument = gql`
+  subscription StreamKubscription($username: String!) {
+    kooptian_subscription(where: { kooptian: { username: { _eq: $username } } }) {
+      tier_active
+      tier_last_activated
+      tier_preferred
+      when_created
+      when_last_paid
+      when_payment_due
+      cancelled_by_kooptian
+    }
+  }
+`
+
+/**
+ * __useStreamKubscriptionSubscription__
+ *
+ * To run a query within a React component, call `useStreamKubscriptionSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamKubscriptionSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamKubscriptionSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamKubscriptionSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamKubscriptionSubscription,
+    StreamKubscriptionSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamKubscriptionSubscription,
+    StreamKubscriptionSubscriptionVariables
+  >(StreamKubscriptionDocument, baseOptions)
+}
+export type StreamKubscriptionSubscriptionHookResult = ReturnType<
+  typeof useStreamKubscriptionSubscription
+>
+export type StreamKubscriptionSubscriptionResult = Apollo.SubscriptionResult<
+  StreamKubscriptionSubscription
+>
+export const InitCheckoutSessionDocument = gql`
+  query InitCheckoutSession($username: String!) {
+    stripe_checkout_session(where: { kooptian: { username: { _eq: $username } } }) {
+      checkout_url
+      when_expired
+      when_created
+    }
+  }
+`
+
+/**
+ * __useInitCheckoutSessionQuery__
+ *
+ * To run a query within a React component, call `useInitCheckoutSessionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitCheckoutSessionQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitCheckoutSessionQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitCheckoutSessionQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitCheckoutSessionQuery, InitCheckoutSessionQueryVariables>
+) {
+  return Apollo.useQuery<InitCheckoutSessionQuery, InitCheckoutSessionQueryVariables>(
+    InitCheckoutSessionDocument,
+    baseOptions
+  )
+}
+export function useInitCheckoutSessionLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitCheckoutSessionQuery,
+    InitCheckoutSessionQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<InitCheckoutSessionQuery, InitCheckoutSessionQueryVariables>(
+    InitCheckoutSessionDocument,
+    baseOptions
+  )
+}
+export type InitCheckoutSessionQueryHookResult = ReturnType<typeof useInitCheckoutSessionQuery>
+export type InitCheckoutSessionLazyQueryHookResult = ReturnType<
+  typeof useInitCheckoutSessionLazyQuery
+>
+export type InitCheckoutSessionQueryResult = Apollo.QueryResult<
+  InitCheckoutSessionQuery,
+  InitCheckoutSessionQueryVariables
+>
+export const StreamCheckoutSessionDocument = gql`
+  subscription StreamCheckoutSession($username: String!) {
+    stripe_checkout_session(where: { kooptian: { username: { _eq: $username } } }) {
+      checkout_url
+      when_expired
+      when_created
+    }
+  }
+`
+
+/**
+ * __useStreamCheckoutSessionSubscription__
+ *
+ * To run a query within a React component, call `useStreamCheckoutSessionSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamCheckoutSessionSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamCheckoutSessionSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamCheckoutSessionSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamCheckoutSessionSubscription,
+    StreamCheckoutSessionSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamCheckoutSessionSubscription,
+    StreamCheckoutSessionSubscriptionVariables
+  >(StreamCheckoutSessionDocument, baseOptions)
+}
+export type StreamCheckoutSessionSubscriptionHookResult = ReturnType<
+  typeof useStreamCheckoutSessionSubscription
+>
+export type StreamCheckoutSessionSubscriptionResult = Apollo.SubscriptionResult<
+  StreamCheckoutSessionSubscription
+>
 export const InitRealtiesDocument = gql`
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
@@ -26808,6 +27492,99 @@ export type StreamRealtiesOfClientSubscriptionHookResult = ReturnType<
 >
 export type StreamRealtiesOfClientSubscriptionResult = Apollo.SubscriptionResult<
   StreamRealtiesOfClientSubscription
+>
+export const InitRealtyCountDocument = gql`
+  query InitRealtyCount($username: String!, $where: realty_bool_exp = {}) {
+    realty_aggregate(where: { _and: [$where, { kooptian: { username: { _eq: $username } } }] }) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useInitRealtyCountQuery__
+ *
+ * To run a query within a React component, call `useInitRealtyCountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtyCountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtyCountQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitRealtyCountQuery(
+  baseOptions?: Apollo.QueryHookOptions<InitRealtyCountQuery, InitRealtyCountQueryVariables>
+) {
+  return Apollo.useQuery<InitRealtyCountQuery, InitRealtyCountQueryVariables>(
+    InitRealtyCountDocument,
+    baseOptions
+  )
+}
+export function useInitRealtyCountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitRealtyCountQuery, InitRealtyCountQueryVariables>
+) {
+  return Apollo.useLazyQuery<InitRealtyCountQuery, InitRealtyCountQueryVariables>(
+    InitRealtyCountDocument,
+    baseOptions
+  )
+}
+export type InitRealtyCountQueryHookResult = ReturnType<typeof useInitRealtyCountQuery>
+export type InitRealtyCountLazyQueryHookResult = ReturnType<typeof useInitRealtyCountLazyQuery>
+export type InitRealtyCountQueryResult = Apollo.QueryResult<
+  InitRealtyCountQuery,
+  InitRealtyCountQueryVariables
+>
+export const StreamRealtyCountDocument = gql`
+  subscription StreamRealtyCount($username: String!, $where: realty_bool_exp = {}) {
+    realty_aggregate(where: { _and: [$where, { kooptian: { username: { _eq: $username } } }] }) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamRealtyCountSubscription__
+ *
+ * To run a query within a React component, call `useStreamRealtyCountSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamRealtyCountSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamRealtyCountSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useStreamRealtyCountSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamRealtyCountSubscription,
+    StreamRealtyCountSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamRealtyCountSubscription,
+    StreamRealtyCountSubscriptionVariables
+  >(StreamRealtyCountDocument, baseOptions)
+}
+export type StreamRealtyCountSubscriptionHookResult = ReturnType<
+  typeof useStreamRealtyCountSubscription
+>
+export type StreamRealtyCountSubscriptionResult = Apollo.SubscriptionResult<
+  StreamRealtyCountSubscription
 >
 export const InitImportEverSucceededDocument = gql`
   query InitImportEverSucceeded($username: String!) {
