@@ -951,6 +951,8 @@
           - default_booking_valuation_revision
           - deleted
           - id
+          - intended_end_of_bookings
+          - intended_start_of_bookings
           - invoice_valuation_id
           - invoice_valuation_revision
           - name
@@ -966,6 +968,8 @@
           - default_booking_valuation_revision
           - deleted
           - id
+          - intended_end_of_bookings
+          - intended_start_of_bookings
           - invoice_valuation_id
           - invoice_valuation_revision
           - name
@@ -984,6 +988,8 @@
           - default_booking_valuation_id
           - default_booking_valuation_revision
           - deleted
+          - intended_end_of_bookings
+          - intended_start_of_bookings
           - invoice_valuation_id
           - invoice_valuation_revision
           - name

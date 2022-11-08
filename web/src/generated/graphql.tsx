@@ -7602,9 +7602,9 @@ export type Invoice = {
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevision>
   readonly deleted: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** An array relationship */
   readonly invoice_activities: ReadonlyArray<InvoiceActivity>
@@ -10085,9 +10085,9 @@ export type InvoiceInsertInput = {
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionObjRelInsertInput>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
@@ -10109,9 +10109,9 @@ export type InvoiceMaxFields = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10127,9 +10127,9 @@ export type InvoiceMaxOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<OrderBy>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
@@ -10146,9 +10146,9 @@ export type InvoiceMinFields = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10164,9 +10164,9 @@ export type InvoiceMinOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<OrderBy>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
@@ -10854,9 +10854,9 @@ export type InvoiceSetInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10927,9 +10927,9 @@ export type InvoiceStreamCursorValueInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
