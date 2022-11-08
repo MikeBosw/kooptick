@@ -395,10 +395,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                 <InvoiceActionBox>
                   <Gv>
                     <Gh>
-                      <Typography>Create multiple invoices for the past week.</Typography>
-                    </Gh>
-                    <Gh>
-                      <Typography>Or any date range.</Typography>
+                      <Typography>Create multiple invoices for any date range.</Typography>
                     </Gh>
                   </Gv>
                   <span />
@@ -428,19 +425,21 @@ const InvoicesPage: React.FunctionComponent = () => {
                   </Gh>
                 </InvoiceActionBox>
               </Gh>
-              <Gh>
-                <InvoiceActionBox>
-                  <Gh>
-                    <Typography>Create a report summarizing past invoices.</Typography>
-                  </Gh>
-                  <span />
-                  <Gh>
-                    <ContainedTextButton onClick={() => goToRoute("/reports", "on-click")}>
-                      Reports
-                    </ContainedTextButton>
-                  </Gh>
-                </InvoiceActionBox>
-              </Gh>
+              <div style={{ display: "none" }}>
+                <Gh>
+                  <InvoiceActionBox>
+                    <Gh>
+                      <Typography>Create a report summarizing past invoices.</Typography>
+                    </Gh>
+                    <span />
+                    <Gh>
+                      <ContainedTextButton onClick={() => goToRoute("/reports", "on-click")}>
+                        Reports
+                      </ContainedTextButton>
+                    </Gh>
+                  </InvoiceActionBox>
+                </Gh>
+              </div>
             </Gv>
           </CardContent>
         </Card>

@@ -49,7 +49,7 @@ const ManagementRateEditorGotcha: React.FunctionComponent<{ client: Client }> = 
             </Gh>
             <span />
             <span />
-            <Gh left>Then you can load your change using the refresh button at the top right.</Gh>
+            <Gh left>Then you can load your change using the Refresh button in Kooptick.</Gh>
           </Gv>
         </span>
       </Announce>

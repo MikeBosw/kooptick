@@ -43,7 +43,7 @@ const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty
             <Gh left>{"To edit the Cleaning Fee, you'll need to set it in Hostfully."}</Gh>
             <span />
             <span />
-            <Gh left>Then you can load your change using the refresh button at the top right.</Gh>
+            <Gh left>Then you can load your change using the Refresh button in Kooptick.</Gh>
           </Gv>
         </span>
       </Announce>

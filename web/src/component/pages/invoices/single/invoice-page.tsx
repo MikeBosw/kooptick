@@ -4,7 +4,7 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useInvoice, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
-import { Add, KeyboardArrowUp } from "@material-ui/icons"
+import { Add, KeyboardArrowDown, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -166,8 +166,10 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               <span />
               <span />
               <Gh left>
-                <ContainedIconButton
-                  wee
+                <span />
+                <Typography variant={"h5"}>Bookings</Typography>
+                <span />
+                <ContainedTextButton
                   onClick={() => {
                     const showSelectBookingsNow = !showSelectBookings
                     setShowSelectBookings(showSelectBookingsNow)
@@ -177,9 +179,8 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   }}
                   disabled={!!bookingToEdit}
                 >
-                  {showSelectBookings ? <KeyboardArrowUp /> : <Add />}
-                </ContainedIconButton>
-                <Typography variant={"h5"}>Bookings</Typography>
+                  Add {showSelectBookings ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                </ContainedTextButton>
               </Gh>
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
@@ -273,8 +274,10 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               <div />
               <span />
               <Gh left>
-                <ContainedIconButton
-                  wee
+                <span />
+                <Typography variant={"h5"}>Other Items</Typography>
+                <span />
+                <ContainedTextButton
                   disabled={isUpdatingActivities}
                   onClick={() => {
                     const showSelectAdjustmentsNow = !showSelectAdjustments
@@ -284,9 +287,8 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                     }
                   }}
                 >
-                  {showSelectAdjustments ? <KeyboardArrowUp /> : <Add />}
-                </ContainedIconButton>
-                <Typography variant={"h5"}>Other Items</Typography>
+                  Add{showSelectAdjustments ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                </ContainedTextButton>
               </Gh>
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
