@@ -14,13 +14,18 @@ import com.kooptick.jooptick.entity.stripe.StripeSignUp;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.StripeAlerts;
+import com.kooptick.jooptick.ignite.stripe.StripeEntities;
+import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.ktdb.KtdbEntities;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
 import com.stripe.model.*;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -41,11 +46,13 @@ public class StripeHttpApi {
   private final AtomicReference<Optional<String>> priceIdPro =
       new AtomicReference<>(Optional.empty());
   private final AdminAlertSender<Kooptian> alerts;
+  private final Ktdb ktdb;
 
   @Inject
-  StripeHttpApi(StripeHttp http, AdminAlertSender<Kooptian> alerts) {
+  StripeHttpApi(StripeHttp http, AdminAlertSender<Kooptian> alerts, Ktdb ktdb) {
     this.http = http;
     this.alerts = alerts;
+    this.ktdb = ktdb;
   }
 
   private String getPriceId(KubscriptionTier tier) {
@@ -64,8 +71,20 @@ public class StripeHttpApi {
     return priceId.get().orElseThrow();
   }
 
+  private Price getPrice(KubscriptionTier tier) {
+    Price price = http.getPrice(tier).orElseThrow();
+    AtomicReference<Optional<String>> priceId =
+        switch (tier) {
+          case STARTER -> priceIdStarter;
+          case PRO -> priceIdPro;
+        };
+    priceId.compareAndSet(Optional.empty(), Optional.of(price.getId()));
+    return price;
+  }
+
   public StripeSignUp createCheckout(Kooptian kooptian, KubscriptionTier tier, int realties) {
-    return http.createCheckout(kooptian, tier, realties, getPriceId(tier));
+    PriceSpec price = StripeEntities.from(ktdb.getKubscriptionTier(tier));
+    return http.createCheckout(kooptian, price, realties, getPriceId(tier));
   }
 
   /**
@@ -164,13 +183,46 @@ public class StripeHttpApi {
 
   /** Creates Kooptick's product and price entities in Stripe, if necessary. */
   public void createEntitiesIfAbsent() {
-    Product starter = http.createOrGetProduct(KubscriptionTier.STARTER);
-    Product pro = http.createOrGetProduct(KubscriptionTier.PRO);
-    logger.atInfo().log("found or created Stripe product for starter plan: %s", starter.getId());
-    logger.atInfo().log("found or created Stripe product for pro plan: %s", pro.getId());
-    String priceIdStarter = getPriceId(KubscriptionTier.STARTER);
-    String priceIdPro = getPriceId(KubscriptionTier.PRO);
-    logger.atInfo().log("have Stripe price for starter plan: %s", priceIdStarter);
-    logger.atInfo().log("have Stripe price for pro plan: %s", priceIdPro);
+    Stream.of(KubscriptionTier.values())
+        .forEach(
+            tier -> {
+              KtdbEntities.KubscriptionTierDef priceInDb = ktdb.getKubscriptionTier(tier);
+              PriceSpec price = StripeEntities.from(priceInDb);
+              Entities.ProductCreatedOrFetched productAction = http.createOrGetProduct(tier, price);
+              logger.atInfo().log(
+                  "%s Stripe product for %s Plan: %s",
+                  productAction.action().name().toLowerCase(),
+                  tier,
+                  productAction.product().getId());
+              if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
+                try {
+                  // if we query the price id too soon after creating it, Stripe returns an error
+                  Thread.sleep(5000);
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  throw new RuntimeException(e);
+                }
+              }
+              Price priceInStripe = getPrice(tier);
+
+              logger.atInfo().log("have Stripe price for %s Plan: %s", tier, priceInStripe.getId());
+              if (!StripeEntities.from(priceInStripe).equals(price)) {
+                Alerts.builder()
+                    .affectingSomeone()
+                    .about(StripeAlerts.OUT_OF_SYNC_SUBSCRIPTION_DEFINITION)
+                    .saying(
+                        ("""
+Price of %s Plan in Stripe doesn't match what we've defined in the DB.
+
+Stripe:
+%s
+
+Ktdb:
+%s
+""")
+                            .formatted(tier, priceInStripe, priceInDb))
+                    .send(alerts);
+              }
+            });
   }
 }

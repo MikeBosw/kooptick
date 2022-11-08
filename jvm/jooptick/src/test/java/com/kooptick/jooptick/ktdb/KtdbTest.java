@@ -1499,6 +1499,16 @@ UPDATE kooptian SET enabled = FALSE;
                 .build());
   }
 
+  @Test
+  void getKubscriptionTier_success() {
+    KtdbEntities.KubscriptionTierDef starter =
+        ktdbAll.getKubscriptionTier(KubscriptionTier.STARTER);
+    KtdbEntities.KubscriptionTierDef pro = ktdbAll.getKubscriptionTier(KubscriptionTier.PRO);
+
+    assertThat(starter.id()).isEqualTo(KubscriptionTier.STARTER);
+    assertThat(pro.id()).isEqualTo(KubscriptionTier.PRO);
+  }
+
   @AfterEach
   void tearDown() {
     if ("true".equals(System.getenv("NO_FAKE_DATA"))) {

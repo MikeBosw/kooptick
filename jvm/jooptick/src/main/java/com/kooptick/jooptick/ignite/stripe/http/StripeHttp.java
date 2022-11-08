@@ -21,7 +21,9 @@ import com.kooptick.jooptick.entity.subscription.KubscriptionBuilder;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.StripeConstants;
 import com.kooptick.jooptick.ignite.stripe.StripeEntities;
+import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
+import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
@@ -225,8 +227,7 @@ class StripeHttp {
    *
    * @throws IllegalArgumentException if the Kooptian has no Stripe customer id.
    */
-  StripeSignUp createCheckout(
-      Kooptian kooptian, KubscriptionTier tier, int realties, String priceId) {
+  StripeSignUp createCheckout(Kooptian kooptian, PriceSpec tier, int realties, String priceId) {
     checkArgument(kooptian.stripeCustomer().isPresent(), "%s has no customer id", kooptian);
     logger.atInfo().log("requesting Stripe checkout session for %s at %s", kooptian, tier);
     String requestKey = "create Checkout session %s for %s".formatted(tier, kooptian);
@@ -240,6 +241,9 @@ class StripeHttp {
                 .setSuccessUrl(KT_DOMAIN.get() + "/dashboard?success=true")
                 .setCancelUrl(KT_DOMAIN.get() + "/dashboard?canceled=true")
                 .setCustomer(kooptian.stripeCustomer().orElseThrow().id())
+                .setClientReferenceId(kooptian.username())
+                .setSubscriptionData(
+                    SessionCreateParams.SubscriptionData.builder().setTrialPeriodDays(14L).build())
                 .setAutomaticTax(
                     SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
                 .addLineItem(
@@ -350,7 +354,7 @@ class StripeHttp {
         StripeConstants.productId(tier), Product::retrieve, "retrieve product by id");
   }
 
-  public void createPrice(StripeEntities.PriceSpec def) {
+  public void createPrice(PriceSpec def) {
     runMutation(
         PriceCreateParams.builder()
             .setCurrency("USD")
@@ -381,27 +385,32 @@ class StripeHttp {
         new StripeIdempotencySource(clock));
   }
 
-  public Product createOrGetProduct(KubscriptionTier tier) {
+  public Entities.ProductCreatedOrFetched createOrGetProduct(
+      KubscriptionTier tier, PriceSpec priceSpec) {
     StripeIdempotencySource idempotency = new StripeIdempotencySource(clock);
+    Optional<Product> productMaybe = getProduct(tier);
     Product product =
-        getProduct(tier)
-            .orElseGet(
-                () ->
-                    runMutation(
-                        ProductCreateParams.builder()
-                            .setName("Kooptick %s".formatted(tier))
-                            .setDescription(StripeConstants.description(tier))
-                            .setId(StripeConstants.productId(tier))
-                            .addImage("https://www.kooptick.com/kt-plus-b.png")
-                            .build(),
-                        Product::create,
-                        "create a Kooptick product for both tiers",
-                        idempotency));
+        productMaybe.orElseGet(
+            () ->
+                runMutation(
+                    ProductCreateParams.builder()
+                        .setName("Kooptick %s".formatted(tier))
+                        .setDescription(StripeConstants.description(priceSpec))
+                        .setId(StripeConstants.productId(tier))
+                        .addImage("https://www.kooptick.com/kt-plus-b.png")
+                        .build(),
+                    Product::create,
+                    "create a Kooptick product for both tiers",
+                    idempotency));
     Optional<Price> price = getPrice(tier);
     if (price.isEmpty()) {
-      createPrice(StripeConstants.price(tier));
+      createPrice(priceSpec);
     }
-    return product;
+    return new Entities.ProductCreatedOrFetched(
+        product,
+        price.isEmpty() || productMaybe.isEmpty()
+            ? Entities.CreatedOrFetched.CREATED
+            : Entities.CreatedOrFetched.FETCHED);
   }
 
   public Optional<Price> getPrice(KubscriptionTier tier) {
@@ -409,11 +418,12 @@ class StripeHttp {
         runQuery(
             PriceSearchParams.builder()
                 .setQuery("product:'%s'".formatted(StripeConstants.productId(tier)))
+                .addExpand("data.tiers")
                 .build(),
             Price::search,
             "find existing price(s) for %s plan".formatted(tier),
             InvalidRequestInterpretation.TREAT_AS_ERROR);
-    return prices.getData().stream().filter(p -> p.getNickname().equals(tier.id())).findAny();
+    return prices.getData().stream().filter(p -> p.getNickname().equals(tier.toString())).findAny();
   }
 
   private enum InvalidRequestInterpretation {
@@ -484,16 +494,19 @@ class StripeHttp {
       Init.init(args);
       Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
       var stripe = injector.getInstance(StripeHttp.class);
-      Kooptian testGuy = getKooptian(stripe);
+      var ktdb = injector.getInstance(Ktdb.class);
+      Kooptian testGuy = getKooptian(stripe, "mb@kooptick.com");
+      PriceSpec starter = StripeEntities.from(ktdb.getKubscriptionTier(KubscriptionTier.STARTER));
+      PriceSpec pro = StripeEntities.from(ktdb.getKubscriptionTier(KubscriptionTier.PRO));
+      stripe.createOrGetProduct(KubscriptionTier.STARTER, starter);
+      stripe.createOrGetProduct(KubscriptionTier.PRO, pro);
       StripeSignUp checkout =
           stripe.createCheckout(
               testGuy,
-              KubscriptionTier.PRO,
+              starter,
               20,
-              stripe.getPrice(KubscriptionTier.PRO).orElseThrow().getId());
+              stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
       System.out.println(checkout);
-      stripe.createOrGetProduct(KubscriptionTier.STARTER);
-      stripe.createOrGetProduct(KubscriptionTier.PRO);
       Subscription subscription =
           stripe.getSubscriptionNotEndingSoon("sub_1Lzi5ALXQWhIve8m0DaQcpIe");
       Kubscription ks =
@@ -509,8 +522,8 @@ class StripeHttp {
       stripe.setSubscriptionUsage(ks.kooptian(), item, 26);
     }
 
-    private static Kooptian getKooptian(StripeHttp stripe) {
-      Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), "mb@kooptick.com", "admin");
+    private static Kooptian getKooptian(StripeHttp stripe, String username) {
+      Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), username, "admin");
       List<Customer> customers = stripe.searchCustomer(testGuySansCustomer).getData();
       StripeCustomer customer;
       if (customers.isEmpty()) {

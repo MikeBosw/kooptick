@@ -23,6 +23,7 @@ import javax.inject.Singleton;
 @Singleton
 final class StripeCheckout {
   private static final FluentLogger logger = forEnclosingClass();
+
   private final BlockingQueue<Request> requests = new LinkedBlockingQueue<>(100);
   private final ConcurrentMap<Kooptian, CompletionCallback> underway = Maps.newConcurrentMap();
   private final ExecutorService workers = Executors.newFixedThreadPool(5);

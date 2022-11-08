@@ -94,6 +94,7 @@ public final class Ktdb {
             (rs, ctx) -> new StripeCustomer(rs.getString("stripe_customer_id"))));
     jdbi.registerRowMapper(ConstructorMapper.factory(Kooptian.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(Kubscription.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(KtdbEntities.KubscriptionTierDef.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(StripeSignUp.class));
     jdbi.registerColumnMapper(
         ImmutableJsonObject.class,
@@ -953,6 +954,19 @@ id, topic, detail, severity, when_observed, when_reported, service
 """)
                 .bindPojo(event)
                 .execute());
+  }
+
+  public KtdbEntities.KubscriptionTierDef getKubscriptionTier(KubscriptionTier tier) {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery("""
+SELECT * FROM kubscription_tier
+WHERE id = :id
+""")
+                .bind("id", tier.name())
+                .mapTo(KtdbEntities.KubscriptionTierDef.class)
+                .findOne()
+                .orElseThrow());
   }
 
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
@@ -2434,7 +2448,9 @@ last_stripe_subscription_item_id = :lastStripeSubscriptionItemId
                             ImmutableSet<UUID> headingIntoPeriod =
                                 h.createQuery(
                                         """
-SELECT id FROM realty_revision WHERE NOT disabled_by_vendor AND (id, revision) IN (
+SELECT id FROM realty_revision WHERE
+  NOT disabled_by_vendor AND client_id IS NOT NULL
+  AND (id, revision) IN (
   SELECT id, max(revision) FROM realty_revision WHERE revision_ts < :from GROUP BY id
 ) AND kooptian_id = :kooptian_id;
 """)
@@ -2452,7 +2468,7 @@ SELECT id FROM realty_revision
   WHERE revision_ts >= :from
   AND revision_ts <= :to
   AND kooptian_id = :kooptian_id
-  AND NOT disabled_by_vendor;
+  AND NOT disabled_by_vendor AND client_id IS NOT NULL;
 """)
                                     .bind("from", fromInclusive)
                                     .bind("to", toInclusive)

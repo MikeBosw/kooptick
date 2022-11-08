@@ -14,11 +14,11 @@ public enum KubscriptionTier implements HasId<String> {
 
   @Override
   public String toString() {
-    return id();
+    return Text.toSentenceCase(name().toLowerCase());
   }
 
   @Override
   public String id() {
-    return Text.toSentenceCase(name().toLowerCase());
+    return name();
   }
 }
