@@ -7594,6 +7594,7 @@ export type Invoice = {
   readonly client_revision: Scalars["Int"]
   /** An object relationship */
   readonly client_version?: Maybe<ClientRevision>
+  /** this should have been called creation_date */
   readonly date: Scalars["timestamptz"]
   readonly default_booking_valuation_id: Scalars["uuid"]
   readonly default_booking_valuation_revision: Scalars["Int"]
@@ -10071,6 +10072,7 @@ export type InvoiceInsertInput = {
   readonly client_latest?: Maybe<ClientObjRelInsertInput>
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly client_version?: Maybe<ClientRevisionObjRelInsertInput>
+  /** this should have been called creation_date */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10092,6 +10094,7 @@ export type InvoiceMaxFields = {
   readonly __typename?: "invoice_max_fields"
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
+  /** this should have been called creation_date */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10105,6 +10108,7 @@ export type InvoiceMaxFields = {
 export type InvoiceMaxOrderBy = {
   readonly client_id?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
+  /** this should have been called creation_date */
   readonly date?: Maybe<OrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
@@ -10119,6 +10123,7 @@ export type InvoiceMinFields = {
   readonly __typename?: "invoice_min_fields"
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
+  /** this should have been called creation_date */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10132,6 +10137,7 @@ export type InvoiceMinFields = {
 export type InvoiceMinOrderBy = {
   readonly client_id?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
+  /** this should have been called creation_date */
   readonly date?: Maybe<OrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
@@ -10782,6 +10788,7 @@ export type InvoiceSetInput = {
   readonly archived?: Maybe<Scalars["Boolean"]>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
+  /** this should have been called creation_date */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
@@ -10850,6 +10857,7 @@ export type InvoiceStreamCursorValueInput = {
   readonly archived?: Maybe<Scalars["Boolean"]>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
+  /** this should have been called creation_date */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
