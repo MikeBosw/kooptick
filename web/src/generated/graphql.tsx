@@ -22504,6 +22504,38 @@ export type DeleteImportRefreshRequestMutation = { readonly __typename?: "mutati
   >
 }
 
+export type InitInvoiceEmailRequestCountQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitInvoiceEmailRequestCountQuery = { readonly __typename?: "query_root" } & {
+  readonly invoice_email_aggregate: { readonly __typename?: "invoice_email_aggregate" } & {
+    readonly aggregate?: Maybe<
+      { readonly __typename?: "invoice_email_aggregate_fields" } & Pick<
+        InvoiceEmailAggregateFields,
+        "count"
+      >
+    >
+  }
+}
+
+export type StreamInvoiceEmailRequestCountSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamInvoiceEmailRequestCountSubscription = {
+  readonly __typename?: "subscription_root"
+} & {
+  readonly invoice_email_aggregate: { readonly __typename?: "invoice_email_aggregate" } & {
+    readonly aggregate?: Maybe<
+      { readonly __typename?: "invoice_email_aggregate_fields" } & Pick<
+        InvoiceEmailAggregateFields,
+        "count"
+      >
+    >
+  }
+}
+
 export type InsertInvoiceEmailMutationVariables = Exact<{
   id: Scalars["uuid"]
   batchId: Scalars["uuid"]
@@ -25377,6 +25409,117 @@ export type DeleteImportRefreshRequestMutationResult = Apollo.MutationResult<
 export type DeleteImportRefreshRequestMutationOptions = Apollo.BaseMutationOptions<
   DeleteImportRefreshRequestMutation,
   DeleteImportRefreshRequestMutationVariables
+>
+export const InitInvoiceEmailRequestCountDocument = gql`
+  query InitInvoiceEmailRequestCount($username: String!) {
+    invoice_email_aggregate(
+      where: {
+        when_requested: { _is_null: false }
+        invoice: { client_version: { kooptian: { username: { _eq: $username } } } }
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useInitInvoiceEmailRequestCountQuery__
+ *
+ * To run a query within a React component, call `useInitInvoiceEmailRequestCountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitInvoiceEmailRequestCountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitInvoiceEmailRequestCountQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitInvoiceEmailRequestCountQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitInvoiceEmailRequestCountQuery,
+    InitInvoiceEmailRequestCountQueryVariables
+  >
+) {
+  return Apollo.useQuery<
+    InitInvoiceEmailRequestCountQuery,
+    InitInvoiceEmailRequestCountQueryVariables
+  >(InitInvoiceEmailRequestCountDocument, baseOptions)
+}
+export function useInitInvoiceEmailRequestCountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitInvoiceEmailRequestCountQuery,
+    InitInvoiceEmailRequestCountQueryVariables
+  >
+) {
+  return Apollo.useLazyQuery<
+    InitInvoiceEmailRequestCountQuery,
+    InitInvoiceEmailRequestCountQueryVariables
+  >(InitInvoiceEmailRequestCountDocument, baseOptions)
+}
+export type InitInvoiceEmailRequestCountQueryHookResult = ReturnType<
+  typeof useInitInvoiceEmailRequestCountQuery
+>
+export type InitInvoiceEmailRequestCountLazyQueryHookResult = ReturnType<
+  typeof useInitInvoiceEmailRequestCountLazyQuery
+>
+export type InitInvoiceEmailRequestCountQueryResult = Apollo.QueryResult<
+  InitInvoiceEmailRequestCountQuery,
+  InitInvoiceEmailRequestCountQueryVariables
+>
+export const StreamInvoiceEmailRequestCountDocument = gql`
+  subscription StreamInvoiceEmailRequestCount($username: String!) {
+    invoice_email_aggregate(
+      where: {
+        when_requested: { _is_null: false }
+        invoice: { client_version: { kooptian: { username: { _eq: $username } } } }
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamInvoiceEmailRequestCountSubscription__
+ *
+ * To run a query within a React component, call `useStreamInvoiceEmailRequestCountSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamInvoiceEmailRequestCountSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamInvoiceEmailRequestCountSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamInvoiceEmailRequestCountSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamInvoiceEmailRequestCountSubscription,
+    StreamInvoiceEmailRequestCountSubscriptionVariables
+  >
+) {
+  return Apollo.useSubscription<
+    StreamInvoiceEmailRequestCountSubscription,
+    StreamInvoiceEmailRequestCountSubscriptionVariables
+  >(StreamInvoiceEmailRequestCountDocument, baseOptions)
+}
+export type StreamInvoiceEmailRequestCountSubscriptionHookResult = ReturnType<
+  typeof useStreamInvoiceEmailRequestCountSubscription
+>
+export type StreamInvoiceEmailRequestCountSubscriptionResult = Apollo.SubscriptionResult<
+  StreamInvoiceEmailRequestCountSubscription
 >
 export const InsertInvoiceEmailDocument = gql`
   mutation InsertInvoiceEmail(

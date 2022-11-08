@@ -2,6 +2,8 @@ import { useAuth } from "../auth/auth-context"
 import uuid4 from "../uuid4"
 import { useMutation } from "@apollo/client"
 import {
+  InitInvoiceEmailRequestCountQuery,
+  InitKubscriptionTiersQuery,
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables,
 } from "../../generated/graphql"
@@ -10,6 +12,39 @@ import gql from "graphql-tag"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { toInvoicePdf } from "../pdf/pdf"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
+import { NamedKtgResult } from "../ktg/ktg"
+import { KubscriptionPlans, plansFromKtg } from "./transform/kubscription-transform"
+import { useStream } from "./data-ops"
+
+const INIT_EMAIL_REQUEST_COUNT = gql`
+  query InitInvoiceEmailRequestCount($username: String!) {
+    invoice_email_aggregate(
+      where: {
+        when_requested: { _is_null: false }
+        invoice: { client_version: { kooptian: { username: { _eq: $username } } } }
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+const STREAM_EMAIL_REQUEST_COUNT = gql`
+  subscription StreamInvoiceEmailRequestCount($username: String!) {
+    invoice_email_aggregate(
+      where: {
+        when_requested: { _is_null: false }
+        invoice: { client_version: { kooptian: { username: { _eq: $username } } } }
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
 
 const INSERT_INVOICE_EMAIL_REQUEST = gql`
   mutation InsertInvoiceEmail(
@@ -85,4 +120,15 @@ export const useCreateInvoiceEmail = (): ((
       throw new Error(`error starting refresh: ${JsonSafe.stringify(errors)}`)
     }
   }
+}
+
+export const useInvoiceEmailRequestCount = (): NamedKtgResult<number> => {
+  return useStream<InitInvoiceEmailRequestCountQuery, number>(
+    "invoice email request count",
+    INIT_EMAIL_REQUEST_COUNT,
+    STREAM_EMAIL_REQUEST_COUNT,
+    (data) => {
+      return data.invoice_email_aggregate.aggregate?.count || -1
+    }
+  )
 }

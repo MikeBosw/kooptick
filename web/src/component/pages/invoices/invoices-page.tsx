@@ -25,7 +25,10 @@ import Gh from "../../grid/gh"
 import Confirm from "../../confirm/confirm"
 import { InvoiceEmails } from "../../../entity/invoice-email"
 import Arrays from "../../../lib/arrays"
-import { useCreateInvoiceEmail } from "../../../lib/data/invoice-email-ops"
+import {
+  useCreateInvoiceEmail,
+  useInvoiceEmailRequestCount,
+} from "../../../lib/data/invoice-email-ops"
 import { useKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
@@ -66,6 +69,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string>>([])
   const { data: prefs } = useKooptianPrefs()
   const createInvoiceEmail = useCreateInvoiceEmail()
+  const { data: invoiceEmailsRequested } = useInvoiceEmailRequestCount()
   const { alerter } = useAlerts()
   const email = invoiceStub.emails.first()
   const status = email && InvoiceEmails.getStatus(email)
@@ -119,12 +123,21 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   }, [createdThisOne])
   let caption: string
   let showConfirm = false
+
   let appropriatePromptTitle: string | undefined
   let appropriatePromptText: ReadonlyArray<string> | undefined
   let icon: JSX.Element
   if (!email || !status) {
-    caption = "Send"
+    caption = "Email"
     icon = <Send />
+    if (invoiceEmailsRequested === 0) {
+      showConfirm = true
+      appropriatePromptTitle = "You are about to send an invoice as an email."
+      appropriatePromptText = [
+        `The invoice will be sent to ${invoiceStub.client.email}.`,
+        "If that email is incorrect, please update it in Hostfully, then refresh Kooptick.",
+      ]
+    }
   } else if (status.name === "succeeded") {
     if (invoiceStub.revision && email?.invoice_revision === invoiceStub.revision) {
       caption = "Sent"
