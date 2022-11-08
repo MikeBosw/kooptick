@@ -1,0 +1,1 @@
+comment on column "public"."invoice"."intended_start_of_bookings" is E'"Intended" because we won\'t guarantee that an invoice intended to include Oct 1 through Oct 31 excludes bookings from Nov 1st.';

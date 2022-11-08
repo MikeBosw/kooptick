@@ -7594,7 +7594,7 @@ export type Invoice = {
   readonly client_revision: Scalars["Int"]
   /** An object relationship */
   readonly client_version?: Maybe<ClientRevision>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date: Scalars["timestamptz"]
   readonly default_booking_valuation_id: Scalars["uuid"]
   readonly default_booking_valuation_revision: Scalars["Int"]
@@ -7602,6 +7602,10 @@ export type Invoice = {
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevision>
   readonly deleted: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** An array relationship */
   readonly invoice_activities: ReadonlyArray<InvoiceActivity>
   /** An aggregate relationship */
@@ -9572,6 +9576,8 @@ export type InvoiceBoolExp = {
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionBoolExp>
   readonly deleted?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
+  readonly intended_end_of_bookings?: Maybe<TimestamptzComparisonExp>
+  readonly intended_start_of_bookings?: Maybe<TimestamptzComparisonExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
   readonly invoice_emails?: Maybe<InvoiceEmailBoolExp>
@@ -10072,13 +10078,17 @@ export type InvoiceInsertInput = {
   readonly client_latest?: Maybe<ClientObjRelInsertInput>
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly client_version?: Maybe<ClientRevisionObjRelInsertInput>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionObjRelInsertInput>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_emails?: Maybe<InvoiceEmailArrRelInsertInput>
@@ -10094,11 +10104,15 @@ export type InvoiceMaxFields = {
   readonly __typename?: "invoice_max_fields"
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10108,11 +10122,15 @@ export type InvoiceMaxFields = {
 export type InvoiceMaxOrderBy = {
   readonly client_id?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<OrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<OrderBy>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -10123,11 +10141,15 @@ export type InvoiceMinFields = {
   readonly __typename?: "invoice_min_fields"
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10137,11 +10159,15 @@ export type InvoiceMinFields = {
 export type InvoiceMinOrderBy = {
   readonly client_id?: Maybe<OrderBy>
   readonly client_revision?: Maybe<OrderBy>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<OrderBy>
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<OrderBy>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -10183,6 +10209,8 @@ export type InvoiceOrderBy = {
   readonly default_booking_valuation_version?: Maybe<BookingValuationRevisionOrderBy>
   readonly deleted?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly intended_end_of_bookings?: Maybe<OrderBy>
+  readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_emails_aggregate?: Maybe<InvoiceEmailAggregateOrderBy>
@@ -10211,6 +10239,8 @@ export type InvoiceRevision = {
   readonly default_booking_valuation_revision: Scalars["Int"]
   readonly deleted: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** An object relationship */
   readonly invoice: Invoice
   /** An array relationship */
@@ -10368,6 +10398,8 @@ export type InvoiceRevisionBoolExp = {
   readonly default_booking_valuation_revision?: Maybe<IntComparisonExp>
   readonly deleted?: Maybe<BooleanComparisonExp>
   readonly id?: Maybe<UuidComparisonExp>
+  readonly intended_end_of_bookings?: Maybe<TimestamptzComparisonExp>
+  readonly intended_start_of_bookings?: Maybe<TimestamptzComparisonExp>
   readonly invoice?: Maybe<InvoiceBoolExp>
   readonly invoice_activities?: Maybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: Maybe<InvoiceBookingBoolExp>
@@ -10404,6 +10436,8 @@ export type InvoiceRevisionInsertInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice?: Maybe<InvoiceObjRelInsertInput>
   readonly invoice_activities?: Maybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: Maybe<InvoiceBookingArrRelInsertInput>
@@ -10424,6 +10458,8 @@ export type InvoiceRevisionMaxFields = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10439,6 +10475,8 @@ export type InvoiceRevisionMaxOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly intended_end_of_bookings?: Maybe<OrderBy>
+  readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -10455,6 +10493,8 @@ export type InvoiceRevisionMinFields = {
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10470,6 +10510,8 @@ export type InvoiceRevisionMinOrderBy = {
   readonly default_booking_valuation_id?: Maybe<OrderBy>
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly intended_end_of_bookings?: Maybe<OrderBy>
+  readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice_valuation_id?: Maybe<OrderBy>
   readonly invoice_valuation_revision?: Maybe<OrderBy>
   readonly name?: Maybe<OrderBy>
@@ -10511,6 +10553,8 @@ export type InvoiceRevisionOrderBy = {
   readonly default_booking_valuation_revision?: Maybe<OrderBy>
   readonly deleted?: Maybe<OrderBy>
   readonly id?: Maybe<OrderBy>
+  readonly intended_end_of_bookings?: Maybe<OrderBy>
+  readonly intended_start_of_bookings?: Maybe<OrderBy>
   readonly invoice?: Maybe<InvoiceOrderBy>
   readonly invoice_activities_aggregate?: Maybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: Maybe<InvoiceBookingAggregateOrderBy>
@@ -10547,6 +10591,10 @@ export enum InvoiceRevisionSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
+  IntendedEndOfBookings = "intended_end_of_bookings",
+  /** column name */
+  IntendedStartOfBookings = "intended_start_of_bookings",
+  /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
   InvoiceValuationRevision = "invoice_valuation_revision",
@@ -10568,6 +10616,8 @@ export type InvoiceRevisionSetInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10644,6 +10694,8 @@ export type InvoiceRevisionStreamCursorValueInput = {
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10686,6 +10738,10 @@ export enum InvoiceRevisionUpdateColumn {
   Deleted = "deleted",
   /** column name */
   Id = "id",
+  /** column name */
+  IntendedEndOfBookings = "intended_end_of_bookings",
+  /** column name */
+  IntendedStartOfBookings = "intended_start_of_bookings",
   /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
@@ -10776,6 +10832,10 @@ export enum InvoiceSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
+  IntendedEndOfBookings = "intended_end_of_bookings",
+  /** column name */
+  IntendedStartOfBookings = "intended_start_of_bookings",
+  /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
   InvoiceValuationRevision = "invoice_valuation_revision",
@@ -10788,12 +10848,16 @@ export type InvoiceSetInput = {
   readonly archived?: Maybe<Scalars["Boolean"]>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10857,12 +10921,16 @@ export type InvoiceStreamCursorValueInput = {
   readonly archived?: Maybe<Scalars["Boolean"]>
   readonly client_id?: Maybe<Scalars["uuid"]>
   readonly client_revision?: Maybe<Scalars["Int"]>
-  /** this should have been called creation_date */
+  /** this should have been called when_created */
   readonly date?: Maybe<Scalars["timestamptz"]>
   readonly default_booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly deleted?: Maybe<Scalars["Boolean"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** "Intended" because we won't guarantee that an invoice intended to include the bookings from e.g. Oct 1 through Oct 31 excludes bookings from Nov 1st. */
+  readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
@@ -10901,6 +10969,10 @@ export enum InvoiceUpdateColumn {
   Deleted = "deleted",
   /** column name */
   Id = "id",
+  /** column name */
+  IntendedEndOfBookings = "intended_end_of_bookings",
+  /** column name */
+  IntendedStartOfBookings = "intended_start_of_bookings",
   /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
