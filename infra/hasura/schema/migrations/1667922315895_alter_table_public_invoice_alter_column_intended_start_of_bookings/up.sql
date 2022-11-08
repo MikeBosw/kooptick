@@ -1,0 +1,1 @@
+comment on column "public"."invoice"."intended_start_of_bookings" is E'The date range for which the Kooptian intends to be charging the client. "Intended" because we won\'t require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st.';
