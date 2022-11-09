@@ -29,6 +29,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     height: "30vh",
     minWidth: theme.spacing() * 63,
   },
+  nothingLeftToAdd: {
+    color: theme.palette.text.secondary,
+  },
 }))
 
 const EntitySelectByDate = <
@@ -77,13 +80,14 @@ const EntitySelectByDate = <
     }
   }, [obscured])
 
-  console.log({ minStartDate, maxEndDate })
-  const openingMonth = entities
-    .map((b) => b.range.startTs)
-    .sortStable((a, b) => b - a)
-    .map((t) => unix(t / 1000))
-    .map((m) => m.set({ date: 1 }))
-    .first()
+  const openingMonth =
+    minStartDate ||
+    entities
+      .map((b) => b.range.startTs)
+      .sortStable((a, b) => b - a)
+      .map((t) => unix(t / 1000))
+      .map((m) => m.set({ date: 1 }))
+      .first()
 
   const initialVisibleMonth = openingMonth && (() => openingMonth)
 
@@ -95,7 +99,7 @@ const EntitySelectByDate = <
   const maxDate = entities
     .map((b) => b.range.endTs)
     .sortStable((a, b) => b - a)
-    .map((t) => unix(t / 1000).add(15, "days"))
+    .map((t) => unix(t / 1000).add(130, "days"))
     .first()
   const isOutsideRange = (d: Moment) => {
     return (minDate && d.isBefore(minDate)) || (maxDate && d.isAfter(maxDate)) || false
@@ -178,6 +182,17 @@ const EntitySelectByDate = <
           )}
         </Gh>
       </Gh>
+      {entities.filter(isWithinFilter).length === 0 && (
+        <Gv>
+          <div />
+          <div />
+          <Gh>
+            <Typography className={classes.nothingLeftToAdd}>
+              No further {meta.words.plural} to {verb || "include"} in the selected date range.
+            </Typography>
+          </Gh>
+        </Gv>
+      )}
       <EntityView<T, readonly T[]>
         useStream={() => ({ data: entities, loading: false })}
         getEntities={() => entities.filter(isWithinFilter)}
