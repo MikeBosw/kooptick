@@ -39,6 +39,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     fontWeight: "bold",
   },
   fixedSizeButton: {},
+  note: {
+    color: theme.palette.text.secondary,
+  },
 }))
 
 const Transition = React.forwardRef(function Transition(
@@ -127,6 +130,7 @@ const NoDecisionYet: ComponentWithSituation = ({
 
   const [preference, setPreference] = useState<KubscriptionTier>()
   const [showTip1, setShowTip1] = useState(false)
+  const [showTip2, setShowTip2] = useState(false)
   useEffect(() => {
     if (loadingRealtyCount) {
       return
@@ -136,7 +140,18 @@ const NoDecisionYet: ComponentWithSituation = ({
     }
     setPreference(planJustSelected.id)
     setShowTip1(true)
-  }, [showTip1, loadingRealtyCount])
+  }, [loadingRealtyCount, showTip1])
+
+  useEffect(() => {
+    if (loadingRealtyCount) {
+      return
+    }
+    if (!showTip1) {
+      return
+    }
+    const timer = setTimeout(() => setShowTip2(true), 3500)
+    return () => clearTimeout(timer)
+  }, [loadingRealtyCount, showTip1, showTip2])
 
   const open = !loadingKubscription && !kubscription && !kubscriptionError
   const tipPlan = plans === undefined || preference === undefined ? undefined : plans[preference]
@@ -151,9 +166,10 @@ const NoDecisionYet: ComponentWithSituation = ({
   return (
     <Insist open title={"Kooptick: Free 14-Day Trial"}>
       <Gv spacious>
-        <Typography>
-          Select a plan to see which one works best. No payment yet. Cancel anytime.
-        </Typography>
+        <Typography>Select a plan to see which one works best.</Typography>
+        <span>
+          <Typography className={classes.note}>Free to try out. Cancel anytime.</Typography>
+        </span>
         <div>
           <RadioGroup>
             {(["starter", "pro"] as ReadonlyArray<KubscriptionTier>).map((p) => (
@@ -175,16 +191,21 @@ const NoDecisionYet: ComponentWithSituation = ({
           </RadioGroup>
         </div>
         <Gv>
-          <Fade in={showTip1}>
-            <Typography>
-              {`With ${realtyCount} properties, you'd pay `}
-              <span className={classes.priceEstimate}>{`$${tipEstimate}`}</span>
-              {` a month, starting on ${getXDaysFromNow(14)}`}
-            </Typography>
+          <Fade in={true}>
+            {preference === undefined ? (
+              <Typography>Includes unlimited invoices and bookings.</Typography>
+            ) : (
+              <Typography>
+                {`With ${realtyCount} active properties, you'd pay `}
+                <span className={classes.priceEstimate}>{`$${tipEstimate}`}</span>
+                {" a month starting "}
+                <span className={classes.priceEstimate}>{getXDaysFromNow(14)}.</span>
+              </Typography>
+            )}
           </Fade>
-          <Fade in={showTip1}>
+          <Fade in={showTip2} timeout={2000}>
             <FormHelperText>
-              Cancel anytime. There is no cancellation fee. You can change your plan later.
+              There is no cancellation fee and you can always change or cancel your plan.
             </FormHelperText>
           </Fade>
         </Gv>
@@ -214,9 +235,7 @@ const JustAfterPlanSelection: ComponentWithSituation = ({
   return (
     <Insist open title={`Kooptick: the ${plan?.name}`}>
       <Gv spacious>
-        <Typography>
-          Would you like to enter payment info now? You will <b>not</b> be charged today.
-        </Typography>
+        <Typography>Would you like to activate your trial period?</Typography>
         <RadioGroup>
           <FormControlLabel
             control={
@@ -227,7 +246,7 @@ const JustAfterPlanSelection: ComponentWithSituation = ({
                 checked={preference === "now"}
               />
             }
-            label={"Yes. Give me full access now, free during the 14-day trial period."}
+            label={"Yes, give me full access. Free for 14 days."}
           />
           <FormControlLabel
             control={
@@ -238,12 +257,12 @@ const JustAfterPlanSelection: ComponentWithSituation = ({
                 checked={preference === "change"}
               />
             }
-            label={"No. I want to change my plan."}
+            label={"No, I want to change my plan."}
           />
         </RadioGroup>
         <FormHelperText>
-          Cancel anytime. There is no cancellation fee. You are not charged until{" "}
-          {getXDaysFromNow(14)}.
+          Cancel, upgrade, or downgrade anytime. First payment on {getXDaysFromNow(14)} if not
+          cancelled.
         </FormHelperText>
         <div style={{ margin: "0.2em" }}>
           <Gh>
