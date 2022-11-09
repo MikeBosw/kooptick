@@ -43,19 +43,33 @@ const EntitySelectByDate = <
   obscured: boolean
   verb?: string
   onCancel?: () => void
+  initStartDate?: Moment
+  initEndDate?: Moment
 }): ReactElement => {
-  const { fields, isSaving, meta, onSave, entities, verb, onCancel, obscured, filterOn } = props
+  const {
+    fields,
+    isSaving,
+    meta,
+    onSave,
+    entities,
+    verb,
+    onCancel,
+    obscured,
+    filterOn,
+    initEndDate,
+    initStartDate,
+  } = props
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [selection, setSelection] = useState<readonly T[]>([])
-  const [minStartDate, setStartDate] = useState<Moment | null>(null)
-  const [maxEndDate, setEndDate] = useState<Moment | null>(null)
+  const [minStartDate, setStartDate] = useState<Moment | null>(initStartDate || null)
+  const [maxEndDate, setEndDate] = useState<Moment | null>(initEndDate || null)
   const [frozenVerb, setFrozenVerb] = useState<{ oldVerb: string | undefined } | undefined>()
   useEffect(() => {
     if (obscured) {
       const t = setTimeout(() => {
-        setStartDate(null)
-        setEndDate(null)
+        setStartDate(initStartDate || null)
+        setEndDate(initEndDate || null)
         setSelection([])
         setFrozenVerb(undefined)
       }, 500)
@@ -63,6 +77,7 @@ const EntitySelectByDate = <
     }
   }, [obscured])
 
+  console.log({ minStartDate, maxEndDate })
   const openingMonth = entities
     .map((b) => b.range.startTs)
     .sortStable((a, b) => b - a)

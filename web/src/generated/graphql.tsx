@@ -22568,7 +22568,13 @@ export type InitInvoicesQuery = { readonly __typename?: "query_root" } & {
   readonly invoice: ReadonlyArray<
     { readonly __typename?: "invoice" } & Pick<
       Invoice,
-      "name" | "archived" | "deleted" | "id" | "date"
+      | "name"
+      | "archived"
+      | "deleted"
+      | "id"
+      | "date"
+      | "intended_start_of_bookings"
+      | "intended_end_of_bookings"
     > & {
         readonly invoice_revisions_aggregate: {
           readonly __typename?: "invoice_revision_aggregate"
@@ -22644,7 +22650,13 @@ export type StreamInvoicesSubscription = { readonly __typename?: "subscription_r
   readonly invoice: ReadonlyArray<
     { readonly __typename?: "invoice" } & Pick<
       Invoice,
-      "name" | "archived" | "deleted" | "id" | "date"
+      | "name"
+      | "archived"
+      | "deleted"
+      | "id"
+      | "date"
+      | "intended_start_of_bookings"
+      | "intended_end_of_bookings"
     > & {
         readonly invoice_revisions_aggregate: {
           readonly __typename?: "invoice_revision_aggregate"
@@ -22720,7 +22732,13 @@ export type InitInvoicesHeavyQuery = { readonly __typename?: "query_root" } & {
   readonly invoice: ReadonlyArray<
     { readonly __typename?: "invoice" } & Pick<
       Invoice,
-      "name" | "archived" | "deleted" | "id" | "date"
+      | "name"
+      | "archived"
+      | "deleted"
+      | "id"
+      | "date"
+      | "intended_start_of_bookings"
+      | "intended_end_of_bookings"
     > & {
         readonly invoice_revisions_aggregate: {
           readonly __typename?: "invoice_revision_aggregate"
@@ -22882,7 +22900,13 @@ export type StreamInvoicesHeavySubscription = { readonly __typename?: "subscript
   readonly invoice: ReadonlyArray<
     { readonly __typename?: "invoice" } & Pick<
       Invoice,
-      "name" | "archived" | "deleted" | "id" | "date"
+      | "name"
+      | "archived"
+      | "deleted"
+      | "id"
+      | "date"
+      | "intended_start_of_bookings"
+      | "intended_end_of_bookings"
     > & {
         readonly invoice_revisions_aggregate: {
           readonly __typename?: "invoice_revision_aggregate"
@@ -23045,7 +23069,13 @@ export type GetInvoiceQuery = { readonly __typename?: "query_root" } & {
   readonly invoice: ReadonlyArray<
     { readonly __typename?: "invoice" } & Pick<
       Invoice,
-      "name" | "archived" | "deleted" | "id" | "date"
+      | "name"
+      | "archived"
+      | "deleted"
+      | "id"
+      | "date"
+      | "intended_start_of_bookings"
+      | "intended_end_of_bookings"
     > & {
         readonly invoice_revisions_aggregate: {
           readonly __typename?: "invoice_revision_aggregate"
@@ -23208,7 +23238,13 @@ export type StreamInvoiceSubscription = { readonly __typename?: "subscription_ro
   readonly invoice: ReadonlyArray<
     { readonly __typename?: "invoice" } & Pick<
       Invoice,
-      "name" | "archived" | "deleted" | "id" | "date"
+      | "name"
+      | "archived"
+      | "deleted"
+      | "id"
+      | "date"
+      | "intended_start_of_bookings"
+      | "intended_end_of_bookings"
     > & {
         readonly invoice_revisions_aggregate: {
           readonly __typename?: "invoice_revision_aggregate"
@@ -23368,6 +23404,8 @@ export type CreateInvoiceMutationVariables = Exact<{
   invoice_valuation_id: Scalars["uuid"]
   default_booking_valuation_id: Scalars["uuid"]
   bookings: ReadonlyArray<InvoiceBookingInsertInput>
+  intended_start_of_bookings: Scalars["timestamptz"]
+  intended_end_of_bookings: Scalars["timestamptz"]
 }>
 
 export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & {
@@ -23376,7 +23414,13 @@ export type CreateInvoiceMutation = { readonly __typename?: "mutation_root" } & 
       readonly returning: ReadonlyArray<
         { readonly __typename?: "invoice" } & Pick<
           Invoice,
-          "name" | "archived" | "deleted" | "id" | "date"
+          | "name"
+          | "archived"
+          | "deleted"
+          | "id"
+          | "date"
+          | "intended_start_of_bookings"
+          | "intended_end_of_bookings"
         > & {
             readonly invoice_revisions_aggregate: {
               readonly __typename?: "invoice_revision_aggregate"
@@ -25600,6 +25644,8 @@ export const InitInvoicesDocument = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -25695,6 +25741,8 @@ export const StreamInvoicesDocument = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -25781,6 +25829,8 @@ export const InitInvoicesHeavyDocument = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -25942,6 +25992,8 @@ export const StreamInvoicesHeavyDocument = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -26100,6 +26152,8 @@ export const GetInvoiceDocument = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -26258,6 +26312,8 @@ export const StreamInvoiceDocument = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -26410,6 +26466,8 @@ export const CreateInvoiceDocument = gql`
     $invoice_valuation_id: uuid!
     $default_booking_valuation_id: uuid!
     $bookings: [invoice_booking_insert_input!]!
+    $intended_start_of_bookings: timestamptz!
+    $intended_end_of_bookings: timestamptz!
   ) {
     insert_invoice(
       objects: {
@@ -26418,6 +26476,8 @@ export const CreateInvoiceDocument = gql`
         invoice_valuation_id: $invoice_valuation_id
         default_booking_valuation_id: $default_booking_valuation_id
         invoice_bookings: { data: $bookings }
+        intended_start_of_bookings: $intended_start_of_bookings
+        intended_end_of_bookings: $intended_end_of_bookings
       }
     ) {
       returning {
@@ -26426,6 +26486,8 @@ export const CreateInvoiceDocument = gql`
         deleted
         id
         date
+        intended_start_of_bookings
+        intended_end_of_bookings
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -26564,6 +26626,8 @@ export type CreateInvoiceMutationFn = Apollo.MutationFunction<
  *      invoice_valuation_id: // value for 'invoice_valuation_id'
  *      default_booking_valuation_id: // value for 'default_booking_valuation_id'
  *      bookings: // value for 'bookings'
+ *      intended_start_of_bookings: // value for 'intended_start_of_bookings'
+ *      intended_end_of_bookings: // value for 'intended_end_of_bookings'
  *   },
  * });
  */

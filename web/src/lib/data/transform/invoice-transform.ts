@@ -21,9 +21,12 @@ import BookingComposite, {
 } from "../../../entity/booking-composite"
 import InvoiceStub from "../../../entity/invoice-stub"
 import InvoiceStubRenderMeta from "../../../component/entity-render/invoice-stub-render"
+import moment from "moment"
 
 const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
+  intendedStartOfBookings: moment(i.intended_start_of_bookings),
+  intendedEndOfBookings: moment(i.intended_end_of_bookings),
 })
 
 export const invoiceFromKtg = (

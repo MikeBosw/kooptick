@@ -173,7 +173,9 @@ const CreateInvoicePage: React.FunctionComponent = () => {
       !prefs.data ||
       !invoices.data ||
       !client ||
-      !defaultBookingValuation
+      !defaultBookingValuation ||
+      !startDate ||
+      !endDate
     ) {
       return
     }
@@ -189,6 +191,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
         client,
         invoiceValuation,
         defaultBookingValuation,
+        { start: startDate, end: endDate },
         bookings
       )
       setTimeout(() => router.replace(getEditRoute(invoice)).then())

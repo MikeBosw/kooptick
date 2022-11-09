@@ -16,7 +16,9 @@ export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
     plural: "invoices",
   },
   fields: {
-    date: { name: "Date", modifiable: true },
+    date: { name: "Created", modifiable: false },
+    intendedStartOfBookings: { name: "Period Start", modifiable: true },
+    intendedEndOfBookings: { name: "Period End", modifiable: true },
     name: { name: "Title", order: "desc", modifiable: true },
     archived: { name: "Archived", modifiable: true },
     client: { name: "Client", contentType: "complex" },

@@ -32,6 +32,7 @@ import { IS_DEV } from "../env/env"
 import InvoiceStub from "../../entity/invoice-stub"
 import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
+import { Moment } from "moment"
 
 Arrays.extend()
 
@@ -43,6 +44,8 @@ const INIT_INVOICES = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -100,6 +103,8 @@ const STREAM_INVOICES = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -157,6 +162,8 @@ const INIT_INVOICES_HEAVY = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -280,6 +287,8 @@ const STREAM_INVOICES_HEAVY = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -405,6 +414,8 @@ const QUERY_ONE = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -530,6 +541,8 @@ const SUBSCRIBE_ONE = gql`
       deleted
       id
       date
+      intended_start_of_bookings
+      intended_end_of_bookings
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -652,6 +665,8 @@ const CREATE_ONE = gql`
     $invoice_valuation_id: uuid!
     $default_booking_valuation_id: uuid!
     $bookings: [invoice_booking_insert_input!]!
+    $intended_start_of_bookings: timestamptz!
+    $intended_end_of_bookings: timestamptz!
   ) {
     insert_invoice(
       objects: {
@@ -660,6 +675,8 @@ const CREATE_ONE = gql`
         invoice_valuation_id: $invoice_valuation_id
         default_booking_valuation_id: $default_booking_valuation_id
         invoice_bookings: { data: $bookings }
+        intended_start_of_bookings: $intended_start_of_bookings
+        intended_end_of_bookings: $intended_end_of_bookings
       }
     ) {
       returning {
@@ -668,6 +685,8 @@ const CREATE_ONE = gql`
         deleted
         id
         date
+        intended_start_of_bookings
+        intended_end_of_bookings
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -1164,11 +1183,19 @@ export const useCreateInvoice = (): ((
   client: Client,
   valuation: InvoiceValuation,
   defaultBookingValuation: BookingValuation,
+  intendedBookingRange: { start: Moment; end: Moment },
   bookings: readonly (Booking | BookingComposite)[]
 ) => Promise<InvoiceComposite>) => {
   const { ktg } = useAuth()
   const { alerter } = useAlerts()
-  return async (name, client, valuation, defaultBookingValuation, bookings) => {
+  return async (
+    name,
+    client,
+    valuation,
+    defaultBookingValuation,
+    intendedBookingRange,
+    bookings
+  ) => {
     if (!ktg) {
       throw new Error(
         "Kooptian, having not been fully signed in, was prematurely invited to create invoice"
@@ -1180,6 +1207,8 @@ export const useCreateInvoice = (): ((
       invoice_valuation_id: valuation.id,
       default_booking_valuation_id: defaultBookingValuation.id,
       bookings: bookings.map((b) => ({ booking_id: b.id })),
+      intended_start_of_bookings: intendedBookingRange.start.toISOString(),
+      intended_end_of_bookings: intendedBookingRange.end.toISOString(),
     }
     console.log(`creating invoice ${name} for client ${client.name}, variables`, variables)
     const { data, errors } = await ktg.mutate<

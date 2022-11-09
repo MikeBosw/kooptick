@@ -67,6 +67,7 @@ function toInvoice(
   client: Client,
   bookings: readonly BookingComposite[],
   invoiceValuation: InvoiceValuation,
+  intendedBookingRange: { start: Moment; end: Moment },
   meta: EntityMeta<InvoiceComposite>
 ): InvoiceComposite {
   return {
@@ -80,6 +81,8 @@ function toInvoice(
     bookings,
     emails: [],
     activities: [],
+    intendedStartOfBookings: intendedBookingRange.start,
+    intendedEndOfBookings: intendedBookingRange.end,
     revision: undefined,
     kind: "invoiceComposite",
     meta,
@@ -88,9 +91,12 @@ function toInvoice(
 
 const PER_PROPERTY_DESC = "A client with more than one property gets more than one invoice."
 const PER_CLIENT_DESC = "The client gets all their properties on one invoice, with a breakdown."
+
 const BatchReviewView: React.FunctionComponent<{
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
-}> = ({ bookingsInRange }) => {
+  startDate: Moment
+  endDate: Moment
+}> = ({ bookingsInRange, startDate: start, endDate: end }) => {
   const classes = useStyles()
   const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
   const valuationStore = useValuationStore()
@@ -193,7 +199,14 @@ const BatchReviewView: React.FunctionComponent<{
     do {
       invoiceNum += 1
     } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
-    return toInvoice(`Invoice ${invoiceNum}`, client, bookings, defaultInvoiceValuation, meta)
+    return toInvoice(
+      `Invoice ${invoiceNum}`,
+      client,
+      bookings,
+      defaultInvoiceValuation,
+      { start, end },
+      meta
+    )
   })
   const invoiceCount = invoices.length
   const doCreate = () => {
@@ -335,8 +348,12 @@ const CreateBatchPage: React.FunctionComponent = () => {
   })
   return (
     <Layout restricted={true}>
-      {view === "review" ? (
-        <BatchReviewView bookingsInRange={bookingsInRange || new Map()} />
+      {view === "review" && !!startDate && !!endDate ? (
+        <BatchReviewView
+          bookingsInRange={bookingsInRange || new Map()}
+          startDate={startDate}
+          endDate={endDate}
+        />
       ) : (
         <BatchDateRangeView
           startDate={startDate}

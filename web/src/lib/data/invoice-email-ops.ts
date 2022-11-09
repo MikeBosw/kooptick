@@ -3,7 +3,6 @@ import uuid4 from "../uuid4"
 import { useMutation } from "@apollo/client"
 import {
   InitInvoiceEmailRequestCountQuery,
-  InitKubscriptionTiersQuery,
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables,
 } from "../../generated/graphql"
@@ -13,7 +12,6 @@ import InvoiceComposite from "../../entity/invoice-composite"
 import { toInvoicePdf } from "../pdf/pdf"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { NamedKtgResult } from "../ktg/ktg"
-import { KubscriptionPlans, plansFromKtg } from "./transform/kubscription-transform"
 import { useStream } from "./data-ops"
 
 const INIT_EMAIL_REQUEST_COUNT = gql`

@@ -130,6 +130,10 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const hideCancellations = () => {
     setStatusFilter("cancel")
   }
+  console.log({
+    startDate: invoice.intendedStartOfBookings,
+    endDate: invoice.intendedEndOfBookings,
+  })
 
   return (
     <Accordion elevation={0} expanded={show}>
@@ -180,6 +184,8 @@ const InvoiceSelectBookings: React.FunctionComponent<{
               </Gh>
               <EntitySelectByDate
                 filterOn={"start"}
+                initStartDate={invoice.intendedStartOfBookings}
+                initEndDate={invoice.intendedEndOfBookings}
                 meta={BookingRenderMeta.builder()
                   .withRender("status", (s, booking) =>
                     isCancellation(booking)
