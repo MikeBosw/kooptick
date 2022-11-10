@@ -43,7 +43,7 @@ public final class JooptickIgniteStripe {
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
       StripeQuantityStateMachine quantityMachine,
-      StripeStateImpMachine stateImpMachine) {
+      StripeStateImpStateMachine stateImpMachine) {
     customerLoop =
         loops.create(
             "stripe-customer-creation",

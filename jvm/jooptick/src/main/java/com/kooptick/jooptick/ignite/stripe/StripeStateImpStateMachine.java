@@ -22,17 +22,17 @@ import javax.inject.Singleton;
  * Right when Jooptick starts, loads the latest subscription state for all active Kooptians and
  * communicates that state via the {@link EventBus}. I don't love the {@link EventBus} because it
  * adds a layer of indirection between cause and consequence, but it would've been too weird to let
- * the {@link StripeStateImpMachine} talk directly to {@link StripeEventEtlLoop}.
+ * the {@link StripeStateImpStateMachine} talk directly to {@link StripeEventEtlLoop}.
  */
 @Singleton
-class StripeStateImpMachine implements StateMachine<Kooptian> {
+class StripeStateImpStateMachine implements StateMachine<Kooptian> {
   private final ExecutorService httpExecutor;
   private final Ktdb ktdb;
   private final StripeHttpApi stripe;
   private final EventBus bus;
 
   @Inject
-  StripeStateImpMachine(Shutdown shutdown, Ktdb ktdb, StripeHttpApi stripe, EventBus bus) {
+  StripeStateImpStateMachine(Shutdown shutdown, Ktdb ktdb, StripeHttpApi stripe, EventBus bus) {
     httpExecutor = Threads.newSingleThreadExecutor("sync-state-with-stripe", shutdown);
     this.ktdb = ktdb;
     this.stripe = stripe;
