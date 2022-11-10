@@ -1,17 +1,15 @@
 package com.loopathena.scaffold.google;
 
+import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.storage.*;
 import com.google.common.collect.ImmutableMap;
+import java.io.IOException;
 import java.net.URL;
 import java.util.concurrent.TimeUnit;
-import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
 public final class GoogleCloudStorageUploads {
-  @Inject
-  GoogleCloudStorageUploads() {}
-
   /**
    * Creates an authorized URL that anyone can use to upload a file to Google Cloud Storage.
    *
@@ -21,7 +19,13 @@ public final class GoogleCloudStorageUploads {
    */
   public URL generatePutUrl(String projectId, String bucketName, String objectName)
       throws StorageException {
-    Storage storage = StorageOptions.newBuilder().setProjectId(projectId).build().getService();
+    GoogleCredentials credentials = getCredentialsOrThrow();
+    Storage storage =
+        StorageOptions.newBuilder()
+            .setCredentials(credentials)
+            .setProjectId(projectId)
+            .build()
+            .getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
     return storage.signUrl(
         blobInfo,
@@ -42,8 +46,24 @@ public final class GoogleCloudStorageUploads {
    */
   public URL generateGetUrl(String projectId, String bucketName, String objectName)
       throws StorageException {
-    Storage storage = StorageOptions.newBuilder().setProjectId(projectId).build().getService();
+    GoogleCredentials credentials = getCredentialsOrThrow();
+    Storage storage =
+        StorageOptions.newBuilder()
+            .setCredentials(credentials)
+            .setProjectId(projectId)
+            .build()
+            .getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
     return storage.signUrl(blobInfo, 7, TimeUnit.DAYS, Storage.SignUrlOption.withV4Signature());
+  }
+
+  public GoogleCredentials getCredentialsOrThrow() {
+    GoogleCredentials credentials;
+    try {
+      credentials = GoogleCredentials.getApplicationDefault();
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
+    return credentials;
   }
 }

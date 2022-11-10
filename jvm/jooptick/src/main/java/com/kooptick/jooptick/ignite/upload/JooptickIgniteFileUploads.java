@@ -68,10 +68,10 @@ public final class JooptickIgniteFileUploads {
   }
 
   public void start() {
-    if (googleAuth.get().isBlank()) {
-      logger.atSevere().log(
-          "will not be able to offer file uploads/downloads, missing env var: %s",
-          googleAuth.name());
+    try {
+      uploads.getCredentialsOrThrow();
+    } catch (RuntimeException e) {
+      logger.atSevere().log("will not be able to offer file uploads/downloads: %s", e.getMessage());
       return;
     }
     this.loopForPolling.submit(this::runPollingLoop);
