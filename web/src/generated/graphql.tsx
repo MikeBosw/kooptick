@@ -920,6 +920,241 @@ export type ActivityVarianceOrderBy = {
   readonly cost_cents?: Maybe<OrderBy>
 }
 
+/** URLs that Kooptians can use to upload images (or other files) and subsequently download them */
+export type BlobUploadDownloadUrl = {
+  readonly __typename?: "blob_upload_download_url"
+  readonly download_url: Scalars["String"]
+  readonly file_name: Scalars["String"]
+  readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly kooptian: Kooptian
+  readonly kooptian_id: Scalars["uuid"]
+  readonly purpose: Scalars["String"]
+  readonly upload_url: Scalars["String"]
+  readonly vendor: Scalars["String"]
+  readonly when_created: Scalars["timestamptz"]
+  readonly when_expires: Scalars["timestamptz"]
+  readonly when_updated: Scalars["timestamptz"]
+}
+
+/** aggregated selection of "blob_upload_download_url" */
+export type BlobUploadDownloadUrlAggregate = {
+  readonly __typename?: "blob_upload_download_url_aggregate"
+  readonly aggregate?: Maybe<BlobUploadDownloadUrlAggregateFields>
+  readonly nodes: ReadonlyArray<BlobUploadDownloadUrl>
+}
+
+/** aggregate fields of "blob_upload_download_url" */
+export type BlobUploadDownloadUrlAggregateFields = {
+  readonly __typename?: "blob_upload_download_url_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<BlobUploadDownloadUrlMaxFields>
+  readonly min?: Maybe<BlobUploadDownloadUrlMinFields>
+}
+
+/** aggregate fields of "blob_upload_download_url" */
+export type BlobUploadDownloadUrlAggregateFieldsCountArgs = {
+  columns?: Maybe<ReadonlyArray<BlobUploadDownloadUrlSelectColumn>>
+  distinct?: Maybe<Scalars["Boolean"]>
+}
+
+/** Boolean expression to filter rows from the table "blob_upload_download_url". All fields are combined with a logical 'AND'. */
+export type BlobUploadDownloadUrlBoolExp = {
+  readonly _and?: Maybe<ReadonlyArray<BlobUploadDownloadUrlBoolExp>>
+  readonly _not?: Maybe<BlobUploadDownloadUrlBoolExp>
+  readonly _or?: Maybe<ReadonlyArray<BlobUploadDownloadUrlBoolExp>>
+  readonly download_url?: Maybe<StringComparisonExp>
+  readonly file_name?: Maybe<StringComparisonExp>
+  readonly id?: Maybe<UuidComparisonExp>
+  readonly kooptian?: Maybe<KooptianBoolExp>
+  readonly kooptian_id?: Maybe<UuidComparisonExp>
+  readonly purpose?: Maybe<StringComparisonExp>
+  readonly upload_url?: Maybe<StringComparisonExp>
+  readonly vendor?: Maybe<StringComparisonExp>
+  readonly when_created?: Maybe<TimestamptzComparisonExp>
+  readonly when_expires?: Maybe<TimestamptzComparisonExp>
+  readonly when_updated?: Maybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "blob_upload_download_url" */
+export enum BlobUploadDownloadUrlConstraint {
+  /** unique or primary key constraint on columns "purpose", "kooptian_id" */
+  GoogleCloudStorageUploadUrlKooptianIdPurposeKey = "google_cloud_storage_upload_url_kooptian_id_purpose_key",
+  /** unique or primary key constraint on columns "id" */
+  GoogleCloudStorageUploadUrlPkey = "google_cloud_storage_upload_url_pkey",
+}
+
+/** input type for inserting data into table "blob_upload_download_url" */
+export type BlobUploadDownloadUrlInsertInput = {
+  readonly download_url?: Maybe<Scalars["String"]>
+  readonly file_name?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian?: Maybe<KooptianObjRelInsertInput>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly purpose?: Maybe<Scalars["String"]>
+  readonly upload_url?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expires?: Maybe<Scalars["timestamptz"]>
+  readonly when_updated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type BlobUploadDownloadUrlMaxFields = {
+  readonly __typename?: "blob_upload_download_url_max_fields"
+  readonly download_url?: Maybe<Scalars["String"]>
+  readonly file_name?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly purpose?: Maybe<Scalars["String"]>
+  readonly upload_url?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expires?: Maybe<Scalars["timestamptz"]>
+  readonly when_updated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type BlobUploadDownloadUrlMinFields = {
+  readonly __typename?: "blob_upload_download_url_min_fields"
+  readonly download_url?: Maybe<Scalars["String"]>
+  readonly file_name?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly purpose?: Maybe<Scalars["String"]>
+  readonly upload_url?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expires?: Maybe<Scalars["timestamptz"]>
+  readonly when_updated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "blob_upload_download_url" */
+export type BlobUploadDownloadUrlMutationResponse = {
+  readonly __typename?: "blob_upload_download_url_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<BlobUploadDownloadUrl>
+}
+
+/** on_conflict condition type for table "blob_upload_download_url" */
+export type BlobUploadDownloadUrlOnConflict = {
+  readonly constraint: BlobUploadDownloadUrlConstraint
+  readonly update_columns?: ReadonlyArray<BlobUploadDownloadUrlUpdateColumn>
+  readonly where?: Maybe<BlobUploadDownloadUrlBoolExp>
+}
+
+/** Ordering options when selecting data from "blob_upload_download_url". */
+export type BlobUploadDownloadUrlOrderBy = {
+  readonly download_url?: Maybe<OrderBy>
+  readonly file_name?: Maybe<OrderBy>
+  readonly id?: Maybe<OrderBy>
+  readonly kooptian?: Maybe<KooptianOrderBy>
+  readonly kooptian_id?: Maybe<OrderBy>
+  readonly purpose?: Maybe<OrderBy>
+  readonly upload_url?: Maybe<OrderBy>
+  readonly vendor?: Maybe<OrderBy>
+  readonly when_created?: Maybe<OrderBy>
+  readonly when_expires?: Maybe<OrderBy>
+  readonly when_updated?: Maybe<OrderBy>
+}
+
+/** primary key columns input for table: blob_upload_download_url */
+export type BlobUploadDownloadUrlPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** select columns of table "blob_upload_download_url" */
+export enum BlobUploadDownloadUrlSelectColumn {
+  /** column name */
+  DownloadUrl = "download_url",
+  /** column name */
+  FileName = "file_name",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  Purpose = "purpose",
+  /** column name */
+  UploadUrl = "upload_url",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  WhenCreated = "when_created",
+  /** column name */
+  WhenExpires = "when_expires",
+  /** column name */
+  WhenUpdated = "when_updated",
+}
+
+/** input type for updating data in table "blob_upload_download_url" */
+export type BlobUploadDownloadUrlSetInput = {
+  readonly download_url?: Maybe<Scalars["String"]>
+  readonly file_name?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly purpose?: Maybe<Scalars["String"]>
+  readonly upload_url?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expires?: Maybe<Scalars["timestamptz"]>
+  readonly when_updated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** Streaming cursor of the table "blob_upload_download_url" */
+export type BlobUploadDownloadUrlStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: BlobUploadDownloadUrlStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: Maybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type BlobUploadDownloadUrlStreamCursorValueInput = {
+  readonly download_url?: Maybe<Scalars["String"]>
+  readonly file_name?: Maybe<Scalars["String"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly purpose?: Maybe<Scalars["String"]>
+  readonly upload_url?: Maybe<Scalars["String"]>
+  readonly vendor?: Maybe<Scalars["String"]>
+  readonly when_created?: Maybe<Scalars["timestamptz"]>
+  readonly when_expires?: Maybe<Scalars["timestamptz"]>
+  readonly when_updated?: Maybe<Scalars["timestamptz"]>
+}
+
+/** update columns of table "blob_upload_download_url" */
+export enum BlobUploadDownloadUrlUpdateColumn {
+  /** column name */
+  DownloadUrl = "download_url",
+  /** column name */
+  FileName = "file_name",
+  /** column name */
+  Id = "id",
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  Purpose = "purpose",
+  /** column name */
+  UploadUrl = "upload_url",
+  /** column name */
+  Vendor = "vendor",
+  /** column name */
+  WhenCreated = "when_created",
+  /** column name */
+  WhenExpires = "when_expires",
+  /** column name */
+  WhenUpdated = "when_updated",
+}
+
+export type BlobUploadDownloadUrlUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: Maybe<BlobUploadDownloadUrlSetInput>
+  readonly where: BlobUploadDownloadUrlBoolExp
+}
+
 /** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type Booking = {
   readonly __typename?: "booking"
@@ -13466,6 +13701,10 @@ export type MutationRoot = {
   readonly delete_activity_revision?: Maybe<ActivityRevisionMutationResponse>
   /** delete single row from the table: "activity_revision" */
   readonly delete_activity_revision_by_pk?: Maybe<ActivityRevision>
+  /** delete data from the table: "blob_upload_download_url" */
+  readonly delete_blob_upload_download_url?: Maybe<BlobUploadDownloadUrlMutationResponse>
+  /** delete single row from the table: "blob_upload_download_url" */
+  readonly delete_blob_upload_download_url_by_pk?: Maybe<BlobUploadDownloadUrl>
   /** delete data from the table: "booking" */
   readonly delete_booking?: Maybe<BookingMutationResponse>
   /** delete single row from the table: "booking" */
@@ -13648,6 +13887,10 @@ export type MutationRoot = {
   readonly insert_activity_revision?: Maybe<ActivityRevisionMutationResponse>
   /** insert a single row into the table: "activity_revision" */
   readonly insert_activity_revision_one?: Maybe<ActivityRevision>
+  /** insert data into the table: "blob_upload_download_url" */
+  readonly insert_blob_upload_download_url?: Maybe<BlobUploadDownloadUrlMutationResponse>
+  /** insert a single row into the table: "blob_upload_download_url" */
+  readonly insert_blob_upload_download_url_one?: Maybe<BlobUploadDownloadUrl>
   /** insert data into the table: "booking" */
   readonly insert_booking?: Maybe<BookingMutationResponse>
   /** insert a single row into the table: "booking" */
@@ -13837,6 +14080,14 @@ export type MutationRoot = {
   /** update multiples rows of table: "activity_revision" */
   readonly update_activity_revision_many?: Maybe<
     ReadonlyArray<Maybe<ActivityRevisionMutationResponse>>
+  >
+  /** update data of the table: "blob_upload_download_url" */
+  readonly update_blob_upload_download_url?: Maybe<BlobUploadDownloadUrlMutationResponse>
+  /** update single row of the table: "blob_upload_download_url" */
+  readonly update_blob_upload_download_url_by_pk?: Maybe<BlobUploadDownloadUrl>
+  /** update multiples rows of table: "blob_upload_download_url" */
+  readonly update_blob_upload_download_url_many?: Maybe<
+    ReadonlyArray<Maybe<BlobUploadDownloadUrlMutationResponse>>
   >
   /** update data of the table: "booking" */
   readonly update_booking?: Maybe<BookingMutationResponse>
@@ -14173,6 +14424,16 @@ export type MutationRootDeleteActivityRevisionArgs = {
 export type MutationRootDeleteActivityRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+/** mutation root */
+export type MutationRootDeleteBlobUploadDownloadUrlArgs = {
+  where: BlobUploadDownloadUrlBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteBlobUploadDownloadUrlByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -14630,6 +14891,18 @@ export type MutationRootInsertActivityRevisionArgs = {
 export type MutationRootInsertActivityRevisionOneArgs = {
   object: ActivityRevisionInsertInput
   on_conflict?: Maybe<ActivityRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertBlobUploadDownloadUrlArgs = {
+  objects: ReadonlyArray<BlobUploadDownloadUrlInsertInput>
+  on_conflict?: Maybe<BlobUploadDownloadUrlOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertBlobUploadDownloadUrlOneArgs = {
+  object: BlobUploadDownloadUrlInsertInput
+  on_conflict?: Maybe<BlobUploadDownloadUrlOnConflict>
 }
 
 /** mutation root */
@@ -15170,6 +15443,23 @@ export type MutationRootUpdateActivityRevisionByPkArgs = {
 /** mutation root */
 export type MutationRootUpdateActivityRevisionManyArgs = {
   updates: ReadonlyArray<ActivityRevisionUpdates>
+}
+
+/** mutation root */
+export type MutationRootUpdateBlobUploadDownloadUrlArgs = {
+  _set?: Maybe<BlobUploadDownloadUrlSetInput>
+  where: BlobUploadDownloadUrlBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateBlobUploadDownloadUrlByPkArgs = {
+  _set?: Maybe<BlobUploadDownloadUrlSetInput>
+  pk_columns: BlobUploadDownloadUrlPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateBlobUploadDownloadUrlManyArgs = {
+  updates: ReadonlyArray<BlobUploadDownloadUrlUpdates>
 }
 
 /** mutation root */
@@ -16377,6 +16667,12 @@ export type QueryRoot = {
   readonly activity_revision_aggregate: ActivityRevisionAggregate
   /** fetch data from the table: "activity_revision" using primary key columns */
   readonly activity_revision_by_pk?: Maybe<ActivityRevision>
+  /** fetch data from the table: "blob_upload_download_url" */
+  readonly blob_upload_download_url: ReadonlyArray<BlobUploadDownloadUrl>
+  /** fetch aggregated fields from the table: "blob_upload_download_url" */
+  readonly blob_upload_download_url_aggregate: BlobUploadDownloadUrlAggregate
+  /** fetch data from the table: "blob_upload_download_url" using primary key columns */
+  readonly blob_upload_download_url_by_pk?: Maybe<BlobUploadDownloadUrl>
   /** fetch data from the table: "booking" */
   readonly booking: ReadonlyArray<Booking>
   /** fetch aggregated fields from the table: "booking" */
@@ -16668,6 +16964,26 @@ export type QueryRootActivityRevisionAggregateArgs = {
 export type QueryRootActivityRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type QueryRootBlobUploadDownloadUrlArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BlobUploadDownloadUrlSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BlobUploadDownloadUrlOrderBy>>
+  where?: Maybe<BlobUploadDownloadUrlBoolExp>
+}
+
+export type QueryRootBlobUploadDownloadUrlAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BlobUploadDownloadUrlSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BlobUploadDownloadUrlOrderBy>>
+  where?: Maybe<BlobUploadDownloadUrlBoolExp>
+}
+
+export type QueryRootBlobUploadDownloadUrlByPkArgs = {
+  id: Scalars["uuid"]
 }
 
 export type QueryRootBookingArgs = {
@@ -19142,6 +19458,14 @@ export type SubscriptionRoot = {
   readonly activity_revision_stream: ReadonlyArray<ActivityRevision>
   /** fetch data from the table in a streaming manner : "activity" */
   readonly activity_stream: ReadonlyArray<Activity>
+  /** fetch data from the table: "blob_upload_download_url" */
+  readonly blob_upload_download_url: ReadonlyArray<BlobUploadDownloadUrl>
+  /** fetch aggregated fields from the table: "blob_upload_download_url" */
+  readonly blob_upload_download_url_aggregate: BlobUploadDownloadUrlAggregate
+  /** fetch data from the table: "blob_upload_download_url" using primary key columns */
+  readonly blob_upload_download_url_by_pk?: Maybe<BlobUploadDownloadUrl>
+  /** fetch data from the table in a streaming manner : "blob_upload_download_url" */
+  readonly blob_upload_download_url_stream: ReadonlyArray<BlobUploadDownloadUrl>
   /** fetch data from the table: "booking" */
   readonly booking: ReadonlyArray<Booking>
   /** fetch aggregated fields from the table: "booking" */
@@ -19529,6 +19853,32 @@ export type SubscriptionRootActivityStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<Maybe<ActivityStreamCursorInput>>
   where?: Maybe<ActivityBoolExp>
+}
+
+export type SubscriptionRootBlobUploadDownloadUrlArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BlobUploadDownloadUrlSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BlobUploadDownloadUrlOrderBy>>
+  where?: Maybe<BlobUploadDownloadUrlBoolExp>
+}
+
+export type SubscriptionRootBlobUploadDownloadUrlAggregateArgs = {
+  distinct_on?: Maybe<ReadonlyArray<BlobUploadDownloadUrlSelectColumn>>
+  limit?: Maybe<Scalars["Int"]>
+  offset?: Maybe<Scalars["Int"]>
+  order_by?: Maybe<ReadonlyArray<BlobUploadDownloadUrlOrderBy>>
+  where?: Maybe<BlobUploadDownloadUrlBoolExp>
+}
+
+export type SubscriptionRootBlobUploadDownloadUrlByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+export type SubscriptionRootBlobUploadDownloadUrlStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<Maybe<BlobUploadDownloadUrlStreamCursorInput>>
+  where?: Maybe<BlobUploadDownloadUrlBoolExp>
 }
 
 export type SubscriptionRootBookingArgs = {

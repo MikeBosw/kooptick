@@ -111,6 +111,31 @@
             username:
               _eq: X-Hasura-User-Id
 - table:
+    name: blob_upload_download_url
+    schema: public
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - kooptian_id
+          - purpose
+          - when_created
+          - when_expires
+          - upload_url
+          - download_url
+          - file_name
+          - when_updated
+          - vendor
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+- table:
     name: booking
     schema: public
   object_relationships:
