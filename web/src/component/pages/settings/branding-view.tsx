@@ -70,7 +70,7 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: KooptianPrefs }> = ({ dat
                 placeholder: "https://yoursite.com/logo.jpg",
                 className: classes.logoTextField,
               }}
-              helperMessage={"Specify an image to include in your invoices."}
+              helperMessage={"Specify the URL of an image to include in your invoices."}
               startInEditModeAndGrabFocus={startInEditModeAndGrabFocus}
             />
           </Gh>
