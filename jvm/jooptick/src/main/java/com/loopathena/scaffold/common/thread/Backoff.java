@@ -2,6 +2,7 @@ package com.loopathena.scaffold.common.thread;
 
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.inject.Inject;
 
 public final class Backoff {
   private static final BackoffStrategy QUADRATIC_STRATEGY =
@@ -12,14 +13,13 @@ public final class Backoff {
           };
 
   private final AtomicReference<Duration> delay = new AtomicReference<>(Duration.ZERO);
+  private final Sleeper sleeper;
   private final BackoffStrategy strategy;
 
-  private Backoff(BackoffStrategy strategy) {
+  @Inject
+  Backoff(Sleeper sleeper, BackoffStrategy strategy) {
+    this.sleeper = sleeper;
     this.strategy = strategy;
-  }
-
-  public static Backoff quadratic(Duration initial) {
-    return new Backoff(QUADRATIC_STRATEGY);
   }
 
   public void await(NewStatus status) throws InterruptedException {
@@ -27,7 +27,7 @@ public final class Backoff {
     if (duration.isZero()) {
       return;
     }
-    Thread.sleep(duration.toMillis());
+    sleeper.sleep(duration);
   }
 
   public enum NewStatus {
@@ -37,5 +37,13 @@ public final class Backoff {
 
   private interface BackoffStrategy {
     Duration computeDelay(Duration previous, NewStatus status);
+  }
+
+  public interface Factory {
+    Backoff create(BackoffStrategy strategy);
+
+    default Backoff quadratic() {
+      return create(QUADRATIC_STRATEGY);
+    }
   }
 }
