@@ -92,7 +92,10 @@ services:
   jooptick:
     build:
       context: ../jvm/jooptick/docker/run
+    volumes:
+      - ~/.config/gcloud:/usr/src/gcloud
     environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /usr/src/gcloud/jooptick-credentials.json
       ENV: ${ENV}
       DB_HOST: ${DB_HOST}
       DB_PASS: ${DB_PASS}
