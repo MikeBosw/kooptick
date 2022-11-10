@@ -2488,6 +2488,7 @@ SELECT id FROM realty_revision
     }
 
     public void upsertBlobUploadDownloadUrl(BlobUploadDownloadUrl url) {
+      logger.atInfo().log("storing blob URL: %s", url);
       useLock(
           () ->
               jdbi.useHandle(
