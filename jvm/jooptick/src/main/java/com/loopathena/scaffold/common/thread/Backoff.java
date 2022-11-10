@@ -1,45 +1,39 @@
 package com.loopathena.scaffold.common.thread;
 
-import static com.google.common.base.Preconditions.checkArgument;
-
 import com.google.common.collect.Ordering;
 import com.google.inject.assistedinject.Assisted;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import javax.inject.Inject;
 
 /**
  * An imperfect utility for increasing backoff when errors arise and decreasing when they cease.
  *
- * <p>The imperfection arises in multithreaded contexts, where some threads may be blocked for
- * longer than necessary after the service (whatever the service may be) recovers because they don't
- * notice that some other thread has achieved a breakthrough.
- *
- * <p>There is furthermore some raciness between the {@link #ok}/{@link #failed} methods and the
- * {@link #await} method that I haven't analyzed.
+ * <p>The imperfection arises due to raciness between the {@link #ok}/{@link #failed} methods and
+ * the {@link #await} method that I haven't analyzed.
  */
 public final class Backoff {
-  private static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(Duration.ZERO);
+  private static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(() -> Duration.ZERO);
   private final AtomicReference<Duration> backoff;
   private final Sleeper sleeper;
   private final BackoffStrategy strategy;
 
   @Inject
-  Backoff(@Assisted Sleeper sleeper, BackoffStrategy strategy) {
+  Backoff(Sleeper sleeper, @Assisted BackoffStrategy strategy) {
     backoff = new AtomicReference<>(strategy.computeDelay(Duration.ZERO, MostRecentStatus.OK));
     this.sleeper = sleeper;
     this.strategy = strategy;
   }
 
-  private static BackoffStrategy quadraticStrategy(Duration min) {
-    checkArgument(!min.isNegative(), "negative minimum duration: %s", min);
+  private static BackoffStrategy quadraticStrategy(Supplier<Duration> min) {
     return (previous, status) ->
         Ordering.natural()
             .max(
-                min,
+                min.get(),
                 switch (status) {
                   case OK -> Duration.ofSeconds(previous.toSeconds() / 2);
-                  case ERROR -> Duration.ofSeconds(previous.toSeconds() * 2);
+                  case ERROR -> Duration.ofSeconds(Math.max(previous.toSeconds() * 2, 1));
                 });
   }
 
@@ -125,8 +119,8 @@ public final class Backoff {
      * each time there's a success, with a minimum increment of 1 second and the specified minimum
      * backoff. (Even if there are no errors, there is a backoff.)
      */
-    default Backoff quadratic(Duration minimumInterval) {
-      return create(quadraticStrategy(minimumInterval));
+    default Backoff quadratic(RateLimit minimum) {
+      return create(quadraticStrategy(minimum::getTimeToWait));
     }
   }
 

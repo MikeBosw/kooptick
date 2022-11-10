@@ -5,24 +5,26 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.common.collect.Ordering;
 import com.google.inject.assistedinject.Assisted;
 import com.loopathena.scaffold.common.time.WallClock;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.inject.Inject;
 
 public final class RateLimit {
   private final Deque<Instant> calls;
-  private final ReentrantLock callsLock = new ReentrantLock();
+  private final Lock callsLock = new ReentrantLock();
 
   private final int maxCalls;
   private final Duration window;
+  private final Sleeper sleeper;
   private final WallClock clock;
 
   @Inject
-  RateLimit(@Assisted Duration window, @Assisted int maxCalls, WallClock clock) {
+  RateLimit(@Assisted Duration window, @Assisted int maxCalls, Sleeper sleeper, WallClock clock) {
+    this.sleeper = sleeper;
     checkArgument(maxCalls > 0);
     this.maxCalls = maxCalls;
     this.window = window;
@@ -31,8 +33,19 @@ public final class RateLimit {
   }
 
   /** Gets permission to execute the rate-limited task. Returns whether permission was granted. */
-  public boolean acquirePermission() {
+  public boolean tryAcquire() {
     return getTimeToWait().isZero();
+  }
+
+  /** Gets permission to execute the rate-limited task, waiting as necessary. */
+  public Wait acquire() {
+    try {
+      sleeper.sleep(getTimeToWait());
+      return Wait.UNINTERRUPTED;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return Wait.INTERRUPTED;
+    }
   }
 
   /** Returns how much time needs to be waited. If {@link Duration#isZero}, the call can proceed. */
@@ -56,7 +69,7 @@ public final class RateLimit {
     try {
       callsLock.lock();
       for (int i = 0; i <= maxCalls; i++) {
-        acquirePermission();
+        tryAcquire();
       }
     } finally {
       callsLock.unlock();
