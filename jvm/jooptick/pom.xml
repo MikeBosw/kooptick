@@ -29,27 +29,6 @@
         <finalName>${jarName}</finalName>
         <plugins>
             <plugin>
-                <!-- Get rid of some jar-signing issue. -->
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.3.0</version>
-                <executions>
-                    <execution>
-                        <id>unpack-dependencies</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>unpack-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <excludeScope>system</excludeScope>
-                            <excludes>META-INF/*.SF,META-INF/*.DSA,META-INF/*.RSA</excludes>
-                            <excludeGroupIds>junit,org.mockito,org.hamcrest</excludeGroupIds>
-                            <outputDirectory>${project.build.directory}/classes</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <!-- Adding this plugin was what caused IntelliJ to notice the generated record builder source. -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
@@ -120,6 +99,7 @@
                     <!-- Run shade goal on package phase -->
                     <execution>
                         <configuration>
+                            <minimizeJar>true</minimizeJar>
                             <transformers>
                                 <!-- add Main-Class to manifest file -->
                                 <transformer
@@ -127,6 +107,16 @@
                                     <mainClass>com.kooptick.jooptick.${app}</mainClass>
                                 </transformer>
                             </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                         </configuration>
                         <goals>
                             <goal>shade</goal>
