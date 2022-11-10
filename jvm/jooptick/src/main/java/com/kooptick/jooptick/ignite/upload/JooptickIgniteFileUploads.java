@@ -4,6 +4,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.auth.oauth2.GoogleCredentials;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.BlobUploadDownloadUrl;
 import com.kooptick.jooptick.entity.BlobUploadDownloadUrlBuilder;
@@ -66,7 +67,8 @@ public final class JooptickIgniteFileUploads {
 
   public void start() {
     try {
-      uploads.getCredentialsOrThrow();
+      GoogleCredentials credentials = uploads.getCredentialsOrThrow();
+      logger.atInfo().log("Google credentials loaded: %s", credentials);
     } catch (RuntimeException e) {
       logger.atSevere().log("will not be able to offer file uploads/downloads: %s", e.getMessage());
       return;
@@ -134,8 +136,7 @@ public final class JooptickIgniteFileUploads {
     logger.atInfo().log("generating blob URLs for %s", kooptian);
     URL put =
         uploads.generatePutUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
-    URL get =
-        uploads.generateGetUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
+    URL get = uploads.generateGetUrl("kooptick", "x", kooptian.id().toString());
     ktdb.of(kooptian)
         .upsertBlobUploadDownloadUrl(
             BlobUploadDownloadUrlBuilder.builder()
