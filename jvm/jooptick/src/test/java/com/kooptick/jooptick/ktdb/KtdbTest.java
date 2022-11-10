@@ -1509,6 +1509,31 @@ UPDATE kooptian SET enabled = FALSE;
     assertThat(pro.id()).isEqualTo(KubscriptionTier.PRO);
   }
 
+  @Test
+  void upsertBlobUrl_success() {
+    ImmutableList<BlobUploadDownloadUrl> before = ktdbAll.getBlobUploadDownloadUrls();
+    assertThat(before.isEmpty());
+    BlobUploadDownloadUrl insert =
+        BlobUploadDownloadUrlBuilder.builder()
+            .entityId(UUID.randomUUID())
+            .kooptian(SOMEBODY)
+            .uploadUrl("foobar")
+            .downloadUrl("barfoo")
+            .fileName("logo.jpg")
+            .whenCreated(clock.rightNow())
+            .whenExpires(clock.rightNow().plus(Duration.ofDays(3)))
+            .build();
+    BlobUploadDownloadUrl update = BlobUploadDownloadUrlBuilder.from(insert).withUploadUrl("lol");
+
+    k1db.upsertBlobUploadDownloadUrl(insert);
+    ImmutableList<BlobUploadDownloadUrl> inserted = ktdbAll.getBlobUploadDownloadUrls();
+    k1db.upsertBlobUploadDownloadUrl(update);
+    ImmutableList<BlobUploadDownloadUrl> updated = ktdbAll.getBlobUploadDownloadUrls();
+
+    assertThat(inserted).containsExactly(insert);
+    assertThat(updated).containsExactly(update);
+  }
+
   @AfterEach
   void tearDown() {
     if ("true".equals(System.getenv("NO_FAKE_DATA"))) {

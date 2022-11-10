@@ -1,0 +1,145 @@
+package com.kooptick.jooptick.ignite.upload;
+
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
+import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.entity.BlobUploadDownloadUrl;
+import com.kooptick.jooptick.entity.BlobUploadDownloadUrlBuilder;
+import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.flags.Flags;
+import com.loopathena.scaffold.common.flags.Var;
+import com.loopathena.scaffold.common.id.UuidSource;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.thread.Backoff;
+import com.loopathena.scaffold.common.thread.Backoff.Backoffs;
+import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.Wait;
+import com.loopathena.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.google.GoogleCloudStorageUploads;
+import java.net.URL;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.concurrent.BlockingDeque;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingDeque;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+@Singleton
+public final class JooptickIgniteFileUploads {
+  private static final FluentLogger logger = forEnclosingClass();
+  private final Var<String> googleAuth = Flags.env("GOOGLE_APPLICATION_CREDENTIALS").value("");
+
+  private final BlockingDeque<KooptianBlobUrl> work = new LinkedBlockingDeque<>();
+  private final ExecutorService loopForPolling;
+  private final ExecutorService loopForWorking;
+  private final Backoff backoffForBatch;
+  private final Backoff backoffForSingle;
+  private final GoogleCloudStorageUploads uploads;
+  private final Ktdb ktdb;
+  private final WallClock clock;
+  private final UuidSource uuids;
+
+  @Inject
+  JooptickIgniteFileUploads(
+      Shutdown shutdown,
+      Backoffs backoffs,
+      RateLimit.Factory rateLimits,
+      GoogleCloudStorageUploads uploads,
+      Ktdb ktdb,
+      WallClock clock,
+      UuidSource uuids) {
+    this.loopForPolling =
+        Threads.newSingleThreadExecutor("poll for blob URLs to be verified", shutdown);
+    this.loopForWorking =
+        Threads.newSingleThreadExecutor("verify blob URLs exist, else create", shutdown);
+    // do a check on all Kooptians every 30s
+    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(30), 1));
+    // cap the number of GCP calls to 2x per second
+    this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 2));
+    this.clock = clock;
+    this.uuids = uuids;
+    this.uploads = uploads;
+    this.ktdb = ktdb;
+  }
+
+  public void start() {
+    if (googleAuth.get().isBlank()) {
+      logger.atSevere().log(
+          "will not be able to offer file uploads/downloads, missing env var: %s",
+          googleAuth.name());
+      return;
+    }
+    this.loopForPolling.submit(this::runPollingLoop);
+    this.loopForWorking.submit(this::runWorkingLoop);
+  }
+
+  private void runPollingLoop() {
+    while (!Thread.currentThread().isInterrupted()) {
+      try {
+        Wait wait = backoffForBatch.awaitAndTry(this::pollBlobUrlsForVerification);
+        if (wait == Wait.INTERRUPTED) {
+          break;
+        }
+      } catch (RuntimeException e) {
+        logger.atSevere().withCause(e).log("cannot ensure upload URLs exist for Kooptians");
+      }
+    }
+    logger.atInfo().log("exiting blob URL polling loop because shutting down");
+  }
+
+  private void runWorkingLoop() {
+    while (!Thread.currentThread().isInterrupted()) {
+      KooptianBlobUrl work;
+      try {
+        work = this.work.takeLast();
+      } catch (InterruptedException e) {
+        break;
+      }
+      Wait wait = backoffForSingle.awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()));
+      if (wait == Wait.INTERRUPTED) {
+        break;
+      }
+    }
+    logger.atInfo().log("exiting blob URL verification + creation loop because shutting down");
+  }
+
+  private void pollBlobUrlsForVerification() {
+    var kooptians =
+        ktdb.getKooptians().stream().filter(Kooptian::enabled).collect(toImmutableSet());
+    var urlByKooptian =
+        ktdb.getBlobUploadDownloadUrls().stream()
+            .collect(toImmutableMap(BlobUploadDownloadUrl::kooptian, u -> u));
+    for (Kooptian kooptian : kooptians) {
+      Optional<BlobUploadDownloadUrl> url = Optional.ofNullable(urlByKooptian.get(kooptian));
+      work.addLast(new KooptianBlobUrl(kooptian, url));
+    }
+  }
+
+  private void ensureUrlFor(Kooptian kooptian, Optional<BlobUploadDownloadUrl> urlMaybe) {
+    if (urlMaybe
+        .filter(url -> url.whenExpires().isAfter(clock.rightNow().plus(Duration.ofHours(1))))
+        .isPresent()) {
+      return;
+    }
+    URL put = uploads.generatePutUrl("kooptick", "logos", kooptian.id().toString());
+    URL get = uploads.generateGetUrl("kooptick", "logos", kooptian.id().toString());
+    ktdb.of(kooptian)
+        .upsertBlobUploadDownloadUrl(
+            BlobUploadDownloadUrlBuilder.builder()
+                .entityId(urlMaybe.map(BlobUploadDownloadUrl::entityId).orElse(uuids.uuid()))
+                .kooptian(kooptian)
+                .uploadUrl(put.toString())
+                .downloadUrl(get.toString())
+                .fileName(urlMaybe.map(BlobUploadDownloadUrl::fileName).orElse("logo.jpg"))
+                .whenCreated(clock.rightNow())
+                .whenExpires(clock.rightNow().plus(Duration.ofDays(3)))
+                .build());
+  }
+
+  private record KooptianBlobUrl(Kooptian kooptian, Optional<BlobUploadDownloadUrl> blobUrl) {}
+}

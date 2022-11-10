@@ -5,6 +5,7 @@ import com.kooptick.jooptick.ignite.alert.JooptickIgniteAlerts;
 import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
 import com.kooptick.jooptick.ignite.imports.JooptickIgniteImports;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
+import com.kooptick.jooptick.ignite.upload.JooptickIgniteFileUploads;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -29,6 +30,7 @@ public final class JooptickIgniteBot {
   private final JooptickIgniteAlerts alerts;
   private final JooptickIgniteStripe stripe;
   private final JooptickIgniteImports imports;
+  private final JooptickIgniteFileUploads uploads;
   private final OneOffMigrations migrations;
 
   @Inject
@@ -37,11 +39,13 @@ public final class JooptickIgniteBot {
       JooptickIgniteAlerts alerts,
       JooptickIgniteStripe stripe,
       JooptickIgniteImports imports,
+      JooptickIgniteFileUploads uploads,
       OneOffMigrations migrations) {
     this.email = email;
     this.alerts = alerts;
     this.stripe = stripe;
     this.imports = imports;
+    this.uploads = uploads;
     this.migrations = migrations;
   }
 
@@ -51,6 +55,7 @@ public final class JooptickIgniteBot {
     email.start();
     alerts.start();
     stripe.start();
+    uploads.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 

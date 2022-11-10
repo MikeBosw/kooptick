@@ -86,7 +86,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
       logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no events to report");
       return;
     }
-    if (!limitByMinute.acquirePermission()) {
+    if (!limitByMinute.tryAcquire()) {
       logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log(
           "%s events to report but too soon to send another email batch");
       return;

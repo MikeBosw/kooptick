@@ -96,6 +96,7 @@ public final class Ktdb {
     jdbi.registerRowMapper(ConstructorMapper.factory(Kubscription.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(KtdbEntities.KubscriptionTierDef.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(StripeSignUp.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(BlobUploadDownloadUrl.class));
     jdbi.registerColumnMapper(
         ImmutableJsonObject.class,
         (rs, col, ctx) ->
@@ -890,6 +891,11 @@ ON kooptian.id = stripe_checkout_session.kooptian_id
                 }));
   }
 
+  public ImmutableList<BlobUploadDownloadUrl> getBlobUploadDownloadUrls() {
+    return jdbi.withExtension(
+        KtDao.class, (dao) -> ImmutableList.copyOf(dao.listBlobUploadDownloadUrls()));
+  }
+
   public ImmutableMap<Kooptian, Optional<Kubscription>> getKooptianSubscriptions() {
     return jdbi.withHandle(
         h -> {
@@ -910,6 +916,7 @@ ON kooptian.id = kooptian_subscription.kooptian_id
         });
   }
 
+  /** Returns all Kooptians, be they active or inactive. */
   public ImmutableList<Kooptian> getKooptians() {
     return jdbi.withHandle(this::getKooptians);
   }
@@ -2478,6 +2485,28 @@ SELECT id FROM realty_revision
                             return ImmutableSet.copyOf(
                                 Sets.union(headingIntoPeriod, activeDuringPeriod));
                           })));
+    }
+
+    public void upsertBlobUploadDownloadUrl(BlobUploadDownloadUrl url) {
+      useLock(
+          () ->
+              jdbi.useHandle(
+                  h ->
+                      h.createUpdate(
+                              """
+INSERT INTO blob_upload_download_url (
+  entity_id, kooptian_id, when_created, upload_url, download_url, file_name, when_expires
+) VALUES (
+  :entityId, :kooptianId, :whenCreated, :uploadUrl, :downloadUrl, :fileName, :whenExpires
+) ON CONFLICT (kooptian_id, purpose) DO UPDATE SET
+  when_created = :whenCreated,
+  upload_url = :uploadUrl,
+  download_url = :downloadUrl,
+  file_name = :fileName,
+  when_expires = :whenExpires
+""")
+                          .bindMethods(url)
+                          .execute()));
     }
   }
 }

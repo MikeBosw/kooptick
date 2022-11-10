@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Semaphore;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import org.apache.http.HttpStatus;
+import org.eclipse.jetty.http.HttpStatus;
 
 @Singleton
 final class HostfullyHttpImpl implements HostfullyHttp {
@@ -84,8 +84,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                   .GET()
                   .build(),
               HttpResponse.BodyHandlers.ofString());
-      if (response.statusCode() == HttpStatus.SC_FORBIDDEN
-          || response.statusCode() == HttpStatus.SC_UNAUTHORIZED) {
+      if (response.statusCode() == HttpStatus.FORBIDDEN_403
+          || response.statusCode() == HttpStatus.UNAUTHORIZED_401) {
         throw new ReadableException("This API key does not appear to be valid.", response.body());
       }
       if (response.statusCode() >= 400) {

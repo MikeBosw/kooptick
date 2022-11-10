@@ -21,6 +21,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbEntities;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.model.*;
 import java.time.Duration;
@@ -196,8 +197,8 @@ public class StripeHttpApi {
               Instant whenBeganPolling = clock.rightNow();
               while (true) {
                 if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
-                  boolean shuttingDown = Threads.sleepInterruptibly(Duration.ofSeconds(3));
-                  if (shuttingDown) {
+                  Wait shuttingDown = Threads.sleepInterruptibly(Duration.ofSeconds(3));
+                  if (shuttingDown == Wait.INTERRUPTED) {
                     Thread.currentThread().interrupt();
                     throw new RuntimeException("shutdown in progress");
                   }

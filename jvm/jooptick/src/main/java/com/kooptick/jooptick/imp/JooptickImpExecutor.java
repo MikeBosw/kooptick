@@ -21,6 +21,7 @@ import com.loopathena.scaffold.common.error.RateLimitException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.thread.IrreversibleCondition;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -366,7 +367,7 @@ public final class JooptickImpExecutor {
     return () -> {
       boolean failedEver = false;
       while (true) {
-        boolean interrupted;
+        Wait wait;
         try {
           events.add(new TaskletCompletion(tasklet, tasklet.step().prepareTransformation()));
           if (failedEver) {
@@ -377,9 +378,9 @@ public final class JooptickImpExecutor {
           logger.atWarning().log("tasklet %s got rate-limited", tasklet);
           Instant whenToRetry = e.getWhenToRetry();
           Duration timeToWait = Duration.between(clock.rightNow(), whenToRetry);
-          interrupted = Threads.sleepInterruptibly(timeToWait);
+          wait = Threads.sleepInterruptibly(timeToWait);
         } catch (InterruptedException e) {
-          interrupted = true;
+          wait = Wait.INTERRUPTED;
         } catch (Exception e) {
           failedEver = true;
           int failures = this.failures.incrementAndGet();
@@ -405,9 +406,9 @@ Stack trace:
             break;
           }
           logger.atSevere().withCause(e).log("tasklet failed: %s", tasklet.id());
-          interrupted = Threads.sleepInterruptibly(delayAfterFailure);
+          wait = Threads.sleepInterruptibly(delayAfterFailure);
         }
-        if (interrupted) {
+        if (wait == Wait.INTERRUPTED) {
           logger.atInfo().log(
               "%s quitting tasklet because interruption requested: %s",
               Thread.currentThread().getName(), tasklet);

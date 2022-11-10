@@ -88,7 +88,7 @@ public final class TimeZoneService {
     if (timeZoneFromDb.isPresent()) {
       return timeZoneFromDb;
     }
-    if (!rateLimit.acquirePermission()) {
+    if (!rateLimit.tryAcquire()) {
       Optional<Coordinates> nearest =
           cache.keySet().stream()
               .min(

@@ -90,7 +90,12 @@ public final class JooptickIgniteEmail {
         emailsBeforePurge.stream()
             .map(InvoiceEmailKooptianHistory::email)
             .filter(e -> e.whenRequested().isBefore(clock.rightNow().minus(MAX_EMAIL_WAIT)))
-            .map(e -> e.update((from) -> from.withRejection(clock.rightNow(), TEMPORARY_OUTAGE)))
+            .map(
+                e ->
+                    e.update(
+                        (from) ->
+                            from.withAck(clock.rightNow())
+                                .withRejection(clock.rightNow(), TEMPORARY_OUTAGE)))
             .collect(toImmutableList());
     ktdb.updateEmails(purges);
     initialized = true;
