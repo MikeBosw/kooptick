@@ -1,0 +1,1 @@
+comment on column "public"."blob_upload_download_url"."entity_id" is E'The funny prefix (entit_) is me debasing myself to accommodate Jdbi3\'s inability to handle ambiguous column names when joining objects.';

@@ -924,8 +924,9 @@ export type ActivityVarianceOrderBy = {
 export type BlobUploadDownloadUrl = {
   readonly __typename?: "blob_upload_download_url"
   readonly download_url: Scalars["String"]
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id: Scalars["uuid"]
   readonly file_name: Scalars["String"]
-  readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
@@ -965,8 +966,8 @@ export type BlobUploadDownloadUrlBoolExp = {
   readonly _not?: Maybe<BlobUploadDownloadUrlBoolExp>
   readonly _or?: Maybe<ReadonlyArray<BlobUploadDownloadUrlBoolExp>>
   readonly download_url?: Maybe<StringComparisonExp>
+  readonly entity_id?: Maybe<UuidComparisonExp>
   readonly file_name?: Maybe<StringComparisonExp>
-  readonly id?: Maybe<UuidComparisonExp>
   readonly kooptian?: Maybe<KooptianBoolExp>
   readonly kooptian_id?: Maybe<UuidComparisonExp>
   readonly purpose?: Maybe<StringComparisonExp>
@@ -982,15 +983,16 @@ export type BlobUploadDownloadUrlBoolExp = {
 export enum BlobUploadDownloadUrlConstraint {
   /** unique or primary key constraint on columns "purpose", "kooptian_id" */
   GoogleCloudStorageUploadUrlKooptianIdPurposeKey = "google_cloud_storage_upload_url_kooptian_id_purpose_key",
-  /** unique or primary key constraint on columns "id" */
+  /** unique or primary key constraint on columns "entity_id" */
   GoogleCloudStorageUploadUrlPkey = "google_cloud_storage_upload_url_pkey",
 }
 
 /** input type for inserting data into table "blob_upload_download_url" */
 export type BlobUploadDownloadUrlInsertInput = {
   readonly download_url?: Maybe<Scalars["String"]>
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id?: Maybe<Scalars["uuid"]>
   readonly file_name?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian?: Maybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly purpose?: Maybe<Scalars["String"]>
@@ -1006,8 +1008,9 @@ export type BlobUploadDownloadUrlInsertInput = {
 export type BlobUploadDownloadUrlMaxFields = {
   readonly __typename?: "blob_upload_download_url_max_fields"
   readonly download_url?: Maybe<Scalars["String"]>
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id?: Maybe<Scalars["uuid"]>
   readonly file_name?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly purpose?: Maybe<Scalars["String"]>
   readonly upload_url?: Maybe<Scalars["String"]>
@@ -1022,8 +1025,9 @@ export type BlobUploadDownloadUrlMaxFields = {
 export type BlobUploadDownloadUrlMinFields = {
   readonly __typename?: "blob_upload_download_url_min_fields"
   readonly download_url?: Maybe<Scalars["String"]>
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id?: Maybe<Scalars["uuid"]>
   readonly file_name?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly purpose?: Maybe<Scalars["String"]>
   readonly upload_url?: Maybe<Scalars["String"]>
@@ -1053,8 +1057,8 @@ export type BlobUploadDownloadUrlOnConflict = {
 /** Ordering options when selecting data from "blob_upload_download_url". */
 export type BlobUploadDownloadUrlOrderBy = {
   readonly download_url?: Maybe<OrderBy>
+  readonly entity_id?: Maybe<OrderBy>
   readonly file_name?: Maybe<OrderBy>
-  readonly id?: Maybe<OrderBy>
   readonly kooptian?: Maybe<KooptianOrderBy>
   readonly kooptian_id?: Maybe<OrderBy>
   readonly purpose?: Maybe<OrderBy>
@@ -1068,7 +1072,8 @@ export type BlobUploadDownloadUrlOrderBy = {
 
 /** primary key columns input for table: blob_upload_download_url */
 export type BlobUploadDownloadUrlPkColumnsInput = {
-  readonly id: Scalars["uuid"]
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id: Scalars["uuid"]
 }
 
 /** select columns of table "blob_upload_download_url" */
@@ -1076,9 +1081,9 @@ export enum BlobUploadDownloadUrlSelectColumn {
   /** column name */
   DownloadUrl = "download_url",
   /** column name */
-  FileName = "file_name",
+  EntityId = "entity_id",
   /** column name */
-  Id = "id",
+  FileName = "file_name",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -1100,8 +1105,9 @@ export enum BlobUploadDownloadUrlSelectColumn {
 /** input type for updating data in table "blob_upload_download_url" */
 export type BlobUploadDownloadUrlSetInput = {
   readonly download_url?: Maybe<Scalars["String"]>
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id?: Maybe<Scalars["uuid"]>
   readonly file_name?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly purpose?: Maybe<Scalars["String"]>
   readonly upload_url?: Maybe<Scalars["String"]>
@@ -1123,8 +1129,9 @@ export type BlobUploadDownloadUrlStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type BlobUploadDownloadUrlStreamCursorValueInput = {
   readonly download_url?: Maybe<Scalars["String"]>
+  /** The funny prefix (entit_) is me debasing myself to accommodate Jdbi3's inability to handle ambiguous column names when joining objects. */
+  readonly entity_id?: Maybe<Scalars["uuid"]>
   readonly file_name?: Maybe<Scalars["String"]>
-  readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly purpose?: Maybe<Scalars["String"]>
   readonly upload_url?: Maybe<Scalars["String"]>
@@ -1140,9 +1147,9 @@ export enum BlobUploadDownloadUrlUpdateColumn {
   /** column name */
   DownloadUrl = "download_url",
   /** column name */
-  FileName = "file_name",
+  EntityId = "entity_id",
   /** column name */
-  Id = "id",
+  FileName = "file_name",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -14445,7 +14452,7 @@ export type MutationRootDeleteBlobUploadDownloadUrlArgs = {
 
 /** mutation root */
 export type MutationRootDeleteBlobUploadDownloadUrlByPkArgs = {
-  id: Scalars["uuid"]
+  entity_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -16995,7 +17002,7 @@ export type QueryRootBlobUploadDownloadUrlAggregateArgs = {
 }
 
 export type QueryRootBlobUploadDownloadUrlByPkArgs = {
-  id: Scalars["uuid"]
+  entity_id: Scalars["uuid"]
 }
 
 export type QueryRootBookingArgs = {
@@ -19884,7 +19891,7 @@ export type SubscriptionRootBlobUploadDownloadUrlAggregateArgs = {
 }
 
 export type SubscriptionRootBlobUploadDownloadUrlByPkArgs = {
-  id: Scalars["uuid"]
+  entity_id: Scalars["uuid"]
 }
 
 export type SubscriptionRootBlobUploadDownloadUrlStreamArgs = {

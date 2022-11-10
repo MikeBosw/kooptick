@@ -121,7 +121,7 @@
     - role: kooptian
       permission:
         columns:
-          - id
+          - entity_id
           - kooptian_id
           - purpose
           - when_created
