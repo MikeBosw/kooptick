@@ -935,6 +935,7 @@ export type BlobUploadDownloadUrl = {
   readonly when_created: Scalars["timestamptz"]
   readonly when_expires: Scalars["timestamptz"]
   readonly when_updated: Scalars["timestamptz"]
+  readonly when_uploaded?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregated selection of "blob_upload_download_url" */
@@ -974,6 +975,7 @@ export type BlobUploadDownloadUrlBoolExp = {
   readonly when_created?: Maybe<TimestamptzComparisonExp>
   readonly when_expires?: Maybe<TimestamptzComparisonExp>
   readonly when_updated?: Maybe<TimestamptzComparisonExp>
+  readonly when_uploaded?: Maybe<TimestamptzComparisonExp>
 }
 
 /** unique or primary key constraints on table "blob_upload_download_url" */
@@ -997,6 +999,7 @@ export type BlobUploadDownloadUrlInsertInput = {
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_expires?: Maybe<Scalars["timestamptz"]>
   readonly when_updated?: Maybe<Scalars["timestamptz"]>
+  readonly when_uploaded?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate max on columns */
@@ -1012,6 +1015,7 @@ export type BlobUploadDownloadUrlMaxFields = {
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_expires?: Maybe<Scalars["timestamptz"]>
   readonly when_updated?: Maybe<Scalars["timestamptz"]>
+  readonly when_uploaded?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregate min on columns */
@@ -1027,6 +1031,7 @@ export type BlobUploadDownloadUrlMinFields = {
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_expires?: Maybe<Scalars["timestamptz"]>
   readonly when_updated?: Maybe<Scalars["timestamptz"]>
+  readonly when_uploaded?: Maybe<Scalars["timestamptz"]>
 }
 
 /** response of any mutation on the table "blob_upload_download_url" */
@@ -1058,6 +1063,7 @@ export type BlobUploadDownloadUrlOrderBy = {
   readonly when_created?: Maybe<OrderBy>
   readonly when_expires?: Maybe<OrderBy>
   readonly when_updated?: Maybe<OrderBy>
+  readonly when_uploaded?: Maybe<OrderBy>
 }
 
 /** primary key columns input for table: blob_upload_download_url */
@@ -1087,6 +1093,8 @@ export enum BlobUploadDownloadUrlSelectColumn {
   WhenExpires = "when_expires",
   /** column name */
   WhenUpdated = "when_updated",
+  /** column name */
+  WhenUploaded = "when_uploaded",
 }
 
 /** input type for updating data in table "blob_upload_download_url" */
@@ -1101,6 +1109,7 @@ export type BlobUploadDownloadUrlSetInput = {
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_expires?: Maybe<Scalars["timestamptz"]>
   readonly when_updated?: Maybe<Scalars["timestamptz"]>
+  readonly when_uploaded?: Maybe<Scalars["timestamptz"]>
 }
 
 /** Streaming cursor of the table "blob_upload_download_url" */
@@ -1123,6 +1132,7 @@ export type BlobUploadDownloadUrlStreamCursorValueInput = {
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   readonly when_expires?: Maybe<Scalars["timestamptz"]>
   readonly when_updated?: Maybe<Scalars["timestamptz"]>
+  readonly when_uploaded?: Maybe<Scalars["timestamptz"]>
 }
 
 /** update columns of table "blob_upload_download_url" */
@@ -1147,6 +1157,8 @@ export enum BlobUploadDownloadUrlUpdateColumn {
   WhenExpires = "when_expires",
   /** column name */
   WhenUpdated = "when_updated",
+  /** column name */
+  WhenUploaded = "when_uploaded",
 }
 
 export type BlobUploadDownloadUrlUpdates = {

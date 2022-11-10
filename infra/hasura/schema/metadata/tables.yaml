@@ -135,6 +135,16 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - when_uploaded
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        check: null
 - table:
     name: booking
     schema: public
