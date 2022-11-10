@@ -98,11 +98,15 @@ public final class Backoff {
     ERROR,
   }
 
-  private interface BackoffStrategy {
+  interface BackoffStrategy {
     Duration computeDelay(Duration previous, MostRecentStatus status);
   }
 
-  public interface Factory {
+  interface Factory {
+    Backoff create(BackoffStrategy strategy);
+  }
+
+  public interface Backoffs extends Factory {
     /**
      * Backs off at delays that increase by 2x each time there's an error and that decrease by 2x
      * each time there's a success, with a minimum increment of 1 second and a minimum backoff of 0.
@@ -111,8 +115,6 @@ public final class Backoff {
     default Backoff quadratic() {
       return create(QUADRATIC_STRATEGY);
     }
-
-    Backoff create(BackoffStrategy strategy);
 
     /**
      * Backs off at delays that increase by 2x each time there's an error and that decrease by 2x

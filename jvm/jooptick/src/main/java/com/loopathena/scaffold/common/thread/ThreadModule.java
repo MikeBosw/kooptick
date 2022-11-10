@@ -21,6 +21,11 @@ public final class ThreadModule extends AbstractModule {
   }
 
   @Provides
+  Backoff.Backoffs provideBackoffs(Backoff.Factory factory) {
+    return factory::create;
+  }
+
+  @Provides
   Sleeper provideSleeper(Env env, FakeSleeper fake) {
     if (env == Env.TEST) {
       return fake;

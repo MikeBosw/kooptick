@@ -1,7 +1,10 @@
 package com.loopathena.scaffold.bootstrap;
 
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
+import com.google.common.flogger.FluentLogger;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
@@ -44,6 +47,7 @@ import org.flagz.Flagz;
  * service and all of its components.
  */
 public final class Modules {
+  private static final FluentLogger logger = forEnclosingClass();
   private static final Object INJECTOR_LOCK = new Object();
 
   @FlagInfo(name = "use_cached_hostfully_responses", help = "use cached Hostfully responses")
@@ -69,7 +73,12 @@ public final class Modules {
           return injector;
         }
         AppEnvVarz.setApp(app);
-        injector = Guice.createInjector(modules(env, app, customModules));
+        try {
+          injector = Guice.createInjector(modules(env, app, customModules));
+        } catch (Exception e) {
+          logger.atSevere().log("Guice bindings are invalid");
+          throw e;
+        }
       }
     }
     return injector;
