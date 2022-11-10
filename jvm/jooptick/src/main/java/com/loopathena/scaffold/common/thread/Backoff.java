@@ -21,7 +21,7 @@ public final class Backoff {
 
   @Inject
   Backoff(Sleeper sleeper, @Assisted BackoffStrategy strategy) {
-    backoff = new AtomicReference<>(strategy.computeDelay(Duration.ZERO, MostRecentStatus.OK));
+    backoff = new AtomicReference<>(Duration.ZERO);
     this.sleeper = sleeper;
     this.strategy = strategy;
   }

@@ -9,8 +9,6 @@ import com.kooptick.jooptick.entity.BlobUploadDownloadUrl;
 import com.kooptick.jooptick.entity.BlobUploadDownloadUrlBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.loopathena.scaffold.common.flags.Flags;
-import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
@@ -32,7 +30,6 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteFileUploads {
   private static final FluentLogger logger = forEnclosingClass();
-  private final Var<String> googleAuth = Flags.env("GOOGLE_APPLICATION_CREDENTIALS").value("");
 
   private final BlockingDeque<KooptianBlobUrl> work = new LinkedBlockingDeque<>();
   private final ExecutorService loopForPolling;
@@ -79,6 +76,7 @@ public final class JooptickIgniteFileUploads {
   }
 
   private void runPollingLoop() {
+    logger.atInfo().log("running polling loop for blob URL verification");
     while (!Thread.currentThread().isInterrupted()) {
       try {
         Wait wait = backoffForBatch.awaitAndTry(this::pollBlobUrlsForVerification);
@@ -93,6 +91,7 @@ public final class JooptickIgniteFileUploads {
   }
 
   private void runWorkingLoop() {
+    logger.atInfo().log("running work loop for refresh of signed blob URLs");
     while (!Thread.currentThread().isInterrupted()) {
       KooptianBlobUrl work;
       try {
