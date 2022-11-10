@@ -26,4 +26,9 @@ public record ImpSpecAndState(ImpSpec request, ImpState state, boolean succeeded
   public int hashCode() {
     return Objects.hashCode(request);
   }
+
+  public String toShortString() {
+    return "ImpSpecAndState(request=%s, state=<...>, succeededEver=%s)"
+        .formatted(request, succeededEver);
+  }
 }

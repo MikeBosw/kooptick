@@ -102,7 +102,7 @@ final class ImportStateMachine {
     ktdb.getUnderwayImps()
         .forEach(
             i -> {
-              logger.atInfo().log("marking overdue import as terminated: %s", i);
+              logger.atInfo().log("marking overdue import as terminated: %s", i.toShortString());
               ktdb.of(i.request().kooptian())
                   .updateImp(i.state().withTerminalFailure("timed out", clock.rightNow()));
             });
