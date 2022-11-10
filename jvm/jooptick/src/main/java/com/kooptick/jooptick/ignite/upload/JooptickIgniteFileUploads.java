@@ -136,7 +136,8 @@ public final class JooptickIgniteFileUploads {
     logger.atInfo().log("generating blob URLs for %s", kooptian);
     URL put =
         uploads.generatePutUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
-    URL get = uploads.generateGetUrl("kooptick", "x", kooptian.id().toString());
+    URL get =
+        uploads.generateGetUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
     ktdb.of(kooptian)
         .upsertBlobUploadDownloadUrl(
             BlobUploadDownloadUrlBuilder.builder()
