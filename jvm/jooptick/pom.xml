@@ -99,7 +99,6 @@
                     <!-- Run shade goal on package phase -->
                     <execution>
                         <configuration>
-                            <minimizeJar>true</minimizeJar>
                             <transformers>
                                 <!-- add Main-Class to manifest file -->
                                 <transformer
