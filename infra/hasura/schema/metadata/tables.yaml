@@ -139,6 +139,7 @@
     - role: kooptian
       permission:
         columns:
+          - file_name
           - when_uploaded
         filter:
           kooptian:

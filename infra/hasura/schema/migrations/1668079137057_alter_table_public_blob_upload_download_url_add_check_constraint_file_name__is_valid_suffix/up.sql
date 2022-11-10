@@ -1,0 +1,1 @@
+alter table "public"."blob_upload_download_url" add constraint "file_name__is_valid_suffix" check (LOWER(file_name) LIKE '%.png' OR LOWER(file_name) LIKE '%.jpg' OR LOWER(file_name) LIKE '%.bmp' OR LOWER(file_name) LIKE '%.jpeg');
