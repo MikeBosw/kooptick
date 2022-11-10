@@ -13,17 +13,17 @@ public final class Threads {
   private Threads() {}
 
   /** Returns the interruption status; true if interrupted, false otherwise. */
-  public static boolean sleepInterruptibly(Duration duration) {
+  public static Wait sleepInterruptibly(Duration duration) {
     if (duration.isNegative() || duration.isZero()) {
-      return false;
+      return Thread.currentThread().isInterrupted() ? Wait.INTERRUPTED : Wait.UNINTERRUPTED;
     }
     try {
       Thread.sleep(duration.toMillis());
-      return false;
+      return Wait.UNINTERRUPTED;
     } catch (InterruptedException e) {
       logger.atInfo().log("interrupted");
       Thread.currentThread().interrupt();
-      return true;
+      return Wait.INTERRUPTED;
     }
   }
 
