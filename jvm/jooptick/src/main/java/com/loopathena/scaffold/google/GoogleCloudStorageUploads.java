@@ -1,8 +1,11 @@
 package com.loopathena.scaffold.google;
 
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.storage.*;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.flogger.FluentLogger;
 import java.io.IOException;
 import java.net.URL;
 import java.util.concurrent.TimeUnit;
@@ -10,6 +13,8 @@ import javax.inject.Singleton;
 
 @Singleton
 public final class GoogleCloudStorageUploads {
+  private static final FluentLogger logger = forEnclosingClass();
+
   /**
    * Creates an authorized URL that anyone can use to upload a file to Google Cloud Storage.
    *
@@ -27,6 +32,7 @@ public final class GoogleCloudStorageUploads {
             .build()
             .getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
+    logger.atInfo().log("about to generate put URL for ");
     return storage.signUrl(
         blobInfo,
         7,
