@@ -19,7 +19,7 @@ public final class GoogleCloudStorageUploads {
    * GOOGLE_APPLICATION_CREDENTIALS, and those credentials are authorized to sign a URL. See the
    * documentation for Storage.signUrl for more details.
    */
-  public URL generateUploadUrl(String projectId, String bucketName, String objectName)
+  public URL generatePutUrl(String projectId, String bucketName, String objectName)
       throws StorageException {
     Storage storage = StorageOptions.newBuilder().setProjectId(projectId).build().getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
@@ -40,7 +40,7 @@ public final class GoogleCloudStorageUploads {
    * GOOGLE_APPLICATION_CREDENTIALS, and those credentials are authorized to sign a URL. See the
    * documentation for Storage.signUrl for more details.
    */
-  public URL generateDownloadUrl(String projectId, String bucketName, String objectName)
+  public URL generateGetUrl(String projectId, String bucketName, String objectName)
       throws StorageException {
     Storage storage = StorageOptions.newBuilder().setProjectId(projectId).build().getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
