@@ -32,7 +32,7 @@ public final class GoogleCloudStorageUploads {
             .build()
             .getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
-    logger.atInfo().log("about to generate put URL for ");
+    logger.atInfo().log("project %s, bucket %s, object %s", projectId, bucketName, objectName);
     return storage.signUrl(
         blobInfo,
         7,
@@ -60,6 +60,7 @@ public final class GoogleCloudStorageUploads {
             .build()
             .getService();
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
+    logger.atInfo().log("project %s, bucket %s, object %s", projectId, bucketName, objectName);
     return storage.signUrl(blobInfo, 7, TimeUnit.DAYS, Storage.SignUrlOption.withV4Signature());
   }
 

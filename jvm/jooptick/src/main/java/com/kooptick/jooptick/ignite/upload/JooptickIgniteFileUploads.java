@@ -55,7 +55,7 @@ public final class JooptickIgniteFileUploads {
     this.loopForWorking =
         Threads.newSingleThreadExecutor("verify blob URLs exist, else create", shutdown);
     // do a check on all Kooptians every 30s
-    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(30), 1));
+    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(15), 1));
     // cap the number of GCP calls to 2x per second
     this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 2));
     this.clock = clock;
@@ -99,7 +99,13 @@ public final class JooptickIgniteFileUploads {
       } catch (InterruptedException e) {
         break;
       }
-      Wait wait = backoffForSingle.awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()));
+      Wait wait;
+      try {
+        wait = backoffForSingle.awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()));
+      } catch (RuntimeException e) {
+        logger.atSevere().withCause(e).log("failed to ensure blob URL for %s", work.kooptian);
+        continue;
+      }
       if (wait == Wait.INTERRUPTED) {
         break;
       }
