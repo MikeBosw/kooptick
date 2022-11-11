@@ -10,10 +10,9 @@ import JsonSafe from "../json-safe"
 import gql from "graphql-tag"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { toInvoicePdf } from "../pdf/pdf"
-import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { NamedKtgResult } from "../ktg/ktg"
 import { useStream } from "./data-ops"
-import { BlobStorage, useBlobStorage } from "./blob-storage-ops"
+import { BlobStorage } from "./blob-storage-ops"
 
 const INIT_EMAIL_REQUEST_COUNT = gql`
   query InitInvoiceEmailRequestCount($username: String!) {

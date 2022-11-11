@@ -21,6 +21,7 @@ import { ktgHeaders } from "../auth/auth-dev"
 import { LocalStorageWrapper, persistCacheSync } from "apollo3-cache-persist"
 import { Cookies } from "../cookies"
 import { IS_DEV } from "../env/env"
+import { NetworkError } from "@apollo/client/errors"
 
 export type KtgState = { ktg: KtgClient }
 
@@ -47,7 +48,7 @@ let globalApolloClient: KtgClient | undefined
 let globalAccessToken: string | undefined
 
 const isServerError: (
-  e: Error | ServerError | ServerParseError | undefined
+  e: Error | ServerError | ServerParseError | NetworkError | undefined
 ) => ServerError | undefined = (e) => {
   if (e?.name === "ServerError") {
     return e as ServerError
