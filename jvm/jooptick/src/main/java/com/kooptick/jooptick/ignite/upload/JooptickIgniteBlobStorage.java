@@ -148,7 +148,7 @@ public final class JooptickIgniteBlobStorage {
             BlobStorageUrlsBuilder.builder()
                 .entityId(urlMaybe.map(BlobStorageUrls::entityId).orElse(uuids.uuid()))
                 .kooptian(kooptian)
-                .uploadUrl(gson.toJson(set))
+                .uploadUrl(set.toString())
                 .downloadUrl(get.toString())
                 .fileName(urlMaybe.map(BlobStorageUrls::fileName).orElse("logo.jpg"))
                 .whenCreated(clock.rightNow())
