@@ -1,0 +1,1 @@
+comment on table "public"."blob_storage_request" is E'Requests from the front-end to upload something. This would be entirely unnecessary but for the fact that we cannot specify a max file size when creating Google Cloud Storage signed URLs. As such, the exact file size must be known in advance for each upload.';
