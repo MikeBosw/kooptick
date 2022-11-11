@@ -722,13 +722,13 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
       )}
       {rows.length > defaultRowsPerPage ? (
         <TablePagination
+          component={"div"}
           rowsPerPageOptions={[defaultRowsPerPage, 250, 500]}
-          component="div"
           count={rows.length}
           rowsPerPage={rowsPerPage}
           page={page}
-          onChangePage={handleChangePage}
-          onChangeRowsPerPage={handleChangeRowsPerPage}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
         />
       ) : (
         <TableSummary<RowData> />
