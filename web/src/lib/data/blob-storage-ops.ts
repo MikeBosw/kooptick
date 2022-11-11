@@ -26,7 +26,7 @@ const STREAM_BLOB_STORAGE_URLS = gql`
   }
 `
 
-type BlobStorage = { readonly upload_url: string; readonly download_url: string }
+export type BlobStorage = { readonly upload_url: string; readonly download_url: string }
 
 export const useBlobStorage = (): NamedKtgResult<BlobStorage | null> => {
   return useStream<InitBlobStorageUrlsQuery, BlobStorage | null>(

@@ -212,7 +212,7 @@ function EnhancedTableHead<RowData extends Entity<RowData>, C = RowData>(
             <TableCell
               key={`${headCell.key || headCell.field}`}
               align={getColumnAlignment(headCell)}
-              padding={headCell.disablePadding ? "none" : "default"}
+              padding={headCell.disablePadding ? "none" : "normal"}
               sortDirection={orderBy === headCell.field ? order : false}
             >
               {headCell.disableSorting || !headCell.field ? (
@@ -512,7 +512,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
     if (!scrollBarState.show) {
       return
     }
-    const target = (scrollableElement.current as unknown) as Element
+    const target = scrollableElement.current as unknown as Element
     if (!target) {
       return
     }

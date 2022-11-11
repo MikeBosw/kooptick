@@ -33,6 +33,7 @@ import { useKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
 import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
+import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 
 Arrays.extend()
 
@@ -68,6 +69,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
   const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string>>([])
   const { data: prefs } = useKooptianPrefs()
+  const { data: blobStorage } = useBlobStorage()
   const createInvoiceEmail = useCreateInvoiceEmail()
   const { data: invoiceEmailsRequested } = useInvoiceEmailRequestCount()
   const { alerter } = useAlerts()
@@ -78,7 +80,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     if (!needToSendEmail) {
       return
     }
-    if (loading || !prefs) {
+    if (loading || !prefs || !blobStorage) {
       return
     }
     setNeedToSendEmail(false)
@@ -92,7 +94,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       )
       return
     }
-    createInvoiceEmail(invoice, prefs)
+    createInvoiceEmail(invoice, blobStorage)
       .then(() => {
         setClearUpdatingSoon(true)
       })
@@ -145,9 +147,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       appropriatePromptTitle = "Invoice sent."
       appropriatePromptText = [
         `This invoice was sent to ${invoiceStub.client.email}`,
-        `The email went out at ${status.when
+        `The email went out at ${status.when.toDate().toLocaleTimeString()} on ${status.when
           .toDate()
-          .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
+          .toLocaleDateString()}.`,
       ]
     } else {
       caption = "Resend"
@@ -155,9 +157,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       appropriatePromptTitle = "Resend this invoice?"
       appropriatePromptText = [
         `An older version of this invoice was sent to ${invoiceStub.client.email}`,
-        `The email went out at ${status.when
+        `The email went out at ${status.when.toDate().toLocaleTimeString()} on ${status.when
           .toDate()
-          .toLocaleTimeString()} on ${status.when.toDate().toLocaleDateString()}.`,
+          .toLocaleDateString()}.`,
       ]
       showConfirm = true
     }

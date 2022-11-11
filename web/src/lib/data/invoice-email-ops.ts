@@ -13,6 +13,7 @@ import { toInvoicePdf } from "../pdf/pdf"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { NamedKtgResult } from "../ktg/ktg"
 import { useStream } from "./data-ops"
+import { BlobStorage, useBlobStorage } from "./blob-storage-ops"
 
 const INIT_EMAIL_REQUEST_COUNT = gql`
   query InitInvoiceEmailRequestCount($username: String!) {
@@ -75,7 +76,7 @@ const INSERT_INVOICE_EMAIL_REQUEST = gql`
 
 export const useCreateInvoiceEmail = (): ((
   invoice: InvoiceComposite,
-  prefs: KooptianPrefs
+  blobs: BlobStorage
 ) => Promise<void>) => {
   const { kooptian } = useAuth()
   if (!kooptian) {
@@ -89,11 +90,11 @@ export const useCreateInvoiceEmail = (): ((
     INSERT_INVOICE_EMAIL_REQUEST
   )
   const kooptianId = kooptian.id
-  return async (invoice, prefs) => {
+  return async (invoice, blobs) => {
     if (!invoice.revision) {
       throw new Error("invoice must have a revision to be emailed")
     }
-    const logo = prefs.invoices.logo
+    const logo = blobs.download_url
     const variables = {
       kooptianId,
       id,

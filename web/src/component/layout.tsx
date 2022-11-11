@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useEffect, useState } from "react"
-import { darken, fade, lighten, makeStyles } from "@material-ui/core/styles"
+import { darken, alpha, lighten, makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
@@ -81,7 +81,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     justifyContent: "center",
     alignItems: "center",
     background: darken(theme.palette.primary.dark, 0.5),
-    borderTop: `${fade(theme.palette.secondary.main, 0.1)} solid 1px`,
+    borderTop: `${alpha(theme.palette.secondary.main, 0.1)} solid 1px`,
   },
 }))
 

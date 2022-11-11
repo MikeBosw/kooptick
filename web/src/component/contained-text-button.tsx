@@ -12,6 +12,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     background: theme.palette.secondary.light,
   },
 }))
+
 const ContainedTextButton: React.FunctionComponent<{
   onClick?: MouseEventHandler
   className?: string
@@ -20,10 +21,22 @@ const ContainedTextButton: React.FunctionComponent<{
   disableElevation?: boolean
   hidden?: boolean
   size?: "small" | "medium"
-}> = ({ onClick, className, color, children, disabled, disableElevation, hidden, size }) => {
+  component?: React.ElementType
+}> = ({
+  onClick,
+  className,
+  color,
+  children,
+  disabled,
+  disableElevation,
+  hidden,
+  size,
+  component,
+}) => {
   const classes = useStyles()
   const backgroundClass =
     color === "secondary" ? classes.secondaryBackground : classes.primaryBackground
+  const extraProps = component ? { component } : {}
   return (
     <Button
       size={size || "small"}
@@ -34,6 +47,7 @@ const ContainedTextButton: React.FunctionComponent<{
       disableElevation={disableElevation}
       onClick={onClick}
       style={hidden ? { visibility: "hidden" } : {}}
+      {...extraProps}
     >
       {children}
     </Button>
