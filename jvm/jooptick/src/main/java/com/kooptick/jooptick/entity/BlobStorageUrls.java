@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.jdbi.v3.core.mapper.Nested;
 
 @RecordBuilder
-public record BlobUploadDownloadUrl(
+public record BlobStorageUrls(
     UUID entityId,
     @Nested Kooptian kooptian,
     Instant whenCreated,

@@ -1,6 +1,6 @@
 package com.kooptick.jooptick.ktdb;
 
-import com.kooptick.jooptick.entity.BlobUploadDownloadUrl;
+import com.kooptick.jooptick.entity.BlobStorageUrls;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import java.time.Instant;
 import java.util.List;
@@ -30,6 +30,6 @@ interface KtDao {
 SELECT *, test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee FROM kooptian
 INNER JOIN blob_upload_download_url AS blob ON kooptian.id = blob.kooptian_id
 """)
-  @RegisterConstructorMapper(value = BlobUploadDownloadUrl.class)
-  List<BlobUploadDownloadUrl> listBlobUploadDownloadUrls();
+  @RegisterConstructorMapper(value = BlobStorageUrls.class)
+  List<BlobStorageUrls> listBlobStorageUrls();
 }

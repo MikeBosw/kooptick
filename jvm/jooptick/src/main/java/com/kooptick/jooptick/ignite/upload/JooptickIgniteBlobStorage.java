@@ -6,8 +6,9 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.entity.BlobUploadDownloadUrl;
-import com.kooptick.jooptick.entity.BlobUploadDownloadUrlBuilder;
+import com.google.gson.Gson;
+import com.kooptick.jooptick.entity.BlobStorageUrls;
+import com.kooptick.jooptick.entity.BlobStorageUrlsBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.id.UuidSource;
@@ -18,7 +19,8 @@ import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
-import com.loopathena.scaffold.google.GoogleCloudStorageUploads;
+import com.loopathena.scaffold.google.GoogleCloudStorage;
+import java.io.IOException;
 import java.net.URL;
 import java.time.Duration;
 import java.util.Optional;
@@ -29,7 +31,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class JooptickIgniteFileUploads {
+public final class JooptickIgniteBlobStorage {
   private static final FluentLogger logger = forEnclosingClass();
 
   private final BlockingDeque<KooptianBlobUrl> work = new LinkedBlockingDeque<>();
@@ -37,20 +39,22 @@ public final class JooptickIgniteFileUploads {
   private final ExecutorService loopForWorking;
   private final Backoff backoffForBatch;
   private final Backoff backoffForSingle;
-  private final GoogleCloudStorageUploads uploads;
+  private final GoogleCloudStorage storage;
   private final Ktdb ktdb;
   private final WallClock clock;
   private final UuidSource uuids;
+  private final Gson gson;
 
   @Inject
-  JooptickIgniteFileUploads(
+  JooptickIgniteBlobStorage(
       Shutdown shutdown,
       Backoffs backoffs,
       RateLimit.Factory rateLimits,
-      GoogleCloudStorageUploads uploads,
+      GoogleCloudStorage storage,
       Ktdb ktdb,
       WallClock clock,
-      UuidSource uuids) {
+      UuidSource uuids,
+      Gson gson) {
     this.loopForPolling =
         Threads.newSingleThreadExecutor("poll for blob URLs to be verified", shutdown);
     this.loopForWorking =
@@ -59,17 +63,18 @@ public final class JooptickIgniteFileUploads {
     this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(15), 1));
     // cap the number of GCP calls to 2x per second
     this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 2));
+    this.gson = gson;
     this.clock = clock;
     this.uuids = uuids;
-    this.uploads = uploads;
+    this.storage = storage;
     this.ktdb = ktdb;
   }
 
   public void start() {
     try {
-      GoogleCredentials credentials = uploads.getCredentialsOrThrow();
+      GoogleCredentials credentials = storage.getCredentials();
       logger.atInfo().log("Google credentials loaded: %s", credentials);
-    } catch (RuntimeException e) {
+    } catch (IOException e) {
       logger.atSevere().log("will not be able to offer file uploads/downloads: %s", e.getMessage());
       return;
     }
@@ -86,7 +91,7 @@ public final class JooptickIgniteFileUploads {
           break;
         }
       } catch (RuntimeException e) {
-        logger.atSevere().withCause(e).log("cannot ensure upload URLs exist for Kooptians");
+        logger.atSevere().withCause(e).log("cannot ensure blob storage URLs exist for Kooptians");
       }
     }
     logger.atInfo().log("exiting blob URL polling loop because shutting down");
@@ -119,37 +124,37 @@ public final class JooptickIgniteFileUploads {
     var kooptians =
         ktdb.getKooptians().stream().filter(Kooptian::enabled).collect(toImmutableSet());
     var urlByKooptian =
-        ktdb.getBlobUploadDownloadUrls().stream()
-            .collect(toImmutableMap(BlobUploadDownloadUrl::kooptian, u -> u));
+        ktdb.getBlobStorageUrls().stream()
+            .collect(toImmutableMap(BlobStorageUrls::kooptian, u -> u));
     for (Kooptian kooptian : kooptians) {
-      Optional<BlobUploadDownloadUrl> url = Optional.ofNullable(urlByKooptian.get(kooptian));
+      Optional<BlobStorageUrls> url = Optional.ofNullable(urlByKooptian.get(kooptian));
       work.addLast(new KooptianBlobUrl(kooptian, url));
     }
   }
 
-  private void ensureUrlFor(Kooptian kooptian, Optional<BlobUploadDownloadUrl> urlMaybe) {
+  private void ensureUrlFor(Kooptian kooptian, Optional<BlobStorageUrls> urlMaybe) {
     if (urlMaybe
         .filter(url -> url.whenExpires().isAfter(clock.rightNow().plus(Duration.ofHours(1))))
         .isPresent()) {
       return;
     }
     logger.atInfo().log("generating blob URLs for %s", kooptian);
-    URL put =
-        uploads.generatePutUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
+    GoogleCloudStorage.PostParams set =
+        storage.generatePostParams("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
     URL get =
-        uploads.generateGetUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
+        storage.generateGetUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
     ktdb.of(kooptian)
-        .upsertBlobUploadDownloadUrl(
-            BlobUploadDownloadUrlBuilder.builder()
-                .entityId(urlMaybe.map(BlobUploadDownloadUrl::entityId).orElse(uuids.uuid()))
+        .upsertBlobStorageUrls(
+            BlobStorageUrlsBuilder.builder()
+                .entityId(urlMaybe.map(BlobStorageUrls::entityId).orElse(uuids.uuid()))
                 .kooptian(kooptian)
-                .uploadUrl(put.toString())
+                .uploadUrl(gson.toJson(set))
                 .downloadUrl(get.toString())
-                .fileName(urlMaybe.map(BlobUploadDownloadUrl::fileName).orElse("logo.jpg"))
+                .fileName(urlMaybe.map(BlobStorageUrls::fileName).orElse("logo.jpg"))
                 .whenCreated(clock.rightNow())
                 .whenExpires(clock.rightNow().plus(Duration.ofDays(3)))
                 .build());
   }
 
-  private record KooptianBlobUrl(Kooptian kooptian, Optional<BlobUploadDownloadUrl> blobUrl) {}
+  private record KooptianBlobUrl(Kooptian kooptian, Optional<BlobStorageUrls> blobUrl) {}
 }

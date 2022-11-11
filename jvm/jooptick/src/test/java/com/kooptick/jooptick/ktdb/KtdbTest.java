@@ -1511,10 +1511,10 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void upsertBlobUrl_success() {
-    ImmutableList<BlobUploadDownloadUrl> before = ktdbAll.getBlobUploadDownloadUrls();
+    ImmutableList<BlobStorageUrls> before = ktdbAll.getBlobStorageUrls();
     assertThat(before.isEmpty());
-    BlobUploadDownloadUrl insert =
-        BlobUploadDownloadUrlBuilder.builder()
+    BlobStorageUrls insert =
+        BlobStorageUrlsBuilder.builder()
             .entityId(UUID.randomUUID())
             .kooptian(SOMEBODY)
             .uploadUrl("foobar")
@@ -1523,12 +1523,12 @@ UPDATE kooptian SET enabled = FALSE;
             .whenCreated(clock.rightNow())
             .whenExpires(clock.rightNow().plus(Duration.ofDays(3)))
             .build();
-    BlobUploadDownloadUrl update = BlobUploadDownloadUrlBuilder.from(insert).withUploadUrl("lol");
+    BlobStorageUrls update = BlobStorageUrlsBuilder.from(insert).withUploadUrl("lol");
 
-    k1db.upsertBlobUploadDownloadUrl(insert);
-    ImmutableList<BlobUploadDownloadUrl> inserted = ktdbAll.getBlobUploadDownloadUrls();
-    k1db.upsertBlobUploadDownloadUrl(update);
-    ImmutableList<BlobUploadDownloadUrl> updated = ktdbAll.getBlobUploadDownloadUrls();
+    k1db.upsertBlobStorageUrls(insert);
+    ImmutableList<BlobStorageUrls> inserted = ktdbAll.getBlobStorageUrls();
+    k1db.upsertBlobStorageUrls(update);
+    ImmutableList<BlobStorageUrls> updated = ktdbAll.getBlobStorageUrls();
 
     assertThat(inserted).containsExactly(insert);
     assertThat(updated).containsExactly(update);

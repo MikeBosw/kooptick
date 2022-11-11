@@ -96,7 +96,7 @@ public final class Ktdb {
     jdbi.registerRowMapper(ConstructorMapper.factory(Kubscription.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(KtdbEntities.KubscriptionTierDef.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(StripeSignUp.class));
-    jdbi.registerRowMapper(ConstructorMapper.factory(BlobUploadDownloadUrl.class));
+    jdbi.registerRowMapper(ConstructorMapper.factory(BlobStorageUrls.class));
     jdbi.registerColumnMapper(
         ImmutableJsonObject.class,
         (rs, col, ctx) ->
@@ -891,9 +891,9 @@ ON kooptian.id = stripe_checkout_session.kooptian_id
                 }));
   }
 
-  public ImmutableList<BlobUploadDownloadUrl> getBlobUploadDownloadUrls() {
+  public ImmutableList<BlobStorageUrls> getBlobStorageUrls() {
     return jdbi.withExtension(
-        KtDao.class, (dao) -> ImmutableList.copyOf(dao.listBlobUploadDownloadUrls()));
+        KtDao.class, (dao) -> ImmutableList.copyOf(dao.listBlobStorageUrls()));
   }
 
   public ImmutableMap<Kooptian, Optional<Kubscription>> getKooptianSubscriptions() {
@@ -2487,7 +2487,7 @@ SELECT id FROM realty_revision
                           })));
     }
 
-    public void upsertBlobUploadDownloadUrl(BlobUploadDownloadUrl url) {
+    public void upsertBlobStorageUrls(BlobStorageUrls url) {
       logger.atInfo().log("storing blob URL: %s", url);
       useLock(
           () ->
