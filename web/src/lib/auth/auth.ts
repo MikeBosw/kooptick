@@ -242,11 +242,12 @@ class AuthImpl implements Auth {
       }
       this.setState({ ...this._state, loading: true })
       console.info("getting existing auth token")
-      token = await getExistingToken(auth0)
-      if (!token) {
+      const tokenMaybe = await getExistingToken(auth0)
+      if (!tokenMaybe) {
         this.signOut()
         return
       }
+      token = tokenMaybe
       console.info("getting ktg client")
       const kooptianFromAuth0 = await auth0.getUser()
       if (!kooptianFromAuth0) {
@@ -254,8 +255,19 @@ class AuthImpl implements Auth {
         return
       }
       console.info("getting kooptian id")
-      username = kooptianFromAuth0.email
-      toKooptian = (id, username) => ({ ...kooptianFromAuth0, id, username })
+      const email = kooptianFromAuth0.email
+      if (!email) {
+        this.signOut()
+        return
+      }
+      username = email
+      toKooptian = (id, username) => ({
+        ...kooptianFromAuth0,
+        email_verified: !!kooptianFromAuth0.email_verified,
+        email,
+        id,
+        username,
+      })
     }
     const { ktg } = getOrCreateKtgClient(token, (e) => {
       console.error("auth error; logging out", e)
@@ -294,7 +306,7 @@ const getLoginHandlerUrl = (hash = AUTH_HASH): string => {
     : `https://www.kooptick.com/#${hash}`
 }
 
-const getExistingToken = async (client: Auth0Client) => {
+const getExistingToken = async (client: Auth0Client): Promise<string | undefined> => {
   try {
     return await client.getTokenSilently({
       redirect_uri: getLoginHandlerUrl(),
