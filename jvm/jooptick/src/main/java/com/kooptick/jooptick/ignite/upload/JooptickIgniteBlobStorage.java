@@ -139,8 +139,8 @@ public final class JooptickIgniteBlobStorage {
       return;
     }
     logger.atInfo().log("generating blob URLs for %s", kooptian);
-    GoogleCloudStorage.PostParams set =
-        storage.generatePostParams("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
+    URL set =
+        storage.generatePutUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
     URL get =
         storage.generateGetUrl("kooptick", "kooptick-invoice-logos", kooptian.id().toString());
     ktdb.of(kooptian)
