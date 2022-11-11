@@ -118,8 +118,7 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: BlobStorage }> = ({ data:
           </Gv>
           <Gh>
             <Typography variant={"body2"}>
-              Here you can upload a logo from your {isMobile() ? "device" : "computer"} to be
-              displayed in your invoices.
+              Here you can configure the logo that your clients will see in their invoices.
             </Typography>
           </Gh>
           <Gh>
