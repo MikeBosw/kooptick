@@ -20,9 +20,9 @@ export type EntityField<T extends EntityBase> = keyof Omit<
 
 export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): EntityField<T> {
   if (k === "id" || k === "kind" || k === "meta") {
-    throw new Error(`${k} is not a regular entity field (can't be id, kind, or meta)`)
+    throw new Error(`${String(k)} is not a regular entity field (can't be id, kind, or meta)`)
   }
-  return (k as unknown) as EntityField<T>
+  return k as unknown as EntityField<T>
 }
 
 export type EntityHeaderRendering = { value: ReactNode; display: { align: "left" | "right" } }
@@ -186,14 +186,14 @@ export type EntityComparators<T extends Entity<T>, K extends keyof T = keyof T> 
 export const comparators = <T extends Entity<T>, K extends keyof T = keyof T>(
   meta: EntityMeta<T>
 ): EntityComparators<T, K> => {
-  const sortable: K[] = (meta.sort as unknown) as K[]
+  const sortable: K[] = meta.sort as unknown as K[]
   const result: { [k in K]?: (value1: T[K], value2: T[K]) => number } = {}
   sortable.forEach((k) => {
-    const field = (k as unknown) as EntityField<T>
+    const field = k as unknown as EntityField<T>
     if (!meta.fields[field].comparator) {
       return
     }
-    result[k] = (meta.fields[field].comparator as unknown) as (value1: T[K], value2: T[K]) => number
+    result[k] = meta.fields[field].comparator as unknown as (value1: T[K], value2: T[K]) => number
   })
   return result
 }
