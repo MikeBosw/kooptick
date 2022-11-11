@@ -6,6 +6,6 @@ export default interface Invoice {
   readonly deleted: boolean
   readonly name: string
   readonly date: number
-  readonly intendedStartOfBookings: Moment
-  readonly intendedEndOfBookings: Moment
+  readonly intendedStartOfBookings: Moment | null
+  readonly intendedEndOfBookings: Moment | null
 }

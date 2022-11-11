@@ -46,8 +46,8 @@ const EntitySelectByDate = <
   obscured: boolean
   verb?: string
   onCancel?: () => void
-  initStartDate?: Moment
-  initEndDate?: Moment
+  initStartDate?: Moment | null
+  initEndDate?: Moment | null
 }): ReactElement => {
   const {
     fields,

@@ -13,6 +13,7 @@ export type KooptianPrefs = {
       chargeback: boolean
       disbursement: boolean
     }
+    logoFromBlob?: boolean
     logo?: string
     batchCreation?: {
       per: "client" | "realty"

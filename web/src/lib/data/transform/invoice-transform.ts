@@ -25,8 +25,10 @@ import moment from "moment"
 
 const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
-  intendedStartOfBookings: moment(i.intended_start_of_bookings),
-  intendedEndOfBookings: moment(i.intended_end_of_bookings),
+  intendedStartOfBookings: i.intended_start_of_bookings
+    ? moment(i.intended_start_of_bookings)
+    : null,
+  intendedEndOfBookings: i.intended_end_of_bookings ? moment(i.intended_end_of_bookings) : null,
 })
 
 export const invoiceFromKtg = (
