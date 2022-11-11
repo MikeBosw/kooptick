@@ -17,7 +17,6 @@ export type Scalars = {
   _text: any
   jsonb: any
   numeric: any
-  timestamp: any
   timestamptz: any
   uuid: any
 }
@@ -923,243 +922,6 @@ export type ActivityVarianceFields = {
 /** order by variance() on columns of table "activity" */
 export type ActivityVarianceOrderBy = {
   readonly cost_cents?: InputMaybe<OrderBy>
-}
-
-/** Requests from the front-end to upload something. This would be entirely unnecessary but for the fact that we cannot specify a max file size when creating Google Cloud Storage signed URLs. As such, the exact file size must be known in advance for each upload. */
-export type BlobStorageRequest = {
-  readonly __typename?: "blob_storage_request"
-  readonly content_length: Scalars["Int"]
-  readonly file_name: Scalars["String"]
-  /** An object relationship */
-  readonly kooptian: Kooptian
-  readonly kooptian_id: Scalars["uuid"]
-  readonly purpose: Scalars["String"]
-  readonly when_created: Scalars["timestamp"]
-}
-
-/** aggregated selection of "blob_storage_request" */
-export type BlobStorageRequestAggregate = {
-  readonly __typename?: "blob_storage_request_aggregate"
-  readonly aggregate?: Maybe<BlobStorageRequestAggregateFields>
-  readonly nodes: ReadonlyArray<BlobStorageRequest>
-}
-
-/** aggregate fields of "blob_storage_request" */
-export type BlobStorageRequestAggregateFields = {
-  readonly __typename?: "blob_storage_request_aggregate_fields"
-  readonly avg?: Maybe<BlobStorageRequestAvgFields>
-  readonly count: Scalars["Int"]
-  readonly max?: Maybe<BlobStorageRequestMaxFields>
-  readonly min?: Maybe<BlobStorageRequestMinFields>
-  readonly stddev?: Maybe<BlobStorageRequestStddevFields>
-  readonly stddev_pop?: Maybe<BlobStorageRequestStddevPopFields>
-  readonly stddev_samp?: Maybe<BlobStorageRequestStddevSampFields>
-  readonly sum?: Maybe<BlobStorageRequestSumFields>
-  readonly var_pop?: Maybe<BlobStorageRequestVarPopFields>
-  readonly var_samp?: Maybe<BlobStorageRequestVarSampFields>
-  readonly variance?: Maybe<BlobStorageRequestVarianceFields>
-}
-
-/** aggregate fields of "blob_storage_request" */
-export type BlobStorageRequestAggregateFieldsCountArgs = {
-  columns?: InputMaybe<ReadonlyArray<BlobStorageRequestSelectColumn>>
-  distinct?: InputMaybe<Scalars["Boolean"]>
-}
-
-/** aggregate avg on columns */
-export type BlobStorageRequestAvgFields = {
-  readonly __typename?: "blob_storage_request_avg_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
-}
-
-/** Boolean expression to filter rows from the table "blob_storage_request". All fields are combined with a logical 'AND'. */
-export type BlobStorageRequestBoolExp = {
-  readonly _and?: InputMaybe<ReadonlyArray<BlobStorageRequestBoolExp>>
-  readonly _not?: InputMaybe<BlobStorageRequestBoolExp>
-  readonly _or?: InputMaybe<ReadonlyArray<BlobStorageRequestBoolExp>>
-  readonly content_length?: InputMaybe<IntComparisonExp>
-  readonly file_name?: InputMaybe<StringComparisonExp>
-  readonly kooptian?: InputMaybe<KooptianBoolExp>
-  readonly kooptian_id?: InputMaybe<UuidComparisonExp>
-  readonly purpose?: InputMaybe<StringComparisonExp>
-  readonly when_created?: InputMaybe<TimestampComparisonExp>
-}
-
-/** unique or primary key constraints on table "blob_storage_request" */
-export enum BlobStorageRequestConstraint {
-  /** unique or primary key constraint on columns "purpose", "kooptian_id" */
-  BlobStorageRequestPkey = "blob_storage_request_pkey",
-}
-
-/** input type for incrementing numeric columns in table "blob_storage_request" */
-export type BlobStorageRequestIncInput = {
-  readonly content_length?: InputMaybe<Scalars["Int"]>
-}
-
-/** input type for inserting data into table "blob_storage_request" */
-export type BlobStorageRequestInsertInput = {
-  readonly content_length?: InputMaybe<Scalars["Int"]>
-  readonly file_name?: InputMaybe<Scalars["String"]>
-  readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
-  readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
-  readonly purpose?: InputMaybe<Scalars["String"]>
-  readonly when_created?: InputMaybe<Scalars["timestamp"]>
-}
-
-/** aggregate max on columns */
-export type BlobStorageRequestMaxFields = {
-  readonly __typename?: "blob_storage_request_max_fields"
-  readonly content_length?: Maybe<Scalars["Int"]>
-  readonly file_name?: Maybe<Scalars["String"]>
-  readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly purpose?: Maybe<Scalars["String"]>
-  readonly when_created?: Maybe<Scalars["timestamp"]>
-}
-
-/** aggregate min on columns */
-export type BlobStorageRequestMinFields = {
-  readonly __typename?: "blob_storage_request_min_fields"
-  readonly content_length?: Maybe<Scalars["Int"]>
-  readonly file_name?: Maybe<Scalars["String"]>
-  readonly kooptian_id?: Maybe<Scalars["uuid"]>
-  readonly purpose?: Maybe<Scalars["String"]>
-  readonly when_created?: Maybe<Scalars["timestamp"]>
-}
-
-/** response of any mutation on the table "blob_storage_request" */
-export type BlobStorageRequestMutationResponse = {
-  readonly __typename?: "blob_storage_request_mutation_response"
-  /** number of rows affected by the mutation */
-  readonly affected_rows: Scalars["Int"]
-  /** data from the rows affected by the mutation */
-  readonly returning: ReadonlyArray<BlobStorageRequest>
-}
-
-/** on_conflict condition type for table "blob_storage_request" */
-export type BlobStorageRequestOnConflict = {
-  readonly constraint: BlobStorageRequestConstraint
-  readonly update_columns?: ReadonlyArray<BlobStorageRequestUpdateColumn>
-  readonly where?: InputMaybe<BlobStorageRequestBoolExp>
-}
-
-/** Ordering options when selecting data from "blob_storage_request". */
-export type BlobStorageRequestOrderBy = {
-  readonly content_length?: InputMaybe<OrderBy>
-  readonly file_name?: InputMaybe<OrderBy>
-  readonly kooptian?: InputMaybe<KooptianOrderBy>
-  readonly kooptian_id?: InputMaybe<OrderBy>
-  readonly purpose?: InputMaybe<OrderBy>
-  readonly when_created?: InputMaybe<OrderBy>
-}
-
-/** primary key columns input for table: blob_storage_request */
-export type BlobStorageRequestPkColumnsInput = {
-  readonly kooptian_id: Scalars["uuid"]
-  readonly purpose: Scalars["String"]
-}
-
-/** select columns of table "blob_storage_request" */
-export enum BlobStorageRequestSelectColumn {
-  /** column name */
-  ContentLength = "content_length",
-  /** column name */
-  FileName = "file_name",
-  /** column name */
-  KooptianId = "kooptian_id",
-  /** column name */
-  Purpose = "purpose",
-  /** column name */
-  WhenCreated = "when_created",
-}
-
-/** input type for updating data in table "blob_storage_request" */
-export type BlobStorageRequestSetInput = {
-  readonly content_length?: InputMaybe<Scalars["Int"]>
-  readonly file_name?: InputMaybe<Scalars["String"]>
-  readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
-  readonly purpose?: InputMaybe<Scalars["String"]>
-  readonly when_created?: InputMaybe<Scalars["timestamp"]>
-}
-
-/** aggregate stddev on columns */
-export type BlobStorageRequestStddevFields = {
-  readonly __typename?: "blob_storage_request_stddev_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate stddev_pop on columns */
-export type BlobStorageRequestStddevPopFields = {
-  readonly __typename?: "blob_storage_request_stddev_pop_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate stddev_samp on columns */
-export type BlobStorageRequestStddevSampFields = {
-  readonly __typename?: "blob_storage_request_stddev_samp_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
-}
-
-/** Streaming cursor of the table "blob_storage_request" */
-export type BlobStorageRequestStreamCursorInput = {
-  /** Stream column input with initial value */
-  readonly initial_value: BlobStorageRequestStreamCursorValueInput
-  /** cursor ordering */
-  readonly ordering?: InputMaybe<CursorOrdering>
-}
-
-/** Initial value of the column from where the streaming should start */
-export type BlobStorageRequestStreamCursorValueInput = {
-  readonly content_length?: InputMaybe<Scalars["Int"]>
-  readonly file_name?: InputMaybe<Scalars["String"]>
-  readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
-  readonly purpose?: InputMaybe<Scalars["String"]>
-  readonly when_created?: InputMaybe<Scalars["timestamp"]>
-}
-
-/** aggregate sum on columns */
-export type BlobStorageRequestSumFields = {
-  readonly __typename?: "blob_storage_request_sum_fields"
-  readonly content_length?: Maybe<Scalars["Int"]>
-}
-
-/** update columns of table "blob_storage_request" */
-export enum BlobStorageRequestUpdateColumn {
-  /** column name */
-  ContentLength = "content_length",
-  /** column name */
-  FileName = "file_name",
-  /** column name */
-  KooptianId = "kooptian_id",
-  /** column name */
-  Purpose = "purpose",
-  /** column name */
-  WhenCreated = "when_created",
-}
-
-export type BlobStorageRequestUpdates = {
-  /** increments the numeric columns with given value of the filtered values */
-  readonly _inc?: InputMaybe<BlobStorageRequestIncInput>
-  /** sets the columns of the filtered rows to the given values */
-  readonly _set?: InputMaybe<BlobStorageRequestSetInput>
-  readonly where: BlobStorageRequestBoolExp
-}
-
-/** aggregate var_pop on columns */
-export type BlobStorageRequestVarPopFields = {
-  readonly __typename?: "blob_storage_request_var_pop_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate var_samp on columns */
-export type BlobStorageRequestVarSampFields = {
-  readonly __typename?: "blob_storage_request_var_samp_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
-}
-
-/** aggregate variance on columns */
-export type BlobStorageRequestVarianceFields = {
-  readonly __typename?: "blob_storage_request_variance_fields"
-  readonly content_length?: Maybe<Scalars["Float"]>
 }
 
 /** URLs that Kooptians can use to upload images (or other files) and subsequently download them */
@@ -13962,10 +13724,6 @@ export type MutationRoot = {
   readonly delete_activity_revision?: Maybe<ActivityRevisionMutationResponse>
   /** delete single row from the table: "activity_revision" */
   readonly delete_activity_revision_by_pk?: Maybe<ActivityRevision>
-  /** delete data from the table: "blob_storage_request" */
-  readonly delete_blob_storage_request?: Maybe<BlobStorageRequestMutationResponse>
-  /** delete single row from the table: "blob_storage_request" */
-  readonly delete_blob_storage_request_by_pk?: Maybe<BlobStorageRequest>
   /** delete data from the table: "blob_upload_download_url" */
   readonly delete_blob_upload_download_url?: Maybe<BlobUploadDownloadUrlMutationResponse>
   /** delete single row from the table: "blob_upload_download_url" */
@@ -14144,10 +13902,6 @@ export type MutationRoot = {
   readonly insert_activity_revision?: Maybe<ActivityRevisionMutationResponse>
   /** insert a single row into the table: "activity_revision" */
   readonly insert_activity_revision_one?: Maybe<ActivityRevision>
-  /** insert data into the table: "blob_storage_request" */
-  readonly insert_blob_storage_request?: Maybe<BlobStorageRequestMutationResponse>
-  /** insert a single row into the table: "blob_storage_request" */
-  readonly insert_blob_storage_request_one?: Maybe<BlobStorageRequest>
   /** insert data into the table: "blob_upload_download_url" */
   readonly insert_blob_upload_download_url?: Maybe<BlobUploadDownloadUrlMutationResponse>
   /** insert a single row into the table: "blob_upload_download_url" */
@@ -14333,14 +14087,6 @@ export type MutationRoot = {
   /** update multiples rows of table: "activity_revision" */
   readonly update_activity_revision_many?: Maybe<
     ReadonlyArray<Maybe<ActivityRevisionMutationResponse>>
-  >
-  /** update data of the table: "blob_storage_request" */
-  readonly update_blob_storage_request?: Maybe<BlobStorageRequestMutationResponse>
-  /** update single row of the table: "blob_storage_request" */
-  readonly update_blob_storage_request_by_pk?: Maybe<BlobStorageRequest>
-  /** update multiples rows of table: "blob_storage_request" */
-  readonly update_blob_storage_request_many?: Maybe<
-    ReadonlyArray<Maybe<BlobStorageRequestMutationResponse>>
   >
   /** update data of the table: "blob_upload_download_url" */
   readonly update_blob_upload_download_url?: Maybe<BlobUploadDownloadUrlMutationResponse>
@@ -14677,17 +14423,6 @@ export type MutationRootDeleteActivityRevisionArgs = {
 export type MutationRootDeleteActivityRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
-}
-
-/** mutation root */
-export type MutationRootDeleteBlobStorageRequestArgs = {
-  where: BlobStorageRequestBoolExp
-}
-
-/** mutation root */
-export type MutationRootDeleteBlobStorageRequestByPkArgs = {
-  kooptian_id: Scalars["uuid"]
-  purpose: Scalars["String"]
 }
 
 /** mutation root */
@@ -15155,18 +14890,6 @@ export type MutationRootInsertActivityRevisionArgs = {
 export type MutationRootInsertActivityRevisionOneArgs = {
   object: ActivityRevisionInsertInput
   on_conflict?: InputMaybe<ActivityRevisionOnConflict>
-}
-
-/** mutation root */
-export type MutationRootInsertBlobStorageRequestArgs = {
-  objects: ReadonlyArray<BlobStorageRequestInsertInput>
-  on_conflict?: InputMaybe<BlobStorageRequestOnConflict>
-}
-
-/** mutation root */
-export type MutationRootInsertBlobStorageRequestOneArgs = {
-  object: BlobStorageRequestInsertInput
-  on_conflict?: InputMaybe<BlobStorageRequestOnConflict>
 }
 
 /** mutation root */
@@ -15719,25 +15442,6 @@ export type MutationRootUpdateActivityRevisionByPkArgs = {
 /** mutation root */
 export type MutationRootUpdateActivityRevisionManyArgs = {
   updates: ReadonlyArray<ActivityRevisionUpdates>
-}
-
-/** mutation root */
-export type MutationRootUpdateBlobStorageRequestArgs = {
-  _inc?: InputMaybe<BlobStorageRequestIncInput>
-  _set?: InputMaybe<BlobStorageRequestSetInput>
-  where: BlobStorageRequestBoolExp
-}
-
-/** mutation root */
-export type MutationRootUpdateBlobStorageRequestByPkArgs = {
-  _inc?: InputMaybe<BlobStorageRequestIncInput>
-  _set?: InputMaybe<BlobStorageRequestSetInput>
-  pk_columns: BlobStorageRequestPkColumnsInput
-}
-
-/** mutation root */
-export type MutationRootUpdateBlobStorageRequestManyArgs = {
-  updates: ReadonlyArray<BlobStorageRequestUpdates>
 }
 
 /** mutation root */
@@ -16962,12 +16666,6 @@ export type QueryRoot = {
   readonly activity_revision_aggregate: ActivityRevisionAggregate
   /** fetch data from the table: "activity_revision" using primary key columns */
   readonly activity_revision_by_pk?: Maybe<ActivityRevision>
-  /** fetch data from the table: "blob_storage_request" */
-  readonly blob_storage_request: ReadonlyArray<BlobStorageRequest>
-  /** fetch aggregated fields from the table: "blob_storage_request" */
-  readonly blob_storage_request_aggregate: BlobStorageRequestAggregate
-  /** fetch data from the table: "blob_storage_request" using primary key columns */
-  readonly blob_storage_request_by_pk?: Maybe<BlobStorageRequest>
   /** fetch data from the table: "blob_upload_download_url" */
   readonly blob_upload_download_url: ReadonlyArray<BlobUploadDownloadUrl>
   /** fetch aggregated fields from the table: "blob_upload_download_url" */
@@ -17265,27 +16963,6 @@ export type QueryRootActivityRevisionAggregateArgs = {
 export type QueryRootActivityRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
-}
-
-export type QueryRootBlobStorageRequestArgs = {
-  distinct_on?: InputMaybe<ReadonlyArray<BlobStorageRequestSelectColumn>>
-  limit?: InputMaybe<Scalars["Int"]>
-  offset?: InputMaybe<Scalars["Int"]>
-  order_by?: InputMaybe<ReadonlyArray<BlobStorageRequestOrderBy>>
-  where?: InputMaybe<BlobStorageRequestBoolExp>
-}
-
-export type QueryRootBlobStorageRequestAggregateArgs = {
-  distinct_on?: InputMaybe<ReadonlyArray<BlobStorageRequestSelectColumn>>
-  limit?: InputMaybe<Scalars["Int"]>
-  offset?: InputMaybe<Scalars["Int"]>
-  order_by?: InputMaybe<ReadonlyArray<BlobStorageRequestOrderBy>>
-  where?: InputMaybe<BlobStorageRequestBoolExp>
-}
-
-export type QueryRootBlobStorageRequestByPkArgs = {
-  kooptian_id: Scalars["uuid"]
-  purpose: Scalars["String"]
 }
 
 export type QueryRootBlobUploadDownloadUrlArgs = {
@@ -19780,14 +19457,6 @@ export type SubscriptionRoot = {
   readonly activity_revision_stream: ReadonlyArray<ActivityRevision>
   /** fetch data from the table in a streaming manner : "activity" */
   readonly activity_stream: ReadonlyArray<Activity>
-  /** fetch data from the table: "blob_storage_request" */
-  readonly blob_storage_request: ReadonlyArray<BlobStorageRequest>
-  /** fetch aggregated fields from the table: "blob_storage_request" */
-  readonly blob_storage_request_aggregate: BlobStorageRequestAggregate
-  /** fetch data from the table: "blob_storage_request" using primary key columns */
-  readonly blob_storage_request_by_pk?: Maybe<BlobStorageRequest>
-  /** fetch data from the table in a streaming manner : "blob_storage_request" */
-  readonly blob_storage_request_stream: ReadonlyArray<BlobStorageRequest>
   /** fetch data from the table: "blob_upload_download_url" */
   readonly blob_upload_download_url: ReadonlyArray<BlobUploadDownloadUrl>
   /** fetch aggregated fields from the table: "blob_upload_download_url" */
@@ -20183,33 +19852,6 @@ export type SubscriptionRootActivityStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<InputMaybe<ActivityStreamCursorInput>>
   where?: InputMaybe<ActivityBoolExp>
-}
-
-export type SubscriptionRootBlobStorageRequestArgs = {
-  distinct_on?: InputMaybe<ReadonlyArray<BlobStorageRequestSelectColumn>>
-  limit?: InputMaybe<Scalars["Int"]>
-  offset?: InputMaybe<Scalars["Int"]>
-  order_by?: InputMaybe<ReadonlyArray<BlobStorageRequestOrderBy>>
-  where?: InputMaybe<BlobStorageRequestBoolExp>
-}
-
-export type SubscriptionRootBlobStorageRequestAggregateArgs = {
-  distinct_on?: InputMaybe<ReadonlyArray<BlobStorageRequestSelectColumn>>
-  limit?: InputMaybe<Scalars["Int"]>
-  offset?: InputMaybe<Scalars["Int"]>
-  order_by?: InputMaybe<ReadonlyArray<BlobStorageRequestOrderBy>>
-  where?: InputMaybe<BlobStorageRequestBoolExp>
-}
-
-export type SubscriptionRootBlobStorageRequestByPkArgs = {
-  kooptian_id: Scalars["uuid"]
-  purpose: Scalars["String"]
-}
-
-export type SubscriptionRootBlobStorageRequestStreamArgs = {
-  batch_size: Scalars["Int"]
-  cursor: ReadonlyArray<InputMaybe<BlobStorageRequestStreamCursorInput>>
-  where?: InputMaybe<BlobStorageRequestBoolExp>
 }
 
 export type SubscriptionRootBlobUploadDownloadUrlArgs = {
@@ -21561,19 +21203,6 @@ export type TimeZoneVarianceFields = {
   readonly __typename?: "time_zone_variance_fields"
   readonly latitude?: Maybe<Scalars["Float"]>
   readonly longitude?: Maybe<Scalars["Float"]>
-}
-
-/** Boolean expression to compare columns of type "timestamp". All fields are combined with logical 'AND'. */
-export type TimestampComparisonExp = {
-  readonly _eq?: InputMaybe<Scalars["timestamp"]>
-  readonly _gt?: InputMaybe<Scalars["timestamp"]>
-  readonly _gte?: InputMaybe<Scalars["timestamp"]>
-  readonly _in?: InputMaybe<ReadonlyArray<Scalars["timestamp"]>>
-  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
-  readonly _lt?: InputMaybe<Scalars["timestamp"]>
-  readonly _lte?: InputMaybe<Scalars["timestamp"]>
-  readonly _neq?: InputMaybe<Scalars["timestamp"]>
-  readonly _nin?: InputMaybe<ReadonlyArray<Scalars["timestamp"]>>
 }
 
 /** Boolean expression to compare columns of type "timestamptz". All fields are combined with logical 'AND'. */
