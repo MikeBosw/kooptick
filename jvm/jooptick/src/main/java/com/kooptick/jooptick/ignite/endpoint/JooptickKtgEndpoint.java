@@ -15,7 +15,7 @@ import spark.Response;
 
 abstract class JooptickKtgEndpoint implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
-  private final Class<? extends KtgTriggeredEvent> requestType;
+  private final Class<? extends KtgEvent> requestType;
   private final Deps deps;
 
   @Singleton
@@ -30,7 +30,7 @@ abstract class JooptickKtgEndpoint implements Endpoint {
     }
   }
 
-  JooptickKtgEndpoint(Deps deps, Class<? extends KtgTriggeredEvent> requestType) {
+  JooptickKtgEndpoint(Deps deps, Class<? extends KtgEvent> requestType) {
     this.deps = deps;
     this.requestType = requestType;
   }
@@ -47,7 +47,7 @@ abstract class JooptickKtgEndpoint implements Endpoint {
 
   @POST
   public final String onRequest(Request request) {
-    KtgTriggeredEvent event = deps.gson.fromJson(request.body(), requestType);
+    KtgEvent event = deps.gson.fromJson(request.body(), requestType);
     logger.atInfo().log("received event %s", event);
     deps.service.onKtgEvent(event);
     return "";

@@ -37,7 +37,7 @@ public final class JooptickIgniteService {
     rateLimitStripe = RateLimiter.create(25);
   }
 
-  public void onKtgEvent(KtgTriggeredEvent event) {
+  public void onKtgEvent(KtgEvent event) {
     switch (event) {
       case KtgKooptianInserted kc -> onNewKooptian(kc.username());
       case KtgStripeEventInserted se -> onNewStripeEvent(se.event());
