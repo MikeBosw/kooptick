@@ -111,13 +111,18 @@ export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
     return { loading: false, error: NOT_SIGNED_IN }
   }
   const [subscribed, setSubscribed] = useState(false)
-  const { data: info, error, loading, subscribeToMore } = useQuery<
-    InitBookingValuationsQuery,
-    InitBookingValuationsQueryVariables
-  >(INIT_BOOKING_VALUATIONS, {
-    variables: { username: kooptian.username },
-    fetchPolicy: "cache-first",
-  })
+  const {
+    data: info,
+    error,
+    loading,
+    subscribeToMore,
+  } = useQuery<InitBookingValuationsQuery, InitBookingValuationsQueryVariables>(
+    INIT_BOOKING_VALUATIONS,
+    {
+      variables: { username: kooptian.username },
+      fetchPolicy: "cache-first",
+    }
+  )
   useEffect(() => {
     if (subscribed) {
       return

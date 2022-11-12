@@ -1,15 +1,21 @@
 import { gql } from "@apollo/client"
 import { NamedKtgResult } from "../ktg/ktg"
-import { useStream } from "./data-ops"
+import { useStream, useUpdate } from "./data-ops"
 import {
   InitCheckoutSessionQuery,
   InitKubscriptionQuery,
   InitKubscriptionTiersQuery,
   KooptianSubscription,
   StripeCheckoutSession,
+  UpsertKubscriptionMutation,
 } from "../../generated/graphql"
 import Arrays from "../arrays"
-import { plansFromKtg, KubscriptionPlans } from "./transform/kubscription-transform"
+import {
+  KubscriptionPlans,
+  KubscriptionTier,
+  plansFromKtg,
+} from "./transform/kubscription-transform"
+import { toSentenceCase } from "../text/text"
 
 Arrays.extend()
 
@@ -61,37 +67,20 @@ const STREAM_CHECKOUT_SESSION = gql`
   }
 `
 
-export type Kubscription = Omit<
-  KooptianSubscription,
-  "kooptian" | "kooptian_id" | "last_stripe_subscription_item_id" | "__typename"
->
-
-export const useKubscription = (): NamedKtgResult<Kubscription | null> => {
-  return useStream<InitKubscriptionQuery, Kubscription | null>(
-    "kubscription",
-    INIT_KUBSCRIPTION,
-    STREAM_KUBSCRIPTION,
-    (data) => {
-      return data.kooptian_subscription.first() || null
+const UPSERT_KUBSCRIPTION = gql`
+  mutation UpsertKubscription($kooptian_id: uuid!, $value: String!) {
+    insert_kooptian_subscription_one(
+      on_conflict: {
+        constraint: kooptian_subscription_pkey
+        update_columns: [tier_preferred]
+        where: { kooptian: { id: { _eq: $kooptian_id } } }
+      }
+      object: { tier_preferred: $value, kooptian_id: $kooptian_id }
+    ) {
+      tier_preferred
     }
-  )
-}
-
-export type CheckoutSession = Omit<
-  StripeCheckoutSession,
-  "kooptian" | "kooptian_id" | "stripe_id" | "__typename"
->
-
-export const useCheckoutSession = (): NamedKtgResult<CheckoutSession | null> => {
-  return useStream<InitCheckoutSessionQuery, CheckoutSession | null>(
-    "Stripe checkout session",
-    INIT_CHECKOUT_SESSION,
-    STREAM_CHECKOUT_SESSION,
-    (data) => {
-      return data.stripe_checkout_session.first() || null
-    }
-  )
-}
+  }
+`
 
 const INIT_KUBSCRIPTION_TIERS = gql`
   query InitKubscriptionTiers {
@@ -115,6 +104,49 @@ const STREAM_KUBSCRIPTION_TIERS = gql`
   }
 `
 
+export type Kubscription = Omit<
+  KooptianSubscription,
+  "kooptian" | "kooptian_id" | "last_stripe_subscription_item_id" | "__typename"
+> & { tier_preferred: KubscriptionTier }
+
+const kubscriptionTierFromDb = (tierPreferred: string) =>
+  tierPreferred.toLowerCase().trim() === "starter" ? "starter" : "pro"
+
+export const useKubscription = (): NamedKtgResult<Kubscription | null> => {
+  return useStream<InitKubscriptionQuery, Kubscription | null>(
+    "kubscription",
+    INIT_KUBSCRIPTION,
+    STREAM_KUBSCRIPTION,
+    (data) => {
+      const kubscription = data.kooptian_subscription.first()
+      if (!kubscription) {
+        return null
+      }
+      const tierPreferred = kubscription.tier_preferred
+      return {
+        ...kubscription,
+        tier_preferred: kubscriptionTierFromDb(tierPreferred),
+      }
+    }
+  )
+}
+
+export type CheckoutSession = Omit<
+  StripeCheckoutSession,
+  "kooptian" | "kooptian_id" | "stripe_id" | "__typename"
+>
+
+export const useCheckoutSession = (): NamedKtgResult<CheckoutSession | null> => {
+  return useStream<InitCheckoutSessionQuery, CheckoutSession | null>(
+    "Stripe checkout session",
+    INIT_CHECKOUT_SESSION,
+    STREAM_CHECKOUT_SESSION,
+    (data) => {
+      return data.stripe_checkout_session.first() || null
+    }
+  )
+}
+
 export const useKubscriptionPlans = (): NamedKtgResult<KubscriptionPlans> => {
   return useStream<InitKubscriptionTiersQuery, KubscriptionPlans>(
     "kubscription tiers",
@@ -122,6 +154,27 @@ export const useKubscriptionPlans = (): NamedKtgResult<KubscriptionPlans> => {
     STREAM_KUBSCRIPTION_TIERS,
     (data) => {
       return plansFromKtg(data.kubscription_tier)
-    }
+    },
+    "no-username"
   )
+}
+
+export const useUpsertKubscriptionTier = (): ((
+  value: KubscriptionTier
+) => Promise<KubscriptionTier>) => {
+  const update = useUpdate<string, UpsertKubscriptionMutation>(
+    "upsert kubscription",
+    UPSERT_KUBSCRIPTION,
+    ({ value }) => ({
+      __typename: "mutation_root",
+      insert_kooptian_subscription_one: {
+        __typename: "kooptian_subscription",
+        tier_preferred: value,
+      },
+    }),
+    { kooptian_id: true, username: false }
+  )
+  return (tier) => {
+    return update(toSentenceCase(tier)).then(kubscriptionTierFromDb)
+  }
 }

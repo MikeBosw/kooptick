@@ -37,7 +37,14 @@ export const useStreamLazy = <
     transform: (data: InitQuery, kooptian: Kooptian) => T,
     variables?: Omit<V, "username">
   ): LazyResult<T> => {
-  return useStreamImpl(name, init, stream, transform, { lazy: true }, variables)
+  return useStreamImpl(
+    name,
+    init,
+    stream,
+    transform,
+    { lazy: true, omitUsername: false },
+    variables
+  )
 }
 
 export const useStream = <
@@ -49,9 +56,16 @@ export const useStream = <
     init: TypedDocumentNode<InitQuery, V>,
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
     transform: (data: InitQuery, kooptian: Kooptian) => T,
-    variables?: Omit<V, "username">
+    variables?: Omit<V, "username"> | "no-username"
   ): NamedKtgResult<T> => {
-  const { result } = useStreamImpl(name, init, stream, transform, { lazy: false }, variables)
+  const { result } = useStreamImpl(
+    name,
+    init,
+    stream,
+    transform,
+    { lazy: false, omitUsername: variables === "no-username" },
+    variables === "no-username" ? undefined : variables
+  )
   return result
 }
 
@@ -64,7 +78,7 @@ const useStreamImpl = <
     init: TypedDocumentNode<InitQuery, V>,
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
     transform: (data: InitQuery, kooptian: Kooptian) => T,
-    options: { lazy: boolean },
+    options: { lazy: boolean; omitUsername: boolean },
     variables?: Omit<V, "username">
   ): LazyResult<T> => {
   if (!process.browser) {
@@ -83,20 +97,23 @@ const useStreamImpl = <
   const [recentInfo, setRecentInfo] = useState<InitQuery>()
   const [subscribed, setSubscribed] = useState(false)
   const { username } = kooptian
-  const variablesToUse = ({ username, ...variables } as unknown) as V & { username: string }
+  type VariablesWithUsername = V & { username?: string }
+  const variablesToUse = options.omitUsername
+    ? (variables as VariablesWithUsername)
+    : ({ username, ...variables } as unknown as VariablesWithUsername)
   let queryResult: Pick<
     LazyQueryResult<InitQuery, V>,
     "data" | "error" | "loading" | "subscribeToMore"
   >
-  let fetch: (options?: QueryLazyOptions<V & { username: string }>) => void
+  let fetch: (options?: QueryLazyOptions<VariablesWithUsername>) => void
   if (!options.lazy) {
-    queryResult = useQuery<InitQuery, V & { username: string }>(init, {
+    queryResult = useQuery<InitQuery, VariablesWithUsername>(init, {
       variables: variablesToUse,
       fetchPolicy: "cache-first",
     })
     fetch = () => console.log("fetch called imperatively for non-lazy stream, this is a bug")
   } else {
-    const [fetchData, queryResultLazy] = useLazyQuery<InitQuery, V & { username: string }>(init, {
+    const [fetchData, queryResultLazy] = useLazyQuery<InitQuery, VariablesWithUsername>(init, {
       variables: variablesToUse,
       fetchPolicy: "cache-first",
     })
@@ -134,7 +151,7 @@ const useStreamImpl = <
       })
     }
     console.log(`subscribing to ${name} stream`)
-    subscribeToMore<SubscriptionFor<InitQuery>, V & { username: string }>({
+    subscribeToMore<SubscriptionFor<InitQuery>, VariablesWithUsername>({
       document: stream,
       variables: variablesToUse,
       updateQuery: (previousQueryResult, { subscriptionData }) => {
@@ -203,7 +220,7 @@ export const useUpdate = <T, Update>(
   name: string,
   update: TypedDocumentNode<Update, UpdateVars<T>>,
   optimisticResponse: (vars: UpdateVars<T>) => Update,
-  variablesToUse?: { [k in keyof Omit<UpdateVars<T>, "value">]: boolean }
+  variablesToUse: { [k in keyof Omit<UpdateVars<T>, "value">]: boolean }
 ): ((value: T) => Promise<T>) => {
   const { kooptian } = useAuth()
   const [doUpdate] = useMutation<Update, UpdateVars<T>>(update, {

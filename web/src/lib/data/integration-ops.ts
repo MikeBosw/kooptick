@@ -229,12 +229,20 @@ export const useHeavyImportStream = (): KtgResult<HeavyImportOrNot> => {
   if (!kooptian) {
     return { loading: false, error: NOT_SIGNED_IN }
   }
-  const { data: importData, error: importError, loading: importLoading } = useSubscription<
-    StreamImportStateHeavySubscription
-  >(STREAM_IMPORT_STATE_HEAVY, { variables: { username: kooptian.username } })
-  const { data: bookingData, error: bookingError, loading: bookingLoading } = useSubscription<
-    StreamBookingCountSubscription
-  >(STREAM_BOOKING_COUNT, { variables: { username: kooptian.username } })
+  const {
+    data: importData,
+    error: importError,
+    loading: importLoading,
+  } = useSubscription<StreamImportStateHeavySubscription>(STREAM_IMPORT_STATE_HEAVY, {
+    variables: { username: kooptian.username },
+  })
+  const {
+    data: bookingData,
+    error: bookingError,
+    loading: bookingLoading,
+  } = useSubscription<StreamBookingCountSubscription>(STREAM_BOOKING_COUNT, {
+    variables: { username: kooptian.username },
+  })
   const loading = importLoading || bookingLoading
   const error = importError || bookingError
   if (cached && loading) {

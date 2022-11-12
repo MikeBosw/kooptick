@@ -42,6 +42,12 @@ export class Alerter {
   }
 
   tellAdmin(key: string, message: string, error?: Error): void {
+    console.error(
+      `would notify admin: kooptian=${
+        this.getKooptian()?.username || "[guest]"
+      }, key=${key}, msg=${message}`,
+      error
+    )
     if (this.adminAlertById.has(key)) {
       return
     }
@@ -50,12 +56,6 @@ export class Alerter {
       severity: "error",
       timestamp: new Date().getTime(),
     })
-    console.error(
-      `would notify admin: kooptian=${
-        this.getKooptian()?.username || "[guest]"
-      }, key=${key}, msg=${message}`,
-      error
-    )
   }
 
   clearAlert(alert: Alert): void {

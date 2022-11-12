@@ -1,9 +1,10 @@
 import { makeStyles } from "@material-ui/core/styles"
 import {
+  Divider,
   Fade,
   FormControlLabel,
   FormHelperText,
-  Link,
+  LinearProgress,
   Radio,
   RadioGroup,
   Theme,
@@ -23,11 +24,21 @@ import {
   useCheckoutSession,
   useKubscription,
   useKubscriptionPlans,
+  useUpsertKubscriptionTier,
 } from "../../lib/data/kubscription-ops"
 import { useRealtyCount } from "../../lib/data/realty-ops"
 import { toSentenceCase } from "../../lib/text/text"
 import { KubscriptionPlan, KubscriptionTier } from "../../lib/data/transform/kubscription-transform"
 import moment from "moment"
+import { useAlerts } from "../../lib/alerts/alerts-context"
+import { useRouter } from "next/router"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
+import { be } from "../../lib/nulls"
+
+const STRIPE_CUSTOMER_PORTAL_URL = be(
+  process.env.NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL_URL,
+  "no Stripe customer portal URL specified at build-time"
+)
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -38,11 +49,33 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.primary.main,
     fontWeight: "bold",
   },
+  priceEstimateWorse: {
+    color: theme.palette.secondary.main,
+    fontWeight: "bold",
+  },
   fixedSizeButton: {},
   note: {
     color: theme.palette.text.secondary,
   },
+  divider: {
+    height: "4px",
+  },
 }))
+
+type Situation =
+  | "noPlanSelectedYet"
+  | "justAfterPlanSelection"
+  | "touring"
+  | "mustSubscribe"
+  | "inGoodStanding"
+  | "subscriptionLapsed"
+
+type ComponentWithSituation = React.FunctionComponent<{
+  situation: Situation
+  setSituation: (s: Situation) => void
+  planJustSelected?: KubscriptionPlan
+  setPlanJustSelected: (s: KubscriptionPlan) => void
+}>
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & { children?: React.ReactElement },
@@ -89,9 +122,7 @@ const Insist: React.FunctionComponent<{
   )
 }
 
-type Situation = "noPlanSelectedYet" | "justAfterPlanSelection" | "showCheckout"
-
-const desc = (selection: KubscriptionPlan | "explore"): string => {
+const description = (selection: KubscriptionPlan | "explore"): string => {
   if (selection === "explore") {
     return "Explore the application today and decide tomorrow"
   }
@@ -103,7 +134,13 @@ const desc = (selection: KubscriptionPlan | "explore"): string => {
   )
 }
 
-const computeEstimate = (plan: KubscriptionPlan, realties: number): number => {
+const computeEstimateCents = (
+  plan: KubscriptionPlan | undefined,
+  realties: number | undefined
+): number => {
+  if (plan === undefined || realties === undefined) {
+    return 10000
+  }
   const flatFeeCents = plan.flat_rate_cents
   const perRealtyCents = plan.cents_per_additional
   const included = plan.realties_included
@@ -155,18 +192,19 @@ const NoDecisionYet: ComponentWithSituation = ({
 
   const open = !loadingKubscription && !kubscription && !kubscriptionError
   const tipPlan = plans === undefined || preference === undefined ? undefined : plans[preference]
-  const tipEstimate =
-    ((!!tipPlan && realtyCount !== undefined && computeEstimate(tipPlan, realtyCount)) || 10000) /
-    100
+  const tipEstimate = computeEstimateCents(tipPlan, realtyCount) / 100
+  const estimateStarter = computeEstimateCents(plans && plans["starter"], realtyCount)
+  const estimatePro = computeEstimateCents(plans && plans["pro"], realtyCount)
+  const costEffectiveTier: KubscriptionTier = estimateStarter > estimatePro ? "pro" : "starter"
   const ok: ButtonSpec = {
     title: "Next",
     action: () => setSituation("justAfterPlanSelection"),
     enabled: !!preference,
   }
   return (
-    <Insist open title={"Kooptick: Free 14-Day Trial"}>
+    <Insist open={open} title={"Kooptick: Free 14-Day Trial"}>
       <Gv spacious>
-        <Typography>Select a plan to see which one works best.</Typography>
+        <Typography>Select each plan to see which one would be the more cost-effective.</Typography>
         <span>
           <Typography className={classes.note}>Free to try out. Cancel anytime.</Typography>
         </span>
@@ -183,9 +221,10 @@ const NoDecisionYet: ComponentWithSituation = ({
                       setShowTip1(true)
                     }}
                     checked={preference === p}
+                    color={p === costEffectiveTier ? "primary" : "secondary"}
                   />
                 }
-                label={!!plans && desc(plans[p])}
+                label={!!plans && description(plans[p])}
               />
             ))}
           </RadioGroup>
@@ -197,9 +236,15 @@ const NoDecisionYet: ComponentWithSituation = ({
             ) : (
               <Typography>
                 {`With ${realtyCount} active properties, you'd pay `}
-                <span className={classes.priceEstimate}>{`$${tipEstimate}`}</span>
+                <span
+                  className={
+                    preference === costEffectiveTier
+                      ? classes.priceEstimate
+                      : classes.priceEstimateWorse
+                  }
+                >{`$${tipEstimate}`}</span>
                 {" a month starting "}
-                <span className={classes.priceEstimate}>{getXDaysFromNow(14)}.</span>
+                <span>{getXDaysFromNow(14)}.</span>
               </Typography>
             )}
           </Fade>
@@ -226,31 +271,107 @@ const NoDecisionYet: ComponentWithSituation = ({
   )
 }
 
-const JustAfterPlanSelection: ComponentWithSituation = ({
+const JustBeforeCheckout: ComponentWithSituation = ({
+  situation,
   setSituation,
   planJustSelected: plan,
 }) => {
   const classes = useStyles()
-  const [preference, setPreference] = useState<"now" | "change">("now")
+  const updateKubscriptionTier = useUpsertKubscriptionTier()
+  const {
+    data: kubscription,
+    loading: kubscriptionLoading,
+    error: kubscriptionError,
+  } = useKubscription()
+  const { data: checkout, loading: checkoutLoading, error: checkoutError } = useCheckoutSession()
+  const { data: prefs } = useKooptianPrefs()
+  const updatePrefs = useUpdateKooptianPrefs()
+  const { alerter } = useAlerts()
+  const router = useRouter()
+  const [preference, setPreference] = useState<"now" | "change" | "tour">("now")
+  const [initiatingTour, setInitiatingTour] = useState(false)
+  const [initiatingCheckout, setInitiatingCheckout] = useState(false)
+  useEffect(() => {
+    if (checkoutLoading || checkoutError) {
+      return
+    }
+    if (!initiatingCheckout || !checkout) {
+      return
+    }
+    router.push(checkout.checkout_url).finally()
+  }, [checkout, checkoutLoading, checkoutError, initiatingCheckout])
+  useEffect(() => {
+    if (kubscriptionLoading || kubscriptionError || !prefs) {
+      return
+    }
+    if (!initiatingTour || !prefs.subscription?.takeTheTour || !kubscription) {
+      return
+    }
+    setSituation("touring")
+  }, [kubscription, kubscriptionLoading, kubscriptionError, initiatingTour])
+  if (!plan || !prefs) {
+    return <span />
+  }
+  const goToCheckout = () => {
+    setInitiatingCheckout(true)
+    updateKubscriptionTier(plan.id).catch((e) => {
+      alerter.tellKooptian("An error occurred. Please try again or contact support@kooptick.com.")
+      const adminMsg = "error updating preferred Kubscription tier"
+      alerter.tellAdmin(adminMsg, adminMsg, e)
+      setInitiatingCheckout(false)
+    })
+  }
+  const goToTour = () => {
+    setInitiatingTour(true)
+    const execute = async () => {
+      await updatePrefs({ ...prefs, subscription: { takeTheTour: true } })
+      await updateKubscriptionTier(plan.id)
+    }
+    execute().catch((e) => {
+      alerter.tellKooptian("An error occurred. Please try again or contact support@kooptick.com.")
+      const adminMsg = "error updating preferred Kubscription tier"
+      alerter.tellAdmin(adminMsg, adminMsg, e)
+      setInitiatingTour(false)
+    })
+  }
+  const disabled = initiatingTour || initiatingCheckout
   return (
-    <Insist open title={`Kooptick: the ${plan?.name}`}>
+    <Insist open title={`Kooptick: the ${plan.name}`}>
       <Gv spacious>
         <Typography>Would you like to activate your trial period?</Typography>
         <RadioGroup>
           <FormControlLabel
             control={
               <Radio
+                disabled={disabled}
                 onClick={() => {
                   setPreference("now")
                 }}
                 checked={preference === "now"}
+                color={"primary"}
               />
             }
             label={"Yes, give me full access. Free for 14 days."}
           />
+          {situation !== "mustSubscribe" && (
+            <FormControlLabel
+              control={
+                <Radio
+                  disabled={disabled}
+                  onClick={() => {
+                    setPreference("tour")
+                  }}
+                  checked={preference === "tour"}
+                  color={"primary"}
+                />
+              }
+              label={"I'd like to take a tour of Kooptick first."}
+            />
+          )}
           <FormControlLabel
             control={
               <Radio
+                disabled={disabled}
                 onClick={() => {
                   setPreference("change")
                 }}
@@ -260,24 +381,36 @@ const JustAfterPlanSelection: ComponentWithSituation = ({
             label={"No, I want to change my plan."}
           />
         </RadioGroup>
+        <div style={{ height: "0.25em" }}>
+          {disabled ? (
+            <LinearProgress variant={"indeterminate"} value={100} />
+          ) : (
+            <Divider className={classes.divider} />
+          )}
+        </div>
         <FormHelperText>
           Cancel, upgrade, or downgrade anytime. First payment on {getXDaysFromNow(14)} if not
           cancelled.
         </FormHelperText>
-        <div style={{ margin: "0.2em" }}>
+        <div style={{ margin: "0.33em" }}>
           <Gh>
             <ContainedTextButton
               className={classes.fixedSizeButton}
-              color={preference === "now" ? "primary" : "secondary"}
+              disabled={disabled}
+              color={"primary"}
               onClick={() => {
                 if (preference === "now") {
-                  // here is where we go to the Checkout page
-                } else {
+                  goToCheckout()
+                } else if (preference === "tour") {
+                  goToTour()
+                } else if (preference === "change") {
                   setSituation("noPlanSelectedYet")
                 }
               }}
             >
-              {preference === "now" ? <span>Next</span> : <span>Back</span>}
+              <span>
+                {preference === "change" ? "Back" : preference === "now" ? "Next" : "Next"}
+              </span>
             </ContainedTextButton>
           </Gh>
         </div>
@@ -286,64 +419,93 @@ const JustAfterPlanSelection: ComponentWithSituation = ({
   )
 }
 
-const ShowCheckout: ComponentWithSituation = ({ planJustSelected }) => {
-  const classes = useStyles()
-  const { loading: loadingCheckout, data: checkout } = useCheckoutSession()
-
-  const [countdown, setCountdown] = useState(4400)
-  console.log({ checkout })
-  const url =
-    "https://checkout.stripe.com/c/pay/cs_test_a1mOhyGNy7sgJT9BgwZeaVBkGCjT4e8JwO7ZbpKjlaRiWZHFmuLzVfxBgv#fidkdWxOYHwnPyd1blpxYHZxWjA0SUxAQzdJXVRSbUxzYD1oYkhzdVAzQWtLc0NLMUNvV2Ezb1xdYjFdaGlJXWc8Z31OSzJIdlxUV01hdnRmYG9UfURJcVA1NEQ3RkdNRmR3Z2R3dDBJdXwyNTVGQ0ZvQXJjaicpJ2N3amhWYHdzYHcnP3F3cGApJ2lkfGpwcVF8dWAnPyd2bGtiaWBabHFgaCcpJ2BrZGdpYFVpZGZgbWppYWB3dic%2FcXdwYHgl"
-  useEffect(() => {
-    if (url == undefined) {
-      return
-    }
-    if (countdown <= 0) {
-      window.open(url, "_self")
-      return
-    }
-    const timeout = setTimeout(() => {
-      setCountdown(countdown - 200)
-    }, 200)
-    return () => clearInterval(timeout)
-  }, [url, countdown])
-  const sec = Math.max(Math.round(countdown / 1000), 1)
+export const SubscriptionLapsed: ComponentWithSituation = () => {
+  const router = useRouter()
+  const goToStripe = () => {
+    router.push(STRIPE_CUSTOMER_PORTAL_URL).finally()
+  }
   return (
-    <Insist open={true} title={`Kooptick: the ${planJustSelected?.name}`}>
-      <Gv spacious>
-        <div>
-          You will be now taken to the <Link href={url}>checkout</Link> page.
+    <Insist open title={"Payment Required"}>
+      <Gv>
+        <Typography>It looks like your subscription has expired.</Typography>
+        <Typography>You may need to update your payment method.</Typography>
+        <div style={{ margin: "0.33em" }}>
+          <Gh>
+            <ContainedTextButton onClick={goToStripe}>Manage Subscription</ContainedTextButton>
+          </Gh>
         </div>
       </Gv>
     </Insist>
   )
 }
 
-type ComponentWithSituation = React.FunctionComponent<{
-  setSituation: (s: Situation) => void
-  planJustSelected?: KubscriptionPlan
-  setPlanJustSelected: (s: KubscriptionPlan) => void
-}>
+export const NoPaywall: ComponentWithSituation = () => <span />
+
+export const MustSubscribe: ComponentWithSituation = (props) => <JustBeforeCheckout {...props} />
 
 const components: { [k in Situation]: ComponentWithSituation } = {
   noPlanSelectedYet: NoDecisionYet,
-  showCheckout: ShowCheckout,
-  justAfterPlanSelection: JustAfterPlanSelection,
+  justAfterPlanSelection: JustBeforeCheckout,
+  inGoodStanding: NoPaywall,
+  mustSubscribe: MustSubscribe,
+  touring: NoPaywall,
+  subscriptionLapsed: SubscriptionLapsed,
 }
 
-export const Paywall: React.FunctionComponent = () => {
-  const [situation, setSituation] = useState<Situation>()
-  const [planJustSelected, setPlanJustSelected] = useState<KubscriptionPlan>()
+const PaywallHydrated: React.FunctionComponent<{
+  initialSituation: Situation | undefined
+  initialPlanSelected: KubscriptionPlan | undefined
+}> = ({ initialSituation, initialPlanSelected }) => {
+  const [situation, setSituation] = useState<Situation | undefined>(initialSituation)
+  const [planJustSelected, setPlanJustSelected] = useState(initialPlanSelected)
   if (!situation) {
     return <span />
   }
   const Component = components[situation]
 
-  return (
-    <Component
-      setSituation={setSituation}
-      planJustSelected={planJustSelected}
-      setPlanJustSelected={setPlanJustSelected}
-    />
-  )
+  return <Component {...{ situation, setSituation, planJustSelected, setPlanJustSelected }} />
+}
+
+export const Paywall: React.FunctionComponent = () => {
+  const kubscriptionMaybe = useKubscription()
+  const { data: kubscription } = kubscriptionMaybe
+  const { data: plans } = useKubscriptionPlans()
+  const { data: prefs } = useKooptianPrefs()
+
+  let initialSituation: Situation
+  let initialPlanSelected: KubscriptionPlan | undefined
+  if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {
+    return <span />
+  } else if (!kubscription) {
+    initialSituation = "noPlanSelectedYet"
+  } else {
+    initialPlanSelected = plans[kubscription.tier_preferred]
+    if (!kubscription.tier_active) {
+      if (prefs.subscription?.takeTheTour) {
+        if (moment().isBefore(moment(kubscription.when_created).add(1, "day"))) {
+          initialSituation = "touring"
+        } else {
+          initialSituation = "mustSubscribe"
+        }
+      } else if (kubscription.tier_last_activated !== null) {
+        // no subscription is currently active, yet they had an active one once upon a time.
+        // this either means their subscription lapsed or that they cancelled their subscription.
+        if (kubscription.cancelled_by_kooptian) {
+          // if they cancelled themselves, it's as though they're starting over from scratch
+          initialSituation = "noPlanSelectedYet"
+        } else {
+          // otherwise, they need to update their payment method (I think --- need to test)
+          initialSituation = "subscriptionLapsed"
+        }
+      } else {
+        // they have not tried to take the tour, nor have they ever activated a subscription, yet
+        // they have specified which tier they prefer. they're trying to begin a subscription.
+        initialSituation = "mustSubscribe"
+      }
+    } else {
+      initialSituation = "inGoodStanding"
+    }
+  }
+
+  return <PaywallHydrated {...{ initialSituation, initialPlanSelected }} />
 }

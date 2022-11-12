@@ -102,13 +102,18 @@ export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
     return { loading: false, error: NOT_SIGNED_IN }
   }
   const [subscribed, setSubscribed] = useState(false)
-  const { data: info, error, loading, subscribeToMore } = useQuery<
-    InitInvoiceValuationsQuery,
-    InitInvoiceValuationsQueryVariables
-  >(INIT_INVOICE_VALUATIONS, {
-    variables: { username: kooptian.username },
-    fetchPolicy: "cache-first",
-  })
+  const {
+    data: info,
+    error,
+    loading,
+    subscribeToMore,
+  } = useQuery<InitInvoiceValuationsQuery, InitInvoiceValuationsQueryVariables>(
+    INIT_INVOICE_VALUATIONS,
+    {
+      variables: { username: kooptian.username },
+      fetchPolicy: "cache-first",
+    }
+  )
   useEffect(() => {
     if (subscribed) {
       return

@@ -26,6 +26,9 @@ export type KooptianPrefs = {
     managementRate: number
   }
   views?: ViewPrefs
+  subscription?: {
+    takeTheTour: boolean
+  }
 }
 
 export const createEmptyKooptianPrefs = (): KooptianPrefs => {
