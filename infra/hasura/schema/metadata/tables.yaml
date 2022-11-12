@@ -1670,6 +1670,16 @@
     - name: kooptian
       using:
         foreign_key_constraint_on: kooptian_id
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
+        columns:
+          - kooptian_id
+          - tier_preferred
   select_permissions:
     - role: kooptian
       permission:

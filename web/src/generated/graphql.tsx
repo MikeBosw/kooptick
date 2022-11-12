@@ -12879,7 +12879,7 @@ export type KooptianSubscription = {
   /** Not currently used or populated. See tier_active and tier_last_activated. */
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
   /** Not currently used or populated. See tier_activate and tier_last_activated. */
-  readonly when_payment_due: Scalars["timestamptz"]
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregated selection of "kooptian_subscription" */
@@ -13032,7 +13032,7 @@ export type KooptianSubscriptionRevision = {
   readonly tier_preferred: Scalars["String"]
   readonly when_created: Scalars["timestamptz"]
   readonly when_last_paid?: Maybe<Scalars["timestamptz"]>
-  readonly when_payment_due: Scalars["timestamptz"]
+  readonly when_payment_due?: Maybe<Scalars["timestamptz"]>
 }
 
 /** aggregated selection of "kooptian_subscription_revision" */
@@ -23975,7 +23975,7 @@ export type InitKubscriptionQuery = {
     readonly tier_preferred: string
     readonly when_created: any
     readonly when_last_paid?: any | null
-    readonly when_payment_due: any
+    readonly when_payment_due?: any | null
     readonly cancelled_by_kooptian: boolean
   }>
 }
@@ -23993,7 +23993,7 @@ export type StreamKubscriptionSubscription = {
     readonly tier_preferred: string
     readonly when_created: any
     readonly when_last_paid?: any | null
-    readonly when_payment_due: any
+    readonly when_payment_due?: any | null
     readonly cancelled_by_kooptian: boolean
   }>
 }
@@ -24024,6 +24024,19 @@ export type StreamCheckoutSessionSubscription = {
     readonly when_expired: any
     readonly when_created: any
   }>
+}
+
+export type UpsertKubscriptionMutationVariables = Exact<{
+  kooptian_id: Scalars["uuid"]
+  value: Scalars["String"]
+}>
+
+export type UpsertKubscriptionMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_kooptian_subscription_one?: {
+    readonly __typename?: "kooptian_subscription"
+    readonly tier_preferred: string
+  } | null
 }
 
 export type InitKubscriptionTiersQueryVariables = Exact<{ [key: string]: never }>
@@ -27761,6 +27774,61 @@ export type StreamCheckoutSessionSubscriptionHookResult = ReturnType<
 >
 export type StreamCheckoutSessionSubscriptionResult =
   Apollo.SubscriptionResult<StreamCheckoutSessionSubscription>
+export const UpsertKubscriptionDocument = gql`
+  mutation UpsertKubscription($kooptian_id: uuid!, $value: String!) {
+    insert_kooptian_subscription_one(
+      on_conflict: {
+        constraint: kooptian_subscription_pkey
+        update_columns: [tier_preferred]
+        where: { kooptian: { id: { _eq: $kooptian_id } } }
+      }
+      object: { tier_preferred: $value, kooptian_id: $kooptian_id }
+    ) {
+      tier_preferred
+    }
+  }
+`
+export type UpsertKubscriptionMutationFn = Apollo.MutationFunction<
+  UpsertKubscriptionMutation,
+  UpsertKubscriptionMutationVariables
+>
+
+/**
+ * __useUpsertKubscriptionMutation__
+ *
+ * To run a mutation, you first call `useUpsertKubscriptionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpsertKubscriptionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [upsertKubscriptionMutation, { data, loading, error }] = useUpsertKubscriptionMutation({
+ *   variables: {
+ *      kooptian_id: // value for 'kooptian_id'
+ *      value: // value for 'value'
+ *   },
+ * });
+ */
+export function useUpsertKubscriptionMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpsertKubscriptionMutation,
+    UpsertKubscriptionMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<UpsertKubscriptionMutation, UpsertKubscriptionMutationVariables>(
+    UpsertKubscriptionDocument,
+    options
+  )
+}
+export type UpsertKubscriptionMutationHookResult = ReturnType<typeof useUpsertKubscriptionMutation>
+export type UpsertKubscriptionMutationResult = Apollo.MutationResult<UpsertKubscriptionMutation>
+export type UpsertKubscriptionMutationOptions = Apollo.BaseMutationOptions<
+  UpsertKubscriptionMutation,
+  UpsertKubscriptionMutationVariables
+>
 export const InitKubscriptionTiersDocument = gql`
   query InitKubscriptionTiers {
     kubscription_tier {
