@@ -1,0 +1,1 @@
+comment on column "public"."kooptian_subscription"."tier_last_activated" is E'If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info.';

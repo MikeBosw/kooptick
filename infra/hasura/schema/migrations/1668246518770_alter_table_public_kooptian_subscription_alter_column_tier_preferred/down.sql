@@ -1,0 +1,1 @@
+comment on column "public"."kooptian_subscription"."tier_preferred" is E'If there is a difference between tier_preferred and tier_last_activated, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription.';
