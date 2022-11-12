@@ -1,4 +1,4 @@
-package com.loopathena.scaffold.common.auth.google;
+package com.loopathena.scaffold.auth.google;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.loopathena.scaffold.common.Env;
@@ -39,13 +39,14 @@ public final class GcpAuth {
     try {
       credentials = GoogleCredentials.getApplicationDefault();
     } catch (IOException e) {
-      throw new RuntimeException("Google credentials could not be loaded", e);
+      throw new IllegalStateException("Google credentials could not be loaded", e);
     }
     this.credentials = credentials;
   }
 
   public HttpRequest.Builder withAuthHeader(URI uri, HttpRequest.Builder request)
       throws IOException, InterruptedException {
+    init();
     if (credentials == null) {
       return request;
     }
@@ -62,5 +63,15 @@ public final class GcpAuth {
     }
     String jwt = tokenResponse.body().strip();
     return request.header("Authorization", "Bearer " + jwt);
+  }
+
+  /**
+   * Returns the {@link GoogleCredentials} provided by the application environment.
+   *
+   * @throws IllegalStateException if no credentials are available
+   */
+  public GoogleCredentials credentials() {
+    init();
+    return credentials;
   }
 }

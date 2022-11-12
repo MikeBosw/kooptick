@@ -6,11 +6,11 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.common.flogger.FluentLogger;
-import com.google.gson.Gson;
 import com.kooptick.jooptick.entity.BlobStorageUrls;
 import com.kooptick.jooptick.entity.BlobStorageUrlsBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.auth.google.GcpAuth;
 import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
@@ -20,7 +20,6 @@ import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.loopathena.scaffold.storage.GoogleCloudStorage;
-import java.io.IOException;
 import java.net.URL;
 import java.time.Duration;
 import java.util.Optional;
@@ -43,7 +42,7 @@ public final class JooptickIgniteBlobStorage {
   private final Ktdb ktdb;
   private final WallClock clock;
   private final UuidSource uuids;
-  private final Gson gson;
+  private final GcpAuth auth;
 
   @Inject
   JooptickIgniteBlobStorage(
@@ -54,27 +53,27 @@ public final class JooptickIgniteBlobStorage {
       Ktdb ktdb,
       WallClock clock,
       UuidSource uuids,
-      Gson gson) {
+      GcpAuth auth) {
     this.loopForPolling =
         Threads.newSingleThreadExecutor("poll for blob URLs to be verified", shutdown);
     this.loopForWorking =
         Threads.newSingleThreadExecutor("verify blob URLs exist, else create", shutdown);
-    // do a check on all Kooptians every 30s
-    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(15), 1));
+    // do a check on all Kooptians every 15 minutes
+    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofMinutes(15), 1));
     // cap the number of GCP calls to 2x per second
-    this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 2));
-    this.gson = gson;
+    this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 4));
     this.clock = clock;
     this.uuids = uuids;
     this.storage = storage;
     this.ktdb = ktdb;
+    this.auth = auth;
   }
 
   public void start() {
     try {
-      GoogleCredentials credentials = storage.getCredentials();
+      GoogleCredentials credentials = auth.credentials();
       logger.atInfo().log("Google credentials loaded: %s", credentials);
-    } catch (IOException e) {
+    } catch (IllegalStateException e) {
       logger.atSevere().log("will not be able to offer file uploads/downloads: %s", e.getMessage());
       return;
     }
