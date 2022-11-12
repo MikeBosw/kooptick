@@ -362,6 +362,9 @@ const JustBeforeCheckout: ComponentWithSituation = ({
     })
   }
   const disabled = initiatingTour || initiatingCheckout
+  const notTooLateForTour =
+    situation !== "mustSubscribe" ||
+    (!!kubscription && moment().isBefore(moment(kubscription.when_created).add(1, "day")))
   return (
     <Insist open title={`Kooptick: the ${plan.name}`}>
       <Gv spacious>
@@ -380,7 +383,7 @@ const JustBeforeCheckout: ComponentWithSituation = ({
             }
             label={"Yes, I'd like full access now. Free for 14 days."}
           />
-          {situation !== "mustSubscribe" && (
+          {notTooLateForTour && (
             <FormControlLabel
               control={
                 <Radio
