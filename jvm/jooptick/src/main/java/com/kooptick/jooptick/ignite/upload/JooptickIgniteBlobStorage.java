@@ -19,7 +19,7 @@ import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
-import com.loopathena.scaffold.google.GoogleCloudStorage;
+import com.loopathena.scaffold.storage.GoogleCloudStorage;
 import java.io.IOException;
 import java.net.URL;
 import java.time.Duration;

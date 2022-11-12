@@ -1,4 +1,4 @@
-package com.loopathena.scaffold.google;
+package com.loopathena.scaffold.storage;
 
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 

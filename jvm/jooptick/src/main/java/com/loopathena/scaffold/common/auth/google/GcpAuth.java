@@ -1,4 +1,4 @@
-package com.loopathena.scaffold.common.auth.gcp;
+package com.loopathena.scaffold.common.auth.google;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.loopathena.scaffold.common.Env;

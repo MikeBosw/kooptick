@@ -14,7 +14,7 @@ import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.Env;
-import com.loopathena.scaffold.common.auth.gcp.GcpAuth;
+import com.loopathena.scaffold.common.auth.google.GcpAuth;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;

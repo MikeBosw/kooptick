@@ -12,7 +12,7 @@ import com.kooptick.jooptick.imp.endpoint.entity.JooptickResponse;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
-import com.loopathena.scaffold.common.auth.gcp.GcpAuth;
+import com.loopathena.scaffold.common.auth.google.GcpAuth;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.http.server.Endpoint;
 import com.loopathena.scaffold.endpoint.echo.EchoHttp;
