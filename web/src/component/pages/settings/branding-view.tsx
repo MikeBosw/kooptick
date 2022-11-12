@@ -14,7 +14,6 @@ import Gh from "../../grid/gh"
 import { makeStyles } from "@material-ui/core/styles"
 import WithKtgResult from "../../stream-view/stream-view"
 import ContainedTextButton from "../../contained-text-button"
-import { isMobile } from "../../../lib/env/env"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import { BlobStorage, useBlobStorage } from "../../../lib/data/blob-storage-ops"
 
@@ -90,7 +89,12 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: BlobStorage }> = ({ data:
       <CardContent>
         <Gv spacious>
           <Gh>
-            <Typography variant={"h6"}>Invoice Logo</Typography>
+            <Typography>
+              Here you can configure the logo that your clients will see in their invoices.
+            </Typography>
+          </Gh>
+          <Gh>
+            <Typography variant={"h6"}>Current Logo</Typography>
           </Gh>
           <Gv noStretch>
             <span>
@@ -116,11 +120,6 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: BlobStorage }> = ({ data:
               </div>
             </span>
           </Gv>
-          <Gh>
-            <Typography variant={"body2"}>
-              Here you can configure the logo that your clients will see in their invoices.
-            </Typography>
-          </Gh>
           <Gh>
             <ContainedTextButton size={"small"} component={"label"}>
               Upload

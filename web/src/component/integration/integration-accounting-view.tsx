@@ -9,8 +9,10 @@ import {
   CardActions,
   CardContent,
   CardHeader,
+  Divider,
   FormControl,
   FormControlLabel,
+  FormHelperText,
   FormLabel,
   Radio,
   RadioGroup,
@@ -35,16 +37,12 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
     "integration-accounting-page-to-dashboard-page"
   )
   const valuationStore = useValuationStore()
-  const {
-    data: defaultBookingValuation,
-    loading: loadingDefaultBookingValuation,
-  } = valuationStore.getOrCreateBookingDefault()
-  const {
-    loading: loadingDefaultDisbursementValuation,
-  } = valuationStore.getOrCreateDisbursementDefault()
-  const {
-    loading: loadingDefaultChargebackValuation,
-  } = valuationStore.getOrCreateChargebackDefault()
+  const { data: defaultBookingValuation, loading: loadingDefaultBookingValuation } =
+    valuationStore.getOrCreateBookingDefault()
+  const { loading: loadingDefaultDisbursementValuation } =
+    valuationStore.getOrCreateDisbursementDefault()
+  const { loading: loadingDefaultChargebackValuation } =
+    valuationStore.getOrCreateChargebackDefault()
   const [bookingsExpanded, setBookingsExpanded] = useState(false)
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
@@ -133,6 +131,24 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
         subheader={firstTime ? "Step 3 out of 3" : ""}
       />
       <CardContent>
+        {!firstTime && (
+          <Gv spacious>
+            <Gh>
+              <Typography>
+                Here you can update the formulas that Kooptick uses to compute your invoices.
+              </Typography>
+            </Gh>
+            <Gh>
+              <Typography>Changes that you make will only affect new invoices.</Typography>
+            </Gh>
+            <Gh>
+              <Typography>Existing invoices are unaffected.</Typography>
+            </Gh>
+            <div />
+            <Divider />
+            <span />
+          </Gv>
+        )}
         {unstarted ? (
           <div>
             <Typography>
@@ -207,6 +223,16 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
                 </Gv>
               </AccordionDetails>
             </Accordion>
+          </Gv>
+        )}
+        {!firstTime && (
+          <Gv spacious>
+            <span />
+            <Gh>
+              <FormHelperText>
+                {"You probably do not need to change these formulas."}
+              </FormHelperText>
+            </Gh>
           </Gv>
         )}
       </CardContent>

@@ -4,11 +4,14 @@ import { IntegrationAccountingView } from "../../integration/integration-account
 import { IntegrationVerifyView } from "../../integration/integration-verify-view"
 import Gv from "../../grid/gv"
 import BrandingView from "./branding-view"
+import { SubscriptionView } from "./subscription-view"
 
 const SettingsPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Gv spacious>
+        <SubscriptionView />
+        <span />
         <BrandingView />
         <span />
         <IntegrationAccountingView firstTime={false} />

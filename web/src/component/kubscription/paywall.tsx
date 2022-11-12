@@ -34,12 +34,7 @@ import moment from "moment"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { useRouter } from "next/router"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
-import { be } from "../../lib/nulls"
-
-const STRIPE_CUSTOMER_PORTAL_URL = be(
-  process.env.NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL_URL,
-  "no Stripe customer portal URL specified at build-time"
-)
+import { STRIPE_CUSTOMER_PORTAL_URL } from "../../lib/kubscription/kubscription"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
