@@ -1,5 +1,6 @@
 import { makeStyles } from "@material-ui/core/styles"
 import {
+  Collapse,
   Divider,
   Fade,
   FormControlLabel,
@@ -128,7 +129,7 @@ const description = (selection: KubscriptionPlan | "explore"): string => {
   }
   return (
     `${toSentenceCase(selection.id)} Plan: ` +
-    `$${selection.flat_rate_cents / 100} for the first ` +
+    `$${selection.flat_rate_cents / 100} for up to ` +
     `${selection.realties_included} properties, then ` +
     `$${selection.cents_per_additional / 100} per additional`
   )
@@ -227,6 +228,12 @@ const NoDecisionYet: ComponentWithSituation = ({
                 label={!!plans && description(plans[p])}
               />
             ))}
+            <Collapse in={false}>
+              <FormControlLabel
+                control={<Radio checked={false} />}
+                label={"Starter Plan: $999 for up to 200 properties, then $10 per additional"}
+              />
+            </Collapse>
           </RadioGroup>
         </div>
         <Gv>
@@ -308,7 +315,14 @@ const JustBeforeCheckout: ComponentWithSituation = ({
       return
     }
     setSituation("touring")
-  }, [kubscription, kubscriptionLoading, kubscriptionError, initiatingTour])
+  }, [
+    prefs,
+    prefs?.subscription?.takeTheTour,
+    kubscription,
+    kubscriptionLoading,
+    kubscriptionError,
+    initiatingTour,
+  ])
   if (!plan || !prefs) {
     return <span />
   }
@@ -351,7 +365,7 @@ const JustBeforeCheckout: ComponentWithSituation = ({
                 color={"primary"}
               />
             }
-            label={"Yes, give me full access. Free for 14 days."}
+            label={"Yes, I'd like full access now. Free for 14 days."}
           />
           {situation !== "mustSubscribe" && (
             <FormControlLabel
@@ -365,7 +379,7 @@ const JustBeforeCheckout: ComponentWithSituation = ({
                   color={"primary"}
                 />
               }
-              label={"I'd like to take a tour of Kooptick first."}
+              label={"I'd like to see some of the features first."}
             />
           )}
           <FormControlLabel
