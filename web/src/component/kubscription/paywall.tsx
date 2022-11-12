@@ -302,8 +302,19 @@ const JustBeforeCheckout: ComponentWithSituation = ({
     if (checkoutLoading || checkoutError) {
       return
     }
-    if (!initiatingCheckout || !checkout) {
+    if (!initiatingCheckout) {
       return
+    }
+    if (!checkout) {
+      const timer = setTimeout(() => {
+        alerter.tellKooptian(
+          "This is taking longer than it should.\n Please try again, or email: help@kooptick.com"
+        )
+        const adminMsg = "Stripe checkout session taking more than 10 seconds to be created"
+        alerter.tellAdmin(adminMsg, adminMsg)
+        setInitiatingCheckout(false)
+      }, 10000)
+      return () => clearTimeout(timer)
     }
     router.push(checkout.checkout_url).finally()
   }, [checkout, checkoutLoading, checkoutError, initiatingCheckout])
@@ -342,7 +353,9 @@ const JustBeforeCheckout: ComponentWithSituation = ({
       await updateKubscriptionTier(plan.id)
     }
     execute().catch((e) => {
-      alerter.tellKooptian("An error occurred. Please try again or contact support@kooptick.com.")
+      alerter.tellKooptian(
+        "An error occurred. Please try again.\nFor help, contact help@kooptick.com."
+      )
       const adminMsg = "error updating preferred Kubscription tier"
       alerter.tellAdmin(adminMsg, adminMsg, e)
       setInitiatingTour(false)

@@ -7,8 +7,10 @@ import { useAlerts } from "../lib/alerts/alerts-context"
 import Gv from "./grid/gv"
 import Gh from "./grid/gh"
 
-const useStyles = makeStyles(() => ({
-  alertBox: {},
+const useStyles = makeStyles((theme) => ({
+  alertBox: {
+    width: theme.spacing() * 50,
+  },
   snackbar: {
     zIndex: 10000,
   },
