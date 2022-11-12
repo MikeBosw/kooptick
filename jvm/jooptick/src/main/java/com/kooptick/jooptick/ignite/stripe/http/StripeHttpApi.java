@@ -156,6 +156,7 @@ public class StripeHttpApi {
     http.setSubscriptionUsage(kubscription.kooptian(), item, realties);
   }
 
+  /** Not needed because the customer portal appears to be sufficient. WOO. */
   public void updateTier(Kubscription kubscription, KubscriptionTier tier) {
     String priceId = getPriceId(tier);
     SubscriptionItem item = http.getSubscriptionItem(kubscription);
