@@ -107,9 +107,9 @@ public final class Ktdb {
     if (app == App.FOOPTICK_HOOKED || app == App.JOOPTICK_IGNITE || app == App.JOOPTICK_IMP) {
       ExecutorService dbTest = Threads.newSingleDaemonExecutor("test-db-connection", shutdown);
       startup.addCeremony(
-          "Ktdb cxn test",
+          "ktdb cxn test",
           () -> {
-            Future<ImmutableList<Kooptian>> future = dbTest.submit(() -> this.getKooptians());
+            Future<?> future = dbTest.submit(() -> this.getStripeEventsFrom(clock.rightNow()));
             try {
               future.get(5, TimeUnit.SECONDS);
               logger.atInfo().log("ktdb connectivity established");
