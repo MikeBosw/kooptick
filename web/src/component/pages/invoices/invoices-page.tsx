@@ -35,11 +35,6 @@ import Announce from "../../announce/announce"
 import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
 import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
-import {
-  isWithinTourPeriod,
-  STRIPE_CUSTOMER_PORTAL_URL,
-} from "../../../lib/kubscription/kubscription"
-import { useRouter } from "next/router"
 import { useGoToCheckout } from "../../kubscription/go-to-checkout"
 import { LoadingBar } from "../../loading/loading-bar"
 
