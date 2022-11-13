@@ -848,6 +848,7 @@ id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_custom
 )
 """)
                 .bindMethods(event)
+                .setQueryTimeout(3)
                 .execute());
     logger.atInfo().log("stored Stripe event: %s", event);
   }
