@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- GRANT USAGE ON SCHEMA hdb_catalog TO webhook_stripe_rw;
+-- GRANT INSERT ON hdb_catalog.event_log TO webhook_stripe_rw;
