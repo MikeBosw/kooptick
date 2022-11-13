@@ -839,18 +839,17 @@ SELECT *,
     logger.atInfo().log("storing Stripe event: %s", event);
     jdbi.useHandle(
         h ->
-            h.useTransaction(
-                t ->
-                    t.createUpdate(
-                            """
+            h.createUpdate(
+                    """
 INSERT INTO webhook_stripe (
-  id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_customer_id
+id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_customer_id
 ) VALUES (
-  :id, :stripeEventType, :stripeEventId, :stripeWhenCreated, :blob::jsonb, :stripeCustomerId
+:id, :stripeEventType, :stripeEventId, :stripeWhenCreated, :blob::jsonb, :stripeCustomerId
 )
 """)
-                        .bindMethods(event)
-                        .execute()));
+                .bindMethods(event)
+                .execute());
+    logger.atInfo().log("stored Stripe event: %s", event);
   }
 
   public void updateStripeEvent(StripeEventFromDb event) {

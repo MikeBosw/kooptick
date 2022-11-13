@@ -43,7 +43,7 @@ public final class JdbiFactory {
             .map(Integer::parseInt)
             .orElse(getDefaultPort(env));
     String url =
-        "jdbc:postgresql://%s:%d/%s?reWriteBatchedInserts=true"
+        "jdbc:p6spy:postgresql://%s:%d/%s?reWriteBatchedInserts=true"
             .formatted(credentials.host(), port, credentials.db());
     logger.atInfo().log("connecting to %s", url);
     Jdbi jdbi = Jdbi.create(url, credentials.user(), credentials.pass());
