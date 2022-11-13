@@ -15,16 +15,16 @@ public class Time {
     return ZonedDateTime.of(firstOfMonth, LocalTime.MAX, zone).toInstant();
   }
 
-  public static ComparableDuration querying(Duration duration) {
+  public static ComparableDuration is(Duration duration) {
     return new ComparableDuration(duration);
   }
 
   public record ComparableDuration(Duration duration) {
-    public boolean isLongerThan(Duration other) {
+    public boolean longerThan(Duration other) {
       return duration.compareTo(other) > 0;
     }
 
-    public boolean isShorterThan(Duration other) {
+    public boolean shorterThan(Duration other) {
       return duration.compareTo(other) < 0;
     }
   }

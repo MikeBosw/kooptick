@@ -1,5 +1,6 @@
 package com.loopathena.scaffold.common.alert.entity;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object... forLogging) {
@@ -25,7 +26,7 @@ public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object..
 
   public record NotificationBuilderWithVictim<V>(Optional<V> arg) {
     public NotificationBuilderWithTopic<V> about(String topic) {
-      return new NotificationBuilderWithTopic<V>(arg, topic);
+      return new NotificationBuilderWithTopic<>(arg, topic);
     }
 
     public NotificationBuilderWithTopic<V> about(AlertKey topic) {
@@ -45,5 +46,16 @@ public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object..
 
   public void send(AlertSender<V> sender) {
     sender.send(this);
+  }
+
+  @Override
+  public String toString() {
+    String formatted;
+    try {
+      formatted = detail.formatted(forLogging);
+    } catch (RuntimeException e) {
+      formatted = detail + "[bad fmt, args=%s]".formatted(Arrays.toString(forLogging));
+    }
+    return "Alert{" + "victim=" + victim + ", key=" + key + ", detail='" + formatted + '}';
   }
 }
