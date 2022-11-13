@@ -12878,7 +12878,7 @@ export type KooptianSubscription = {
   readonly tier_active?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
+  /** The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred: Scalars["String"]
   readonly when_created: Scalars["timestamptz"]
   /** Not currently used or populated. See tier_active and tier_last_activated. */
@@ -12942,7 +12942,7 @@ export type KooptianSubscriptionInsertInput = {
   readonly tier_active?: InputMaybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: InputMaybe<Scalars["String"]>
-  /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
+  /** The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: InputMaybe<Scalars["String"]>
   readonly when_created?: InputMaybe<Scalars["timestamptz"]>
   /** Not currently used or populated. See tier_active and tier_last_activated. */
@@ -12961,7 +12961,7 @@ export type KooptianSubscriptionMaxFields = {
   readonly tier_active?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
+  /** The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   /** Not currently used or populated. See tier_active and tier_last_activated. */
@@ -12980,7 +12980,7 @@ export type KooptianSubscriptionMinFields = {
   readonly tier_active?: Maybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: Maybe<Scalars["String"]>
-  /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
+  /** The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
   readonly when_created?: Maybe<Scalars["timestamptz"]>
   /** Not currently used or populated. See tier_active and tier_last_activated. */
@@ -13365,7 +13365,7 @@ export type KooptianSubscriptionSetInput = {
   readonly tier_active?: InputMaybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: InputMaybe<Scalars["String"]>
-  /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
+  /** The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: InputMaybe<Scalars["String"]>
   readonly when_created?: InputMaybe<Scalars["timestamptz"]>
   /** Not currently used or populated. See tier_active and tier_last_activated. */
@@ -13392,7 +13392,7 @@ export type KooptianSubscriptionStreamCursorValueInput = {
   readonly tier_active?: InputMaybe<Scalars["String"]>
   /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: InputMaybe<Scalars["String"]>
-  /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
+  /** The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: InputMaybe<Scalars["String"]>
   readonly when_created?: InputMaybe<Scalars["timestamptz"]>
   /** Not currently used or populated. See tier_active and tier_last_activated. */

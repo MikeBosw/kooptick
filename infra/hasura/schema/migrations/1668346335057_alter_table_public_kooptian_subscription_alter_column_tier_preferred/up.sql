@@ -1,0 +1,1 @@
+comment on column "public"."kooptian_subscription"."tier_preferred" is E'The tier initially preferred by the Kooptian. After creation of a subscription, upgrades are handled in the customer portal and this field is not subsequently updated. See tier_active and tier_last_activated for an explanation of their relationships with this field.';
