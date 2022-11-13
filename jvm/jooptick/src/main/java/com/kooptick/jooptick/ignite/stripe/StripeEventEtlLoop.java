@@ -35,12 +35,14 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.*;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
 /**
  * ETL service that interprets Stripe events, be they recently inserted in the db by the Stripe
  * webhook or synthetically generated in reaction to a polling update, and updates the appropriate
  * rows in kooptian_subscription or stripe_checkout_session accordingly.
  */
+@Singleton
 final class StripeEventEtlLoop {
   private static final FluentLogger logger = forEnclosingClass();
   private final BlockingQueue<StripeStateUpdate> inbound = new LinkedBlockingQueue<>();
