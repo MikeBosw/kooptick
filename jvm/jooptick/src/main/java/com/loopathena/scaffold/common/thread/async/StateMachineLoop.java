@@ -78,10 +78,7 @@ public final class StateMachineLoop<R> {
     logger.atInfo().log("%s init has completed; will now get to work", name);
     mutator.submit(this::runForever);
     workPollExecutor.scheduleWithFixedDelay(
-        this::pollForWork,
-        pollInterval.toMillis() * 2,
-        pollInterval.toMillis(),
-        TimeUnit.MILLISECONDS);
+        this::pollForWork, 0, pollInterval.toMillis(), TimeUnit.MILLISECONDS);
   }
 
   private void runForever() {
