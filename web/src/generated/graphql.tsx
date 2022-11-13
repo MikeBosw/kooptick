@@ -12015,6 +12015,8 @@ export type Kooptian = {
   readonly kooptian_revisions: ReadonlyArray<KooptianRevision>
   /** An aggregate relationship */
   readonly kooptian_revisions_aggregate: KooptianRevisionAggregate
+  /** An object relationship */
+  readonly kooptian_subscription?: Maybe<KooptianSubscription>
   readonly prefs?: Maybe<Scalars["jsonb"]>
   /** An array relationship */
   readonly realties: ReadonlyArray<Realty>
@@ -12237,6 +12239,7 @@ export type KooptianBoolExp = {
   readonly invoice_valuations?: InputMaybe<InvoiceValuationBoolExp>
   readonly kooptian_events?: InputMaybe<EventBoolExp>
   readonly kooptian_revisions?: InputMaybe<KooptianRevisionBoolExp>
+  readonly kooptian_subscription?: InputMaybe<KooptianSubscriptionBoolExp>
   readonly prefs?: InputMaybe<JsonbComparisonExp>
   readonly realties?: InputMaybe<RealtyBoolExp>
   readonly role?: InputMaybe<StringComparisonExp>
@@ -12284,6 +12287,7 @@ export type KooptianInsertInput = {
   readonly invoice_valuations?: InputMaybe<InvoiceValuationArrRelInsertInput>
   readonly kooptian_events?: InputMaybe<EventArrRelInsertInput>
   readonly kooptian_revisions?: InputMaybe<KooptianRevisionArrRelInsertInput>
+  readonly kooptian_subscription?: InputMaybe<KooptianSubscriptionObjRelInsertInput>
   readonly prefs?: InputMaybe<Scalars["jsonb"]>
   readonly realties?: InputMaybe<RealtyArrRelInsertInput>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
@@ -12354,6 +12358,7 @@ export type KooptianOrderBy = {
   readonly invoice_valuations_aggregate?: InputMaybe<InvoiceValuationAggregateOrderBy>
   readonly kooptian_events_aggregate?: InputMaybe<EventAggregateOrderBy>
   readonly kooptian_revisions_aggregate?: InputMaybe<KooptianRevisionAggregateOrderBy>
+  readonly kooptian_subscription?: InputMaybe<KooptianSubscriptionOrderBy>
   readonly prefs?: InputMaybe<OrderBy>
   readonly realties_aggregate?: InputMaybe<RealtyAggregateOrderBy>
   readonly role?: InputMaybe<OrderBy>
@@ -12869,9 +12874,9 @@ export type KooptianSubscription = {
   readonly kooptian_id: Scalars["uuid"]
   /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
   readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_active?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred: Scalars["String"]
@@ -12933,9 +12938,9 @@ export type KooptianSubscriptionInsertInput = {
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
   readonly last_stripe_subscription_item_id?: InputMaybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_active?: InputMaybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: InputMaybe<Scalars["String"]>
   /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: InputMaybe<Scalars["String"]>
@@ -12952,9 +12957,9 @@ export type KooptianSubscriptionMaxFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
   readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_active?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
@@ -12971,9 +12976,9 @@ export type KooptianSubscriptionMinFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
   readonly last_stripe_subscription_item_id?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_active?: Maybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: Maybe<Scalars["String"]>
   /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: Maybe<Scalars["String"]>
@@ -12991,6 +12996,13 @@ export type KooptianSubscriptionMutationResponse = {
   readonly affected_rows: Scalars["Int"]
   /** data from the rows affected by the mutation */
   readonly returning: ReadonlyArray<KooptianSubscription>
+}
+
+/** input type for inserting object relation for remote table "kooptian_subscription" */
+export type KooptianSubscriptionObjRelInsertInput = {
+  readonly data: KooptianSubscriptionInsertInput
+  /** upsert condition */
+  readonly on_conflict?: InputMaybe<KooptianSubscriptionOnConflict>
 }
 
 /** on_conflict condition type for table "kooptian_subscription" */
@@ -13349,9 +13361,9 @@ export type KooptianSubscriptionSetInput = {
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
   readonly last_stripe_subscription_item_id?: InputMaybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_active?: InputMaybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: InputMaybe<Scalars["String"]>
   /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: InputMaybe<Scalars["String"]>
@@ -13376,9 +13388,9 @@ export type KooptianSubscriptionStreamCursorValueInput = {
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   /** The item id of the most recently active Stripe subscription item for this Kooptian. Subscription entities in Stripe are aggregate objects containing a variable number of items. There should exist at most one such item per Kooptian, though. */
   readonly last_stripe_subscription_item_id?: InputMaybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to have the Kooptian downgrade or upgrade their Stripe subscription. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_active?: InputMaybe<Scalars["String"]>
-  /** If there is a difference between tier_preferred and this field, it indicates that we need to create a Stripe Checkout session so that the Kooptian can enter payment info. */
+  /** If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info. */
   readonly tier_last_activated?: InputMaybe<Scalars["String"]>
   /** See tier_active and tier_last_activated for an explanation of their relationships with this field. */
   readonly tier_preferred?: InputMaybe<Scalars["String"]>

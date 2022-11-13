@@ -1,0 +1,1 @@
+comment on column "public"."kooptian_subscription"."tier_active" is E'If there is a difference between tier_preferred and this field, it indicates that we need to have a live Stripe Checkout session in place so that the Kooptian can enter payment info.';

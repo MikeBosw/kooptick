@@ -1340,8 +1340,12 @@
           invoice_version:
             client:
               kooptian:
-                username:
-                  _eq: X-Hasura-User-Id
+                _and:
+                  - username:
+                      _eq: X-Hasura-User-Id
+                  - kooptian_subscription:
+                      tier_active:
+                        _is_null: false
         columns:
           - batch_id
           - pdf_spec
@@ -1563,6 +1567,14 @@
 - table:
     name: kooptian
     schema: public
+  object_relationships:
+    - name: kooptian_subscription
+      using:
+        foreign_key_constraint_on:
+          column: kooptian_id
+          table:
+            name: kooptian_subscription
+            schema: public
   array_relationships:
     - name: activities
       using:
