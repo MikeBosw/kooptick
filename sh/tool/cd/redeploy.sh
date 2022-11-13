@@ -60,8 +60,7 @@ fi
 
 if [ "${FOOPTICK:-}" != "false" ]; then
   echo "rebuilding Fooptick"
-  "${REPO}"/jvm/jooptick/docker/build.sh \
-    mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick -DgitCommit="${NEW_COMMIT}" clean install
+  "${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick -DgitCommit="${NEW_COMMIT}" clean install
   echo "deploying Fooptick"
   docker_compose kill fooptick fooptick-isolated
   docker_compose rm -f fooptick fooptick-isolated
@@ -69,7 +68,7 @@ if [ "${FOOPTICK:-}" != "false" ]; then
 fi
 
 echo "rebuilding Jooptick"
-"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true -DgitCommit="${NEW_COMMIT}" clean install
+"${REPO}"/jvm/jooptick/docker/build.sh mvn -DskipTests=true -DgitCommit="${NEW_COMMIT}" clean install
 echo "deploying Jooptick"
 docker_compose kill jooptick
 docker_compose rm -f jooptick
