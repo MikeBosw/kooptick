@@ -407,38 +407,40 @@ const InvoicesPage: React.FunctionComponent = () => {
                 <Typography variant={"h6"}>&nbsp;&nbsp;Add Invoices</Typography>
               </Gh>
               <Gh>
-                <InvoiceActionBox>
-                  <Gv>
+                <Gh>
+                  <InvoiceActionBox>
+                    <Gv>
+                      <Gh>
+                        <Typography>Create multiple invoices for any date range.</Typography>
+                      </Gh>
+                    </Gv>
+                    <span />
                     <Gh>
-                      <Typography>Create multiple invoices for any date range.</Typography>
+                      <ContainedTextButton
+                        color={"primary"}
+                        onClick={() => goToRoute("/invoices/create-batch", "on-click")}
+                      >
+                        New Batch
+                      </ContainedTextButton>
                     </Gh>
-                  </Gv>
-                  <span />
-                  <Gh>
-                    <ContainedTextButton
-                      color={"primary"}
-                      onClick={() => goToRoute("/invoices/create-batch", "on-click")}
-                    >
-                      New Batch
-                    </ContainedTextButton>
-                  </Gh>
-                </InvoiceActionBox>
-              </Gh>
-              <Gh>
-                <InvoiceActionBox>
-                  <Gh>
-                    <Typography>Create one invoice for one client.</Typography>
-                  </Gh>
-                  <span />
-                  <Gh>
-                    <ContainedTextButton
-                      color={"primary"}
-                      onClick={() => goToRoute("/invoices/create", "on-click")}
-                    >
-                      New Single
-                    </ContainedTextButton>
-                  </Gh>
-                </InvoiceActionBox>
+                  </InvoiceActionBox>
+                </Gh>
+                <Gh>
+                  <InvoiceActionBox>
+                    <Gh>
+                      <Typography>Create one invoice for one client.</Typography>
+                    </Gh>
+                    <span />
+                    <Gh>
+                      <ContainedTextButton
+                        color={"primary"}
+                        onClick={() => goToRoute("/invoices/create", "on-click")}
+                      >
+                        New Single
+                      </ContainedTextButton>
+                    </Gh>
+                  </InvoiceActionBox>
+                </Gh>
               </Gh>
               <div style={{ display: "none" }}>
                 <Gh>
