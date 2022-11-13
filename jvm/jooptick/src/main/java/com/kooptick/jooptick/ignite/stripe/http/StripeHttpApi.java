@@ -180,7 +180,7 @@ public class StripeHttpApi {
   }
 
   /** Creates Kooptick's product and price entities in Stripe, if necessary. */
-  public void createEntitiesIfAbsent() {
+  public void setUpStuffInStripe() {
     Stream.of(KubscriptionTier.values())
         .forEach(
             tier -> {
@@ -198,7 +198,7 @@ public class StripeHttpApi {
               Instant whenBeganPolling = clock.rightNow();
               while (true) {
                 if (productAction.action() == Entities.CreatedOrFetched.CREATED) {
-                  Wait shuttingDown = Threads.sleepInterruptibly(Duration.ofSeconds(3));
+                  Wait shuttingDown = Threads.sleepInterruptibly(Duration.ofSeconds(2));
                   if (shuttingDown == Wait.INTERRUPTED) {
                     Thread.currentThread().interrupt();
                     throw new RuntimeException("shutdown in progress");

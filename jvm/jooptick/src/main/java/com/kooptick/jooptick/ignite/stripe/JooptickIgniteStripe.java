@@ -90,7 +90,7 @@ public final class JooptickIgniteStripe {
 
   public void start() {
     keychain.getKey(KeyUsage.STRIPE_API);
-    stripe.createEntitiesIfAbsent();
+    stripe.setUpStuffInStripe();
     customerLoop.start();
     checkoutLoop.start();
     quantityLoop.start();

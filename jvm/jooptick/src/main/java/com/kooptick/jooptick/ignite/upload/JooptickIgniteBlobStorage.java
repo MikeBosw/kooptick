@@ -59,9 +59,9 @@ public final class JooptickIgniteBlobStorage {
     this.loopForWorking =
         Threads.newSingleThreadExecutor("verify blob URLs exist, else create", shutdown);
     // do a check on all Kooptians every 15 minutes
-    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofMinutes(15), 1));
+    this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofMinutes(15), 1), logger);
     // cap the number of GCP calls to 2x per second
-    this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 4));
+    this.backoffForSingle = backoffs.quadratic(rateLimits.create(Duration.ofSeconds(1), 4), logger);
     this.clock = clock;
     this.uuids = uuids;
     this.storage = storage;
@@ -84,13 +84,12 @@ public final class JooptickIgniteBlobStorage {
   private void runPollingLoop() {
     logger.atInfo().log("running polling loop for blob URL verification");
     while (!Thread.currentThread().isInterrupted()) {
-      try {
-        Wait wait = backoffForBatch.awaitAndTry(this::pollBlobUrlsForVerification);
-        if (wait == Wait.INTERRUPTED) {
-          break;
-        }
-      } catch (RuntimeException e) {
-        logger.atSevere().withCause(e).log("cannot ensure blob storage URLs exist for Kooptians");
+      Wait wait =
+          backoffForBatch
+              .ifErrorDoLog("cannot ensure blob storage URLs exist for Kooptians")
+              .awaitAndTry(this::pollBlobUrlsForVerification);
+      if (wait == Wait.INTERRUPTED) {
+        break;
       }
     }
     logger.atInfo().log("exiting blob URL polling loop because shutting down");
@@ -105,13 +104,10 @@ public final class JooptickIgniteBlobStorage {
       } catch (InterruptedException e) {
         break;
       }
-      Wait wait;
-      try {
-        wait = backoffForSingle.awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()));
-      } catch (RuntimeException e) {
-        logger.atSevere().withCause(e).log("failed to ensure blob URL for %s", work.kooptian);
-        continue;
-      }
+      Wait wait =
+          backoffForSingle
+              .ifErrorDoLog("failed to ensure blob URL for %s", work.kooptian)
+              .awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()));
       if (wait == Wait.INTERRUPTED) {
         break;
       }

@@ -694,12 +694,14 @@ id, invoice_id, batch_id, pdf_spec, terminated
         k1db.getRealtiesActiveBetween(dbTs4, dbTs4.plus(Duration.ofMillis(40)));
     ImmutableSet<UUID> reborn = k1db.getRealtiesActiveBetween(dbTs4, dbTs5);
     ImmutableSet<UUID> entire = k1db.getRealtiesActiveBetween(dbTs1, dbTs5);
+    ImmutableSet<UUID> tillTheEndOfTime = k1db.getRealtiesActiveBetween(dbTs1, Optional.empty());
     assertThat(before).containsExactly();
     assertThat(active).containsExactly(TestIds.REALTY_UUID_A);
     assertThat(wounds).containsExactly(TestIds.REALTY_UUID_B);
     assertThat(killed).containsExactly();
     assertThat(reborn).containsExactly(TestIds.REALTY_UUID_A, TestIds.REALTY_UUID_B);
     assertThat(entire).containsExactly(TestIds.REALTY_UUID_A, TestIds.REALTY_UUID_B);
+    assertThat(tillTheEndOfTime).containsExactly(TestIds.REALTY_UUID_A, TestIds.REALTY_UUID_B);
   }
 
   @NotNull

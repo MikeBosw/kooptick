@@ -13,9 +13,8 @@ public final class StripeConstants {
   private StripeConstants() {}
 
   public static String description(StripeEntities.PriceSpec price) {
-    return ("Includes up to %s properties per month, "
-            + "then $%s per additional property. "
-            + "Unlimited bookings and invoices.")
+    return ("Unlimited bookings and invoices. Includes up to %s properties per month, "
+            + "then $%s per additional property.")
         .formatted(
             price.realtiesIncluded(),
             BigDecimal.valueOf(price.centsPerAdditional())

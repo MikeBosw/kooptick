@@ -916,13 +916,13 @@ ON kooptian.id = kooptian_subscription.kooptian_id
         });
   }
 
+  public ImmutableList<Kooptian> getKooptiansEnabled() {
+    return getKooptians().stream().filter(Kooptian::enabled).collect(toImmutableList());
+  }
+
   /** Returns all Kooptians, be they active or inactive. */
   public ImmutableList<Kooptian> getKooptians() {
     return jdbi.withHandle(this::getKooptians);
-  }
-
-  public ImmutableList<Kooptian> getKooptiansEnabled() {
-    return getKooptians().stream().filter(Kooptian::enabled).collect(toImmutableList());
   }
 
   /** Return the event with the given id. */
@@ -2437,11 +2437,21 @@ last_stripe_subscription_item_id = :lastStripeSubscriptionItemId
     }
 
     /**
-     * Returns a list of ids of the realties that were active at any period in the given date range.
+     * See {@link #getRealtiesActiveBetween(Instant, Optional)}. If {@code toInclusive} equals
+     * {@link Instant#MAX}, it is treated as {@link Optional#empty}.
      */
     public ImmutableSet<UUID> getRealtiesActiveBetween(Instant fromInclusive, Instant toInclusive) {
+      return getRealtiesActiveBetween(
+          fromInclusive, Optional.of(toInclusive).filter(i -> !i.equals(Instant.MAX)));
+    }
+
+    /**
+     * Returns a list of ids of the realties that were active at any period in the given date range.
+     */
+    public ImmutableSet<UUID> getRealtiesActiveBetween(
+        Instant fromInclusive, Optional<Instant> toInclusive) {
       checkArgument(
-          !fromInclusive.isAfter(toInclusive),
+          !fromInclusive.isAfter(toInclusive.orElse(Instant.MAX)),
           "fromInclusive must be before or the same as toInclusive, got from=%s and to=%s",
           fromInclusive,
           toInclusive);
@@ -2473,10 +2483,14 @@ SELECT id FROM realty_revision WHERE
                                         """
 SELECT id FROM realty_revision
   WHERE revision_ts >= :from
-  AND revision_ts <= :to
+  %s
   AND kooptian_id = :kooptian_id
   AND NOT disabled_by_vendor AND client_id IS NOT NULL;
-""")
+"""
+                                            .formatted(
+                                                toInclusive
+                                                    .map((ignored) -> "AND revision_ts <= :to")
+                                                    .orElse("")))
                                     .bind("from", fromInclusive)
                                     .bind("to", toInclusive)
                                     .bind("kooptian_id", kooptian.id())
