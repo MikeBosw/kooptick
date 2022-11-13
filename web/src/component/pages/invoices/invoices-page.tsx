@@ -220,7 +220,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       kubscription.tier_last_activated ? "subscription" : "trial or subscription"
     }`
     appropriatePromptContent = [
-      "Email is unavailable without an active subscription",
+      "Email is unavailable without an active subscription.",
       "Would you like to " +
         (kubscription.tier_last_activated
           ? "reactivate your subscription?"
