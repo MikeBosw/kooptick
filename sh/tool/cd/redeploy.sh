@@ -58,13 +58,6 @@ else
   RESET_BUILD=""
 fi
 
-echo "rebuilding Jooptick"
-"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true -DgitCommit="${NEW_COMMIT}" clean install
-echo "deploying Jooptick"
-docker_compose kill jooptick
-docker_compose rm -f jooptick
-docker_compose up --build -d jooptick
-
 if [ "${FOOPTICK:-}" != "false" ]; then
   echo "rebuilding Fooptick"
   "${REPO}"/jvm/jooptick/docker/build.sh \
@@ -74,6 +67,13 @@ if [ "${FOOPTICK:-}" != "false" ]; then
   docker_compose rm -f fooptick fooptick-isolated
   docker_compose up --build -d fooptick fooptick-isolated
 fi
+
+echo "rebuilding Jooptick"
+"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true -DgitCommit="${NEW_COMMIT}" clean install
+echo "deploying Jooptick"
+docker_compose kill jooptick
+docker_compose rm -f jooptick
+docker_compose up --build -d jooptick
 
 echo "${NEW_COMMIT}" > "${DEPLOY_COMMIT_PATH}"
 
