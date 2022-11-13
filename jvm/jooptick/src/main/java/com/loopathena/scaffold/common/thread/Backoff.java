@@ -58,35 +58,114 @@ public final class Backoff {
     return Wait.UNINTERRUPTED;
   }
 
-  public interface AwaitAndTryLogging {
+  public interface ThrowOrReturnInterruption {
+    /**
+     * In the case of an interruption-related exception, the thread's interruption flag will be set
+     * to true. A {@link Wait} value is returned to indicate whether that happened.
+     */
+    AwaitAndTryWithHandlerReturning returningInterrupt();
+
+    /**
+     * In the case of an interruption-related exception, the thread's interruption flag will be set
+     * to true. No {@link Wait} value is returned to indicate whether that happened.
+     */
+    AwaitAndTryWithHandlerIgnoring notCheckingInterrupt();
+
+    /**
+     * In the case of an interruption-related exception, {@link InterruptedException} will be
+     * thrown.
+     */
+    AwaitAndTryWithHandlerThrowing throwingInterrupt();
+  }
+
+  private record ThrowOrReturnInterruptionImpl(AwaitAndTryWithHandlerReturning execute)
+      implements ThrowOrReturnInterruption {
+    @Override
+    public AwaitAndTryWithHandlerReturning returningInterrupt() {
+      return execute;
+    }
+
+    @Override
+    public AwaitAndTryWithHandlerIgnoring notCheckingInterrupt() {
+      return execute::awaitAndTry;
+    }
+
+    @Override
+    public AwaitAndTryWithHandlerThrowing throwingInterrupt() {
+      return (cmd) -> {
+        Wait wait = execute.awaitAndTry(cmd);
+        if (wait == Wait.INTERRUPTED) {
+          throw new InterruptedException();
+        }
+      };
+    }
+  }
+
+  public interface AwaitAndTryWithHandlerIgnoring {
+    /**
+     * Equivalent to {@link AwaitAndTryWithHandlerReturning#awaitAndTry} but swallows the return
+     * value. The thread's interruption flag <b>will</b> be set even though no value is returned.
+     */
+    void awaitAndTry(Interruptible cmd);
+  }
+
+  public interface AwaitAndTryWithHandlerReturning {
+    /**
+     * Runs the given command after waiting the appropriate amount based on recent errors /
+     * successes. If the command throws an exception related to interruption, <b>swallows</b> the
+     * exception and returns {@link Wait#INTERRUPTED}. If the command throws an exception not
+     * related to interruption, which is to say, an actual error, increases the backoff
+     * appropriately and <b>passes</b> that exception to the error handler specified by {@link
+     * #ifErrorDo} or {@link #ifErrorDoLog}. If the command does not throw an exception, decreases
+     * the backoff appropriately. Assume that no exception is ever thrown from this method.
+     */
     Wait awaitAndTry(Interruptible cmd);
   }
 
-  /**
-   * Convenience method for use with {@link #awaitAndTry}:<br>
-   * <br>
-   *
-   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDoLog(fmt, args).awaitAndTry(cmd); }.<br>
-   * <br>
-   *
-   * <p>Equivalent to calling:<br>
-   * <br>
-   *
-   * <p>&nbsp;&nbsp;{@code awaitAndTry(cmd, (e) -> logger.withCause(e).atSevere().log(fmt, args)))}
-   */
-  public AwaitAndTryLogging ifErrorDoLog(String fmt, Object... args) {
-    return (cmd) -> this.awaitAndTry(cmd, (e) -> logger.atSevere().withCause(e).log(fmt, args));
+  public interface AwaitAndTryWithHandlerThrowing {
+    /**
+     * Runs the given command after waiting the appropriate amount based on recent errors /
+     * successes. If the command throws an exception related to interruption, throws {@link
+     * InterruptedException}. If the command throws an exception not related to interruption, which
+     * is to say, an actual error, increases the backoff appropriately and <b>passes</b> that
+     * exception to the error handler specified by {@link #ifErrorDo} or {@link #ifErrorDoLog}. If
+     * the command does not throw an exception, decreases the backoff appropriately. Assume that no
+     * exception is ever thrown from this method other than {@link InterruptedException}.
+     */
+    void awaitAndTry(Interruptible cmd) throws InterruptedException;
   }
 
   /**
-   * Runs the given command after waiting the appropriate amount based on recent errors / successes.
-   * If the command throws an exception related to interruption, <b>swallows</b> the exception and
-   * returns {@link Wait#INTERRUPTED}. If the command throws an exception not related to
-   * interruption, increases the backoff appropriately and <b>passes</b> that exception to the
-   * {@code onError} handler. If the command does not throw an exception, decreases the backoff
-   * appropriately. Assume that no exception is ever thrown from this method.
+   * For use with {@link AwaitAndTryWithHandlerReturning#awaitAndTry} or {@link
+   * AwaitAndTryWithHandlerThrowing#awaitAndTry}:<br>
+   * <br>
+   *
+   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDoLog(fmt, args).returningInterrupt().awaitAndTry(cmd); }.
+   * <br>
+   *
+   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDoLog(fmt, args).throwingInterrupt().awaitAndTry(cmd); }.
+   * <br>
    */
-  public Wait awaitAndTry(Interruptible cmd, Consumer<RuntimeException> onError) {
+  public ThrowOrReturnInterruption ifErrorDoLog(String fmt, Object... args) {
+    return ifErrorDo((e) -> logger.atSevere().withCause(e).log(fmt, args));
+  }
+
+  /**
+   * For use with {@link AwaitAndTryWithHandlerReturning#awaitAndTry} or {@link
+   * AwaitAndTryWithHandlerThrowing#awaitAndTry}:<br>
+   * <br>
+   *
+   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDo((e) -> {log(e);
+   * explode();}).returningInterrupt().awaitAndTry(cmd); }.
+   *
+   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDo((e) -> {log(e);
+   * explode();}).throwingInterrupt().awaitAndTry(cmd); }.
+   */
+  public ThrowOrReturnInterruption ifErrorDo(Consumer<RuntimeException> onError) {
+    return new ThrowOrReturnInterruptionImpl((cmd) -> this.awaitAndTry(cmd, onError));
+  }
+
+  Wait awaitAndTry(Interruptible cmd, Consumer<RuntimeException> onError) {
     Wait wait = await();
     if (wait == Wait.INTERRUPTED) {
       return wait;
@@ -102,6 +181,7 @@ public final class Backoff {
         return Wait.INTERRUPTED;
       }
       if (e.getCause() instanceof InterruptedException) {
+        Thread.currentThread().interrupt();
         return Wait.INTERRUPTED;
       }
       failed();
@@ -157,12 +237,6 @@ public final class Backoff {
      */
     default Backoff quadratic(RateLimit minimum, FluentLogger logger) {
       return create(quadraticStrategy(minimum::getTimeToWait), logger);
-    }
-  }
-
-  private record DelayStatus(Duration delay, MostRecentStatus status) {
-    private DelayStatus() {
-      this(Duration.ZERO, MostRecentStatus.OK);
     }
   }
 }

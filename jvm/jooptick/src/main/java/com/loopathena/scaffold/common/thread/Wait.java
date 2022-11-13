@@ -4,9 +4,7 @@ public enum Wait {
   INTERRUPTED,
   UNINTERRUPTED;
 
-  public void throwIfInterrupted() throws InterruptedException {
-    if (this == INTERRUPTED) {
-      throw new InterruptedException();
-    }
+  public boolean wasInterrupted() {
+    return this == INTERRUPTED;
   }
 }
