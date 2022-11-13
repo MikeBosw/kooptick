@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
 import com.loopathena.scaffold.common.Env;
+import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.ext.Provider;
@@ -38,7 +39,9 @@ public final class CorsFilter implements Filter {
           "received CORS sniff from origin=%s, all headers=%s",
           req.headers("Origin"), req.headers());
     }
-    String origin = Strings.nullToEmpty(req.headers("Origin"));
+    String origin =
+        Optional.ofNullable(req.headers("Origin"))
+            .orElse(Strings.nullToEmpty(req.headers("X-Real-IP")));
     if (env == Env.DEV && !ACCEPTABLE_DEV_ORIGINS.contains(origin)) {
       return;
     }
