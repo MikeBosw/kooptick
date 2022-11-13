@@ -65,7 +65,7 @@ docker_compose kill jooptick
 docker_compose rm -f jooptick
 docker_compose up --build -d jooptick
 
-if [ "${FOOPTICK:-}" = "true" ]; then
+if [ "${FOOPTICK:-}" != "false" ]; then
   echo "rebuilding Fooptick"
   "${REPO}"/jvm/jooptick/docker/build.sh \
     mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick -DgitCommit="${NEW_COMMIT}" clean install

@@ -3,7 +3,6 @@ package com.kooptick.jooptick.alert;
 import static com.google.common.base.Preconditions.checkState;
 
 import com.google.common.flogger.FluentLogger;
-import com.google.common.util.concurrent.RateLimiter;
 import com.google.gson.JsonPrimitive;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.alert.Event;
@@ -16,8 +15,12 @@ import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.thread.Backoff;
+import com.loopathena.scaffold.common.thread.Backoff.Backoffs;
+import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.BlockingDeque;
@@ -33,21 +36,25 @@ public final class AdminAlertSender
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;
-  private final RateLimiter limit;
-  private final AtomicReference<Kooptian> admin;
-  private final BlockingDeque<Alert<Kooptian>> alerts;
+  private final Backoff backoff;
+  private final AtomicReference<Kooptian> admin = new AtomicReference<>();
+  private final BlockingDeque<Alert<Kooptian>> alerts = new LinkedBlockingDeque<>(1000);
   private final ExecutorService executor;
   private final App app;
 
   @Inject
-  public AdminAlertSender(Ktdb ktdb, WallClock clock, Shutdown shutdown, App app) {
+  public AdminAlertSender(
+      Backoffs backoffs,
+      Shutdown shutdown,
+      RateLimit.Factory limits,
+      Ktdb ktdb,
+      WallClock clock,
+      App app) {
+    backoff = backoffs.quadratic(limits.create(Duration.ofSeconds(1), 1), logger);
+    executor = Threads.newSingleThreadExecutor("AdminAlertSender db worker", shutdown);
     this.ktdb = ktdb;
     this.clock = clock;
     this.app = app;
-    limit = RateLimiter.create(1);
-    admin = new AtomicReference<>();
-    alerts = new LinkedBlockingDeque<>(1000);
-    executor = Threads.newSingleThreadExecutor("AdminAlertSender db worker", shutdown);
   }
 
   public void init() {
@@ -61,38 +68,40 @@ public final class AdminAlertSender
   private void runAlertLoop() {
     checkState(admin.get() != null, "must call init first");
     logger.atInfo().log("alert loop starting");
-    int backoff = 0;
     while (!Thread.currentThread().isInterrupted()) {
       Alert<Kooptian> alert;
       try {
-        limit.acquire(1 + backoff);
         alert = alerts.takeLast();
+        backoff
+            .ifErrorDo(
+                e -> {
+                  logger.atSevere().withCause(e).log(
+                      "could not write alert to database: %s", alert);
+                  alerts.addLast(alert);
+                })
+            .throwingInterrupt()
+            .awaitAndTry(
+                () -> {
+                  Event event =
+                      EventBuilder.builder()
+                          .id(UUID.randomUUID())
+                          .topic(alert.key().value())
+                          .detail(Json.toImmutable(new JsonPrimitive(alert.detail())))
+                          .severity(Event.Severity.ERROR)
+                          .whenObserved(clock.rightNow())
+                          .whenPersisted(Optional.empty())
+                          .whenReported(Optional.empty())
+                          .service(app)
+                          .build();
+                  if (alert.victim().isPresent()) {
+                    ktdb.of(alert.victim().get()).upsertEvent(event);
+                  } else {
+                    ktdb.upsertEvent(event);
+                  }
+                });
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         break;
-      }
-      try {
-        Event event =
-            EventBuilder.builder()
-                .id(UUID.randomUUID())
-                .topic(alert.key().value())
-                .detail(Json.toImmutable(new JsonPrimitive(alert.detail())))
-                .severity(Event.Severity.ERROR)
-                .whenObserved(clock.rightNow())
-                .whenPersisted(Optional.empty())
-                .whenReported(Optional.empty())
-                .service(app)
-                .build();
-        if (alert.victim().isPresent()) {
-          ktdb.of(alert.victim().get()).upsertEvent(event);
-        } else {
-          ktdb.upsertEvent(event);
-        }
-        backoff = backoff / 2;
-      } catch (Exception e) {
-        logger.atSevere().withCause(e).log("could not write alert to database: %s", alert);
-        alerts.addLast(alert);
-        backoff = Math.max(1, backoff * 2);
       }
     }
     logger.atInfo().log("alert loop exiting due to shutdown");

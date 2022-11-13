@@ -17,7 +17,6 @@ import com.loopathena.scaffold.common.thread.Backoff;
 import com.loopathena.scaffold.common.thread.Backoff.Backoffs;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
-import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.loopathena.scaffold.storage.GoogleCloudStorage;
 import java.net.URL;
@@ -84,11 +83,11 @@ public final class JooptickIgniteBlobStorage {
   private void runPollingLoop() {
     logger.atInfo().log("running polling loop for blob URL verification");
     while (!Thread.currentThread().isInterrupted()) {
-      Wait wait =
-          backoffForBatch
-              .ifErrorDoLog("cannot ensure blob storage URLs exist for Kooptians")
-              .awaitAndTry(this::pollBlobUrlsForVerification);
-      if (wait == Wait.INTERRUPTED) {
+      if (backoffForBatch
+          .ifErrorDoLog("cannot ensure blob storage URLs exist for Kooptians")
+          .returningInterrupt()
+          .awaitAndTry(this::pollBlobUrlsForVerification)
+          .wasInterrupted()) {
         break;
       }
     }
@@ -104,11 +103,11 @@ public final class JooptickIgniteBlobStorage {
       } catch (InterruptedException e) {
         break;
       }
-      Wait wait =
-          backoffForSingle
-              .ifErrorDoLog("failed to ensure blob URL for %s", work.kooptian)
-              .awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()));
-      if (wait == Wait.INTERRUPTED) {
+      if (backoffForSingle
+          .ifErrorDoLog("failed to ensure blob URL for %s", work.kooptian)
+          .returningInterrupt()
+          .awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()))
+          .wasInterrupted()) {
         break;
       }
     }
