@@ -6,6 +6,8 @@ import com.google.common.base.Strings;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.flags.Flags;
+import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.p6spy.engine.spy.P6SpyOptions;
 import java.sql.Types;
@@ -27,6 +29,7 @@ import org.jdbi.v3.sqlobject.SqlObjectPlugin;
 public final class JdbiFactory {
   private static final FluentLogger logger = forEnclosingClass();
 
+  private static final Var<Boolean> useP6Spy = Flags.env("p6spy").value(false);
   private final Gson gson;
   private final JdbiBindableRecords records;
   private final Env env;
@@ -45,10 +48,15 @@ public final class JdbiFactory {
             .orElse(getDefaultPort(env));
     logger.atInfo().log("P6Spy appender: %s", P6SpyOptions.getActiveInstance().getAppender());
     String url =
-        "jdbc:p6spy:postgresql://%s:%d/%s?reWriteBatchedInserts=true"
-            .formatted(credentials.host(), port, credentials.db());
+        "jdbc:%s://%s:%d/%s?reWriteBatchedInserts=true"
+            .formatted(
+                useP6Spy.get() ? "p6spy:postgresql" : "postgresql",
+                credentials.host(),
+                port,
+                credentials.db());
+    Jdbi jdbi;
     logger.atInfo().log("connecting to %s", url);
-    Jdbi jdbi = Jdbi.create(url, credentials.user(), credentials.pass());
+    jdbi = Jdbi.create(url, credentials.user(), credentials.pass());
     jdbi.installPlugin(new Gson2Plugin());
     jdbi.installPlugin(new PostgresPlugin());
     jdbi.installPlugin(new SqlObjectPlugin());
