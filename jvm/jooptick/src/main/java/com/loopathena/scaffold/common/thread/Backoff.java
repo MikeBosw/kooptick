@@ -136,15 +136,13 @@ public final class Backoff {
   }
 
   /**
-   * For use with {@link AwaitAndTryWithHandlerReturning#awaitAndTry} or {@link
-   * AwaitAndTryWithHandlerThrowing#awaitAndTry}:<br>
+   * Equivalent to:<br>
    * <br>
    *
-   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDoLog(fmt, args).returningInterrupt().awaitAndTry(cmd); }.
+   * <p>&nbsp;&nbsp;{@code ifErrorDo((e) -> logger.atSevere().withCause(e).log(fmt, args))}<br>
    * <br>
    *
-   * <p>&nbsp;&nbsp;{@code backoff.ifErrorDoLog(fmt, args).throwingInterrupt().awaitAndTry(cmd); }.
-   * <br>
+   * <p>See {@link #ifErrorDo}.
    */
   public ThrowOrReturnInterruption ifErrorDoLog(String fmt, Object... args) {
     return ifErrorDo((e) -> logger.atSevere().withCause(e).log(fmt, args));
