@@ -40,6 +40,9 @@ import com.loopathena.scaffold.common.jdbi.TableAwareRow;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.ImmutableJsonObject;
 import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.process.Startup;
+import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -50,8 +53,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -81,7 +83,8 @@ public final class Ktdb {
   private final ConcurrentMap<Kooptian, ReentrantLock> lockByKooptian;
 
   @Inject
-  Ktdb(Jdbi jdbi, Gson gson, App app, Env env, WallClock clock) {
+  Ktdb(
+      Startup startup, Shutdown shutdown, Jdbi jdbi, Gson gson, App app, Env env, WallClock clock) {
     this.jdbi = jdbi;
     this.gson = gson;
     this.app = app;
@@ -101,6 +104,21 @@ public final class Ktdb {
         ImmutableJsonObject.class,
         (rs, col, ctx) ->
             Json.parseImmutable(rs.getObject(col, String.class)).getAsImmutableJsonObject());
+    if (app == App.FOOPTICK_HOOKED || app == App.JOOPTICK_IGNITE || app == App.JOOPTICK_IMP) {
+      ExecutorService dbTest = Threads.newSingleDaemonExecutor("test-db-connection", shutdown);
+      startup.addCeremony(
+          "Ktdb cxn test",
+          () -> {
+            Future<ImmutableList<Kooptian>> future = dbTest.submit(() -> this.getKooptians());
+            try {
+              future.get(5, TimeUnit.SECONDS);
+              logger.atInfo().log("ktdb connectivity established");
+            } catch (InterruptedException | ExecutionException | TimeoutException e) {
+              logger.atSevere().withCause(e).log("no ktdb connectivity after 5s!");
+              throw new RuntimeException(e);
+            }
+          });
+    }
   }
 
   private static void checkFresh(boolean condition, String fmt, Object... args) {

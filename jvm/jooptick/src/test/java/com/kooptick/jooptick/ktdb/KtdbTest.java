@@ -38,6 +38,8 @@ import com.loopathena.scaffold.common.jdbi.JdbiCredentialsBuilder;
 import com.loopathena.scaffold.common.jdbi.JdbiFactory;
 import com.loopathena.scaffold.common.jdbi.JdbiFlagz;
 import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -79,7 +81,13 @@ class KtdbTest {
                 .build());
     ktdbAllRestricted =
         new Ktdb(
-            jdbiRestricted, injector.getInstance(Gson.class), App.JOOPTICK_IGNITE, Env.TEST, clock);
+            injector.getInstance(Startup.class),
+            injector.getInstance(Shutdown.class),
+            jdbiRestricted,
+            injector.getInstance(Gson.class),
+            App.JOOPTICK_IGNITE,
+            Env.TEST,
+            clock);
     ktdbAll = injector.getInstance(Ktdb.class);
     clock = injector.getInstance(FakeClock.class);
     clock.freeze();

@@ -49,4 +49,16 @@ public final class Threads {
     shutdown.addCeremony("stop " + threadName, service::shutdownNow);
     return service;
   }
+
+  public static ExecutorService newSingleDaemonExecutor(String threadName, Shutdown shutdown) {
+    ExecutorService service =
+        Executors.newSingleThreadExecutor(
+            r -> {
+              Thread thread = new Thread(r, threadName);
+              thread.setDaemon(true);
+              return thread;
+            });
+    shutdown.addCeremony("stop " + threadName, service::shutdownNow);
+    return service;
+  }
 }
