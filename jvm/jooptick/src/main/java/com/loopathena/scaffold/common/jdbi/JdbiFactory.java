@@ -7,6 +7,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
+import com.p6spy.engine.spy.P6SpyOptions;
 import java.sql.Types;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -42,6 +43,7 @@ public final class JdbiFactory {
         Optional.ofNullable(Strings.emptyToNull(System.getenv("KTDB_PORT")))
             .map(Integer::parseInt)
             .orElse(getDefaultPort(env));
+    logger.atInfo().log("P6Spy appender: %s", P6SpyOptions.getActiveInstance().getAppender());
     String url =
         "jdbc:p6spy:postgresql://%s:%d/%s?reWriteBatchedInserts=true"
             .formatted(credentials.host(), port, credentials.db());
