@@ -1,4 +1,4 @@
-import React, { MouseEventHandler, useEffect, useRef, useState } from "react"
+import React, { MouseEventHandler, ReactElement, useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
 import { useInvoiceLazy, useInvoices, useUpdateInvoiceFields } from "../../../lib/data/invoice-ops"
@@ -34,6 +34,14 @@ import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
 import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
 import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
+import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
+import {
+  isWithinTourPeriod,
+  STRIPE_CUSTOMER_PORTAL_URL,
+} from "../../../lib/kubscription/kubscription"
+import { useRouter } from "next/router"
+import { useGoToCheckout } from "../../kubscription/go-to-checkout"
+import { LoadingBar } from "../../loading/loading-bar"
 
 Arrays.extend()
 
@@ -67,7 +75,12 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const [clearUpdatingSoon, setClearUpdatingSoon] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
-  const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string>>([])
+  const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string | ReactElement>>([])
+  const { data: kubscription } = useKubscription()
+  const { data: plans } = useKubscriptionPlans()
+  const { goToCheckout, initiatingCheckout } = useGoToCheckout(
+    plans && kubscription && plans[kubscription?.tier_preferred]
+  )
   const { data: prefs } = useKooptianPrefs()
   const { data: blobStorage } = useBlobStorage()
   const createInvoiceEmail = useCreateInvoiceEmail()
@@ -126,8 +139,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   let caption: string
   let showConfirm = false
 
+  const emailPromptButtons: Array<ReactElement> = []
   let appropriatePromptTitle: string | undefined
-  let appropriatePromptText: ReadonlyArray<string> | undefined
+  let appropriatePromptContent: ReadonlyArray<string | ReactElement> | undefined
   let icon: JSX.Element
   if (!email || !status) {
     caption = "Email"
@@ -135,7 +149,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     if (invoiceEmailsRequested === 0) {
       showConfirm = true
       appropriatePromptTitle = "You are about to send an invoice as an email."
-      appropriatePromptText = [
+      appropriatePromptContent = [
         `The invoice will be sent to ${invoiceStub.client.email}.`,
         "If that email is incorrect, please update it in Hostfully, then refresh Kooptick.",
       ]
@@ -145,7 +159,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       caption = "Sent"
       icon = <Check />
       appropriatePromptTitle = "Invoice sent."
-      appropriatePromptText = [
+      appropriatePromptContent = [
         `This invoice was sent to ${invoiceStub.client.email}`,
         `The email went out at ${status.when.toDate().toLocaleTimeString()} on ${status.when
           .toDate()
@@ -155,7 +169,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       caption = "Resend"
       icon = <Send />
       appropriatePromptTitle = "Resend this invoice?"
-      appropriatePromptText = [
+      appropriatePromptContent = [
         `An older version of this invoice was sent to ${invoiceStub.client.email}`,
         `The email went out at ${status.when.toDate().toLocaleTimeString()} on ${status.when
           .toDate()
@@ -168,18 +182,18 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     icon = <HourglassEmpty />
     appropriatePromptTitle = "Sending invoice."
     if (status.name === "slow") {
-      appropriatePromptText = [
+      appropriatePromptContent = [
         `This invoice is being sent to ${invoiceStub.client.email}.`,
         "It is taking a little longer than usual.",
       ]
     } else {
-      appropriatePromptText = [`This invoice is being sent to ${invoiceStub.client.email}.`]
+      appropriatePromptContent = [`This invoice is being sent to ${invoiceStub.client.email}.`]
     }
   } else if (status.name === "glacial") {
     caption = "Error"
     icon = <Warning />
     appropriatePromptTitle = "Progress is suspiciously slow."
-    appropriatePromptText = [
+    appropriatePromptContent = [
       "This invoice is taking longer to send than it should.",
       "Invoice emails may be temporarily unavailable.",
       "If this keeps happening, please contact help@kooptick.com.",
@@ -189,10 +203,10 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     icon = <Error />
     if (status.name === "rejected") {
       appropriatePromptTitle = `Cannot send to ${invoiceStub.client.email}.`
-      appropriatePromptText = [status.remark]
+      appropriatePromptContent = [status.remark]
     } else if (status.name === "failed") {
       appropriatePromptTitle = "Email failed to send."
-      appropriatePromptText = [
+      appropriatePromptContent = [
         `This invoice could not be sent to ${invoiceStub.client.email}.`,
         "Kooptick has been notified of this issue.",
         "If this keeps happening, please email help@kooptick.com.",
@@ -200,11 +214,25 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       alerter.tellAdmin("email_failed_to_send", `email ${email} failed to send: ${status.remark}`)
     }
   }
+  if (kubscription && !kubscription.tier_active) {
+    showConfirm = true
+    appropriatePromptTitle = `Kooptick ${
+      kubscription.tier_last_activated ? "subscription" : "trial or subscription"
+    }`
+    appropriatePromptContent = [
+      "Email is unavailable without an active subscription",
+      "Would you like to " +
+        (kubscription.tier_last_activated
+          ? "reactivate your subscription?"
+          : "start your 14-day free trial?"),
+      <LoadingBar key={"loading"} loadingNextView={initiatingCheckout} />,
+    ]
+  }
   const onClick: MouseEventHandler = (e) => {
-    if (appropriatePromptTitle && appropriatePromptText) {
+    if (appropriatePromptTitle && appropriatePromptContent) {
       e.stopPropagation() // do not navigate to the single-invoice view
       setEmailPromptTitle(appropriatePromptTitle)
-      setEmailPromptText(appropriatePromptText)
+      setEmailPromptText(appropriatePromptContent)
       setShowEmailPrompt(true)
     } else {
       onConfirmEmail(e)
@@ -213,6 +241,10 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const onConfirmEmail: MouseEventHandler = (e) => {
     e.stopPropagation() // omitting this would lead to a page reload because we're inside the table
     if (!prefs) {
+      return
+    }
+    if (!kubscription?.tier_active) {
+      goToCheckout()
       return
     }
     getInvoice()

@@ -1,11 +1,9 @@
 import { makeStyles } from "@material-ui/core/styles"
 import {
   Collapse,
-  Divider,
   Fade,
   FormControlLabel,
   FormHelperText,
-  LinearProgress,
   Radio,
   RadioGroup,
   Theme,
@@ -22,7 +20,6 @@ import DialogContent from "@material-ui/core/DialogContent"
 import DialogContentText from "@material-ui/core/DialogContentText"
 import ContainedTextButton from "../contained-text-button"
 import {
-  useCheckoutSession,
   useKubscription,
   useKubscriptionPlans,
   useUpsertKubscriptionTier,
@@ -34,7 +31,9 @@ import moment from "moment"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { useRouter } from "next/router"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
-import { STRIPE_CUSTOMER_PORTAL_URL } from "../../lib/kubscription/kubscription"
+import { isWithinTourPeriod, STRIPE_CUSTOMER_PORTAL_URL } from "../../lib/kubscription/kubscription"
+import { useGoToCheckout } from "./go-to-checkout"
+import { LoadingBar } from "../loading/loading-bar"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -52,9 +51,6 @@ const useStyles = makeStyles((theme: Theme) => ({
   fixedSizeButton: {},
   note: {
     color: theme.palette.text.secondary,
-  },
-  divider: {
-    height: "4px",
   },
 }))
 
@@ -273,61 +269,6 @@ const NoDecisionYet: ComponentWithSituation = ({
   )
 }
 
-const useGoToCheckout = (plan: KubscriptionPlan | undefined) => {
-  const { alerter } = useAlerts()
-  const router = useRouter()
-  const updateKubscriptionTier = useUpsertKubscriptionTier()
-  const [initiatingCheckout, setInitiatingCheckout] = useState(false)
-  const { data: checkout, loading: checkoutLoading, error: checkoutError } = useCheckoutSession()
-  useEffect(() => {
-    if (checkoutLoading || checkoutError) {
-      return
-    }
-    if (!initiatingCheckout) {
-      return
-    }
-    if (!checkout) {
-      const timer = setTimeout(() => {
-        alerter.tellKooptian(
-          "This is taking longer than it should.\n Please try again, or email: help@kooptick.com"
-        )
-        const adminMsg = "Stripe checkout session taking more than 10 seconds to be created"
-        alerter.tellAdmin(adminMsg, adminMsg)
-        setInitiatingCheckout(false)
-      }, 10000)
-      return () => clearTimeout(timer)
-    }
-    router.push(checkout.checkout_url).finally()
-  }, [checkout, checkoutLoading, checkoutError, initiatingCheckout])
-
-  const goToCheckout = () => {
-    if (!plan) {
-      return
-    }
-    setInitiatingCheckout(true)
-    updateKubscriptionTier(plan.id).catch((e) => {
-      alerter.tellKooptian("An error occurred. Please try again or contact support@kooptick.com.")
-      const adminMsg = "error updating preferred Kubscription tier"
-      alerter.tellAdmin(adminMsg, adminMsg, e)
-      setInitiatingCheckout(false)
-    })
-  }
-  return { goToCheckout, initiatingCheckout }
-}
-
-const LoadingBar: React.FunctionComponent<{ loadingNextView: boolean }> = ({ loadingNextView }) => {
-  const classes = useStyles()
-  return (
-    <div style={{ height: "0.25em" }}>
-      {loadingNextView ? (
-        <LinearProgress variant={"indeterminate"} value={100} />
-      ) : (
-        <Divider className={classes.divider} />
-      )}
-    </div>
-  )
-}
-
 const JustBeforeCheckout: ComponentWithSituation = ({
   situation,
   setSituation,
@@ -381,8 +322,7 @@ const JustBeforeCheckout: ComponentWithSituation = ({
     })
   }
   const notTooLateForTour =
-    situation !== "mustSubscribe" ||
-    (!!kubscription && moment().isBefore(moment(kubscription.when_created).add(1, "day")))
+    situation !== "mustSubscribe" || (!!kubscription && isWithinTourPeriod(kubscription))
   const loadingNextView = initiatingTour || initiatingCheckout
   return (
     <Insist open title={`Kooptick: the ${plan.name}`}>
@@ -471,16 +411,10 @@ export const SubscriptionLapsed: ComponentWithSituation = ({ planJustSelected })
   return (
     <Insist open title={"Payment Required"}>
       <Gv spacious>
-        <Typography>It looks like your subscription has expired.</Typography>
-        <Typography>You may need to update your payment method.</Typography>
+        <Typography>It looks like your subscription is inactive.</Typography>
         <LoadingBar loadingNextView={initiatingCheckout} />
         <div style={{ margin: "0.33em" }}>
           <Gv>
-            <Gh>
-              <ContainedTextButton color={"secondary"} onClick={goToStripe}>
-                Update Old Subscription
-              </ContainedTextButton>
-            </Gh>
             <Gh>
               <ContainedTextButton onClick={goToCheckout}>
                 Create New Subscription
@@ -536,7 +470,7 @@ export const Paywall: React.FunctionComponent = () => {
     initialPlanSelected = plans[kubscription.tier_preferred]
     if (!kubscription.tier_active) {
       if (prefs.subscription?.takeTheTour) {
-        if (moment().isBefore(moment(kubscription.when_created).add(1, "day"))) {
+        if (isWithinTourPeriod(kubscription)) {
           initialSituation = "touring"
         } else {
           initialSituation = "mustSubscribe"
