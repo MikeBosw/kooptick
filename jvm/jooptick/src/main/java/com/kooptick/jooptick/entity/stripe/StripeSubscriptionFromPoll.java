@@ -12,7 +12,7 @@ import java.util.Optional;
 public record StripeSubscriptionFromPoll(Kooptian kooptian, Optional<ImmutableJsonObject> blob)
     implements StripeStateUpdate {
 
-  public static StripeSubscriptionFromPoll fromStripeObject(
+  public static StripeSubscriptionFromPoll from(
       Kooptian kooptian, Optional<Subscription> subscription) {
     return new StripeSubscriptionFromPoll(
         kooptian,

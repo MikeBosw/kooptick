@@ -32,12 +32,8 @@ class StripeIdempotencySource {
     return "%s-%s"
         .formatted(
             semanticRequestKey,
-            failuresByRequestKey
-                .computeIfAbsent(
-                    semanticRequestKey, (key) -> new AtomicLong(clock.rightNow().toEpochMilli()))
-                .get());
+            failuresByRequestKey.computeIfAbsent(semanticRequestKey, (ignored) -> nextKey()).get());
   }
-
   /**
    * When a given request key has failed too many times, we should give up for a while and try again
    * later, but with a new idempotency key. That way we don't just get a cached version of the
@@ -45,7 +41,11 @@ class StripeIdempotencySource {
    */
   public void rotateKey(String semanticRequestKey) {
     failuresByRequestKey
-        .computeIfAbsent(semanticRequestKey, (ignored) -> new AtomicLong())
+        .computeIfAbsent(semanticRequestKey, (ignored) -> nextKey())
         .incrementAndGet();
+  }
+
+  private AtomicLong nextKey() {
+    return new AtomicLong(clock.rightNow().toEpochMilli());
   }
 }

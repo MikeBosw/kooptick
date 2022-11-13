@@ -46,7 +46,7 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
       return;
     }
     if (ktdb.of(ref)
-        .getStripeCheckoutSession()
+        .getCheckoutSession()
         .filter(s -> s.isStillLiveAsOf(clock.rightNow()))
         .isPresent()) {
       return;
@@ -57,10 +57,8 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
       return;
     }
     Kubscription subscription = subscriptionOrNot.get();
-    if (subscription.tierLastActivated().isPresent()) {
-      // The checkout session is just for creating the subscription. Upgrades, we handle ourselves.
-      // We can't use Stripe's customer portal to manage upgrades because the portal doesn't support
-      // usage-based bills, per the docs. But surely we can use it to update payment info. (Right!?)
+    if (subscription.tierActive().isPresent()) {
+      // The checkout session is just for creating the subscription, not for modifications.
       return;
     }
     stripeCheckout.createSession(ref, subscription.tierPreferred(), onNeedsFurtherAttention);
@@ -81,10 +79,11 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
             .filter(k -> k.stripeCustomer().isPresent())
             .filter(
                 k ->
-                    // subscription will be created by the front-end when the Kooptian selects a
-                    // tier
-                    subscriptions.get(k).isPresent()
-                        && subscriptions.get(k).flatMap(Kubscription::tierLastActivated).isEmpty())
+                    // subscription will be created by the front-end when the Kooptian picks a tier
+                    Optional.ofNullable(subscriptions.get(k))
+                        .orElse(Optional.empty())
+                        .flatMap(Kubscription::tierActive)
+                        .isEmpty())
             .collect(toImmutableSet());
     if (work.isEmpty()) {
       logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no work to be done right now");

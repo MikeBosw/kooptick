@@ -2315,7 +2315,7 @@ checkout_url = :checkoutUrl
                           .execute()));
     }
 
-    public Optional<StripeSignUp> getStripeCheckoutSession() {
+    public Optional<StripeSignUp> getCheckoutSession() {
       return withLock(
           () ->
               jdbi.withHandle(

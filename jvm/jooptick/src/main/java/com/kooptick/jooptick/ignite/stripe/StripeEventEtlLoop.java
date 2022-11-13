@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.eventbus.EventBus;
-import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.alert.AdminAlertSender;
@@ -223,6 +222,16 @@ final class StripeEventEtlLoop {
       ktdb.of(kooptian).cancelSubscription(false);
       return;
     }
+    // As soon as we know the subscription has been created, expire the checkout session. Checkout
+    // sessions cannot be reused, so a new one would need to be created in the case of cancellation.
+    ktdb.of(kooptian)
+        .getCheckoutSession()
+        .ifPresent(
+            checkout ->
+                ktdb.of(kooptian)
+                    .upsertCheckoutSession(
+                        StripeSignUpBuilder.from(checkout)
+                            .withWhenExpired(clock.rightNow().minus(Duration.ofSeconds(1)))));
     ImmutableList<KubscriptionTier> tiers =
         activePrices.stream()
             .map(stripe::getTierFromPrice)
@@ -288,8 +297,8 @@ final class StripeEventEtlLoop {
     }
   }
 
-  @Subscribe
-  public void onSubscriptionStateImp(StripeSubscriptionFromPoll update) {
+  @SuppressWarnings("TypeMayBeWeakened")
+  public void onSubscriptionStateChange(StripeSubscriptionFromPoll update) {
     inbound.add(update);
   }
 }

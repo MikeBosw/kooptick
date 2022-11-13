@@ -248,7 +248,7 @@ class StripeHttp {
                     SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
                 .addLineItem(
                     SessionCreateParams.LineItem.builder()
-                        .setQuantity((long) realties)
+                        .setQuantity(Math.max(realties, 1L))
                         .setPrice(priceId)
                         .setDescription(StripeConstants.description(tier))
                         .build())
@@ -506,7 +506,7 @@ class StripeHttp {
               starter,
               20,
               stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
-      System.out.println(checkout);
+      System.out.println(checkout.checkoutUrl());
       Subscription subscription =
           stripe.getSubscriptionNotEndingSoon("sub_1Lzi5ALXQWhIve8m0DaQcpIe");
       Kubscription ks =

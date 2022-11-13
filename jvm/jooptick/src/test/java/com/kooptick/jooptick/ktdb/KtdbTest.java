@@ -1346,14 +1346,14 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getCheckoutSession_noSession_success() {
-    Optional<StripeSignUp> result = k1db.getStripeCheckoutSession();
+    Optional<StripeSignUp> result = k1db.getCheckoutSession();
 
     assertThat(result.isEmpty());
   }
 
   @Test
   void upsertCheckoutSession_success() {
-    Optional<StripeSignUp> before = k1db.getStripeCheckoutSession();
+    Optional<StripeSignUp> before = k1db.getCheckoutSession();
     assertThat(before.isEmpty());
     Instant now = clock.rightNow();
     StripeSignUp session =
@@ -1366,7 +1366,7 @@ UPDATE kooptian SET enabled = FALSE;
             .build();
 
     k1db.upsertCheckoutSession(session);
-    Optional<StripeSignUp> result = k1db.getStripeCheckoutSession();
+    Optional<StripeSignUp> result = k1db.getCheckoutSession();
 
     assertThat(result).hasValue(session);
   }

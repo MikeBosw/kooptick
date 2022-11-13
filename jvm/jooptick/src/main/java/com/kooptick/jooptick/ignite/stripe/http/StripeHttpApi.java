@@ -122,8 +122,12 @@ public class StripeHttpApi {
     if (customer.isEmpty()) {
       return Optional.empty();
     }
+    SubscriptionCollection subscriptionsMaybe = customer.get().getSubscriptions();
+    if (subscriptionsMaybe == null) {
+      return Optional.empty();
+    }
     ImmutableList<Subscription> subscriptions =
-        customer.get().getSubscriptions().getData().stream().collect(toImmutableList());
+        subscriptionsMaybe.getData().stream().collect(toImmutableList());
     ImmutableList<Subscription> actives =
         subscriptions.stream().filter(StripeSubscriptions::isLive).collect(toImmutableList());
     if (actives.size() == 0) {
