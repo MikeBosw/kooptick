@@ -58,9 +58,11 @@ else
   RESET_BUILD=""
 fi
 
+"${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn --version
+
 if [ "${FOOPTICK:-}" != "false" ]; then
   echo "rebuilding Fooptick"
-  "${REPO}"/jvm/jooptick/docker/build.sh "${RESET_BUILD}" mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick -DgitCommit="${NEW_COMMIT}" clean install
+  "${REPO}"/jvm/jooptick/docker/build.sh mvn -DskipTests=true -Dapp=Fooptick -DjarName=fooptick -DgitCommit="${NEW_COMMIT}" clean install
   echo "deploying Fooptick"
   docker_compose kill fooptick fooptick-isolated
   docker_compose rm -f fooptick fooptick-isolated
