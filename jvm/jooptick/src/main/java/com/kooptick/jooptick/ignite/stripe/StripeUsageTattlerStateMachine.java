@@ -15,7 +15,6 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
-import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.Time;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -79,10 +78,7 @@ class StripeUsageTattlerStateMachine implements StateMachine<Kooptian> {
       // no need to report usage if subscription is empty
       return;
     }
-    Wait wait = limit.acquire();
-    if (wait.wasInterrupted()) {
-      throw new InterruptedException();
-    }
+    limit.acquireThrowing();
     Optional<Subscription> fromStripe = stripe.getKnownSubscription(kooptian);
     if (fromStripe.isEmpty()) {
       logger.atWarning().log("out of sync: we say %s is subscribed, but Stripe says not", kooptian);

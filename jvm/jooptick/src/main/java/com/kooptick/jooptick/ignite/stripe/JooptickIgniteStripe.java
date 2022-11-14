@@ -42,7 +42,7 @@ public final class JooptickIgniteStripe {
       StateMachineLoop.Factory loops,
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
-      StripeUsageTattlerStateMachine quantityMachine,
+      StripeUsageTattlerStateMachine usageMachine,
       StripeSubscriptionImportingStateMachine stateImpMachine) {
     customerLoop =
         loops.create(
@@ -52,15 +52,15 @@ public final class JooptickIgniteStripe {
             Duration.ofSeconds(5));
     checkoutLoop =
         loops.create(
-            "stripe-checkout-session",
+            "stripe-checkout-session-creation",
             checkoutMachine,
             checkoutMachine::pollKooptiansNeedingCheckoutSession,
             Duration.ofSeconds(23));
     quantityLoop =
         loops.create(
-            "stripe-quantity-reporting",
-            quantityMachine,
-            quantityMachine::pollKooptiansNeedingUsageReport,
+            "stripe-usage-reporting",
+            usageMachine,
+            usageMachine::pollKooptiansNeedingUsageReport,
             Duration.ofHours(12));
     stateImpLoop =
         loops.create(

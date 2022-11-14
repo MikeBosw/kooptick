@@ -116,7 +116,7 @@ gets their subscriptions to work with caching.
 
 If we have too many queries, places to revisit:
 
-`com.kooptick.jooptick.ignite.endpoint.JooptickIgniteService.onNewStripeEvent`
+`com.kooptick.jooptick.ignite.endpoint.JooptickKtgService.onNewStripeEvent`
 
 ## Assumptions / Know-How
 

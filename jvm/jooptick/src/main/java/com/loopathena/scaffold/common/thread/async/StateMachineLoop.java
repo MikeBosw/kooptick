@@ -23,14 +23,14 @@ import javax.inject.Singleton;
  * <p>NB: assumes we are running exactly one instance of this particular StateMachineLoop, not just
  * in the process, but in the whole system.
  *
- * @see StateMachine
+ * @see com.loopathena.scaffold.common.thread.async.StateMachine
  */
 @Singleton
 public final class StateMachineLoop<R> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final String name;
-  private final StateMachine<R> stateMachine;
+  private final com.loopathena.scaffold.common.thread.async.StateMachine<R> stateMachine;
   private final Supplier<Collection<R>> entityPoller;
   private final Shutdown shutdown;
   private final WallClock clock;
@@ -44,7 +44,7 @@ public final class StateMachineLoop<R> {
   @Inject
   StateMachineLoop(
       @Assisted String name,
-      @Assisted StateMachine<R> stateMachine,
+      @Assisted com.loopathena.scaffold.common.thread.async.StateMachine<R> stateMachine,
       @Assisted Supplier<Collection<R>> entityPoller,
       @Assisted Duration pollInterval,
       WallClock clock,
@@ -163,10 +163,10 @@ public final class StateMachineLoop<R> {
     }
 
     /**
-     * Creates a {@link StateMachineLoop} that, once {@link #start()} has been called, polls every 5
-     * seconds for potential work and dispatches it to the {@link StateMachine}. More precisely,
-     * references of type {@link R} are dispatched, which refer to the entities for which work may
-     * be required. The {@link StateMachine} decides what work to do for each such entity.
+     * Creates a {@link StateMachineLoop} that, once {@link #start()} has been called, polls for
+     * potential work and dispatches it to the {@link StateMachine}. More precisely, references of
+     * type {@link R} are dispatched, which refer to the entities for which work may or may not be
+     * required. The {@link StateMachine} decides what work to do for each such entity.
      *
      * @param entityName the name of the type of entity for which work is performed, e.g., "alert"
      * @param stateMachine the brain that kicks off work and tracks what needs to be done

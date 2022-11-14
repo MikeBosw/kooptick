@@ -34,27 +34,44 @@ public final class RateLimit {
 
   /** Gets permission to execute the rate-limited task. Returns whether permission was granted. */
   public boolean tryAcquire() {
-    return getTimeToWait().isZero();
+    return acquireOrGetTimeToWait().isZero();
   }
 
-  /** Gets permission to execute the rate-limited task, waiting as necessary. */
-  public Wait acquire() {
+  /**
+   * Gets permission to execute the rate-limited task, waiting as necessary. Returns whether the
+   * wait was interrupted.
+   */
+  public ThreadFlag acquireReturningFlag() {
     try {
-      sleeper.sleep(getTimeToWait());
-      return Wait.UNINTERRUPTED;
+      sleeper.sleep(acquireOrGetTimeToWait());
+      return ThreadFlag.UNINTERRUPTED;
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      return Wait.INTERRUPTED;
+      return ThreadFlag.INTERRUPTED;
     }
   }
 
-  /** Returns how much time needs to be waited. If {@link Duration#isZero}, the call can proceed. */
-  public Duration getTimeToWait() {
+  /**
+   * Gets permission to execute the rate-limited task, waiting as necessary. Throws {@link
+   * InterruptedException} if interrupted.
+   */
+  public void acquireThrowing() throws InterruptedException {
+    sleeper.sleep(acquireOrGetTimeToWait());
+  }
+
+  /**
+   * Returns how much time needs to be waited. If {@link Duration#isZero}, the call can proceed and
+   * counts against the rate limit. Otherwise, the call cannot proceed but does not count against
+   * the rate limit.
+   */
+  public Duration acquireOrGetTimeToWait() {
     try {
       callsLock.lock();
       Instant now = clock.rightNow();
+      // first prune the calls outside the window
       calls.removeIf(call -> Duration.between(call, now).compareTo(window) > 0);
       if (calls.size() < maxCalls) {
+        // next check if the child limit is willing
         calls.add(now);
         return Duration.ZERO;
       }

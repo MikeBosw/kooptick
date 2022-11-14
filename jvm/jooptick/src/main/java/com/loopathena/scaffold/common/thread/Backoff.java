@@ -44,30 +44,32 @@ public final class Backoff {
   }
 
   /** Waits for the current backoff duration, as computed based on incoming failures and errors. */
-  private Wait await() {
+  private ThreadFlag await() {
     Duration delay = this.backoff.get();
     if (delay.isZero()) {
-      return Thread.currentThread().isInterrupted() ? Wait.INTERRUPTED : Wait.UNINTERRUPTED;
+      return Thread.currentThread().isInterrupted()
+          ? ThreadFlag.INTERRUPTED
+          : ThreadFlag.UNINTERRUPTED;
     }
     try {
       sleeper.sleep(delay);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      return Wait.INTERRUPTED;
+      return ThreadFlag.INTERRUPTED;
     }
-    return Wait.UNINTERRUPTED;
+    return ThreadFlag.UNINTERRUPTED;
   }
 
   public interface ThrowOrReturnInterruption {
     /**
      * In the case of an interruption-related exception, the thread's interruption flag will be set
-     * to true. A {@link Wait} value is returned to indicate whether that happened.
+     * to true. A {@link ThreadFlag} value is returned to indicate whether that happened.
      */
     AwaitAndTryWithHandlerReturning returningInterrupt();
 
     /**
      * In the case of an interruption-related exception, the thread's interruption flag will be set
-     * to true. No {@link Wait} value is returned to indicate whether that happened.
+     * to true. No {@link ThreadFlag} value is returned to indicate whether that happened.
      */
     AwaitAndTryWithHandlerIgnoring notCheckingInterrupt();
 
@@ -93,8 +95,8 @@ public final class Backoff {
     @Override
     public AwaitAndTryWithHandlerThrowing throwingInterrupt() {
       return (cmd) -> {
-        Wait wait = execute.awaitAndTry(cmd);
-        if (wait == Wait.INTERRUPTED) {
+        ThreadFlag threadFlag = execute.awaitAndTry(cmd);
+        if (threadFlag == ThreadFlag.INTERRUPTED) {
           throw new InterruptedException();
         }
       };
@@ -113,13 +115,13 @@ public final class Backoff {
     /**
      * Runs the given command after waiting the appropriate amount based on recent errors /
      * successes. If the command throws an exception related to interruption, <b>swallows</b> the
-     * exception and returns {@link Wait#INTERRUPTED}. If the command throws an exception not
+     * exception and returns {@link ThreadFlag#INTERRUPTED}. If the command throws an exception not
      * related to interruption, which is to say, an actual error, increases the backoff
      * appropriately and <b>passes</b> that exception to the error handler specified by {@link
      * #ifErrorDo} or {@link #ifErrorDoLog}. If the command does not throw an exception, decreases
      * the backoff appropriately. Assume that no exception is ever thrown from this method.
      */
-    Wait awaitAndTry(Interruptible cmd);
+    ThreadFlag awaitAndTry(Interruptible cmd);
   }
 
   public interface AwaitAndTryWithHandlerThrowing {
@@ -163,24 +165,24 @@ public final class Backoff {
     return new ThrowOrReturnInterruptionImpl((cmd) -> this.awaitAndTry(cmd, onError));
   }
 
-  Wait awaitAndTry(Interruptible cmd, Consumer<RuntimeException> onError) {
-    Wait wait = await();
-    if (wait == Wait.INTERRUPTED) {
-      return wait;
+  ThreadFlag awaitAndTry(Interruptible cmd, Consumer<RuntimeException> onError) {
+    ThreadFlag threadFlag = await();
+    if (threadFlag == ThreadFlag.INTERRUPTED) {
+      return threadFlag;
     }
     try {
       cmd.run();
       ok();
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      return wait;
+      return threadFlag;
     } catch (RuntimeException e) {
       if (Thread.currentThread().isInterrupted()) {
-        return Wait.INTERRUPTED;
+        return ThreadFlag.INTERRUPTED;
       }
       if (e.getCause() instanceof InterruptedException) {
         Thread.currentThread().interrupt();
-        return Wait.INTERRUPTED;
+        return ThreadFlag.INTERRUPTED;
       }
       failed();
       try {
@@ -192,7 +194,9 @@ public final class Backoff {
             "error thrown from error handler; see above for original error with log-key " + id);
       }
     }
-    return Thread.currentThread().isInterrupted() ? Wait.INTERRUPTED : Wait.UNINTERRUPTED;
+    return Thread.currentThread().isInterrupted()
+        ? ThreadFlag.INTERRUPTED
+        : ThreadFlag.UNINTERRUPTED;
   }
 
   /** Marks the most recent status as an error and increases the backoff appropriately. */
@@ -234,7 +238,7 @@ public final class Backoff {
      * backoff. (Even if there are no errors, there is a backoff.)
      */
     default Backoff quadratic(RateLimit minimum, FluentLogger logger) {
-      return create(quadraticStrategy(minimum::getTimeToWait), logger);
+      return create(quadraticStrategy(minimum::acquireOrGetTimeToWait), logger);
     }
   }
 }

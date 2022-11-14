@@ -10,7 +10,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
-import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -20,6 +19,7 @@ import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.model.Event;
@@ -51,13 +51,14 @@ final class StripeEventEtlLoop {
   private final ExecutorService thread;
   private final ScheduledExecutorService cleanup;
   private final WallClock clock;
-  private final RateLimiter alertLimit;
+  private final RateLimit alertLimit;
   private final AdminAlertSender alerts;
   private final Ktdb ktdb;
   private final StripeHttpApi stripe;
 
   @Inject
   StripeEventEtlLoop(
+      RateLimit.Factory limits,
       EventBus bus,
       Shutdown shutdown,
       WallClock clock,
@@ -66,7 +67,7 @@ final class StripeEventEtlLoop {
       StripeHttpApi stripe) {
     thread = Threads.newSingleThreadExecutor("stripe-event-etl", shutdown);
     cleanup = Threads.newSingleThreadScheduledExecutor("stripe-event-etl-cleanup", shutdown);
-    alertLimit = RateLimiter.create(1d / (double) Duration.ofHours(2).toSeconds());
+    alertLimit = limits.create(Duration.ofMinutes(1), 10);
     this.alerts = alerts;
     this.clock = clock;
     this.ktdb = ktdb;

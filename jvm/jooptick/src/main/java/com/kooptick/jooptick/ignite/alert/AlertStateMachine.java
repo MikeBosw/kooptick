@@ -81,6 +81,38 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     logger.atInfo().log("completed init");
   }
 
+  @Override
+  public void step(Event.Ref ref, Runnable onNeedsFurtherAttention) {
+    ktdb.useWriteLock(ref.kooptian())
+        .run(
+            db -> {
+              Event event = db.getEvent(ref.eventId());
+              if (event.whenReported().isPresent()) {
+                logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
+                    "was given an event to report that was already reported; ignoring: %s", event);
+                return;
+              }
+              if (event.severity().asInt <= Severity.WARNING.asInt) {
+                logger.atWarning().atMostEvery(15, TimeUnit.MINUTES).log(
+                    "was given a less than severe event to report; ignoring: %s", event);
+                return;
+              }
+              AlertStatus status =
+                  statusByRef.computeIfAbsent(ref, r -> AlertStatus.NOTHING_DONE_YET);
+              switch (status) {
+                case EMAIL_ATTEMPTED:
+                  return;
+                case NOTHING_DONE_YET:
+                  break;
+              }
+              statusByRef.put(ref, AlertStatus.EMAIL_ATTEMPTED);
+              eventsToReport.add(new KooptianKooptianEvent(ref.kooptian(), event));
+              // We might drop some alerts if there's a restart or outage right when this email
+              // attempt is initiated, but I'm ok with that.
+              db.upsertEvent(event.withReported(clock.rightNow()));
+            });
+  }
+
   private void sendEmailBatch() {
     if (eventsToReport.isEmpty()) {
       logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no events to report");
@@ -226,38 +258,6 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     return events.build().stream()
         .filter(e -> e.what().severity().asInt >= Severity.ERROR.asInt)
         .collect(toImmutableList());
-  }
-
-  @Override
-  public void step(Event.Ref ref, Runnable onNeedsFurtherAttention) {
-    ktdb.useWriteLock(ref.kooptian())
-        .run(
-            db -> {
-              Event event = db.getEvent(ref.eventId());
-              if (event.whenReported().isPresent()) {
-                logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
-                    "was given an event to report that was already reported; ignoring: %s", event);
-                return;
-              }
-              if (event.severity().asInt <= Severity.WARNING.asInt) {
-                logger.atWarning().atMostEvery(15, TimeUnit.MINUTES).log(
-                    "was given a less than severe event to report; ignoring: %s", event);
-                return;
-              }
-              AlertStatus status =
-                  statusByRef.computeIfAbsent(ref, r -> AlertStatus.NOTHING_DONE_YET);
-              switch (status) {
-                case EMAIL_ATTEMPTED:
-                  return;
-                case NOTHING_DONE_YET:
-                  break;
-              }
-              statusByRef.put(ref, AlertStatus.EMAIL_ATTEMPTED);
-              eventsToReport.add(new KooptianKooptianEvent(ref.kooptian(), event));
-              // We might drop some alerts if there's a restart or outage right when this email
-              // attempt is initiated, but I'm ok with that.
-              db.upsertEvent(event.withReported(clock.rightNow()));
-            });
   }
 
   private enum AlertStatus {

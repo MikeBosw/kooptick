@@ -1,6 +1,6 @@
 package com.loopathena.scaffold.common.thread;
 
-public enum Wait {
+public enum ThreadFlag {
   INTERRUPTED,
   UNINTERRUPTED;
 

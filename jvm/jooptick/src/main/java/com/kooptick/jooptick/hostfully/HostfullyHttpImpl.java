@@ -70,7 +70,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                 // rate limiting within a single process like this is completely non-scalable.
                 return rateLimitFactory.create(Duration.ofHours(1), 975);
               });
-      var timeToWait = rateLimit.getTimeToWait();
+      var timeToWait = rateLimit.acquireOrGetTimeToWait();
       if (!timeToWait.isZero()) {
         throw new RateLimitException(clock.rightNow().plus(timeToWait));
       }

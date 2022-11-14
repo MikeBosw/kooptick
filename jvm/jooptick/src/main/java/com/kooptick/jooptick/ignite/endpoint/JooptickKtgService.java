@@ -1,40 +1,45 @@
 package com.kooptick.jooptick.ignite.endpoint;
 
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
-
 import com.google.common.flogger.FluentLogger;
-import com.google.common.util.concurrent.RateLimiter;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import java.util.Optional;
-import java.util.UUID;
+import com.loopathena.scaffold.common.thread.RateLimit;
+
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
+
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 /**
  * Handler for notifications sent by KTG in reaction to particular database changes.
  *
- * <p>Notably, reacts to the insertion of new Stripe events, which is effected by the
+ * <p>Notably, reacts to the insertion of new Stripe events, which is performed by the
  * permission-restricted Fooptick process. (For more details on that process, see {@link
  * com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule}.)
  */
 @Singleton
-public final class JooptickIgniteService {
+public final class JooptickKtgService {
   private static final FluentLogger logger = forEnclosingClass();
 
   private final JooptickIgniteStripe stripe;
   private final Ktdb ktdb;
-  private final RateLimiter rateLimit;
-  private final RateLimiter rateLimitStripe;
+  private final RateLimit rateLimitOnNewKooptian;
+  private final RateLimit rateLimitOnNewStripeEvent;
+  private final RateLimit rateLimitOnSubscriptionChange;
 
   @Inject
-  JooptickIgniteService(JooptickIgniteStripe stripe, Ktdb ktdb) {
+  JooptickKtgService(RateLimit.Factory limits, JooptickIgniteStripe stripe, Ktdb ktdb) {
     this.stripe = stripe;
     this.ktdb = ktdb;
-    rateLimit = RateLimiter.create(10);
-    rateLimitStripe = RateLimiter.create(25);
+    // I have chosen 50 requests per second on a whim, let's see how it holds up
+    rateLimitOnNewKooptian = limits.create(Duration.ofSeconds(1), 10);
+    rateLimitOnSubscriptionChange = limits.create(Duration.ofSeconds(1), 10);
+    rateLimitOnNewStripeEvent = limits.create(Duration.ofSeconds(1), 30);
   }
 
   public void onKtgEvent(KtgEvent event) {
@@ -46,13 +51,17 @@ public final class JooptickIgniteService {
   }
 
   private void onSubscriptionChange(UUID kooptianId) {
-    rateLimit.acquire();
+    if (rateLimitOnSubscriptionChange.acquireReturningFlag().wasInterrupted()) {
+      return;
+    }
     Kooptian kooptian = ktdb.getKooptian(kooptianId);
     stripe.onSubscriptionUpserted(kooptian);
   }
 
   private void onNewStripeEvent(StripeEventFromDb got) {
-    rateLimitStripe.acquire();
+    if (rateLimitOnNewStripeEvent.acquireReturningFlag().wasInterrupted()) {
+      return;
+    }
     // as a security precaution, load the event directly from the database. the attack vector of
     // concern here would be somebody successfully forging a Stripe message and successfully
     // reaching Jooptick's internal endpoint, which seems improbable, but I think we can afford the
@@ -66,7 +75,9 @@ public final class JooptickIgniteService {
   }
 
   private void onNewKooptian(String username) {
-    rateLimit.acquire();
+    if (rateLimitOnNewKooptian.acquireReturningFlag().wasInterrupted()) {
+      return;
+    }
     Optional<Kooptian> kooptian = ktdb.findKooptian(username);
     if (kooptian.isEmpty()) {
       logger.atSevere().log("received KtgKooptianInserted for username not in db: %s", username);

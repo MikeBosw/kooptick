@@ -20,8 +20,8 @@ import com.loopathena.scaffold.common.error.ClientException;
 import com.loopathena.scaffold.common.error.RateLimitException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.thread.IrreversibleCondition;
+import com.loopathena.scaffold.common.thread.ThreadFlag;
 import com.loopathena.scaffold.common.thread.Threads;
-import com.loopathena.scaffold.common.thread.Wait;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -367,7 +367,7 @@ public final class JooptickImpExecutor {
     return () -> {
       boolean failedEver = false;
       while (true) {
-        Wait wait;
+        ThreadFlag threadFlag;
         try {
           events.add(new TaskletCompletion(tasklet, tasklet.step().prepareTransformation()));
           if (failedEver) {
@@ -378,9 +378,9 @@ public final class JooptickImpExecutor {
           logger.atWarning().log("tasklet %s got rate-limited", tasklet);
           Instant whenToRetry = e.getWhenToRetry();
           Duration timeToWait = Duration.between(clock.rightNow(), whenToRetry);
-          wait = Threads.sleepInterruptibly(timeToWait);
+          threadFlag = Threads.sleepInterruptibly(timeToWait);
         } catch (InterruptedException e) {
-          wait = Wait.INTERRUPTED;
+          threadFlag = ThreadFlag.INTERRUPTED;
         } catch (Exception e) {
           failedEver = true;
           int failures = this.failures.incrementAndGet();
@@ -406,9 +406,9 @@ Stack trace:
             break;
           }
           logger.atSevere().withCause(e).log("tasklet failed: %s", tasklet.id());
-          wait = Threads.sleepInterruptibly(delayAfterFailure);
+          threadFlag = Threads.sleepInterruptibly(delayAfterFailure);
         }
-        if (wait == Wait.INTERRUPTED) {
+        if (threadFlag == ThreadFlag.INTERRUPTED) {
           logger.atInfo().log(
               "%s quitting tasklet because interruption requested: %s",
               Thread.currentThread().getName(), tasklet);

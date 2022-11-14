@@ -21,10 +21,10 @@ abstract class JooptickKtgEndpoint implements Endpoint {
   @Singleton
   static final class Deps {
     private final Gson gson;
-    private final JooptickIgniteService service;
+    private final JooptickKtgService service;
 
     @Inject
-    Deps(Gson gson, JooptickIgniteService service) {
+    Deps(Gson gson, JooptickKtgService service) {
       this.gson = gson;
       this.service = service;
     }

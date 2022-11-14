@@ -6,7 +6,6 @@ import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.flogger.FluentLogger;
-import com.google.common.util.concurrent.RateLimiter;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.auth.key.KeyUsage;
@@ -31,6 +30,7 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.init.Init;
+import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
@@ -64,12 +64,13 @@ class StripeHttp {
   private final StripeIdempotencySource idempotencyForCustomerCreation;
   private final StripeIdempotencySource idempotencyForUsageReporting;
   private final StripeIdempotencySource idempotencyForCheckoutSessionCreation;
-  private final RateLimiter rateLimitNormal;
-  private final RateLimiter rateLimitSearch;
+  private final RateLimit rateLimitNormal;
+  private final RateLimit rateLimitSearch;
   private final AtomicReference<Duration> backoff = new AtomicReference<>(Duration.ZERO);
 
   @Inject
   StripeHttp(
+      RateLimit.Factory limits,
       Env env,
       WallClock clock,
       HttpClient client,
@@ -84,8 +85,8 @@ class StripeHttp {
     this.keychain = keychain;
     this.clock = clock;
     this.runner = runner;
-    this.rateLimitNormal = RateLimiter.create(env == Env.PROD ? 50 : 12);
-    this.rateLimitSearch = RateLimiter.create(10);
+    this.rateLimitNormal = limits.create(Duration.ofSeconds(1), env == Env.PROD ? 50 : 10);
+    this.rateLimitSearch = limits.create(Duration.ofSeconds(1), 10);
   }
 
   private static Duration increaseBackoff(Duration duration) {
@@ -306,7 +307,7 @@ class StripeHttp {
 
   private <T> T getResponse(
       HttpCmd<T> cmd,
-      RateLimiter limiter,
+      RateLimit limit,
       int retries,
       Optional<StripeIdempotencySource> idempotency,
       InvalidRequestInterpretation invalidRequestInterpretation) {
@@ -317,7 +318,7 @@ class StripeHttp {
       throw new RuntimeException(e);
     }
     try {
-      return runner.run(cmd, limiter, idempotency, backoff, keychain);
+      return runner.run(cmd, limit, idempotency, backoff, keychain);
     } catch (StripeException | IOException e) {
       if (e instanceof InvalidRequestException) {
         if (invalidRequestInterpretation == InvalidRequestInterpretation.TREAT_AS_NULL) {
@@ -340,7 +341,7 @@ class StripeHttp {
       // work. We don't change the idempotency key until we've run out of retries (the retries <= 0
       // clause above), at which point we treat it as an error on our part. This way we minimize the
       // risk of duplicate mutations, e.g., double-creation of a customer.
-      return getResponse(cmd, limiter, retries - 1, idempotency, invalidRequestInterpretation);
+      return getResponse(cmd, limit, retries - 1, idempotency, invalidRequestInterpretation);
     }
   }
 
@@ -437,7 +438,7 @@ class StripeHttp {
 
   private interface HttpCmd<T> {
     T runWithoutBackoff(
-        RateLimiter limit,
+        RateLimit limit,
         Optional<StripeIdempotencySource> idempotency,
         AtomicReference<Duration> backoff,
         Keychain keychain)
@@ -450,12 +451,12 @@ class StripeHttp {
   static final class StripeHttpCmdRunner {
     <T> T run(
         HttpCmd<T> cmd,
-        RateLimiter limiter,
+        RateLimit limit,
         Optional<StripeIdempotencySource> idempotency,
         AtomicReference<Duration> backoff,
         Keychain keychain)
         throws StripeException, IOException {
-      return cmd.runWithoutBackoff(limiter, idempotency, backoff, keychain);
+      return cmd.runWithoutBackoff(limit, idempotency, backoff, keychain);
     }
   }
 
@@ -463,14 +464,14 @@ class StripeHttp {
       implements HttpCmd<T> {
     @Override
     public T runWithoutBackoff(
-        RateLimiter limit,
+        RateLimit limit,
         Optional<StripeIdempotencySource> idempotency,
         AtomicReference<Duration> backoff,
         Keychain keychain)
         throws StripeException {
       T response;
       try {
-        limit.acquire();
+        limit.acquireThrowing();
         String apiKey = keychain.getKey(KeyUsage.STRIPE_API).toString();
         RequestOptions.RequestOptionsBuilder auth = RequestOptions.builder().setApiKey(apiKey);
         idempotency.ifPresent(i -> auth.setIdempotencyKey(i.getCurrentKey(semanticRequestKey)));
