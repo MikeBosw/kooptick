@@ -32,6 +32,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.json.Json;
 import java.math.BigDecimal;
 import java.time.*;
@@ -155,6 +156,7 @@ final class HostfullyBlobNormalizer {
             .collect(toImmutableList());
     if (!overlaps.isEmpty()) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about("%s has one or more overlapping booking(s)".formatted(kooptian))
           .saying("%s (%s): %s".formatted(property.id(), realty.name(), overlaps))

@@ -20,11 +20,12 @@ import javax.inject.Inject;
  * the {@link #await} method that I haven't analyzed.
  */
 public final class Backoff {
+  private static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(() -> Duration.ZERO);
   public static final Consumer<RuntimeException> RETHROW_ERROR =
       (e) -> {
         throw e;
       };
-  private static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(() -> Duration.ZERO);
+
   private final AtomicReference<Duration> backoff;
   private final Sleeper sleeper;
   private final BackoffStrategy strategy;
@@ -66,22 +67,149 @@ public final class Backoff {
     return ThreadFlag.UNINTERRUPTED;
   }
 
-  /**
-   * Equivalent to calling {@link #ifAllRetriesFailDo} with:<br>
-   *
-   * <pre>
-   * ifAllRetriesFailDo((e) -> logger.atSevere().withCause(e).log(fmt, args))
-   * </pre>
-   */
-  public ThrowOrReturnInterruption ifAllRetriesFailDoLog(String fmt, Object... args) {
-    return ifAllRetriesFailDo((e) -> logger.atSevere().withCause(e).log(fmt, args));
+  public interface ThrowOrReturnInterruption {
+    /**
+     * In the case of an interruption-related exception, the thread's interruption flag will be set
+     * to true. A {@link ThreadFlag} value is returned to indicate whether that happened.
+     */
+    AwaitAndTryWithHandlerReturning returningInterrupt();
+
+    /**
+     * In the case of an interruption-related exception, {@link InterruptedException} will be
+     * thrown.
+     */
+    AwaitAndTryWithHandlerThrowing throwingInterrupt();
+  }
+
+  private record ThrowOrReturnInterruptionImpl(
+      Backoff backoff, boolean rethrowCmdError, Consumer<RuntimeException> onError)
+      implements ThrowOrReturnInterruption {
+
+    @Override
+    public AwaitAndTryWithHandlerReturning returningInterrupt() {
+      return build();
+    }
+
+    private AwaitAndTryWithHandlerReturning build() {
+      return new AwaitAndTryWithHandlerReturning() {
+        @Override
+        public <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) {
+          return backoff.awaitAndTry(cmd, onError, retries, rethrowCmdError);
+        }
+      };
+    }
+
+    @Override
+    public AwaitAndTryWithHandlerThrowing throwingInterrupt() {
+      return new AwaitAndTryWithHandlerThrowing() {
+        @Override
+        public <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd)
+            throws InterruptedException {
+          Result<T> result = build().awaitAndTry(retries, cmd);
+          if (result.wasInterrupted()) {
+            throw new InterruptedException();
+          }
+          return result;
+        }
+      };
+    }
+  }
+
+  public interface AwaitAndTryWithHandlerReturning {
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) {
+      return awaitAndTry(Retries.of(0), cmd);
+    }
+
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default ThreadFlag awaitAndTry(Interruptible.Void cmd) {
+      return awaitAndTry(
+              () -> {
+                cmd.run();
+                return null;
+              })
+          .threadFlag();
+    }
+
+    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
+    @SuppressWarnings("unused")
+    default ThreadFlag awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible.Void cmd) {
+      return awaitAndTry(
+              retriesAfterFirstAttempt,
+              () -> {
+                cmd.run();
+                return null;
+              })
+          .threadFlag();
+    }
+
+    /**
+     * Runs the given command after waiting the appropriate amount based on recent errors /
+     * successes. If the command throws an exception related to interruption, <b>swallows</b> the
+     * exception and returns {@link ThreadFlag#INTERRUPTED}. If the command throws an exception not
+     * related to interruption, which is to say, an actual error, increases the backoff
+     * appropriately and either retries the command (if you have specified a non-zero number of
+     * retry attempts) or <b>passes</b> that exception to the error handler specified by {@link
+     * #ifFailsDo} or {@link #ifFailsDoLog}. If the command does not throw an exception, decreases
+     * the backoff appropriately. Assume that no exception is ever thrown from this method.
+     */
+    <T> Result<T> awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible<T> cmd);
+  }
+
+  public interface AwaitAndTryWithHandlerThrowing {
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) throws InterruptedException {
+      return awaitAndTry(Retries.of(0), cmd);
+    }
+
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default void awaitAndTry(Interruptible.Void cmd) throws InterruptedException {
+      awaitAndTry(
+          () -> {
+            cmd.run();
+            return null;
+          });
+    }
+
+    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
+    @SuppressWarnings("unused")
+    default void awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible.Void cmd)
+        throws InterruptedException {
+      awaitAndTry(
+          retriesAfterFirstAttempt,
+          () -> {
+            cmd.run();
+            return null;
+          });
+    }
+
+    /**
+     * Runs the given command after waiting the appropriate amount based on recent errors /
+     * successes. If the command throws an exception related to interruption, throws {@link
+     * InterruptedException}. If the command throws an exception not related to interruption, which
+     * is to say, an actual error, increases the backoff appropriately and either retries the
+     * command (if you have specified a non-zero number of retry attempts) or <b>passes</b> that
+     * exception to the error handler specified by {@link #ifFailsDo} or {@link #ifFailsDoLog}. If
+     * the command does not throw an exception, decreases the backoff appropriately.
+     */
+    <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) throws InterruptedException;
   }
 
   /**
-   * Configures the backoff to handle an error instead of propagating it. Note that {@code onError}
-   * is only called if all retry attempts have failed or if there are no retry attempts allowed. The
-   * error handler should <b>not</b>, itself, throw an error; doing so merely produces noisy log
-   * messages.
+   * Equivalent to calling {@link #ifFailsDo} with:<br>
+   *
+   * <pre>
+   * ifFailsDo((e) -> logger.atSevere().withCause(e).log(fmt, args))
+   * </pre>
+   */
+  public ThrowOrReturnInterruption ifFailsDoLog(String fmt, Object... args) {
+    return ifFailsDo((e) -> logger.atSevere().withCause(e).log(fmt, args));
+  }
+
+  /**
+   * Configures the backoff to pass the last error to a handler, after all retries have been used up
+   * or if there were no retries allowed. The error handler should <b>not</b>, itself, throw an
+   * error; doing so merely produces noisy log messages.
    *
    * <p>For use with {@link AwaitAndTryWithHandlerReturning#awaitAndTry} or {@link
    * AwaitAndTryWithHandlerThrowing#awaitAndTry}:<br>
@@ -93,14 +221,14 @@ public final class Backoff {
    * <p>&nbsp;&nbsp;{@code backoff.ifErrorDo((e) -> {log(e);
    * explode();}).throwingInterrupt().awaitAndTry(cmd); }.
    */
-  public ThrowOrReturnInterruption ifAllRetriesFailDo(Consumer<RuntimeException> onError) {
+  public ThrowOrReturnInterruption ifFailsDo(Consumer<RuntimeException> onError) {
     return new ThrowOrReturnInterruptionImpl(this, false, onError);
   }
 
   /**
-   * Runtime errors bubble up (yours to catch) instead of being passed to an error handler. Note
-   * that an error is only thrown if all retries have been used up or if there are no retries
-   * allowed. For use with {@link AwaitAndTryWithHandlerReturning#awaitAndTry} or {@link
+   * Runtime errors bubble up (yours to catch) instead of being passed to an error handler after all
+   * retries have been used up, or if there were no retries allowed. For use with {@link
+   * AwaitAndTryWithHandlerReturning#awaitAndTry} or {@link
    * AwaitAndTryWithHandlerThrowing#awaitAndTry}:<br>
    * <br>
    *
@@ -108,7 +236,7 @@ public final class Backoff {
    *
    * <p>&nbsp;&nbsp;{@code backoff.ifErrorThrow().throwingInterrupt().awaitAndTry(cmd); }.
    */
-  public ThrowOrReturnInterruption ifAllRetriesFailDoThrow() {
+  public ThrowOrReturnInterruption ifFailsDoThrow() {
     return new ThrowOrReturnInterruptionImpl(this, true, RETHROW_ERROR);
   }
 
@@ -176,102 +304,6 @@ public final class Backoff {
     ERROR,
   }
 
-  public interface ThrowOrReturnInterruption {
-    /**
-     * In the case of an interruption-related exception, the thread's interruption flag will be set
-     * to true. A {@link ThreadFlag} value is returned to indicate whether that happened.
-     */
-    AwaitAndTryWithHandlerReturning returningInterrupt();
-
-    /**
-     * In the case of an interruption-related exception, {@link InterruptedException} will be
-     * thrown.
-     */
-    AwaitAndTryWithHandlerThrowing throwingInterrupt();
-  }
-
-  public interface AwaitAndTryWithHandlerReturning {
-    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
-    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) {
-      return awaitAndTry(Retries.of(0), cmd);
-    }
-
-    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
-    default ThreadFlag awaitAndTry(Interruptible.Void cmd) {
-      return awaitAndTry(
-              () -> {
-                cmd.run();
-                return null;
-              })
-          .threadFlag();
-    }
-
-    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
-    @SuppressWarnings("unused")
-    default ThreadFlag awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible.Void cmd) {
-      return awaitAndTry(
-              retriesAfterFirstAttempt,
-              () -> {
-                cmd.run();
-                return null;
-              })
-          .threadFlag();
-    }
-
-    /**
-     * Runs the given command after waiting the appropriate amount based on recent errors /
-     * successes. If the command throws an exception related to interruption, <b>swallows</b> the
-     * exception and returns {@link ThreadFlag#INTERRUPTED}. If the command throws an exception not
-     * related to interruption, which is to say, an actual error, increases the backoff
-     * appropriately and either retries the command (if you have specified a non-zero number of
-     * retry attempts) or <b>passes</b> that exception to the error handler specified by {@link
-     * #ifAllRetriesFailDo} or {@link #ifAllRetriesFailDoLog}. If the command does not throw an
-     * exception, decreases the backoff appropriately. Assume that no exception is ever thrown from
-     * this method.
-     */
-    <T> Result<T> awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible<T> cmd);
-  }
-
-  public interface AwaitAndTryWithHandlerThrowing {
-    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
-    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) throws InterruptedException {
-      return awaitAndTry(Retries.of(0), cmd);
-    }
-
-    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
-    default void awaitAndTry(Interruptible.Void cmd) throws InterruptedException {
-      awaitAndTry(
-          () -> {
-            cmd.run();
-            return null;
-          });
-    }
-
-    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
-    @SuppressWarnings("unused")
-    default void awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible.Void cmd)
-        throws InterruptedException {
-      awaitAndTry(
-          retriesAfterFirstAttempt,
-          () -> {
-            cmd.run();
-            return null;
-          });
-    }
-
-    /**
-     * Runs the given command after waiting the appropriate amount based on recent errors /
-     * successes. If the command throws an exception related to interruption, throws {@link
-     * InterruptedException}. If the command throws an exception not related to interruption, which
-     * is to say, an actual error, increases the backoff appropriately and either retries the
-     * command (if you have specified a non-zero number of retry attempts) or <b>passes</b> that
-     * exception to the error handler specified by {@link #ifAllRetriesFailDo} or {@link
-     * #ifAllRetriesFailDoLog}. If the command does not throw an exception, decreases the backoff
-     * appropriately.
-     */
-    <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) throws InterruptedException;
-  }
-
   interface BackoffStrategy {
     Duration computeDelay(Duration previous, MostRecentStatus status);
   }
@@ -297,40 +329,6 @@ public final class Backoff {
      */
     default Backoff quadratic(RateLimit minimum, FluentLogger logger) {
       return create(quadraticStrategy(minimum::acquireOrGetTimeToWait), logger);
-    }
-  }
-
-  private record ThrowOrReturnInterruptionImpl(
-      Backoff backoff, boolean rethrowCmdError, Consumer<RuntimeException> onError)
-      implements ThrowOrReturnInterruption {
-
-    @Override
-    public AwaitAndTryWithHandlerReturning returningInterrupt() {
-      return build();
-    }
-
-    @Override
-    public AwaitAndTryWithHandlerThrowing throwingInterrupt() {
-      return new AwaitAndTryWithHandlerThrowing() {
-        @Override
-        public <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd)
-            throws InterruptedException {
-          Result<T> result = build().awaitAndTry(retries, cmd);
-          if (result.wasInterrupted()) {
-            throw new InterruptedException();
-          }
-          return result;
-        }
-      };
-    }
-
-    private AwaitAndTryWithHandlerReturning build() {
-      return new AwaitAndTryWithHandlerReturning() {
-        @Override
-        public <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) {
-          return backoff.awaitAndTry(cmd, onError, retries, rethrowCmdError);
-        }
-      };
     }
   }
 

@@ -9,6 +9,7 @@ import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.service.stripe.StripeWebhookService;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.http.server.Endpoint;
 import com.loopathena.scaffold.common.http.server.Verb;
 import com.loopathena.scaffold.common.http.server.VerbType;
@@ -40,6 +41,7 @@ public class StripeWebhookEndpoint implements Endpoint {
       keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
     } catch (Keychain.NoSuchKeyException e) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affectingSomeone()
           .about("missing %s key".formatted(KeyUsage.STRIPE_WEBHOOK))
           .saying("will not be able to parse incoming Stripe events")

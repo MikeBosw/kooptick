@@ -73,7 +73,7 @@ public final class AdminAlertSender
       try {
         alert = alerts.takeLast();
         backoff
-            .ifAllRetriesFailDo(
+            .ifFailsDo(
                 e -> {
                   logger.atSevere().withCause(e).log("cannot write alert to database: %s", alert);
                   alerts.addLast(alert);
@@ -123,6 +123,7 @@ public final class AdminAlertSender
     alerter.init();
 
     Alerts.builder()
+        .severity(Alert.Severity.ERROR)
         .affectingSomeone()
         .about(AlertKey.of("something"))
         .saying("o no")

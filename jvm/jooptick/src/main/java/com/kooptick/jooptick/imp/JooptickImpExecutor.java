@@ -15,6 +15,7 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.ClientException;
 import com.loopathena.scaffold.common.error.RateLimitException;
@@ -287,8 +288,8 @@ public final class JooptickImpExecutor {
         }
       } catch (Exception e) {
         Optional.ofNullable(kooptian.get())
-            .map(k -> Alerts.builder().affecting(k))
-            .orElse(Alerts.builder().affectingSomeone())
+            .map(k -> Alerts.builder().severity(Alert.Severity.ERROR).affecting(k))
+            .orElse(Alerts.builder().severity(Alert.Severity.ERROR).affectingSomeone())
             .about(
                 "error when running import for %s"
                     .formatted(
@@ -387,6 +388,7 @@ public final class JooptickImpExecutor {
           if (failures >= maxCumulativeFailures || e instanceof ReadableException) {
             ImpSpec request = currentState.get().request();
             Alerts.builder()
+                .severity(Alert.Severity.ERROR)
                 .affecting(request.kooptian())
                 .about(createFailureNotificationKey(request))
                 .saying(
@@ -433,6 +435,7 @@ Stack trace:
       if (persisted.version() > current.version()) {
         // we persisted a state that got... reverted?
         Alerts.builder()
+            .severity(Alert.Severity.ERROR)
             .affecting(kooptian)
             .about("imp state updated from higher version to lower version! %s".formatted(kooptian))
             .saying("persisted=%s, local=%s".formatted(this.persistedState, currentState))

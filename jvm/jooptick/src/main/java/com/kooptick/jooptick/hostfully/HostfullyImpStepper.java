@@ -25,6 +25,7 @@ import com.kooptick.jooptick.entity.imp.ImpTasklet;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.imp.ImpStepper;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.MichaelException;
 import com.loopathena.scaffold.common.error.RateLimitException;
@@ -249,6 +250,7 @@ public final class HostfullyImpStepper implements ImpStepper {
     var timeZoneId = getTimeZoneId(property);
     if (timeZoneId.isEmpty()) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affecting(task.request().kooptian())
           .about(
               "could not determine time zone for %s's property"

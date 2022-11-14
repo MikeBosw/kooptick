@@ -12,6 +12,7 @@ import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.text.Text;
 import com.loopathena.scaffold.common.thread.Threads;
@@ -130,6 +131,7 @@ but did not apparently succeed; will retry""",
             StripeCustomer stored = ktdb.of(ref).setStripeCustomerIfAbsent(customer);
             if (!stored.equals(customer)) {
               Alerts.builder()
+                  .severity(Alert.Severity.ERROR)
                   .affecting(ref)
                   .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
                   .saying("multiple customers created in Stripe for this Kooptian")

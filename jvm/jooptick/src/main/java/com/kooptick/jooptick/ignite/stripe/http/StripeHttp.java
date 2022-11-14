@@ -313,7 +313,7 @@ class StripeHttp {
       // clause above), at which point we treat it as an error on our part. This way we minimize the
       // risk of duplicate mutations, e.g., double-creation of a customer.
       return backoff
-          .ifAllRetriesFailDoThrow()
+          .ifFailsDoThrow()
           .throwingInterrupt()
           .awaitAndTry(
               Retries.of(StripeHttp.DEFAULT_NUM_RETRIES),
@@ -483,6 +483,11 @@ class StripeHttp {
               20,
               stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
       System.out.println(checkout.checkoutUrl());
+      try {
+        Thread.sleep(50000);
+      } catch (InterruptedException e) {
+        return;
+      }
       Subscription subscription =
           stripe.getSubscriptionNotEndingSoon("sub_1Lzi5ALXQWhIve8m0DaQcpIe");
       Kubscription ks =

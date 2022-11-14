@@ -34,13 +34,19 @@ public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object..
     }
   }
 
-  public record NotificationBuilder<V>() {
+  public record NotificationBuilderWithSeverity<V>(Alert.Severity severity) {
     public NotificationBuilderWithVictim<V> affecting(V victim) {
       return new NotificationBuilderWithVictim<>(Optional.of(victim));
     }
 
     public NotificationBuilderWithVictim<V> affectingSomeone() {
       return new NotificationBuilderWithVictim<>(Optional.empty());
+    }
+  }
+
+  public record NotificationBuilder<V>() {
+    public NotificationBuilderWithSeverity<V> severity(Alert.Severity severity) {
+      return new NotificationBuilderWithSeverity<>(severity);
     }
   }
 
@@ -57,5 +63,12 @@ public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object..
       formatted = detail + "[bad fmt, args=%s]".formatted(Arrays.toString(forLogging));
     }
     return "Alert{" + "victim=" + victim + ", key=" + key + ", detail='" + formatted + '}';
+  }
+
+  public enum Severity {
+    BENIGN,
+    WARNING,
+    ERROR,
+    CRITICAL;
   }
 }

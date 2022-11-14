@@ -99,6 +99,7 @@ final class StripeEventEtlLoop {
             break;
           }
           Alerts.builder()
+              .severity(Alert.Severity.ERROR)
               .affecting(event.kooptian())
               .about("failed to incorporate Stripe subscription update")
               .saying(
@@ -213,6 +214,7 @@ final class StripeEventEtlLoop {
             .collect(toImmutableSet());
     if (activePrices.size() > 1) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about("multiple active Stripe subscriptions for %s!".formatted(kooptian))
           .saying("subscriptions: %s".formatted(subscription.getItems()))
@@ -264,6 +266,7 @@ final class StripeEventEtlLoop {
     }
     if (tiers.size() != activePrices.size()) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about("Kooptian has >= 1 Stripe subscriptions that do not correspond to a known tier")
           .saying("Subscriptions: \n%s".formatted(subscription.getItems()))
@@ -292,6 +295,7 @@ final class StripeEventEtlLoop {
     if (noticed.size() > 10000) {
       if (alertLimit.tryAcquire()) {
         Alerts.builder()
+            .severity(Alert.Severity.ERROR)
             .affectingSomeone()
             .about("troubling number of unique incoming Stripe events")
             .saying("We have %s Stripe events currently in memory: ".formatted(noticed.size()))

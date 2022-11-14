@@ -20,6 +20,7 @@ import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbEntities;
 import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.model.*;
@@ -101,6 +102,7 @@ public class StripeHttpApi {
     CustomerSearchResult customers = http.searchCustomer(kooptian);
     if (customers.getData().size() > 1) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
           .saying("multiple customers created in Stripe for same Kooptian")
@@ -134,6 +136,7 @@ public class StripeHttpApi {
     }
     if (actives.size() > 1) {
       Alerts.builder()
+          .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about(StripeAlerts.DUPLICATE_SUBSCRIPTIONS)
           .saying(
@@ -226,6 +229,7 @@ public class StripeHttpApi {
               logger.atInfo().log("have Stripe price for %s Plan: %s", tier, priceInStripe.getId());
               if (!StripeEntities.from(priceInStripe).equals(price)) {
                 Alerts.builder()
+                    .severity(Alert.Severity.ERROR)
                     .affectingSomeone()
                     .about(StripeAlerts.OUT_OF_SYNC_SUBSCRIPTION_DEFINITION)
                     .saying(
