@@ -73,10 +73,9 @@ public final class AdminAlertSender
       try {
         alert = alerts.takeLast();
         backoff
-            .ifErrorDo(
+            .ifAllRetriesFailDo(
                 e -> {
-                  logger.atSevere().withCause(e).log(
-                      "could not write alert to database: %s", alert);
+                  logger.atSevere().withCause(e).log("cannot write alert to database: %s", alert);
                   alerts.addLast(alert);
                 })
             .throwingInterrupt()

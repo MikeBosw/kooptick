@@ -84,7 +84,7 @@ public final class JooptickIgniteBlobStorage {
     logger.atInfo().log("running polling loop for blob URL verification");
     while (!Thread.currentThread().isInterrupted()) {
       if (backoffForBatch
-          .ifErrorDoLog("cannot ensure blob storage URLs exist for Kooptians")
+          .ifAllRetriesFailDoLog("cannot ensure blob storage URLs exist for Kooptians")
           .returningInterrupt()
           .awaitAndTry(this::pollBlobUrlsForVerification)
           .wasInterrupted()) {
@@ -104,7 +104,7 @@ public final class JooptickIgniteBlobStorage {
         break;
       }
       if (backoffForSingle
-          .ifErrorDoLog("failed to ensure blob URL for %s", work.kooptian)
+          .ifAllRetriesFailDoLog("failed to ensure blob URL for %s", work.kooptian)
           .returningInterrupt()
           .awaitAndTry(() -> ensureUrlFor(work.kooptian(), work.blobUrl()))
           .wasInterrupted()) {

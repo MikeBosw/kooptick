@@ -80,7 +80,7 @@ final class StripeCheckout {
     // ok to ignore interruption here because we do nothing time-consuming directly after and the
     // thread pool handles it
     backoff
-        .ifErrorDoLog("error creating checkout session for %s", request.kooptian)
+        .ifAllRetriesFailDoLog("error creating checkout session for %s", request.kooptian)
         .notCheckingInterrupt()
         .awaitAndTry(() -> createSession(request.kooptian, request.tier));
     underway.remove(request.kooptian);

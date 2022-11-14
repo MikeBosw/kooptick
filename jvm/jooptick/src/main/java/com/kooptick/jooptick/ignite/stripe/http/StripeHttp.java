@@ -30,7 +30,9 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.init.Init;
+import com.loopathena.scaffold.common.thread.Backoff;
 import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.Retries;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
@@ -39,7 +41,6 @@ import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
 import com.stripe.param.*;
 import com.stripe.param.checkout.SessionCreateParams;
-import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
@@ -66,11 +67,12 @@ class StripeHttp {
   private final StripeIdempotencySource idempotencyForCheckoutSessionCreation;
   private final RateLimit rateLimitNormal;
   private final RateLimit rateLimitSearch;
-  private final AtomicReference<Duration> backoff = new AtomicReference<>(Duration.ZERO);
+  private final Backoff backoff;
 
   @Inject
   StripeHttp(
       RateLimit.Factory limits,
+      Backoff.Backoffs backoffs,
       Env env,
       WallClock clock,
       HttpClient client,
@@ -82,19 +84,12 @@ class StripeHttp {
     idempotencyForCustomerCreation = new StripeIdempotencySource(clock);
     idempotencyForUsageReporting = new StripeIdempotencySource(clock);
     idempotencyForCheckoutSessionCreation = new StripeIdempotencySource(clock);
+    backoff = backoffs.quadratic(logger);
     this.keychain = keychain;
     this.clock = clock;
     this.runner = runner;
     this.rateLimitNormal = limits.create(Duration.ofSeconds(1), env == Env.PROD ? 50 : 10);
     this.rateLimitSearch = limits.create(Duration.ofSeconds(1), 10);
-  }
-
-  private static Duration increaseBackoff(Duration duration) {
-    return duration.toMillis() <= 0 ? Duration.ofSeconds(1) : duration.multipliedBy(2);
-  }
-
-  private static Duration decreaseBackoff(Duration duration) {
-    return duration.toMillis() >= 2000 ? duration.dividedBy(2) : Duration.ZERO;
   }
 
   StripeCustomer createCustomer(Kooptian kooptian) {
@@ -274,7 +269,6 @@ class StripeHttp {
     return getResponse(
         new SdkHttpCmd<>(params, cmd, semanticRequestKey),
         rateLimitSearch,
-        DEFAULT_NUM_RETRIES,
         Optional.empty(),
         invalidRequestInterpretation);
   }
@@ -300,39 +294,18 @@ class StripeHttp {
     return getResponse(
         new SdkHttpCmd<>(params, cmd, semanticRequestKey),
         rateLimitNormal,
-        DEFAULT_NUM_RETRIES,
         Optional.of(idempotency),
         InvalidRequestInterpretation.TREAT_AS_ERROR);
   }
 
+  /** Returns the entity requested, or null if Stripe tells us that the entity doesn't exist. */
   private <T> T getResponse(
-      HttpCmd<T> cmd,
+      SdkHttpCmd<T, ?> cmd,
       RateLimit limit,
-      int retries,
       Optional<StripeIdempotencySource> idempotency,
       InvalidRequestInterpretation invalidRequestInterpretation) {
+    AtomicReference<Optional<T>> result = new AtomicReference<>();
     try {
-      Thread.sleep(backoff.get().toMillis());
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new RuntimeException(e);
-    }
-    try {
-      return runner.run(cmd, limit, idempotency, backoff, keychain);
-    } catch (StripeException | IOException e) {
-      if (e instanceof InvalidRequestException) {
-        if (invalidRequestInterpretation == InvalidRequestInterpretation.TREAT_AS_NULL) {
-          return null;
-        }
-      }
-      logger.atSevere().withCause(e).log(
-          "request failure, %s retries left: %s", retries, cmd.semanticRequestKey());
-      if (retries <= 0) {
-        // ok, let's treat this as a real failure and not just some network blip.
-        // time for a new idempotency key.
-        idempotency.ifPresent(s -> s.rotateKey(cmd.semanticRequestKey()));
-        throw new RuntimeException(e);
-      }
       // If we got a failure, it may or may not mean that the request we sent was processed. If our
       // request was processed, even partially, Stripe will not actually redo the work, instead
       // sending us a cached version of the error response. In that case there may have been a
@@ -341,8 +314,33 @@ class StripeHttp {
       // work. We don't change the idempotency key until we've run out of retries (the retries <= 0
       // clause above), at which point we treat it as an error on our part. This way we minimize the
       // risk of duplicate mutations, e.g., double-creation of a customer.
-      return getResponse(cmd, limit, retries - 1, idempotency, invalidRequestInterpretation);
+      backoff
+          .ifAllRetriesFailDoThrow()
+          .notCheckingInterrupt()
+          .awaitAndTry(
+              () -> {
+                try {
+                  T value = runner.run(cmd, limit, idempotency, keychain);
+                  result.set(Optional.of(value));
+                } catch (StripeException e) {
+                  if (e instanceof InvalidRequestException) {
+                    if (invalidRequestInterpretation
+                        == InvalidRequestInterpretation.TREAT_AS_NULL) {
+                      result.set(Optional.empty());
+                      return;
+                    }
+                  }
+                  throw new RuntimeException(e);
+                }
+              },
+              Retries.of(StripeHttp.DEFAULT_NUM_RETRIES));
+    } catch (RuntimeException e) {
+      // ok, let's treat this as a real failure and not just some network blip.
+      // time for a new idempotency key.
+      idempotency.ifPresent(s -> s.rotateKey(cmd.semanticRequestKey()));
+      throw e;
     }
+    return result.get().orElse(null);
   }
 
   @SuppressWarnings("unused") // for testing purposes
@@ -436,38 +434,21 @@ class StripeHttp {
     T run(P params, RequestOptions auth) throws StripeException, InterruptedException;
   }
 
-  private interface HttpCmd<T> {
-    T runWithoutBackoff(
-        RateLimit limit,
-        Optional<StripeIdempotencySource> idempotency,
-        AtomicReference<Duration> backoff,
-        Keychain keychain)
-        throws StripeException, IOException;
-
-    String semanticRequestKey();
-  }
-
   @VisibleForTesting
   static final class StripeHttpCmdRunner {
     <T> T run(
-        HttpCmd<T> cmd,
+        SdkHttpCmd<T, ?> cmd,
         RateLimit limit,
         Optional<StripeIdempotencySource> idempotency,
-        AtomicReference<Duration> backoff,
         Keychain keychain)
-        throws StripeException, IOException {
-      return cmd.runWithoutBackoff(limit, idempotency, backoff, keychain);
+        throws StripeException {
+      return cmd.runWithoutBackoff(limit, idempotency, keychain);
     }
   }
 
-  private record SdkHttpCmd<T, P>(P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey)
-      implements HttpCmd<T> {
-    @Override
+  private record SdkHttpCmd<T, P>(P params, StripeSdkCmd<T, P> cmd, String semanticRequestKey) {
     public T runWithoutBackoff(
-        RateLimit limit,
-        Optional<StripeIdempotencySource> idempotency,
-        AtomicReference<Duration> backoff,
-        Keychain keychain)
+        RateLimit limit, Optional<StripeIdempotencySource> idempotency, Keychain keychain)
         throws StripeException {
       T response;
       try {
@@ -480,11 +461,7 @@ class StripeHttp {
         Thread.currentThread().interrupt();
         throw new RuntimeException(
             "aborted Stripe query %s because process is terminal".formatted(params));
-      } catch (StripeException e) {
-        backoff.updateAndGet(StripeHttp::increaseBackoff);
-        throw e;
       }
-      backoff.updateAndGet(StripeHttp::decreaseBackoff);
       return response;
     }
   }
@@ -523,6 +500,7 @@ class StripeHttp {
       stripe.setSubscriptionUsage(ks.kooptian(), item, 26);
     }
 
+    @VisibleForTesting
     private static Kooptian getKooptian(StripeHttp stripe, String username) {
       Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), username, "admin");
       List<Customer> customers = stripe.searchCustomer(testGuySansCustomer).getData();
