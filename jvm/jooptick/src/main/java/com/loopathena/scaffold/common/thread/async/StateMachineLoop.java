@@ -12,7 +12,6 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -23,38 +22,32 @@ import javax.inject.Singleton;
  * <p>NB: assumes we are running exactly one instance of this particular StateMachineLoop, not just
  * in the process, but in the whole system.
  *
- * @see com.loopathena.scaffold.common.thread.async.StateMachine
+ * @see StateMachine
  */
 @Singleton
 public final class StateMachineLoop<R> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final String name;
-  private final com.loopathena.scaffold.common.thread.async.StateMachine<R> stateMachine;
-  private final Supplier<Collection<R>> entityPoller;
+  private final StateMachine<R> stateMachine;
   private final Shutdown shutdown;
   private final WallClock clock;
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService workPollExecutor;
   private final BlockingDeque<R> inNeedOfAttention;
-  private final Duration pollInterval;
   private final AtomicBoolean initializing = new AtomicBoolean();
   private volatile boolean initialized;
 
   @Inject
   StateMachineLoop(
       @Assisted String name,
-      @Assisted com.loopathena.scaffold.common.thread.async.StateMachine<R> stateMachine,
-      @Assisted Supplier<Collection<R>> entityPoller,
-      @Assisted Duration pollInterval,
+      @Assisted StateMachine<R> stateMachine,
       WallClock clock,
       Shutdown shutdown) {
     this.clock = clock;
     this.shutdown = shutdown;
     this.name = name;
     this.stateMachine = stateMachine;
-    this.entityPoller = entityPoller;
-    this.pollInterval = pollInterval;
     mutator = Threads.newSingleThreadScheduledExecutor(name + "-state-mutation-thread", shutdown);
     workPollExecutor =
         Threads.newSingleThreadScheduledExecutor(name + "-work-polling-thread", shutdown);
@@ -78,7 +71,7 @@ public final class StateMachineLoop<R> {
     logger.atInfo().log("%s init has completed; will now get to work", name);
     mutator.submit(this::runForever);
     workPollExecutor.scheduleWithFixedDelay(
-        this::pollForWork, 0, pollInterval.toMillis(), TimeUnit.MILLISECONDS);
+        this::pollForWork, 0, stateMachine.polling().interval().toMillis(), TimeUnit.MILLISECONDS);
   }
 
   private void runForever() {
@@ -122,9 +115,9 @@ public final class StateMachineLoop<R> {
 
   private void pollForWork() {
     checkState(initialized, "%s pollForWork somehow called before init", name);
-    Collection<R> attentionNeeded;
+    Collection<R> toExamine;
     try {
-      attentionNeeded = entityPoller.get();
+      toExamine = stateMachine.polling().queryEntitiesToExamine();
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("trouble in pollForWork (%s)", name);
       try {
@@ -135,8 +128,8 @@ public final class StateMachineLoop<R> {
       }
       return;
     }
-    inNeedOfAttention.addAll(attentionNeeded);
-    if (attentionNeeded.isEmpty()) {
+    inNeedOfAttention.addAll(toExamine);
+    if (toExamine.isEmpty()) {
       logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no %s work to be done right now", name);
     }
   }
@@ -170,15 +163,9 @@ public final class StateMachineLoop<R> {
      *
      * @param entityName the name of the type of entity for which work is performed, e.g., "alert"
      * @param stateMachine the brain that kicks off work and tracks what needs to be done
-     * @param entityPoller a way to query for entities for which work may need to be done
      */
-    public <R> StateMachineLoop<R> create(
-        String entityName,
-        StateMachine<R> stateMachine,
-        Supplier<Collection<R>> entityPoller,
-        Duration pollInterval) {
-      return new StateMachineLoop<>(
-          entityName, stateMachine, entityPoller, pollInterval, clock, shutdown);
+    public <R> StateMachineLoop<R> create(String entityName, StateMachine<R> stateMachine) {
+      return new StateMachineLoop<>(entityName, stateMachine, clock, shutdown);
     }
   }
 }

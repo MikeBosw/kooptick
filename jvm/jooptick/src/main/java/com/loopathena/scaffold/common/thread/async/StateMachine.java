@@ -1,5 +1,8 @@
 package com.loopathena.scaffold.common.thread.async;
 
+import java.time.Duration;
+import java.util.Collection;
+import java.util.function.Supplier;
 import javax.annotation.concurrent.NotThreadSafe;
 
 /**
@@ -31,7 +34,7 @@ public interface StateMachine<R> {
    * necessary to do anything in this method. Just ensure that when this method has exited, step()
    * can be called on any entity any number of times.
    *
-   * <p>All methods in {@link StateMachine} are called by the same, single thread.
+   * <p>This method and {@link #step} are called by the same, single thread.
    */
   void init();
 
@@ -45,7 +48,7 @@ public interface StateMachine<R> {
    *
    * <p>This method is called by {@link StateMachineLoop} only after {@link #init} has returned.
    *
-   * <p>All methods in {@link StateMachine} are called by the same, single thread.
+   * <p>This method and {@link #init} are called by the same, single thread.
    *
    * @param ref a reference, such as a UUID, that specifies the entity on which to do work
    * @param onNeedsFurtherAttention immediately re-enqueues the given entity for further attention.
@@ -55,4 +58,11 @@ public interface StateMachine<R> {
    *     whether or not you use this callback.
    */
   void step(R ref, Runnable onNeedsFurtherAttention);
+
+  /** The nanny that polls on a regular basis for entities potentially needing attention. */
+  PollingRecipe<R> polling();
+
+  default <E> PollingRecipe<E> recipe(Supplier<Collection<E>> cmd, Duration interval) {
+    return new PollingRecipeImpl<>(cmd, interval);
+  }
 }
