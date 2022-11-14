@@ -314,7 +314,7 @@ class StripeHttp {
       // risk of duplicate mutations, e.g., double-creation of a customer.
       return backoff
           .ifAllRetriesFailDoThrow()
-          .notCheckingInterrupt()
+          .throwingInterrupt()
           .awaitAndTry(
               Retries.of(StripeHttp.DEFAULT_NUM_RETRIES),
               () -> {
@@ -329,13 +329,15 @@ class StripeHttp {
                   throw new RuntimeException(e);
                 }
               })
-          .value()
+          .result()
           .orElse(null);
     } catch (RuntimeException e) {
       // ok, let's treat this as a real failure and not just some network blip.
       // time for a new idempotency key.
       idempotency.ifPresent(s -> s.rotateKey(cmd.semanticRequestKey()));
       throw e;
+    } catch (InterruptedException e) {
+      throw new RuntimeException(e);
     }
   }
 
