@@ -4,6 +4,7 @@ import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.assistedinject.Assisted;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -94,32 +95,77 @@ public final class Backoff {
 
     @Override
     public AwaitAndTryWithHandlerThrowing throwingInterrupt() {
-      return (cmd, retries) -> {
-        ThreadFlag threadFlag = execute.awaitAndTry(cmd, retries);
-        if (threadFlag == ThreadFlag.INTERRUPTED) {
-          throw new InterruptedException();
+      return new AwaitAndTryWithHandlerThrowing() {
+        @Override
+        public <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd)
+            throws InterruptedException {
+          Result<T> result = execute.awaitAndTry(retries, cmd);
+          if (result.wasInterrupted()) {
+            throw new InterruptedException();
+          }
+          return result;
         }
       };
     }
   }
 
   public interface AwaitAndTryWithHandlerIgnoring {
-    /** Equivalent to {@link #awaitAndTry(Interruptible, Retries)} with 0 retries. */
-    default void awaitAndTry(Interruptible cmd) {
-      awaitAndTry(cmd, Retries.of(0));
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) {
+      return awaitAndTry(Retries.of(0), cmd);
+    }
+
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default void awaitAndTry(Interruptible.Void cmd) {
+      awaitAndTry(
+          () -> {
+            cmd.run();
+            return null;
+          });
+    }
+
+    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
+    default void awaitAndTry(Retries retries, Interruptible.Void cmd) {
+      awaitAndTry(
+          retries,
+          () -> {
+            cmd.run();
+            return null;
+          });
     }
 
     /**
      * Equivalent to {@link AwaitAndTryWithHandlerReturning#awaitAndTry} but swallows the return
      * value. The thread's interruption flag <b>will</b> be set even though no value is returned.
      */
-    void awaitAndTry(Interruptible cmd, Retries retries);
+    <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd);
   }
 
   public interface AwaitAndTryWithHandlerReturning {
-    /** Equivalent to {@link #awaitAndTry(Interruptible, Retries)} with 0 retries. */
-    default ThreadFlag awaitAndTry(Interruptible cmd) {
-      return awaitAndTry(cmd, Retries.of(0));
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) {
+      return awaitAndTry(Retries.of(0), cmd);
+    }
+
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default ThreadFlag awaitAndTry(Interruptible.Void cmd) {
+      return awaitAndTry(
+              () -> {
+                cmd.run();
+                return null;
+              })
+          .threadFlag();
+    }
+
+    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
+    default ThreadFlag awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible.Void cmd) {
+      return awaitAndTry(
+              retriesAfterFirstAttempt,
+              () -> {
+                cmd.run();
+                return null;
+              })
+          .threadFlag();
     }
 
     /**
@@ -133,13 +179,33 @@ public final class Backoff {
      * exception, decreases the backoff appropriately. Assume that no exception is ever thrown from
      * this method.
      */
-    ThreadFlag awaitAndTry(Interruptible cmd, Retries retriesAfterFirstAttempt);
+    <T> Result<T> awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible<T> cmd);
   }
 
   public interface AwaitAndTryWithHandlerThrowing {
-    /** Equivalent to {@link #awaitAndTry(Interruptible, Retries)} with 0 retries. */
-    default void awaitAndTry(Interruptible cmd) throws InterruptedException {
-      awaitAndTry(cmd, Retries.of(0));
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default <T> Result<T> awaitAndTry(Interruptible<T> cmd) throws InterruptedException {
+      return awaitAndTry(Retries.of(0), cmd);
+    }
+
+    /** Equivalent to {@link #awaitAndTry(Retries, Interruptible)} with 0 retries. */
+    default void awaitAndTry(Interruptible.Void cmd) throws InterruptedException {
+      awaitAndTry(
+          () -> {
+            cmd.run();
+            return null;
+          });
+    }
+
+    /** See {@link #awaitAndTry(Retries, Interruptible)}. */
+    default void awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible.Void cmd)
+        throws InterruptedException {
+      awaitAndTry(
+          retriesAfterFirstAttempt,
+          () -> {
+            cmd.run();
+            return null;
+          });
     }
 
     /**
@@ -152,7 +218,7 @@ public final class Backoff {
      * #ifAllRetriesFailDoLog}. If the command does not throw an exception, decreases the backoff
      * appropriately.
      */
-    void awaitAndTry(Interruptible cmd, Retries retries) throws InterruptedException;
+    <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) throws InterruptedException;
   }
 
   /**
@@ -184,7 +250,12 @@ public final class Backoff {
    */
   public ThrowOrReturnInterruption ifAllRetriesFailDo(Consumer<RuntimeException> onError) {
     return new ThrowOrReturnInterruptionImpl(
-        (cmd, retries) -> awaitAndTry(cmd, onError, retries, false));
+        new AwaitAndTryWithHandlerReturning() {
+          @Override
+          public <T> Result<T> awaitAndTry(Retries retriesAfterFirstAttempt, Interruptible<T> cmd) {
+            return Backoff.this.awaitAndTry(cmd, onError, retriesAfterFirstAttempt, false);
+          }
+        });
   }
 
   /**
@@ -200,38 +271,45 @@ public final class Backoff {
    */
   public ThrowOrReturnInterruption ifAllRetriesFailDoThrow() {
     return new ThrowOrReturnInterruptionImpl(
-        (cmd, retries) ->
-            awaitAndTry(
+        new AwaitAndTryWithHandlerReturning() {
+          @Override
+          public <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) {
+            return Backoff.this.awaitAndTry(
                 cmd,
                 (e) -> {
                   throw e;
                 },
                 retries,
-                true));
+                true);
+          }
+        });
   }
 
-  ThreadFlag awaitAndTry(
-      Interruptible cmd, Consumer<RuntimeException> onError, Retries retries, boolean expectThrow) {
+  <E> Result<E> awaitAndTry(
+      Interruptible<E> cmd,
+      Consumer<RuntimeException> onError,
+      Retries retries,
+      boolean expectThrow) {
     int retriesLeft = retries.retries();
     while (true) {
       ThreadFlag threadFlag = await();
       if (threadFlag == ThreadFlag.INTERRUPTED) {
-        return threadFlag;
+        return Result.of(threadFlag);
       }
       try {
-        cmd.run();
+        E value = cmd.run();
         ok();
-        break;
+        return Result.of(value, ThreadFlag.UNINTERRUPTED);
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
-        return threadFlag;
+        return Result.of(threadFlag);
       } catch (RuntimeException e) {
         if (Thread.currentThread().isInterrupted()) {
-          return ThreadFlag.INTERRUPTED;
+          return Result.of(ThreadFlag.INTERRUPTED);
         }
         if (e.getCause() instanceof InterruptedException) {
           Thread.currentThread().interrupt();
-          return ThreadFlag.INTERRUPTED;
+          return Result.of(ThreadFlag.INTERRUPTED);
         }
         failed();
         if (retriesLeft <= 0) {
@@ -252,9 +330,8 @@ public final class Backoff {
         retriesLeft -= 1;
       }
     }
-    return Thread.currentThread().isInterrupted()
-        ? ThreadFlag.INTERRUPTED
-        : ThreadFlag.UNINTERRUPTED;
+    return Result.of(
+        Thread.currentThread().isInterrupted() ? ThreadFlag.INTERRUPTED : ThreadFlag.UNINTERRUPTED);
   }
 
   /** Marks the most recent status as an error and increases the backoff appropriately. */
@@ -297,6 +374,41 @@ public final class Backoff {
      */
     default Backoff quadratic(RateLimit minimum, FluentLogger logger) {
       return create(quadraticStrategy(minimum::acquireOrGetTimeToWait), logger);
+    }
+  }
+
+  public static class Result<E> {
+    private final Optional<E> value;
+    private final ThreadFlag threadFlag;
+
+    Result(Optional<E> value, ThreadFlag threadFlag) {
+      this.value = value;
+      this.threadFlag = threadFlag;
+    }
+
+    public static <E> Result<E> of(ThreadFlag threadFlag) {
+      return new Result<>(Optional.empty(), threadFlag);
+    }
+
+    public static <E> Result<E> of(E value, ThreadFlag uninterrupted) {
+      return new Result<>(Optional.ofNullable(value), uninterrupted);
+    }
+
+    /**
+     * Can be empty if the command returned a null value. Always empty if {@link #wasInterrupted}.
+     */
+    public Optional<E> value() {
+      return value;
+    }
+
+    /** Whether the command was interrupted. */
+    public ThreadFlag threadFlag() {
+      return threadFlag;
+    }
+
+    /** Whether the command was interrupted. */
+    public boolean wasInterrupted() {
+      return threadFlag.wasInterrupted();
     }
   }
 }

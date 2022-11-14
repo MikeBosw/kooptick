@@ -47,7 +47,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -303,8 +302,7 @@ class StripeHttp {
       SdkHttpCmd<T, ?> cmd,
       RateLimit limit,
       Optional<StripeIdempotencySource> idempotency,
-      InvalidRequestInterpretation invalidRequestInterpretation) {
-    AtomicReference<Optional<T>> result = new AtomicReference<>();
+      InvalidRequestInterpretation ifInvalidRequest) {
     try {
       // If we got a failure, it may or may not mean that the request we sent was processed. If our
       // request was processed, even partially, Stripe will not actually redo the work, instead
@@ -314,33 +312,31 @@ class StripeHttp {
       // work. We don't change the idempotency key until we've run out of retries (the retries <= 0
       // clause above), at which point we treat it as an error on our part. This way we minimize the
       // risk of duplicate mutations, e.g., double-creation of a customer.
-      backoff
+      return backoff
           .ifAllRetriesFailDoThrow()
           .notCheckingInterrupt()
           .awaitAndTry(
+              Retries.of(StripeHttp.DEFAULT_NUM_RETRIES),
               () -> {
                 try {
-                  T value = runner.run(cmd, limit, idempotency, keychain);
-                  result.set(Optional.of(value));
+                  return runner.run(cmd, limit, idempotency, keychain);
                 } catch (StripeException e) {
                   if (e instanceof InvalidRequestException) {
-                    if (invalidRequestInterpretation
-                        == InvalidRequestInterpretation.TREAT_AS_NULL) {
-                      result.set(Optional.empty());
-                      return;
+                    if (ifInvalidRequest == InvalidRequestInterpretation.TREAT_AS_NULL) {
+                      return null;
                     }
                   }
                   throw new RuntimeException(e);
                 }
-              },
-              Retries.of(StripeHttp.DEFAULT_NUM_RETRIES));
+              })
+          .value()
+          .orElse(null);
     } catch (RuntimeException e) {
       // ok, let's treat this as a real failure and not just some network blip.
       // time for a new idempotency key.
       idempotency.ifPresent(s -> s.rotateKey(cmd.semanticRequestKey()));
       throw e;
     }
-    return result.get().orElse(null);
   }
 
   @SuppressWarnings("unused") // for testing purposes
