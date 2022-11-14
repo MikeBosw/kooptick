@@ -15,6 +15,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.Time;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -59,6 +60,33 @@ class StripeUsageTattlerStateMachine implements StateMachine<Kooptian> {
   @Override
   public void init() {}
 
+  @Override
+  public void step(Kooptian kooptian, Runnable onNeedsFurtherAttention) {
+    this.lastUpdate.putIfAbsent(kooptian, Instant.MIN);
+    Optional<Kubscription> subscription = ktdb.of(kooptian).getSubscription();
+    Optional<KubscriptionTier> has = subscription.flatMap(Kubscription::tierActive);
+    if (has.isEmpty()) {
+      return;
+    }
+    Instant lastUpdate = this.lastUpdate.get(kooptian);
+    Duration elapsed = Duration.between(lastUpdate, clock.rightNow());
+    if (Time.is(elapsed).shorterThan(Duration.ofDays(1))) {
+      return;
+    }
+    if (!this.lastUpdate.replace(kooptian, lastUpdate, clock.rightNow())) {
+      // an HTTP executor thread beat us to it
+      return;
+    }
+    // this is burst-y and will cause problems given a sufficient number of Kooptians, but
+    // not fixing it until we have said problems.
+    httpExecutor.submit(() -> sendUsageToStripeIfSubscriptionActive(kooptian));
+  }
+
+  @Override
+  public PollingRecipe<Kooptian> polling() {
+    return recipe(this::pollKooptiansNeedingUsageTattle, Duration.ofHours(12));
+  }
+
   private void sendUsageToStripeIfSubscriptionActive(Kooptian kooptian) {
     try {
       sendUsageToStripeIfSubscriptionActiveUnsafe(kooptian);
@@ -93,29 +121,7 @@ class StripeUsageTattlerStateMachine implements StateMachine<Kooptian> {
     stripe.setSubscriptionUsage(subscription.get(), realties.size());
   }
 
-  @Override
-  public void step(Kooptian kooptian, Runnable onNeedsFurtherAttention) {
-    this.lastUpdate.putIfAbsent(kooptian, Instant.MIN);
-    Optional<Kubscription> subscription = ktdb.of(kooptian).getSubscription();
-    Optional<KubscriptionTier> has = subscription.flatMap(Kubscription::tierActive);
-    if (has.isEmpty()) {
-      return;
-    }
-    Instant lastUpdate = this.lastUpdate.get(kooptian);
-    Duration elapsed = Duration.between(lastUpdate, clock.rightNow());
-    if (Time.is(elapsed).shorterThan(Duration.ofDays(1))) {
-      return;
-    }
-    if (!this.lastUpdate.replace(kooptian, lastUpdate, clock.rightNow())) {
-      // an HTTP executor thread beat us to it
-      return;
-    }
-    // this is burst-y and will cause problems given a sufficient number of Kooptians, but
-    // not fixing it until we have said problems.
-    httpExecutor.submit(() -> sendUsageToStripeIfSubscriptionActive(kooptian));
-  }
-
-  public ImmutableSet<Kooptian> pollKooptiansNeedingUsageReport() {
+  public ImmutableSet<Kooptian> pollKooptiansNeedingUsageTattle() {
     var subscriptions = ktdb.getKooptianSubscriptions();
     return subscriptions.entrySet().stream()
         .filter((e) -> e.getValue().isPresent())

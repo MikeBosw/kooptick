@@ -21,6 +21,7 @@ import com.loopathena.scaffold.common.email.EmailSenderAsync;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
@@ -111,6 +112,24 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
               // attempt is initiated, but I'm ok with that.
               db.upsertEvent(event.withReported(clock.rightNow()));
             });
+  }
+
+  @Override
+  public PollingRecipe<Event.Ref> polling() {
+    return recipe(this::pollUnreportedEvents, Duration.ofSeconds(5));
+  }
+
+  private ImmutableList<Event.Ref> pollUnreportedEvents() {
+    ImmutableList<Event.Ref> events =
+        ktdb.getUnreportedKooptianAlerts().entries().stream()
+            .map(e -> new Event.Ref(e.getKey(), e.getValue().id()))
+            .collect(toImmutableList());
+    if (events.isEmpty()) {
+      logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no unreported events");
+    } else {
+      logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log("unreported events: %s", events);
+    }
+    return events;
   }
 
   private void sendEmailBatch() {

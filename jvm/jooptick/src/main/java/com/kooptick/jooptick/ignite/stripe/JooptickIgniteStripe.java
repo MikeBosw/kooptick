@@ -16,7 +16,6 @@ import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
-import java.time.Duration;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -44,30 +43,10 @@ public final class JooptickIgniteStripe {
       StripeCheckoutStateMachine checkoutMachine,
       StripeUsageTattlerStateMachine usageMachine,
       StripeSubscriptionImportingStateMachine stateImpMachine) {
-    customerLoop =
-        loops.create(
-            "stripe-customer-creation",
-            customerMachine,
-            customerMachine::pollKooptiansLackingCustomerId,
-            Duration.ofSeconds(5));
-    checkoutLoop =
-        loops.create(
-            "stripe-checkout-session-creation",
-            checkoutMachine,
-            checkoutMachine::pollKooptiansNeedingCheckoutSession,
-            Duration.ofSeconds(23));
-    quantityLoop =
-        loops.create(
-            "stripe-usage-reporting",
-            usageMachine,
-            usageMachine::pollKooptiansNeedingUsageReport,
-            Duration.ofHours(12));
-    stateImpLoop =
-        loops.create(
-            "import-of-stripe-state",
-            stateImpMachine,
-            stateImpMachine::pollKooptiansNeedingStateImp,
-            Duration.ofHours(1));
+    customerLoop = loops.create("stripe-customer-creation", customerMachine);
+    checkoutLoop = loops.create("stripe-checkout-session-creation", checkoutMachine);
+    quantityLoop = loops.create("stripe-usage-reporting", usageMachine);
+    stateImpLoop = loops.create("import-of-stripe-state", stateImpMachine);
     this.keychain = keychain;
     this.eventEtl = eventEtl;
     this.stripe = stripe;

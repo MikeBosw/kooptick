@@ -15,6 +15,7 @@ import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.text.Text;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.WallClock;
 import io.soabase.recordbuilder.core.RecordBuilder;
@@ -146,6 +147,11 @@ but did not apparently succeed; will retry""",
             onNeedsFurtherAttention.run();
           }
         });
+  }
+
+  @Override
+  public PollingRecipe<Kooptian> polling() {
+    return recipe(this::pollKooptiansLackingCustomerId, Duration.ofSeconds(5));
   }
 
   @RecordBuilder

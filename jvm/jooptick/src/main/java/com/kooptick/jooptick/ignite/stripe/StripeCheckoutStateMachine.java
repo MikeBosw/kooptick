@@ -9,8 +9,10 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.loopathena.scaffold.common.time.WallClock;
+import java.time.Duration;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +64,11 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
       return;
     }
     stripeCheckout.createSession(ref, subscription.tierPreferred(), onNeedsFurtherAttention);
+  }
+
+  @Override
+  public PollingRecipe<Kooptian> polling() {
+    return recipe(this::pollKooptiansNeedingCheckoutSession, Duration.ofSeconds(23));
   }
 
   /**

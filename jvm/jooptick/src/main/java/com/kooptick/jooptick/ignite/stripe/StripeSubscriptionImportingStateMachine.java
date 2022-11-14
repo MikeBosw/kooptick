@@ -10,8 +10,10 @@ import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
 import com.stripe.model.Subscription;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import javax.inject.Inject;
@@ -47,6 +49,11 @@ class StripeSubscriptionImportingStateMachine implements StateMachine<Kooptian> 
       return;
     }
     httpExecutor.submit(() -> syncSubscription(subscription.get()));
+  }
+
+  @Override
+  public PollingRecipe<Kooptian> polling() {
+    return recipe(this::pollKooptiansNeedingStateImp, Duration.ofHours(1));
   }
 
   private void syncSubscription(Kubscription kubscription) {
