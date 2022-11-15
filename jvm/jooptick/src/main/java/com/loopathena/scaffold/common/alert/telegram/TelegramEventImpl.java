@@ -22,6 +22,15 @@ class TelegramEventImpl<T> implements TelegramBlobImpl<T> {
   }
 
   @Override
+  public String toString() {
+    return blob.toString();
+  }
+
+  public String toStringPretty() {
+    return Json.pretty(blob);
+  }
+
+  @Override
   public Class<T> type() {
     return type;
   }

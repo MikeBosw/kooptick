@@ -13,7 +13,6 @@ import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.init.Init;
-import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.Backoff;
@@ -63,8 +62,12 @@ public final class Telegram {
                 .compose(Duration.ofHours(1), 25)
                 .create(),
             logger);
-    bot = (TOKEN.get().isBlank() || CHAT.get() < 0) ? null : new TelegramBot(TOKEN.get());
+    bot = (TOKEN.get().isBlank() || CHAT.get() < 0) ? null : createBot();
     this.gson = gson;
+  }
+
+  private static TelegramBot createBot() {
+    return new TelegramBot.Builder(TOKEN.get())./*debug().*/ build();
   }
 
   public static void main(String[] args) throws IOException {
@@ -76,7 +79,7 @@ public final class Telegram {
     telegram.init();
     // Send messages
     TelegramBot bot = telegram.bot();
-    SendResponse response = bot.execute(new SendMessage(chatId, "Hello!\n\nA newline?"));
+    SendResponse response = bot.execute(new SendMessage(chatId, "Hello!"));
     System.out.printf("response: %s%n", gson.toJson(response));
     System.in.read();
   }
@@ -110,8 +113,8 @@ public final class Telegram {
         Thread.currentThread().interrupt();
         break;
       }
-      logger.atInfo().log("incoming Telegram event: %s", gson.toJson(event));
-      logger.atInfo().log(Json.pretty(Json.parseImmutable(gson.toJson(event))));
+      String key = "" + Math.random();
+      logger.atInfo().log("incoming Telegram event, log-key=%s: %s", key, event);
       listeners.forEach(
           listener -> {
             try {
