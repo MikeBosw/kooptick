@@ -4388,7 +4388,9 @@ export type Event = {
   readonly topic: Scalars["String"]
   readonly when_observed: Scalars["timestamptz"]
   readonly when_persisted: Scalars["timestamptz"]
+  /** When this event was communicated to a human. */
   readonly when_reported?: Maybe<Scalars["timestamptz"]>
+  readonly worth_mentioning_even_if_benign: Scalars["Boolean"]
 }
 
 /** Event reporting for debug purposes, metrics, health checks, and potentially product research. */
@@ -4480,6 +4482,7 @@ export type EventBoolExp = {
   readonly when_observed?: InputMaybe<TimestamptzComparisonExp>
   readonly when_persisted?: InputMaybe<TimestamptzComparisonExp>
   readonly when_reported?: InputMaybe<TimestamptzComparisonExp>
+  readonly worth_mentioning_even_if_benign?: InputMaybe<BooleanComparisonExp>
 }
 
 /** unique or primary key constraints on table "event" */
@@ -4521,7 +4524,9 @@ export type EventInsertInput = {
   readonly topic?: InputMaybe<Scalars["String"]>
   readonly when_observed?: InputMaybe<Scalars["timestamptz"]>
   readonly when_persisted?: InputMaybe<Scalars["timestamptz"]>
+  /** When this event was communicated to a human. */
   readonly when_reported?: InputMaybe<Scalars["timestamptz"]>
+  readonly worth_mentioning_even_if_benign?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate max on columns */
@@ -4535,6 +4540,7 @@ export type EventMaxFields = {
   readonly topic?: Maybe<Scalars["String"]>
   readonly when_observed?: Maybe<Scalars["timestamptz"]>
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  /** When this event was communicated to a human. */
   readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4548,6 +4554,7 @@ export type EventMaxOrderBy = {
   readonly topic?: InputMaybe<OrderBy>
   readonly when_observed?: InputMaybe<OrderBy>
   readonly when_persisted?: InputMaybe<OrderBy>
+  /** When this event was communicated to a human. */
   readonly when_reported?: InputMaybe<OrderBy>
 }
 
@@ -4562,6 +4569,7 @@ export type EventMinFields = {
   readonly topic?: Maybe<Scalars["String"]>
   readonly when_observed?: Maybe<Scalars["timestamptz"]>
   readonly when_persisted?: Maybe<Scalars["timestamptz"]>
+  /** When this event was communicated to a human. */
   readonly when_reported?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -4575,6 +4583,7 @@ export type EventMinOrderBy = {
   readonly topic?: InputMaybe<OrderBy>
   readonly when_observed?: InputMaybe<OrderBy>
   readonly when_persisted?: InputMaybe<OrderBy>
+  /** When this event was communicated to a human. */
   readonly when_reported?: InputMaybe<OrderBy>
 }
 
@@ -4606,6 +4615,7 @@ export type EventOrderBy = {
   readonly when_observed?: InputMaybe<OrderBy>
   readonly when_persisted?: InputMaybe<OrderBy>
   readonly when_reported?: InputMaybe<OrderBy>
+  readonly worth_mentioning_even_if_benign?: InputMaybe<OrderBy>
 }
 
 /** primary key columns input for table: event */
@@ -4638,6 +4648,8 @@ export enum EventSelectColumn {
   WhenPersisted = "when_persisted",
   /** column name */
   WhenReported = "when_reported",
+  /** column name */
+  WorthMentioningEvenIfBenign = "worth_mentioning_even_if_benign",
 }
 
 /** input type for updating data in table "event" */
@@ -4651,7 +4663,9 @@ export type EventSetInput = {
   readonly topic?: InputMaybe<Scalars["String"]>
   readonly when_observed?: InputMaybe<Scalars["timestamptz"]>
   readonly when_persisted?: InputMaybe<Scalars["timestamptz"]>
+  /** When this event was communicated to a human. */
   readonly when_reported?: InputMaybe<Scalars["timestamptz"]>
+  readonly worth_mentioning_even_if_benign?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate stddev on columns */
@@ -4712,7 +4726,9 @@ export type EventStreamCursorValueInput = {
   readonly topic?: InputMaybe<Scalars["String"]>
   readonly when_observed?: InputMaybe<Scalars["timestamptz"]>
   readonly when_persisted?: InputMaybe<Scalars["timestamptz"]>
+  /** When this event was communicated to a human. */
   readonly when_reported?: InputMaybe<Scalars["timestamptz"]>
+  readonly worth_mentioning_even_if_benign?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate sum on columns */
@@ -4748,6 +4764,8 @@ export enum EventUpdateColumn {
   WhenPersisted = "when_persisted",
   /** column name */
   WhenReported = "when_reported",
+  /** column name */
+  WorthMentioningEvenIfBenign = "worth_mentioning_even_if_benign",
 }
 
 export type EventUpdates = {

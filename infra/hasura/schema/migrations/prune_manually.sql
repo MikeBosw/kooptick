@@ -1,5 +1,6 @@
 BEGIN;
 
+WITH to_delete AS (
 WITH booking_revisions_in_use AS (
     SELECT br.id, br.revision
     FROM invoice_booking_revision ibr
@@ -9,11 +10,14 @@ WITH booking_revisions_in_use AS (
      booking_revisions_latest AS (
          SELECT br.id, max(br.revision) FROM booking_revision br GROUP BY id
      )
-DELETE
+SELECT
 FROM booking_revision
 WHERE (id, revision) NOT IN (SELECT * FROM booking_revisions_in_use)
-  AND (id, revision) NOT IN (SELECT * FROM booking_revisions_latest);
+  AND (id, revision) NOT IN (SELECT * FROM booking_revisions_latest)
+) DELETE FROM booking_revision
+         WHERE (id, revision) NOT IN (SELECT id, revision FROM to_delete LIMIT 500);
 
+WITH to_delete AS (
 WITH hostfully_lead_revisions_in_use AS (
     SELECT leads.hostfully_id, leads.revision
     FROM hostfully_booking_lead_revision leads
@@ -25,11 +29,14 @@ WITH hostfully_lead_revisions_in_use AS (
          FROM hostfully_booking_lead_revision leads
          GROUP BY hostfully_id
      )
-DELETE
+SELECT
 FROM hostfully_booking_lead_revision
 WHERE (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_lead_revisions_in_use)
-  AND (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_lead_revisions_latest);
+  AND (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_lead_revisions_latest)
+) DELETE FROM hostfully_booking_lead_revision
+         WHERE (hostfully_id, revision) NOT IN (SELECT hostfully_id, revision FROM to_delete LIMIT 500);
 
+WITH to_delete AS (
 WITH hostfully_order_revisions_in_use AS (
     SELECT orders.hostfully_lead_id, orders.revision
     FROM hostfully_booking_order_revision orders
@@ -41,11 +48,14 @@ WITH hostfully_order_revisions_in_use AS (
          FROM hostfully_booking_order_revision orders
          GROUP BY hostfully_lead_id
      )
-DELETE
+SELECT
 FROM hostfully_booking_order_revision
 WHERE (hostfully_lead_id, revision) NOT IN (SELECT * FROM hostfully_order_revisions_in_use)
-  AND (hostfully_lead_id, revision) NOT IN (SELECT * FROM hostfully_order_revisions_latest);
+  AND (hostfully_lead_id, revision) NOT IN (SELECT * FROM hostfully_order_revisions_latest)
+) DELETE FROM hostfully_booking_order_revision
+         WHERE (hostfully_lead_id, revision) NOT IN (SELECT hostfully_lead_id, revision FROM to_delete LIMIT 500);
 
+WITH to_delete AS (
 WITH realty_revisions_in_use_by_booking AS (
     SELECT rr.id, rr.revision
     FROM booking_revision br
@@ -63,12 +73,15 @@ WITH realty_revisions_in_use_by_booking AS (
          from realty_revision
          GROUP BY id
      )
-DELETE
+SELECT
 FROM realty_revision
 WHERE (id, revision) NOT IN (SELECT * FROM realty_revisions_in_use_by_booking)
   AND (id, revision) NOT IN (SELECT * FROM realty_revisions_latest)
-  AND (id, revision) NOT IN (SELECT * FROM realty_revisions_in_use_by_activity);
+  AND (id, revision) NOT IN (SELECT * FROM realty_revisions_in_use_by_activity)
+) DELETE FROM realty_revision
+         WHERE (id, revision) NOT IN (SELECT id, revision FROM to_delete LIMIT 500);
 
+WITH to_delete AS (
 WITH hostfully_realty_revisions_in_use AS (
     SELECT hr.hostfully_id, hr.revision
             FROM realty_revision rr
@@ -78,11 +91,14 @@ WITH hostfully_realty_revisions_in_use AS (
      hostfully_realty_revisions_latest AS (
          SELECT hostfully_id, max(revision) FROM hostfully_realty_revision GROUP BY hostfully_id
      )
-DELETE
+SELECT
 FROM hostfully_realty_revision
 WHERE (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_realty_revisions_in_use)
-  AND (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_realty_revisions_latest);
+  AND (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_realty_revisions_latest)
+) DELETE FROM hostfully_realty_revision
+         WHERE (hostfully_id, revision) NOT IN (SELECT hostfully_id, revision FROM to_delete LIMIT 500);
 
+WITH to_delete AS (
 WITH client_revisions_in_use_rr AS (
     SELECT cr.id, cr.revision
     FROM realty_revision rr
@@ -99,17 +115,22 @@ WITH client_revisions_in_use_rr AS (
          from client_revision
          GROUP BY id
      )
-DELETE
+SELECT
 FROM client_revision
 WHERE (id, revision) NOT IN (SELECT * FROM client_revisions_in_use_rr)
   AND (id, revision) NOT IN (SELECT * FROM client_revisions_in_use_ir)
-  AND (id, revision) NOT IN (SELECT * FROM client_revisions_latest);
+  AND (id, revision) NOT IN (SELECT * FROM client_revisions_latest)
+) DELETE FROM client_revision
+         WHERE (id, revision) NOT IN (SELECT id, revision FROM to_delete LIMIT 500);
 
+WITH to_delete AS (
 WITH hostfully_client_revisions_latest AS (
     SELECT hostfully_id, max(revision) FROM hostfully_client_revision GROUP BY hostfully_id
 )
-DELETE
+SELECT
 FROM hostfully_client_revision
-WHERE (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_client_revisions_latest);
+WHERE (hostfully_id, revision) NOT IN (SELECT * FROM hostfully_client_revisions_latest)
+) DELETE FROM hostfully_client_revision
+         WHERE (hostfully_id, revision) NOT IN (SELECT hostfully_id, revision FROM to_delete LIMIT 500);
 
 COMMIT;
