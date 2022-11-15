@@ -86,7 +86,7 @@ public final class AdminAlertSender
                           .id(UUID.randomUUID())
                           .topic(alert.key().value())
                           .detail(Json.toImmutable(new JsonPrimitive(alert.detail())))
-                          .severity(Event.Severity.ERROR)
+                          .severity(Event.Severity.from(alert.severity()))
                           .whenObserved(clock.rightNow())
                           .whenPersisted(Optional.empty())
                           .whenReported(Optional.empty())

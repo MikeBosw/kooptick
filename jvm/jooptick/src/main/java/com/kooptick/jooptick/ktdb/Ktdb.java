@@ -981,9 +981,16 @@ ON kooptian.id = kooptian_subscription.kooptian_id
             h.createUpdate(
                     """
 INSERT INTO event (
-id, topic, detail, severity, when_observed, when_reported, service
+id, topic, detail, severity, when_observed, when_reported, service, worth_mentioning_even_if_benign
 ) VALUES (
-:id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported, :service
+:id,
+:topic,
+:detail::jsonb,
+:severity,
+:when_observed,
+:when_reported,
+:service,
+:worthMentioningEvenIfBenign
 ) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
 """)
                 .bindPojo(event)

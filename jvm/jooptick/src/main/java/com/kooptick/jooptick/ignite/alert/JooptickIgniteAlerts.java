@@ -33,7 +33,8 @@ public final class JooptickIgniteAlerts {
     Alerts.builder()
         .severity(Alert.Severity.BENIGN)
         .affectingSomeone()
-        .about("has restarted")
-        .saying("");
+        .about("restarted just now")
+        .saying("")
+        .send(alerts);
   }
 }

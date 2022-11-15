@@ -18,6 +18,7 @@ import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
+import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.RateLimits;
@@ -176,9 +177,11 @@ final class StripeEventEtlLoop {
             .etlStatus(StripeEtlStatus.ERROR)
             .etlComment(Optional.of(comment))
             .build());
-    new Alert.NotificationBuilderWithVictim<>(kooptian)
-        .about("error handling Stripe event")
-        .saying(comment)
+    Alerts.builder()
+        .severity(Alert.Severity.ERROR)
+        .affectingMaybe(kooptian)
+        .about(comment)
+        .saying(Json.pretty(event.blob()))
         .send(alerts);
   }
 

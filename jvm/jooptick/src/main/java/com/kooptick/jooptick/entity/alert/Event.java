@@ -3,6 +3,7 @@ package com.kooptick.jooptick.entity.alert;
 import com.google.common.annotations.VisibleForTesting;
 import com.kooptick.jooptick.entity.KooptianOrNot;
 import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.Json;
 import io.soabase.recordbuilder.core.RecordBuilder;
@@ -95,6 +96,15 @@ public record Event(
         case 2 -> Optional.of(ERROR);
         case 3 -> Optional.of(CRITICAL);
         default -> Optional.empty();
+      };
+    }
+
+    public static Severity from(Alert.Severity severity) {
+      return switch (severity) {
+        case CRITICAL -> Severity.CRITICAL;
+        case ERROR -> Severity.ERROR;
+        case WARNING -> Severity.WARNING;
+        case BENIGN -> Severity.BENIGN;
       };
     }
 

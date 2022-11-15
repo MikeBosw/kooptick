@@ -3,9 +3,11 @@ package com.kooptick.jooptick.ignite.alert;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableListMultimap.toImmutableListMultimap;
 import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.*;
+import static com.loopathena.scaffold.common.text.Text.lowerSnakeToCamel;
 import static com.loopathena.scaffold.common.text.Text.toSentenceCase;
 
 import com.google.common.base.Joiner;
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Ordering;
@@ -35,18 +37,14 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
@@ -64,8 +62,8 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
   private final RateLimit emailLimit;
   private final ScheduledExecutorService emailBatcher;
   private final ScheduledExecutorService telegramBatcher;
-  private final BlockingQueue<KooptianKooptianEvent> eventsToEmail = new LinkedBlockingQueue<>();
-  private final BlockingQueue<KooptianKooptianEvent> eventsToText = new LinkedBlockingQueue<>();
+  private final Queue<KooptianKooptianEvent> eventsToEmail = new ConcurrentLinkedQueue<>();
+  private final Queue<KooptianKooptianEvent> eventsToText = new ConcurrentLinkedQueue<>();
   private final Gson prettyPrinter;
   private final Telegram telegram;
 
@@ -93,8 +91,8 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
   public void init() {
     // No need to recover from the DB. Let's just keep in-memory state to track which alerts have
     // emails underway. Double-sending an occasional alert isn't a big deal.
-    emailBatcher.scheduleWithFixedDelay(this::sendEmailBatch, 15, 15, TimeUnit.SECONDS);
-    telegramBatcher.scheduleWithFixedDelay(this::sendTelegramBatch, 15, 15, TimeUnit.SECONDS);
+    emailBatcher.scheduleWithFixedDelay(this::sendEmailBatch, 0, 15, TimeUnit.SECONDS);
+    telegramBatcher.scheduleWithFixedDelay(this::sendTelegramBatch, 0, 15, TimeUnit.SECONDS);
     logger.atInfo().log("completed init");
   }
 
@@ -125,9 +123,10 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
               dbOfKooptian ->
                   doInitiateReport.accept(
                       () -> dbOfKooptian.getEvent(ref.eventId()),
-                      (event) -> dbOfKooptian.upsertEvent(event.withReported(clock.rightNow()))));
+                      (e) -> dbOfKooptian.upsertEvent(e.withReported(clock.rightNow()))));
       case Nobody ignored -> doInitiateReport.accept(
-          () -> ktdb.getSystemEvent(ref.eventId()), ktdb::upsertEvent);
+          () -> ktdb.getSystemEvent(ref.eventId()),
+          e -> ktdb.upsertEvent(e.withReported(clock.rightNow())));
     }
   }
 
@@ -136,22 +135,10 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     return recipe(this::pollUnreportedEvents, Duration.ofSeconds(5));
   }
 
-  private void sendTelegramBatch() {
-    ImmutableList<KooptianKooptianEvent> events = popAll(eventsToText);
-    ImmutableList<SummaryText> summaryTexts = getSummaryTexts(events);
-    for (SummaryText text : summaryTexts) {
-      try {
-        telegram.send(text.toTextFormat());
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-        break;
-      }
-    }
-  }
-
   private ImmutableList<Event.Ref> pollUnreportedEvents() {
+    ImmutableListMultimap<KooptianOrNot, Event> alerts = ktdb.getUnreportedAlerts();
     ImmutableList<Event.Ref> events =
-        ktdb.getUnreportedAlerts().entries().stream()
+        alerts.entries().stream()
             .map(e -> new Event.Ref(e.getKey(), e.getValue().id()))
             .collect(toImmutableList());
     if (events.isEmpty()) {
@@ -160,6 +147,25 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
       logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log("unreported events: %s", events);
     }
     return events;
+  }
+
+  private void sendTelegramBatch() {
+    ImmutableList<KooptianKooptianEvent> events = popAll(eventsToText);
+    ImmutableList<SummaryText> summaryTexts;
+    try {
+      summaryTexts = getSummaryTexts(events);
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+    for (SummaryText text : summaryTexts) {
+      try {
+        logger.atInfo().log("sending Telegram msg summarizing %s alerts", text.observationCount);
+        telegram.send(text.toTextFormat());
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        break;
+      }
+    }
   }
 
   private void sendEmailBatch() {
@@ -225,7 +231,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
                           KooptianKooptianEvent first =
                               eventsWithThisTopic.stream().findFirst().orElseThrow();
                           ImmutableList<Instant> observations =
-                              events.stream()
+                              eventsWithThisTopic.stream()
                                   .map(e -> e.what().whenObserved())
                                   .collect(toImmutableList());
                           String firstObserved =
@@ -236,7 +242,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
                                   .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z"));
                           String timeWord = observations.size() == 1 ? "time" : "times";
                           String detailsHeader =
-                              observations.size() == 1 ? "Details" : "Details (example)";
+                              observations.size() == 1 ? "Details:" : "Details (example):";
                           ImmutableList<Long> timestamps =
                               observations.stream()
                                   .map(Instant::toEpochMilli)
@@ -247,12 +253,15 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
                                       e ->
                                           (switch (e.who()) {
                                             case Kooptian kooptian -> kooptian.username();
-                                            case Nobody ignored -> "all Kooptians";
+                                            case Nobody ignored -> null;
                                           }))
+                                  .filter(Objects::nonNull)
                                   .distinct()
                                   .collect(toImmutableList());
                           String prettyDetailJson =
-                              prettyPrinter.toJson(first.what().detail().getAsJsonElement());
+                              first.what().detail().isPrimitive()
+                                  ? first.what().detail().getAsString()
+                                  : prettyPrinter.toJson(first.what().detail().getAsJsonElement());
                           String severityName = toSentenceCase(severity.name().toLowerCase());
                           int observationCount = observations.size();
                           return SummaryTextBuilder.builder()
@@ -271,7 +280,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
               }
             })
         .reduce(Streams::concat)
-        .orElseThrow()
+        .orElse(Stream.of())
         .collect(toImmutableList());
   }
 
@@ -299,9 +308,15 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     return events.stream().collect(toImmutableListMultimap(e -> e.what().severity(), e -> e));
   }
 
-  private ImmutableList<KooptianKooptianEvent> popAll(BlockingQueue<KooptianKooptianEvent> toSend) {
+  private ImmutableList<KooptianKooptianEvent> popAll(Queue<KooptianKooptianEvent> toSend) {
     Collection<KooptianKooptianEvent> events = new ArrayList<>();
-    toSend.drainTo(events);
+    while (true) {
+      KooptianKooptianEvent event = toSend.poll();
+      if (event == null) {
+        break;
+      }
+      events.add(event);
+    }
     return ImmutableList.copyOf(events);
   }
 
@@ -358,34 +373,58 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     }
 
     public String toTextFormat() {
-      String severityPrefix = exampleOrSoleEvent.severity().isBenign() ? "" : severityName;
+      @Nullable
+      String severityPrefix =
+          exampleOrSoleEvent.severity().isBenign()
+              ? null
+              : (topic.toLowerCase().contains("error") || topic.toLowerCase().contains("failure"))
+                  ? null
+                  : severityName;
+      @Nullable
       String affectingPrefix =
           affected.isEmpty()
-              ? ""
+              ? null
               : affected.size() == 1
                   ? affected.get(0)
                   : "%s Kooptians affected".formatted(affected.size());
-      String prePrefix = Joiner.on(" ").join(severityPrefix, affectingPrefix);
-      String prefix = Joiner.on(" - ").join(prePrefix, topic);
-      return """
-%s
-
-Starting at %s, this happened %s %s.
-
-Unix timestamps: %s
-
-%s
-%s
+      String prePrefix = Joiner.on(" ").skipNulls().join(severityPrefix, affectingPrefix);
+      String prefixSuffix =
+          topic.endsWith(".") || topic.endsWith("?") || topic.endsWith("!") ? "" : ".";
+      String prefixSuffixSuffix =
+          exampleOrSoleEvent.severity().isBenign() ? "(%s)".formatted(firstObserved) : null;
+      String prefix =
+          Joiner.on(" ")
+              .skipNulls()
+              .join(
+                  Joiner.on(" - ")
+                          .skipNulls()
+                          .join(
+                              Strings.emptyToNull(prePrefix),
+                              prePrefix.isBlank() ? toSentenceCase(topic) : topic)
+                      + prefixSuffix,
+                  prefixSuffixSuffix);
+      String detailsHeader =
+          (observationCount > 1 && !prettyDetailJson.isBlank()) ? "Details (example):" : null;
+      String details = Joiner.on("\n").skipNulls().join(detailsHeader, prettyDetailJson);
+      String timestamps =
+          Joiner.on(", ").join(this.timestamps.subList(0, 3))
+              + (this.timestamps.size() <= 3 ? "" : ", ...");
+      String history =
+          exampleOrSoleEvent.severity().isBenign()
+              ? ""
+              : """
+This happened %s %s, starting %s. Unix timestamps: %s
 """
-          .formatted(
-              prefix,
-              firstObserved,
-              observationCount,
-              timeWord,
-              Joiner.on(",").join(timestamps.subList(0, 3))
-                  + (timestamps.size() >= 3 ? "" : ", ..."),
-              detailsHeader,
-              prettyDetailJson)
+                  .formatted(observationCount, timeWord, firstObserved, timestamps);
+      String serviceName =
+          toSentenceCase(lowerSnakeToCamel(exampleOrSoleEvent.service().name().toLowerCase()));
+      String title = "<b>%s</b> reporting.".formatted(serviceName);
+      return """
+%s %s
+
+<span class="tg-spoiler">%s %s</span>
+"""
+          .formatted(title.strip(), prefix.strip(), history.strip(), details.strip())
           .strip();
     }
   }

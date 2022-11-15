@@ -18,5 +18,10 @@ public final class TelegramEvents {
     GotSendResponse(SendResponse event, Gson gson) {
       super(event, gson);
     }
+
+    @Override
+    public String toString() {
+      return blob().toString();
+    }
   }
 }

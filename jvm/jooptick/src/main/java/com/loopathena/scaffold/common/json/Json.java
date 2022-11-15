@@ -4,6 +4,12 @@ import com.google.gson.*;
 import java.util.Optional;
 
 public final class Json {
+  private static final Gson PRETTY_PRINTER = new GsonBuilder().setPrettyPrinting().create();
+
+  public static String pretty(ImmutableJsonElement element) {
+    return PRETTY_PRINTER.toJson(element.getAsJsonElement());
+  }
+
   @SuppressWarnings({"unused", "RedundantSuppression"})
   public static ImmutableJsonObject toImmutableObject(JsonElement object) {
     return new ImmutableJsonObject(object.getAsJsonObject());

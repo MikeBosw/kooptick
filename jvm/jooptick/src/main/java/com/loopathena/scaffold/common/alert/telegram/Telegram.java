@@ -12,6 +12,8 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
+import com.loopathena.scaffold.common.init.Init;
+import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.Backoff;
@@ -19,6 +21,7 @@ import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
+import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
 import com.pengrad.telegrambot.response.SendResponse;
 import java.io.IOException;
@@ -28,6 +31,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
@@ -44,6 +48,7 @@ public final class Telegram {
   private final BlockingQueue<TelegramEvent> events = new LinkedBlockingQueue<>();
   private final ExecutorService publisher;
   private final Queue<Consumer<TelegramEvent>> listeners = new ConcurrentLinkedQueue<>();
+  private final AtomicBoolean didInit = new AtomicBoolean();
 
   @Inject
   Telegram(
@@ -64,15 +69,15 @@ public final class Telegram {
 
   public static void main(String[] args) throws IOException {
     Injector injector = Modules.injector(Env.TEST, App.CLI_TOOL);
+    Init.init(args);
     Telegram telegram = injector.getInstance(Telegram.class);
     Gson gson = injector.getInstance(Gson.class);
     long chatId = 741468422;
+    telegram.init();
     // Send messages
     TelegramBot bot = telegram.bot();
     SendResponse response = bot.execute(new SendMessage(chatId, "Hello!\n\nA newline?"));
     System.out.printf("response: %s%n", gson.toJson(response));
-    telegram.subscribe(u -> System.out.printf("update: %sn", gson.toJson(u)));
-    telegram.init();
     System.in.read();
   }
 
@@ -81,6 +86,9 @@ public final class Telegram {
   }
 
   private void init() {
+    if (!didInit.compareAndSet(false, true)) {
+      return;
+    }
     if (bot == null) {
       return;
     }
@@ -102,7 +110,8 @@ public final class Telegram {
         Thread.currentThread().interrupt();
         break;
       }
-      logger.atInfo().log("incoming Telegram event: %s", event);
+      logger.atInfo().log("incoming Telegram event: %s", gson.toJson(event));
+      logger.atInfo().log(Json.pretty(Json.parseImmutable(gson.toJson(event))));
       listeners.forEach(
           listener -> {
             try {
@@ -128,7 +137,8 @@ public final class Telegram {
         backoff
             .ifFailsDoThrow()
             .throwingInterrupt()
-            .awaitAndTry(() -> bot.execute(new SendMessage(chat(), message)))
+            .awaitAndTry(
+                () -> bot.execute(new SendMessage(chat(), message).parseMode(ParseMode.HTML)))
             .result()
             .orElseThrow();
     events.add(new TelegramEvents.GotSendResponse(response, gson));
