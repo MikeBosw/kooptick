@@ -20,6 +20,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.model.Event;
@@ -58,7 +59,7 @@ final class StripeEventEtlLoop {
 
   @Inject
   StripeEventEtlLoop(
-      RateLimit.Factory limits,
+      RateLimits limits,
       EventBus bus,
       Shutdown shutdown,
       WallClock clock,

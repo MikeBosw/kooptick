@@ -13,11 +13,16 @@ public final class ThreadModule extends AbstractModule {
     install(
         new FactoryModuleBuilder()
             .implement(RateLimit.class, RateLimit.class)
-            .build(RateLimit.Factory.class));
+            .build(RateLimits.class));
     install(
         new FactoryModuleBuilder()
             .implement(Backoff.class, Backoff.class)
             .build(Backoff.Factory.class));
+  }
+
+  @Provides
+  RateLimits provideRateLimits(RateLimit.Factory factory) {
+    return factory::create;
   }
 
   @Provides

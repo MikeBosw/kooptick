@@ -1,19 +1,19 @@
 package com.kooptick.jooptick.ignite.endpoint;
 
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.thread.RateLimit;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 
 /**
  * Handler for notifications sent by KTG in reaction to particular database changes.
@@ -33,7 +33,7 @@ public final class JooptickKtgService {
   private final RateLimit rateLimitOnSubscriptionChange;
 
   @Inject
-  JooptickKtgService(RateLimit.Factory limits, JooptickIgniteStripe stripe, Ktdb ktdb) {
+  JooptickKtgService(RateLimits limits, JooptickIgniteStripe stripe, Ktdb ktdb) {
     this.stripe = stripe;
     this.ktdb = ktdb;
     // I have chosen 50 requests per second on a whim, let's see how it holds up

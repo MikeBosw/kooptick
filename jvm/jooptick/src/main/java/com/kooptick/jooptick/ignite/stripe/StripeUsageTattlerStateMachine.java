@@ -14,6 +14,7 @@ import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
@@ -43,7 +44,7 @@ class StripeUsageTattlerStateMachine implements StateMachine<Kooptian> {
 
   @Inject
   StripeUsageTattlerStateMachine(
-      RateLimit.Factory limits,
+      RateLimits limits,
       Shutdown shutdown,
       Ktdb ktdb,
       StripeHttpApi stripe,

@@ -2,34 +2,10 @@ package com.kooptick.jooptick.common.testing;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonParser;
-import com.kooptick.jooptick.entity.Booking;
-import com.kooptick.jooptick.entity.Client;
-import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.Realty;
-import com.kooptick.jooptick.entity.StreetAddress;
-import com.kooptick.jooptick.entity.TimeZoneResult;
-import com.kooptick.jooptick.entity.Vendor;
+import com.kooptick.jooptick.entity.*;
 import com.kooptick.jooptick.entity.alert.Event;
-import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
-import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOrderId;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerId;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
-import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
-import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.hostfully.HostfullySummary;
-import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpHistory;
-import com.kooptick.jooptick.entity.imp.ImpSpec;
-import com.kooptick.jooptick.entity.imp.ImpSpecId;
-import com.kooptick.jooptick.entity.imp.ImpState;
-import com.kooptick.jooptick.entity.imp.ImpStatus;
-import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.hostfully.*;
+import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.json.Json;
@@ -174,7 +150,8 @@ public final class TestEntities {
           Instant.EPOCH,
           Instant.EPOCH,
           Optional.empty(),
-          App.JOOPTICK_IGNITE);
+          App.JOOPTICK_IGNITE,
+          false);
 
   public static final Event EVENT_SYSTEM =
       new Event(
@@ -185,7 +162,8 @@ public final class TestEntities {
           Instant.EPOCH,
           Instant.EPOCH,
           Optional.empty(),
-          App.JOOPTICK_IGNITE);
+          App.JOOPTICK_IGNITE,
+          false);
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.apiKey();

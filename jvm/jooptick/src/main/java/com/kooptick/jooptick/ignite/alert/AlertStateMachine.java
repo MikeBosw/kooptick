@@ -6,7 +6,6 @@ import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.*;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
@@ -20,6 +19,7 @@ import com.loopathena.scaffold.common.email.Email;
 import com.loopathena.scaffold.common.email.EmailSenderAsync;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.thread.async.PollingRecipe;
 import com.loopathena.scaffold.common.thread.async.StateMachine;
@@ -49,9 +49,9 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
   private final EmailSenderAsync emailSender;
   private final Ktdb ktdb;
   private final WallClock clock;
-  private final Map<Event.Ref, AlertStatus> statusByRef;
   private final RateLimit limitByMinute;
   private final ScheduledExecutorService emailBatcher;
+  private final ScheduledExecutorService telegramBatcher;
   private final ConcurrentLinkedQueue<KooptianKooptianEvent> eventsToReport;
   private final Gson prettyPrinter;
 
@@ -62,14 +62,14 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
       Ktdb ktdb,
       WallClock clock,
       Shutdown shutdown,
-      RateLimit.Factory limits) {
+      RateLimits limits) {
     this.env = env;
     this.emailSender = emailSender;
     this.ktdb = ktdb;
     this.clock = clock;
-    statusByRef = Maps.newHashMap();
     limitByMinute = limits.create(Duration.ofMinutes(4), 2);
     emailBatcher = Threads.newSingleThreadScheduledExecutor("alert-email-batcher", shutdown);
+    telegramBatcher = Threads.newSingleThreadScheduledExecutor("alert-telegram-batcher", shutdown);
     eventsToReport = new ConcurrentLinkedQueue<>();
     prettyPrinter = new GsonBuilder().setPrettyPrinting().create();
   }
@@ -79,7 +79,12 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     // No need to recover from the DB. Let's just keep in-memory state to track which alerts have
     // emails underway. Double-sending an occasional alert isn't a big deal.
     emailBatcher.scheduleWithFixedDelay(this::sendEmailBatch, 15, 15, TimeUnit.SECONDS);
+    telegramBatcher.scheduleWithFixedDelay(this::sendTelegramBatch, 15, 15, TimeUnit.SECONDS);
     logger.atInfo().log("completed init");
+  }
+
+  private void sendTelegramBatch() {
+    throw new UnsupportedOperationException("TODO");
   }
 
   @Override
@@ -98,18 +103,10 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
                     "was given a less than severe event to report; ignoring: %s", event);
                 return;
               }
-              AlertStatus status =
-                  statusByRef.computeIfAbsent(ref, r -> AlertStatus.NOTHING_DONE_YET);
-              switch (status) {
-                case EMAIL_ATTEMPTED:
-                  return;
-                case NOTHING_DONE_YET:
-                  break;
-              }
-              statusByRef.put(ref, AlertStatus.EMAIL_ATTEMPTED);
               eventsToReport.add(new KooptianKooptianEvent(ref.kooptian(), event));
-              // We might drop some alerts if there's a restart or outage right when this email
-              // attempt is initiated, but I'm ok with that.
+              // We could drop some alerts if there were a restart or outage before the notification
+              // had had a change to go out. We could likewise double-send an alert if the report
+              // initiated above went out but the program exited before the line below.
               db.upsertEvent(event.withReported(clock.rightNow()));
             });
   }
@@ -277,11 +274,6 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     return events.build().stream()
         .filter(e -> e.what().severity().asInt >= Severity.ERROR.asInt)
         .collect(toImmutableList());
-  }
-
-  private enum AlertStatus {
-    NOTHING_DONE_YET,
-    EMAIL_ATTEMPTED,
   }
 
   private record KooptianKooptianEvent(Kooptian who, Event what) {}

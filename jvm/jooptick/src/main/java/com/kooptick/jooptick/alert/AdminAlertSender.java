@@ -17,7 +17,7 @@ import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
 import com.loopathena.scaffold.common.thread.Backoff.Backoffs;
-import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
@@ -46,7 +46,7 @@ public final class AdminAlertSender
   public AdminAlertSender(
       Backoffs backoffs,
       Shutdown shutdown,
-      RateLimit.Factory limits,
+      RateLimits limits,
       Ktdb ktdb,
       WallClock clock,
       App app) {

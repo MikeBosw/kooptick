@@ -16,6 +16,7 @@ import com.kooptick.jooptick.entity.TimeZoneLatLng;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.ZoneId;
@@ -52,7 +53,7 @@ public final class TimeZoneService {
   private record Coordinates(double lat, double lng) {}
 
   @Inject
-  TimeZoneService(Ktdb ktdb, Keychain keychain, RateLimit.Factory rateLimiter, Env env) {
+  TimeZoneService(Ktdb ktdb, Keychain keychain, RateLimits rateLimiter, Env env) {
     checkState(
         HARD_CODED_TIME_ZONE_ID.get().isBlank() || env != Env.PROD,
         "cannot specify hard-coded TimeZoneService time zone id in env %s",

@@ -16,7 +16,7 @@ import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.Backoff;
-import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
@@ -48,11 +48,7 @@ public class Telegram<E> implements AlertSender<E> {
 
   @Inject
   Telegram(
-      Startup startup,
-      Shutdown shutdown,
-      Backoff.Backoffs backoffs,
-      RateLimit.Factory limits,
-      Gson gson) {
+      Startup startup, Shutdown shutdown, Backoff.Backoffs backoffs, RateLimits limits, Gson gson) {
     startup.addCeremony("telegram alerts bot", this::init);
     publisher = Threads.newSingleThreadExecutor("publish Telegram events", shutdown);
     backoff =

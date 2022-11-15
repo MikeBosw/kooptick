@@ -5,11 +5,10 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.Json;
+import io.soabase.recordbuilder.core.RecordBuilder;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-
-import io.soabase.recordbuilder.core.RecordBuilder;
 import org.jdbi.v3.core.mapper.reflect.JdbiConstructor;
 
 @RecordBuilder
@@ -21,7 +20,8 @@ public record Event(
     Instant whenObserved,
     Optional<Instant> whenPersisted,
     Optional<Instant> whenReported,
-    App service) {
+    App service,
+    boolean worthMentioningEvenIfBenign) {
 
   @JdbiConstructor
   public Event(
@@ -32,7 +32,8 @@ public record Event(
       Instant whenObserved,
       Instant whenPersisted,
       Optional<Instant> whenReported,
-      App service) {
+      App service,
+      boolean worthMentioningEvenIfBenign) {
     this(
         id,
         topic,
@@ -43,7 +44,8 @@ public record Event(
         whenObserved,
         Optional.of(whenPersisted),
         whenReported,
-        service);
+        service,
+        worthMentioningEvenIfBenign);
   }
 
   public Event withReported(Instant whenReported) {
@@ -55,7 +57,8 @@ public record Event(
         whenObserved,
         whenPersisted,
         Optional.of(whenReported),
-        service);
+        service,
+        worthMentioningEvenIfBenign);
   }
 
   @VisibleForTesting
@@ -68,7 +71,8 @@ public record Event(
         whenObserved,
         Optional.of(whenPersisted),
         whenReported,
-        service);
+        service,
+        worthMentioningEvenIfBenign);
   }
 
   public enum Severity {

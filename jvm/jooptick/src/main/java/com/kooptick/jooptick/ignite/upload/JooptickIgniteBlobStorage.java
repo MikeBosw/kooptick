@@ -15,7 +15,7 @@ import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
 import com.loopathena.scaffold.common.thread.Backoff.Backoffs;
-import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.loopathena.scaffold.storage.GoogleCloudStorage;
@@ -47,7 +47,7 @@ public final class JooptickIgniteBlobStorage {
   JooptickIgniteBlobStorage(
       Shutdown shutdown,
       Backoffs backoffs,
-      RateLimit.Factory rateLimits,
+      RateLimits rateLimits,
       GoogleCloudStorage storage,
       Ktdb ktdb,
       WallClock clock,

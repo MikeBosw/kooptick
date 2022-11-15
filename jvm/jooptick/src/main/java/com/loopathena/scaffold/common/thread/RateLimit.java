@@ -140,19 +140,15 @@ public final class RateLimit {
     return new RateLimit(window, maxCalls, sleeper, clock, limit);
   }
 
-  public interface Factory {
+  interface Factory {
     RateLimit create(Duration window, int maxCalls);
-
-    default Composer compose(Duration window, int maxCalls) {
-      return new Composer(this, window, maxCalls);
-    }
   }
 
   public static class Composer {
     private final Factory factory;
     private final AtomicReference<RateLimit> limit;
 
-    private Composer(Factory factory, Duration initWindow, int initMaxCalls) {
+    Composer(Factory factory, Duration initWindow, int initMaxCalls) {
       this.limit = new AtomicReference<>(factory.create(initWindow, initMaxCalls));
       this.factory = factory;
     }

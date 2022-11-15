@@ -11,6 +11,7 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.error.RateLimitException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.thread.RateLimit;
+import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
 import java.net.URI;
@@ -33,7 +34,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
 
   private final Env env;
   private final HttpClient http;
-  private final RateLimit.Factory rateLimitFactory;
+  private final RateLimits rateLimitFactory;
   private final ConcurrentMap<HostfullyCredentials, RateLimit> rateLimitByCredentials;
   private final Semaphore connections = new Semaphore(6);
   private final WallClock clock;
@@ -43,7 +44,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   HostfullyHttpImpl(
       Env env,
       HttpClient http,
-      RateLimit.Factory rateLimitFactory,
+      RateLimits rateLimitFactory,
       WallClock clock,
       HostfullyHttpRecorder recorder) {
     this.env = env;
