@@ -12,7 +12,7 @@ WITH to_delete AS (
          FROM booking_revision br
          GROUP BY id
          )
-  SELECT
+  SELECT id, revision
   FROM booking_revision
   WHERE (id, revision) NOT IN (
     SELECT *
@@ -25,7 +25,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM booking_revision
-WHERE (id, revision) NOT IN (
+WHERE (id, revision) IN (
   SELECT id, revision
   FROM to_delete
   LIMIT 500
@@ -43,7 +43,7 @@ WITH to_delete AS (
          FROM hostfully_booking_lead_revision leads
          GROUP BY hostfully_id
          )
-  SELECT
+  SELECT hostfully_id, revision
   FROM hostfully_booking_lead_revision
   WHERE (hostfully_id, revision) NOT IN (
     SELECT *
@@ -56,7 +56,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM hostfully_booking_lead_revision
-WHERE (hostfully_id, revision) NOT IN (
+WHERE (hostfully_id, revision) IN (
   SELECT hostfully_id, revision
   FROM to_delete
   LIMIT 500
@@ -74,7 +74,7 @@ WITH to_delete AS (
          FROM hostfully_booking_order_revision orders
          GROUP BY hostfully_lead_id
          )
-  SELECT
+  SELECT hostfully_lead_id, revision
   FROM hostfully_booking_order_revision
   WHERE (hostfully_lead_id, revision) NOT IN (
     SELECT *
@@ -87,7 +87,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM hostfully_booking_order_revision
-WHERE (hostfully_lead_id, revision) NOT IN (
+WHERE (hostfully_lead_id, revision) IN (
   SELECT hostfully_lead_id, revision
   FROM to_delete
   LIMIT 500
@@ -111,7 +111,7 @@ WITH to_delete AS (
          from realty_revision
          GROUP BY id
          )
-  SELECT
+  SELECT id, revision
   FROM realty_revision
   WHERE (id, revision) NOT IN (
     SELECT *
@@ -128,7 +128,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM realty_revision
-WHERE (id, revision) NOT IN (
+WHERE (id, revision) IN (
   SELECT id, revision
   FROM to_delete
   LIMIT 500
@@ -144,7 +144,7 @@ WITH to_delete AS (
        hostfully_realty_revisions_latest AS (
          SELECT hostfully_id, max(revision) FROM hostfully_realty_revision GROUP BY hostfully_id
          )
-  SELECT
+  SELECT hostfully_id, revision
   FROM hostfully_realty_revision
   WHERE (hostfully_id, revision) NOT IN (
     SELECT *
@@ -157,7 +157,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM hostfully_realty_revision
-WHERE (hostfully_id, revision) NOT IN (
+WHERE (hostfully_id, revision) IN (
   SELECT hostfully_id, revision
   FROM to_delete
   LIMIT 500
@@ -181,7 +181,7 @@ WITH to_delete AS (
          from client_revision
          GROUP BY id
          )
-  SELECT
+  SELECT id, revision
   FROM client_revision
   WHERE (id, revision) NOT IN (
     SELECT *
@@ -198,7 +198,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM client_revision
-WHERE (id, revision) NOT IN (
+WHERE (id, revision) IN (
   SELECT id, revision
   FROM to_delete
   LIMIT 500
@@ -208,7 +208,7 @@ WITH to_delete AS (
   WITH hostfully_client_revisions_latest AS (
     SELECT hostfully_id, max(revision) FROM hostfully_client_revision GROUP BY hostfully_id
     )
-  SELECT
+  SELECT hostfully_id, revision
   FROM hostfully_client_revision
   WHERE (hostfully_id, revision) NOT IN (
     SELECT *
@@ -217,7 +217,7 @@ WITH to_delete AS (
   )
 DELETE
 FROM hostfully_client_revision
-WHERE (hostfully_id, revision) NOT IN (
+WHERE (hostfully_id, revision) IN (
   SELECT hostfully_id, revision
   FROM to_delete
   LIMIT 500
