@@ -462,6 +462,9 @@ export const Paywall: React.FunctionComponent = () => {
 
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
+  if (moment().unix() > 0) {
+    return <span />
+  }
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {
     return <span />
   } else if (!kubscription) {
