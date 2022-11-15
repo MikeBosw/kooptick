@@ -288,8 +288,8 @@ SELECT *,
   }
 
   /** From oldest to most recent (ascending timestamp order). */
-  public ImmutableListMultimap<Kooptian, Event> getUnreportedKooptianAlerts() {
-    record WhoWhat(Kooptian kooptian, Event event) {}
+  public ImmutableListMultimap<KooptianOrNot, Event> getUnreportedAlerts() {
+    record WhoWhat(Optional<Kooptian> kooptian, Event event) {}
     return jdbi.withHandle(
             h -> {
               h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, "event_"));
@@ -315,6 +315,7 @@ SELECT *,
       event.when_persisted as event_when_persisted,
       event.when_reported as event_when_reported,
       event.service as event_service,
+      event.worth_mentioning_even_if_benign as event_worth_mentioning_even_if_benign,
       kooptian.id as kooptian_id,
       kooptian.username as kooptian_username,
       kooptian.role as kooptian_role,
@@ -322,15 +323,22 @@ SELECT *,
       kooptian.enabled as kooptian_enabled,
       kooptian.stripe_customer_id as kooptian_stripe_customer_id
     FROM event
-    INNER JOIN kooptian ON event.kooptian_id = kooptian.id
-    WHERE severity >= 2 AND when_reported IS NULL
+    LEFT JOIN kooptian ON event.kooptian_id = kooptian.id
+    WHERE (severity >= 2 OR worth_mentioning_even_if_benign) AND when_reported IS NULL
     ORDER BY when_observed
-          """)
+                    """)
                   .mapTo(JoinRow.class)
                   .stream()
-                  .map(r -> new WhoWhat(r.get(Kooptian.class), r.get(Event.class)));
+                  .map(
+                      r -> {
+                        Kooptian k = r.get(Kooptian.class);
+                        Event e = r.get(Event.class);
+                        return new WhoWhat(k.id() == null ? Optional.empty() : Optional.of(k), e);
+                      });
             })
-        .collect(toImmutableListMultimap(WhoWhat::kooptian, WhoWhat::event));
+        .collect(
+            toImmutableListMultimap(
+                k -> k.kooptian.isPresent() ? k.kooptian.get() : Nobody.NOBODY, WhoWhat::event));
   }
 
   /** Returns all emails requested that have either not yet been worked on or have not completed. */
@@ -957,7 +965,8 @@ ON kooptian.id = kooptian_subscription.kooptian_id
              when_observed,
              when_persisted,
              when_reported,
-             service
+             service,
+             worth_mentioning_even_if_benign
       FROM event
       WHERE id = :event_id
       """)
@@ -1092,7 +1101,15 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
                           .createQuery(
                               """
 SELECT
-  id, topic, detail::text as detail, severity, when_observed, when_persisted, when_reported, service
+  id,
+  topic,
+  detail::text as detail,
+  severity,
+  when_observed,
+  when_persisted,
+  when_reported,
+  service,
+  worth_mentioning_even_if_benign
 FROM event
 WHERE id = :event_id AND kooptian_id = :kooptian_id
 """)
@@ -1120,9 +1137,25 @@ WHERE id = :event_id AND kooptian_id = :kooptian_id
                       h.createUpdate(
                               """
 INSERT INTO event (
-id, kooptian_id, topic, detail, severity, when_observed, when_reported, service
+  id,
+  kooptian_id,
+  topic,
+  detail,
+  severity,
+  when_observed,
+  when_reported,
+  service,
+  worth_mentioning_even_if_benign
 ) VALUES (
-:id, :kooptian_id, :topic, :detail::jsonb, :severity, :when_observed, :when_reported, :service
+  :id,
+  :kooptian_id,
+  :topic,
+  :detail::jsonb,
+  :severity,
+  :when_observed,
+  :when_reported,
+  :service,
+  :worth_mentioning_even_if_benign
 ) ON CONFLICT (id) DO UPDATE SET when_reported = :when_reported;
 """)
                           .bindPojo(event)

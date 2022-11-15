@@ -38,12 +38,6 @@ public record Email(
         attachment);
   }
 
-  public record Attachment(DataSource source, String fileName, String mimeType) {
-    public Attachment {
-      fileName = fileName.replaceAll("[^a-zA-Z0-9 .]", "").replaceAll(" ", "-");
-    }
-  }
-
   private static ImmutableList<InternetAddress> toInternetAddresses(List<String> addresses)
       throws AddressException {
     ImmutableList.Builder<InternetAddress> addressBuilder = new ImmutableList.Builder<>();
@@ -51,5 +45,11 @@ public record Email(
       addressBuilder.add(InternetAddress.parse(address));
     }
     return addressBuilder.build();
+  }
+
+  public record Attachment(DataSource source, String fileName, String mimeType) {
+    public Attachment {
+      fileName = fileName.replaceAll("[^a-zA-Z0-9 .]", "").replaceAll(" ", "-");
+    }
   }
 }

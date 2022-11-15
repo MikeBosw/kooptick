@@ -26,11 +26,11 @@ class TelegramEventImpl<T> implements TelegramBlobImpl<T> {
     return type;
   }
 
-  public ImmutableJsonObject blob() {
-    return blob;
-  }
-
   public Gson gson() {
     return gson;
+  }
+
+  public ImmutableJsonObject blob() {
+    return blob;
   }
 }

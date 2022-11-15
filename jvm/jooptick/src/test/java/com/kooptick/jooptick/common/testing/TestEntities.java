@@ -153,6 +153,18 @@ public final class TestEntities {
           App.JOOPTICK_IGNITE,
           false);
 
+  public static final Event EVENT_KOOPTIAN_BENIGN_BUT_WORTH_MENTIONING =
+      new Event(
+          TestIds.EVENT_KOOPTIAN_UUID_B,
+          "some alert key",
+          Json.parseImmutable("{\"error\": \"wrongness was\"}").toString(),
+          Event.Severity.BENIGN.asInt,
+          Instant.EPOCH,
+          Instant.EPOCH,
+          Optional.empty(),
+          App.JOOPTICK_IGNITE,
+          true);
+
   public static final Event EVENT_SYSTEM =
       new Event(
           TestIds.EVENT_SYSTEM_UUID_A,

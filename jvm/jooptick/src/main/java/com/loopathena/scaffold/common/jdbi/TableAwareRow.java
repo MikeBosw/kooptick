@@ -62,31 +62,6 @@ public final class TableAwareRow {
     return new RowOfTable(table);
   }
 
-  public class RowOfTable {
-    private final String table;
-
-    private RowOfTable(String table) {
-      this.table = table;
-    }
-
-    public <T> T getColumn(String name, Class<T> type) {
-      ColumnMapper<T> mapper =
-          ctx.findColumnMapperFor(type)
-              .orElseThrow(
-                  () -> new NoSuchMapperException("No column mapper registered for " + type));
-      try {
-        Integer position = meta.columnPositionByTableAndName.get(table, name);
-        if (position == null) {
-          throw new IllegalArgumentException(
-              "Column %s does not exist in table %s".formatted(name, table));
-        }
-        return mapper.map(rs, position, ctx);
-      } catch (SQLException e) {
-        throw new RuntimeException(e);
-      }
-    }
-  }
-
   /** Returns the first column of the given column name, whichever table that may be. */
   public <T> Column<T> getColumn(String name, Class<T> type) {
     ColumnMapper<T> mapper =
@@ -123,4 +98,29 @@ public final class TableAwareRow {
       ImmutableMap<Integer, String> tableByColumnPosition,
       /* The position of the first column found that has the given name. */
       ImmutableMap<String, Integer> firstColumnPositionByName) {}
+
+  public class RowOfTable {
+    private final String table;
+
+    private RowOfTable(String table) {
+      this.table = table;
+    }
+
+    public <T> T getColumn(String name, Class<T> type) {
+      ColumnMapper<T> mapper =
+          ctx.findColumnMapperFor(type)
+              .orElseThrow(
+                  () -> new NoSuchMapperException("No column mapper registered for " + type));
+      try {
+        Integer position = meta.columnPositionByTableAndName.get(table, name);
+        if (position == null) {
+          throw new IllegalArgumentException(
+              "Column %s does not exist in table %s".formatted(name, table));
+        }
+        return mapper.map(rs, position, ctx);
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
+      }
+    }
+  }
 }

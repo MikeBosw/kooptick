@@ -91,6 +91,7 @@ public final class AdminAlertSender
                           .whenPersisted(Optional.empty())
                           .whenReported(Optional.empty())
                           .service(app)
+                          .worthMentioningEvenIfBenign(true) // anything backend needs mentioning
                           .build();
                   if (alert.victim().isPresent()) {
                     ktdb.of(alert.victim().get()).upsertEvent(event);

@@ -16,18 +16,28 @@ public class ImmutableJsonPrimitive implements ImmutableJsonElement {
   }
 
   @Override
+  public JsonObject getAsJsonObject() {
+    throw new UnsupportedOperationException("Not a JSON object.");
+  }
+
+  @Override
+  public JsonArray getAsJsonArray() {
+    throw new UnsupportedOperationException("Not a JSON array.");
+  }
+
+  @Override
   public JsonElement deepCopy() {
     return primitive;
   }
 
   @Override
-  public boolean isPrimitive() {
-    return true;
+  public ImmutableJsonPrimitive getAsPrimitive() {
+    return this;
   }
 
   @Override
-  public ImmutableJsonPrimitive getAsPrimitive() {
-    return this;
+  public boolean isPrimitive() {
+    return true;
   }
 
   @Override
@@ -51,18 +61,8 @@ public class ImmutableJsonPrimitive implements ImmutableJsonElement {
   }
 
   @Override
-  public JsonObject getAsJsonObject() {
-    throw new UnsupportedOperationException("Not a JSON object.");
-  }
-
-  @Override
-  public JsonArray getAsJsonArray() {
-    throw new UnsupportedOperationException("Not a JSON array.");
-  }
-
-  @Override
-  public String toString() {
-    return primitive.toString();
+  public int hashCode() {
+    return Objects.hashCode(primitive);
   }
 
   @Override
@@ -78,7 +78,7 @@ public class ImmutableJsonPrimitive implements ImmutableJsonElement {
   }
 
   @Override
-  public int hashCode() {
-    return Objects.hashCode(primitive);
+  public String toString() {
+    return primitive.toString();
   }
 }

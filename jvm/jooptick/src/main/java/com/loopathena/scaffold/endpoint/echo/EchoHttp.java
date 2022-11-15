@@ -18,18 +18,17 @@ import spark.Response;
 public final class EchoHttp implements Endpoint {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Gson gson;
-
-  @Override
-  public String toString() {
-    return "echo";
-  }
-
   private final EchoService echoService;
 
   @Inject
   EchoHttp(Gson gson, EchoService echoService) {
     this.gson = gson;
     this.echoService = echoService;
+  }
+
+  @Override
+  public String toString() {
+    return "echo";
   }
 
   @GET

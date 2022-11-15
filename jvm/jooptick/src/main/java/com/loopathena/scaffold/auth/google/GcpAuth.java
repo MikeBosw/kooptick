@@ -1,5 +1,7 @@
 package com.loopathena.scaffold.auth.google;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.google.auth.oauth2.GoogleCredentials;
 import com.loopathena.scaffold.common.Env;
 import java.io.IOException;
@@ -17,9 +19,9 @@ public final class GcpAuth {
   private static final String METADATA_SERVICE_URL =
       "http://metadata/computeMetadata/v1/instance/service-accounts/default/identity?audience=";
   private final AtomicBoolean initialized = new AtomicBoolean();
-  @Nullable private volatile GoogleCredentials credentials;
   private final Env env;
   private final HttpClient http;
+  @Nullable private volatile GoogleCredentials credentials;
 
   @Inject
   GcpAuth(Env env, HttpClient http) {
@@ -72,6 +74,7 @@ public final class GcpAuth {
    */
   public GoogleCredentials credentials() {
     init();
+    checkState(credentials != null, "no Google credentials found in environment");
     return credentials;
   }
 }

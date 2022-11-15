@@ -1,11 +1,6 @@
 package com.loopathena.scaffold.common.map;
 
-import java.util.AbstractCollection;
-import java.util.AbstractSet;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import javax.validation.constraints.NotNull;
 
 /** Make sure to override toString, equals, and hashCode using the associated helper methods. */
@@ -34,32 +29,6 @@ public interface DefaultMap<K, V> extends Map<K, V> {
    * {@inheritDoc}
    *
    * @implSpec This implementation iterates over {@code entrySet()} searching for an entry with the
-   *     specified value. If such an entry is found, {@code true} is returned. If the iteration
-   *     terminates without finding such an entry, {@code false} is returned. Note that this
-   *     implementation requires linear time in the size of the map.
-   * @throws ClassCastException {@inheritDoc}
-   * @throws NullPointerException {@inheritDoc}
-   */
-  default boolean containsValue(Object value) {
-    Iterator<Entry<K, V>> i = entrySet().iterator();
-    if (value == null) {
-      while (i.hasNext()) {
-        Entry<K, V> e = i.next();
-        if (e.getValue() == null) return true;
-      }
-    } else {
-      while (i.hasNext()) {
-        Entry<K, V> e = i.next();
-        if (value.equals(e.getValue())) return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * @implSpec This implementation iterates over {@code entrySet()} searching for an entry with the
    *     specified key. If such an entry is found, {@code true} is returned. If the iteration
    *     terminates without finding such an entry, {@code false} is returned. Note that this
    *     implementation requires linear time in the size of the map; many implementations will
@@ -78,6 +47,32 @@ public interface DefaultMap<K, V> extends Map<K, V> {
       while (i.hasNext()) {
         Entry<K, V> e = i.next();
         if (key.equals(e.getKey())) return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * @implSpec This implementation iterates over {@code entrySet()} searching for an entry with the
+   *     specified value. If such an entry is found, {@code true} is returned. If the iteration
+   *     terminates without finding such an entry, {@code false} is returned. Note that this
+   *     implementation requires linear time in the size of the map.
+   * @throws ClassCastException {@inheritDoc}
+   * @throws NullPointerException {@inheritDoc}
+   */
+  default boolean containsValue(Object value) {
+    Iterator<Entry<K, V>> i = entrySet().iterator();
+    if (value == null) {
+      while (i.hasNext()) {
+        Entry<K, V> e = i.next();
+        if (e.getValue() == null) return true;
+      }
+    } else {
+      while (i.hasNext()) {
+        Entry<K, V> e = i.next();
+        if (value.equals(e.getValue())) return true;
       }
     }
     return false;
@@ -197,6 +192,9 @@ public interface DefaultMap<K, V> extends Map<K, V> {
 
   // Views
 
+  @NotNull
+  Set<Entry<K, V>> entrySet();
+
   /**
    * {@inheritDoc}
    *
@@ -237,12 +235,12 @@ public interface DefaultMap<K, V> extends Map<K, V> {
         return DefaultMap.this.isEmpty();
       }
 
-      public void clear() {
-        DefaultMap.this.clear();
-      }
-
       public boolean contains(Object k) {
         return DefaultMap.this.containsKey(k);
+      }
+
+      public void clear() {
+        DefaultMap.this.clear();
       }
     };
   }
@@ -287,18 +285,15 @@ public interface DefaultMap<K, V> extends Map<K, V> {
         return DefaultMap.this.isEmpty();
       }
 
-      public void clear() {
-        DefaultMap.this.clear();
-      }
-
       public boolean contains(Object v) {
         return DefaultMap.this.containsValue(v);
       }
+
+      public void clear() {
+        DefaultMap.this.clear();
+      }
     };
   }
-
-  @NotNull
-  Set<Entry<K, V>> entrySet();
 
   // Comparison and hashing
 

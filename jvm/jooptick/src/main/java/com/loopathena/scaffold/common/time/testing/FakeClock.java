@@ -2,7 +2,6 @@ package com.loopathena.scaffold.common.time.testing;
 
 import com.google.inject.Singleton;
 import com.loopathena.scaffold.common.time.WallClock;
-
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

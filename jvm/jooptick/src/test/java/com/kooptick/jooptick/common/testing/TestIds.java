@@ -30,6 +30,7 @@ public class TestIds {
   public static final UUID INVOICE_EMAIL_BATCH_UUID_A = new UUID(1000, 5);
   public static final UUID STRIPE_EVENT_UUID_A = new UUID(2000, 0);
   public static final UUID EVENT_KOOPTIAN_UUID_A = new UUID(2100, 0);
+  public static final UUID EVENT_KOOPTIAN_UUID_B = new UUID(2100, 1);
   public static final UUID EVENT_SYSTEM_UUID_A = new UUID(2101, 0);
   public static final String STRIPE_SUBSCRIPTION_ITEM_STARTER = new UUID(3000, 0).toString();
   public static final String STRIPE_SUBSCRIPTION_ITEM_PRO = new UUID(3000, 1).toString();

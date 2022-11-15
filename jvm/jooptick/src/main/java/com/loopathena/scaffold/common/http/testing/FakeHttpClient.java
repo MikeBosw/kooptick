@@ -35,38 +35,6 @@ public class FakeHttpClient extends HttpClient {
   }
 
   @Override
-  public <T> HttpResponse<T> send(
-      HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler)
-      throws IOException, InterruptedException {
-    if (broken) {
-      throw new IOException("Failing an HTTP GET request because a test asked us to.");
-    }
-    return impl.send(request, responseBodyHandler);
-  }
-
-  @Override
-  public <T> CompletableFuture<HttpResponse<T>> sendAsync(
-      HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler) {
-    if (broken) {
-      return CompletableFuture.failedFuture(
-          new IOException("Failing an HTTP GET request because a test asked us to."));
-    }
-    return impl.sendAsync(request, responseBodyHandler);
-  }
-
-  @Override
-  public <T> CompletableFuture<HttpResponse<T>> sendAsync(
-      HttpRequest request,
-      HttpResponse.BodyHandler<T> responseBodyHandler,
-      HttpResponse.PushPromiseHandler<T> pushPromiseHandler) {
-    if (broken) {
-      return CompletableFuture.failedFuture(
-          new IOException("Failing an HTTP GET request because a test asked us to."));
-    }
-    return impl.sendAsync(request, responseBodyHandler, pushPromiseHandler);
-  }
-
-  @Override
   public Optional<CookieHandler> cookieHandler() {
     throw new UnsupportedOperationException("Unimplemented method.");
   }
@@ -109,5 +77,37 @@ public class FakeHttpClient extends HttpClient {
   @Override
   public Optional<Executor> executor() {
     throw new UnsupportedOperationException("Unimplemented method.");
+  }
+
+  @Override
+  public <T> HttpResponse<T> send(
+      HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler)
+      throws IOException, InterruptedException {
+    if (broken) {
+      throw new IOException("Failing an HTTP GET request because a test asked us to.");
+    }
+    return impl.send(request, responseBodyHandler);
+  }
+
+  @Override
+  public <T> CompletableFuture<HttpResponse<T>> sendAsync(
+      HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler) {
+    if (broken) {
+      return CompletableFuture.failedFuture(
+          new IOException("Failing an HTTP GET request because a test asked us to."));
+    }
+    return impl.sendAsync(request, responseBodyHandler);
+  }
+
+  @Override
+  public <T> CompletableFuture<HttpResponse<T>> sendAsync(
+      HttpRequest request,
+      HttpResponse.BodyHandler<T> responseBodyHandler,
+      HttpResponse.PushPromiseHandler<T> pushPromiseHandler) {
+    if (broken) {
+      return CompletableFuture.failedFuture(
+          new IOException("Failing an HTTP GET request because a test asked us to."));
+    }
+    return impl.sendAsync(request, responseBodyHandler, pushPromiseHandler);
   }
 }

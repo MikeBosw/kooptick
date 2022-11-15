@@ -37,16 +37,6 @@ public final class ImmutableJsonObject
   }
 
   @Override
-  public JsonElement deepCopy() {
-    return this.object.deepCopy();
-  }
-
-  @Override
-  public boolean isObject() {
-    return true;
-  }
-
-  @Override
   public Set<String> keySet() {
     return elements.keySet();
   }
@@ -130,13 +120,13 @@ public final class ImmutableJsonObject
   }
 
   @Override
-  public boolean equals(Object o) {
-    return (o == this) || (o instanceof ImmutableJsonObject ijo && ijo.elements.equals(elements));
+  public int hashCode() {
+    return elements.hashCode();
   }
 
   @Override
-  public int hashCode() {
-    return elements.hashCode();
+  public boolean equals(Object o) {
+    return (o == this) || (o instanceof ImmutableJsonObject ijo && ijo.elements.equals(elements));
   }
 
   @Override
@@ -147,5 +137,15 @@ public final class ImmutableJsonObject
   @Override
   public JsonObject getAsJsonObject() {
     return object.deepCopy();
+  }
+
+  @Override
+  public JsonElement deepCopy() {
+    return this.object.deepCopy();
+  }
+
+  @Override
+  public boolean isObject() {
+    return true;
   }
 }

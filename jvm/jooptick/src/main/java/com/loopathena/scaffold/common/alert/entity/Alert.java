@@ -4,6 +4,32 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object... forLogging) {
+  public static <T> NotificationBuilder<T> builder() {
+    return new NotificationBuilder<>();
+  }
+
+  public void send(AlertSender<V> sender) {
+    sender.send(this);
+  }
+
+  @Override
+  public String toString() {
+    String formatted;
+    try {
+      formatted = detail.formatted(forLogging);
+    } catch (RuntimeException e) {
+      formatted = detail + "[bad fmt, args=%s]".formatted(Arrays.toString(forLogging));
+    }
+    return "Alert{" + "victim=" + victim + ", key=" + key + ", detail='" + formatted + '}';
+  }
+
+  public enum Severity {
+    BENIGN,
+    WARNING,
+    ERROR,
+    CRITICAL
+  }
+
   public record NotificationBuilderWithTopic<V>(Optional<V> arg0, String arg1) {
     public NotificationBuilderWithDetail<V> saying(String saying) {
       return new NotificationBuilderWithDetail<>(arg0, AlertKey.of(arg1), saying);
@@ -18,10 +44,6 @@ public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object..
     public void send(AlertSender<V> sender) {
       sender.send(withDebugInfo());
     }
-  }
-
-  public static <T> NotificationBuilder<T> builder() {
-    return new NotificationBuilder<>();
   }
 
   public record NotificationBuilderWithVictim<V>(Optional<V> arg) {
@@ -48,27 +70,5 @@ public record Alert<V>(Optional<V> victim, AlertKey key, String detail, Object..
     public NotificationBuilderWithSeverity<V> severity(Alert.Severity severity) {
       return new NotificationBuilderWithSeverity<>(severity);
     }
-  }
-
-  public void send(AlertSender<V> sender) {
-    sender.send(this);
-  }
-
-  @Override
-  public String toString() {
-    String formatted;
-    try {
-      formatted = detail.formatted(forLogging);
-    } catch (RuntimeException e) {
-      formatted = detail + "[bad fmt, args=%s]".formatted(Arrays.toString(forLogging));
-    }
-    return "Alert{" + "victim=" + victim + ", key=" + key + ", detail='" + formatted + '}';
-  }
-
-  public enum Severity {
-    BENIGN,
-    WARNING,
-    ERROR,
-    CRITICAL;
   }
 }

@@ -13,9 +13,9 @@ public final class AppEnvFlagz {
           .withValidator(
               s -> Arrays.stream(Env.values()).map(Env::name).anyMatch(s::equalsIgnoreCase));
 
+  private AppEnvFlagz() {}
+
   public static Env env() {
     return Env.valueOf(ENV_FLAG.get().toUpperCase());
   }
-
-  private AppEnvFlagz() {}
 }

@@ -7,11 +7,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.google.common.flogger.FluentLogger;
 import java.util.Arrays;
-import java.util.logging.Formatter;
-import java.util.logging.Level;
-import java.util.logging.LogRecord;
-import java.util.logging.Logger;
-import java.util.logging.SimpleFormatter;
+import java.util.logging.*;
 
 public final class Logging {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
@@ -74,7 +70,7 @@ public final class Logging {
     return new PackagePrefix(level1, level2, level3);
   }
 
-  private static record PackagePrefix(String level1, String level2, String level3) {
+  private record PackagePrefix(String level1, String level2, String level3) {
     String joined(int levels) {
       checkArgument(levels == 2 || levels == 3);
       if (levels == 2) {

@@ -1,12 +1,7 @@
 package com.loopathena.scaffold.common.email;
 
 import com.loopathena.scaffold.common.process.Shutdown;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Future;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 

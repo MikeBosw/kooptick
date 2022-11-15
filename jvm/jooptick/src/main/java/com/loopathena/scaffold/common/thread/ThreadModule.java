@@ -13,7 +13,7 @@ public final class ThreadModule extends AbstractModule {
     install(
         new FactoryModuleBuilder()
             .implement(RateLimit.class, RateLimit.class)
-            .build(RateLimits.class));
+            .build(RateLimit.Factory.class));
     install(
         new FactoryModuleBuilder()
             .implement(Backoff.class, Backoff.class)

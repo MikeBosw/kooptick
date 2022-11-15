@@ -13,6 +13,15 @@ public record HttpServerConfig(ImmutableSet<Endpoint> endpoints, int port) {
     this(endpoints, getDefaultPort());
   }
 
+  public HttpServerConfig {
+    endpoints.forEach(
+        e ->
+            checkNotNull(
+                e.getClass().getDeclaredAnnotation(Path.class),
+                "Endpoints must declare a @Path annotation; this one does not: %s",
+                e));
+  }
+
   private static int getDefaultPort() {
     String envPort = System.getenv("PORT");
     int port;
@@ -24,14 +33,5 @@ public record HttpServerConfig(ImmutableSet<Endpoint> endpoints, int port) {
       logger.atInfo().log("using PORT env variable %s", port);
     }
     return port;
-  }
-
-  public HttpServerConfig {
-    endpoints.forEach(
-        e ->
-            checkNotNull(
-                e.getClass().getDeclaredAnnotation(Path.class),
-                "Endpoints must declare a @Path annotation; this one does not: %s",
-                e));
   }
 }

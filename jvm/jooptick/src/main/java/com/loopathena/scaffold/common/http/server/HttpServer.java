@@ -2,12 +2,7 @@ package com.loopathena.scaffold.common.http.server;
 
 import static com.loopathena.scaffold.common.http.server.Verb.GET;
 import static com.loopathena.scaffold.common.http.server.Verb.POST;
-import static spark.Spark.before;
-import static spark.Spark.get;
-import static spark.Spark.notFound;
-import static spark.Spark.options;
-import static spark.Spark.port;
-import static spark.Spark.post;
+import static spark.Spark.*;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
@@ -39,6 +34,13 @@ public final class HttpServer {
     this.cors = cors;
   }
 
+  private static ImmutableList<String> paths(Endpoint endpoint) {
+    return ImmutableList.of(
+        "/api/v1/%s".formatted(endpoint.path()),
+        "/api/v1/%s/".formatted(endpoint.path()),
+        "/api/v1/%s/%s".formatted(endpoint.path(), endpoint.pathParam()));
+  }
+
   public void start() {
     logger.atInfo().log("listening on port %s", config.port());
     port(config.port());
@@ -65,13 +67,6 @@ public final class HttpServer {
   private Object healthCheck(Request request, Response response) {
     logger.atInfo().log("health check request received from %s: %s", request.ip(), string(request));
     return "";
-  }
-
-  private static ImmutableList<String> paths(Endpoint endpoint) {
-    return ImmutableList.of(
-        "/api/v1/%s".formatted(endpoint.path()),
-        "/api/v1/%s/".formatted(endpoint.path()),
-        "/api/v1/%s/%s".formatted(endpoint.path(), endpoint.pathParam()));
   }
 
   public void stop() {

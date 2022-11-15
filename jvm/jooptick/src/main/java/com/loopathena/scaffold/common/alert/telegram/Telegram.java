@@ -10,7 +10,6 @@ import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.entity.Alert;
-import com.loopathena.scaffold.common.alert.entity.AlertSender;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.process.Shutdown;
@@ -35,7 +34,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public class Telegram<E> implements AlertSender<E> {
+public final class Telegram {
   private static final FluentLogger logger = forEnclosingClass();
   private static final Var<String> TOKEN = Flags.env("TELEGRAM_ALERTS_TOKEN").value("");
   private static final Var<Long> CHAT = Flags.env("TELEGRAM_ALERTS_CHAT_ID").value(Long.MIN_VALUE);
@@ -63,13 +62,9 @@ public class Telegram<E> implements AlertSender<E> {
     this.gson = gson;
   }
 
-  private void subscribe(Consumer<TelegramEvent> listener) {
-    listeners.add(listener);
-  }
-
   public static void main(String[] args) throws IOException {
     Injector injector = Modules.injector(Env.TEST, App.CLI_TOOL);
-    Telegram<?> telegram = injector.getInstance(Telegram.class);
+    Telegram telegram = injector.getInstance(Telegram.class);
     Gson gson = injector.getInstance(Gson.class);
     long chatId = 741468422;
     // Send messages
@@ -79,6 +74,10 @@ public class Telegram<E> implements AlertSender<E> {
     telegram.subscribe(u -> System.out.printf("update: %sn", gson.toJson(u)));
     telegram.init();
     System.in.read();
+  }
+
+  private void subscribe(Consumer<TelegramEvent> listener) {
+    listeners.add(listener);
   }
 
   private void init() {
@@ -117,13 +116,19 @@ public class Telegram<E> implements AlertSender<E> {
     logger.atInfo().log("exiting because shutdown in progress");
   }
 
-  public void send(Alert<E> alert) {
+  /** Sends the message. Throws an alert if something goes wrong. */
+  public void send(Alert<?> alert) throws InterruptedException {
+    send(alert.toString());
+  }
+
+  /** Sends the message. Throws an error if something goes wrong. */
+  public void send(String message) throws InterruptedException {
     TelegramBot bot = bot();
     SendResponse response =
         backoff
             .ifFailsDoThrow()
-            .returningInterrupt()
-            .awaitAndTry(() -> bot.execute(new SendMessage(chat(), alert.toString())))
+            .throwingInterrupt()
+            .awaitAndTry(() -> bot.execute(new SendMessage(chat(), message)))
             .result()
             .orElseThrow();
     events.add(new TelegramEvents.GotSendResponse(response, gson));

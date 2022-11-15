@@ -61,6 +61,25 @@ final class RecordPropertiesFactory<T> implements PojoPropertiesFactory {
             });
       }
 
+      @Override
+      public PojoBuilder<E> create() {
+        return new PojoBuilder<>() {
+          @Override
+          public void set(String property, Object value) {
+            throw new UnsupportedOperationException(
+                ("To create record types, use the general-purpose tools, e.g., ConstructorMapper. "
+                        + "Cannot set property %s of %s to %s.")
+                    .formatted(property, getType(), value));
+          }
+
+          @Override
+          public E build() {
+            throw new UnsupportedOperationException(
+                "To create record types, use the general-purpose tools, e.g., ConstructorMapper.");
+          }
+        };
+      }
+
       private PojoProperty<E> getPojoProperty(RecordComponent component) {
         String name = component.getName();
         Method accessor = component.getAccessor();
@@ -92,25 +111,6 @@ final class RecordPropertiesFactory<T> implements PojoPropertiesFactory {
                       .formatted(name, type, pojo),
                   e);
             }
-          }
-        };
-      }
-
-      @Override
-      public PojoBuilder<E> create() {
-        return new PojoBuilder<>() {
-          @Override
-          public void set(String property, Object value) {
-            throw new UnsupportedOperationException(
-                ("To create record types, use the general-purpose tools, e.g., ConstructorMapper. "
-                        + "Cannot set property %s of %s to %s.")
-                    .formatted(property, getType(), value));
-          }
-
-          @Override
-          public E build() {
-            throw new UnsupportedOperationException(
-                "To create record types, use the general-purpose tools, e.g., ConstructorMapper.");
           }
         };
       }

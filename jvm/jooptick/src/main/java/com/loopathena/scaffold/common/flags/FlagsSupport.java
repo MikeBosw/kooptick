@@ -6,6 +6,14 @@ import java.util.function.Consumer;
 public final class FlagsSupport {
   private FlagsSupport() {}
 
+  private static boolean parseBoolean(String s) {
+    return s.strip().toLowerCase().matches("^true$|^yes$|^t$|^y$");
+  }
+
+  public interface FromString<T> {
+    T parse(String s);
+  }
+
   public static final class AbstractVar<T> implements Var<T> {
     private final String name;
     private final T fallback;
@@ -51,10 +59,6 @@ public final class FlagsSupport {
     }
   }
 
-  public interface FromString<T> {
-    T parse(String s);
-  }
-
   public static final class EnvVarBuilder {
     private final String name;
     private final Consumer<AbstractVar<?>> listener;
@@ -94,9 +98,5 @@ public final class FlagsSupport {
       listener.accept(flag);
       return flag;
     }
-  }
-
-  private static boolean parseBoolean(String s) {
-    return s.strip().toLowerCase().matches("^true$|^yes$|^t$|^y$");
   }
 }

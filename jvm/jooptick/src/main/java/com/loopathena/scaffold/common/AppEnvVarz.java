@@ -27,7 +27,9 @@ public final class AppEnvVarz {
     return value;
   }
 
-  /** @throws IllegalStateException if the app has already been set to something else */
+  /**
+   * @throws IllegalStateException if the app has already been set to something else
+   */
   public static void setApp(App app) {
     setOnce("app", app);
   }

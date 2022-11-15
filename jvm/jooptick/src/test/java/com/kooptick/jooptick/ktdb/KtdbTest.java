@@ -44,6 +44,7 @@ import com.loopathena.scaffold.common.time.testing.FakeClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jdbi.v3.core.Jdbi;
@@ -118,7 +119,8 @@ class KtdbTest {
                 }));
     ktdbAll.storeTimeZoneId(TIME_ZONE_ID, LAT, LNG);
     k1db.upsertEvent(TestEntities.EVENT_KOOPTIAN);
-    k1db.upsertEvent(TestEntities.EVENT_SYSTEM);
+    k2db.upsertEvent(TestEntities.EVENT_KOOPTIAN_BENIGN_BUT_WORTH_MENTIONING);
+    ktdbAll.upsertEvent(TestEntities.EVENT_SYSTEM);
   }
 
   @Test
@@ -1167,8 +1169,25 @@ UPDATE kooptian SET enabled = FALSE;
 
   @Test
   void getUnreportedKooptianAlerts_success() {
-    ImmutableListMultimap<Kooptian, Event> alerts = ktdbAll.getUnreportedKooptianAlerts();
-    assertThat(alerts).isNotEmpty();
+    ImmutableListMultimap<KooptianOrNot, Event> alerts = ktdbAll.getUnreportedAlerts();
+    assertThat(
+            alerts.asMap().entrySet().stream()
+                .collect(
+                    toImmutableMap(
+                        Map.Entry::getKey,
+                        e ->
+                            e.getValue().stream()
+                                .findFirst()
+                                .map(v -> v.withPersisted(Instant.EPOCH))
+                                .orElseThrow())))
+        .containsExactlyEntriesIn(
+            ImmutableMap.of(
+                SOMEBODY,
+                TestEntities.EVENT_KOOPTIAN,
+                SOMEBODY_ELSE,
+                TestEntities.EVENT_KOOPTIAN_BENIGN_BUT_WORTH_MENTIONING,
+                Nobody.NOBODY,
+                TestEntities.EVENT_SYSTEM));
   }
 
   @Test

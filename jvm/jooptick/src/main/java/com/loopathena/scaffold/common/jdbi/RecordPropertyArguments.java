@@ -40,6 +40,11 @@ public final class RecordPropertyArguments<T> extends ObjectPropertyNamedArgumen
         .map(this::toTypedValue);
   }
 
+  @Override
+  protected NamedArgumentFinder getNestedArgumentFinder(TypedValue value) {
+    throw new UnsupportedOperationException("not yet implemented");
+  }
+
   @SuppressWarnings("unchecked")
   private TypedValue toTypedValue(PojoProperties.PojoProperty<T> p) {
     return new TypedValue(p.getQualifiedType(), p.get((T) obj));
@@ -48,11 +53,6 @@ public final class RecordPropertyArguments<T> extends ObjectPropertyNamedArgumen
   @Override
   public Collection<String> getNames() {
     return properties.getProperties().keySet();
-  }
-
-  @Override
-  protected NamedArgumentFinder getNestedArgumentFinder(TypedValue value) {
-    throw new UnsupportedOperationException("not yet implemented");
   }
 
   @Override

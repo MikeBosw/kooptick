@@ -1,7 +1,9 @@
 package com.loopathena.scaffold.common.text;
 
 import com.google.common.base.CaseFormat;
+import java.util.Arrays;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public final class Text {
   private static final Pattern EMAIL_PATTERN =
@@ -26,5 +28,9 @@ public final class Text {
       return string.toUpperCase();
     }
     return string.substring(0, 1).toUpperCase() + string.substring(1);
+  }
+
+  public static String linesUpTo(String string, int maxLines) {
+    return Arrays.stream(string.split("\n")).limit(maxLines).collect(Collectors.joining("\n"));
   }
 }

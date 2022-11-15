@@ -1,7 +1,7 @@
 package com.kooptick.jooptick.entity.alert;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.KooptianOrNot;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.Json;
@@ -102,8 +102,12 @@ public record Event(
     public String toString() {
       return String.valueOf(asInt);
     }
+
+    public boolean isBenign() {
+      return this == BENIGN;
+    }
   }
 
   /** The event id alone is enough, but it is convenient to have the Kooptian here. */
-  public record Ref(Kooptian kooptian, UUID eventId) {}
+  public record Ref(KooptianOrNot kooptian, UUID eventId) {}
 }

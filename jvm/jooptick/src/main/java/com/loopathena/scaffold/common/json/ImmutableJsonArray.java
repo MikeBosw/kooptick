@@ -24,23 +24,8 @@ public final class ImmutableJsonArray
   }
 
   @Override
-  public JsonArray deepCopy() {
-    return this.array.deepCopy();
-  }
-
-  @Override
   public Iterator<ImmutableJsonElement> iterator() {
     return elements.iterator();
-  }
-
-  @Override
-  public String toString() {
-    return array.toString();
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    return (o == this) || (o instanceof ImmutableJsonArray ija && ija.elements.equals(elements));
   }
 
   @Override
@@ -49,8 +34,23 @@ public final class ImmutableJsonArray
   }
 
   @Override
+  public boolean equals(Object o) {
+    return (o == this) || (o instanceof ImmutableJsonArray ija && ija.elements.equals(elements));
+  }
+
+  @Override
+  public String toString() {
+    return array.toString();
+  }
+
+  @Override
   public JsonArray getAsJsonArray() {
     return array.deepCopy();
+  }
+
+  @Override
+  public JsonArray deepCopy() {
+    return this.array.deepCopy();
   }
 
   @Override

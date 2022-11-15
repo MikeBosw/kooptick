@@ -16,7 +16,6 @@ import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeSignUp;
 import com.kooptick.jooptick.entity.stripe.StripeSignUpBuilder;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
-import com.kooptick.jooptick.entity.subscription.KubscriptionBuilder;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.StripeConstants;
 import com.kooptick.jooptick.ignite.stripe.StripeEntities;
@@ -244,9 +243,8 @@ class StripeHttp {
                     SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
                 .addLineItem(
                     SessionCreateParams.LineItem.builder()
-                        .setQuantity(Math.max(realties, 1L))
                         .setPrice(priceId)
-                        .setDescription(StripeConstants.description(tier))
+                        .setQuantity(Math.max(realties, 1L))
                         .build())
                 .build(),
             Session::create,
@@ -481,27 +479,9 @@ class StripeHttp {
           stripe.createCheckout(
               testGuy,
               starter,
-              20,
+              25,
               stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
       System.out.println(checkout.checkoutUrl());
-      try {
-        Thread.sleep(50000);
-      } catch (InterruptedException e) {
-        return;
-      }
-      Subscription subscription =
-          stripe.getSubscriptionNotEndingSoon("sub_1Lzi5ALXQWhIve8m0DaQcpIe");
-      Kubscription ks =
-          KubscriptionBuilder.builder()
-              .kooptian(testGuy)
-              .tierActive(Optional.of(KubscriptionTier.STARTER))
-              .lastStripeSubscriptionItemId(
-                  subscription.getItems().getData().stream()
-                      .findFirst()
-                      .map(SubscriptionItem::getId))
-              .build();
-      SubscriptionItem item = stripe.getSubscriptionItem(ks);
-      stripe.setSubscriptionUsage(ks.kooptian(), item, 26);
     }
 
     @VisibleForTesting

@@ -41,6 +41,13 @@ public final class JdbiFactory {
     this.env = env;
   }
 
+  private static int getDefaultPort(Env env) {
+    return switch (env) {
+      case TEST -> 5428;
+      case DEV, PROD -> 5432;
+    };
+  }
+
   public Jdbi create(JdbiCredentials credentials) {
     int port =
         Optional.ofNullable(Strings.emptyToNull(System.getenv("KTDB_PORT")))
@@ -72,12 +79,5 @@ public final class JdbiFactory {
         .types()
         .forEach(t -> jdbi.getConfig(PojoTypes.class).register(t, RecordPropertiesFactory.of(t)));
     return jdbi;
-  }
-
-  private static int getDefaultPort(Env env) {
-    return switch (env) {
-      case TEST -> 5428;
-      case DEV, PROD -> 5432;
-    };
   }
 }

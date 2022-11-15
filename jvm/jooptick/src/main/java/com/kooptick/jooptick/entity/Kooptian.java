@@ -15,7 +15,7 @@ public record Kooptian(
     Optional<String> usernameOfClonee,
     boolean enabled,
     Optional<StripeCustomer> stripeCustomer)
-    implements HasId<UUID> {
+    implements HasId<UUID>, KooptianOrNot {
 
   @SuppressWarnings("BooleanParameter")
   @JdbiConstructor
@@ -56,5 +56,10 @@ public record Kooptian(
   @Override
   public Optional<StripeCustomer> stripeCustomer() {
     return stripeCustomer;
+  }
+
+  @Override
+  public boolean isNobody() {
+    return false;
   }
 }

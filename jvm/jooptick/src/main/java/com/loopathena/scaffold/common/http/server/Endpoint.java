@@ -5,6 +5,10 @@ import spark.Route;
 
 /** A single REST endpoint, e.g., {@code /foo}. */
 public interface Endpoint extends Route {
+  static String path(Class<? extends Endpoint> endpoint) {
+    return endpoint.getDeclaredAnnotation(Path.class).value();
+  }
+
   /**
    * Returns whether this endpoint handles the given verb. Must return true for at least one
    * combination.
@@ -29,9 +33,5 @@ public interface Endpoint extends Route {
 
   default String mimeType() {
     return "application/json";
-  }
-
-  static String path(Class<? extends Endpoint> endpoint) {
-    return endpoint.getDeclaredAnnotation(Path.class).value();
   }
 }

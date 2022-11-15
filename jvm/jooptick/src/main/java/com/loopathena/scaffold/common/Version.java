@@ -10,10 +10,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class Version {
   private static final FluentLogger logger = forEnclosingClass();
+  private static final AtomicReference<String> version = new AtomicReference<>();
 
   private Version() {}
-
-  private static final AtomicReference<String> version = new AtomicReference<>();
 
   public static void init() {
     logger.atInfo().log("running off of commit hash %s", getGitCommit());
