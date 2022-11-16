@@ -167,6 +167,10 @@ public final class Ktdb {
     return new HostfullyLeadAndOrder(booking.lead(), booking.order()).normalized();
   }
 
+  public Pruner pruner() {
+    return (PrunerImpl) () -> this.jdbi;
+  }
+
   public void updateEmails(ImmutableCollection<InvoiceEmail.Update> updates) {
     updates.stream().distinct().forEach(u -> of(u.from().kooptian()).updateEmailState(u));
   }
