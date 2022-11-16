@@ -23,12 +23,37 @@ WITH to_delete AS (
     FROM booking_revisions_latest
     )
   )
+SELECT COUNT(*) FROM to_delete;
+
+WITH to_delete AS (
+  WITH booking_revisions_in_use AS (
+    SELECT br.id, br.revision
+    FROM invoice_booking_revision ibr
+           INNER JOIN booking_revision br
+                      on br.revision = ibr.booking_revision and br.id = ibr.booking_id
+    ),
+       booking_revisions_latest AS (
+         SELECT br.id, max(br.revision)
+         FROM booking_revision br
+         GROUP BY id
+         )
+  SELECT id, revision
+  FROM booking_revision
+  WHERE (id, revision) NOT IN (
+    SELECT *
+    FROM booking_revisions_in_use
+    )
+    AND (id, revision) NOT IN (
+    SELECT *
+    FROM booking_revisions_latest
+    )
+  )
 DELETE
 FROM booking_revision
 WHERE (id, revision) IN (
   SELECT id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 WITH to_delete AS (
@@ -59,7 +84,7 @@ FROM hostfully_booking_lead_revision
 WHERE (hostfully_id, revision) IN (
   SELECT hostfully_id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 WITH to_delete AS (
@@ -90,7 +115,7 @@ FROM hostfully_booking_order_revision
 WHERE (hostfully_lead_id, revision) IN (
   SELECT hostfully_lead_id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 WITH to_delete AS (
@@ -131,7 +156,7 @@ FROM realty_revision
 WHERE (id, revision) IN (
   SELECT id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 WITH to_delete AS (
@@ -160,7 +185,7 @@ FROM hostfully_realty_revision
 WHERE (hostfully_id, revision) IN (
   SELECT hostfully_id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 WITH to_delete AS (
@@ -201,7 +226,7 @@ FROM client_revision
 WHERE (id, revision) IN (
   SELECT id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 WITH to_delete AS (
@@ -220,7 +245,7 @@ FROM hostfully_client_revision
 WHERE (hostfully_id, revision) IN (
   SELECT hostfully_id, revision
   FROM to_delete
-  LIMIT 500
+  LIMIT 1000
   );
 
 COMMIT;
