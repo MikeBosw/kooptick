@@ -37,6 +37,19 @@ public final class Threads {
     return service;
   }
 
+  public static ScheduledExecutorService newDaemonThreadScheduledExecutor(
+      String threadName, Shutdown shutdown) {
+    ScheduledExecutorService service =
+        Executors.newSingleThreadScheduledExecutor(
+            r -> {
+              Thread thread = new Thread(r, threadName);
+              thread.setDaemon(true);
+              return thread;
+            });
+    shutdown.addCeremony("stop " + threadName, service::shutdownNow);
+    return service;
+  }
+
   public static ScheduledExecutorService newMultiThreadScheduledExecutor(
       String poolName, Shutdown shutdown, int threads) {
     ScheduledExecutorService service =
