@@ -22,6 +22,7 @@ WITH to_delete AS (
     SELECT *
     FROM booking_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 SELECT COUNT(*) FROM to_delete;
 
@@ -47,6 +48,7 @@ WITH to_delete AS (
     SELECT *
     FROM booking_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM booking_revision
@@ -78,6 +80,7 @@ WITH to_delete AS (
     SELECT *
     FROM hostfully_lead_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM hostfully_booking_lead_revision
@@ -109,6 +112,7 @@ WITH to_delete AS (
     SELECT *
     FROM hostfully_order_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM hostfully_booking_order_revision
@@ -150,6 +154,7 @@ WITH to_delete AS (
     SELECT *
     FROM realty_revisions_in_use_by_activity
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM realty_revision
@@ -179,6 +184,7 @@ WITH to_delete AS (
     SELECT *
     FROM hostfully_realty_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM hostfully_realty_revision
@@ -220,6 +226,7 @@ WITH to_delete AS (
     SELECT *
     FROM client_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM client_revision
@@ -239,6 +246,7 @@ WITH to_delete AS (
     SELECT *
     FROM hostfully_client_revisions_latest
     )
+  AND revision_ts < (select now() - interval '2 month')
   )
 DELETE
 FROM hostfully_client_revision
