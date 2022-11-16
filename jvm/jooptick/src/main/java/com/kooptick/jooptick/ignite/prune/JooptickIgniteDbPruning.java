@@ -41,7 +41,7 @@ public final class JooptickIgniteDbPruning {
           break;
         }
         Prune p = ktdb.pruner().pruneBookings(1000);
-        if (p.pruned() >= 0) {
+        if (p.pruned() > 0) {
           logger.atInfo().log("pruned %s/%s stale booking versions", p.pruned(), p.remaining());
         } else {
           logger.atInfo().atMostEvery(2, TimeUnit.HOURS).log("no stale bookings to be pruned");
