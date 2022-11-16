@@ -212,13 +212,13 @@ public final class JooptickIgniteImports {
       }
     }
     if (env == Env.DEV && DISABLE_AUTO_REFRESH_IN_DEV.get()) {
-      logger.atInfo().atMostEvery(30, TimeUnit.MINUTES).log("pretending no imps need a refresh");
+      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("pretending no imps need a refresh");
       return;
     }
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(ImportFlagz.REFRESH_INTERVAL_SEC.get()));
     ImmutableList<ImpSpecAndState> imps = ktdb.getImpsTerminatedBefore(nHoursAgo);
     if (imps.isEmpty()) {
-      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no imps need a refresh right now");
+      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no imps need a refresh right now");
       return;
     }
     ImmutableSet<Kooptian> kooptiansWithAttempts =
@@ -262,7 +262,7 @@ public final class JooptickIgniteImports {
             .map(ImpAttempt::request)
             .collect(toImmutableSet());
     if (inNeedOfCleanup.isEmpty()) {
-      logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log("no imp attempts are due for clean-up");
+      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no imp attempts are due for clean-up");
     }
     inNeedOfCleanup.forEach(
         request -> {

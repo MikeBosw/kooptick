@@ -44,7 +44,7 @@ public final class JooptickIgniteDbPruning {
         if (p.pruned() > 0) {
           logger.atInfo().log("pruned %s/%s stale booking versions", p.pruned(), p.remaining());
         } else {
-          logger.atInfo().atMostEvery(2, TimeUnit.HOURS).log("no stale bookings to be pruned");
+          logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no stale bookings to be pruned");
         }
         if (p.remaining() == 0) {
           break;

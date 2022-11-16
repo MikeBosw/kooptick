@@ -130,7 +130,7 @@ public final class StateMachineLoop<R> {
     }
     inNeedOfAttention.addAll(toExamine);
     if (toExamine.isEmpty()) {
-      logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no %s work to be done right now", name);
+      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no %s work to be done right now", name);
     }
   }
 

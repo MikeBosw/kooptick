@@ -114,12 +114,10 @@ public final class JooptickIgniteEmail {
     }
     try {
       ImmutableList<InvoiceEmailKooptianHistory> emails = ktdb.getEmailsUnterminated();
-      if (emails.isEmpty()) {
-        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log("no emails are pending work");
-      } else {
-        logger.atInfo().atMostEvery(2, TimeUnit.MINUTES).log(
-            "%s emails are pending work", emails.size());
-      }
+      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log(
+          emails.isEmpty()
+              ? "no emails are pending work"
+              : ("%s emails are pending work".formatted(emails.size())));
       emails.stream()
           .filter(e -> e.history().kooptian().enabled())
           .filter(

@@ -141,10 +141,8 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
         alerts.entries().stream()
             .map(e -> new Event.Ref(e.getKey(), e.getValue().id()))
             .collect(toImmutableList());
-    if (events.isEmpty()) {
-      logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no unreported events");
-    } else {
-      logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log("unreported events: %s", events);
+    if (!events.isEmpty()) {
+      logger.atInfo().atMostEvery(1, TimeUnit.MINUTES).log("unreported alerts: %s", events);
     }
     return events;
   }
@@ -170,7 +168,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
 
   private void sendEmailBatch() {
     if (eventsToEmail.isEmpty()) {
-      logger.atInfo().atMostEvery(5, TimeUnit.MINUTES).log("no events to report");
+      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no events to report");
       return;
     }
     if (!emailLimit.tryAcquire()) {
