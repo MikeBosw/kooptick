@@ -67,7 +67,7 @@ public final class Telegram {
   }
 
   private static TelegramBot createBot() {
-    return new TelegramBot.Builder(TOKEN.get())./*debug().*/ build();
+    return new TelegramBot.Builder(TOKEN.get()).debug().build();
   }
 
   public static void main(String[] args) throws IOException {
