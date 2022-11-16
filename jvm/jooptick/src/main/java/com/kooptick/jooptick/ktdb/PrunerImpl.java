@@ -11,7 +11,7 @@ interface PrunerImpl extends Pruner {
     return jdbi().withHandle(h -> h.inTransaction(cmd::apply));
   }
 
-  default Pruning pruneBookings(int maxRowsToDelete) {
+  default Prune pruneBookings(int maxRowsToDelete) {
     return inTransaction(
         h -> {
           int pruned =
@@ -83,7 +83,7 @@ LIMIT :limit
                   .mapTo(Long.class)
                   .findOne()
                   .orElseThrow();
-          return new Pruning(pruned, remaining);
+          return new Prune(pruned, remaining);
         });
   }
 }
