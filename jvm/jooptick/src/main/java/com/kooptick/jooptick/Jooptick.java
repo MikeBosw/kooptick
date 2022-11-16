@@ -15,7 +15,9 @@ import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.main.ServerMain;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
+@Singleton
 public final class Jooptick extends ServerMain {
   private final JooptickImpBot importBot;
   private final JooptickIgniteBot igniteBot;

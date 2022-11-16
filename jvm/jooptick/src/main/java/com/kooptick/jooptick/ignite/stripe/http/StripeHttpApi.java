@@ -44,7 +44,7 @@ import javax.inject.Singleton;
  * when something seems to be weird in the world of Stripe.
  */
 @Singleton
-public class StripeHttpApi {
+public final class StripeHttpApi {
   private static final FluentLogger logger = forEnclosingClass();
   private final StripeHttp http;
   private final AtomicReference<Optional<String>> priceIdStarter =

@@ -27,7 +27,7 @@ import spark.Request;
 import spark.Response;
 
 @Path("stripe")
-public class StripeWebhookEndpoint implements Endpoint {
+public final class StripeWebhookEndpoint implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
   private final Keychain keychain;
   private final StripeWebhookService stripeWebhookService;

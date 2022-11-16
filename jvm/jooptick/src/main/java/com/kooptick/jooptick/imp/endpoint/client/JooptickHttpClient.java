@@ -27,10 +27,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
 
+@Singleton
 public final class JooptickHttpClient {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
