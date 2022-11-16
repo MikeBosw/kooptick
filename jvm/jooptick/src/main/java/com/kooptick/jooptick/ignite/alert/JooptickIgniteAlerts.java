@@ -21,7 +21,7 @@ public final class JooptickIgniteAlerts {
       AlertStateMachine machine,
       AdminAlertSender alerts) {
     startup.postscript("let admin know of app start", this::onStarted);
-    loop = loops.create("alert", machine);
+    loop = loops.create("alert-sender", machine);
     this.alerts = alerts;
   }
 
