@@ -40,15 +40,13 @@ public final class JooptickIgniteDbPruning {
         if (limit.acquireReturningFlag().wasInterrupted()) {
           break;
         }
-        Prune prune = ktdb.pruner().pruneBookings(1000);
-        int pruned = prune.pruned();
-        long remaining = prune.remaining();
-        if (pruned >= 0) {
-          logger.atInfo().log("pruned %s/%s stale booking versions", pruned, remaining);
+        Prune p = ktdb.pruner().pruneBookings(1000);
+        if (p.pruned() >= 0) {
+          logger.atInfo().log("pruned %s/%s stale booking versions", p.pruned(), p.remaining());
         } else {
           logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log("no stale bookings to be pruned");
         }
-        if (remaining == 0) {
+        if (p.remaining() == 0) {
           break;
         }
       }
