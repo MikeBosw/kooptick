@@ -1,7 +1,9 @@
 package com.loopathena.scaffold.common.thread.async;
 
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.assistedinject.Assisted;
 import com.loopathena.scaffold.common.process.Shutdown;
@@ -26,8 +28,9 @@ import javax.inject.Singleton;
  */
 @Singleton
 public final class StateMachineLoop<R> {
-  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+  private static final FluentLogger logger = forEnclosingClass();
 
+  private final ConcurrentMap<String, Instant> logTimeByKey = Maps.newConcurrentMap();
   private final String name;
   private final StateMachine<R> stateMachine;
   private final Shutdown shutdown;
@@ -87,16 +90,26 @@ public final class StateMachineLoop<R> {
           stateMachine.step(ref, () -> returnToQueue(ref));
           long seconds = Duration.between(whenStarted, clock.rightNow()).abs().getSeconds();
           if (seconds > 6) {
-            // bug: the atMostEvery call is atMostEvery across *all* state machine loops.
-            // flogger doesn't support by-key atMostEvery.
-            logger.atSevere().atMostEvery(15, TimeUnit.SECONDS).log(
-                "took more than 5 seconds to iterate on %s task: %s", name, ref);
+            atMostEvery(Duration.ofSeconds(15))
+                .key("5s-iteration")
+                .run(
+                    () ->
+                        logger.atSevere().log(
+                            "took more than 5 seconds to iterate on %s task: %s", name, ref));
           } else if (seconds > 3) {
-            logger.atWarning().atMostEvery(60, TimeUnit.SECONDS).log(
-                "took more than 2 seconds to iterate on %s task: %s", name, ref);
+            atMostEvery(Duration.ofMinutes(1))
+                .key("2s-iteration")
+                .run(
+                    () ->
+                        logger.atWarning().log(
+                            "took more than 2 seconds to iterate on %s task: %s", name, ref));
           } else if (seconds > 1) {
-            logger.atInfo().atMostEvery(120, TimeUnit.SECONDS).log(
-                "took more than 1 second to iterate on %s task: %s", name, ref);
+            atMostEvery(Duration.ofMinutes(2))
+                .key("1s-iteration")
+                .run(
+                    () ->
+                        logger.atInfo().log(
+                            "took more than 1 second to iterate on %s task: %s", name, ref));
           }
         } catch (Exception e) {
           logger.atSevere().withCause(e).log(
@@ -129,9 +142,19 @@ public final class StateMachineLoop<R> {
       return;
     }
     inNeedOfAttention.addAll(toExamine);
-    if (toExamine.isEmpty()) {
-      logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no %s work to be done right now", name);
-    }
+    atMostEvery(Duration.ofHours(1))
+        .key("workload")
+        .run(
+            () -> {
+              if (toExamine.isEmpty()) {
+                logger.atInfo().log(
+                    "%s has no items to inspect for work to be done".formatted(name));
+              } else {
+                logger.atInfo().log(
+                    "%s has %s items to inspect for work to be done"
+                        .formatted(name, toExamine.size()));
+              }
+            });
   }
 
   private void returnToQueue(R ref) {
@@ -167,5 +190,37 @@ public final class StateMachineLoop<R> {
     public <R> StateMachineLoop<R> create(String entityName, StateMachine<R> stateMachine) {
       return new StateMachineLoop<>(entityName, stateMachine, clock, shutdown);
     }
+  }
+
+  interface WithKey {
+    void run(Runnable runnable);
+  }
+
+  interface AtMostEvery {
+    WithKey key(String key);
+  }
+
+  AtMostEvery atMostEvery(Duration interval) {
+    return ((key) ->
+        (logCmd) -> {
+          Instant now = clock.rightNow();
+          Instant update =
+              logTimeByKey.compute(
+                  key,
+                  (s, lastLogTime) -> {
+                    if (lastLogTime == null) {
+                      return now;
+                    }
+                    Duration sinceLastLog = Duration.between(lastLogTime, now);
+                    if (sinceLastLog.toMillis() >= interval.toMillis()) {
+                      return now;
+                    }
+                    return lastLogTime;
+                  });
+          if (update != now) {
+            return;
+          }
+          logCmd.run();
+        });
   }
 }
