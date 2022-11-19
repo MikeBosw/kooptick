@@ -3,6 +3,7 @@ package com.loopathena.scaffold.common.alert.telegram;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
@@ -18,6 +19,7 @@ import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.Backoff;
 import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.common.time.WallClock;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.request.ParseMode;
@@ -27,6 +29,8 @@ import com.pengrad.telegrambot.response.BaseResponse;
 import com.pengrad.telegrambot.response.SendResponse;
 import java.io.IOException;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -43,6 +47,8 @@ public final class Telegram {
   private static final FluentLogger logger = forEnclosingClass();
   private static final Var<String> TOKEN = Flags.env("TELEGRAM_ALERTS_TOKEN").value("");
   private static final Var<Long> CHAT = Flags.env("TELEGRAM_ALERTS_CHAT_ID").value(Long.MIN_VALUE);
+  private static final Duration MIN_INTERVAL_PER_ALERT_KEY = Duration.ofMinutes(15);
+
   @Nullable private final TelegramBot bot;
   private final Gson gson;
   private final Backoff backoff;
@@ -50,10 +56,17 @@ public final class Telegram {
   private final ExecutorService publisher;
   private final Queue<Consumer<TelegramEvent>> listeners = new ConcurrentLinkedQueue<>();
   private final AtomicBoolean didInit = new AtomicBoolean();
+  private final Map<String, Instant> whenLastSentByKey = Maps.newConcurrentMap();
+  private final WallClock clock;
 
   @Inject
   Telegram(
-      Startup startup, Shutdown shutdown, Backoff.Backoffs backoffs, RateLimits limits, Gson gson) {
+      Startup startup,
+      Shutdown shutdown,
+      Backoff.Backoffs backoffs,
+      RateLimits limits,
+      Gson gson,
+      WallClock clock) {
     startup.addCeremony("telegram alerts bot", this::init);
     publisher = Threads.newSingleThreadExecutor("publish Telegram events", shutdown);
     backoff =
@@ -65,6 +78,7 @@ public final class Telegram {
                 .create(),
             logger);
     bot = (TOKEN.get().isBlank() || CHAT.get() < 0) ? null : createBot();
+    this.clock = clock;
     this.gson = gson;
   }
 
@@ -134,14 +148,28 @@ public final class Telegram {
 
   /** Sends the message. Throws an alert if something goes wrong. */
   public void send(Alert<?> alert) throws InterruptedException {
-    send(alert.toString());
+    send(alert.key().value(), alert.toString());
   }
 
   /** Sends the message. Throws an error if something goes wrong. */
-  public void send(String message) throws InterruptedException {
+  public void send(String topic, String message) throws InterruptedException {
+    if (isTooSoon(topic)) {
+      logger.atInfo().log("dropping message b/c sent on same topic too recently, topic=%s", topic);
+      return;
+    }
     transmit(
         new SendMessage(chat(), message).parseMode(ParseMode.HTML),
         TelegramEvents.GotSendResponse::new);
+    whenLastSentByKey.put(topic, clock.rightNow());
+  }
+
+  private boolean isTooSoon(String topic) {
+    Instant lastSent = whenLastSentByKey.get(topic);
+    if (lastSent == null) {
+      return false;
+    }
+    Duration sinceLastSent = Duration.between(lastSent, clock.rightNow());
+    return sinceLastSent.toMillis() <= MIN_INTERVAL_PER_ALERT_KEY.toMillis();
   }
 
   private <T extends BaseRequest<T, R>, R extends BaseResponse> void transmit(
