@@ -23,6 +23,6 @@ public enum App {
   /** Fooptick endpoints receive internet traffic. See {@link FooptickHookedEndpointModule} */
   FOOPTICK_HOOKED,
   CLI_TOOL,
-  /** The front end. */
-  FE,
+  /** The frontend. */
+  FRONTEND,
 }

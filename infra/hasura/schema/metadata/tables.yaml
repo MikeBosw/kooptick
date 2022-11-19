@@ -573,7 +573,7 @@
             username:
               _eq: X-Hasura-User-Id
         set:
-          service: fe
+          service: FRONTEND
         columns:
           - detail
           - kooptian_id
