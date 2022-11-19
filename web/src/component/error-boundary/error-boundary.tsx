@@ -1,26 +1,10 @@
 import React, { ErrorInfo, ReactNode } from "react"
 import Gv from "../grid/gv"
 import { Typography } from "@material-ui/core"
-import { gql } from "@apollo/client"
-import {
-  InsertKooptianAlertMutation,
-  InsertKooptianAlertMutationVariables,
-} from "../../generated/graphql"
 import Gh from "../grid/gh"
-import { KtgClient } from "../../lib/ktg/ktg"
-import Kooptian from "../../entity/kooptian"
-
-const INSERT_KOOPTIAN_ALERT = gql`
-  mutation InsertKooptianAlert($alert: event_insert_input!) {
-    insert_event_one(object: $alert) {
-      id
-    }
-  }
-`
+import { sendErrorAlert } from "../../lib/data/alert-ops"
 
 interface Props {
-  ktg?: KtgClient
-  kooptian?: Kooptian
   children: ReactNode
 }
 
@@ -38,25 +22,8 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Here is where we are told by React that there was an error. Do something with it.
-    const { ktg, kooptian } = this.props
     this.setState({ error })
-    if (!ktg || !kooptian) {
-      return
-    }
-    const { message, stack, name } = error
-    ktg
-      .mutate<InsertKooptianAlertMutation, InsertKooptianAlertMutationVariables>({
-        mutation: INSERT_KOOPTIAN_ALERT,
-        variables: {
-          alert: {
-            kooptian_id: kooptian.id,
-            topic: "an uncaught error has broken the UI",
-            detail: { error: { name, message, stack, reactInfo: errorInfo } },
-            severity: 3,
-            when_observed: new Date().toISOString(),
-          },
-        },
-      })
+    sendErrorAlert(error, errorInfo)
       .then(() => {
         this.setState({ reported: "success" })
       })

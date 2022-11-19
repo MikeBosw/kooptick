@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useEffect, useState } from "react"
-import { darken, alpha, lighten, makeStyles } from "@material-ui/core/styles"
+import { alpha, darken, lighten, makeStyles } from "@material-ui/core/styles"
 import AlertPopUp from "./alert"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
@@ -182,7 +182,6 @@ const Main: React.FunctionComponent<{
   showLoadingOverlay: boolean
 }> = ({ header, signOutButton, footerText, noControls, showLoadingOverlay, children }) => {
   const classes = useStyles()
-  const { ktg, kooptian } = useAuth()
   const [showTos, setShowTos] = useState(false)
   const [showPrivacy, setShowPrivacy] = useState(false)
   return (
@@ -250,7 +249,7 @@ const Main: React.FunctionComponent<{
           alignContent={"center"}
           alignItems={"center"}
           className={header ? classes.mainGrid : classes.mainGridWithoutHeader}
-          justify={"center"}
+          justifyContent={"center"}
           spacing={0}
         >
           <Grid item>
@@ -259,16 +258,14 @@ const Main: React.FunctionComponent<{
               direction={"row"}
               className={header ? classes.middleGrid : classes.middleGridWithoutHeader}
               spacing={0}
-              justify={"center"}
+              justifyContent={"center"}
               alignContent={"stretch"}
               alignItems={"center"}
             >
               <Grid item>
                 <Grid container direction={"column"} spacing={0}>
                   <Grid item>
-                    <ErrorBoundary ktg={ktg} kooptian={kooptian}>
-                      {children}
-                    </ErrorBoundary>
+                    <ErrorBoundary>{children}</ErrorBoundary>
                   </Grid>
                 </Grid>
               </Grid>

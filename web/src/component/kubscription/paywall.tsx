@@ -29,11 +29,11 @@ import { toSentenceCase } from "../../lib/text/text"
 import { KubscriptionPlan, KubscriptionTier } from "../../lib/data/transform/kubscription-transform"
 import moment from "moment"
 import { useAlerts } from "../../lib/alerts/alerts-context"
-import { useRouter } from "next/router"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
-import { isWithinTourPeriod, STRIPE_CUSTOMER_PORTAL_URL } from "../../lib/kubscription/kubscription"
+import { isWithinTourPeriod } from "../../lib/kubscription/kubscription"
 import { useGoToCheckout } from "./go-to-checkout"
 import { LoadingBar } from "../loading/loading-bar"
+import { useRouter } from "next/router"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -61,6 +61,7 @@ type Situation =
   | "mustSubscribe"
   | "inGoodStanding"
   | "subscriptionLapsed"
+  | "allegedSuccess"
 
 type ComponentWithSituation = React.FunctionComponent<{
   situation: Situation
@@ -404,10 +405,6 @@ const JustBeforeCheckout: ComponentWithSituation = ({
 
 export const SubscriptionLapsed: ComponentWithSituation = ({ planJustSelected }) => {
   const { goToCheckout, initiatingCheckout } = useGoToCheckout(planJustSelected)
-  const router = useRouter()
-  const goToStripe = () => {
-    router.push(STRIPE_CUSTOMER_PORTAL_URL).finally()
-  }
   return (
     <Insist open title={"Payment Required"}>
       <Gv spacious>
@@ -431,6 +428,22 @@ export const NoPaywall: ComponentWithSituation = () => <span />
 
 export const MustSubscribe: ComponentWithSituation = (props) => <JustBeforeCheckout {...props} />
 
+const LoadingPaywall: ComponentWithSituation = () => {
+  const { data: kubscription } = useKubscription()
+  return (
+    <Insist
+      open={!kubscription || !kubscription.tier_active}
+      title={"Refreshing Subscription Details"}
+    >
+      <Gv spacious>
+        <Typography>Thank you for subscribing.</Typography>
+        <Typography>Your subscription info is being updated.</Typography>
+        <LoadingBar loadingNextView={true} />
+      </Gv>
+    </Insist>
+  )
+}
+
 const components: { [k in Situation]: ComponentWithSituation } = {
   noDecisionYet: NoDecisionYet,
   justAfterPlanSelection: JustBeforeCheckout,
@@ -438,6 +451,7 @@ const components: { [k in Situation]: ComponentWithSituation } = {
   mustSubscribe: MustSubscribe,
   touring: NoPaywall,
   subscriptionLapsed: SubscriptionLapsed,
+  allegedSuccess: LoadingPaywall,
 }
 
 const PaywallHydrated: React.FunctionComponent<{
@@ -459,16 +473,16 @@ export const Paywall: React.FunctionComponent = () => {
   const { data: kubscription } = kubscriptionMaybe
   const { data: plans } = useKubscriptionPlans()
   const { data: prefs } = useKooptianPrefs()
+  const router = useRouter()
 
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
-  if (moment().unix() > 0) {
-    return <span />
-  }
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {
     return <span />
   } else if (!kubscription) {
     initialSituation = "noDecisionYet"
+  } else if (router.asPath.endsWith("?success=true")) {
+    initialSituation = "allegedSuccess"
   } else {
     initialPlanSelected = plans[kubscription.tier_preferred]
     if (!kubscription.tier_active) {

@@ -22347,15 +22347,6 @@ export type WebhookStripeVarianceFields = {
   readonly event_tracking_number?: Maybe<Scalars["Float"]>
 }
 
-export type InsertKooptianAlertMutationVariables = Exact<{
-  alert: EventInsertInput
-}>
-
-export type InsertKooptianAlertMutation = {
-  readonly __typename?: "mutation_root"
-  readonly insert_event_one?: { readonly __typename?: "event"; readonly id: any } | null
-}
-
 export type InsertOrGetKooptianMutationVariables = Exact<{
   username: Scalars["String"]
   prefs: Scalars["jsonb"]
@@ -22412,6 +22403,15 @@ export type CreateActivityMutation = {
     readonly details: string
     readonly name: string
   } | null
+}
+
+export type InsertKooptianAlertMutationVariables = Exact<{
+  alert: EventInsertInput
+}>
+
+export type InsertKooptianAlertMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_event_one?: { readonly __typename?: "event"; readonly id: any } | null
 }
 
 export type InitBlobStorageUrlsQueryVariables = Exact<{
@@ -24385,55 +24385,6 @@ export type StreamLandingImportStateSubscription = {
   }>
 }
 
-export const InsertKooptianAlertDocument = gql`
-  mutation InsertKooptianAlert($alert: event_insert_input!) {
-    insert_event_one(object: $alert) {
-      id
-    }
-  }
-`
-export type InsertKooptianAlertMutationFn = Apollo.MutationFunction<
-  InsertKooptianAlertMutation,
-  InsertKooptianAlertMutationVariables
->
-
-/**
- * __useInsertKooptianAlertMutation__
- *
- * To run a mutation, you first call `useInsertKooptianAlertMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useInsertKooptianAlertMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [insertKooptianAlertMutation, { data, loading, error }] = useInsertKooptianAlertMutation({
- *   variables: {
- *      alert: // value for 'alert'
- *   },
- * });
- */
-export function useInsertKooptianAlertMutation(
-  baseOptions?: Apollo.MutationHookOptions<
-    InsertKooptianAlertMutation,
-    InsertKooptianAlertMutationVariables
-  >
-) {
-  const options = { ...defaultOptions, ...baseOptions }
-  return Apollo.useMutation<InsertKooptianAlertMutation, InsertKooptianAlertMutationVariables>(
-    InsertKooptianAlertDocument,
-    options
-  )
-}
-export type InsertKooptianAlertMutationHookResult = ReturnType<
-  typeof useInsertKooptianAlertMutation
->
-export type InsertKooptianAlertMutationResult = Apollo.MutationResult<InsertKooptianAlertMutation>
-export type InsertKooptianAlertMutationOptions = Apollo.BaseMutationOptions<
-  InsertKooptianAlertMutation,
-  InsertKooptianAlertMutationVariables
->
 export const InsertOrGetKooptianDocument = gql`
   mutation InsertOrGetKooptian($username: String!, $prefs: jsonb!) {
     insert_kooptian(
@@ -24630,6 +24581,55 @@ export type CreateActivityMutationResult = Apollo.MutationResult<CreateActivityM
 export type CreateActivityMutationOptions = Apollo.BaseMutationOptions<
   CreateActivityMutation,
   CreateActivityMutationVariables
+>
+export const InsertKooptianAlertDocument = gql`
+  mutation InsertKooptianAlert($alert: event_insert_input!) {
+    insert_event_one(object: $alert) {
+      id
+    }
+  }
+`
+export type InsertKooptianAlertMutationFn = Apollo.MutationFunction<
+  InsertKooptianAlertMutation,
+  InsertKooptianAlertMutationVariables
+>
+
+/**
+ * __useInsertKooptianAlertMutation__
+ *
+ * To run a mutation, you first call `useInsertKooptianAlertMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useInsertKooptianAlertMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [insertKooptianAlertMutation, { data, loading, error }] = useInsertKooptianAlertMutation({
+ *   variables: {
+ *      alert: // value for 'alert'
+ *   },
+ * });
+ */
+export function useInsertKooptianAlertMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    InsertKooptianAlertMutation,
+    InsertKooptianAlertMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<InsertKooptianAlertMutation, InsertKooptianAlertMutationVariables>(
+    InsertKooptianAlertDocument,
+    options
+  )
+}
+export type InsertKooptianAlertMutationHookResult = ReturnType<
+  typeof useInsertKooptianAlertMutation
+>
+export type InsertKooptianAlertMutationResult = Apollo.MutationResult<InsertKooptianAlertMutation>
+export type InsertKooptianAlertMutationOptions = Apollo.BaseMutationOptions<
+  InsertKooptianAlertMutation,
+  InsertKooptianAlertMutationVariables
 >
 export const InitBlobStorageUrlsDocument = gql`
   query InitBlobStorageUrls($username: String!) {

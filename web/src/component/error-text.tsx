@@ -1,6 +1,5 @@
 import React, { useEffect } from "react"
 import { useAlerts } from "../lib/alerts/alerts-context"
-import { useAuth } from "../lib/auth/auth-context"
 import { HELP } from "../lib/alerts/help"
 import { Grid } from "@material-ui/core"
 
@@ -10,7 +9,6 @@ const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; child
   children,
 }) => {
   const { alerter } = useAlerts()
-  const { kooptian } = useAuth()
   useEffect(() => {
     alerter.tellAdmin(errorKey, children, error)
   }, [errorKey])

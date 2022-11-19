@@ -1,5 +1,6 @@
 import Kooptian from "../../entity/kooptian"
 import JsonSafe from "../json-safe"
+import { sendAlert } from "../data/alert-ops"
 
 export type Alert = {
   readonly message: string
@@ -42,19 +43,18 @@ export class Alerter {
   }
 
   tellAdmin(key: string, message: string, error?: Error): void {
-    console.error(
-      `would notify admin: kooptian=${
-        this.getKooptian()?.username || "[guest]"
-      }, key=${key}, msg=${message}`,
-      error
-    )
     if (this.adminAlertById.has(key)) {
       return
     }
-    this.adminAlertById.set(key, {
+    const alert: Alert = {
       message: message,
       severity: "error",
       timestamp: new Date().getTime(),
+    }
+    this.adminAlertById.set(key, alert)
+    sendAlert(alert, error).catch((e) => {
+      console.error("could not send alert", alert, "due to error:", e)
+      this.adminAlertById.delete(key)
     })
   }
 
