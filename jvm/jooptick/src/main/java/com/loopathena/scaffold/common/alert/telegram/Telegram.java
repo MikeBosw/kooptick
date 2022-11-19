@@ -146,6 +146,7 @@ public final class Telegram {
 
   private <T extends BaseRequest<T, R>, R extends BaseResponse> void transmit(
       T request, Transform<R> responseAsEvent) throws InterruptedException {
+    logger.atInfo().log("going to send", request.toString());
     try {
       R response =
           backoff
@@ -153,10 +154,7 @@ public final class Telegram {
               .throwingInterrupt()
               .awaitAndTry(
                   () -> {
-                    logger.atInfo().log("before sending %s", request.toString());
-                    R result = bot().execute(request);
-                    logger.atInfo().log("after sending %s", request.toString());
-                    return result;
+                    return bot().execute(request);
                   })
               .result()
               .orElseThrow();
@@ -173,10 +171,6 @@ public final class Telegram {
   private TelegramBot bot() {
     checkState(bot != null, "missing %s and/or %s in env", TOKEN.name(), CHAT.name());
     return bot;
-  }
-
-  private interface Command<T extends BaseRequest<T, R>, R extends BaseResponse> {
-    R execute(T command);
   }
 
   private interface Transform<T extends BaseResponse> {

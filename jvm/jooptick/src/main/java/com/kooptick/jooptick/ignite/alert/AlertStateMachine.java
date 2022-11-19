@@ -407,7 +407,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
           (observationCount > 1 && !prettyDetailJson.isBlank()) ? "Details (example):" : null;
       String details = Joiner.on("\n").skipNulls().join(detailsHeader, prettyDetailJson);
       String timestamps =
-          Joiner.on(", ").join(this.timestamps.subList(0, 3))
+          Joiner.on(", ").join(this.timestamps.subList(0, Math.min(this.timestamps.size(), 3)))
               + (this.timestamps.size() <= 3 ? "" : ", ...");
       String history =
           exampleOrSoleEvent.severity().isBenign()
