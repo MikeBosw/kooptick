@@ -115,13 +115,14 @@ public final class Telegram {
       }
       String key = "" + Math.random();
       logger.atInfo().log("incoming Telegram event, log-key=%s: %s", key, event);
+      logger.atInfo().log("incoming Telegram event, log-key=%s: \n%s", key, event.toStringPretty());
       listeners.forEach(
           listener -> {
             try {
               listener.accept(event);
             } catch (Exception e) {
               logger.atSevere().withCause(e).log(
-                  "listener cannot handle Telegram event: %s", event);
+                  "listener cannot handle Telegram event, log-key=%s: %s", event, key);
             }
           });
     }
@@ -136,15 +137,17 @@ public final class Telegram {
   /** Sends the message. Throws an error if something goes wrong. */
   public void send(String message) throws InterruptedException {
     TelegramBot bot = bot();
-    SendResponse response =
-        backoff
-            .ifFailsDoThrow()
-            .throwingInterrupt()
-            .awaitAndTry(
-                () -> bot.execute(new SendMessage(chat(), message).parseMode(ParseMode.HTML)))
-            .result()
-            .orElseThrow();
-    events.add(new TelegramEvents.GotSendResponse(response, gson));
+    SendMessage request = new SendMessage(chat(), message);
+    try {
+      backoff
+          .ifFailsDoThrow()
+          .throwingInterrupt()
+          .awaitAndTry(() -> bot.execute(request.parseMode(ParseMode.MarkdownV2)))
+          .result()
+          .orElseThrow();
+    } catch (RuntimeException e) {
+      logger.atSevere().withCause(e).log("Telegram send failed: %s", request);
+    }
   }
 
   private long chat() {

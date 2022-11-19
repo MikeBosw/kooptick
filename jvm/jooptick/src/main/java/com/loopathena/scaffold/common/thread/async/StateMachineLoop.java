@@ -147,12 +147,9 @@ public final class StateMachineLoop<R> {
         .run(
             () -> {
               if (toExamine.isEmpty()) {
-                logger.atInfo().log(
-                    "%s has no items to inspect for work to be done".formatted(name));
+                logger.atInfo().log("%s has no items to examine".formatted(name));
               } else {
-                logger.atInfo().log(
-                    "%s has %s items to inspect for work to be done"
-                        .formatted(name, toExamine.size()));
+                logger.atInfo().log("%s has %s items to examine".formatted(name, toExamine.size()));
               }
             });
   }
