@@ -95,6 +95,7 @@ public final class Telegram {
       return;
     }
     if (bot == null) {
+      logger.atInfo().log("not enabling Telegram because credentials were not provided");
       return;
     }
     bot()
@@ -145,7 +146,6 @@ public final class Telegram {
 
   private <T extends BaseRequest<T, R>, R extends BaseResponse> void transmit(
       T request, Transform<R> responseAsEvent) throws InterruptedException {
-    TelegramBot bot = bot();
     try {
       R response =
           backoff
@@ -154,7 +154,7 @@ public final class Telegram {
               .awaitAndTry(
                   () -> {
                     logger.atInfo().log("before sending %s", request.toString());
-                    R result = bot.execute(request);
+                    R result = bot().execute(request);
                     logger.atInfo().log("after sending %s", request.toString());
                     return result;
                   })
