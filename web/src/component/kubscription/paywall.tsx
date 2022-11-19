@@ -432,13 +432,18 @@ const LoadingPaywall: ComponentWithSituation = () => {
   const { data: kubscription } = useKubscription()
   return (
     <Insist
-      open={!kubscription || !kubscription.tier_active}
+      open={!!kubscription && !kubscription.tier_active}
       title={"Refreshing Subscription Details"}
     >
       <Gv spacious>
-        <Typography>Thank you for subscribing.</Typography>
-        <Typography>Your subscription info is being updated.</Typography>
+        <Gh>
+          <Typography>Your subscription info is updating.</Typography>
+        </Gh>
         <LoadingBar loadingNextView={true} />
+        <Gh>
+          <Typography>Thank you for your payment.</Typography>
+        </Gh>
+        <div />
       </Gv>
     </Insist>
   )

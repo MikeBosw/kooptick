@@ -21,7 +21,7 @@ import { TermsOfService } from "../pages/terms_of_service"
 import Announce from "./announce/announce"
 import { PrivacyPolicy } from "../pages/privacy"
 import { Routes } from "../lib/route/route"
-import ErrorBoundary from "./error-boundary/error-boundary"
+import ErrorBoundaryClassic from "./error-boundary/error-boundary"
 import { Paywall } from "./kubscription/paywall"
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -265,7 +265,7 @@ const Main: React.FunctionComponent<{
               <Grid item>
                 <Grid container direction={"column"} spacing={0}>
                   <Grid item>
-                    <ErrorBoundary>{children}</ErrorBoundary>
+                    <ErrorBoundaryClassic>{children}</ErrorBoundaryClassic>
                   </Grid>
                 </Grid>
               </Grid>

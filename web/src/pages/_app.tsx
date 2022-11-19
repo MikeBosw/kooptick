@@ -72,7 +72,8 @@ class Kooptick extends React.Component<
     })
     const alerter = createAlerter(
       (alerts) => setState({ alertState: { alerts, alerter } }),
-      () => auth.state.kooptian
+      () => auth.state.kooptian,
+      () => auth.state.ktg
     )
     const loadingGate = new LoadingGate((loadingState) => {
       if (this.unmounting) {
