@@ -104,6 +104,8 @@ services:
       EMAIL_PASSWORD: ${EMAIL_PASSWORD}
       STRIPE_API_KEY: ${STRIPE_API_KEY}
       STRIPE_PUB_KEY: ${STRIPE_PUB_KEY}
+      TELEGRAM_ALERTS_TOKEN: ${TELEGRAM_ALERTS_TOKEN}
+      TELEGRAM_ALERTS_CHAT_ID: ${TELEGRAM_ALERTS_CHAT_ID}
     logging:
       options:
         max-size: "512m"
@@ -149,6 +151,8 @@ services:
     environment:
       ENV: ${ENV}
       APP: FOOPTICK_CHATTY
+      TELEGRAM_ALERTS_TOKEN: ${TELEGRAM_ALERTS_TOKEN}
+      TELEGRAM_ALERTS_CHAT_ID: ${TELEGRAM_ALERTS_CHAT_ID}
     ports:
       - "8181:8181"
     restart: unless-stopped

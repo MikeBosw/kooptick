@@ -152,10 +152,7 @@ public final class Telegram {
           backoff
               .ifFailsDoThrow()
               .throwingInterrupt()
-              .awaitAndTry(
-                  () -> {
-                    return bot().execute(request);
-                  })
+              .awaitAndTry(() -> bot().execute(request))
               .result()
               .orElseThrow();
       events.put(responseAsEvent.transform(response, gson));
