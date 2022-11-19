@@ -140,25 +140,21 @@ public final class Telegram {
   /** Sends the message. Throws an error if something goes wrong. */
   public void send(String message) throws InterruptedException {
     transmit(
-        new SendMessage(chat(), message).parseMode(ParseMode.MarkdownV2),
+        new SendMessage(chat(), message).parseMode(ParseMode.HTML),
         TelegramEvents.GotSendResponse::new);
   }
 
   private <T extends BaseRequest<T, R>, R extends BaseResponse> void transmit(
       T request, Transform<R> responseAsEvent) throws InterruptedException {
     logger.atInfo().log("going to send %s", request.toString());
-    try {
-      R response =
-          backoff
-              .ifFailsDoThrow()
-              .throwingInterrupt()
-              .awaitAndTry(() -> bot().execute(request))
-              .result()
-              .orElseThrow();
-      events.put(responseAsEvent.transform(response, gson));
-    } catch (RuntimeException e) {
-      logger.atSevere().withCause(e).log("Telegram send failed: %s", request);
-    }
+    R response =
+        backoff
+            .ifFailsDoThrow()
+            .throwingInterrupt()
+            .awaitAndTry(() -> bot().execute(request))
+            .result()
+            .orElseThrow();
+    events.put(responseAsEvent.transform(response, gson));
   }
 
   private long chat() {

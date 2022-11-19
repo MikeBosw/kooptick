@@ -419,13 +419,16 @@ This happened %s %s, starting %s. Unix timestamps: %s
       String serviceName =
           toSentenceCase(lowerSnakeToCamel(exampleOrSoleEvent.service().name().toLowerCase()));
       String title = "<b>%s</b> reporting.".formatted(serviceName);
+      String expandableDetail =
+          (!history.isBlank() || !details.isBlank())
+              ? "<span class=\"tg-spoiler\">%s %s</span>"
+                  .formatted(history.strip(), details.strip())
+              : "";
       return """
 %s %s
 
-<span class="tg-spoiler">%s %s</span>
-"""
-          .formatted(title.strip(), prefix.strip(), history.strip(), details.strip())
-          .strip();
+%s
+""".formatted(title.strip(), prefix.strip(), expandableDetail).strip();
     }
   }
 }
