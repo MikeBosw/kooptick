@@ -146,7 +146,7 @@ public final class Telegram {
 
   private <T extends BaseRequest<T, R>, R extends BaseResponse> void transmit(
       T request, Transform<R> responseAsEvent) throws InterruptedException {
-    logger.atInfo().log("going to send", request.toString());
+    logger.atInfo().log("going to send %s", request.toString());
     try {
       R response =
           backoff
