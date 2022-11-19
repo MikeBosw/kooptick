@@ -76,7 +76,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     createKooptianPrefsIfAbsent()
       .catch((e) => {
         console.error(e)
-        alerter.tellKooptian("An error occurred.\nPlease contact mb@kooptick.com.")
+        alerter.tellKooptian("An error occurred.\nPlease contact help@kooptick.com.")
       })
       .finally(() => setInitializedPrefs(false))
   })

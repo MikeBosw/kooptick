@@ -45,7 +45,7 @@ export const useGoToCheckout = (planMaybe?: KubscriptionPlan | null) => {
     }
     setInitiatingCheckout(true)
     updateKubscriptionTier(plan.id).catch((e) => {
-      alerter.tellKooptian("An error occurred. Please try again or contact support@kooptick.com.")
+      alerter.tellKooptian("An error occurred. Please try again or contact help@kooptick.com.")
       const adminMsg = "error updating preferred Kubscription tier"
       alerter.tellAdmin(adminMsg, adminMsg, e)
       setInitiatingCheckout(false)
