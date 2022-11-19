@@ -17,6 +17,7 @@ import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
@@ -24,6 +25,7 @@ import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.payment.StripeEvents;
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
 import com.stripe.model.Subscription;
@@ -50,13 +52,14 @@ final class StripeEventEtlLoop {
   private final BlockingQueue<StripeStateUpdate> inbound = new LinkedBlockingQueue<>();
   private final ConcurrentMap<UUID, Instant> noticed = Maps.newConcurrentMap();
 
-  private final ExecutorService thread;
-  private final ScheduledExecutorService cleanup;
+  private final ExecutorService etlLoop;
+  private final ScheduledExecutorService nanny;
   private final WallClock clock;
   private final RateLimit alertLimit;
   private final AdminAlertSender alerts;
   private final Ktdb ktdb;
   private final StripeHttpApi stripe;
+  private final Env env;
 
   @Inject
   StripeEventEtlLoop(
@@ -66,22 +69,33 @@ final class StripeEventEtlLoop {
       WallClock clock,
       AdminAlertSender alerts,
       Ktdb ktdb,
-      StripeHttpApi stripe) {
-    thread = Threads.newSingleThreadExecutor("stripe-event-etl", shutdown);
-    cleanup = Threads.newSingleThreadScheduledExecutor("stripe-event-etl-cleanup", shutdown);
+      StripeHttpApi stripe,
+      Env env) {
+    etlLoop = Threads.newSingleThreadExecutor("stripe-event-etl", shutdown);
+    nanny = Threads.newSingleThreadScheduledExecutor("stripe-event-etl-nanny", shutdown);
     alertLimit = limits.create(Duration.ofMinutes(1), 10);
     this.alerts = alerts;
     this.clock = clock;
     this.ktdb = ktdb;
     this.stripe = stripe;
+    this.env = env;
     bus.register(this);
   }
 
   public void start() {
-    ktdb.getStripeEventsFrom(clock.rightNow().minus(Duration.ofDays(1))).stream()
-        .filter(e -> e.etlStatus() == StripeEtlStatus.NOTHING_DONE)
-        .forEach(inbound::add);
-    thread.submit(this::runEtlLoop);
+    nanny.scheduleAtFixedRate(
+        this::pollForUnnoticedEvents, 0, env == Env.DEV ? 5 : 30, TimeUnit.SECONDS);
+    etlLoop.submit(this::runEtlLoop);
+  }
+
+  private void pollForUnnoticedEvents() {
+    try {
+      ktdb.getStripeEventsFrom(clock.rightNow().minus(Duration.ofDays(1))).stream()
+          .filter(e -> e.etlStatus() == StripeEtlStatus.NOTHING_DONE)
+          .forEach(inbound::add);
+    } catch (Exception e) {
+      logger.atSevere().withCause(e).log("failed to poll for unnoticed Stripe events");
+    }
   }
 
   private void runEtlLoop() {
@@ -114,11 +128,12 @@ final class StripeEventEtlLoop {
       StripeEventFromDb event = (StripeEventFromDb) update;
       Instant alreadyNoticed = noticed.putIfAbsent(event.id(), clock.rightNow());
       if (alreadyNoticed != null) {
-        logger.atInfo().log("ignoring duplicate Stripe event: %s", event);
+        // this can happen because we have redundant ways of receiving Stripe events, one via the
+        // Hasura webhook and another as an insurance policy via DB polling
         continue;
       }
-      cleanup.schedule(() -> noticed.remove(event.id()), 2, TimeUnit.DAYS);
-      logger.atInfo().log("inbound Stripe event: %s", event);
+      nanny.schedule(() -> noticed.remove(event.id()), 2, TimeUnit.DAYS);
+      logger.atInfo().log("inbound Stripe event %s: %s", event.stripeEventType(), event);
       Optional<Kooptian> kooptian;
       try {
         kooptian = getKooptian(event);
@@ -171,24 +186,29 @@ final class StripeEventEtlLoop {
   }
 
   private void markFailure(StripeEventFromDb event, String comment, Optional<Kooptian> kooptian) {
-    ktdb.updateStripeEvent(
-        StripeEventFromDbBuilder.from(event)
-            .with()
-            .etlStatus(StripeEtlStatus.ERROR)
-            .etlComment(Optional.of(comment))
-            .build());
-    Alerts.builder()
-        .severity(Alert.Severity.ERROR)
-        .affectingMaybe(kooptian)
-        .about(comment)
-        .saying(Json.pretty(event.blob()))
-        .send(alerts);
+    try {
+      ktdb.updateStripeEvent(
+          StripeEventFromDbBuilder.from(event)
+              .with()
+              .etlStatus(StripeEtlStatus.ERROR)
+              .etlComment(Optional.of(comment))
+              .build());
+      Alerts.builder()
+          .severity(Alert.Severity.ERROR)
+          .affectingMaybe(kooptian)
+          .about(comment)
+          .saying(Json.pretty(event.blob()))
+          .send(alerts);
+    } catch (Exception e) {
+      logger.atSevere().log(
+          "failed to report failure, comment=%s, event=%s, kooptian=%s", comment, event, kooptian);
+    }
   }
 
   private void handleEvent(StripeEventFromDb fromDb, Kooptian kooptian) {
     // Here is where we must interpret checkout- and subscription-related events.
     Event event = ApiResource.GSON.fromJson(fromDb.blob().toString(), Event.class);
-    StripeObject object = event.getDataObjectDeserializer().getObject().orElseThrow();
+    StripeObject object = StripeEvents.parse(event).payload();
     switch (object) {
       case Subscription subscription -> onSubscriptionUpdate(Optional.of(subscription), kooptian);
       case Session checkout -> onCheckoutUpsert(checkout, kooptian);

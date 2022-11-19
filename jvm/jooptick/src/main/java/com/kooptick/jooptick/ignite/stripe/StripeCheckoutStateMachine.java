@@ -1,10 +1,8 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -21,8 +19,6 @@ import javax.inject.Singleton;
 /** Ensures that a Checkout session exists in Stripe for Kooptians that need to set up payment. */
 @Singleton
 class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
-  private static final FluentLogger logger = forEnclosingClass();
-
   private final Ktdb ktdb;
   private final WallClock clock;
   private final StripeCheckout stripeCheckout;

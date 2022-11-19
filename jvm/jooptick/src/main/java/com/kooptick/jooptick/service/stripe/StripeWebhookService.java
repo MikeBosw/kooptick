@@ -18,6 +18,7 @@ import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.Threads;
+import com.loopathena.scaffold.payment.StripeEvents;
 import com.stripe.model.Event;
 import com.stripe.model.StripeObject;
 import java.time.Instant;
@@ -70,13 +71,10 @@ public final class StripeWebhookService {
     logger.atInfo().log("ending StripeWebhookService loop due to shutdown");
   }
 
-  /**
-   * Handles a parsed Stripe event and stores it in the database.
-   *
-   * @param event The Stripe event.
-   * @param object The parsed payload of the Stripe event.
-   */
-  public void onStripeEvent(Event event, StripeObject object) {
+  /** Handles a parsed Stripe event and stores it in the database. */
+  public void onStripeEvent(StripeEvents.ParsedEvent wrapper) {
+    Event event = wrapper.event();
+    StripeObject object = wrapper.payload();
     StripeEventExternal eventNormalized;
     try {
       ImmutableJsonElement json = Json.parseImmutable(event.toJson());

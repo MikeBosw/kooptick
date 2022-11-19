@@ -18,6 +18,7 @@ abstract class JooptickKtgEndpoint implements Endpoint {
   private final Class<? extends KtgEvent> requestType;
   private final Deps deps;
 
+  // I know, I know.
   @Singleton
   static final class Deps {
     private final Gson gson;

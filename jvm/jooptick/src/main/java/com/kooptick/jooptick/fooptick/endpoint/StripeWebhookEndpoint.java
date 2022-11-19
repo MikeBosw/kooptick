@@ -9,13 +9,15 @@ import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.auth.key.Keychain;
 import com.kooptick.jooptick.service.stripe.StripeWebhookService;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.http.server.Endpoint;
 import com.loopathena.scaffold.common.http.server.Verb;
 import com.loopathena.scaffold.common.http.server.VerbType;
+import com.loopathena.scaffold.payment.StripeEvents;
+import com.stripe.Stripe;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
-import com.stripe.model.EventDataObjectDeserializer;
 import com.stripe.model.StripeObject;
 import com.stripe.net.Webhook;
 import javax.inject.Inject;
@@ -31,12 +33,19 @@ public final class StripeWebhookEndpoint implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
   private final Keychain keychain;
   private final StripeWebhookService stripeWebhookService;
+  private final AdminAlertSender alerts;
+  private final Env env;
 
   @Inject
   StripeWebhookEndpoint(
-      Keychain keychain, StripeWebhookService stripeWebhookService, AdminAlertSender alerts) {
+      Keychain keychain,
+      StripeWebhookService stripeWebhookService,
+      AdminAlertSender alerts,
+      Env env) {
     this.keychain = keychain;
     this.stripeWebhookService = stripeWebhookService;
+    this.alerts = alerts;
+    this.env = env;
     try {
       keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
     } catch (Keychain.NoSuchKeyException e) {
@@ -85,22 +94,38 @@ public final class StripeWebhookEndpoint implements Endpoint {
       return "";
     }
     // Deserialize the nested object inside the event
-    EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
-    StripeObject object;
-    if (dataObjectDeserializer.getObject().isPresent()) {
-      object = dataObjectDeserializer.getObject().get();
-    } else {
+    StripeEvents.ParsedEvent parsed;
+    try {
+      parsed = StripeEvents.parse(event);
+    } catch (RuntimeException e) {
       // Deserialization failed, probably due to an API version mismatch.
       // Refer to the Javadoc documentation on `EventDataObjectDeserializer` for
       // instructions on how to handle this case, or return an error here.
-      logger.atSevere().log("unable to parse Stripe webhook event: %s", payload);
+      Alerts.builder()
+          .severity(Alert.Severity.ERROR)
+          .affectingSomeone()
+          .about("unable to parse Stripe webhook event")
+          .saying("JSON:\n%s".formatted(payload))
+          .send(alerts);
       response.status(500);
       return "";
+    }
+    // dev is unstable, they do weird stuff, including sending events with *old* API versions
+    if (parsed.serializationError() && env != Env.DEV) {
+      Alerts.builder()
+          .severity(Alert.Severity.WARNING)
+          .affectingSomeone()
+          .about("Stripe dependency in Jooptick may be out of date")
+          .saying(
+              ("Encountered a deserialization problem usually associated with an API version"
+                      + " mismatch. Received Stripe event with API version %s, we are on %s.")
+                  .formatted(event.getApiVersion(), Stripe.API_VERSION))
+          .send(alerts);
     }
     // Handle the event. See https://stripe.com/docs/webhooks/signatures and
     // https://stripe.com/docs/billing/subscriptions/build-subscriptions?ui=elements#change-price
     try {
-      stripeWebhookService.onStripeEvent(event, object);
+      stripeWebhookService.onStripeEvent(parsed);
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("failed to handle Stripe event properly: %s", event);
       response.status(500);

@@ -109,6 +109,7 @@ public final class AdminAlertSender
 
   @Override
   public void send(Alert<Kooptian> alert) {
+    checkState(admin.get() != null, "must first call init, not sending alert %s", alert);
     boolean enqueued = alerts.offerFirst(alert);
     if (enqueued) {
       logger.atSevere().log("enqueued alert: %s", alert);

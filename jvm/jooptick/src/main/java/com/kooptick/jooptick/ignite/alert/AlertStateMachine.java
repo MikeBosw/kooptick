@@ -158,7 +158,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
     for (SummaryText text : summaryTexts) {
       try {
         logger.atInfo().log("sending Telegram msg summarizing %s alerts", text.observationCount);
-        telegram.send(text.toTextFormat());
+        telegram.send(text.topic(), text.toTextFormat());
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         break;
