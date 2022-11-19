@@ -162,6 +162,8 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         break;
+      } catch (RuntimeException e) {
+        logger.atSevere().withCause(e).log("failed to send alert: %s", text);
       }
     }
   }
