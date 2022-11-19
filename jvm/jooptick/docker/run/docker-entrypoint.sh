@@ -21,7 +21,9 @@ export DB_PASS
 
 if [ "${ENV:-}" = "dev" ] ; then
   if [ "${IGNITE:-false}" = "true" ]; then
-    java --enable-preview -jar /usr/src/app/jooptick.jar \
+    java --enable-preview \
+      -cp /usr/src/app/jooptick.jar \
+      com.kooptick.jooptick.Jooptick \
       --db_host="${DB_HOST}" \
       --env=DEV \
       --ignite=true \
@@ -30,7 +32,9 @@ if [ "${ENV:-}" = "dev" ] ; then
        "$@" &
      child=$!
   else
-    java --enable-preview -jar /usr/src/app/jooptick.jar \
+    java --enable-preview \
+      -cp /usr/src/app/jooptick.jar \
+      com.kooptick.jooptick.Jooptick \
       --db_host="${DB_HOST}" \
       --env=DEV \
       --hostfully_recording_dir=/usr/src/app/cache/hostfully \
@@ -43,7 +47,10 @@ if [ "${ENV:-}" = "dev" ] ; then
     child=$!
   fi
 else
-  java --enable-preview -jar /usr/src/app/jooptick.jar \
+  java \
+    --enable-preview \
+    -cp /usr/src/app/jooptick.jar \
+    com.kooptick.jooptick.Jooptick \
     --db_host="${DB_HOST}" \
     --ignite="${IGNITE:-false}" \
     --jooptick_url='https://jooptick-gcr-6ttnw25r3q-uc.a.run.app/api/v1/' \

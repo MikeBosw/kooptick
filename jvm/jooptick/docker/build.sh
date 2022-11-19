@@ -51,9 +51,7 @@ docker_compose exec -T "${APP}" "$@"
 
 if [ -f "${HERE}/build/app/target/jooptick.jar" ]; then
   cp "${HERE}/build/app/target/jooptick.jar" "${HERE}/run/" || echo ""
-fi
-if [ -f "${HERE}/build/app/target/fooptick.jar" ]; then
-  cp "${HERE}/build/app/target/fooptick.jar" "${HERE}/run-fooptick/" || echo ""
+  cp "${HERE}/build/app/target/jooptick.jar" "${HERE}/run-fooptick/" || echo ""
 fi
 
 set +eux
