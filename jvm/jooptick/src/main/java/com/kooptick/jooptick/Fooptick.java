@@ -16,12 +16,12 @@ import javax.inject.Inject;
  * rather than adding yet another type of infrastructure to our stack.
  *
  * <p>But as it turns out, we definitely need to have an actual serverless function: the vendor
- * import itself. As such, we probably want Fooptick to go away. Whatever functionality it provides
- * can be merged into JooptickIgnite. The PDF download can be accomplished by using a Hasura
- * mutation to make the JooptickIgnite process aware of a PDF job to be run, precipitating the
- * generation of a PDF made available at a particular URL using whatever the GCP equivalent is of
- * S3. This process can be handled either directly by JooptickIgnite or indirectly by having
- * JooptickIgnite launch some PDF-creating cloud function.
+ * import itself. As such, we probably want any direct communication between the frontend and
+ * Fooptick to go away. Whatever functionality it provides can be merged into JooptickIgnite. The
+ * PDF download can be accomplished by using a Hasura mutation to make the JooptickIgnite process
+ * aware of a PDF job to be run, precipitating the generation of a PDF made available at a
+ * particular URL using a GCP bucket. This process can be handled either directly by JooptickIgnite
+ * or indirectly by having JooptickIgnite launch some PDF-creating cloud function.
  *
  * <p>The benefit of eliminating Fooptick is that, apart from the load balancer, only Hasura then
  * speaks directly with the UI. (1) Hasura already handles authorization. (2) Scaling Hasura can
@@ -29,8 +29,8 @@ import javax.inject.Inject;
  *
  * <p>HOWEVER
  *
- * <p>Thanks to Stripe requiring webhooks, we do need something like Fooptick after all, that is, an
- * endpoint open to the internet.
+ * <p>Thanks to Stripe requiring webhooks, we do need an endpoint open to the internet, so Fooptick
+ * still needs to exist even when direct communication with the frontend has been eliminated.
  */
 public final class Fooptick extends ServerMain {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
