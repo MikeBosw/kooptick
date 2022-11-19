@@ -21,7 +21,9 @@ import com.loopathena.scaffold.common.thread.Threads;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.request.ParseMode;
+import com.pengrad.telegrambot.request.BaseRequest;
 import com.pengrad.telegrambot.request.SendMessage;
+import com.pengrad.telegrambot.response.BaseResponse;
 import com.pengrad.telegrambot.response.SendResponse;
 import java.io.IOException;
 import java.time.Duration;
@@ -136,15 +138,29 @@ public final class Telegram {
 
   /** Sends the message. Throws an error if something goes wrong. */
   public void send(String message) throws InterruptedException {
+    transmit(
+        new SendMessage(chat(), message).parseMode(ParseMode.MarkdownV2),
+        TelegramEvents.GotSendResponse::new);
+  }
+
+  private <T extends BaseRequest<T, R>, R extends BaseResponse> void transmit(
+      T request, Transform<R> responseAsEvent) throws InterruptedException {
     TelegramBot bot = bot();
-    SendMessage request = new SendMessage(chat(), message);
     try {
-      backoff
-          .ifFailsDoThrow()
-          .throwingInterrupt()
-          .awaitAndTry(() -> bot.execute(request.parseMode(ParseMode.MarkdownV2)))
-          .result()
-          .orElseThrow();
+      R response =
+          backoff
+              .ifFailsDoThrow()
+              .throwingInterrupt()
+              .awaitAndTry(
+                  () -> {
+                    logger.atInfo().log("before sending %s", request.toString());
+                    R result = bot.execute(request);
+                    logger.atInfo().log("after sending %s", request.toString());
+                    return result;
+                  })
+              .result()
+              .orElseThrow();
+      events.put(responseAsEvent.transform(response, gson));
     } catch (RuntimeException e) {
       logger.atSevere().withCause(e).log("Telegram send failed: %s", request);
     }
@@ -157,5 +173,13 @@ public final class Telegram {
   private TelegramBot bot() {
     checkState(bot != null, "missing %s and/or %s in env", TOKEN.name(), CHAT.name());
     return bot;
+  }
+
+  private interface Command<T extends BaseRequest<T, R>, R extends BaseResponse> {
+    R execute(T command);
+  }
+
+  private interface Transform<T extends BaseResponse> {
+    TelegramEvent transform(T blob, Gson gson);
   }
 }
