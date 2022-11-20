@@ -13,6 +13,7 @@ import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Ordering;
 import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
+import com.google.common.html.HtmlEscapers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -38,7 +39,9 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -49,6 +52,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
 import org.flagz.Flagz;
+import org.jetbrains.annotations.NotNull;
 
 @Singleton
 final class AlertStateMachine implements StateMachine<Event.Ref> {
@@ -393,16 +397,17 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
       String prefixSuffixSuffix =
           exampleOrSoleEvent.severity().isBenign() ? "(%s)".formatted(firstObserved) : null;
       String prefix =
-          Joiner.on(" ")
-              .skipNulls()
-              .join(
-                  Joiner.on(" - ")
-                          .skipNulls()
-                          .join(
-                              Strings.emptyToNull(prePrefix),
-                              prePrefix.isBlank() ? toSentenceCase(topic) : topic)
-                      + prefixSuffix,
-                  prefixSuffixSuffix);
+          escape(
+              Joiner.on(" ")
+                  .skipNulls()
+                  .join(
+                      Joiner.on(" - ")
+                              .skipNulls()
+                              .join(
+                                  Strings.emptyToNull(prePrefix),
+                                  prePrefix.isBlank() ? toSentenceCase(topic) : topic)
+                          + prefixSuffix,
+                      prefixSuffixSuffix));
       String detailsHeader =
           (observationCount > 1 && !prettyDetailJson.isBlank()) ? "Details (example):" : null;
       String details = Joiner.on("\n").skipNulls().join(detailsHeader, prettyDetailJson);
@@ -418,17 +423,34 @@ This happened %s %s, starting %s. Unix timestamps: %s
                   .formatted(observationCount, timeWord, firstObserved, timestamps);
       String serviceName =
           toSentenceCase(lowerSnakeToCamel(exampleOrSoleEvent.service().name().toLowerCase()));
-      String title = "<b>%s</b> reporting.".formatted(serviceName);
+      String title = "<b>%s</b> reporting.".formatted(escape(serviceName)).strip();
       String expandableDetail =
           (!history.isBlank() || !details.isBlank())
               ? "<span class=\"tg-spoiler\">%s %s</span>"
-                  .formatted(history.strip(), details.strip())
+                  .formatted(
+                      escape(history.strip()),
+                      escape(
+                          details
+                              .strip()
+                              .substring(
+                                  0,
+                                  Math.min(
+                                      3950
+                                          - escape(title.strip()).length()
+                                          - escape(prefix.strip()).length()
+                                          - escape(history).strip().length(),
+                                      details.length()))))
               : "";
       return """
 %s %s
 
 %s
 """.formatted(title.strip(), prefix.strip(), expandableDetail).strip();
+    }
+
+    @NotNull
+    private static String escape(String string) {
+      return HtmlEscapers.htmlEscaper().escape(string.strip());
     }
   }
 }
