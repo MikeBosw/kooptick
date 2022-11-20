@@ -7,3 +7,5 @@ export const Env: { readonly browser: boolean } = {
 export const isMobile = (): boolean => {
   return !!(navigator.userAgent.match(/Android/i) || navigator.userAgent.match(/iPhone/i))
 }
+
+export const browser = typeof window === "undefined"

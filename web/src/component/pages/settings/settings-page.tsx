@@ -5,6 +5,8 @@ import { IntegrationVerifyView } from "../../integration/integration-verify-view
 import Gv from "../../grid/gv"
 import BrandingView from "./branding-view"
 import { SubscriptionView } from "./subscription-view"
+import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
+import DevToolsView from "./dev-tools-view"
 
 const SettingsPage: React.FunctionComponent = () => {
   return (
@@ -17,6 +19,8 @@ const SettingsPage: React.FunctionComponent = () => {
         <IntegrationAccountingView firstTime={false} />
         <span />
         <IntegrationVerifyView asSettings />
+        {AUTH0_BYPASS && <span />}
+        {AUTH0_BYPASS && <DevToolsView />}
       </Gv>
     </Layout>
   )

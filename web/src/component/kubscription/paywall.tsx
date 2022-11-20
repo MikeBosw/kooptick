@@ -34,7 +34,7 @@ import { isWithinTourPeriod } from "../../lib/kubscription/kubscription"
 import { useGoToCheckout } from "./go-to-checkout"
 import { LoadingBar } from "../loading/loading-bar"
 import { useRouter } from "next/router"
-import { useKooptian } from "../../lib/auth/auth-context"
+import { useAuth, useKooptian } from "../../lib/auth/auth-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -479,7 +479,7 @@ export const Paywall: React.FunctionComponent = () => {
   const { data: kubscription } = kubscriptionMaybe
   const { data: plans } = useKubscriptionPlans()
   const { data: prefs } = useKooptianPrefs()
-  const kooptian = useKooptian()
+  const { kooptian } = useAuth()
   const router = useRouter()
 
   if (kooptian?.username === "info@booknola.com") return <span /> // disable until ready

@@ -4,7 +4,7 @@ import {
   InsertKooptianAlertMutation,
   InsertKooptianAlertMutationVariables,
 } from "../../generated/graphql"
-import { useKooptian } from "../auth/auth-context"
+import { useAuth } from "../auth/auth-context"
 import { Alert } from "../alerts/alerts"
 import { KtgClient } from "../ktg/ktg"
 import Kooptian from "../../entity/kooptian"
@@ -20,7 +20,7 @@ export const INSERT_KOOPTIAN_ALERT = gql`
 export const useSendError = ():
   | ((error: Error, errorInfo: ErrorInfo) => Promise<void>)
   | undefined => {
-  const kooptian = useKooptian()
+  const { kooptian } = useAuth()
   const [update] = useMutation<InsertKooptianAlertMutation, InsertKooptianAlertMutationVariables>(
     INSERT_KOOPTIAN_ALERT
   )

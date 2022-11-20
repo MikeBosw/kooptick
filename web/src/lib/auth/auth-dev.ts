@@ -1,4 +1,4 @@
-import { IS_DEV } from "../env/env"
+import { Env, IS_DEV } from "../env/env"
 
 const ALLOW_AUTH0_BYPASS = IS_DEV ? process.env.NEXT_PUBLIC_AUTH0_BYPASS === "true" : false
 const HASURA_ADMIN_SECRET = `${IS_DEV ? process.env.NEXT_PUBLIC_HASURA_ADMIN_SECRET : ""}`
@@ -27,7 +27,7 @@ const getAuth0BypassFromEnv = (): Auth0Bypass | undefined => {
 const AUTH0_BYPASS_FROM_ENV = getAuth0BypassFromEnv()
 
 const getAuth0BypassFromStorage = (): Auth0Bypass | undefined => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return undefined
   }
   const asString = window.localStorage.getItem("AUTH0_BYPASS")
