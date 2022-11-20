@@ -153,12 +153,16 @@ public final class Telegram {
 
   /** Sends the message. Throws an error if something goes wrong. */
   public void send(String topic, String message) throws InterruptedException {
+    if (message.length() > 4000) {
+      logger.atWarning().log("message is too long, will truncate: %s", message);
+    }
     if (isTooSoon(topic)) {
       logger.atInfo().log("dropping message b/c sent on same topic too recently, topic=%s", topic);
       return;
     }
     transmit(
-        new SendMessage(chat(), message).parseMode(ParseMode.HTML),
+        new SendMessage(chat(), message.substring(0, Math.min(message.length(), 4000)))
+            .parseMode(ParseMode.HTML),
         TelegramEvents.GotSendResponse::new);
     whenLastSentByKey.put(topic, clock.rightNow());
   }
