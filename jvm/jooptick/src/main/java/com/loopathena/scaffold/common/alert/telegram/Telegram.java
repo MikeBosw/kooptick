@@ -32,10 +32,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Queue;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -117,7 +114,10 @@ public final class Telegram {
             updates -> {
               updates.forEach(update -> events.add(new TelegramEvents.GotUpdate(update, gson)));
               return UpdatesListener.CONFIRMED_UPDATES_ALL;
-            });
+            },
+            exception ->
+                logger.atSevere().atMostEvery(5, TimeUnit.MINUTES).withCause(exception).log(
+                    "cannot receive updates"));
     publisher.submit(this::publishEventsForever);
   }
 
