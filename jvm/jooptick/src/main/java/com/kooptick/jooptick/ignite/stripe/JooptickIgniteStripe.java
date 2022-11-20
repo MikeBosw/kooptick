@@ -12,12 +12,16 @@ import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
 
 /**
  * Launcher for Stripe-related work that for security reasons can't be initiated by the front-end.
@@ -25,6 +29,10 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteStripe {
   private static final FluentLogger logger = forEnclosingClass();
+
+  @FlagInfo(name = "no_stripe", help = "disables Stripe functionality if in dev")
+  private static final Flag<Boolean> NO_STRIPE = Flagz.valueOf(false);
+
   private final Keychain keychain;
   private final StateMachineLoop<Kooptian> customerLoop;
   private final StateMachineLoop<Kooptian> checkoutLoop;
@@ -32,6 +40,7 @@ public final class JooptickIgniteStripe {
   private final StateMachineLoop<Kooptian> stateImpLoop;
   private final StripeEventEtlLoop eventEtl;
   private final StripeHttpApi stripe;
+  private final Env env;
 
   @Inject
   JooptickIgniteStripe(
@@ -42,7 +51,9 @@ public final class JooptickIgniteStripe {
       StripeCustomerStateMachine customerMachine,
       StripeCheckoutStateMachine checkoutMachine,
       StripeUsageTattlerStateMachine usageMachine,
-      StripeSubscriptionImportingStateMachine stateImpMachine) {
+      StripeSubscriptionImportingStateMachine stateImpMachine,
+      Env env) {
+    this.env = env;
     customerLoop = loops.create("stripe-customer-creation", customerMachine);
     checkoutLoop = loops.create("stripe-checkout-session-creation", checkoutMachine);
     quantityLoop = loops.create("stripe-usage-reporting", usageMachine);
@@ -68,6 +79,10 @@ public final class JooptickIgniteStripe {
   }
 
   public void start() {
+    if (env == Env.DEV && NO_STRIPE.get()) {
+      logger.atInfo().log("running with Stripe disabled");
+      return;
+    }
     keychain.getKey(KeyUsage.STRIPE_API);
     stripe.setUpStuffInStripe();
     customerLoop.start();
