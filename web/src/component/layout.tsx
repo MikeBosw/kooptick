@@ -23,6 +23,7 @@ import { PrivacyPolicy } from "../pages/privacy"
 import { Routes } from "../lib/route/route"
 import ErrorBoundaryClassic from "./error-boundary/error-boundary"
 import { Paywall } from "./kubscription/paywall"
+import DevTools from "./dev-tools/dev-tools"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -188,6 +189,7 @@ const Main: React.FunctionComponent<{
     <div className={stylez.container}>
       <span>
         <Paywall />
+        <DevTools />
       </span>
       <span>
         <Announce
