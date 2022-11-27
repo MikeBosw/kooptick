@@ -250,7 +250,7 @@ const NoDecisionYet: ComponentWithSituation = ({
           </Fade>
           <Fade in={showTip2} timeout={2000}>
             <FormHelperText>
-              There is no cancellation fee and you can always change or cancel your plan.
+              Fear not. You can cancel your plan for free before the trial ends.
             </FormHelperText>
           </Fade>
         </Gv>

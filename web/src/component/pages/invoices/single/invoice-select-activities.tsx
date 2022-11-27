@@ -31,6 +31,8 @@ import { useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import Arrays from "../../../../lib/arrays"
 import { Autocomplete } from "@material-ui/lab"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import moment from "moment"
 
 Arrays.extend()
 
@@ -71,6 +73,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const updateInvoice = useUpdateInvoice()
   const [creatingActivity, setCreatingActivity] = useState(false)
   const [realtySelection, setRealtySelection] = useState<Realty>()
+  const { alerter } = useAlerts()
   useEffect(() => {
     if (show) {
       if (!needsReset) {
@@ -130,6 +133,27 @@ const InvoiceSelectActivities: React.FunctionComponent<{
     }
     const doAdd = async () => {
       const base = await getOrCreateBase()
+      if (activity.name.toLowerCase().match(/check-in|cancellation|cancelation/)) {
+        try {
+          const details = {
+            when: activity.happenedTs,
+            whenStr: `${moment(activity.happenedTs)}`,
+            activity: activity.invoiceActivityId,
+            invoice: invoice.id,
+            client: invoice.client.id,
+            clientName: invoice.client.name,
+            realty: activity.realty.id,
+            realtyName: activity.realty.name,
+          }
+          alerter.tellAdmin(
+            `${kooptian.username} manually added booking or cancellation for ` +
+              `${invoice.client.name}`,
+            JSON.stringify(details)
+          )
+        } catch (ignored) {
+          console.error("could not report manual addition of booking info")
+        }
+      }
       await updateInvoice(invoice, {
         ...invoice,
         activities: invoice.activities.concat([
