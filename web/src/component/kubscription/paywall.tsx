@@ -475,15 +475,19 @@ const PaywallHydrated: React.FunctionComponent<{
 }
 
 export const Paywall: React.FunctionComponent = () => {
+  const { kooptian } = useAuth()
   const kubscriptionMaybe = useKubscription()
   const { data: kubscription } = kubscriptionMaybe
   const { data: plans } = useKubscriptionPlans()
   const { data: prefs } = useKooptianPrefs()
-  const { kooptian } = useAuth()
   const router = useRouter()
 
-  if (kooptian?.username === "info@booknola.com") return <span /> // disable until ready
-
+  if (!kooptian) {
+    return <span />
+  }
+  if (kooptian?.username === "info@booknola.com") {
+    return <span /> // disable until ready
+  }
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {

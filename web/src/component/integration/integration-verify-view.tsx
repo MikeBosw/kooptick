@@ -82,8 +82,8 @@ export const IntegrationVerifyView: React.FunctionComponent<{ asSettings?: boole
             {numMissing && (
               <Gh>
                 <Typography>
-                  {`To change this, you'll need to update ${
-                    numMissing === 1 ? "it" : "them"
+                  {`You can update ${
+                    numMissing === 1 ? "this property" : "these properties"
                   } in Hostfully.`}
                 </Typography>
               </Gh>

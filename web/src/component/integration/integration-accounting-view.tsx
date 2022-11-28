@@ -229,7 +229,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           <Gv spacious>
             <span />
             <Gh>
-              <FormHelperText>
+              <FormHelperText error>
                 {"You probably do not need to change these formulas."}
               </FormHelperText>
             </Gh>
