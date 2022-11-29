@@ -428,7 +428,7 @@ This happened %s %s, starting %s. Unix timestamps: %s
                   ? affected.get(0)
                   : "%s Kooptians affected".formatted(affected.size());
       String titleSuffix = affectingInfix == null ? null : "(%s)".formatted(affectingInfix);
-      String title = Joiner.on(" ").skipNulls().join(titlePrefix, titleSuffix);
+      String title = Joiner.on(" ").skipNulls().join(titlePrefix, titleSuffix) + ":";
       String expandableDetail =
           (!history.isBlank() || !details.isBlank())
               ? "<span class=\"tg-spoiler\">%s %s</span>"
