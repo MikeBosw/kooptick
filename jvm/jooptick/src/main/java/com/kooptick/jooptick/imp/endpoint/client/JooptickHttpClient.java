@@ -15,6 +15,9 @@ import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.http.server.Endpoint;
+import com.loopathena.scaffold.common.thread.Backoff;
+import com.loopathena.scaffold.common.thread.Backoffs;
+import com.loopathena.scaffold.common.thread.Retries;
 import com.loopathena.scaffold.endpoint.echo.EchoHttp;
 import com.loopathena.scaffold.entity.Echo;
 import java.io.IOException;
@@ -42,12 +45,14 @@ public final class JooptickHttpClient {
 
   private record Response(String body, int status) {}
 
+  private final Backoff backoff;
   private final HttpClient http;
   private final GcpAuth auth;
   private final Gson gson;
 
   @Inject
-  JooptickHttpClient(HttpClient http, GcpAuth auth, Gson gson) {
+  JooptickHttpClient(Backoffs backoffs, HttpClient http, GcpAuth auth, Gson gson) {
+    this.backoff = backoffs.quadratic(logger);
     this.http = http;
     this.auth = auth;
     this.gson = gson;
@@ -97,7 +102,25 @@ public final class JooptickHttpClient {
               .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(content)))
               .build();
       logger.atFine().log("sending request: %s", httpRequest);
-      response = http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+      response =
+          backoff
+              .ifFailsDoThrow()
+              .throwingInterrupt()
+              .awaitAndTry(
+                  Retries.of(5),
+                  () -> {
+                    try {
+                      return http.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+                    } catch (IOException e) {
+                      throw new RuntimeException(e);
+                    }
+                  })
+              .result()
+              .orElseThrow(
+                  () ->
+                      new IllegalStateException(
+                          "an error should've been thrown earlier preventing us from ever reaching"
+                              + " this code, but somehow wasn't"));
     } catch (ConnectException e) {
       throw e;
     } catch (IOException | InterruptedException e) {

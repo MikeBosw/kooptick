@@ -201,16 +201,14 @@ public final class HostfullyImpStepper implements ImpStepper {
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(
-              task, p -> p.leads().isEmpty() && p.isActive(), this::initLeads, "get leads");
+          getPropertyTasklets(task, p -> p.leads().isEmpty(), this::initLeads, "get leads");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(
-              task, p -> p.orders().isEmpty() && p.isActive(), this::initOrders, "get orders");
+          getPropertyTasklets(task, p -> p.orders().isEmpty(), this::initOrders, "get orders");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }
@@ -265,6 +263,12 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initOrders(ImpTask task, HostfullyProperty propertyWithoutOrders)
       throws InterruptedException {
+    if (propertyWithoutOrders.isActive()) {
+      logger.atFine().log(
+          "pretending inactive Hostfully property has 0 orders for %s, property %s",
+          task.request(), propertyWithoutOrders);
+      return t -> stateWithPropertyUpdated(t, propertyWithoutOrders.withOrders(ImmutableList.of()));
+    }
     logger.atFine().log(
         "initializing Hostfully property orders for %s, property %s",
         task.request(), propertyWithoutOrders);
@@ -274,6 +278,12 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initLeads(ImpTask task, HostfullyProperty propertyWithoutLeads)
       throws InterruptedException {
+    if (!propertyWithoutLeads.isActive()) {
+      logger.atFine().log(
+          "pretending inactive Hostfully property has 0 orders for %s, property %s",
+          task.request(), propertyWithoutLeads);
+      return t -> stateWithPropertyUpdated(t, propertyWithoutLeads.withLeads(ImmutableList.of()));
+    }
     logger.atFine().log(
         "initializing Hostfully property leads for %s, property %s",
         task.request(), propertyWithoutLeads);

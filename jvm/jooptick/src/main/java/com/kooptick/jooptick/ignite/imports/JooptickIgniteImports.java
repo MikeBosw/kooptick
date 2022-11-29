@@ -189,7 +189,7 @@ public final class JooptickIgniteImports {
                 a.state().whenAckedByIgnite().isEmpty()
                     || (a.state()
                             .deadline()
-                            .map(d -> clock.rightNow().isAfter(d.plusSeconds(1)))
+                            .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
                             .orElseThrow()
                         && a.state().whenEnded().isEmpty()))
         .forEach(
