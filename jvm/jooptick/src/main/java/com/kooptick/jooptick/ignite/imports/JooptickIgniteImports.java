@@ -251,13 +251,13 @@ public final class JooptickIgniteImports {
                         .state()
                         .deadline()
                         .map(
-                            d ->
+                            deadline ->
                                 clock
                                     .rightNow()
                                     .isAfter(
                                         attempt.request().origin().isIgnite()
-                                            ? d.plusSeconds(1)
-                                            : d.plusSeconds(120)))
+                                            ? deadline.plus(Duration.ofSeconds(1))
+                                            : deadline.plus(Duration.ofMinutes(30))))
                         .orElse(false))
             .map(ImpAttempt::request)
             .collect(toImmutableSet());
