@@ -580,6 +580,7 @@
           - severity
           - topic
           - when_observed
+          - worth_mentioning_even_if_benign
   select_permissions:
     - role: kooptian
       permission:
