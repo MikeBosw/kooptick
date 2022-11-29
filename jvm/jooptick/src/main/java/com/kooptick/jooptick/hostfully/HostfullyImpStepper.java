@@ -263,7 +263,7 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initOrders(ImpTask task, HostfullyProperty propertyWithoutOrders)
       throws InterruptedException {
-    if (propertyWithoutOrders.isActive()) {
+    if (!propertyWithoutOrders.isActive()) {
       logger.atFine().log(
           "pretending inactive Hostfully property has 0 orders for %s, property %s",
           task.request(), propertyWithoutOrders);
