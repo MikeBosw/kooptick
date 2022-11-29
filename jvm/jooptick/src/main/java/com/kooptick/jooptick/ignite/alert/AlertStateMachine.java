@@ -439,7 +439,7 @@ This happened %s %s, starting %s. Unix timestamps: %s
                               .substring(
                                   0,
                                   Math.min(
-                                      3950
+                                      3900
                                           - escape(title.strip()).length()
                                           - escape(prefix.strip()).length()
                                           - escape(history).strip().length(),
