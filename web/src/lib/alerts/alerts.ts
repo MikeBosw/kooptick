@@ -4,6 +4,7 @@ import { KtgClient } from "../ktg/ktg"
 import { useSendToAdmin } from "../data/alert-ops"
 
 export type Alert = {
+  readonly topic?: string
   readonly message: string
   readonly timestamp: number
   readonly severity: Severity
@@ -65,6 +66,7 @@ export class Alerter {
     }
     const timestamp = new Date().getTime()
     const alert: Alert = {
+      topic: key,
       message,
       severity,
       timestamp,

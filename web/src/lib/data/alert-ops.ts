@@ -49,13 +49,23 @@ export const useSendToAdmin = (
   ktg: KtgClient
 ): ((alert: Alert, error?: Error) => Promise<void>) => {
   return async (alert: Alert, error?: Error): Promise<void> => {
+    let detail
+    if (alert.topic && !alert.message && !error) {
+      detail = ""
+    } else if (alert.message && !alert.topic && !error) {
+      detail = ""
+    } else if (alert.topic) {
+      detail = { message: alert.message, error }
+    } else {
+      detail = { error }
+    }
     await ktg.mutate<InsertKooptianAlertMutation, InsertKooptianAlertMutationVariables>({
       mutation: INSERT_KOOPTIAN_ALERT,
       variables: {
         alert: {
           kooptian_id: kooptian.id,
-          topic: alert.message,
-          detail: { error },
+          topic: alert.topic || alert.message,
+          detail,
           severity: alert.severity === "error" ? 3 : 0,
           when_observed: new Date().toISOString(),
           worth_mentioning_even_if_benign: true,
