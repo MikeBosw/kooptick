@@ -1,7 +1,7 @@
 import Kooptian from "../../entity/kooptian"
 import JsonSafe from "../json-safe"
 import { KtgClient } from "../ktg/ktg"
-import { useSendAlert } from "../data/alert-ops"
+import { useSendToAdmin } from "../data/alert-ops"
 
 export type Alert = {
   readonly message: string
@@ -70,7 +70,7 @@ export class Alerter {
       timestamp,
     }
     this.adminAlertById.set(key, alert)
-    useSendAlert(kooptian, ktg)(alert, error).catch((e) => {
+    useSendToAdmin(kooptian, ktg)(alert, error).catch((e) => {
       console.error("could not send alert", alert, "due to error:", e)
       this.adminAlertById.delete(key)
     })

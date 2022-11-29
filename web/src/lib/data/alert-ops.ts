@@ -44,7 +44,7 @@ export const useSendError = ():
   }
 }
 
-export const useSendAlert = (
+export const useSendToAdmin = (
   kooptian: Kooptian,
   ktg: KtgClient
 ): ((alert: Alert, error?: Error) => Promise<void>) => {
@@ -58,6 +58,7 @@ export const useSendAlert = (
           detail: { error },
           severity: alert.severity === "error" ? 3 : 0,
           when_observed: new Date().toISOString(),
+          worth_mentioning_even_if_benign: true,
         },
       },
     })
