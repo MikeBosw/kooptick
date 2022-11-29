@@ -1133,6 +1133,8 @@ export const useCreateInvoiceBatch = (): ((
           name: invoice.name,
           invoice_valuation_id: valuation.id,
           default_booking_valuation_id: defaultBookingValuation.id,
+          intended_start_of_bookings: invoice.intendedStartOfBookings?.toISOString(),
+          intended_end_of_bookings: invoice.intendedEndOfBookings?.toISOString(),
           invoice_bookings: {
             data: invoice.bookings.map((booking) => {
               return {
