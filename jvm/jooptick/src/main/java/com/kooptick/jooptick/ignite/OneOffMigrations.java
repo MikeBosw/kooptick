@@ -1,101 +1,101 @@
 package com.kooptick.jooptick.ignite;
 
-import static com.google.api.client.util.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
-import com.google.gson.Gson;
-import com.google.inject.Guice;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
-import com.loopathena.scaffold.common.json.LegacyJsonModule;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.init.Init;
+import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 
+@SuppressWarnings("SameParameterValue")
 @Singleton
 final class OneOffMigrations {
+  public static final String MIGRATION_MISSING_REVENUE_CENTS = "weirdly_missing_revenue_cents";
   private static final FluentLogger logger = forEnclosingClass();
-  public static final String MIGRATION_GSON_OPTIONAL_ADAPTER = "gson_optional_adapter";
-
   private final Jdbi jdbi;
-  private final Gson gson;
 
   @Inject
-  OneOffMigrations(Jdbi jdbi, Gson gson) {
+  OneOffMigrations(Jdbi jdbi) {
     this.jdbi = jdbi;
-    this.gson = gson;
   }
-
-  record VendorBlob(String json, String vendorKey) {}
 
   public void run() {
-    migrateGsonAdapterForOptionalValues();
+    insertTheRevenueCentsWeirdlyMissing();
   }
 
-  private void migrateGsonAdapterForOptionalValues() {
-    if (jdbi.withHandle(
-        h ->
-            h.createQuery(
-                        """
-SELECT COUNT(*) FROM one_time_migration WHERE migration_name = :migration
-""")
-                    .bind("migration", MIGRATION_GSON_OPTIONAL_ADAPTER)
-                    .mapTo(Long.class)
-                    .findOne()
-                    .orElseThrow()
-                >= 1)) {
-      return;
-    }
-    logger.atInfo().log("begin one-time migration: %s", MIGRATION_GSON_OPTIONAL_ADAPTER);
-    ImmutableList<VendorBlob> blobs =
-        jdbi.withHandle(
-            h ->
-                h.createQuery(
-                        "SELECT vendor_key, blob::text "
-                            + "AS blob "
-                            + "FROM vendor_import_state "
-                            + "WHERE blob IS"
-                            + " NOT NULL")
-                    .map(
-                        r ->
-                            new VendorBlob(
-                                r.getColumn("blob", String.class),
-                                r.getColumn("vendor_key", String.class)))
-                    .collect(toImmutableList()));
-    Gson gsonLegacy = Guice.createInjector(new LegacyJsonModule()).getInstance(Gson.class);
+  private void insertTheRevenueCentsWeirdlyMissing() {
+    record BookingIdRevenue(UUID id, long revenue) {}
     jdbi.useHandle(
         h ->
             h.useTransaction(
                 t -> {
-                  for (VendorBlob blobAndId : blobs) {
-                    HostfullyImpBlob blob =
-                        gsonLegacy.fromJson(blobAndId.json, HostfullyImpBlob.class);
-                    String newJson = gson.toJson(blob);
-                    HostfullyImpBlob blobAnew = gson.fromJson(newJson, HostfullyImpBlob.class);
-                    checkState(
-                        blobAnew.equals(blob),
-                        "migration assert failed: blob parsed via legacy gson != blob parsed via"
-                            + " new gson");
-                    t.createUpdate(
-                            """
-UPDATE vendor_import_state SET blob = :json::jsonb WHERE vendor_key = :vendor_key
-""")
-                        .bind("json", newJson)
-                        .bind("vendor_key", blobAndId.vendorKey)
-                        .execute();
+                  if (isMigrationDone(t, MIGRATION_MISSING_REVENUE_CENTS)) {
+                    return;
                   }
-                  t.createUpdate(
-                          """
+                  logger.atInfo().log("running migration insert weirdly missing revenue cents");
+                  ImmutableList<BookingIdRevenue> toModify =
+                      t.createQuery(
+                              """
+select id, (translate(blob->>'total', ',.', ''))::integer as total, start_ts from booking b
+inner join hostfully_booking_order o on b.hostfully_order_id = o.hostfully_id
+where revenue_cents is null and start_ts > now()::date - 40 order by start_ts desc;
+""")
+                          .map(
+                              r ->
+                                  new BookingIdRevenue(
+                                      r.getColumn("id", UUID.class),
+                                      r.getColumn("total", Long.class)))
+                          .collect(toImmutableList());
+                  toModify.forEach(
+                      b -> {
+                        logger.atInfo().log(
+                            "updating revenue for booking %s to %s", b.id, b.revenue);
+                        t.createUpdate(
+                                """
+UPDATE booking SET revenue_cents = :revenue_cents WHERE id = :id
+""")
+                            .bind("id", b.id)
+                            .bind("revenue_cents", b.revenue)
+                            .execute();
+                      });
+                  markMigrationAsDone(t, MIGRATION_MISSING_REVENUE_CENTS);
+                }));
+  }
+
+  private void markMigrationAsDone(Handle t, String migrationName) {
+    t.createUpdate(
+            """
 INSERT INTO one_time_migration (migration_name, comment) VALUES (
 :migration,
 'fix to breaking change to how I convert Optional values to and from JSON; updates the vendor_blob'
 );
 """)
-                      .bind("migration", MIGRATION_GSON_OPTIONAL_ADAPTER)
-                      .execute();
-                }));
-    logger.atInfo().log("completed one-time migration: %s", MIGRATION_GSON_OPTIONAL_ADAPTER);
+        .bind("migration", migrationName)
+        .execute();
+  }
+
+  private boolean isMigrationDone(Handle h, String migrationName) {
+    return h.createQuery(
+                """
+SELECT COUNT(*) FROM one_time_migration WHERE migration_name = :migration
+""")
+            .bind("migration", migrationName)
+            .mapTo(Long.class)
+            .findOne()
+            .orElseThrow()
+        >= 1;
+  }
+
+  public static void main(String[] args) {
+    Init.init(args);
+    Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(OneOffMigrations.class).run();
   }
 }
