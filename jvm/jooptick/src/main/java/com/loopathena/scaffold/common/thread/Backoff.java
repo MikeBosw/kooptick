@@ -24,7 +24,7 @@ public final class Backoff {
       (e) -> {
         throw e;
       };
-  private static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(() -> Duration.ZERO);
+  static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(() -> Duration.ZERO);
   private final AtomicReference<Duration> backoff;
   private final Sleeper sleeper;
   private final BackoffStrategy strategy;
@@ -38,7 +38,7 @@ public final class Backoff {
     this.logger = logger;
   }
 
-  private static BackoffStrategy quadraticStrategy(Supplier<Duration> min) {
+  static BackoffStrategy quadraticStrategy(Supplier<Duration> min) {
     return (previous, status) ->
         Ordering.natural()
             .max(
@@ -275,26 +275,6 @@ public final class Backoff {
 
   interface Factory {
     Backoff create(BackoffStrategy strategy, FluentLogger logger);
-  }
-
-  public interface Backoffs extends Factory {
-    /**
-     * Backs off at delays that increase by 2x each time there's an error and that decrease by 2x
-     * each time there's a success, with a minimum increment of 1 second and a minimum backoff of 0.
-     * (If there are no errors, there is no backoff.)
-     */
-    default Backoff quadratic(FluentLogger logger) {
-      return create(QUADRATIC_STRATEGY, logger);
-    }
-
-    /**
-     * Backs off at delays that increase by 2x each time there's an error and that decrease by 2x
-     * each time there's a success, with a minimum increment of 1 second and the specified minimum
-     * backoff. (Even if there are no errors, there is a backoff.)
-     */
-    default Backoff quadratic(RateLimit minimum, FluentLogger logger) {
-      return create(quadraticStrategy(minimum::acquireOrGetTimeToWait), logger);
-    }
   }
 
   private record ThrowOrReturnInterruptionImpl(

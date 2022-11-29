@@ -17,6 +17,7 @@ import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.Backoff;
+import com.loopathena.scaffold.common.thread.Backoffs;
 import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -60,7 +61,7 @@ public final class Telegram {
   Telegram(
       Startup startup,
       Shutdown shutdown,
-      Backoff.Backoffs backoffs,
+      Backoffs backoffs,
       RateLimits limits,
       Gson gson,
       WallClock clock) {

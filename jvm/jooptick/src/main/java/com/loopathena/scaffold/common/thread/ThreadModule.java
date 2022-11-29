@@ -26,7 +26,7 @@ public final class ThreadModule extends AbstractModule {
   }
 
   @Provides
-  Backoff.Backoffs provideBackoffs(Backoff.Factory factory) {
+  Backoffs provideBackoffs(Backoff.Factory factory) {
     return factory::create;
   }
 
