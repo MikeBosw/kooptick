@@ -78,7 +78,13 @@ final class HostfullyHttpImpl implements HostfullyHttp {
               .throwingInterrupt()
               .awaitAndTry(Retries.of(5), () -> get(uri, credentials, rateLimit))
               .result()
-              .orElseThrow();
+              .orElseThrow(
+                  () ->
+                      new HostfullyHttpException(
+                          "ran out of retries",
+                          -1,
+                          "an error should've been thrown earlier preventing us from ever reaching"
+                              + " this code, but somehow wasn't"));
     } finally {
       connections.release();
     }
