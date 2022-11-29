@@ -97,6 +97,7 @@ final class StripeCheckout {
 
   /** Asynchronously creates a Checkout session, saving the details to the db. */
   void createSession(Kooptian kooptian, KubscriptionTier tier, Runnable onComplete) {
+    logger.atInfo().log("will create checkout session at tier %s for %s", tier, kooptian);
     requests.add(new Request(kooptian, tier, onComplete));
   }
 
