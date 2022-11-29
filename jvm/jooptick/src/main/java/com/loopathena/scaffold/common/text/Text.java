@@ -30,6 +30,21 @@ public final class Text {
     return string.substring(0, 1).toUpperCase() + string.substring(1);
   }
 
+  /**
+   * Converts the very first character to lowercase unless the second character is uppercase, in
+   * which case the string is returned unchanged.
+   */
+  public static String toMidSentenceCase(String string) {
+    if (string.length() <= 1) {
+      return string.toLowerCase();
+    }
+    String secondChar = String.valueOf(string.charAt(1));
+    if (secondChar.toUpperCase().equals(secondChar)) {
+      return string;
+    }
+    return string.substring(0, 1).toLowerCase() + string.substring(1);
+  }
+
   public static String linesUpTo(String string, int maxLines) {
     return Arrays.stream(string.split("\n")).limit(maxLines).collect(Collectors.joining("\n"));
   }

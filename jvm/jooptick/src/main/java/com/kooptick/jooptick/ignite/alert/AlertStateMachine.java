@@ -3,8 +3,7 @@ package com.kooptick.jooptick.ignite.alert;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableListMultimap.toImmutableListMultimap;
 import static com.kooptick.jooptick.ignite.email.constants.EmailConstants.*;
-import static com.loopathena.scaffold.common.text.Text.lowerSnakeToCamel;
-import static com.loopathena.scaffold.common.text.Text.toSentenceCase;
+import static com.loopathena.scaffold.common.text.Text.*;
 
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
@@ -388,14 +387,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
               : (topic.toLowerCase().contains("error") || topic.toLowerCase().contains("failure"))
                   ? null
                   : severityName;
-      @Nullable
-      String affectingPrefix =
-          affected.isEmpty()
-              ? null
-              : affected.size() == 1
-                  ? affected.get(0)
-                  : "%s Kooptians affected".formatted(affected.size());
-      String prePrefix = Joiner.on(" ").skipNulls().join(severityPrefix, affectingPrefix);
+      String prePrefix = Strings.nullToEmpty(severityPrefix);
       String prefixSuffix =
           topic.endsWith(".") || topic.endsWith("?") || topic.endsWith("!") ? "" : ".";
       String prefixSuffixSuffix =
@@ -409,7 +401,7 @@ final class AlertStateMachine implements StateMachine<Event.Ref> {
                               .skipNulls()
                               .join(
                                   Strings.emptyToNull(prePrefix),
-                                  prePrefix.isBlank() ? toSentenceCase(topic) : topic)
+                                  prePrefix.isBlank() ? toMidSentenceCase(topic) : topic)
                           + prefixSuffix,
                       prefixSuffixSuffix));
       String detailsHeader =
@@ -427,7 +419,16 @@ This happened %s %s, starting %s. Unix timestamps: %s
                   .formatted(observationCount, timeWord, firstObserved, timestamps);
       String serviceName =
           toSentenceCase(lowerSnakeToCamel(exampleOrSoleEvent.service().name().toLowerCase()));
-      String title = "<b>%s</b> reporting.".formatted(escape(serviceName)).strip();
+      String titlePrefix = "<b>%s</b>".formatted(escape(serviceName)).strip();
+      @Nullable
+      String affectingInfix =
+          affected.isEmpty()
+              ? null
+              : affected.size() == 1
+                  ? affected.get(0)
+                  : "%s Kooptians affected".formatted(affected.size());
+      String titleSuffix = affectingInfix == null ? null : "(%s)".formatted(affectingInfix);
+      String title = Joiner.on(" ").skipNulls().join(titlePrefix, titleSuffix);
       String expandableDetail =
           (!history.isBlank() || !details.isBlank())
               ? "<span class=\"tg-spoiler\">%s %s</span>"
