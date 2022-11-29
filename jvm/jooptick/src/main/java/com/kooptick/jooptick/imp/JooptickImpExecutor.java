@@ -18,7 +18,6 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.ClientException;
-import com.loopathena.scaffold.common.error.RateLimitException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.thread.IrreversibleCondition;
 import com.loopathena.scaffold.common.thread.ThreadFlag;
@@ -375,11 +374,6 @@ public final class JooptickImpExecutor {
             logger.atInfo().log("tasklet recovered: %s", tasklet.id());
           }
           break;
-        } catch (RateLimitException e) {
-          logger.atWarning().log("tasklet %s got rate-limited", tasklet);
-          Instant whenToRetry = e.getWhenToRetry();
-          Duration timeToWait = Duration.between(clock.rightNow(), whenToRetry);
-          threadFlag = Threads.sleepInterruptibly(timeToWait);
         } catch (InterruptedException e) {
           threadFlag = ThreadFlag.INTERRUPTED;
         } catch (Exception e) {

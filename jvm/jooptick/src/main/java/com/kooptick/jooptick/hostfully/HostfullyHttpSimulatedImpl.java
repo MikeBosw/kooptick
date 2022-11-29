@@ -8,7 +8,6 @@ import com.google.gson.JsonElement;
 import com.kooptick.jooptick.entity.Pair;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.Env;
-import com.loopathena.scaffold.common.error.RateLimitException;
 import java.io.IOException;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -60,8 +59,7 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   }
 
   @Override
-  public JsonElement get(String uri, HostfullyCredentials credentials)
-      throws RateLimitException, InterruptedException {
+  public JsonElement get(String uri, HostfullyCredentials credentials) throws InterruptedException {
     try {
       load();
     } catch (IOException e) {

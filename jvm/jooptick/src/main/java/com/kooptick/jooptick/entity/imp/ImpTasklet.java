@@ -2,7 +2,6 @@ package com.kooptick.jooptick.entity.imp;
 
 import com.google.common.base.Objects;
 import com.kooptick.jooptick.entity.HasId;
-import com.loopathena.scaffold.common.error.RateLimitException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,7 +45,7 @@ public record ImpTasklet(
   public record TaskletOwner(String id) {}
 
   public interface IntegrationStep {
-    ImpStateTransformer prepareTransformation() throws RateLimitException, InterruptedException;
+    ImpStateTransformer prepareTransformation() throws InterruptedException;
   }
 
   public interface ImpStateTransformer {

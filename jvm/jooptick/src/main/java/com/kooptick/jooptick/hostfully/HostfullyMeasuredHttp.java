@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import com.loopathena.scaffold.common.error.RateLimitException;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -25,8 +24,7 @@ final class HostfullyMeasuredHttp implements HostfullyHttp {
     queriesByCredentials = Maps.newConcurrentMap();
   }
 
-  public JsonElement get(String uri, HostfullyCredentials credentials)
-      throws RateLimitException, InterruptedException {
+  public JsonElement get(String uri, HostfullyCredentials credentials) throws InterruptedException {
     init();
     queriesByCredentials.computeIfAbsent(credentials, c -> new AtomicInteger()).incrementAndGet();
     return http.get(uri, credentials);

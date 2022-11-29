@@ -6,7 +6,6 @@ import com.kooptick.jooptick.hostfully.HostfullyHttp;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
-import com.loopathena.scaffold.common.error.RateLimitException;
 import com.loopathena.scaffold.common.flags.Flags;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,8 +23,7 @@ final class HostfullyDownloadTool {
   @FlagInfo(name = "out", help = "The file to which to write the response from Hostfully")
   private static final Flag<String> OUT = Flagz.valueOf("").withValidator(s -> !s.isBlank());
 
-  public static void main(String[] args)
-      throws RateLimitException, IOException, InterruptedException {
+  public static void main(String[] args) throws IOException, InterruptedException {
     Flags.initFlagz(args);
     logger.atInfo().log("running downloader with uri=%s, out=%s", URI.get(), OUT.get());
     var http = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(HostfullyHttp.class);

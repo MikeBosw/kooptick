@@ -28,7 +28,6 @@ import com.kooptick.jooptick.imp.ImpStepper;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.MichaelException;
-import com.loopathena.scaffold.common.error.RateLimitException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.json.Json;
 import java.time.Instant;
@@ -227,7 +226,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   ImpStateTransformer initOwner(ImpTask init, HostfullyProperty propertyWithoutOwner)
-      throws RateLimitException, InterruptedException {
+      throws InterruptedException {
     logger.atInfo().log(
         "initializing Hostfully owner for %s, property %s", init.request(), propertyWithoutOwner);
     Optional<HostfullyOwner> owner;
@@ -263,7 +262,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   ImpStateTransformer initOrders(ImpTask task, HostfullyProperty propertyWithoutOrders)
-      throws RateLimitException, InterruptedException {
+      throws InterruptedException {
     logger.atFine().log(
         "initializing Hostfully property orders for %s, property %s",
         task.request(), propertyWithoutOrders);
@@ -272,7 +271,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   ImpStateTransformer initLeads(ImpTask task, HostfullyProperty propertyWithoutLeads)
-      throws RateLimitException, InterruptedException {
+      throws InterruptedException {
     logger.atFine().log(
         "initializing Hostfully property leads for %s, property %s",
         task.request(), propertyWithoutLeads);
@@ -281,8 +280,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   private ImpStateTransformer initHostfullyPropertyBlob(
-      ImpTask task, HostfullyProperty propertyUnblobbed)
-      throws RateLimitException, InterruptedException {
+      ImpTask task, HostfullyProperty propertyUnblobbed) throws InterruptedException {
     logger.atFine().log(
         "initializing Hostfully property blob for %s, property %s",
         task.request(), propertyUnblobbed);
@@ -290,8 +288,7 @@ public final class HostfullyImpStepper implements ImpStepper {
     return t -> stateWithPropertyUpdated(t, propertyWithBlob);
   }
 
-  ImpStateTransformer initHostfullyPropertyUids(ImpTask init)
-      throws RateLimitException, InterruptedException {
+  ImpStateTransformer initHostfullyPropertyUids(ImpTask init) throws InterruptedException {
     checkArgument(
         init.impState().blobFromHostfully().isPresent()
             && init.impState().blobFromHostfully().get().agency().isPresent()
@@ -315,8 +312,7 @@ public final class HostfullyImpStepper implements ImpStepper {
                 t.impState().blobFromHostfully().orElseThrow().withProperties(properties));
   }
 
-  ImpStateTransformer initHostfullyAgency(ImpTask init)
-      throws RateLimitException, InterruptedException {
+  ImpStateTransformer initHostfullyAgency(ImpTask init) throws InterruptedException {
     checkArgument(init.impState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
     logger.atFine().log("initializing Hostfully agency for %s", init.request());
     var agency = hostfully.withCredentials(init).getAgency();
@@ -331,8 +327,7 @@ public final class HostfullyImpStepper implements ImpStepper {
                             Optional.of(agency), Optional.empty(), Optional.empty())));
   }
 
-  ImpStateTransformer initHostfullyOwners(ImpTask task)
-      throws RateLimitException, InterruptedException {
+  ImpStateTransformer initHostfullyOwners(ImpTask task) throws InterruptedException {
     checkArgument(task.impState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
     logger.atInfo().log("initializing Hostfully owners for %s", task.request());
     var agency = task.impState().blobFromHostfully().orElseThrow().agency().orElseThrow();
@@ -365,12 +360,11 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   private interface ImpStateTransformerFunction {
-    ImpStateTransformer prepareTransformation(ImpTask task)
-        throws RateLimitException, InterruptedException;
+    ImpStateTransformer prepareTransformation(ImpTask task) throws InterruptedException;
   }
 
   private interface ImpStateTransformerPropertyFunction {
     ImpStateTransformer prepareTransformation(ImpTask task, HostfullyProperty property)
-        throws RateLimitException, InterruptedException;
+        throws InterruptedException;
   }
 }

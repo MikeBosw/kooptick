@@ -29,10 +29,7 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.init.Init;
-import com.loopathena.scaffold.common.thread.Backoff;
-import com.loopathena.scaffold.common.thread.RateLimit;
-import com.loopathena.scaffold.common.thread.RateLimits;
-import com.loopathena.scaffold.common.thread.Retries;
+import com.loopathena.scaffold.common.thread.*;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
@@ -71,7 +68,7 @@ class StripeHttp {
   @Inject
   StripeHttp(
       RateLimits limits,
-      Backoff.Backoffs backoffs,
+      Backoffs backoffs,
       Env env,
       WallClock clock,
       HttpClient client,

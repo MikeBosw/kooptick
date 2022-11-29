@@ -2,6 +2,9 @@ package com.loopathena.scaffold.common.error;
 
 import java.time.Instant;
 
+/**
+ * @deprecated the HTTP client should manage rate-limiting itself
+ */
 public final class RateLimitException extends Exception {
   private final Instant whenToRetry;
 

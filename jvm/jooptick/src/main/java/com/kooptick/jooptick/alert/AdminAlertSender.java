@@ -16,7 +16,7 @@ import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
-import com.loopathena.scaffold.common.thread.Backoff.Backoffs;
+import com.loopathena.scaffold.common.thread.Backoffs;
 import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;

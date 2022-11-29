@@ -11,6 +11,7 @@ import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
+import com.loopathena.scaffold.common.thread.Backoffs;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Instant;
@@ -37,11 +38,7 @@ final class StripeCheckout {
 
   @Inject
   StripeCheckout(
-      Shutdown shutdown,
-      Backoff.Backoffs backoffs,
-      StripeHttpApi stripe,
-      Ktdb ktdb,
-      WallClock clock) {
+      Shutdown shutdown, Backoffs backoffs, StripeHttpApi stripe, Ktdb ktdb, WallClock clock) {
     manager = Threads.newSingleThreadExecutor("stripe-checkout-overlord", shutdown);
     backoff = backoffs.quadratic(logger);
     this.stripe = stripe;
