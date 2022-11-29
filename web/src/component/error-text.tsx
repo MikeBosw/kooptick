@@ -10,7 +10,7 @@ const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; child
 }) => {
   const { alerter } = useAlerts()
   useEffect(() => {
-    alerter.tellAdmin(errorKey, children, error)
+    alerter.alertAdmin(errorKey, children, error)
   }, [errorKey])
   return (
     <Grid container alignContent={"center"} alignItems={"center"} direction={"column"} spacing={2}>

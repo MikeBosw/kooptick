@@ -93,7 +93,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     }
     setNeedToSendEmail(false)
     if (error || !invoice) {
-      alerter.tellAdmin(
+      alerter.alertAdmin(
         "error sending email",
         `error when attempting to send email for invoice ${invoiceStub.id}: ${error}`
       )
@@ -107,7 +107,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
         setClearUpdatingSoon(true)
       })
       .catch((e) => {
-        alerter.tellAdmin(
+        alerter.alertAdmin(
           "error sending email",
           `error when attempting to send email for invoice ${invoiceStub.id}: ${e}`
         )
@@ -206,7 +206,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
         "Kooptick has been notified of this issue.",
         "If this keeps happening, please email help@kooptick.com.",
       ]
-      alerter.tellAdmin("email_failed_to_send", `email ${email} failed to send: ${status.remark}`)
+      alerter.alertAdmin("email_failed_to_send", `email ${email} failed to send: ${status.remark}`)
     }
   }
   if (kubscription && !kubscription.tier_active) {

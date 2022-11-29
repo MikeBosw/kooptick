@@ -73,7 +73,7 @@ const BrandingViewWithPrefs: FunctionComponent<{ data: BlobStorage }> = ({ data:
         setNeedToDownload(true)
       })
       .catch((err) => {
-        alerter.tellAdmin("failed to set logo", "Kooptian was unable to upload logo image", err)
+        alerter.alertAdmin("failed to set logo", "Kooptian was unable to upload logo image", err)
         console.error("got error:", err)
         setLogoLoadError(true)
         setErrorMessage("Could not upload. Please try again or email help@kooptick.com.")

@@ -46,7 +46,15 @@ export class Alerter {
     this.onChange(alerts)
   }
 
-  tellAdmin(key: string, message: string, error?: Error): void {
+  mentionToAdmin(key: string, message?: string): void {
+    this.sendToAdmin(key, message || "", "info")
+  }
+
+  alertAdmin(key: string, message: string, error?: Error): void {
+    this.sendToAdmin(key, message, "error", error)
+  }
+
+  private sendToAdmin(key: string, message: string, severity: Severity, error?: Error | undefined) {
     if (this.adminAlertById.has(key)) {
       return
     }
@@ -55,10 +63,11 @@ export class Alerter {
     if (!ktg || !kooptian) {
       return
     }
+    const timestamp = new Date().getTime()
     const alert: Alert = {
-      message: message,
-      severity: "error",
-      timestamp: new Date().getTime(),
+      message,
+      severity,
+      timestamp,
     }
     this.adminAlertById.set(key, alert)
     useSendAlert(kooptian, ktg)(alert, error).catch((e) => {

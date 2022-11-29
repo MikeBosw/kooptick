@@ -1232,7 +1232,7 @@ export const useCreateInvoice = (): ((
       return invoiceFromKtg(result, "validate")
     } catch (e) {
       if (e instanceof AlertError) {
-        alerter.tellAdmin(e.key, e.message, e.cause)
+        alerter.alertAdmin(e.key, e.message, e.cause)
       }
       return invoiceFromKtg(result, "skipValidation")
     }
@@ -1244,7 +1244,7 @@ const mapToInvoice = (info: GetInvoiceQuery, alerter: Alerter) => {
     return invoiceFromKtg(be(info).invoice[0], "validate")
   } catch (e) {
     if (e instanceof AlertError) {
-      alerter.tellAdmin(e.key, e.message, e.cause)
+      alerter.alertAdmin(e.key, e.message, e.cause)
     }
     return invoiceFromKtg(be(info).invoice[0], "skipValidation")
   }
@@ -1255,7 +1255,7 @@ const mapToInvoiceStubs = (info: InitInvoicesQuery, alerter: Alerter) => {
     return invoiceStubsFromKtg(be(info).invoice)
   } catch (e) {
     if (e instanceof AlertError) {
-      alerter.tellAdmin(e.key, e.message, e.cause)
+      alerter.alertAdmin(e.key, e.message, e.cause)
     }
     return invoiceStubsFromKtg(be(info).invoice)
   }
@@ -1266,7 +1266,7 @@ const mapToInvoices = (info: InitInvoicesHeavyQuery, alerter: Alerter) => {
     return invoicesFromKtg(be(info).invoice)
   } catch (e) {
     if (e instanceof AlertError) {
-      alerter.tellAdmin(e.key, e.message, e.cause)
+      alerter.alertAdmin(e.key, e.message, e.cause)
     }
     return invoicesFromKtg(be(info).invoice)
   }

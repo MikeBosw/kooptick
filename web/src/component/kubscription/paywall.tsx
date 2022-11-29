@@ -319,7 +319,7 @@ const JustBeforeCheckout: ComponentWithSituation = ({
         "An error occurred. Please try again.\nFor help, contact help@kooptick.com."
       )
       const adminMsg = "error updating preferred Kubscription tier"
-      alerter.tellAdmin(adminMsg, adminMsg, e)
+      alerter.alertAdmin(adminMsg, adminMsg, e)
       setInitiatingTour(false)
     })
   }

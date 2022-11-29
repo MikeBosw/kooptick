@@ -31,7 +31,7 @@ export const useGoToCheckout = (planMaybe?: KubscriptionPlan | null) => {
           "This is taking longer than it should.\n Please try again, or email: help@kooptick.com"
         )
         const adminMsg = "Stripe checkout session taking more than 10 seconds to be created"
-        alerter.tellAdmin(adminMsg, adminMsg)
+        alerter.alertAdmin(adminMsg, adminMsg)
         setInitiatingCheckout(false)
       }, 10000)
       return () => clearTimeout(timer)
@@ -47,7 +47,7 @@ export const useGoToCheckout = (planMaybe?: KubscriptionPlan | null) => {
     updateKubscriptionTier(plan.id).catch((e) => {
       alerter.tellKooptian("An error occurred. Please try again or contact help@kooptick.com.")
       const adminMsg = "error updating preferred Kubscription tier"
-      alerter.tellAdmin(adminMsg, adminMsg, e)
+      alerter.alertAdmin(adminMsg, adminMsg, e)
       setInitiatingCheckout(false)
     })
   }

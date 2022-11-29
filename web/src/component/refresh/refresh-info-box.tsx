@@ -109,7 +109,7 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
     }
   }
   if (alert) {
-    alerter.tellAdmin(alert.key, alert.message, error)
+    alerter.alertAdmin(alert.key, alert.message, error)
   }
   const doClose = () => {
     if (deleteOnClose && data && data.refresh) {

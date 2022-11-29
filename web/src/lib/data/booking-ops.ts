@@ -154,7 +154,7 @@ const mapToRealties = (
         revisions: Array.from(revisions.keys()),
       }
     })
-    alerter().tellAdmin(
+    alerter().alertAdmin(
       `got different realty versions from InitFreshBookings for ${kooptian.username}`,
       `${realtyConflicts.length} conflicts, details: ${JSON.stringify(conflictDetails)}`
     )
@@ -200,24 +200,29 @@ export const useFreshBookingStream = (): KtgResult<KooptianRealties> => {
 type ClientRealtyBooking = { client: Client; realty: Realty; booking: Booking }
 type ClientRealtyBookings = RealtyBookings & { client: Client }
 
-const getBookingTransform = (
-  valuation: BookingValuation,
-  prefs: KooptianPrefs,
-  meta: EntityMeta<BookingComposite>
-): ((crb: ClientRealtyBooking) => BookingComposite) => ({ client, realty, booking }) => {
-  return toBookingComposite(
-    {
-      booking,
-      valuation,
-      realty,
-      context: {
-        managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
-        cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
-      },
-    },
-    meta
-  )
-}
+const getBookingTransform =
+  (
+    valuation: BookingValuation,
+    prefs: KooptianPrefs,
+    meta: EntityMeta<BookingComposite>
+  ): ((crb: ClientRealtyBooking) => BookingComposite) =>
+    ({ client, realty, booking }) => {
+      return toBookingComposite(
+        {
+          booking,
+          valuation,
+          realty,
+          context: {
+            managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
+            cleaningFeeCents: beOrElse(
+              realty.vendorCleaningFeeCents,
+              prefs.realties.cleaningFeeCents
+            ),
+          },
+        },
+        meta
+      )
+    }
 
 const getBookingsInRange = (
   data: KooptianRealties,

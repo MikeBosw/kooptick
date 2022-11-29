@@ -4,11 +4,13 @@ import moment from "moment"
 import Gv from "../grid/gv"
 import { Typography } from "@material-ui/core"
 import Confirm from "../confirm/confirm"
+import { useAlerts } from "../../lib/alerts/alerts-context"
 
 export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () => void }> = ({
   open,
   onClose,
 }) => {
+  const { alerter } = useAlerts()
   const { data, error, loading } = useImportStream()
   const createImportRefreshRequest = useCreateImportRefreshRequest()
   if (error || loading) {
@@ -28,6 +30,7 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
   const onConfirm = () => {
     createImportRefreshRequest()
       .then(() => {
+        alerter.mentionToAdmin("submitted new refresh request")
         console.log("submitted new refresh request")
       })
       .catch((e) => {

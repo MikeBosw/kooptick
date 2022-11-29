@@ -145,7 +145,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
             realty: activity.realty.id,
             realtyName: activity.realty.name,
           }
-          alerter.tellAdmin(
+          alerter.alertAdmin(
             `${kooptian.username} manually added booking or cancellation for ` +
               `${invoice.client.name}`,
             JSON.stringify(details)

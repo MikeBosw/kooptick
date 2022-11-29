@@ -97,7 +97,7 @@ export const IntegrationStartView: React.FunctionComponent<{
       })
       .catch((e) => {
         alerter.tellKooptian("Oh no! An error just occurred.\nPlease wait a minute and try again.")
-        alerter.tellAdmin("failure to request new import", JsonSafe.stringify(e), e)
+        alerter.alertAdmin("failure to request new import", JsonSafe.stringify(e), e)
       })
       .finally(() => {
         setRequestInFlight(false)
