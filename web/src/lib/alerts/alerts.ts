@@ -51,11 +51,16 @@ export class Alerter {
     this.sendToAdmin(key, message || "", "info")
   }
 
-  alertAdmin(key: string, message: string, error?: Error): void {
-    this.sendToAdmin(key, message, "error", error)
+  alertAdmin(key: string, message: string, errorDetails?: unknown): void {
+    this.sendToAdmin(key, message, "error", errorDetails)
   }
 
-  private sendToAdmin(key: string, message: string, severity: Severity, error?: Error | undefined) {
+  private sendToAdmin(
+    key: string,
+    message: string,
+    severity: Severity,
+    errorDetails?: unknown | undefined
+  ) {
     if (this.adminAlertById.has(key)) {
       return
     }
@@ -72,7 +77,7 @@ export class Alerter {
       timestamp,
     }
     this.adminAlertById.set(key, alert)
-    useSendToAdmin(kooptian, ktg)(alert, error).catch((e) => {
+    useSendToAdmin(kooptian, ktg)(alert, errorDetails).catch((e) => {
       console.error("could not send alert", alert, "due to error:", e)
       this.adminAlertById.delete(key)
     })

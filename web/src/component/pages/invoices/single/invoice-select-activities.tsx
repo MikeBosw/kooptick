@@ -145,10 +145,12 @@ const InvoiceSelectActivities: React.FunctionComponent<{
             realty: activity.realty.id,
             realtyName: activity.realty.name,
           }
+          const type = activity.name.toLowerCase().match(/check-in/) ? "booking" : "cancellation"
           alerter.alertAdmin(
-            `${kooptian.username} manually added booking or cancellation for ` +
-              `${invoice.client.name}`,
-            JSON.stringify(details)
+            `${kooptian.username} manually added ${type} for ` +
+              `${invoice.client.name} at ${moment(details.when).toDate().toLocaleDateString()}`,
+            "",
+            details
           )
         } catch (ignored) {
           console.error("could not report manual addition of booking info")

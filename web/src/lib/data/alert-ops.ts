@@ -47,8 +47,8 @@ export const useSendError = ():
 export const useSendToAdmin = (
   kooptian: Kooptian,
   ktg: KtgClient
-): ((alert: Alert, error?: Error) => Promise<void>) => {
-  return async (alert: Alert, error?: Error): Promise<void> => {
+): ((alert: Alert, errorDetails?: unknown) => Promise<void>) => {
+  return async (alert: Alert, error?: unknown): Promise<void> => {
     let detail
     if (alert.topic && !alert.message && !error) {
       detail = ""
