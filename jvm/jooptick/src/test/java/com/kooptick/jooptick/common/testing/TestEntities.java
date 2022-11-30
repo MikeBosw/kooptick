@@ -125,6 +125,7 @@ public final class TestEntities {
           TestIds.BOOKING_UUID_A,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
+          Optional.empty(),
           Optional.empty());
 
   public static final Booking BOOKING_CANCELLED =
@@ -132,14 +133,16 @@ public final class TestEntities {
           TestIds.BOOKING_UUID_A,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
-          "CANCELLED");
+          "CANCELLED",
+          Optional.empty());
 
   public static final Booking BOOKING_ARCHIVED =
       new Booking(
           TestIds.BOOKING_UUID_A,
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
-          "ARCHIVED");
+          "ARCHIVED",
+          Optional.empty());
 
   public static final Event EVENT_KOOPTIAN =
       new Event(

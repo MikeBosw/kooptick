@@ -46,6 +46,7 @@ import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -148,19 +149,15 @@ public final class Ktdb {
     boolean isChanged = !normalizedExisting.equals(normalizedCurrent);
     if (!isChanged && !existing.order().equals(current.order())) {
       logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
-          "change in booking's order blob had no impact on booking; had %s, now %s",
+          "change in booking's order blob had no impact on booking, so will not update booking; had"
+              + " %s, now %s",
           existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
     }
-    if (existing
-        .lead()
-        .id()
-        .value()
-        .equals(UUID.fromString("08db028f-5112-462c-ab63-ec5de04bcb58"))) {
-      logger.atInfo().log(
-          "debugging lead %s: isChanged: %s, normalized existing and current: %s, %s",
-          isChanged, normalizedExisting, normalizedCurrent);
-    }
-    return isChanged;
+    return isChanged
+        || !existing
+            .booking()
+            .revenueCents()
+            .equals(normalizedExisting.guestPaymentCentsImaginary());
   }
 
   private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
@@ -197,8 +194,10 @@ public final class Ktdb {
 
   public boolean isImpInProgress(ImpSpec request) {
     checkArgument(request.vendor() == Vendor.HOSTFULLY);
-    return this.of(request.kooptian())
-        .getImpStateHostfully(request.credentialsHostfully().orElseThrow())
+    Optional<ImpState> impState =
+        this.of(request.kooptian())
+            .getImpStateHostfully(request.credentialsHostfully().orElseThrow());
+    return impState
         .map(ImpState::status)
         .orElse(ImpStatus.NOT_YET_STARTED)
         .equals(ImpStatus.IN_PROGRESS);
@@ -1025,6 +1024,23 @@ WHERE id = :id
       boolean succeededEver) {}
 
   public class WithAdmin {
+    public HostfullyCredentials getHostfullyCredentials(Kooptian kooptian) {
+      String apiKey =
+          jdbi.withHandle(
+              h ->
+                  h
+                      .createQuery(
+                          """
+SELECT vendor_key FROM import_request WHERE kooptian_id = :kooptian_id ORDER BY created_ts DESC
+""")
+                      .bind("kooptian_id", kooptian.id())
+                      .mapTo(String.class)
+                      .stream()
+                      .findFirst()
+                      .orElseThrow());
+      return new HostfullyCredentials(apiKey);
+    }
+
     public void destroyRequestIfPresent(ImpSpec request) {
       jdbi.useHandle(
           z ->
@@ -1745,14 +1761,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       useLock(
           () ->
               jdbi.useHandle(
-                  h -> h.useTransaction(t -> upsertBookings(realty, bookingByLeadAndOrder, h, t))));
+                  h -> h.useTransaction(t -> upsertBookings(realty, bookingByLeadAndOrder, h))));
     }
 
     private void upsertBookings(
         Realty realty,
         ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder,
-        Handle h,
-        Handle t) {
+        Handle h) {
       ImmutableMap<HostfullyLeadId, FromDb.BookingHostfully> existingBookingByLeadId =
           getBookingsHostfully(h, realty).stream()
               .collect(toImmutableMap(e -> e.lead().id(), e -> e));
@@ -1768,80 +1783,105 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                   newBooking -> {
                     FromDb.BookingHostfully oldBooking =
                         existingBookingByLeadId.get(newBooking.lead().id());
-                    return oldBooking == null || isBookingChanged(oldBooking, newBooking);
+                    boolean isDiff = oldBooking == null || isBookingChanged(oldBooking, newBooking);
+                    if (oldBooking != null
+                        && oldBooking
+                            .booking()
+                            .id()
+                            .toString()
+                            .equals("4e05f4ac-54fd-4c0c-868c-13b8da339c75")) {
+                      logger.atInfo().log("gotcha");
+                    }
+                    return isDiff;
                   })
               .collect(toImmutableMap(e -> e.lead().id(), e -> e));
       logger.atInfo().log(
-          "applying %s/%s booking updates to realty %s for %s",
-          upsertableBookingByLeadId.size(), bookingByLeadAndOrder.size(), realty.id(), kooptian);
-
-      {
-        PreparedBatch leadBatch =
-            t.prepareBatch(
-                """
+          "applying %s/%s booking updates to realty %s, owner %s, %s",
+          upsertableBookingByLeadId.size(),
+          bookingByLeadAndOrder.size(),
+          realty.id(),
+          realty.client().map(Client::email).orElse("unspecified"),
+          kooptian);
+      h.useTransaction(
+          t -> {
+            PreparedBatch leadBatch =
+                t.prepareBatch(
+                    """
 INSERT INTO hostfully_booking_lead (hostfully_id, blob)
 VALUES (:hostfully_id, :blob::jsonb)
 ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb;
 """);
-        upsertableBookingByLeadId.entrySet().stream()
-            .filter(
-                e -> {
-                  Optional<FromDb.BookingHostfully> oldBooking =
-                      Optional.ofNullable(existingBookingByLeadId.get(e.getKey()));
-                  FromDb.BookingHostfully newBooking = e.getValue();
-                  if (oldBooking.isEmpty()) {
-                    return true;
-                  }
-                  return leadsDiffer(oldBooking, newBooking);
-                })
-            .forEach(
-                e ->
-                    leadBatch
-                        .bind("hostfully_id", e.getValue().lead().id().value())
-                        .bind("blob", e.getValue().lead().blob().toString())
-                        .add());
-        leadBatch.execute();
-      }
-      {
-        PreparedBatch orderBatch =
-            t.prepareBatch(
-                """
+            upsertableBookingByLeadId.entrySet().stream()
+                .filter(
+                    e -> {
+                      Optional<FromDb.BookingHostfully> oldBooking =
+                          Optional.ofNullable(existingBookingByLeadId.get(e.getKey()));
+                      FromDb.BookingHostfully newBooking = e.getValue();
+                      if (oldBooking.isEmpty()) {
+                        return true;
+                      }
+                      return leadsDiffer(oldBooking, newBooking);
+                    })
+                .forEach(
+                    e ->
+                        leadBatch
+                            .bind("hostfully_id", e.getValue().lead().id().value())
+                            .bind("blob", e.getValue().lead().blob().toString())
+                            .add());
+            leadBatch.execute();
+            PreparedBatch orderBatch =
+                t.prepareBatch(
+                    """
 INSERT INTO hostfully_booking_order (hostfully_id, blob, hostfully_lead_id)
 VALUES (:hostfully_id, :blob::jsonb, :hostfully_lead_id)
-ON CONFLICT (hostfully_lead_id) WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb;
+ON CONFLICT (hostfully_lead_id)
+  WHERE hostfully_id IS NULL DO UPDATE SET blob = :blob::jsonb, hostfully_id = :hostfully_id;
 """);
-        upsertableBookingByLeadId.entrySet().stream()
-            .filter(
-                e -> {
-                  if (e.getValue().order().isEmpty()) {
-                    return false;
-                  }
-                  Optional<FromDb.BookingHostfully> oldOrder =
-                      Optional.ofNullable(existingBookingByLeadId.get(e.getKey()));
-                  return didOrderChange(
-                      oldOrder,
-                      new HostfullyLeadAndOrder(e.getValue().lead(), e.getValue().order()));
-                })
-            .forEach(
-                e -> {
-                  HostfullyOrder order = e.getValue().order().orElseThrow();
-                  Optional<HostfullyOrderId> orderId = order.orderId();
-                  orderBatch
-                      .bind("hostfully_id", orderId.map(HostfullyOrderId::id))
-                      .bind("blob", order.blob().toString())
-                      .bind("hostfully_lead_id", e.getValue().lead().id().value())
-                      .add();
-                });
-        try {
-          orderBatch.execute();
-        } catch (Exception e) {
-          logger.atSevere().withCause(e).log("failed to update order batch");
-        }
-      }
-      {
-        PreparedBatch bookingBatch =
-            t.prepareBatch(
-                """
+            upsertableBookingByLeadId.entrySet().stream()
+                .filter(
+                    e -> {
+                      if (e.getValue().order().isEmpty()) {
+                        return false;
+                      }
+                      HostfullyOrder order = e.getValue().order().orElseThrow();
+                      if (order.orderId().isPresent()
+                          && order
+                              .orderId()
+                              .orElseThrow()
+                              .id()
+                              .toString()
+                              .equals("5ed8d728-faf5-4587-8dc7-3b238d300be8")) {
+                        logger.atInfo().log(
+                            "encountered order with id %s",
+                            order.orderId().map(HostfullyOrderId::id));
+                      }
+                      Optional<FromDb.BookingHostfully> oldOrder =
+                          Optional.ofNullable(existingBookingByLeadId.get(e.getKey()));
+                      return didOrderChange(
+                          oldOrder,
+                          new HostfullyLeadAndOrder(e.getValue().lead(), e.getValue().order()));
+                    })
+                .forEach(
+                    e -> {
+                      HostfullyOrder order = e.getValue().order().orElseThrow();
+                      Optional<HostfullyOrderId> orderId = order.orderId();
+                      orderBatch
+                          .bind("hostfully_id", orderId.map(HostfullyOrderId::id))
+                          .bind("blob", order.blob().toString())
+                          .bind("hostfully_lead_id", e.getValue().lead().id().value())
+                          .add();
+                    });
+            try {
+              orderBatch.execute();
+            } catch (Exception e) {
+              logger.atSevere().withCause(e).log("failed to update order batch");
+            }
+          });
+      h.useTransaction(
+          t -> {
+            PreparedBatch bookingBatch =
+                t.prepareBatch(
+                    """
 -- noinspection SqlInsertValues
 /*
 the reason we disable SqlInsertValues is that we have a postgres trigger for finding and injecting
@@ -1884,38 +1924,45 @@ named_fees = :named_fees::jsonb,
 status = :status
 ;
 """);
-        upsertableBookingByLeadId.forEach(
-            (key, value) -> {
-              Booking booking = value.booking();
-              HostfullyBookingNormalized normalized = normalizedBooking(value);
-              Optional<String> oldStatus =
-                  Optional.ofNullable(existingBookingByLeadId.get(key))
-                      .flatMap(b -> b.lead().status());
-              // Hostfully converts statuses eventually to ARCHIVED. Don't.
-              boolean useOld =
-                  oldStatus.isPresent()
-                      && normalized.status().orElse("").toLowerCase().contains("archive");
-              bookingBatch
-                  .bind("id", booking.id())
-                  .bind("start_ts", booking.start())
-                  .bind("end_ts", booking.end())
-                  .bind("realty_id", realty.id())
-                  .bind("hostfully_lead_id", value.lead().id().value())
-                  .bind(
-                      "hostfully_order_id",
-                      value
-                          .order()
-                          .flatMap(o -> o.orderId().map(HostfullyOrderId::value))
-                          .orElse(null))
-                  .bind("guest_first_name", normalized.guest().firstName())
-                  .bind("guest_last_name", normalized.guest().lastName())
-                  .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
-                  .bind("named_fees", gson.toJson(Lists.newArrayList(normalized.fees())))
-                  .bind("status", useOld ? oldStatus : normalized.status())
-                  .add();
-            });
-        bookingBatch.execute();
-      }
+            upsertableBookingByLeadId.forEach(
+                (key, value) -> {
+                  Booking booking = value.booking();
+                  HostfullyBookingNormalized normalized = normalizedBooking(value);
+                  Optional<String> oldStatus =
+                      Optional.ofNullable(existingBookingByLeadId.get(key))
+                          .flatMap(b -> b.lead().status());
+                  // Hostfully converts statuses eventually to ARCHIVED. Don't.
+                  boolean useOld =
+                      oldStatus.isPresent()
+                          && normalized.status().orElse("").toLowerCase().contains("archive");
+                  bookingBatch
+                      .bind("id", booking.id())
+                      .bind("start_ts", booking.start())
+                      .bind("end_ts", booking.end())
+                      .bind("realty_id", realty.id())
+                      .bind("hostfully_lead_id", value.lead().id().value())
+                      .bind(
+                          "hostfully_order_id",
+                          value
+                              .order()
+                              .flatMap(o -> o.orderId().map(HostfullyOrderId::value))
+                              .orElse(null))
+                      .bind("guest_first_name", normalized.guest().firstName())
+                      .bind("guest_last_name", normalized.guest().lastName())
+                      .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
+                      .bind("named_fees", gson.toJson(Lists.newArrayList(normalized.fees())))
+                      .bind("status", useOld ? oldStatus : normalized.status())
+                      .add();
+                });
+            bookingBatch.execute();
+          });
+      logger.atInfo().log(
+          "applied %s/%s booking updates to realty %s, owner %s, %s",
+          upsertableBookingByLeadId.size(),
+          bookingByLeadAndOrder.size(),
+          realty.id(),
+          realty.client().map(Client::email).orElse("unspecified"),
+          kooptian);
     }
 
     private ImmutableList<FromDb.BookingHostfully> getBookingsHostfully(Handle h, Realty realty) {
@@ -1926,6 +1973,7 @@ SELECT b.id AS id,
   start_ts,
   end_ts,
   b.status,
+  revenue_cents::text,  -- because JDBI does not handle nullable int values
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
@@ -1970,11 +2018,11 @@ AND r.id = :realty_id
               .orElse(true);
     }
 
-    private FromDb.BookingHostfully getBookingHostfully(ResultSet row)
-        throws java.sql.SQLException {
+    private FromDb.BookingHostfully getBookingHostfully(ResultSet row) throws SQLException {
       UUID id = row.getObject("id", UUID.class);
       Instant start = row.getTimestamp("start_ts").toInstant();
       Instant end = row.getTimestamp("end_ts").toInstant();
+      String revenueCents = row.getString("revenue_cents");
       Optional<String> status = Optional.ofNullable(row.getString("status"));
       Optional<HostfullyOrder> order =
           Optional.ofNullable(row.getObject("order_blob", String.class))
@@ -1982,7 +2030,11 @@ AND r.id = :realty_id
       HostfullyLead lead =
           new HostfullyLead(
               JsonParser.parseString(row.getObject("lead_blob", String.class)).getAsJsonObject());
-      return new FromDb.BookingHostfully(new Booking(id, start, end, status), lead, order);
+      return new FromDb.BookingHostfully(
+          new Booking(
+              id, start, end, status, Optional.ofNullable(revenueCents).map(Integer::parseInt)),
+          lead,
+          order);
     }
 
     public ImmutableMap<HostfullyOwner, Client> getClientsHostfully() {
@@ -2038,6 +2090,7 @@ SELECT b.id AS id,
   start_ts,
   end_ts,
   b.status,
+  revenue_cents::text,  -- because JDBI does not handle nullable int values
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
@@ -2071,6 +2124,7 @@ SELECT b.id AS id,
   start_ts,
   end_ts,
   b.status,
+  revenue_cents::text,  -- because JDBI does not handle nullable int values
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,

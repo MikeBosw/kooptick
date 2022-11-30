@@ -140,7 +140,7 @@ class KtdbTest {
     assertThat(result)
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
     assertThat(resultLeadRevisions).isEqualTo(1);
@@ -509,7 +509,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id()))
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
     HostfullyOrder modified =
@@ -522,7 +522,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
         TestEntities.REALTY,
         ImmutableMap.of(
             new HostfullyLeadAndOrder(TestEntities.Hostfully.LEAD, Optional.of(modified)),
-            TestEntities.BOOKING));
+            TestEntities.BOOKING.withRevenue(100000)));
     Optional<FromDb.BookingHostfully> result =
         k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
@@ -531,7 +531,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
     assertThat(result)
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
     assertThat(resultLeadRevisions).isEqualTo(1);
@@ -548,11 +548,11 @@ id, invoice_id, batch_id, pdf_spec, terminated
         ImmutableMap.of(
             new HostfullyLeadAndOrder(
                 TestEntities.Hostfully.LEAD, Optional.of(TestEntities.Hostfully.ORDER)),
-            TestEntities.BOOKING));
+            TestEntities.BOOKING.withRevenue(100000)));
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id()))
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
     HostfullyOrder modified =
@@ -565,7 +565,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
         TestEntities.REALTY,
         ImmutableMap.of(
             new HostfullyLeadAndOrder(TestEntities.Hostfully.LEAD, Optional.of(modified)),
-            TestEntities.BOOKING));
+            TestEntities.BOOKING.withRevenue(100000)));
     Optional<FromDb.BookingHostfully> result =
         k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
@@ -574,7 +574,9 @@ id, invoice_id, batch_id, pdf_spec, terminated
     assertThat(result)
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING, TestEntities.Hostfully.LEAD, Optional.of(modified)));
+                TestEntities.BOOKING.withRevenue(102345),
+                TestEntities.Hostfully.LEAD,
+                Optional.of(modified)));
     assertThat(resultLeadRevisions).isEqualTo(1);
     assertThat(resultOrderRevisions).isEqualTo(2);
   }
@@ -598,7 +600,8 @@ id, invoice_id, batch_id, pdf_spec, terminated
 
     k1db.upsertBookings(
         TestEntities.REALTY,
-        ImmutableMap.of(TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING));
+        ImmutableMap.of(
+            TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING.withRevenue(100000)));
     Optional<FromDb.BookingHostfully> result =
         k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
     int resultLeadRevisions = countHostfullyLeadRevisions();
@@ -609,7 +612,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
     assertThat(result)
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
   }
@@ -621,19 +624,21 @@ id, invoice_id, batch_id, pdf_spec, terminated
     k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
     k1db.upsertBookings(
         TestEntities.REALTY,
-        ImmutableMap.of(TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING));
+        ImmutableMap.of(
+            TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING.withRevenue(100000)));
     Optional<FromDb.BookingHostfully> before =
         k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
     assertThat(before)
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
 
     k1db.upsertBookings(
         TestEntities.REALTY,
-        ImmutableMap.of(TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING));
+        ImmutableMap.of(
+            TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING.withRevenue(100000)));
     Optional<FromDb.BookingHostfully> result =
         k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
     int resultLeadRevisionCount = countHostfullyLeadRevisions();
@@ -642,7 +647,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
     assertThat(result)
         .hasValue(
             new FromDb.BookingHostfully(
-                TestEntities.BOOKING,
+                TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
     assertThat(resultLeadRevisionCount).isEqualTo(1);

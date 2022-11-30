@@ -270,12 +270,12 @@ final class HostfullyBlobNormalizer {
       logger.atWarning().atMostEvery(30, TimeUnit.MINUTES).log(
           "booking's lead has no status: %s", leadAndOrder.lead().id());
     }
-
     return new Booking(
         UUID.randomUUID(),
         parseChrono(zoneId, checkIn),
         parseChrono(zoneId, checkOut).minus(Duration.ofSeconds(1)),
-        status);
+        status,
+        leadAndOrder.normalized().guestPaymentCentsImaginary());
   }
 
   private Instant parseChrono(ZoneId zoneId, String chrono) {

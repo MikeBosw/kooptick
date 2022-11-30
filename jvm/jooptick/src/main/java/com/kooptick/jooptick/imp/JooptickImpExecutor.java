@@ -32,11 +32,20 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.flagz.Flag;
+import org.flagz.FlagInfo;
+import org.flagz.Flagz;
 
 @Singleton
 public final class JooptickImpExecutor {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private static final int TASKLET_RUNNER_COUNT = 8;
+
+  @FlagInfo(
+      name = "imp_tasklet_runner_count",
+      help = "How many threads to dedicate to imp tasklets.")
+  private static final Flag<Integer> TASKLET_RUNNER_COUNT =
+      Flagz.valueOf(8).withValidator(v -> v >= 1);
+
   private static final int MAX_CUMULATIVE_TASK_FAILURES_EXCLUDING_RATE_LIMIT = 3;
 
   private final Ktdb db;
@@ -112,7 +121,7 @@ public final class JooptickImpExecutor {
     AtomicInteger importThreadCount = new AtomicInteger();
     taskletRunner =
         Executors.newFixedThreadPool(
-            TASKLET_RUNNER_COUNT,
+            TASKLET_RUNNER_COUNT.get(),
             r -> {
               var t = new Thread(r);
               t.setName("import-runner-%d".formatted(importThreadCount.incrementAndGet()));
@@ -143,6 +152,7 @@ public final class JooptickImpExecutor {
   public void stop() {
     logger.atInfo().log("stopping");
     everyLoop.forEach(loop -> loop.cancel(true));
+    persistOnceIfNecessary();
     try {
       Thread.sleep(delayBeforeExit.toMillis());
     } catch (InterruptedException ignored) {
@@ -369,7 +379,8 @@ public final class JooptickImpExecutor {
       while (true) {
         ThreadFlag threadFlag;
         try {
-          events.add(new TaskletCompletion(tasklet, tasklet.step().prepareTransformation()));
+          ImpStateTransformer transformation = tasklet.step().prepareTransformation();
+          events.add(new TaskletCompletion(tasklet, transformation));
           if (failedEver) {
             logger.atInfo().log("tasklet recovered: %s", tasklet.id());
           }

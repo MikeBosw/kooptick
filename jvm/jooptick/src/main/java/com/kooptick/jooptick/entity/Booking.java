@@ -7,15 +7,24 @@ import java.util.Optional;
 import java.util.UUID;
 
 public record Booking(
-    UUID id, Instant start, Instant end, @VisibleForTesting Optional<String> status)
+    UUID id,
+    Instant start,
+    Instant end,
+    @VisibleForTesting Optional<String> status,
+    Optional<Integer> revenueCents)
     implements Comparable<Booking> {
 
-  public Booking(UUID id, Instant start, Instant end, String status) {
-    this(id, start, end, Optional.of(status));
+  public Booking(
+      UUID id, Instant start, Instant end, String status, Optional<Integer> revenueCents) {
+    this(id, start, end, Optional.of(status), revenueCents);
   }
 
   @Override
   public int compareTo(Booking o) {
     return ComparisonChain.start().compare(this.start, o.start).result();
+  }
+
+  public Booking withRevenue(int revenue) {
+    return new Booking(id, start, end, status, Optional.of(revenue));
   }
 }
