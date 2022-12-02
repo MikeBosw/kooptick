@@ -12,7 +12,7 @@ run_svc() {
   shift
   shift
   if fail_if_running "${APP}" "${ENV}"; then
-    echo "${APP} is not running"
+    true
   else
     return
   fi

@@ -27,6 +27,6 @@ fail_if_running() {
   if [ -z "${ALIVE_PID}" ] && [ -z "${ALIVE_PORT}" ]; then
     return
   fi
-  echo "Process ${APP} is still running. Process is running with pid ${TARGET_PID}${ON_PORT:-}."
+  echo "Process ${APP} is still active. It's running with pid ${TARGET_PID}${ON_PORT:-}."
   false
 }
