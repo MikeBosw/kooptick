@@ -10,6 +10,7 @@ import {
   GetInvoiceQueryVariables,
   InitInvoicesHeavyQuery,
   InitInvoicesQuery,
+  InvoiceBoolExp,
   UpdateInvoiceFieldsMutation,
   UpdateInvoiceFieldsMutationVariables,
   UpdateInvoiceMutation,
@@ -37,8 +38,10 @@ import { Moment } from "moment"
 Arrays.extend()
 
 const INIT_INVOICES = gql`
-  query InitInvoices($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
       name
       archived
       deleted
@@ -96,8 +99,10 @@ const INIT_INVOICES = gql`
 `
 
 const STREAM_INVOICES = gql`
-  subscription StreamInvoices($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  subscription StreamInvoices($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
       name
       archived
       deleted
@@ -1293,6 +1298,26 @@ export const useInvoiceLazy = (invoiceId: string): LazyResult<InvoiceComposite> 
     SUBSCRIBE_ONE,
     (info: GetInvoiceQuery) => mapToInvoice(info, alerter),
     { id: invoiceId }
+  )
+}
+
+export const useInvoicesOfClient = (
+  clientId: string,
+  includeDeleted?: "includeDeleted"
+): KtgResult<KooptianInvoiceStubs> => {
+  const { alerter } = useAlerts()
+  return useStream<InitInvoicesQuery, KooptianInvoiceStubs, { where: InvoiceBoolExp }>(
+    "invoices",
+    INIT_INVOICES,
+    STREAM_INVOICES,
+    (info: InitInvoicesQuery, kooptian: Kooptian) => {
+      const invoices = mapToInvoiceStubs(info, alerter)
+      return {
+        invoices: invoices.filter((i) => includeDeleted || !i.deleted),
+        kooptian,
+      }
+    },
+    { where: { client_id: { _eq: clientId } } }
   )
 }
 

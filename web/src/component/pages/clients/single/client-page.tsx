@@ -18,6 +18,8 @@ import { getClient } from "../../../../lib/ktg/ktg-client"
 import Client from "../../../../entity/client"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import ManagementRateEditorGotcha from "../../../booking-valuation/management-rate-editor-gotcha"
+import { useInvoicesOfClient } from "../../../../lib/data/invoice-ops"
+import InvoiceStubRenderMeta from "../../../entity-render/invoice-stub-render"
 
 const useStyles = makeStyles(() => ({
   clientInfoContainer: {
@@ -42,10 +44,17 @@ const ClientManagementRateEditor: React.FunctionComponent<{
 }
 
 const ClientPage: React.FunctionComponent = () => {
-  const classes = useStyles()
   const router = useRouter()
   const { id: idFromRouter } = router.query
   const id = typeof idFromRouter === "string" ? idFromRouter : undefined
+  if (!id) {
+    return <span />
+  }
+  return <ClientPageImpl id={id} />
+}
+
+const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
+  const classes = useStyles()
   const missing = ClientRenderMeta.missing()
   const valuationStore = useValuationStore()
   const { data: clients } = useClientStreamOf(id)
@@ -99,6 +108,17 @@ const ClientPage: React.FunctionComponent = () => {
                 useStream={() => useRealtyStreamOfClient("NOT_FOR_INVOICING")(client)}
                 getEntities={(data) => getRealties(data)?.filter((r) => r.client?.id === id)}
               />
+              <Typography variant={"h6"} style={{ fontWeight: "normal" }}>
+                Invoices
+              </Typography>
+              <EntityView
+                style={{ height: "30em" }}
+                embed
+                fields={["name", "date", "emails"]}
+                meta={InvoiceStubRenderMeta.create()}
+                useStream={() => useInvoicesOfClient(id)}
+                getEntities={(data) => data.invoices}
+              />
             </Gv>
           </div>
         </CardContent>
@@ -106,4 +126,5 @@ const ClientPage: React.FunctionComponent = () => {
     </Layout>
   )
 }
+
 export default ClientPage

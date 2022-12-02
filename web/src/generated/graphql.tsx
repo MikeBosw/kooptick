@@ -1,5 +1,6 @@
-import { gql } from "@apollo/client"
 import * as Apollo from "@apollo/client"
+import { gql } from "@apollo/client"
+
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -22979,6 +22980,7 @@ export type InsertInvoiceEmailMutation = {
 
 export type InitInvoicesQueryVariables = Exact<{
   username: Scalars["String"]
+  where?: InputMaybe<InvoiceBoolExp>
 }>
 
 export type InitInvoicesQuery = {
@@ -23047,6 +23049,7 @@ export type InitInvoicesQuery = {
 
 export type StreamInvoicesSubscriptionVariables = Exact<{
   username: Scalars["String"]
+  where?: InputMaybe<InvoiceBoolExp>
 }>
 
 export type StreamInvoicesSubscription = {
@@ -24432,6 +24435,7 @@ export function useInsertOrGetKooptianMutation(
     options
   )
 }
+
 export type InsertOrGetKooptianMutationHookResult = ReturnType<
   typeof useInsertOrGetKooptianMutation
 >
@@ -24476,6 +24480,7 @@ export function useInitActivitiesQuery(
     options
   )
 }
+
 export function useInitActivitiesLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitActivitiesQuery, InitActivitiesQueryVariables>
 ) {
@@ -24485,6 +24490,7 @@ export function useInitActivitiesLazyQuery(
     options
   )
 }
+
 export type InitActivitiesQueryHookResult = ReturnType<typeof useInitActivitiesQuery>
 export type InitActivitiesLazyQueryHookResult = ReturnType<typeof useInitActivitiesLazyQuery>
 export type InitActivitiesQueryResult = Apollo.QueryResult<
@@ -24530,6 +24536,7 @@ export function useStreamActivitiesSubscription(
     StreamActivitiesSubscriptionVariables
   >(StreamActivitiesDocument, options)
 }
+
 export type StreamActivitiesSubscriptionHookResult = ReturnType<
   typeof useStreamActivitiesSubscription
 >
@@ -24576,6 +24583,7 @@ export function useCreateActivityMutation(
     options
   )
 }
+
 export type CreateActivityMutationHookResult = ReturnType<typeof useCreateActivityMutation>
 export type CreateActivityMutationResult = Apollo.MutationResult<CreateActivityMutation>
 export type CreateActivityMutationOptions = Apollo.BaseMutationOptions<
@@ -24623,6 +24631,7 @@ export function useInsertKooptianAlertMutation(
     options
   )
 }
+
 export type InsertKooptianAlertMutationHookResult = ReturnType<
   typeof useInsertKooptianAlertMutation
 >
@@ -24666,6 +24675,7 @@ export function useInitBlobStorageUrlsQuery(
     options
   )
 }
+
 export function useInitBlobStorageUrlsLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitBlobStorageUrlsQuery,
@@ -24678,6 +24688,7 @@ export function useInitBlobStorageUrlsLazyQuery(
     options
   )
 }
+
 export type InitBlobStorageUrlsQueryHookResult = ReturnType<typeof useInitBlobStorageUrlsQuery>
 export type InitBlobStorageUrlsLazyQueryHookResult = ReturnType<
   typeof useInitBlobStorageUrlsLazyQuery
@@ -24724,6 +24735,7 @@ export function useStreamBlobStorageUrlsSubscription(
     StreamBlobStorageUrlsSubscriptionVariables
   >(StreamBlobStorageUrlsDocument, options)
 }
+
 export type StreamBlobStorageUrlsSubscriptionHookResult = ReturnType<
   typeof useStreamBlobStorageUrlsSubscription
 >
@@ -24792,6 +24804,7 @@ export function useInitFreshBookingsQuery(
     options
   )
 }
+
 export function useInitFreshBookingsLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitFreshBookingsQuery, InitFreshBookingsQueryVariables>
 ) {
@@ -24801,6 +24814,7 @@ export function useInitFreshBookingsLazyQuery(
     options
   )
 }
+
 export type InitFreshBookingsQueryHookResult = ReturnType<typeof useInitFreshBookingsQuery>
 export type InitFreshBookingsLazyQueryHookResult = ReturnType<typeof useInitFreshBookingsLazyQuery>
 export type InitFreshBookingsQueryResult = Apollo.QueryResult<
@@ -24879,6 +24893,7 @@ export function useStreamFreshBookingsSubscription(
     StreamFreshBookingsSubscriptionVariables
   >(StreamFreshBookingsDocument, options)
 }
+
 export type StreamFreshBookingsSubscriptionHookResult = ReturnType<
   typeof useStreamFreshBookingsSubscription
 >
@@ -24925,6 +24940,7 @@ export function useInitBookingValuationsQuery(
     options
   )
 }
+
 export function useInitBookingValuationsLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitBookingValuationsQuery,
@@ -24937,6 +24953,7 @@ export function useInitBookingValuationsLazyQuery(
     options
   )
 }
+
 export type InitBookingValuationsQueryHookResult = ReturnType<typeof useInitBookingValuationsQuery>
 export type InitBookingValuationsLazyQueryHookResult = ReturnType<
   typeof useInitBookingValuationsLazyQuery
@@ -24986,6 +25003,7 @@ export function useStreamBookingValuationsSubscription(
     StreamBookingValuationsSubscriptionVariables
   >(StreamBookingValuationsDocument, options)
 }
+
 export type StreamBookingValuationsSubscriptionHookResult = ReturnType<
   typeof useStreamBookingValuationsSubscription
 >
@@ -25051,6 +25069,7 @@ export function useInsertBookingValuationMutation(
     InsertBookingValuationMutationVariables
   >(InsertBookingValuationDocument, options)
 }
+
 export type InsertBookingValuationMutationHookResult = ReturnType<
   typeof useInsertBookingValuationMutation
 >
@@ -25125,6 +25144,7 @@ export function useUpdateBookingValuationMutation(
     UpdateBookingValuationMutationVariables
   >(UpdateBookingValuationDocument, options)
 }
+
 export type UpdateBookingValuationMutationHookResult = ReturnType<
   typeof useUpdateBookingValuationMutation
 >
@@ -25183,6 +25203,7 @@ export function useInitClientsQuery(
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useQuery<InitClientsQuery, InitClientsQueryVariables>(InitClientsDocument, options)
 }
+
 export function useInitClientsLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitClientsQuery, InitClientsQueryVariables>
 ) {
@@ -25192,6 +25213,7 @@ export function useInitClientsLazyQuery(
     options
   )
 }
+
 export type InitClientsQueryHookResult = ReturnType<typeof useInitClientsQuery>
 export type InitClientsLazyQueryHookResult = ReturnType<typeof useInitClientsLazyQuery>
 export type InitClientsQueryResult = Apollo.QueryResult<InitClientsQuery, InitClientsQueryVariables>
@@ -25250,6 +25272,7 @@ export function useStreamClientsSubscription(
     options
   )
 }
+
 export type StreamClientsSubscriptionHookResult = ReturnType<typeof useStreamClientsSubscription>
 export type StreamClientsSubscriptionResult = Apollo.SubscriptionResult<StreamClientsSubscription>
 export const InitClientDocument = gql`
@@ -25302,12 +25325,14 @@ export function useInitClientQuery(
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useQuery<InitClientQuery, InitClientQueryVariables>(InitClientDocument, options)
 }
+
 export function useInitClientLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitClientQuery, InitClientQueryVariables>
 ) {
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useLazyQuery<InitClientQuery, InitClientQueryVariables>(InitClientDocument, options)
 }
+
 export type InitClientQueryHookResult = ReturnType<typeof useInitClientQuery>
 export type InitClientLazyQueryHookResult = ReturnType<typeof useInitClientLazyQuery>
 export type InitClientQueryResult = Apollo.QueryResult<InitClientQuery, InitClientQueryVariables>
@@ -25367,6 +25392,7 @@ export function useStreamClientSubscription(
     options
   )
 }
+
 export type StreamClientSubscriptionHookResult = ReturnType<typeof useStreamClientSubscription>
 export type StreamClientSubscriptionResult = Apollo.SubscriptionResult<StreamClientSubscription>
 export const InitImportRefreshRequestDocument = gql`
@@ -25413,6 +25439,7 @@ export function useInitImportRefreshRequestQuery(
     options
   )
 }
+
 export function useInitImportRefreshRequestLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitImportRefreshRequestQuery,
@@ -25425,6 +25452,7 @@ export function useInitImportRefreshRequestLazyQuery(
     options
   )
 }
+
 export type InitImportRefreshRequestQueryHookResult = ReturnType<
   typeof useInitImportRefreshRequestQuery
 >
@@ -25479,6 +25507,7 @@ export function useStreamImportRefreshRequestSubscription(
     StreamImportRefreshRequestSubscriptionVariables
   >(StreamImportRefreshRequestDocument, options)
 }
+
 export type StreamImportRefreshRequestSubscriptionHookResult = ReturnType<
   typeof useStreamImportRefreshRequestSubscription
 >
@@ -25524,6 +25553,7 @@ export function useStreamBookingCountSubscription(
     StreamBookingCountSubscriptionVariables
   >(StreamBookingCountDocument, options)
 }
+
 export type StreamBookingCountSubscriptionHookResult = ReturnType<
   typeof useStreamBookingCountSubscription
 >
@@ -25578,6 +25608,7 @@ export function useStreamImportStateHeavySubscription(
     StreamImportStateHeavySubscriptionVariables
   >(StreamImportStateHeavyDocument, options)
 }
+
 export type StreamImportStateHeavySubscriptionHookResult = ReturnType<
   typeof useStreamImportStateHeavySubscription
 >
@@ -25628,6 +25659,7 @@ export function useInitImportStateQuery(
     options
   )
 }
+
 export function useInitImportStateLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitImportStateQuery, InitImportStateQueryVariables>
 ) {
@@ -25637,6 +25669,7 @@ export function useInitImportStateLazyQuery(
     options
   )
 }
+
 export type InitImportStateQueryHookResult = ReturnType<typeof useInitImportStateQuery>
 export type InitImportStateLazyQueryHookResult = ReturnType<typeof useInitImportStateLazyQuery>
 export type InitImportStateQueryResult = Apollo.QueryResult<
@@ -25691,6 +25724,7 @@ export function useStreamImportStateSubscription(
     StreamImportStateSubscriptionVariables
   >(StreamImportStateDocument, options)
 }
+
 export type StreamImportStateSubscriptionHookResult = ReturnType<
   typeof useStreamImportStateSubscription
 >
@@ -25749,6 +25783,7 @@ export function useInsertImportRequestMutation(
     options
   )
 }
+
 export type InsertImportRequestMutationHookResult = ReturnType<
   typeof useInsertImportRequestMutation
 >
@@ -25808,6 +25843,7 @@ export function useInsertImportRefreshRequestMutation(
     InsertImportRefreshRequestMutationVariables
   >(InsertImportRefreshRequestDocument, options)
 }
+
 export type InsertImportRefreshRequestMutationHookResult = ReturnType<
   typeof useInsertImportRefreshRequestMutation
 >
@@ -25858,6 +25894,7 @@ export function useDeleteImportRefreshRequestMutation(
     DeleteImportRefreshRequestMutationVariables
   >(DeleteImportRefreshRequestDocument, options)
 }
+
 export type DeleteImportRefreshRequestMutationHookResult = ReturnType<
   typeof useDeleteImportRefreshRequestMutation
 >
@@ -25910,6 +25947,7 @@ export function useInitInvoiceEmailRequestCountQuery(
     InitInvoiceEmailRequestCountQueryVariables
   >(InitInvoiceEmailRequestCountDocument, options)
 }
+
 export function useInitInvoiceEmailRequestCountLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitInvoiceEmailRequestCountQuery,
@@ -25922,6 +25960,7 @@ export function useInitInvoiceEmailRequestCountLazyQuery(
     InitInvoiceEmailRequestCountQueryVariables
   >(InitInvoiceEmailRequestCountDocument, options)
 }
+
 export type InitInvoiceEmailRequestCountQueryHookResult = ReturnType<
   typeof useInitInvoiceEmailRequestCountQuery
 >
@@ -25975,6 +26014,7 @@ export function useStreamInvoiceEmailRequestCountSubscription(
     StreamInvoiceEmailRequestCountSubscriptionVariables
   >(StreamInvoiceEmailRequestCountDocument, options)
 }
+
 export type StreamInvoiceEmailRequestCountSubscriptionHookResult = ReturnType<
   typeof useStreamInvoiceEmailRequestCountSubscription
 >
@@ -26046,6 +26086,7 @@ export function useInsertInvoiceEmailMutation(
     options
   )
 }
+
 export type InsertInvoiceEmailMutationHookResult = ReturnType<typeof useInsertInvoiceEmailMutation>
 export type InsertInvoiceEmailMutationResult = Apollo.MutationResult<InsertInvoiceEmailMutation>
 export type InsertInvoiceEmailMutationOptions = Apollo.BaseMutationOptions<
@@ -26053,8 +26094,10 @@ export type InsertInvoiceEmailMutationOptions = Apollo.BaseMutationOptions<
   InsertInvoiceEmailMutationVariables
 >
 export const InitInvoicesDocument = gql`
-  query InitInvoices($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
       name
       archived
       deleted
@@ -26124,6 +26167,7 @@ export const InitInvoicesDocument = gql`
  * const { data, loading, error } = useInitInvoicesQuery({
  *   variables: {
  *      username: // value for 'username'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -26136,6 +26180,7 @@ export function useInitInvoicesQuery(
     options
   )
 }
+
 export function useInitInvoicesLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitInvoicesQuery, InitInvoicesQueryVariables>
 ) {
@@ -26145,6 +26190,7 @@ export function useInitInvoicesLazyQuery(
     options
   )
 }
+
 export type InitInvoicesQueryHookResult = ReturnType<typeof useInitInvoicesQuery>
 export type InitInvoicesLazyQueryHookResult = ReturnType<typeof useInitInvoicesLazyQuery>
 export type InitInvoicesQueryResult = Apollo.QueryResult<
@@ -26152,8 +26198,10 @@ export type InitInvoicesQueryResult = Apollo.QueryResult<
   InitInvoicesQueryVariables
 >
 export const StreamInvoicesDocument = gql`
-  subscription StreamInvoices($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  subscription StreamInvoices($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
       name
       archived
       deleted
@@ -26223,6 +26271,7 @@ export const StreamInvoicesDocument = gql`
  * const { data, loading, error } = useStreamInvoicesSubscription({
  *   variables: {
  *      username: // value for 'username'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -26238,6 +26287,7 @@ export function useStreamInvoicesSubscription(
     options
   )
 }
+
 export type StreamInvoicesSubscriptionHookResult = ReturnType<typeof useStreamInvoicesSubscription>
 export type StreamInvoicesSubscriptionResult = Apollo.SubscriptionResult<StreamInvoicesSubscription>
 export const InitInvoicesHeavyDocument = gql`
@@ -26390,6 +26440,7 @@ export function useInitInvoicesHeavyQuery(
     options
   )
 }
+
 export function useInitInvoicesHeavyLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>
 ) {
@@ -26399,6 +26450,7 @@ export function useInitInvoicesHeavyLazyQuery(
     options
   )
 }
+
 export type InitInvoicesHeavyQueryHookResult = ReturnType<typeof useInitInvoicesHeavyQuery>
 export type InitInvoicesHeavyLazyQueryHookResult = ReturnType<typeof useInitInvoicesHeavyLazyQuery>
 export type InitInvoicesHeavyQueryResult = Apollo.QueryResult<
@@ -26558,6 +26610,7 @@ export function useStreamInvoicesHeavySubscription(
     StreamInvoicesHeavySubscriptionVariables
   >(StreamInvoicesHeavyDocument, options)
 }
+
 export type StreamInvoicesHeavySubscriptionHookResult = ReturnType<
   typeof useStreamInvoicesHeavySubscription
 >
@@ -26713,12 +26766,14 @@ export function useGetInvoiceQuery(
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useQuery<GetInvoiceQuery, GetInvoiceQueryVariables>(GetInvoiceDocument, options)
 }
+
 export function useGetInvoiceLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<GetInvoiceQuery, GetInvoiceQueryVariables>
 ) {
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useLazyQuery<GetInvoiceQuery, GetInvoiceQueryVariables>(GetInvoiceDocument, options)
 }
+
 export type GetInvoiceQueryHookResult = ReturnType<typeof useGetInvoiceQuery>
 export type GetInvoiceLazyQueryHookResult = ReturnType<typeof useGetInvoiceLazyQuery>
 export type GetInvoiceQueryResult = Apollo.QueryResult<GetInvoiceQuery, GetInvoiceQueryVariables>
@@ -26878,6 +26933,7 @@ export function useStreamInvoiceSubscription(
     options
   )
 }
+
 export type StreamInvoiceSubscriptionHookResult = ReturnType<typeof useStreamInvoiceSubscription>
 export type StreamInvoiceSubscriptionResult = Apollo.SubscriptionResult<StreamInvoiceSubscription>
 export const CreateInvoiceDocument = gql`
@@ -27061,6 +27117,7 @@ export function useCreateInvoiceMutation(
     options
   )
 }
+
 export type CreateInvoiceMutationHookResult = ReturnType<typeof useCreateInvoiceMutation>
 export type CreateInvoiceMutationResult = Apollo.MutationResult<CreateInvoiceMutation>
 export type CreateInvoiceMutationOptions = Apollo.BaseMutationOptions<
@@ -27126,6 +27183,7 @@ export function useUpdateInvoiceFieldsMutation(
     options
   )
 }
+
 export type UpdateInvoiceFieldsMutationHookResult = ReturnType<
   typeof useUpdateInvoiceFieldsMutation
 >
@@ -27212,6 +27270,7 @@ export function useUpdateInvoiceMutation(
     options
   )
 }
+
 export type UpdateInvoiceMutationHookResult = ReturnType<typeof useUpdateInvoiceMutation>
 export type UpdateInvoiceMutationResult = Apollo.MutationResult<UpdateInvoiceMutation>
 export type UpdateInvoiceMutationOptions = Apollo.BaseMutationOptions<
@@ -27259,6 +27318,7 @@ export function useCreateInvoiceBatchMutation(
     options
   )
 }
+
 export type CreateInvoiceBatchMutationHookResult = ReturnType<typeof useCreateInvoiceBatchMutation>
 export type CreateInvoiceBatchMutationResult = Apollo.MutationResult<CreateInvoiceBatchMutation>
 export type CreateInvoiceBatchMutationOptions = Apollo.BaseMutationOptions<
@@ -27303,6 +27363,7 @@ export function useInitInvoiceValuationsQuery(
     options
   )
 }
+
 export function useInitInvoiceValuationsLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitInvoiceValuationsQuery,
@@ -27315,6 +27376,7 @@ export function useInitInvoiceValuationsLazyQuery(
     options
   )
 }
+
 export type InitInvoiceValuationsQueryHookResult = ReturnType<typeof useInitInvoiceValuationsQuery>
 export type InitInvoiceValuationsLazyQueryHookResult = ReturnType<
   typeof useInitInvoiceValuationsLazyQuery
@@ -27361,6 +27423,7 @@ export function useStreamInvoiceValuationsSubscription(
     StreamInvoiceValuationsSubscriptionVariables
   >(StreamInvoiceValuationsDocument, options)
 }
+
 export type StreamInvoiceValuationsSubscriptionHookResult = ReturnType<
   typeof useStreamInvoiceValuationsSubscription
 >
@@ -27417,6 +27480,7 @@ export function useInsertInvoiceValuationMutation(
     InsertInvoiceValuationMutationVariables
   >(InsertInvoiceValuationDocument, options)
 }
+
 export type InsertInvoiceValuationMutationHookResult = ReturnType<
   typeof useInsertInvoiceValuationMutation
 >
@@ -27456,12 +27520,14 @@ export function useInitPrefsQuery(
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useQuery<InitPrefsQuery, InitPrefsQueryVariables>(InitPrefsDocument, options)
 }
+
 export function useInitPrefsLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitPrefsQuery, InitPrefsQueryVariables>
 ) {
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useLazyQuery<InitPrefsQuery, InitPrefsQueryVariables>(InitPrefsDocument, options)
 }
+
 export type InitPrefsQueryHookResult = ReturnType<typeof useInitPrefsQuery>
 export type InitPrefsLazyQueryHookResult = ReturnType<typeof useInitPrefsLazyQuery>
 export type InitPrefsQueryResult = Apollo.QueryResult<InitPrefsQuery, InitPrefsQueryVariables>
@@ -27501,6 +27567,7 @@ export function useStreamPrefsSubscription(
     options
   )
 }
+
 export type StreamPrefsSubscriptionHookResult = ReturnType<typeof useStreamPrefsSubscription>
 export type StreamPrefsSubscriptionResult = Apollo.SubscriptionResult<StreamPrefsSubscription>
 export const UpdatePrefsDocument = gql`
@@ -27544,6 +27611,7 @@ export function useUpdatePrefsMutation(
     options
   )
 }
+
 export type UpdatePrefsMutationHookResult = ReturnType<typeof useUpdatePrefsMutation>
 export type UpdatePrefsMutationResult = Apollo.MutationResult<UpdatePrefsMutation>
 export type UpdatePrefsMutationOptions = Apollo.BaseMutationOptions<
@@ -27597,6 +27665,7 @@ export function useCreatePrefsIfAbsentMutation(
     options
   )
 }
+
 export type CreatePrefsIfAbsentMutationHookResult = ReturnType<
   typeof useCreatePrefsIfAbsentMutation
 >
@@ -27644,6 +27713,7 @@ export function useInitKubscriptionQuery(
     options
   )
 }
+
 export function useInitKubscriptionLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitKubscriptionQuery, InitKubscriptionQueryVariables>
 ) {
@@ -27653,6 +27723,7 @@ export function useInitKubscriptionLazyQuery(
     options
   )
 }
+
 export type InitKubscriptionQueryHookResult = ReturnType<typeof useInitKubscriptionQuery>
 export type InitKubscriptionLazyQueryHookResult = ReturnType<typeof useInitKubscriptionLazyQuery>
 export type InitKubscriptionQueryResult = Apollo.QueryResult<
@@ -27701,6 +27772,7 @@ export function useStreamKubscriptionSubscription(
     StreamKubscriptionSubscriptionVariables
   >(StreamKubscriptionDocument, options)
 }
+
 export type StreamKubscriptionSubscriptionHookResult = ReturnType<
   typeof useStreamKubscriptionSubscription
 >
@@ -27741,6 +27813,7 @@ export function useInitCheckoutSessionQuery(
     options
   )
 }
+
 export function useInitCheckoutSessionLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitCheckoutSessionQuery,
@@ -27753,6 +27826,7 @@ export function useInitCheckoutSessionLazyQuery(
     options
   )
 }
+
 export type InitCheckoutSessionQueryHookResult = ReturnType<typeof useInitCheckoutSessionQuery>
 export type InitCheckoutSessionLazyQueryHookResult = ReturnType<
   typeof useInitCheckoutSessionLazyQuery
@@ -27799,6 +27873,7 @@ export function useStreamCheckoutSessionSubscription(
     StreamCheckoutSessionSubscriptionVariables
   >(StreamCheckoutSessionDocument, options)
 }
+
 export type StreamCheckoutSessionSubscriptionHookResult = ReturnType<
   typeof useStreamCheckoutSessionSubscription
 >
@@ -27853,6 +27928,7 @@ export function useUpsertKubscriptionMutation(
     options
   )
 }
+
 export type UpsertKubscriptionMutationHookResult = ReturnType<typeof useUpsertKubscriptionMutation>
 export type UpsertKubscriptionMutationResult = Apollo.MutationResult<UpsertKubscriptionMutation>
 export type UpsertKubscriptionMutationOptions = Apollo.BaseMutationOptions<
@@ -27897,6 +27973,7 @@ export function useInitKubscriptionTiersQuery(
     options
   )
 }
+
 export function useInitKubscriptionTiersLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitKubscriptionTiersQuery,
@@ -27909,6 +27986,7 @@ export function useInitKubscriptionTiersLazyQuery(
     options
   )
 }
+
 export type InitKubscriptionTiersQueryHookResult = ReturnType<typeof useInitKubscriptionTiersQuery>
 export type InitKubscriptionTiersLazyQueryHookResult = ReturnType<
   typeof useInitKubscriptionTiersLazyQuery
@@ -27955,6 +28033,7 @@ export function useStreamKubscriptionTiersSubscription(
     StreamKubscriptionTiersSubscriptionVariables
   >(StreamKubscriptionTiersDocument, options)
 }
+
 export type StreamKubscriptionTiersSubscriptionHookResult = ReturnType<
   typeof useStreamKubscriptionTiersSubscription
 >
@@ -28024,6 +28103,7 @@ export function useInitRealtiesQuery(
     options
   )
 }
+
 export function useInitRealtiesLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitRealtiesQuery, InitRealtiesQueryVariables>
 ) {
@@ -28033,6 +28113,7 @@ export function useInitRealtiesLazyQuery(
     options
   )
 }
+
 export type InitRealtiesQueryHookResult = ReturnType<typeof useInitRealtiesQuery>
 export type InitRealtiesLazyQueryHookResult = ReturnType<typeof useInitRealtiesLazyQuery>
 export type InitRealtiesQueryResult = Apollo.QueryResult<
@@ -28106,6 +28187,7 @@ export function useStreamRealtiesSubscription(
     options
   )
 }
+
 export type StreamRealtiesSubscriptionHookResult = ReturnType<typeof useStreamRealtiesSubscription>
 export type StreamRealtiesSubscriptionResult = Apollo.SubscriptionResult<StreamRealtiesSubscription>
 export const InitRealtyClientCheckDocument = gql`
@@ -28144,6 +28226,7 @@ export function useInitRealtyClientCheckQuery(
     options
   )
 }
+
 export function useInitRealtyClientCheckLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitRealtyClientCheckQuery,
@@ -28156,6 +28239,7 @@ export function useInitRealtyClientCheckLazyQuery(
     options
   )
 }
+
 export type InitRealtyClientCheckQueryHookResult = ReturnType<typeof useInitRealtyClientCheckQuery>
 export type InitRealtyClientCheckLazyQueryHookResult = ReturnType<
   typeof useInitRealtyClientCheckLazyQuery
@@ -28200,6 +28284,7 @@ export function useStreamRealtyClientCheckSubscription(
     StreamRealtyClientCheckSubscriptionVariables
   >(StreamRealtyClientCheckDocument, options)
 }
+
 export type StreamRealtyClientCheckSubscriptionHookResult = ReturnType<
   typeof useStreamRealtyClientCheckSubscription
 >
@@ -28289,6 +28374,7 @@ export function useInitRealtiesOfClientQuery(
     options
   )
 }
+
 export function useInitRealtiesOfClientLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitRealtiesOfClientQuery,
@@ -28301,6 +28387,7 @@ export function useInitRealtiesOfClientLazyQuery(
     options
   )
 }
+
 export type InitRealtiesOfClientQueryHookResult = ReturnType<typeof useInitRealtiesOfClientQuery>
 export type InitRealtiesOfClientLazyQueryHookResult = ReturnType<
   typeof useInitRealtiesOfClientLazyQuery
@@ -28393,6 +28480,7 @@ export function useStreamRealtiesOfClientSubscription(
     StreamRealtiesOfClientSubscriptionVariables
   >(StreamRealtiesOfClientDocument, options)
 }
+
 export type StreamRealtiesOfClientSubscriptionHookResult = ReturnType<
   typeof useStreamRealtiesOfClientSubscription
 >
@@ -28434,6 +28522,7 @@ export function useInitRealtyCountQuery(
     options
   )
 }
+
 export function useInitRealtyCountLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<InitRealtyCountQuery, InitRealtyCountQueryVariables>
 ) {
@@ -28443,6 +28532,7 @@ export function useInitRealtyCountLazyQuery(
     options
   )
 }
+
 export type InitRealtyCountQueryHookResult = ReturnType<typeof useInitRealtyCountQuery>
 export type InitRealtyCountLazyQueryHookResult = ReturnType<typeof useInitRealtyCountLazyQuery>
 export type InitRealtyCountQueryResult = Apollo.QueryResult<
@@ -28488,6 +28578,7 @@ export function useStreamRealtyCountSubscription(
     StreamRealtyCountSubscriptionVariables
   >(StreamRealtyCountDocument, options)
 }
+
 export type StreamRealtyCountSubscriptionHookResult = ReturnType<
   typeof useStreamRealtyCountSubscription
 >
@@ -28531,6 +28622,7 @@ export function useInitImportEverSucceededQuery(
     options
   )
 }
+
 export function useInitImportEverSucceededLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitImportEverSucceededQuery,
@@ -28543,6 +28635,7 @@ export function useInitImportEverSucceededLazyQuery(
     options
   )
 }
+
 export type InitImportEverSucceededQueryHookResult = ReturnType<
   typeof useInitImportEverSucceededQuery
 >
@@ -28591,6 +28684,7 @@ export function useStreamImportEverSucceededSubscription(
     StreamImportEverSucceededSubscriptionVariables
   >(StreamImportEverSucceededDocument, options)
 }
+
 export type StreamImportEverSucceededSubscriptionHookResult = ReturnType<
   typeof useStreamImportEverSucceededSubscription
 >
@@ -28634,6 +28728,7 @@ export function useInitLandingImportStateQuery(
     options
   )
 }
+
 export function useInitLandingImportStateLazyQuery(
   baseOptions?: Apollo.LazyQueryHookOptions<
     InitLandingImportStateQuery,
@@ -28646,6 +28741,7 @@ export function useInitLandingImportStateLazyQuery(
     options
   )
 }
+
 export type InitLandingImportStateQueryHookResult = ReturnType<
   typeof useInitLandingImportStateQuery
 >
@@ -28694,6 +28790,7 @@ export function useStreamLandingImportStateSubscription(
     StreamLandingImportStateSubscriptionVariables
   >(StreamLandingImportStateDocument, options)
 }
+
 export type StreamLandingImportStateSubscriptionHookResult = ReturnType<
   typeof useStreamLandingImportStateSubscription
 >

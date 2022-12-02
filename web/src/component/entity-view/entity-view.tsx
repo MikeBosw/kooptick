@@ -1,4 +1,4 @@
-import React, { ReactElement, ReactNode } from "react"
+import React, { CSSProperties, ReactElement, ReactNode } from "react"
 import { BasicColumn, BasicTable, BasicTableProps } from "../basic-table/basic-table"
 import { Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
 import { makeStyles } from "@material-ui/core/styles"
@@ -57,6 +57,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   className,
   title: titleGiven,
   tableProps: tablePropsProp,
+  style,
 }: EntityTableProps<T, P, C>): ReactElement {
   const classes = useStyles()
   const viewEntity = useViewEntity("on-click")
@@ -116,7 +117,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   const showGroupActions = !!(create || groupActions) && (!!entities?.length || allowEmptyTable)
   const tableContainerClass = embed ? classes.entityViewEmbedded : classes.entityView
   return (
-    <div className={joinTheTruthy([tableContainerClass, className])}>
+    <div className={joinTheTruthy([tableContainerClass, className])} style={style}>
       <Wrap
         when={!embed}
         wrapper={({ children }) => (
@@ -188,6 +189,7 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = {
   onRowClick?: (row: T) => void
   className?: string
   title?: string
+  style?: CSSProperties
 }
 
 type EntityTableProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = EntityCommonProps<
@@ -229,6 +231,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   tableProps,
   className,
   title,
+  style,
 }: EntityViewProps<T, Data, P, C>): ReactElement {
   const { data, loading } = useStream()
 
@@ -256,6 +259,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
       noLabels={noLabels}
       tableProps={tableProps}
       title={title}
+      style={style}
     />
   )
 }
