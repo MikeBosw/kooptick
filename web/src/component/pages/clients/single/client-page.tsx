@@ -112,7 +112,6 @@ const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
                 Invoices
               </Typography>
               <EntityView
-                style={{ height: "30em" }}
                 embed
                 fields={["name", "date", "emails"]}
                 meta={InvoiceStubRenderMeta.create()}
