@@ -93,9 +93,11 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     }
     setNeedToSendEmail(false)
     if (error || !invoice) {
+      console.error("error sending email:", error)
       alerter.alertAdmin(
         "error sending email",
-        `error when attempting to send email for invoice ${invoiceStub.id}: ${error}`
+        `error when attempting to send email for invoice ${invoiceStub.id}`,
+        error
       )
       alerter.tellKooptian(
         "An error occurred when attempting to send this email. Please try again."
@@ -107,9 +109,11 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
         setClearUpdatingSoon(true)
       })
       .catch((e) => {
+        console.error("error sending email:", e)
         alerter.alertAdmin(
           "error sending email",
-          `error when attempting to send email for invoice ${invoiceStub.id}: ${e}`
+          `error when attempting to send email for invoice ${invoiceStub.id}`,
+          e
         )
         alerter.tellKooptian(
           "An error occurred when attempting to send this email. Please try again."
@@ -131,10 +135,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     }
     setUpdating(false)
   }, [createdThisOne])
+
   let caption: string
   let showConfirm = false
-
-  const emailPromptButtons: Array<ReactElement> = []
   let appropriatePromptTitle: string | undefined
   let appropriatePromptContent: ReadonlyArray<string | ReactElement> | undefined
   let icon: JSX.Element

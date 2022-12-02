@@ -485,9 +485,6 @@ export const Paywall: React.FunctionComponent = () => {
   if (!kooptian) {
     return <span />
   }
-  if (kooptian?.username === "info@booknola.com") {
-    return <span /> // disable until ready
-  }
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {
