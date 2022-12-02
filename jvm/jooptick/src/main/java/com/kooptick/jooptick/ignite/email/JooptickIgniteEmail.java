@@ -94,7 +94,9 @@ public final class JooptickIgniteEmail {
                 e ->
                     e.update(
                         (from) ->
-                            from.withAck(clock.rightNow())
+                            (from.whenAckedByIgnite().isPresent()
+                                    ? from
+                                    : from.withAck(clock.rightNow()))
                                 .withRejection(clock.rightNow(), TEMPORARY_OUTAGE)))
             .collect(toImmutableList());
     ktdb.updateEmails(purges);
