@@ -60,7 +60,6 @@ public final class Fooptick extends ServerMain {
 
   @Override
   protected void initBeforeServerStart() {
-    alerter.init();
     logger.atInfo().log("initializing");
     if (App.valueOf(System.getenv("APP")) == App.FOOPTICK_HOOKED) {
       assertWebhookKey();
