@@ -26,7 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.BlockingDeque;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingDeque;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -37,7 +37,7 @@ public final class AdminAlertSender
   private final Ktdb ktdb;
   private final WallClock clock;
   private final Backoff backoff;
-  private final AtomicReference<Kooptian> admin = new AtomicReference<>();
+  private final AtomicBoolean init = new AtomicBoolean();
   private final BlockingDeque<Alert<Kooptian>> alerts = new LinkedBlockingDeque<>(1000);
   private final ExecutorService executor;
   private final App app;
@@ -58,7 +58,7 @@ public final class AdminAlertSender
   }
 
   public void init() {
-    boolean first = admin.compareAndSet(null, ktdb.findKooptian("mb@kooptick.com").orElseThrow());
+    boolean first = init.compareAndSet(false, true);
     if (!first) {
       return;
     }
@@ -66,7 +66,7 @@ public final class AdminAlertSender
   }
 
   private void runAlertLoop() {
-    checkState(admin.get() != null, "must call init first");
+    checkState(init.get(), "must call init first");
     logger.atInfo().log("alert loop starting");
     while (!Thread.currentThread().isInterrupted()) {
       Alert<Kooptian> alert;
@@ -109,7 +109,7 @@ public final class AdminAlertSender
 
   @Override
   public void send(Alert<Kooptian> alert) {
-    if (admin.get() != null) {
+    if (!init.get()) {
       logger.atSevere().log("must first call init, not sending alert %s", alert);
       return;
     }
