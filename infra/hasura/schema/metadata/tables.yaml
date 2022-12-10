@@ -1344,12 +1344,9 @@
                 _and:
                   - username:
                       _eq: X-Hasura-User-Id
-                  - _or:
-                      - kooptian_subscription:
-                          tier_active:
-                            _is_null: false
-                      - username:
-                          _eq: info@booknola.com
+                  - kooptian_subscription:
+                      tier_active:
+                        _is_null: false
         columns:
           - batch_id
           - pdf_spec
