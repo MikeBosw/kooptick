@@ -302,7 +302,7 @@ final class StripeEventEtlLoop {
     if ("complete".equals(checkout.getStatus())) {
       // the subscription update listener suffices to track subscription status.
       // we don't have checkout sessions for anything non-subscription.
-      logger.atInfo().log("%s paid for subscription %s", kooptian, checkout.getSubscription());
+      logger.atInfo().log("%s activated subscription %s", kooptian, checkout.getSubscription());
     }
   }
 

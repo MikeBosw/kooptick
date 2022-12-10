@@ -18,7 +18,6 @@ import com.kooptick.jooptick.entity.stripe.StripeSignUpBuilder;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.StripeConstants;
-import com.kooptick.jooptick.ignite.stripe.StripeEntities;
 import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -136,7 +135,12 @@ class StripeHttp {
   }
 
   Optional<Customer> getCustomer(StripeCustomer fromDb) {
-    return runQueryOptional(fromDb.id(), Customer::retrieve, "retrieve Stripe customer by id");
+    return runQueryOptional(
+        fromDb.id(),
+        (id, auth) ->
+            Customer.retrieve(
+                id, CustomerRetrieveParams.builder().addExpand("subscriptions").build(), auth),
+        "retrieve Stripe customer by id");
   }
 
   SubscriptionItem getSubscriptionItem(Kubscription subscription) {
@@ -465,24 +469,17 @@ class StripeHttp {
     public static void main(String[] args) {
       Init.init(args);
       Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
-      var stripe = injector.getInstance(StripeHttp.class);
+      var stripeApi = injector.getInstance(StripeHttpApi.class);
       var ktdb = injector.getInstance(Ktdb.class);
-      Kooptian testGuy = getKooptian(stripe, "mb@kooptick.com");
-      PriceSpec starter = StripeEntities.from(ktdb.getKubscriptionTier(KubscriptionTier.STARTER));
-      PriceSpec pro = StripeEntities.from(ktdb.getKubscriptionTier(KubscriptionTier.PRO));
-      stripe.createOrGetProduct(KubscriptionTier.STARTER, starter);
-      stripe.createOrGetProduct(KubscriptionTier.PRO, pro);
-      StripeSignUp checkout =
-          stripe.createCheckout(
-              testGuy,
-              starter,
-              25,
-              stripe.getPrice(KubscriptionTier.STARTER).orElseThrow().getId());
-      System.out.println(checkout.checkoutUrl());
+      Kooptian kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();
+      StripeCustomer prod = new StripeCustomer("cus_MdVOjMpNaBdokg");
+      Kooptian prodified = KooptianBuilder.from(kooptian).withStripeCustomer(Optional.of(prod));
+      Optional<Subscription> subscription = stripeApi.getKnownSubscription(prodified);
+      System.out.println(subscription);
     }
 
     @VisibleForTesting
-    private static Kooptian getKooptian(StripeHttp stripe, String username) {
+    private static Kooptian fakeKooptian(StripeHttp stripe, String username) {
       Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), username, "admin");
       List<Customer> customers = stripe.searchCustomer(testGuySansCustomer).getData();
       StripeCustomer customer;
