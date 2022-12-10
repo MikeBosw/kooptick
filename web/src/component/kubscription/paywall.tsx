@@ -369,7 +369,7 @@ const JustBeforeCheckout: ComponentWithSituation = ({
                 checked={preference === "change"}
               />
             }
-            label={"No, I want to change my plan."}
+            label={"No, I want to select the other plan."}
           />
         </RadioGroup>
         <LoadingBar loadingNextView={loadingNextView} />
@@ -438,11 +438,11 @@ const LoadingPaywall: ComponentWithSituation = () => {
     >
       <Gv spacious>
         <Gh>
-          <Typography>Your subscription info is updating.</Typography>
+          <Typography>Thank you for starting your subscription.</Typography>
         </Gh>
         <LoadingBar loadingNextView={true} />
         <Gh>
-          <Typography>Thank you for your payment.</Typography>
+          <Typography>Your subscription info is updating.</Typography>
         </Gh>
         <div />
       </Gv>

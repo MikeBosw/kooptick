@@ -115,11 +115,11 @@ public final class StripeWebhookEndpoint implements Endpoint {
       Alerts.builder()
           .severity(Alert.Severity.WARNING)
           .affectingSomeone()
-          .about("Stripe dependency in Jooptick may be out of date")
+          .about("Jooptick may have out-of-date Stripe dependency (but was able to parse event)")
           .saying(
               ("Encountered a deserialization problem usually associated with an API version"
-                      + " mismatch. Received Stripe event with API version %s, we are on %s.")
-                  .formatted(event.getApiVersion(), Stripe.API_VERSION))
+                      + " mismatch. Received Stripe event with API version %s, we are on %s:\n%s")
+                  .formatted(event.getApiVersion(), Stripe.API_VERSION, parsed.payload().toJson()))
           .send(alerts);
     }
     // Handle the event. See https://stripe.com/docs/webhooks/signatures and
