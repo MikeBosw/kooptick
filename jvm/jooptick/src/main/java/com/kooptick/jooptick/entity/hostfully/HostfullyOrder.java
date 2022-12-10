@@ -36,6 +36,10 @@ public record HostfullyOrder(
                     : Optional.of(new HostfullyOrderId(uid.getAsString())));
   }
 
+  public static boolean isValid(JsonObject blob) {
+    return blob.has("leadUid") && blob.get("leadUid").isJsonPrimitive();
+  }
+
   @Override
   public HostfullyLeadId id() {
     return leadId;

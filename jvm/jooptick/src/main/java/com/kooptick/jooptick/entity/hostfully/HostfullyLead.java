@@ -22,4 +22,11 @@ public record HostfullyLead(HostfullyLeadId id, Optional<String> status, Immutab
         Json.from(blob).getString("status"),
         Json.toImmutable(blob));
   }
+
+  public static boolean isValid(JsonObject blob) {
+    return blob.has("uid")
+        && blob.get("uid").isJsonPrimitive()
+        && blob.has("status")
+        && blob.get("status").isJsonPrimitive();
+  }
 }

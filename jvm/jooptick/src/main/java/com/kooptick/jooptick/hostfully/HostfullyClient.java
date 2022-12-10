@@ -3,10 +3,12 @@ package com.kooptick.jooptick.hostfully;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Streams;
+import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -25,6 +27,7 @@ import javax.inject.Singleton;
 
 @Singleton
 final class HostfullyClient {
+  private static final FluentLogger logger = forEnclosingClass();
   private final HostfullyHttp http;
 
   @Inject
@@ -87,6 +90,16 @@ final class HostfullyClient {
           http.get("/leads?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
               .getAsJsonArray();
       return ImmutableList.copyOf(leads).stream()
+          .filter(
+              o -> {
+                boolean valid = HostfullyLead.isValid(o.getAsJsonObject());
+                if (!valid) {
+                  logger.atWarning().log(
+                      "blob for Hostfully lead for property %s is missing key info, ignoring: %s",
+                      property.id(), o);
+                }
+                return valid;
+              })
           .map(o -> new HostfullyLead(o.getAsJsonObject()))
           .collect(toImmutableList());
     }
@@ -99,6 +112,16 @@ final class HostfullyClient {
                   "/orders?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
               .getAsJsonArray();
       return ImmutableList.copyOf(orders).stream()
+          .filter(
+              o -> {
+                boolean valid = HostfullyOrder.isValid(o.getAsJsonObject());
+                if (!valid) {
+                  logger.atWarning().log(
+                      "blob for Hostfully order for property %s is missing key info, ignoring: %s",
+                      property.id(), o);
+                }
+                return valid;
+              })
           .map(o -> new HostfullyOrder(o.getAsJsonObject()))
           .collect(toImmutableList());
     }
