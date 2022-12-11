@@ -207,7 +207,7 @@ public final class TestEntities {
                             .getAsJsonObject())),
                 Optional.empty(),
                 Optional.empty())),
-        new HostfullySummary(0, null, 0, null),
+        new HostfullySummary(0, null, 0, null, null),
         Optional.of(Instant.EPOCH),
         Optional.of(Instant.EPOCH),
         Instant.EPOCH);

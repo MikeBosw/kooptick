@@ -21,19 +21,13 @@ import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.StreetAddress;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadId;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
-import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
-import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
+import com.kooptick.jooptick.entity.hostfully.*;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.alert.entity.Alert;
+import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.thread.Threads;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.Optional;
@@ -106,8 +100,7 @@ final class HostfullyBlobNormalizer {
     Kooptian kooptian = request.kooptian();
     Optional<HostfullyImpBlob> oldBlob = db.of(kooptian).getHostfullyBlob(request);
     if (oldBlob.isPresent() && oldBlob.get().equals(blob)) {
-      logger.atInfo().log(
-          "Hostfully data is unchanged for %s; updating anyway in case of code changes", kooptian);
+      logger.atInfo().log("%s's data unchanged; updating anyway in case of code changes", kooptian);
     }
     ImmutableMap<HostfullyOwner, Client> clientByOwner = toClients(kooptian, blob);
     ImmutableMap<HostfullyProperty, Realty> realtyByProperty =
@@ -116,11 +109,48 @@ final class HostfullyBlobNormalizer {
     db.of(kooptian).upsertRealties(realtyByProperty);
     realtyByProperty.forEach(
         (property, realty) -> {
-          ImmutableBiMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder =
-              toBookings(realty, property);
+          var bookingByLeadAndOrder = toBookings(realty, property);
           notifyAdminIfConflictsExist(kooptian, realty, property, bookingByLeadAndOrder);
           db.of(kooptian).upsertBookings(realty, bookingByLeadAndOrder);
         });
+    informAdminOfImportStatus(request, blob);
+  }
+
+  private void informAdminOfImportStatus(ImpSpec request, HostfullyImpBlob blob) {
+    try {
+      HostfullySummary summary = new HostfullySummary(Optional.of(blob));
+      int attempts = summary.propertiesFetched();
+      int failures = Optional.ofNullable(summary.propertiesWithFailedBookings()).orElse(0);
+      int successes = attempts - failures;
+      Alert.Severity severity;
+      if (failures == 0) {
+        severity = Alert.Severity.BENIGN;
+      } else if (failures <= 3 && failures <= attempts / 10) {
+        severity = Alert.Severity.WARNING;
+      } else {
+        severity = Alert.Severity.CRITICAL;
+      }
+      String key = failures == 0 ? "import completed for %s" : "import partially completed for %s";
+      String missing =
+          failures == 0
+              ? null
+              : blob.properties().orElse(ImmutableList.of()).stream()
+                  .filter(p -> p.leads().unavailable() || p.orders().unavailable())
+                  .map(HostfullyProperty::toString)
+                  .collect(joining(", "));
+      String details = missing == null ? "" : (" Missing the following: " + missing);
+      Alerts.builder()
+          .severity(severity)
+          .affecting(request.kooptian())
+          .about(AlertKey.of(key, request.kooptian()))
+          .saying("Imported %s/%s properties' bookings.".formatted(successes, attempts) + details)
+          .send(adminAlerter);
+    } catch (RuntimeException e) {
+      if (Threads.isInterruption(e)) {
+        throw e;
+      }
+      logger.atWarning().withCause(e).log("failed to notify admin of import status");
+    }
   }
 
   private void notifyAdminIfConflictsExist(
@@ -167,10 +197,10 @@ final class HostfullyBlobNormalizer {
   private ImmutableBiMap<HostfullyLeadAndOrder, Booking> toBookings(
       Realty realty, HostfullyProperty property) {
     var orderByLeadId =
-        property.orders().orElseThrow().stream()
+        property.orders().orElseNoOrders().stream()
             .collect(toImmutableMap(HostfullyOrder::leadId, o -> o));
     var leadsWithoutOrders =
-        property.leads().orElseThrow().stream()
+        property.leads().orElseNoLeads().stream()
             .map(HostfullyLead::id)
             .filter(id -> orderByLeadId.get(id) == null)
             .map(HostfullyLeadId::value)
@@ -187,7 +217,7 @@ final class HostfullyBlobNormalizer {
           "realty %s has no order (financial info) available for these leads (bookings): %s"
               .formatted(realty, leadsWithoutOrders));
     }
-    return property.leads().orElseThrow().stream()
+    return property.leads().orElseNoLeads().stream()
         .map(
             lead ->
                 new HostfullyLeadAndOrder(lead, Optional.ofNullable(orderByLeadId.get(lead.id()))))

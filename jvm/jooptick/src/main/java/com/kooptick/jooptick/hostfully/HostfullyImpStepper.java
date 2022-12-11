@@ -12,16 +12,8 @@ import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
-import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
-import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
-import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.imp.ImpState;
-import com.kooptick.jooptick.entity.imp.ImpStatus;
-import com.kooptick.jooptick.entity.imp.ImpSuccess;
-import com.kooptick.jooptick.entity.imp.ImpTask;
-import com.kooptick.jooptick.entity.imp.ImpTasklet;
+import com.kooptick.jooptick.entity.hostfully.*;
+import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.imp.ImpStepper;
@@ -30,6 +22,7 @@ import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.MichaelException;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.json.Json;
+import com.loopathena.scaffold.common.thread.Threads;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -201,14 +194,14 @@ public final class HostfullyImpStepper implements ImpStepper {
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(task, p -> p.leads().isEmpty(), this::initLeads, "get leads");
+          getPropertyTasklets(task, p -> p.leads().needsFetch(), this::initLeads, "get leads");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(task, p -> p.orders().isEmpty(), this::initOrders, "get orders");
+          getPropertyTasklets(task, p -> p.orders().needsFetch(), this::initOrders, "get orders");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }
@@ -227,8 +220,7 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initOwner(ImpTask init, HostfullyProperty propertyWithoutOwner)
       throws InterruptedException {
-    logger.atInfo().log(
-        "initializing Hostfully owner for %s, property %s", init.request(), propertyWithoutOwner);
+    logger.atInfo().log("initializing owner for %s, %s", init.request(), propertyWithoutOwner);
     Optional<HostfullyOwner> owner;
     try {
       owner = hostfully.withCredentials(init).getOwner(propertyWithoutOwner);
@@ -265,14 +257,21 @@ public final class HostfullyImpStepper implements ImpStepper {
       throws InterruptedException {
     if (!propertyWithoutOrders.isActive()) {
       logger.atFine().log(
-          "pretending inactive Hostfully property has 0 orders for %s, property %s",
+          "pretending inactive property has 0 orders for %s, %s",
           task.request(), propertyWithoutOrders);
       return t -> stateWithPropertyUpdated(t, propertyWithoutOrders.withOrders(ImmutableList.of()));
     }
-    logger.atFine().log(
-        "initializing Hostfully property orders for %s, property %s",
-        task.request(), propertyWithoutOrders);
-    var orders = hostfully.withCredentials(task).getOrders(propertyWithoutOrders);
+    logger.atFine().log("initializing orders for %s, %s", task.request(), propertyWithoutOrders);
+    ImmutableList<HostfullyOrder> orders;
+    try {
+      orders = hostfully.withCredentials(task).getOrders(propertyWithoutOrders);
+    } catch (RuntimeException e) {
+      logger.atSevere().withCause(e).log("skipping orders for %s", propertyWithoutOrders);
+      if (Threads.isInterruption(e)) {
+        throw e;
+      }
+      return t -> stateWithPropertyUpdated(t, propertyWithoutOrders.withOrdersError());
+    }
     return t -> stateWithPropertyUpdated(t, propertyWithoutOrders.withOrders(orders));
   }
 
@@ -280,22 +279,27 @@ public final class HostfullyImpStepper implements ImpStepper {
       throws InterruptedException {
     if (!propertyWithoutLeads.isActive()) {
       logger.atFine().log(
-          "pretending inactive Hostfully property has 0 orders for %s, property %s",
+          "pretending inactive property has 0 orders for %s, %s",
           task.request(), propertyWithoutLeads);
       return t -> stateWithPropertyUpdated(t, propertyWithoutLeads.withLeads(ImmutableList.of()));
     }
-    logger.atFine().log(
-        "initializing Hostfully property leads for %s, property %s",
-        task.request(), propertyWithoutLeads);
-    var leads = hostfully.withCredentials(task).getLeads(propertyWithoutLeads);
+    logger.atFine().log("initializing leads for %s, %s", task.request(), propertyWithoutLeads);
+    ImmutableList<HostfullyLead> leads;
+    try {
+      leads = hostfully.withCredentials(task).getLeads(propertyWithoutLeads);
+    } catch (RuntimeException e) {
+      logger.atSevere().withCause(e).log("skipping leads for %s", propertyWithoutLeads);
+      if (Threads.isInterruption(e)) {
+        throw e;
+      }
+      return t -> stateWithPropertyUpdated(t, propertyWithoutLeads.withLeadsError());
+    }
     return t -> stateWithPropertyUpdated(t, propertyWithoutLeads.withLeads(leads));
   }
 
   private ImpStateTransformer initHostfullyPropertyBlob(
       ImpTask task, HostfullyProperty propertyUnblobbed) throws InterruptedException {
-    logger.atFine().log(
-        "initializing Hostfully property blob for %s, property %s",
-        task.request(), propertyUnblobbed);
+    logger.atFine().log("initializing blob for %s, %s", task.request(), propertyUnblobbed);
     var propertyWithBlob = hostfully.withCredentials(task).getPropertyWithBlob(propertyUnblobbed);
     return t -> stateWithPropertyUpdated(t, propertyWithBlob);
   }
@@ -305,7 +309,7 @@ public final class HostfullyImpStepper implements ImpStepper {
         init.impState().blobFromHostfully().isPresent()
             && init.impState().blobFromHostfully().get().agency().isPresent()
             && init.impState().blobFromHostfully().get().properties().isEmpty());
-    logger.atFine().log("initializing Hostfully property UIDs for %s", init.request());
+    logger.atFine().log("initializing property UIDs for %s", init.request());
     var properties =
         hostfully
             .withCredentials(init)
@@ -315,8 +319,7 @@ public final class HostfullyImpStepper implements ImpStepper {
                     .flatMap(HostfullyImpBlob::agency)
                     .orElseThrow());
     if (properties.isEmpty()) {
-      throw new ReadableException(
-          "This Hostfully account does not have any properties.", init.toString());
+      throw new ReadableException("This account does not have any properties.", init.toString());
     }
     return t ->
         t.impState()
@@ -326,7 +329,7 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initHostfullyAgency(ImpTask init) throws InterruptedException {
     checkArgument(init.impState().blobFromHostfully().map(b -> b.agency().isEmpty()).orElse(true));
-    logger.atFine().log("initializing Hostfully agency for %s", init.request());
+    logger.atFine().log("initializing agency for %s", init.request());
     var agency = hostfully.withCredentials(init).getAgency();
     return t ->
         t.impState()
@@ -341,7 +344,7 @@ public final class HostfullyImpStepper implements ImpStepper {
 
   ImpStateTransformer initHostfullyOwners(ImpTask task) throws InterruptedException {
     checkArgument(task.impState().blobFromHostfully().map(b -> b.owners().isEmpty()).orElse(true));
-    logger.atInfo().log("initializing Hostfully owners for %s", task.request());
+    logger.atInfo().log("initializing owners for %s", task.request());
     var agency = task.impState().blobFromHostfully().orElseThrow().agency().orElseThrow();
     var owners = hostfully.withCredentials(task).getOwners(agency);
     return t ->

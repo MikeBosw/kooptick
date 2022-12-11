@@ -85,7 +85,7 @@ final class HostfullyClient {
 
     public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
         throws InterruptedException {
-      checkArgument(property.leads().isEmpty());
+      checkArgument(property.leads().needsFetch());
       var leads =
           http.get("/leads?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
               .getAsJsonArray();
@@ -106,7 +106,7 @@ final class HostfullyClient {
 
     public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
         throws InterruptedException {
-      checkArgument(property.orders().isEmpty());
+      checkArgument(property.orders().needsFetch());
       var orders =
           http.get(
                   "/orders?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)

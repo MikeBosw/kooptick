@@ -9,14 +9,16 @@ public record HostfullySummary(
     int ownersLoaded,
     @Nullable Integer propertiesToFetch,
     int propertiesFetched,
-    @Nullable Integer bookingsToCreate) {
+    @Nullable Integer bookingsToCreate,
+    @Nullable Integer propertiesWithFailedBookings) {
 
   public HostfullySummary(Optional<HostfullyImpBlob> blob) {
     this(
         countOwnersFetched(blob),
         countPropertiesToFetch(blob),
         countPropertiesFetched(blob),
-        countBookingsToCreate(blob));
+        countBookingsToCreate(blob),
+        countPropertiesWithFailedBookings(blob));
   }
 
   @Nullable
@@ -28,11 +30,7 @@ public record HostfullySummary(
         blob.get()
             .properties()
             .flatMap(
-                p ->
-                    p.stream()
-                        .map(r -> r.orders().map(Collection::size))
-                        .reduce((a, b) -> a.flatMap(x -> b.map(y -> x + y)))
-                        .orElse(Optional.empty()));
+                p -> p.stream().map(r -> r.orders().orElseNoOrders().size()).reduce(Integer::sum));
     return count.orElse(null);
   }
 
@@ -58,5 +56,12 @@ public record HostfullySummary(
 
   private static int countOwnersFetched(Optional<HostfullyImpBlob> blob) {
     return blob.flatMap(b -> b.owners().map(AbstractCollection::size)).orElse(0);
+  }
+
+  @Nullable
+  private static Integer countPropertiesWithFailedBookings(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(HostfullyImpBlob::properties)
+        .map(properties -> (int) properties.stream().filter(p -> p.leads().unavailable()).count())
+        .orElse(null);
   }
 }

@@ -111,7 +111,7 @@ final class StripeEventEtlLoop {
         try {
           this.onSubscriptionUpdate(event.toStripeObject(), event.kooptian());
         } catch (Exception e) {
-          if (Thread.currentThread().isInterrupted()) {
+          if (Threads.isInterruption(e)) {
             break;
           }
           Alerts.builder()
@@ -138,7 +138,7 @@ final class StripeEventEtlLoop {
       try {
         kooptian = getKooptian(event);
       } catch (Exception e) {
-        if (Thread.currentThread().isInterrupted()) {
+        if (Threads.isInterruption(e)) {
           break;
         }
         markFailure(event, e, Optional.empty());
@@ -163,7 +163,7 @@ final class StripeEventEtlLoop {
         kooptian.ifPresent(value -> handleEvent(event, value));
         markHandled(event);
       } catch (Exception e) {
-        if (Thread.currentThread().isInterrupted()) {
+        if (Threads.isInterruption(e)) {
           break;
         }
         markFailure(event, e, kooptian);

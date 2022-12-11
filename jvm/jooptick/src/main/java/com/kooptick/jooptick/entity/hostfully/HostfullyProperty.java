@@ -16,15 +16,13 @@ public record HostfullyProperty(
     HostfullyPropertyId id,
     Optional<ImmutableJsonObject> blob,
     Optional<HostfullyOwnerOrNobody> owner,
-    Optional<ImmutableList<HostfullyLead>> leads,
-    Optional<ImmutableList<HostfullyOrder>> orders,
+    HostfullyLeadsResult leads,
+    HostfullyOrdersResult orders,
     Optional<TimeZoneResult> timeZone)
     implements HasId<HostfullyPropertyId> {
 
   public HostfullyProperty {
     checkArgument(blob.isEmpty() || blob.get().containsKey("name"));
-    leads = leads.map(l -> ImmutableList.sortedCopyOf(HasId::compare, l));
-    orders = orders.map(o -> ImmutableList.sortedCopyOf(HasId::compare, o));
   }
 
   public HostfullyProperty(HostfullyPropertyId id) {
@@ -32,8 +30,8 @@ public record HostfullyProperty(
         id,
         Optional.empty(),
         Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
+        HostfullyResult.Unfetched.INSTANCE,
+        HostfullyResult.Unfetched.INSTANCE,
         Optional.empty());
   }
 
@@ -47,11 +45,21 @@ public record HostfullyProperty(
   }
 
   public HostfullyProperty withLeads(ImmutableList<HostfullyLead> leads) {
-    return new HostfullyProperty(id, blob, owner, Optional.of(leads), orders, timeZone);
+    return new HostfullyProperty(id, blob, owner, new HostfullyLeads(leads), orders, timeZone);
+  }
+
+  public HostfullyProperty withLeadsError() {
+    return new HostfullyProperty(
+        id, blob, owner, HostfullyResult.Unavailable.INSTANCE, orders, timeZone);
   }
 
   public HostfullyProperty withOrders(ImmutableList<HostfullyOrder> orders) {
-    return new HostfullyProperty(id, blob, owner, leads, Optional.of(orders), timeZone);
+    return new HostfullyProperty(id, blob, owner, leads, new HostfullyOrders(orders), timeZone);
+  }
+
+  public HostfullyProperty withOrdersError() {
+    return new HostfullyProperty(
+        id, blob, owner, leads, HostfullyResult.Unavailable.INSTANCE, timeZone);
   }
 
   public HostfullyProperty withOwner(HostfullyOwnerOrNobody owner) {
@@ -64,7 +72,14 @@ public record HostfullyProperty(
 
   @Override
   public String toString() {
-    return "%s[%s]".formatted(getClass().getSimpleName(), id.value());
+    return "property %s (%s)"
+        .formatted(
+            id.value(),
+            blob.map(
+                o ->
+                    o.isObject() && o.getAsJsonObject().has("address1")
+                        ? o.getAsJsonObject().get("address1")
+                        : "address unknown"));
   }
 
   public boolean isActive() {
