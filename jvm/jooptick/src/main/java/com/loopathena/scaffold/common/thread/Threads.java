@@ -76,4 +76,10 @@ public final class Threads {
     shutdown.addCeremony("stop " + threadName, service::shutdownNow);
     return service;
   }
+
+  public static boolean isInterruption(Exception e) {
+    return Thread.currentThread().isInterrupted()
+        || e instanceof InterruptedException
+        || e.getCause() instanceof InterruptedException;
+  }
 }

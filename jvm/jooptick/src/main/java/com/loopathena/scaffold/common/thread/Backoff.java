@@ -130,7 +130,7 @@ public final class Backoff {
         Thread.currentThread().interrupt();
         return Result.of(threadFlag);
       } catch (RuntimeException e) {
-        if (Thread.currentThread().isInterrupted()) {
+        if (Threads.isInterruption(e)) {
           return Result.of(ThreadFlag.INTERRUPTED);
         }
         if (e.getCause() instanceof InterruptedException) {
@@ -263,8 +263,9 @@ public final class Backoff {
      * InterruptedException}. If the command throws an exception not related to interruption, which
      * is to say, an actual error, increases the backoff appropriately and either retries the
      * command (if you have specified a non-zero number of retry attempts) or <b>passes</b> that
-     * exception to the error handler specified by {@link #ifFailsDo} or {@link #ifFailsDoLog}. If
-     * the command does not throw an exception, decreases the backoff appropriately.
+     * exception to the error handler as specified by {@link #ifFailsDo}, {@link #ifFailsDoThrow},
+     * or {@link #ifFailsDoLog}. If the command does not throw an exception, decreases the backoff
+     * appropriately.
      */
     <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) throws InterruptedException;
   }
