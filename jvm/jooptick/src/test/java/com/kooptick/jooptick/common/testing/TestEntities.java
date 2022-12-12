@@ -187,14 +187,7 @@ public final class TestEntities {
 
   @NotNull
   public static ImpState createInProgressImportState(UUID requestId, String key) {
-    return new ImpState(
-        new ImpSpecId(requestId),
-        0L,
-        Vendor.HOSTFULLY,
-        key,
-        ImpStatus.IN_PROGRESS,
-        new ImpHistory(ImmutableList.of("because I failed this one time")),
-        ImpSuccess.NON_SUCCESS,
+    Optional<HostfullyImpBlob> blob =
         Optional.of(
             new HostfullyImpBlob(
                 Optional.of(
@@ -205,9 +198,18 @@ public final class TestEntities {
                                 """
                                     .formatted(TestIds.HOSTFULLY_AGENCY_UUID_A))
                             .getAsJsonObject())),
-                Optional.empty(),
-                Optional.empty())),
-        new HostfullySummary(0, null, 0, null, null),
+                Optional.of(ImmutableList.of(Hostfully.PROPERTY_A, Hostfully.PROPERTY_C)),
+                Optional.empty()));
+    return new ImpState(
+        new ImpSpecId(requestId),
+        0L,
+        Vendor.HOSTFULLY,
+        key,
+        ImpStatus.IN_PROGRESS,
+        new ImpHistory(ImmutableList.of("because I failed this one time")),
+        ImpSuccess.NON_SUCCESS,
+        blob,
+        new HostfullySummary(blob),
         Optional.of(Instant.EPOCH),
         Optional.of(Instant.EPOCH),
         Instant.EPOCH);
@@ -353,7 +355,8 @@ public final class TestEntities {
         new HostfullyLeadAndOrder(LEAD, Optional.of(ORDER));
 
     public static final HostfullyProperty PROPERTY_A =
-        new HostfullyProperty(new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_A.toString()))
+        HostfullyProperty.create(
+                new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_A.toString()))
             .withBlob(
                 JsonParser.parseString(
                         """
@@ -370,7 +373,8 @@ public final class TestEntities {
             .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
 
     public static final HostfullyProperty PROPERTY_B =
-        new HostfullyProperty(new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_B.toString()))
+        HostfullyProperty.create(
+                new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_B.toString()))
             .withBlob(
                 JsonParser.parseString(
                         """
@@ -381,6 +385,23 @@ public final class TestEntities {
                 """
                             .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_B))
                     .getAsJsonObject())
+            .withOwner(OWNER_KNOWN)
+            .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
+
+    public static final HostfullyProperty PROPERTY_C =
+        HostfullyProperty.create(
+                new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_C.toString()))
+            .withBlob(
+                JsonParser.parseString(
+                        """
+{
+  "uid": "%s",
+  "name": "some property"
+}
+                """
+                            .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_C))
+                    .getAsJsonObject())
+            .withLeadsError()
             .withOwner(OWNER_KNOWN)
             .withTimeZone(new TimeZoneResult(Optional.of(TIME_ZONE)));
 

@@ -79,13 +79,13 @@ final class HostfullyClient {
               .get("propertiesUids")
               .getAsJsonArray();
       return ImmutableList.copyOf(propertyUids).stream()
-          .map(uid -> new HostfullyProperty(new HostfullyPropertyId(uid.getAsString())))
+          .map(uid -> HostfullyProperty.create(new HostfullyPropertyId(uid.getAsString())))
           .collect(toImmutableList());
     }
 
     public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
         throws InterruptedException {
-      checkArgument(property.leads().needsFetch());
+      checkArgument(property.leads().notYetFetched());
       var leads =
           http.get("/leads?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
               .getAsJsonArray();
@@ -106,7 +106,7 @@ final class HostfullyClient {
 
     public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
         throws InterruptedException {
-      checkArgument(property.orders().needsFetch());
+      checkArgument(property.orders().notYetFetched());
       var orders =
           http.get(
                   "/orders?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)

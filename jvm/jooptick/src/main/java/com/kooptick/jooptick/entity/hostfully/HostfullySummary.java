@@ -1,24 +1,40 @@
 package com.kooptick.jooptick.entity.hostfully;
 
 import java.util.AbstractCollection;
-import java.util.Collection;
 import java.util.Optional;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public record HostfullySummary(
     int ownersLoaded,
     @Nullable Integer propertiesToFetch,
-    int propertiesFetched,
+    @Deprecated int propertiesFetched,
     @Nullable Integer bookingsToCreate,
-    @Nullable Integer propertiesWithFailedBookings) {
+    @Nullable Integer propertiesWithFailedBookings,
+    @Nullable Integer propertiesFullyImported) {
+
+  /** Poorly named. Use {@link #propertiesFullyImported()} instead. */
+  @Override
+  @Deprecated
+  public int propertiesFetched() {
+    return propertiesFetched;
+  }
+
+  @Override
+  @Nonnull
+  @SuppressWarnings("unused")
+  public Integer propertiesFullyImported() {
+    return propertiesFullyImported == null ? propertiesFetched : propertiesFullyImported;
+  }
 
   public HostfullySummary(Optional<HostfullyImpBlob> blob) {
     this(
         countOwnersFetched(blob),
         countPropertiesToFetch(blob),
-        countPropertiesFetched(blob),
+        countPropertiesFullyImported(blob),
         countBookingsToCreate(blob),
-        countPropertiesWithFailedBookings(blob));
+        countPropertiesWithFailedBookings(blob),
+        countPropertiesFullyImported(blob));
   }
 
   @Nullable
@@ -34,7 +50,7 @@ public record HostfullySummary(
     return count.orElse(null);
   }
 
-  private static int countPropertiesFetched(Optional<HostfullyImpBlob> blob) {
+  private static int countPropertiesFullyImported(Optional<HostfullyImpBlob> blob) {
     return blob.flatMap(HostfullyImpBlob::properties)
         .map(
             p ->
@@ -51,7 +67,9 @@ public record HostfullySummary(
 
   @Nullable
   private static Integer countPropertiesToFetch(Optional<HostfullyImpBlob> blob) {
-    return blob.flatMap(HostfullyImpBlob::properties).map(Collection::size).orElse(null);
+    return blob.flatMap(HostfullyImpBlob::properties)
+        .map(properties -> (int) properties.stream().filter(HostfullyProperty::isActive).count())
+        .orElse(null);
   }
 
   private static int countOwnersFetched(Optional<HostfullyImpBlob> blob) {
@@ -61,7 +79,7 @@ public record HostfullySummary(
   @Nullable
   private static Integer countPropertiesWithFailedBookings(Optional<HostfullyImpBlob> blob) {
     return blob.flatMap(HostfullyImpBlob::properties)
-        .map(properties -> (int) properties.stream().filter(p -> p.leads().unavailable()).count())
+        .map(properties -> (int) properties.stream().filter(p -> p.leads().didFail()).count())
         .orElse(null);
   }
 }

@@ -119,7 +119,7 @@ final class HostfullyBlobNormalizer {
   private void informAdminOfImportStatus(ImpSpec request, HostfullyImpBlob blob) {
     try {
       HostfullySummary summary = new HostfullySummary(Optional.of(blob));
-      int attempts = summary.propertiesFetched();
+      int attempts = Optional.ofNullable(summary.propertiesToFetch()).orElse(0);
       int failures = Optional.ofNullable(summary.propertiesWithFailedBookings()).orElse(0);
       int successes = attempts - failures;
       Alert.Severity severity;
@@ -135,7 +135,7 @@ final class HostfullyBlobNormalizer {
           failures == 0
               ? null
               : blob.properties().orElse(ImmutableList.of()).stream()
-                  .filter(p -> p.leads().unavailable() || p.orders().unavailable())
+                  .filter(p -> p.leads().didFail() || p.orders().didFail())
                   .map(HostfullyProperty::toString)
                   .collect(joining(", "));
       String details = missing == null ? "" : (" Missing the following: " + missing);

@@ -194,14 +194,15 @@ public final class HostfullyImpStepper implements ImpStepper {
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(task, p -> p.leads().needsFetch(), this::initLeads, "get leads");
+          getPropertyTasklets(task, p -> p.leads().notYetFetched(), this::initLeads, "get leads");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(task, p -> p.orders().needsFetch(), this::initOrders, "get orders");
+          getPropertyTasklets(
+              task, p -> p.orders().notYetFetched(), this::initOrders, "get orders");
       if (!tasklets.isEmpty()) {
         return tasklets;
       }

@@ -23,6 +23,7 @@ public class TestIds {
   public static final UUID HOSTFULLY_ORDER_UUID_A = new UUID(110, 0);
   public static final UUID HOSTFULLY_PROPERTY_UUID_A = new UUID(120, 0);
   public static final UUID HOSTFULLY_PROPERTY_UUID_B = new UUID(120, 1);
+  public static final UUID HOSTFULLY_PROPERTY_UUID_C = new UUID(120, 2);
   public static final UUID BOOKING_VALUATION_UUID_A = new UUID(1000, 1);
   public static final UUID INVOICE_VALUATION_UUID_A = new UUID(1000, 2);
   public static final UUID INVOICE_UUID_A = new UUID(1000, 3);
