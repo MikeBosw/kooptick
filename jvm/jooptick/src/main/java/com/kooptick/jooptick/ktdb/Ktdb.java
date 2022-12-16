@@ -12,6 +12,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.*;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.*;
@@ -128,8 +129,10 @@ public final class Ktdb {
     }
   }
 
-  private static boolean isBookingChanged(
-      FromDb.BookingHostfully existing, FromDb.BookingHostfully currentWithOrWithoutOrder) {
+  private boolean isBookingChanged(
+      FromDb.BookingHostfully existing,
+      FromDb.BookingHostfully currentWithOrWithoutOrder,
+      Optional<JsonElement> feesQueriedFromDb) {
     FromDb.BookingHostfully current;
     if (existing.order().isPresent() && currentWithOrWithoutOrder.order().isEmpty()) {
       // This happens because Hostfully doesn't return orders for cancelled bookings when you make a
@@ -153,11 +156,18 @@ public final class Ktdb {
               + " %s, now %s",
           existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
     }
-    return isChanged
-        || !existing
-            .booking()
-            .revenueCents()
-            .equals(normalizedExisting.guestPaymentCentsImaginary());
+    // For reasons that I have not yet identified...... we got into a state where the order blob
+    // did not match up with the named_fees field in the booking table. Check not just the new
+    // normalized fees against existing normalized but also existing normalized against in-DB.
+    JsonElement feesSupposedlyExisting = gson.toJsonTree(normalizedExisting.fees());
+    JsonElement feesCurrent = gson.toJsonTree(normalizedExisting.fees());
+    boolean feesChanged =
+        feesQueriedFromDb
+            .map(fees -> !fees.equals(feesSupposedlyExisting) || !fees.equals(feesCurrent))
+            .orElse(!normalizedExisting.fees().isEmpty());
+    boolean revenueChanged =
+        !existing.booking().revenueCents().equals(normalizedExisting.guestPaymentCentsImaginary());
+    return isChanged || revenueChanged || feesChanged;
   }
 
   private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
@@ -1768,6 +1778,23 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
         Realty realty,
         ImmutableMap<HostfullyLeadAndOrder, Booking> bookingByLeadAndOrder,
         Handle h) {
+      // I have absolutely no clue how we got into a state where bookings have an uninitialized fee
+      // list (not even the synthetically generated fee!) and yet have a known order id. But we did.
+      record BookingIdAndNamedFees(UUID id, Optional<JsonElement> namedFees) {}
+      ImmutableMap<UUID, Optional<JsonElement>> namedFeesByBookingId =
+          h.createQuery(
+                  """
+          SELECT id, named_fees::text as named_fees, o.blob::text as order_blob FROM booking b
+          INNER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
+          WHERE hostfully_order_id IS NOT NULL;
+          """)
+              .map(
+                  r ->
+                      new BookingIdAndNamedFees(
+                          r.getColumn("id", UUID.class),
+                          Optional.ofNullable(r.getColumn("named_fees", String.class))
+                              .map(JsonParser::parseString)))
+              .collect(toImmutableMap(BookingIdAndNamedFees::id, BookingIdAndNamedFees::namedFees));
       ImmutableMap<HostfullyLeadId, FromDb.BookingHostfully> existingBookingByLeadId =
           getBookingsHostfully(h, realty).stream()
               .collect(toImmutableMap(e -> e.lead().id(), e -> e));
@@ -1783,7 +1810,13 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                   newBooking -> {
                     FromDb.BookingHostfully oldBooking =
                         existingBookingByLeadId.get(newBooking.lead().id());
-                    boolean isDiff = oldBooking == null || isBookingChanged(oldBooking, newBooking);
+                    boolean isDiff =
+                        oldBooking == null
+                            || isBookingChanged(
+                                oldBooking,
+                                newBooking,
+                                namedFeesByBookingId.getOrDefault(
+                                    oldBooking.booking().id(), Optional.empty()));
                     if (oldBooking != null
                         && oldBooking
                             .booking()
@@ -1963,6 +1996,17 @@ status = :status
           realty.id(),
           realty.client().map(Client::email).orElse("unspecified"),
           kooptian);
+    }
+
+    @VisibleForTesting
+    public ImmutableMap<Booking, HostfullyLeadAndOrder> getBookingsHostfully(Realty realty) {
+      return withLock(
+          () ->
+              jdbi.withHandle(h -> getBookingsHostfully(h, realty)).stream()
+                  .collect(
+                      toImmutableMap(
+                          FromDb.BookingHostfully::booking,
+                          b -> new HostfullyLeadAndOrder(b.lead(), b.order()))));
     }
 
     private ImmutableList<FromDb.BookingHostfully> getBookingsHostfully(Handle h, Realty realty) {

@@ -37,6 +37,7 @@ import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.jdbi.JdbiCredentialsBuilder;
 import com.loopathena.scaffold.common.jdbi.JdbiFactory;
 import com.loopathena.scaffold.common.jdbi.JdbiFlagz;
+import com.loopathena.scaffold.common.json.ImmutableJsonObject;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
@@ -66,10 +67,12 @@ class KtdbTest {
   private FakeClock clock;
   private Ktdb.DbOfKooptian k1db;
   private Ktdb.DbOfKooptian k2db;
+  private Gson gson;
 
   @BeforeEach
   void setUp() {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
+    gson = injector.getInstance(Gson.class);
     jdbi = injector.getInstance(Jdbi.class);
     JdbiFactory jdbiFactory = injector.getInstance(JdbiFactory.class);
     Jdbi jdbiRestricted =
@@ -615,6 +618,90 @@ id, invoice_id, batch_id, pdf_spec, terminated
                 TestEntities.BOOKING.withRevenue(100000),
                 TestEntities.Hostfully.LEAD,
                 Optional.of(TestEntities.Hostfully.ORDER)));
+  }
+
+  @Test
+  void upsertBookings_unchangedLeadOrderFeesManuallyAltered_bookingUpdated() {
+    assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(
+            new HostfullyLeadAndOrder(TestEntities.Hostfully.LEAD, Optional.empty()),
+            TestEntities.BOOKING));
+    Optional<FromDb.BookingHostfully> before =
+        k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
+    assertThat(before)
+        .hasValue(
+            new FromDb.BookingHostfully(
+                TestEntities.BOOKING, TestEntities.Hostfully.LEAD, Optional.empty()));
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(
+            TestEntities.Hostfully.LEAD_AND_ORDER, TestEntities.BOOKING.withRevenue(100000)));
+    Optional<FromDb.BookingHostfully> afterInsertion =
+        k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id());
+    int resultLeadRevisions = countHostfullyLeadRevisions();
+    int resultOrderRevisions = countHostfullyOrderRevisions();
+    assertThat(resultLeadRevisions).isEqualTo(1);
+    assertThat(resultOrderRevisions).isEqualTo(1);
+    assertThat(afterInsertion)
+        .hasValue(
+            new FromDb.BookingHostfully(
+                TestEntities.BOOKING.withRevenue(100000),
+                TestEntities.Hostfully.LEAD,
+                Optional.of(TestEntities.Hostfully.ORDER)));
+    record HostfullyFeeJson(String name, String amount) {}
+    ImmutableList<HostfullyFeeJson> newFeesJson =
+        ImmutableList.of(new HostfullyFeeJson("Hotel Occupancy Privilege Tax", "$1.34"));
+    ImmutableJsonObject newOrderBlob =
+        Hostfully.ORDER.blob().with("orderFees", gson.toJsonTree(newFeesJson));
+    Integer count =
+        jdbi.withHandle(
+            h ->
+                h.createUpdate(
+                        """
+                        UPDATE hostfully_booking_order SET blob = :blob::jsonb
+                        WHERE hostfully_id = :id
+                        """)
+                    .bind("id", Hostfully.ORDER.orderId().orElseThrow().value())
+                    .bind("blob", newOrderBlob.toString())
+                    .execute());
+    assertThat(count).isEqualTo(1);
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(
+            new HostfullyLeadAndOrder(
+                TestEntities.Hostfully.LEAD,
+                Optional.of(new HostfullyOrder(newOrderBlob.getAsJsonObject()))),
+            TestEntities.BOOKING.withRevenue(100000)));
+    jdbi.withHandle(h -> h.createUpdate("UPDATE booking SET named_fees = '[]'::jsonb").execute());
+    String namedFeesBefore =
+        jdbi.withHandle(
+            h ->
+                h.createQuery("SELECT named_fees::text FROM booking")
+                    .mapTo(String.class)
+                    .findOne()
+                    .orElseThrow());
+    assertThat(namedFeesBefore).isEqualTo("[]");
+
+    k1db.upsertBookings(
+        TestEntities.REALTY,
+        ImmutableMap.of(
+            new HostfullyLeadAndOrder(
+                TestEntities.Hostfully.LEAD,
+                Optional.of(new HostfullyOrder(newOrderBlob.getAsJsonObject()))),
+            TestEntities.BOOKING.withRevenue(100000)));
+    String result =
+        jdbi.withHandle(
+            h ->
+                h.createQuery("SELECT named_fees::text FROM booking")
+                    .mapTo(String.class)
+                    .findOne()
+                    .orElseThrow());
+
+    assertThat(result).isNotEqualTo("[]");
   }
 
   @Test
