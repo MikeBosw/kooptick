@@ -9,9 +9,7 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.*;
 import java.util.Collection;
 import java.util.concurrent.ConcurrentMap;
 
@@ -27,9 +25,13 @@ public class ImmutableCollectionAdapterFactory implements TypeAdapterFactory {
 
   @SuppressWarnings("unchecked")
   private static <T> TypeToken<Collection> getCollectionType(TypeToken<T> type) {
-    return (TypeToken<Collection>)
-        TypeToken.getParameterized(
-            Collection.class, ((ParameterizedType) type.getType()).getActualTypeArguments());
+    Type[] typeParameters;
+    if (type.getType() instanceof Class clazz) {
+      typeParameters = clazz.getTypeParameters();
+    } else {
+      typeParameters = ((ParameterizedType) type.getType()).getActualTypeArguments();
+    }
+    return (TypeToken<Collection>) TypeToken.getParameterized(Collection.class, typeParameters);
   }
 
   private static Method getFactoryMethod(TypeToken<Collection> type) {
