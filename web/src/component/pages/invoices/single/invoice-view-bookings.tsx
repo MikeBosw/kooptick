@@ -91,8 +91,8 @@ const InvoiceViewBookings: React.FunctionComponent<{
             getEntities={() => invoice.bookings}
             embed
             onRowClick={(b) => {
-              console.log(b)
-              console.log(b.valuation.computeFeeCents(CLEANING_FEE, b, b.context))
+              console.log({ booking: b })
+              console.log({ valuation: b.valuation.computeFeeCents(CLEANING_FEE, b, b.context) })
             }}
             tableProps={{
               tableBodyClass: classes.noHeight,

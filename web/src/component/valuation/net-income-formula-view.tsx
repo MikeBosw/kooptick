@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
-  GUEST_PAYMENT_GIVE_OR_TAKE,
   bookingValuationCopy,
+  GUEST_PAYMENT_GIVE_OR_TAKE,
   PAYOUT,
-  createBookingValuationDefault,
 } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
