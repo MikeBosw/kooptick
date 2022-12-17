@@ -210,9 +210,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
             : everDidAnything
               ? ""
               : "Most likely, you don't need to change this part."
-        const largeHelperTextClass = missingCustomFee
-          ? classes.largeHelperTextWarning
-          : classes.largeHelperTextDefault
+        const largeHelperTextClass = classes.largeHelperTextWarning
         return (
           <Card
             variant={s.h > 0 ? "elevation" : "outlined"}

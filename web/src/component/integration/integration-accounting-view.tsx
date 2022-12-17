@@ -225,16 +225,6 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
             </Accordion>
           </Gv>
         )}
-        {!firstTime && (
-          <Gv spacious>
-            <span />
-            <Gh>
-              <FormHelperText error>
-                {"You probably do not need to change these formulas."}
-              </FormHelperText>
-            </Gh>
-          </Gv>
-        )}
       </CardContent>
       {!unstarted && firstTime && (
         <CardActions>

@@ -59,6 +59,10 @@ const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${MANAGEMENT_FE
  */
 const MANAGEMENT_FEE_FORMULA = `(${PAYOUT} - ${CLEANING_FEE} - ${TAXES} - ${PLATFORM_FEE_OWED}) * ${MANAGEMENT_RATE}`
 
+const roundToTwoDecimals = (n: number): number => {
+  return Math.round(n * 100) / 100.0
+}
+
 const getManagementRateAsFee = (v: BookingValuation): KooptianFee => {
   return be(v.namedFees.find((f) => f.getId() === MANAGEMENT_RATE)) as KooptianFee
 }
@@ -171,6 +175,27 @@ export const computeNetFeeCents = (
   ctx: BookingValuationContext
 ): number => {
   return computePayoutCents(booking, valuation, ctx) - valuation.computeIncomeCents(booking, ctx)
+}
+
+const normalizeFeeName = (nameRaw: string) =>
+  nameRaw
+    .toLowerCase()
+    .replaceAll("'s", "")
+    .replaceAll(" ", "_")
+    .replaceAll(/[^a-zA-Z0-9_]/g, "")
+
+const findFeeInBooking = (
+  booking: HasBookingFields,
+  feeId: string
+): { name: string; cents: number } | undefined => {
+  const found = Array.from(booking.feeCentsByName.entries()).find(
+    ([name]) => normalizeFeeName(name) === feeId
+  )
+  if (!found) {
+    return undefined
+  }
+  const [name, cents] = found
+  return { name, cents }
 }
 
 class BookingValuationImpl implements BookingValuation {
@@ -286,8 +311,9 @@ class BookingValuationImpl implements BookingValuation {
     booking: HasBookingFields,
     ctx: BookingValuationContext
   ): number | undefined {
-    const fee = this.namedFees.find((f) => f.getId() === feeId)
-    if (!fee) {
+    const normalizedFee = this.namedFees.find((f) => f.getId() === feeId)
+    const arbitraryFee = findFeeInBooking(booking, feeId)
+    if (!normalizedFee && !arbitraryFee) {
       return undefined
     }
     const scope = this.computeFieldScope("apply-overrides", booking, ctx)
@@ -299,8 +325,9 @@ class BookingValuationImpl implements BookingValuation {
     booking: HasBookingFields,
     ctx: BookingValuationContext
   ): number | undefined {
-    const fee = this.namedFees.find((f) => f.getId() === feeId)
-    if (!fee) {
+    const normalizedFee = this.namedFees.find((f) => f.getId() === feeId)
+    const arbitraryFee = findFeeInBooking(booking, feeId)
+    if (!normalizedFee && !arbitraryFee) {
       return undefined
     }
     const scope = this.computeFieldScope("ignore-overrides", booking, ctx)
@@ -313,7 +340,9 @@ class BookingValuationImpl implements BookingValuation {
     context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
-    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = booking ? computeGuestPaymentCents(booking) / 100 : 0
+    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = roundToTwoDecimals(
+      booking ? computeGuestPaymentCents(booking) / 100 : 0
+    )
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -325,7 +354,16 @@ class BookingValuationImpl implements BookingValuation {
       if (f.kind !== "fee-vendor" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
-      scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
+      scope[f.getId()] = roundToTwoDecimals(
+        (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
+      )
+    })
+    booking?.feeCentsByName?.forEach((amount, nameRaw) => {
+      const name = normalizeFeeName(nameRaw)
+      if (scope[name] !== undefined) {
+        return
+      }
+      scope[name] = roundToTwoDecimals(amount / 100.0)
     })
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
