@@ -40,7 +40,9 @@ const BookingValuationView: React.FunctionComponent<{
 
   const reset = () => {
     const fromScratch = createBookingValuationDefault()
+    console.log("brand new booking valuation:", { fromScratch })
     const newValuation = bookingValuationCopy(fromScratch, { id: valuation.id })
+    console.log("updating booking valuation to:", { newValuation })
     updateValuation(newValuation).catch((e) => {
       alerter.tellKooptian(
         e instanceof AlertError

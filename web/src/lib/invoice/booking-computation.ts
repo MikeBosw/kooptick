@@ -8,6 +8,7 @@ import BookingValuation, {
   BookingNamedFee,
   BookingValuationContext,
   BookingValuationFormula,
+  BookingValuationFormulaHydrated,
   createBookingFee,
   KooptianFee,
 } from "../../entity/booking-valuation"
@@ -22,7 +23,11 @@ import BookingComposite from "../../entity/booking-composite"
 Arrays.extend()
 
 // Be very careful when changing the values of these constants. They are referenced by Kooptians'
-// existing formulas, which reside in the database and don't know about your refactoring.
+// existing formulas, which reside in the database and don't know about your refactoring. Anytime
+// the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
+// changes behind it.
+
+export const CURRENT_CODE_VERSION = 1
 
 /** What the guest paid minus cleaning & deposit. SOMETIMES includes taxes or platform fee. */
 export const GUEST_PAYMENT_GIVE_OR_TAKE = "booking_cost"
@@ -177,17 +182,34 @@ export const computeNetFeeCents = (
   return computePayoutCents(booking, valuation, ctx) - valuation.computeIncomeCents(booking, ctx)
 }
 
-const normalizeFeeName = (nameRaw: string) =>
-  nameRaw
-    .toLowerCase()
+const normalizeFeeName = (nameRaw: string): string => {
+  const spaceAsUnderscore = nameRaw
     .replaceAll("'s", "")
     .replaceAll(" ", "_")
+    .replaceAll(/_+/g, "_")
     .replaceAll(/[^a-zA-Z0-9_]/g, "")
+
+  if (spaceAsUnderscore.indexOf("_") < 0) {
+    return spaceAsUnderscore
+      .split(/\.?(?=[A-Z])/)
+      .join("_")
+      .toLowerCase()
+  }
+
+  return spaceAsUnderscore
+    .split("_")
+    .map((s) => s.toLowerCase())
+    .reduce((a, b) => a + "_" + b)
+}
 
 const findFeeInBooking = (
   booking: HasBookingFields,
-  feeId: string
+  feeId: string,
+  codeVersion: number
 ): { name: string; cents: number } | undefined => {
+  if (codeVersion < 1) {
+    return undefined
+  }
   const found = Array.from(booking.feeCentsByName.entries()).find(
     ([name]) => normalizeFeeName(name) === feeId
   )
@@ -204,7 +226,7 @@ class BookingValuationImpl implements BookingValuation {
   private static readonly validated = new Set<string>()
 
   public readonly id: string
-  public readonly netIncome: BookingValuationFormula
+  public readonly netIncome: BookingValuationFormulaHydrated
   public readonly namedFees: BookingNamedFees
   public readonly isDefault: boolean
   public readonly isPlaceholder: boolean
@@ -227,7 +249,10 @@ class BookingValuationImpl implements BookingValuation {
       }
     }
     this.id = id
-    this.netIncome = { expression: netIncome.expression.trim().toLowerCase() }
+    this.netIncome = {
+      expression: netIncome.expression.trim().toLowerCase(),
+      codeVersion: netIncome.codeVersion || 0,
+    }
     this.namedFees = namedFees.map((f) => ({ ...f }))
     this.isDefault = isDefault
     this.isPlaceholder = placeholding === "placeholder"
@@ -312,7 +337,7 @@ class BookingValuationImpl implements BookingValuation {
     ctx: BookingValuationContext
   ): number | undefined {
     const normalizedFee = this.namedFees.find((f) => f.getId() === feeId)
-    const arbitraryFee = findFeeInBooking(booking, feeId)
+    const arbitraryFee = findFeeInBooking(booking, feeId, this.netIncome.codeVersion)
     if (!normalizedFee && !arbitraryFee) {
       return undefined
     }
@@ -326,7 +351,7 @@ class BookingValuationImpl implements BookingValuation {
     ctx: BookingValuationContext
   ): number | undefined {
     const normalizedFee = this.namedFees.find((f) => f.getId() === feeId)
-    const arbitraryFee = findFeeInBooking(booking, feeId)
+    const arbitraryFee = findFeeInBooking(booking, feeId, this.netIncome.codeVersion)
     if (!normalizedFee && !arbitraryFee) {
       return undefined
     }
@@ -340,9 +365,7 @@ class BookingValuationImpl implements BookingValuation {
     context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
-    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = roundToTwoDecimals(
-      booking ? computeGuestPaymentCents(booking) / 100 : 0
-    )
+    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -354,17 +377,17 @@ class BookingValuationImpl implements BookingValuation {
       if (f.kind !== "fee-vendor" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
-      scope[f.getId()] = roundToTwoDecimals(
-        (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
-      )
+      scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
     })
-    booking?.feeCentsByName?.forEach((amount, nameRaw) => {
-      const name = normalizeFeeName(nameRaw)
-      if (scope[name] !== undefined) {
-        return
-      }
-      scope[name] = roundToTwoDecimals(amount / 100.0)
-    })
+    if (this.netIncome.codeVersion >= 1) {
+      booking?.feeCentsByName?.forEach((amount, nameRaw) => {
+        const name = normalizeFeeName(nameRaw)
+        if (scope[name] !== undefined) {
+          return
+        }
+        scope[name] = roundToTwoDecimals(amount / 100.0)
+      })
+    }
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
     }
@@ -477,7 +500,7 @@ class BookingValuationImpl implements BookingValuation {
   }
 }
 
-export const createBookingValuation = (
+export const reifyBookingValuation = (
   isDefault: boolean,
   id: string,
   netIncomeFormula: BookingValuationFormula,
@@ -499,7 +522,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
   new BookingValuationImpl(
     true,
     "",
-    { expression: CLIENT_NET_INCOME_FORMULA },
+    { expression: CLIENT_NET_INCOME_FORMULA, codeVersion: CURRENT_CODE_VERSION },
     [
       createBookingFee({
         kind: "fee-kooptian",

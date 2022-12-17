@@ -3,7 +3,7 @@ import BookingValuation, {
   BookingFeeInit,
   createBookingFee,
 } from "../../../entity/booking-valuation"
-import { createBookingValuation } from "../../invoice/booking-computation"
+import { reifyBookingValuation } from "../../invoice/booking-computation"
 
 type BookingValuationFromKtg = Pick<
   BookingValuationKtg,
@@ -19,7 +19,7 @@ export const bookingValuationFromKtg = (
   b: BookingValuationFromKtg,
   validation: "validate" | "skipValidation"
 ): BookingValuation => {
-  return createBookingValuation(
+  return reifyBookingValuation(
     b.is_default,
     b.id,
     b.net_income_formula,

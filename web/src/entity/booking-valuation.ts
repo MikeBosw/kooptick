@@ -43,6 +43,12 @@ export type BookingValuationContext = {
 
 export type BookingValuationFormula = {
   expression: string
+  codeVersion?: number
+}
+
+export type BookingValuationFormulaHydrated = {
+  expression: string
+  codeVersion: number
 }
 
 // this now should really be BookingNamedField
