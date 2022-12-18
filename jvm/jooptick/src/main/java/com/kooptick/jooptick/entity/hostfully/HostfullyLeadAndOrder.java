@@ -83,7 +83,7 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
                               ImmutableJsonElement amount = fee.get("amount");
                               return new HostfullyFee(
                                   fee.get("name").getAsString(),
-                                  amount.isJsonNull() ? 0 : dollarStringToAbsCents(amount));
+                                  amount.isJsonNull() ? 0 : dollarStringToCents(amount));
                             })
                         .collect(toImmutableList()))
             .orElse(ImmutableList.of());
@@ -120,5 +120,11 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
         new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
             .multiply(BigDecimal.valueOf(100))
             .intValue());
+  }
+
+  private static int dollarStringToCents(ImmutableJsonElement total) {
+    return new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
+        .multiply(BigDecimal.valueOf(100))
+        .intValue();
   }
 }
