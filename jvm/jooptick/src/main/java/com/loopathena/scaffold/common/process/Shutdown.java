@@ -58,6 +58,17 @@ public final class Shutdown {
     if (!initiated.compareAndSet(false, true)) {
       return;
     }
+    Thread killSoonNoMatterWhat =
+        new Thread(
+            () -> {
+              try {
+                Thread.sleep(5000);
+              } catch (InterruptedException ignored) {
+              }
+              logger.atInfo().log("force killing app");
+              System.exit(1);
+            });
+    killSoonNoMatterWhat.start();
     onShutdown.stream().parallel().forEach(Runnable::run);
     logger.atInfo().log("ran all shutdown ceremonies; exiting");
     var stubborn = getStubbornThreads(Thread.currentThread());
