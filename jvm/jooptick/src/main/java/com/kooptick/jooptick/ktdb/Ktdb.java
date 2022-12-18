@@ -1810,22 +1810,12 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                   newBooking -> {
                     FromDb.BookingHostfully oldBooking =
                         existingBookingByLeadId.get(newBooking.lead().id());
-                    boolean isDiff =
-                        oldBooking == null
-                            || isBookingChanged(
-                                oldBooking,
-                                newBooking,
-                                namedFeesByBookingId.getOrDefault(
-                                    oldBooking.booking().id(), Optional.empty()));
-                    if (oldBooking != null
-                        && oldBooking
-                            .booking()
-                            .id()
-                            .toString()
-                            .equals("4e05f4ac-54fd-4c0c-868c-13b8da339c75")) {
-                      logger.atInfo().log("gotcha");
-                    }
-                    return isDiff;
+                    return oldBooking == null
+                        || isBookingChanged(
+                            oldBooking,
+                            newBooking,
+                            namedFeesByBookingId.getOrDefault(
+                                oldBooking.booking().id(), Optional.empty()));
                   })
               .collect(toImmutableMap(e -> e.lead().id(), e -> e));
       logger.atInfo().log(
