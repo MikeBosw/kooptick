@@ -11,7 +11,7 @@ import { bookingFromKtg } from "./transform/booking-transform"
 import Booking from "../../entity/booking"
 import { alerter } from "../alerts/alerts"
 import Kooptian from "../../entity/kooptian"
-import { be, beOrElse } from "../nulls"
+import { be } from "../nulls"
 import BookingComposite, {
   BookingCompositeMeta,
   toBookingComposite,
@@ -22,6 +22,7 @@ import BookingValuation from "../../entity/booking-valuation"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { EntityMeta } from "../../entity/entity"
 import { Moment } from "moment"
+import { createComputationContext } from "../invoice/booking-computation"
 
 const INIT_FRESH_BOOKINGS = gql`
   query InitFreshBookings($username: String!) {
@@ -212,13 +213,7 @@ const getBookingTransform =
           booking,
           valuation,
           realty,
-          context: {
-            managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
-            cleaningFeeCents: beOrElse(
-              realty.vendorCleaningFeeCents,
-              prefs.realties.cleaningFeeCents
-            ),
-          },
+          context: createComputationContext(client, realty, prefs),
         },
         meta
       )

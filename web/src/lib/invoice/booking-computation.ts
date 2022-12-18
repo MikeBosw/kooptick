@@ -20,6 +20,10 @@ import { toSentenceCase } from "../text/text"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import { AUTH0_BYPASS } from "../auth/auth-dev"
+import { getCleaningFeeCents } from "../../entity/realty-composite"
+import { KooptianPrefs } from "../../entity/kooptian-prefs"
+import Client from "../../entity/client"
+import Realty from "../../entity/realty"
 
 Arrays.extend()
 
@@ -46,9 +50,22 @@ export const SUBTOTAL = "subtotal"
 export const PLATFORM_FEE_PAID = "platform_fee_paid"
 /** How much remains to be paid to the platform for this booking. */
 export const PLATFORM_FEE_OWED = "platform_fee"
+/** How much got paid directly to the Kooptian. */
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
 export const MANAGEMENT_FEE = "management_fee"
+
+export const createComputationContext = (
+  client: Client,
+  realty: Realty,
+  prefs: KooptianPrefs
+): BookingValuationContext => {
+  getCleaningFeeCents(realty) || prefs.realties.cleaningFeeCents
+  return {
+    managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
+    cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
+  }
+}
 
 /**
  * How much $ the platform sent to the Kooptian (or client, in the case of chargeback invoicing).
@@ -97,7 +114,7 @@ export const getInMemoryCleaningFeeCents = (v: BookingValuation): number => {
 
 type BookingNamedFees = readonly BookingNamedFee[]
 
-if (window !== undefined && AUTH0_BYPASS) {
+if (typeof window !== "undefined" && AUTH0_BYPASS) {
   const global = window as { Maths?: unknown }
   global.Maths = Maths
 }

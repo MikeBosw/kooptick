@@ -11,17 +11,18 @@ import { bookingValuationFromKtg } from "./booking-valuation-transform"
 import { activityCompositeFromKtg } from "./activity-transform"
 import InvoiceCompositeRenderMeta from "../../../component/entity-render/invoice-composite-render"
 import { invoiceValuationFromKtg } from "./invoice-valuation-transform"
-import { be, beOrElse } from "../../nulls"
+import { be } from "../../nulls"
 import { KooptianPrefs } from "../../../entity/kooptian-prefs"
 import { realtyFromKtg } from "./realty-transform"
 import Realty from "../../../entity/realty"
 import BookingComposite, {
-  toBookingComposite,
   BookingCompositeMeta,
+  toBookingComposite,
 } from "../../../entity/booking-composite"
 import InvoiceStub from "../../../entity/invoice-stub"
 import InvoiceStubRenderMeta from "../../../component/entity-render/invoice-stub-render"
 import moment from "moment"
+import { createComputationContext } from "../../invoice/booking-computation"
 
 const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
@@ -60,21 +61,12 @@ export const invoiceFromKtg = (
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
       const prefs = be(i.client_version?.kooptian).prefs as KooptianPrefs
-      const managementRate = beOrElse(
-        be(i.client_version).management_rate,
-        prefs.clients.managementRate
-      )
       const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
-      const { vendorCleaningFeeCents } = realty
-      const cleaningFeeCents = beOrElse(vendorCleaningFeeCents, prefs.realties.cleaningFeeCents)
       return toBookingComposite(
         {
           booking: bookingFromKtg(be(b.booking_version)),
           valuation: bookingValuation,
-          context: {
-            cleaningFeeCents,
-            managementRate,
-          },
+          context: createComputationContext(client, realty, prefs),
           realty,
         },
         meta

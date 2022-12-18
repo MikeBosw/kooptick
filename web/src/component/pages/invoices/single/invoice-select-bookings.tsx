@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { RealtyBookings, useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking, { isCancellation } from "../../../../entity/booking"
-import { be, beOrElse } from "../../../../lib/nulls"
+import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
 import Accordion from "@material-ui/core/Accordion"
 import {
@@ -21,7 +21,6 @@ import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
 import Gv from "../../../grid/gv"
 import { Autocomplete } from "@material-ui/lab"
-import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import { toBooking, toBookingComposite } from "../../../../entity/booking-composite"
@@ -29,6 +28,7 @@ import BookingCompositeRenderMeta from "../../../entity-render/booking-composite
 import { toSentenceCase } from "../../../../lib/text/text"
 import Gh from "../../../grid/gh"
 import InvoiceComposite from "../../../../entity/invoice-composite"
+import { createComputationContext } from "../../../../lib/invoice/booking-computation"
 
 Arrays.extend()
 
@@ -55,32 +55,26 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const realtySelection = realtyBookings || defaultRealtyBookings
   const [statusFilter, setStatusFilter] = useState<"cancel" | "normal">("normal")
   useEffect(() => {
-    if (!shouldSave) {
+    if (!shouldSave || !realtySelection || !prefs) {
       return
     }
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
     const bookings = invoice.bookings.concat(
-      be(realtySelection)
-        .bookings.filter((b) => newBookingIds.has(b.id))
-        .map((b) =>
-          toBookingComposite(
+      realtySelection.bookings
+        .filter((b) => newBookingIds.has(b.id))
+        .map((b) => {
+          const { realty } = realtySelection
+          const { client } = invoice
+          return toBookingComposite(
             {
               booking: b,
               valuation: be(defaultValuation),
-              context: {
-                cleaningFeeCents:
-                  getCleaningFeeCents(be(realtySelection).realty) ||
-                  be(prefs).realties.cleaningFeeCents,
-                managementRate: beOrElse(
-                  invoice.client.vendorManagementRate,
-                  be(prefs).clients.managementRate
-                ),
-              },
-              realty: be(realtySelection).realty,
+              context: createComputationContext(client, realty, prefs),
+              realty: realtySelection.realty,
             },
             bookingCompositeMeta
           )
-        )
+        })
     )
     updateInvoice(invoice, {
       ...invoice,
@@ -89,7 +83,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       setShouldSave(false)
       onSave()
     })
-  }, [shouldSave])
+  }, [shouldSave, realtySelection, prefs])
 
   if (
     !isReady(realtyStream) ||

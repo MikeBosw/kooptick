@@ -10,10 +10,9 @@ import EntityViewSingle from "../../../entity-view/entity-view-single"
 import Gv from "../../../grid/gv"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { toBookingComposite } from "../../../../entity/booking-composite"
-import { getCleaningFeeCents } from "../../../../entity/realty-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
-import { beOrElse } from "../../../../lib/nulls"
 import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
+import { createComputationContext } from "../../../../lib/invoice/booking-computation"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -51,23 +50,15 @@ const BookingPage: React.FunctionComponent = () => {
                       ?.filter((r) => r.bookings.find((b) => b.id === id))
                       .first()
                     const booking = realty?.bookings.find((b) => b.id === id)
-                    if (!booking || !realty || !valuation) {
+                    const client = realty?.client
+                    if (!booking || !realty || !valuation || !client) {
                       return missing
                     }
-                    const cleaningFeeCents =
-                      getCleaningFeeCents(realty.realty) || prefs.realties.cleaningFeeCents
-                    const vendorManagementRate = realty.client?.vendorManagementRate
                     return toBookingComposite(
                       {
                         booking,
                         valuation,
-                        context: {
-                          cleaningFeeCents,
-                          managementRate: beOrElse(
-                            vendorManagementRate,
-                            prefs.clients.managementRate
-                          ),
-                        },
+                        context: createComputationContext(client, realty.realty, prefs),
                         realty: realty.realty,
                       },
                       meta
