@@ -45,6 +45,7 @@ public final class JooptickService {
     try {
       if (!unused.compareAndSet(true, false)) {
         logger.atSevere().log("this Jooptick instance has already serviced a request");
+        shutdown.initiate();
         return new ImpAttempt.Result(
             ImpAttempt.Status.NOT_STARTED,
             ImpAttempt.ServiceProblem.TEMPORARILY_UNAVAILABLE,
