@@ -19,6 +19,7 @@ import { be, beOrElse } from "../nulls"
 import { toSentenceCase } from "../text/text"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
+import { AUTH0_BYPASS } from "../auth/auth-dev"
 
 Arrays.extend()
 
@@ -35,6 +36,12 @@ export const GUEST_PAYMENT_GIVE_OR_TAKE = "booking_cost"
 export const CLEANING_FEE = "cleaning_fee"
 /** How much of the guest payment belongs to the government. The Kooptian receives this. */
 export const TAXES = "taxes"
+/** The total payment as reported by Hostfully, which is not the real payout amount according to
+ * Mike in the case of Airbnb, but apparently is the real payout amount in the case of VRBO. */
+export const TOTAL = "total"
+/** The subtotal payment as reported by Hostfully, which I believe reflects the real payout amount
+ * in the case of Airbnb minus the cleaning fee. Not sure what it represents in the case of VRBO. */
+export const SUBTOTAL = "subtotal"
 /** How much of the guest's payment went to a platform. This never reaches the Kooptian. */
 export const PLATFORM_FEE_PAID = "platform_fee_paid"
 /** How much remains to be paid to the platform for this booking. */
@@ -89,6 +96,11 @@ export const getInMemoryCleaningFeeCents = (v: BookingValuation): number => {
 }
 
 type BookingNamedFees = readonly BookingNamedFee[]
+
+if (window !== undefined && AUTH0_BYPASS) {
+  const global = window as { Maths?: unknown }
+  global.Maths = Maths
+}
 
 const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
   try {
@@ -606,6 +618,28 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: toSentenceCase(TAXES),
           vendorFeeName: "taxAmount",
           description: "taxes included in payout, if any",
+          advanced: false,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-vendor",
+          displayName: toSentenceCase(TOTAL),
+          vendorFeeName: "total",
+          description: "\"total\" as reported by Hostfully",
+          advanced: false,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-vendor",
+          displayName: toSentenceCase(SUBTOTAL),
+          vendorFeeName: "subTotal",
+          description: "\"subtotal\" as reported by Hostfully",
           advanced: false,
           valueFormat: "dollar",
           overridable: true,
