@@ -62,11 +62,18 @@ export const invoiceFromKtg = (
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
       const prefs = be(i.client_version?.kooptian).prefs as KooptianPrefs
       const realty = be(realtyByIdRevision.get(toRealtyKey(be(b.booking_version?.realty_version))))
+      const booking = bookingFromKtg(be(b.booking_version))
       return toBookingComposite(
         {
-          booking: bookingFromKtg(be(b.booking_version)),
+          booking,
           valuation: bookingValuation,
-          context: createComputationContext(client, realty, prefs),
+          context: createComputationContext(
+            client,
+            realty,
+            prefs,
+            booking,
+            bookingValuation.netIncome.codeVersion || 0
+          ),
           realty,
         },
         meta

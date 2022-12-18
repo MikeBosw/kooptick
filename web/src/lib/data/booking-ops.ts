@@ -213,7 +213,13 @@ const getBookingTransform =
           booking,
           valuation,
           realty,
-          context: createComputationContext(client, realty, prefs),
+          context: createComputationContext(
+            client,
+            realty,
+            prefs,
+            booking,
+            valuation.netIncome.codeVersion || 0
+          ),
         },
         meta
       )

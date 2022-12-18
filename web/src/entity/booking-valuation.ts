@@ -39,6 +39,7 @@ export type VendorFee = {
 export type BookingValuationContext = {
   cleaningFeeCents: number
   managementRate: number
+  platformFeeRate: number
 }
 
 export type BookingValuationFormula = {

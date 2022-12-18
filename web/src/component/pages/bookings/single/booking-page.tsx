@@ -58,7 +58,13 @@ const BookingPage: React.FunctionComponent = () => {
                       {
                         booking,
                         valuation,
-                        context: createComputationContext(client, realty.realty, prefs),
+                        context: createComputationContext(
+                          client,
+                          realty.realty,
+                          prefs,
+                          booking,
+                          valuation.netIncome.codeVersion || 0
+                        ),
                         realty: realty.realty,
                       },
                       meta

@@ -65,11 +65,18 @@ const InvoiceSelectBookings: React.FunctionComponent<{
         .map((b) => {
           const { realty } = realtySelection
           const { client } = invoice
+          const valuation = be(defaultValuation)
           return toBookingComposite(
             {
               booking: b,
-              valuation: be(defaultValuation),
-              context: createComputationContext(client, realty, prefs),
+              valuation,
+              context: createComputationContext(
+                client,
+                realty,
+                prefs,
+                b,
+                valuation.netIncome.codeVersion || 0
+              ),
               realty: realtySelection.realty,
             },
             bookingCompositeMeta

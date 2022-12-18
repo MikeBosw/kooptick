@@ -1,4 +1,4 @@
-import {
+import Booking, {
   AIRBNB_HOST_SERVICE_FEE,
   HasBookingFields,
   SYNTHETIC_MYSTERY_FEE,
@@ -55,15 +55,22 @@ export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
 export const MANAGEMENT_FEE = "management_fee"
 
+const isVrbo = (booking: Booking) => {
+  return booking.feeCentsByName.get("taxAmount") !== 0
+}
+
 export const createComputationContext = (
   client: Client,
   realty: Realty,
-  prefs: KooptianPrefs
+  prefs: KooptianPrefs,
+  booking: Booking,
+  codeVersion: number
 ): BookingValuationContext => {
   getCleaningFeeCents(realty) || prefs.realties.cleaningFeeCents
   return {
     managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
     cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
+    platformFeeRate: codeVersion >= 1 ? (isVrbo(booking) ? 0.03 : 0) : 0,
   }
 }
 
@@ -592,8 +599,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         ...createBookingFee({
           kind: "fee-kooptian",
           displayName: "Platform Fee",
-          // Nothing intelligent here, for now just use 0 and let people fill it in manually.
-          expression: "0",
+          expression: "platform_fee_rate * total",
           description: "platform service fee owed, if any",
           indelible: true,
           cannotRename: true,
