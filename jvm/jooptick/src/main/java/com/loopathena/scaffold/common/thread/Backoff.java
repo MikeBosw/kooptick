@@ -139,14 +139,14 @@ public final class Backoff {
         }
         failed();
         if (retriesLeft <= 0) {
+          UUID id = UUID.randomUUID();
+          logger.atSevere().withCause(e).log("log-key " + id);
           try {
             onError.accept(e);
           } catch (RuntimeException e2) {
             if (expectThrow) {
               throw e2;
             }
-            UUID id = UUID.randomUUID();
-            logger.atSevere().withCause(e).log("log-key " + id);
             logger.atSevere().withCause(e2).log(
                 "error thrown from error handler; see above for original error with log-key " + id);
           }
