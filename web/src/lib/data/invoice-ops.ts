@@ -1019,7 +1019,7 @@ export const useUpdateInvoiceFields = (): ((
         awaitRefetchQueries: true,
       })
     } catch (e) {
-      console.log("error attempting to upsert invoices:", e)
+      console.log("from useUpdateInvoiceFields: error attempting to upsert invoices:", { e })
       throw e
     }
     const { errors } = update
@@ -1104,7 +1104,7 @@ export const useUpdateInvoice = (): ((
         awaitRefetchQueries: true,
       })
     } catch (e) {
-      console.log("error attempting to upsert invoices:", e)
+      console.log("from useUpdateInvoice: error attempting to upsert invoices:", { e })
       throw e
     }
     const { errors } = update

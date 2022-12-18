@@ -20,7 +20,6 @@ import { toSentenceCase } from "../text/text"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import { AUTH0_BYPASS } from "../auth/auth-dev"
-import { getCleaningFeeCents } from "../../entity/realty-composite"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import Client from "../../entity/client"
 import Realty from "../../entity/realty"
@@ -34,29 +33,45 @@ Arrays.extend()
 
 export const CURRENT_CODE_VERSION = 1
 
-/** What the guest paid minus cleaning & deposit. SOMETIMES includes taxes or platform fee. */
-export const GUEST_PAYMENT_GIVE_OR_TAKE = "booking_cost"
+export const VRBO_PROCESSING_FEE_RATE = 0.03
+export const VRBO_PLATFORM_FEE_RATE = 0.05
+
+/** What the client (landlord) charged for the booking, not including cleaning or deposit. */
+export const JUST_THE_RENT = "booking_cost"
 /** How much of the guest payment should go to a cleaning person. The Kooptian receives this. */
 export const CLEANING_FEE = "cleaning_fee"
+/** How much of the guest payment paid for the cleaning person's taxes. */
+export const CLEANING_FEE_TAX_AMOUNT = "cleaning_fee_tax_amount"
 /** How much of the guest payment belongs to the government. The Kooptian receives this. */
 export const TAXES = "taxes"
-/** The total payment as reported by Hostfully, which is not the real payout amount according to
- * Mike in the case of Airbnb, but apparently is the real payout amount in the case of VRBO. */
+/** The total payment as reported by Hostfully, which is purportedly not the real payout amount
+ * in the case of Airbnb, but apparently *is* the real payout amount in the case of VRBO. */
 export const TOTAL = "total"
 /** The subtotal payment as reported by Hostfully, which I believe reflects the real payout amount
  * in the case of Airbnb minus the cleaning fee. Not sure what it represents in the case of VRBO. */
 export const SUBTOTAL = "subtotal"
-/** How much of the guest's payment went to a platform. This never reaches the Kooptian. */
-export const PLATFORM_FEE_PAID = "platform_fee_paid"
+/** The rate that the payment processor will charge the Kooptian for this booking. */
+export const PROCESSING_FEE_RATE = "processing_fee_rate"
+/** The rate that the rental platform will charge the Kooptian for this booking. */
+export const PLATFORM_FEE_RATE = "platform_fee_rate"
+/** How much remains to be paid to the payment processor for this booking. */
+export const PROCESSING_FEE_OWED = "processing_fee_owed"
 /** How much remains to be paid to the platform for this booking. */
-export const PLATFORM_FEE_OWED = "platform_fee"
+export const PLATFORM_FEE_OWED = "platform_fee_owed"
+/** How much of the guest's payment was kept by the platform, i.e., excluded from the payout. */
+export const WITHHELD_BY_PLATFORM = "withheld_by_platform"
+/** 1 if fees were withheld by the platform, 0 if not. */
+export const WITHHOLDING_TOGGLE = "withholding_toggle"
 /** How much got paid directly to the Kooptian. */
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
 export const MANAGEMENT_FEE = "management_fee"
+/** Sum of all fees paid by the guest other than cleaning and the deposit. Whether these fees are
+ * withheld by the platform or passed along to us depends on the platform. */
+export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
 
-const isVrbo = (booking: Booking) => {
-  return booking.feeCentsByName.get("taxAmount") !== 0
+const isVrbo = (booking: HasBookingFields) => {
+  return (booking.feeCentsByName.get("taxAmount") || 0) !== 0
 }
 
 export const createComputationContext = (
@@ -66,34 +81,40 @@ export const createComputationContext = (
   booking: Booking,
   codeVersion: number
 ): BookingValuationContext => {
-  getCleaningFeeCents(realty) || prefs.realties.cleaningFeeCents
   return {
     managementRate: beOrElse(client.vendorManagementRate, prefs.clients.managementRate),
     cleaningFeeCents: beOrElse(realty.vendorCleaningFeeCents, prefs.realties.cleaningFeeCents),
-    platformFeeRate: codeVersion >= 1 ? (isVrbo(booking) ? 0.03 : 0) : 0,
+    platform: isVrbo(booking) ? "vrbo" : "airbnb",
   }
 }
 
 /**
- * How much $ the platform sent to the Kooptian (or client, in the case of chargeback invoicing).
- * Note that VRBO tax payments pass through to the Kooptian (or client), unlike Airbnb.
- * Note that Airbnb platform fees are paid by the guest, included in GUEST_PAYMENT_GIVE_OR_TAKE, and
- * taken out before reaching the Kooptian, whereas the VRBO platform fees are not paid by the guest,
- * are not included in GUEST_PAYMENT_GIVE_OR_TAKE, and get paid after the fact.
+ * How much $ the platform sent to the Kooptian (or, in the case of chargeback, the Kooptian's
+ * client). For the sake of not having to add "or, in the case of chargeback" everywhere in this
+ * documentation, we assume that it's a non-chargeback invoice --- the Kooptian receives the payout.
  */
-const PAYOUT_FORMULA = `${GUEST_PAYMENT_GIVE_OR_TAKE} - ${PLATFORM_FEE_PAID} + ${CLEANING_FEE}`
+const PAYOUT_FORMULA = `${TOTAL} - ${WITHHELD_BY_PLATFORM}`
+
+/** How much of the guest's payout remains to be divvied up between the Kooptian and the client.
+ * This pool is what remains after the Kooptian has paid the cleaning person, the government, the
+ * rental platform, the payment processor, and whichever other middlemen there may be. For reasons
+ * that escape me entirely, the Airbnb fee has to get dealt with specially, despite the
+ * WITHHELD_BY_PLATFORM term in the formula. (That term is also used by PAYOUT_FORMULA, so beware
+ * when fiddling). */
+const INCOME_POOL_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${TAXES} - ${PROCESSING_FEE_OWED} - ${PLATFORM_FEE_OWED} - 
+   (${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM}) - airbnb_fee`
 
 /**
  * How much of the payout should go to the client. The platform fee is excluded because the payout
  * never includes it. The payout *does* include taxes.
  */
-const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${MANAGEMENT_FEE} - ${TAXES} - ${PLATFORM_FEE_OWED}`
+const CLIENT_NET_INCOME_FORMULA = `${INCOME_POOL_FORMULA} - ${MANAGEMENT_FEE}`
 
 /**
  * How much to charge the client for managing this booking. The payout amount includes cleaning fee
  * and taxes, but not the platform fee.
  */
-const MANAGEMENT_FEE_FORMULA = `(${PAYOUT} - ${CLEANING_FEE} - ${TAXES} - ${PLATFORM_FEE_OWED}) * ${MANAGEMENT_RATE}`
+const MANAGEMENT_FEE_FORMULA = `(${INCOME_POOL_FORMULA}) * ${MANAGEMENT_RATE}`
 
 const roundToTwoDecimals = (n: number): number => {
   return Math.round(n * 100) / 100.0
@@ -120,11 +141,6 @@ export const getInMemoryCleaningFeeCents = (v: BookingValuation): number => {
 }
 
 type BookingNamedFees = readonly BookingNamedFee[]
-
-if (typeof window !== "undefined" && AUTH0_BYPASS) {
-  const global = window as { Maths?: unknown }
-  global.Maths = Maths
-}
 
 const evaluateOrZero = (expression: string, scope: { [p: string]: number }) => {
   try {
@@ -196,7 +212,7 @@ export const bookingValuationCopy = (
   )
 }
 
-/** What the guest paid, including the platform's fee. */
+/** What the guest paid (money that left their bank account), minus cleaning and deposit. */
 export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
   return (
     booking.guestPaymentCentsImaginary - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
@@ -301,10 +317,10 @@ class BookingValuationImpl implements BookingValuation {
         `one or more duplicate kooptian fee names: ${JsonSafe.stringify(namedFees)}`
       )
     }
-    if (namedFees.find((f) => f.getId() === GUEST_PAYMENT_GIVE_OR_TAKE)) {
+    if (namedFees.find((f) => f.getId() === JUST_THE_RENT)) {
       throw new AlertError(
         `invalid booking valuation: ${description}`,
-        `field name "${GUEST_PAYMENT_GIVE_OR_TAKE}" is forbidden: ${JsonSafe.stringify(namedFees)}`
+        `field name "${JUST_THE_RENT}" is forbidden: ${JsonSafe.stringify(namedFees)}`
       )
     }
   }
@@ -315,7 +331,7 @@ class BookingValuationImpl implements BookingValuation {
     namedFees: BookingNamedFees
   ) {
     const scope: { [k in string]: 0 } = {}
-    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = 0
+    scope[JUST_THE_RENT] = 0
     namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
     namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian") {
@@ -367,6 +383,11 @@ class BookingValuationImpl implements BookingValuation {
     return evaluateOrZero(this.netIncome.expression, scope) * 100
   }
 
+  computeExpression(expression: string, booking: HasBookingFields, ctx: BookingValuationContext) {
+    const scope = this.computeFieldScope("apply-overrides", booking, ctx)
+    return evaluateOrZero(expression, scope) * 100
+  }
+
   computeFeeCents(
     feeId: string,
     booking: HasBookingFields,
@@ -401,7 +422,7 @@ class BookingValuationImpl implements BookingValuation {
     context?: BookingValuationContext
   ): { [k in string]: number } {
     const scope: { [k in string]: number } = {}
-    scope[GUEST_PAYMENT_GIVE_OR_TAKE] = booking ? computeGuestPaymentCents(booking) / 100 : 0
+    scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -438,6 +459,20 @@ class BookingValuationImpl implements BookingValuation {
       if (f.getId() === MANAGEMENT_RATE && context?.managementRate !== undefined) {
         scope[f.getId()] = context.managementRate
         return
+      }
+      if (this.netIncome.codeVersion >= 1) {
+        if (f.getId() === PROCESSING_FEE_RATE && context?.platform === "vrbo") {
+          scope[f.getId()] = VRBO_PROCESSING_FEE_RATE
+          return
+        }
+        if (f.getId() === PLATFORM_FEE_RATE && context?.platform === "vrbo") {
+          scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
+          return
+        }
+        if (f.getId() === WITHHOLDING_TOGGLE && context?.platform === "vrbo") {
+          scope[f.getId()] = 0
+          return
+        }
       }
       scope[f.getId()] = compute(f)
     })
@@ -572,6 +607,14 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       }),
       createBookingFee({
         kind: "fee-kooptian",
+        displayName: toSentenceCase(TAXES),
+        expression: `tax_amount + ${CLEANING_FEE_TAX_AMOUNT}`,
+        description: MANAGEMENT_FEE_FORMULA,
+        uneditable: true,
+        valueFormat: "dollar",
+      }),
+      createBookingFee({
+        kind: "fee-kooptian",
         displayName: "Management Rate",
         expression: "0.2",
         description: "the rate you charge clients",
@@ -580,27 +623,106 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         valueFormat: "percentage",
         cannotRename: true,
       }),
+      createBookingFee({
+        kind: "fee-kooptian",
+        displayName: "Platform Rate",
+        expression: "0",
+        description: "the rate the platform charges per booking",
+        indelible: true,
+        omitFromIncomeExplanation: true,
+        valueFormat: "percentage",
+      }),
       {
         ...createBookingFee({
-          kind: "fee-kooptian",
-          displayName: "Platform Fee Paid",
-          // Nothing intelligent here, for now just use Airbnb fee as the platform fee paid, since
-          // it appears to be the only platform to behave this way.
-          expression: "airbnb_fee",
-          description: "Platform fee paid by guest, if any",
+          kind: "fee-vendor",
+          displayName: "Regulatory and Platform Fees",
+          id: "regulatory_and_platform_fees",
+          vendorFeeName: "regulatoryAndPlatformFees",
+          description: "Regulatory and platform fees paid by the guest, if any",
           omitFromIncomeExplanation: true,
           indelible: true,
-          cannotRename: true,
-          uneditable: true,
           valueFormat: "dollar",
         }),
       },
       {
         ...createBookingFee({
           kind: "fee-kooptian",
-          displayName: "Platform Fee",
-          expression: "platform_fee_rate * total",
-          description: "platform service fee owed, if any",
+          displayName: "Processing Fee Rate",
+          id: PROCESSING_FEE_RATE,
+          expression: "0",
+          description: "rate the payment processor charges",
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Processing Fee Owed",
+          id: PROCESSING_FEE_OWED,
+          expression: `${PROCESSING_FEE_RATE} * ${TOTAL}`,
+          description: "fee owed, if any, to the payment processor",
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Platform Fee Rate",
+          id: PLATFORM_FEE_RATE,
+          expression: "0",
+          description: "rate the platform charges",
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Platform Fee Owed",
+          id: PLATFORM_FEE_OWED,
+          expression: `${PLATFORM_FEE_RATE} * (${SUBTOTAL} - ${TAXES} + ${CLEANING_FEE} + ${CLEANING_FEE_TAX_AMOUNT})`,
+          description: "fee owed, if any, to the platform",
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "dollar",
+          overridable: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Withholding Toggle",
+          id: WITHHOLDING_TOGGLE,
+          expression: "1",
+          description: "1 if fees were withheld by the platform, 0 if not",
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "percentage",
+          overridable: true,
+          omitFromIncomeExplanation: true,
+          omitFromClientExplanation: true,
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Withheld by Platform",
+          id: WITHHELD_BY_PLATFORM,
+          expression: `${WITHHOLDING_TOGGLE} * (${REGULATORY_AND_PLATFORM_FEES} + airbnb_fee)`,
+          description: "fee owed, if any, to the platform",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -638,7 +760,18 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-vendor",
-          displayName: toSentenceCase(TAXES),
+          displayName: "Cleaning Fee Tax Amount",
+          id: CLEANING_FEE_TAX_AMOUNT,
+          vendorFeeName: "cleaningFeeTaxAmount",
+          description: "Taxes paid by the guest, if any, on top of the cleaning fee",
+          advanced: false,
+          valueFormat: "dollar",
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-vendor",
+          displayName: "Tax Amount",
           vendorFeeName: "taxAmount",
           description: "taxes included in payout, if any",
           advanced: false,
@@ -688,4 +821,10 @@ export const cloneValuationForOverriding = (
   valuationId: string
 ): BookingValuation => {
   return bookingValuationCopy(b.valuation, { id: valuationId, isDefault: false })
+}
+
+if (typeof window !== "undefined" && AUTH0_BYPASS) {
+  const global = window as { Maths?: unknown; createBookingValuationDefault?: unknown }
+  global.Maths = Maths
+  global.createBookingValuationDefault = createBookingValuationDefault
 }

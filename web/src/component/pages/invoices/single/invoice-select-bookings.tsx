@@ -58,6 +58,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     if (!shouldSave || !realtySelection || !prefs) {
       return
     }
+    setShouldSave(false)
     const newBookingIds = new Set<string>(selection.map((b) => b.id))
     const bookings = invoice.bookings.concat(
       realtySelection.bookings
@@ -87,7 +88,6 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       ...invoice,
       bookings,
     }).finally(() => {
-      setShouldSave(false)
       onSave()
     })
   }, [shouldSave, realtySelection, prefs])

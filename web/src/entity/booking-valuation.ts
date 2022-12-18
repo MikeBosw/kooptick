@@ -36,10 +36,12 @@ export type VendorFee = {
   valueFormat: "percentage" | "dollar"
 }
 
+export type RentalPlatform = "vrbo" | "airbnb"
+
 export type BookingValuationContext = {
   cleaningFeeCents: number
   managementRate: number
-  platformFeeRate: number
+  platform: RentalPlatform
 }
 
 export type BookingValuationFormula = {
@@ -86,14 +88,14 @@ export default interface BookingValuation {
 }
 
 export type BookingFeeInit =
-  | { [k in keyof Omit<KooptianFee, "getId">]: KooptianFee[k] }
-  | { [k in keyof Omit<VendorFee, "getId">]: VendorFee[k] }
+  | ({ [k in keyof Omit<KooptianFee, "getId">]: KooptianFee[k] } & { id?: string })
+  | ({ [k in keyof Omit<VendorFee, "getId">]: VendorFee[k] } & { id?: string })
 
 export const createBookingFee = (fields: BookingFeeInit): KooptianFee | VendorFee => {
   const displayNameRaw =
     fields.kind === "fee-kooptian" ? fields.displayName : fields.displayName || fields.vendorFeeName
   const displayName = displayNameRaw.replaceAll(/[\s]+/g, " ").trim()
-  const id = displayName.replaceAll(" ", "_").toLowerCase()
+  const id = fields.id || displayName.replaceAll(" ", "_").toLowerCase()
   return {
     ...fields,
     displayName,
