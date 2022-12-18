@@ -1,5 +1,6 @@
 package com.loopathena.scaffold.common.thread;
 
+import com.google.common.base.Throwables;
 import com.google.common.flogger.FluentLogger;
 import com.loopathena.scaffold.common.process.Shutdown;
 import java.time.Duration;
@@ -80,6 +81,7 @@ public final class Threads {
   public static boolean isInterruption(Exception e) {
     return Thread.currentThread().isInterrupted()
         || e instanceof InterruptedException
-        || e.getCause() instanceof InterruptedException;
+        || e.getCause() instanceof InterruptedException
+        || Throwables.getCausalChain(e).stream().anyMatch(t -> t instanceof InterruptedException);
   }
 }
