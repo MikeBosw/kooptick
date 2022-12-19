@@ -93,6 +93,10 @@ const InvoiceViewBookings: React.FunctionComponent<{
             onRowClick={(b) => {
               console.log({ booking: b })
               console.log({ valuation: b.valuation.computeFeeCents(CLEANING_FEE, b, b.context) })
+              if (typeof window !== "undefined") {
+                const globals = window as { booking?: unknown }
+                globals.booking = b
+              }
             }}
             tableProps={{
               tableBodyClass: classes.noHeight,
