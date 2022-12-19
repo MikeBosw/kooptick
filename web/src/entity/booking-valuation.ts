@@ -104,5 +104,7 @@ export const createBookingFee = (fields: BookingFeeInit): KooptianFee | VendorFe
 }
 
 export const pluralizeFee = (fee: BookingNamedFee): string => {
-  return fee.displayNamePlural ? fee.displayNamePlural : `${fee.displayName}s`
+  return fee.displayNamePlural
+    ? fee.displayNamePlural
+    : `${fee.displayName}${fee.displayName.endsWith("s") ? "" : "s"}`
 }

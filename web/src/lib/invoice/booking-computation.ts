@@ -834,6 +834,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       createBookingFee({
         kind: "fee-kooptian",
         displayName: "Taxes and Platform Fees",
+        displayNamePlural: "Taxes and Platform Fees",
         id: TAXES_AND_MIDDLEMAN_FEES,
         expression: `${TAXES} + ${PROCESSING_FEE_OWED} + ${PLATFORM_FEE_OWED} + 
                      ${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM} + 
