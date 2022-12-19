@@ -52,7 +52,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   untitled,
   onRowClick,
   isRowClickUnderway,
-  selectionState,
+  selectionState: selectionState,
+  selectionActions,
   noLabels,
   className,
   title: titleGiven,
@@ -67,9 +68,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
       return
     }
     if (!onRowClick) {
-      if (!selectionState) {
-        viewEntity(row)
-      }
+      viewEntity(row)
       return
     }
     onRowClick(row)
@@ -154,6 +153,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
               disabled={isRowClickUnderway}
               noHeader={noLabels}
               selectionState={selectionState}
+              selectionActions={selectionActions}
               selectableRows={!!selectionState}
               keepExpandedIfEmpty={allowEmptyTable}
               {...tableProps}
@@ -183,6 +183,7 @@ type EntityCommonProps<T extends Entity<T>, P extends Entity<P> = T, C = T> = {
   allowEmptyTable?: boolean
   isRowClickUnderway?: boolean
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
+  selectionActions?: readonly React.ReactElement[]
   noLabels?: boolean
   tableProps?: BasicTableProps<T, C>
   untitled?: boolean
@@ -227,6 +228,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   onRowClick,
   isRowClickUnderway,
   selectionState,
+  selectionActions,
   noLabels,
   tableProps,
   className,
@@ -256,6 +258,7 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
       onRowClick={onRowClick}
       isRowClickUnderway={isRowClickUnderway}
       selectionState={selectionState}
+      selectionActions={selectionActions}
       noLabels={noLabels}
       tableProps={tableProps}
       title={title}

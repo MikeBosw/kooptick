@@ -201,6 +201,7 @@ const EntitySelectByDate = <
         embed
         className={focusedInput ? "translucent" : undefined}
         selectionState={[selection, setSelection]}
+        onRowClick={() => undefined}
         tableProps={{
           tableBodyClass: classes.selectEntitiesTable,
           lockSort: true,

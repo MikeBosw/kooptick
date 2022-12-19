@@ -2,6 +2,8 @@ import { FetchResult, gql } from "@apollo/client"
 import { KtgResult, LazyResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import {
+  ArchiveInvoicesMutation,
+  ArchiveInvoicesMutationVariables,
   CreateInvoiceBatchMutation,
   CreateInvoiceBatchMutationVariables,
   CreateInvoiceMutation,
@@ -880,6 +882,14 @@ const CREATE_BATCH = gql`
   }
 `
 
+const ARCHIVE_BATCH = gql`
+  mutation ArchiveInvoices($_in: [uuid!]!) {
+    update_invoice(where: { id: { _in: $_in } }, _set: { archived: true }) {
+      affected_rows
+    }
+  }
+`
+
 export type KooptianInvoiceStubs = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceStub>
@@ -959,6 +969,30 @@ const computeBookingState = (
   }))
   console.log("deleted:", nuked, "added or updated:", addedOrUpdated)
   return nuked.concat(addedOrUpdated)
+}
+
+export const useArchiveInvoices = (): ((invoices: readonly InvoiceStub[]) => Promise<void>) => {
+  const { ktg, kooptian } = useAuth()
+  return async (invoices) => {
+    if (!ktg || !kooptian) {
+      throw new Error("Kooptian was not logged in but somehow able to try to archive invoices")
+    }
+    const update = await ktg.mutate<ArchiveInvoicesMutation, ArchiveInvoicesMutationVariables>({
+      mutation: ARCHIVE_BATCH,
+      variables: { _in: invoices.map((i) => i.id) },
+      optimisticResponse: (vars) => {
+        return {
+          update_invoice: {
+            affected_rows: invoices.length,
+          },
+        }
+      },
+    })
+    const { errors } = update
+    if (errors && errors.length) {
+      throw errors
+    }
+  }
 }
 
 export const useUpdateInvoiceFields = (): ((

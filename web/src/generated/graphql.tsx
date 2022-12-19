@@ -23895,6 +23895,18 @@ export type CreateInvoiceBatchMutation = {
   } | null
 }
 
+export type ArchiveInvoicesMutationVariables = Exact<{
+  _in: ReadonlyArray<Scalars["uuid"]> | Scalars["uuid"]
+}>
+
+export type ArchiveInvoicesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly update_invoice?: {
+    readonly __typename?: "invoice_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
 export type InitInvoiceValuationsQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -27272,6 +27284,53 @@ export type CreateInvoiceBatchMutationResult = Apollo.MutationResult<CreateInvoi
 export type CreateInvoiceBatchMutationOptions = Apollo.BaseMutationOptions<
   CreateInvoiceBatchMutation,
   CreateInvoiceBatchMutationVariables
+>
+export const ArchiveInvoicesDocument = gql`
+  mutation ArchiveInvoices($_in: [uuid!]!) {
+    update_invoice(where: { id: { _in: $_in } }, _set: { archived: true }) {
+      affected_rows
+    }
+  }
+`
+export type ArchiveInvoicesMutationFn = Apollo.MutationFunction<
+  ArchiveInvoicesMutation,
+  ArchiveInvoicesMutationVariables
+>
+
+/**
+ * __useArchiveInvoicesMutation__
+ *
+ * To run a mutation, you first call `useArchiveInvoicesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useArchiveInvoicesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [archiveInvoicesMutation, { data, loading, error }] = useArchiveInvoicesMutation({
+ *   variables: {
+ *      _in: // value for '_in'
+ *   },
+ * });
+ */
+export function useArchiveInvoicesMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    ArchiveInvoicesMutation,
+    ArchiveInvoicesMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<ArchiveInvoicesMutation, ArchiveInvoicesMutationVariables>(
+    ArchiveInvoicesDocument,
+    options
+  )
+}
+export type ArchiveInvoicesMutationHookResult = ReturnType<typeof useArchiveInvoicesMutation>
+export type ArchiveInvoicesMutationResult = Apollo.MutationResult<ArchiveInvoicesMutation>
+export type ArchiveInvoicesMutationOptions = Apollo.BaseMutationOptions<
+  ArchiveInvoicesMutation,
+  ArchiveInvoicesMutationVariables
 >
 export const InitInvoiceValuationsDocument = gql`
   query InitInvoiceValuations($username: String!) {

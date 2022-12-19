@@ -1,7 +1,12 @@
 import React, { MouseEventHandler, ReactElement, useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
-import { useInvoiceLazy, useInvoices, useUpdateInvoiceFields } from "../../../lib/data/invoice-ops"
+import {
+  useArchiveInvoices,
+  useInvoiceLazy,
+  useInvoices,
+  useUpdateInvoiceFields,
+} from "../../../lib/data/invoice-ops"
 import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import Gv from "../../grid/gv"
 import {
@@ -17,7 +22,15 @@ import {
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@material-ui/core"
+import {
+  Card,
+  CardContent,
+  FormControlLabel,
+  Switch,
+  Theme,
+  Tooltip,
+  Typography,
+} from "@material-ui/core"
 import InvoiceStub from "../../../entity/invoice-stub"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"
@@ -37,6 +50,7 @@ import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
 import { useGoToCheckout } from "../../kubscription/go-to-checkout"
 import { LoadingBar } from "../../loading/loading-bar"
+import InvoiceComposite from "../../../entity/invoice-composite"
 
 Arrays.extend()
 
@@ -301,6 +315,12 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceStub }> = ({ enti
   const visible = !invoice.archived
   const archiveToggleCaption = visible ? "Archive" : "Restore"
   useEffect(() => {
+    console.log("mounted action buttons")
+    return () => {
+      console.log("unmounted action buttons")
+    }
+  })
+  useEffect(() => {
     if (!shouldToggleArchival && !shouldDestroy) {
       return
     }
@@ -391,10 +411,17 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
 }
 
 const InvoicesPage: React.FunctionComponent = () => {
+  const classes = useStyles()
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-invoices-page-to-reports-page")
+  const archiveInvoices = useArchiveInvoices()
+  const { alerter } = useAlerts()
   const [showArchived, setShowArchived] = useState(false)
   const viewRefForScrolling = useRef<HTMLSpanElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
+  const [updating, setUpdating] = useState(false)
+  const [shouldArchiveSelection, setShouldArchiveSelection] = useState(false)
+
   useEffect(() => {
     if (!process.browser) {
       return
@@ -423,7 +450,33 @@ const InvoicesPage: React.FunctionComponent = () => {
       dismounted = true
     }
   }, [viewRefForScrolling, scrolled])
+  useEffect(() => {
+    if (!shouldArchiveSelection) {
+      return
+    }
+    setShouldArchiveSelection(false)
+    let dismounted = false
+    archiveInvoices(selection)
+      .catch((e) => {
+        console.error("failed to archive invoices:", { e })
+        alerter.tellKooptian("Unable to archive invoices.\nPlease try again.")
+      })
+      .finally(() => {
+        if (dismounted) {
+          return
+        }
+        setUpdating(false)
+        setSelection([])
+      })
+    return () => {
+      dismounted = true
+    }
+  }, [shouldArchiveSelection, setShouldArchiveSelection])
 
+  const archiveSelection = () => {
+    setUpdating(true)
+    setShouldArchiveSelection(true)
+  }
   const toggleShowArchived = () => {
     setShowArchived(!showArchived)
   }
@@ -492,13 +545,36 @@ const InvoicesPage: React.FunctionComponent = () => {
         </Card>
         <span ref={viewRefForScrolling} />
         <EntityView
+          selectionState={[
+            selection,
+            (items) => {
+              console.log("selection:", items)
+              setSelection(items)
+            },
+          ]}
+          selectionActions={[
+            <ContainedIconButton
+              disabled={updating}
+              wee
+              className={classes.archiveButton}
+              color={"primary"}
+              onClick={archiveSelection}
+              key={"archive-selection"}
+            >
+              <Archive />
+            </ContainedIconButton>,
+          ]}
           useStream={useInvoices}
           getEntities={getInvoices}
           fields={["name", "client"]}
           meta={InvoiceStubRenderMeta.create()}
           title={"Existing Invoices"}
           tableProps={{
-            actionsComponent: InvoiceActions,
+            // memoization apparently does not prevent the action component from re-mounting
+            actionsComponent: React.memo(
+              InvoiceActions,
+              (prev, next) => prev.entity.id !== next.entity.id
+            ),
             filter: (i) => showArchived || !i.archived,
             filterComponent: function InvoiceFilter() {
               return (

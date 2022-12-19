@@ -25,6 +25,7 @@ import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { EditOutlined, RemoveCircleOutlined } from "@material-ui/icons"
+import ContainedIconButton from "../contained-icon-button"
 
 Arrays.extend()
 
@@ -248,8 +249,8 @@ const useToolbarStyles = makeStyles((theme: Theme) =>
     highlight:
       theme.palette.type === "light"
         ? {
-          color: theme.palette.secondary.main,
-          backgroundColor: lighten(theme.palette.secondary.light, 0.85),
+          color: theme.palette.primary.main,
+          backgroundColor: lighten(theme.palette.primary.light, 0.85),
         }
         : {
           color: theme.palette.text.primary,
@@ -263,17 +264,18 @@ const useToolbarStyles = makeStyles((theme: Theme) =>
   })
 )
 
-interface EnhancedTableToolbarProps {
+interface EnhancedTableToolbarProps extends React.PropsWithChildren<unknown> {
   numSelected: number
   title: string
   subtitle?: string
   search?: boolean
   filterComponent?: React.FunctionComponent
+  actions?: ReadonlyArray<ReactNode>
 }
 
 const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
   const classes = useToolbarStyles()
-  const { numSelected, title, subtitle, filterComponent: FilterComponent } = props
+  const { numSelected, title, subtitle, filterComponent: FilterComponent, actions } = props
 
   if (!title) {
     return <span />
@@ -299,17 +301,25 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
         </Gh>
       </Gv>
       {numSelected > 0 ? (
-        <Tooltip title="Delete">
-          <IconButton aria-label="delete">
-            <DeleteIcon />
-          </IconButton>
-        </Tooltip>
+        actions ? (
+          actions.map((action, index) => (
+            <span style={{ paddingLeft: "0.75em" }} key={index}>
+              {action}
+            </span>
+          ))
+        ) : (
+          <Tooltip title="Delete">
+            <IconButton aria-label="delete">
+              <DeleteIcon />
+            </IconButton>
+          </Tooltip>
+        )
       ) : (
-        <Tooltip title="Filter list" style={{ visibility: "hidden" }}>
-          <IconButton aria-label="filter list">
+        <span style={{ paddingLeft: "0.75em" }}>
+          <ContainedIconButton wee aria-label="filter list" style={{ visibility: "hidden" }}>
             <FilterListIcon />
-          </IconButton>
-        </Tooltip>
+          </ContainedIconButton>
+        </span>
       )}
     </Toolbar>
   )
@@ -342,6 +352,7 @@ type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> 
   sortDirection?: "asc" | "desc"
   columnSorters?: EntityComparators<T>
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
+  selectionActions?: readonly React.ReactElement[]
   rowClass?: (row: T, index: number) => string | undefined
   entityMeta: EntityMeta<T>
 }
@@ -393,7 +404,8 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
   row: RowData
   className: string
   disabled?: boolean
-  onClick: (event: React.MouseEvent) => void
+  onRowClick: (event: React.MouseEvent) => void
+  onSelectClick: (event: React.MouseEvent) => void
   ariaChecked: boolean
   selectableRows?: boolean
   labelId: string
@@ -426,7 +438,7 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
     <TableRow
       className={props.className}
       hover={!props.disabled}
-      onClick={props.onClick}
+      onClick={props.onRowClick}
       role="checkbox"
       aria-checked={props.ariaChecked}
       tabIndex={-1}
@@ -435,6 +447,10 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
       {props.selectableRows && (
         <TableCell padding="checkbox">
           <Checkbox
+            onClick={(evt) => {
+              evt.stopPropagation()
+              props.onSelectClick(evt)
+            }}
             checked={props.ariaChecked}
             inputProps={{ "aria-labelledby": props.labelId }}
             disabled={props.disabled}
@@ -481,6 +497,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   columnSorters,
   selectableRows,
   selectionState,
+  selectionActions,
   createRowState,
   rowClass,
   onRowClick,
@@ -582,12 +599,12 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
     setSelected([])
   }
 
-  const handleClick = (event: React.MouseEvent<unknown>, id: string) => {
+  const handleClick = (event: React.MouseEvent<unknown>, id: string, asSelection: boolean) => {
     if (disabled) {
       return
     }
     const { row, index } = be(rowById.get(id))
-    if (onRowClick) {
+    if (onRowClick && !asSelection) {
       onRowClick(row, index)
     }
     if (!selectableRows) {
@@ -639,6 +656,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
         title={title || ""}
         subtitle={subtitle || ""}
         filterComponent={rowsUnfiltered.length ? filterComponent : undefined}
+        actions={selectionActions}
       />
       {(rows.length || keepExpandedIfEmpty || undefined) && (
         <Card variant={"outlined"} className={bodyClass} onMouseEnter={showScrollBarOnce}>
@@ -689,7 +707,8 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
                         row={row}
                         className={rowClasses}
                         disabled={disabled}
-                        onClick={(event) => handleClick(event, getKey(row, meta))}
+                        onRowClick={(event) => handleClick(event, getKey(row, meta), false)}
+                        onSelectClick={(event) => handleClick(event, getKey(row, meta), true)}
                         ariaChecked={isItemSelected}
                         selectableRows={selectableRows}
                         labelId={labelId}
