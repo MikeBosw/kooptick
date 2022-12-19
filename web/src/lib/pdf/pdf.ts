@@ -21,7 +21,7 @@ type InvoicePdfLineItem = {
   readonly description?: string
 }
 
-type InvoicePdf = {
+export type InvoicePdf = {
   readonly from: string
   readonly to: string
   readonly logo: string
@@ -43,9 +43,9 @@ export const toInvoicePdf = (
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1) * n
   }
   // let lastRealty: string | undefined
-  const lineItemsNameCents: InvoiceLineItem[] = ([] as ReadonlyArray<
-    BookingComposite | ActivityComposite
-  >)
+  const lineItemsNameCents: InvoiceLineItem[] = (
+    [] as ReadonlyArray<BookingComposite | ActivityComposite>
+  )
     .concat(invoice.bookings)
     .concat(invoice.activities)
     .sortStable((a, b) => {
