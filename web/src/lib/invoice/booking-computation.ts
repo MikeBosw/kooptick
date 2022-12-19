@@ -71,6 +71,8 @@ export const WITHHOLDING_TOGGLE = "withholding_toggle"
 /** How much got paid directly to the Kooptian. */
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
+export const INCOME_POOL = "income_pool"
+export const TAXES_SANS_CLEANING = "taxes_sans_cleaning"
 export const MANAGEMENT_FEE = "management_fee"
 /** Sum of all fees paid by the guest other than cleaning and the deposit of which Hostfully is
  * aware. Whether these fees are withheld by the platform or passed along to us depends on the
@@ -130,13 +132,13 @@ const INCOME_POOL_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${TAXES} - ${PROCESSI
  * How much of the payout should go to the client. The platform fee is excluded because the payout
  * never includes it. The payout *does* include taxes.
  */
-const CLIENT_NET_INCOME_FORMULA = `${INCOME_POOL_FORMULA} - ${MANAGEMENT_FEE}`
+const CLIENT_NET_INCOME_FORMULA = `${INCOME_POOL} - ${MANAGEMENT_FEE}`
 
 /**
  * How much to charge the client for managing this booking. The payout amount includes cleaning fee
  * and taxes, but not the platform fee.
  */
-const MANAGEMENT_FEE_FORMULA = `(${INCOME_POOL_FORMULA}) * ${MANAGEMENT_RATE}`
+const MANAGEMENT_FEE_FORMULA = `${INCOME_POOL} * ${MANAGEMENT_RATE}`
 
 const roundToTwoDecimals = (n: number): number => {
   return Math.round(n * 100) / 100.0
@@ -621,7 +623,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         kind: "fee-kooptian",
         displayName: "Cleaning Fee",
         expression: "125",
-        description: "cleaning fee paid by guest",
+        description: "Cleaning fee paid by guest.",
         indelible: true,
         valueFormat: "dollar",
         cannotRename: true,
@@ -631,8 +633,8 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         kind: "fee-kooptian",
         displayName: toSentenceCase(TAXES),
         id: TAXES,
-        expression: `tax_amount + ${CLEANING_FEE_TAX_AMOUNT}`,
-        description: MANAGEMENT_FEE_FORMULA,
+        expression: `${TAXES_SANS_CLEANING} + ${CLEANING_FEE_TAX_AMOUNT}`,
+        description: "How much of the payout is owed to the government.",
         uneditable: true,
         valueFormat: "dollar",
         omitFromClientExplanation: true,
@@ -662,7 +664,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Regulatory and Platform Fees",
           id: REGULATORY_AND_PLATFORM_FEES,
           vendorFeeName: "regulatoryAndPlatformFees",
-          description: "Regulatory and platform fees paid by the guest, if any",
+          description: "Regulatory and platform fees paid by the guest, if any.",
           overridable: true,
           omitFromClientExplanation: true,
           indelible: true,
@@ -675,7 +677,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Processing Fee Rate",
           id: PROCESSING_FEE_RATE,
           expression: "0",
-          description: "rate the payment processor charges",
+          description: "Rate the payment processor claws back. (0 for Airbnb.)",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -690,7 +692,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Processing Fee Owed",
           id: PROCESSING_FEE_OWED,
           expression: `${PROCESSING_FEE_RATE} * ${TOTAL}`,
-          description: "fee owed, if any, to the payment processor",
+          description: "Fee owed, if any, to the payment processor.",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -705,7 +707,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Platform Fee Rate",
           id: PLATFORM_FEE_RATE,
           expression: "0",
-          description: "rate the platform charges",
+          description: "Rate the platform claws back. (0 for Airbnb.)",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -720,7 +722,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Platform Fee Owed",
           id: PLATFORM_FEE_OWED,
           expression: `${PLATFORM_FEE_RATE} * (${SUBTOTAL} - ${TAXES} + ${CLEANING_FEE} + ${CLEANING_FEE_TAX_AMOUNT})`,
-          description: "fee owed, if any, to the platform",
+          description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -735,7 +737,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Withholding Toggle",
           id: WITHHOLDING_TOGGLE,
           expression: "1",
-          description: "1 if fees were withheld by the platform, 0 if not",
+          description: "1 if fees were withheld by the platform, 0 if not.",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -751,7 +753,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Withheld by Platform",
           id: WITHHELD_BY_PLATFORM,
           expression: `${WITHHOLDING_TOGGLE} * (${REGULATORY_AND_PLATFORM_FEES} + abs(${AIRBNB_FEE}))`,
-          description: "fee owed, if any, to the platform",
+          description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -776,7 +778,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Airbnb Fee",
           id: AIRBNB_FEE,
           vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
-          description: "Airbnb's service fee, if any",
+          description: "Airbnb's service fee, if any.",
           advanced: true,
           valueFormat: "dollar",
         }),
@@ -787,7 +789,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Cleaning Fee Tax Amount",
           id: CLEANING_FEE_TAX_AMOUNT,
           vendorFeeName: "cleaningFeeTaxAmount",
-          description: "Taxes paid by the guest, if any, on top of the cleaning fee",
+          description: "Taxes paid by the guest, if any, on top of the cleaning fee.",
           advanced: false,
           valueFormat: "dollar",
           omitFromClientExplanation: true,
@@ -796,9 +798,10 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-vendor",
-          displayName: "Tax Amount",
+          displayName: "Taxes (Non-Cleaning) to Repay",
+          id: TAXES_SANS_CLEANING,
           vendorFeeName: "taxAmount",
-          description: "taxes included in payout, if any - may exclude cleaning fee tax",
+          description: "Taxes included in payout, if any. Excludes cleaning fee tax.",
           advanced: false,
           valueFormat: "dollar",
           overridable: true,
@@ -839,30 +842,35 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         expression: `${TAXES} + ${PROCESSING_FEE_OWED} + ${PLATFORM_FEE_OWED} + 
                      ${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM} + 
                      abs(${AIRBNB_FEE})`,
-        description: "How much of the payout went to taxes, platform, and processing fees.",
+        description:
+          "How much of the payout goes to taxes, platforms, and payment processors. " +
+          "Displayed to the client as Taxes and Platform Fees.",
         uneditable: true,
         valueFormat: "dollar",
       }),
       {
         ...createBookingFee({
           kind: "fee-kooptian",
-          displayName: "Client-Kooptian Income Pool",
-          id: "income_pool",
+          displayName: "Manager-Owner Income Pool",
+          id: INCOME_POOL,
           expression: INCOME_POOL_FORMULA,
-          description: "How much remains to be divvied up between you and the client.",
+          description:
+            "How much remains to be divvied up between you and the client after other expenses " +
+            "are paid.",
           indelible: true,
           valueFormat: "dollar",
           cannotRename: true,
           overridable: false,
-          omitFromIncomeExplanation: true,
+          omitFromIncomeExplanation: false,
           omitFromClientExplanation: true,
         }),
       },
       createBookingFee({
         kind: "fee-kooptian",
         displayName: "Management Fee",
+        id: MANAGEMENT_FEE,
         expression: MANAGEMENT_FEE_FORMULA,
-        description: MANAGEMENT_FEE_FORMULA,
+        description: "Management fee.",
         uneditable: true,
         valueFormat: "dollar",
       }),

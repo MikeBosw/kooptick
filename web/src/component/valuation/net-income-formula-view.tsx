@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import { bookingValuationCopy, JUST_THE_RENT, PAYOUT } from "../../lib/invoice/booking-computation"
+import { alpha } from "@material-ui/core/styles/colorManipulator"
 import { AlertError } from "../../lib/alerts/alerts"
 import { toSentenceCase } from "../../lib/text/text"
 import {
@@ -67,6 +68,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     fontWeight: "bold",
   },
   largeHelperTextContainer: {},
+  feeDefinitionRow: {
+    borderBottom: `1px solid ${alpha(theme.palette.primary.light, 0.2)}`,
+  },
 }))
 
 const NetIncomeFormulaView: React.FunctionComponent<{
@@ -109,14 +113,6 @@ const NetIncomeFormulaView: React.FunctionComponent<{
     setEditText(valuation.netIncome.expression)
   }, [closing])
 
-  const missingCustomFee = valuation.namedFees.find((f) => {
-    if (f.kind === "fee-vendor" || f.omitFromIncomeExplanation || f.indelible || f.advanced) {
-      return false
-    }
-    if (valuation.netIncome.expression.indexOf(f.getId()) < 0) {
-      return true
-    }
-  })
   const valuationHelperTextFn = (highlightAnimationAmt: number) => {
     if (formulaError) {
       return formulaError
@@ -201,11 +197,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       {(s) => {
         const largeHelperText = !isEditing
           ? ""
-          : missingCustomFee
-            ? `Consider including "${missingCustomFee.getId()}" in this formula.`
-            : everDidAnything
-              ? ""
-              : "Most likely, you don't need to change this part."
+          : everDidAnything
+            ? ""
+            : "Most likely, you don't need to change this part."
         const largeHelperTextClass = classes.largeHelperTextWarning
         return (
           <Card
@@ -284,10 +278,18 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                         </TableHead>
                         <TableBody>
                           {!advanced && (
-                            <TableRow>
-                              <TableCell className={stylez.noBorderBottom}>{PAYOUT}</TableCell>
-                              <TableCell className={stylez.noBorderBottom}>
-                                the payout amount, minus security deposit
+                            <TableRow className={classes.feeDefinitionRow}>
+                              <TableCell
+                                className={stylez.noBorderBottom}
+                                style={{ verticalAlign: "top" }}
+                              >
+                                {PAYOUT}
+                              </TableCell>
+                              <TableCell
+                                className={stylez.noBorderBottom}
+                                style={{ verticalAlign: "top" }}
+                              >
+                                The payout amount, minus security deposit.
                               </TableCell>
                             </TableRow>
                           )}
@@ -310,14 +312,26 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                             })
                             .map((f: BookingNamedFee) => {
                               return (
-                                <TableRow key={f.getId()}>
-                                  <TableCell className={stylez.noBorderBottom}>
+                                <TableRow key={f.getId()} className={classes.feeDefinitionRow}>
+                                  <TableCell
+                                    className={stylez.noBorderBottom}
+                                    style={{ verticalAlign: "top" }}
+                                  >
                                     {f.getId()}
                                   </TableCell>
-                                  <TableCell className={stylez.noBorderBottom}>
-                                    {advanced && f.kind === "fee-kooptian"
-                                      ? f.expression
-                                      : f.description || f.displayName}
+                                  <TableCell
+                                    className={stylez.noBorderBottom}
+                                    style={{ width: "40em", verticalAlign: "top" }}
+                                  >
+                                    <Gv>
+                                      {`${f.description || f.displayName}`}
+                                      {f.kind === "fee-kooptian" &&
+                                        f.expression.match(/[a-zA-Z]/) && (
+                                        <Typography variant={"caption"}>
+                                          {f.expression}
+                                        </Typography>
+                                      )}
+                                    </Gv>
                                   </TableCell>
                                 </TableRow>
                               )
@@ -335,7 +349,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                           <TableRow>
                             <TableCell className={stylez.noBorderBottom}>*, /, +, or -</TableCell>
                             <TableCell className={stylez.noBorderBottom}>
-                              multiply, divide, add, or subtract
+                              Multiply, divide, add, or subtract.
                             </TableCell>
                           </TableRow>
                         </TableBody>
