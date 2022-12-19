@@ -29,9 +29,9 @@ import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
 import CommonCss from "../../styles/Common.module.css"
 import { be } from "../../lib/nulls"
 import {
-  GUEST_PAYMENT_GIVE_OR_TAKE,
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
+  JUST_THE_RENT,
 } from "../../lib/invoice/booking-computation"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 
@@ -280,9 +280,9 @@ const NamedFeesView: React.FunctionComponent<{
         setErrorMsg(`There is already a fee called "${conflict.displayName}."`)
         return
       }
-      if (newId === GUEST_PAYMENT_GIVE_OR_TAKE) {
+      if (newId === JUST_THE_RENT) {
         setFeeNameError(true)
-        setErrorMsg(`The name "${GUEST_PAYMENT_GIVE_OR_TAKE}" is already taken.`)
+        setErrorMsg(`The name "${JUST_THE_RENT}" is already taken.`)
         return
       }
     }
