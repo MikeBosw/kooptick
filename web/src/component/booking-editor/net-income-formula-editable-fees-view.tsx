@@ -5,7 +5,7 @@ import {
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
   getOverridableBookingFees,
-  GUEST_PAYMENT_GIVE_OR_TAKE,
+  JUST_THE_RENT,
   PAYOUT,
 } from "../../lib/invoice/booking-computation"
 import { AlertError } from "../../lib/alerts/alerts"
@@ -438,7 +438,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
               {advanced && (
                 <TableRow>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
-                    {GUEST_PAYMENT_GIVE_OR_TAKE}
+                    {JUST_THE_RENT}
                   </TableCell>
                   <TableCell className={`${stylez.noBorderBottom} ${classes.smallText}`}>
                     cost of reservation <i>before</i> fees
