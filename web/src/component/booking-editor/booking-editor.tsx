@@ -9,7 +9,7 @@ import { FormHelperText, Theme, Typography } from "@material-ui/core"
 import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
-import { useValuationStore } from "../../lib/data/store/valuation-store-context"
+import { useDefaultBookingValuation } from "../../lib/data/store/booking-valuation-context"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -25,8 +25,7 @@ const BookingEditor: React.FunctionComponent<{
 }> = ({ entity: booking, invoice }) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
-  const valuationStore = useValuationStore()
-  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
 
   if (!defaultBookingValuation || defaultBookingValuation.id === booking.valuation.id) {
     return (
@@ -78,11 +77,9 @@ const BookingEditor: React.FunctionComponent<{
       return (
         <Gv squish>
           <Gh right>
-            <Typography
-              variant={"body2"}
-            >{`Current booking status: "${booking.status
-                .toLowerCase()
-                .replaceAll("_", " ")}."`}</Typography>
+            <Typography variant={"body2"}>{`Current booking status: "${booking.status
+              .toLowerCase()
+              .replaceAll("_", " ")}."`}</Typography>
           </Gh>
           <div>&nbsp;</div>
           <Gh right>
@@ -99,11 +96,9 @@ const BookingEditor: React.FunctionComponent<{
       )
     }
     return (
-      <Typography
-        variant={"body2"}
-      >{`Current booking status: "${booking.status
-          .toLowerCase()
-          .replaceAll("_", " ")}."`}</Typography>
+      <Typography variant={"body2"}>{`Current booking status: "${booking.status
+        .toLowerCase()
+        .replaceAll("_", " ")}."`}</Typography>
     )
   }
   return (

@@ -4,7 +4,6 @@ import Layout from "../../../layout"
 import { makeStyles } from "@material-ui/core/styles"
 import { Card, CardContent, CardHeader } from "@material-ui/core"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import Gh from "../../../grid/gh"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import Gv from "../../../grid/gv"
@@ -13,6 +12,7 @@ import { toBookingComposite } from "../../../../entity/booking-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
+import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -23,8 +23,7 @@ const useStyles = makeStyles(() => ({
 const BookingPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
-  const store = useValuationStore()
-  const { data: valuation } = store.getOrCreateBookingDefault()
+  const { defaultBookingValuation: valuation } = useDefaultBookingValuation()
   const { id } = router.query
   const missing = BookingCompositeRenderMeta.missing()
   const { data: prefs } = useKooptianPrefs()

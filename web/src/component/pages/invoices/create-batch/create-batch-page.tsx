@@ -19,7 +19,6 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import BookingComposite from "../../../../entity/booking-composite"
 import Client from "../../../../entity/client"
 import { be } from "../../../../lib/nulls"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import Realty from "../../../../entity/realty"
 import { EntityMeta } from "../../../../entity/entity"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
@@ -42,6 +41,7 @@ import {
   SelectInvoiceDateRange,
   SelectInvoiceDateRangeProps,
 } from "../../../select-invoice-date-range/select-invoice-date-range"
+import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -99,18 +99,14 @@ const BatchReviewView: React.FunctionComponent<{
 }> = ({ bookingsInRange, startDate: start, endDate: end }) => {
   const classes = useStyles()
   const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
-  const valuationStore = useValuationStore()
-  const {
-    data: defaultBookingValuation,
-    loading: loadingDefaultBookingValuation,
-  } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
   const { data: valuationsData, loading: loadingInvoiceValuations } = useInvoiceValuationStream()
   const { data: invoiceData, loading: loadingAllInvoices } = useInvoices("includeDeleted")
   useLoadingEffect("awaiting-data-for-batch-review", {
     loadingPrefs,
     loadingInvoiceValuations,
     loadingAllInvoices,
-    loadingDefaultBookingValuation,
+    loadingDefaultBookingValuation: !defaultBookingValuation,
   })
   const createInvoiceBatch = useCreateInvoiceBatch()
   const [isCreating, setIsCreating] = useState(false)

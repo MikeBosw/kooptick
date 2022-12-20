@@ -58,11 +58,17 @@ function getNamedFeesInKindaOrder(invoice: InvoiceComposite) {
   return namedFees
 }
 
+const namedFeesByInvoice = new Map<string, ReadonlyArray<{ fee: BookingNamedFee; cents: number }>>()
+
 export const computeNamedFees = (
   invoice: InvoiceComposite
 ): ReadonlyArray<{ fee: BookingNamedFee; cents: number }> => {
+  const cached = namedFeesByInvoice.get(`${invoice.id}-${invoice.revision}`)
+  if (cached) {
+    return cached
+  }
   const namedFees = getNamedFeesInKindaOrder(invoice)
-  return namedFees.map((fee) => {
+  const result = namedFees.map((fee) => {
     const cents = invoice.bookings
       .map((b) => {
         return b.valuation.computeFeeCents(fee.getId(), b, b.context) || 0
@@ -70,6 +76,11 @@ export const computeNamedFees = (
       .reduce((a, b) => a + b, 0)
     return { fee, cents: Math.round(cents) }
   })
+  namedFeesByInvoice.set(`${invoice.id}-${invoice.revision}`, result)
+  setTimeout(() => {
+    namedFeesByInvoice.delete(`${invoice.id}-${invoice.revision}`)
+  }, 30000)
+  return result
 }
 
 export const computeInvoicePayoutCents = (invoice: InvoiceComposite): number => {

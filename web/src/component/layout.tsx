@@ -24,6 +24,8 @@ import { Routes } from "../lib/route/route"
 import ErrorBoundaryClassic from "./error-boundary/error-boundary"
 import { Paywall } from "./kubscription/paywall"
 import DevTools from "./dev-tools/dev-tools"
+import { useValuationStore } from "../lib/data/store/valuation-store-context"
+import { DefaultBookingValuationProvider } from "../lib/data/store/booking-valuation-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -132,6 +134,12 @@ const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }
   )
 }
 
+const WithDefaultBookingValuation: React.FunctionComponent = ({ children }) => {
+  const store = useValuationStore()
+  const { data } = store.getOrCreateBookingDefault()
+  return <DefaultBookingValuationProvider value={data}>{children}</DefaultBookingValuationProvider>
+}
+
 const Layout: React.FunctionComponent<{
   restricted: boolean
   optimisticAuth?: boolean
@@ -167,7 +175,7 @@ const Layout: React.FunctionComponent<{
     >
       <WhenReady loading={showFullScreenLoading}>
         <span className={showLoggedInFrame ? classes.layout : classes.layoutNoHeader}>
-          {!authIsMissing && children}
+          {!authIsMissing && <WithDefaultBookingValuation>{children}</WithDefaultBookingValuation>}
           {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
         </span>
       </WhenReady>

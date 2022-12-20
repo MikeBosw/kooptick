@@ -16,10 +16,10 @@ import Gh from "../../../grid/gh"
 import WithEntity from "../../../entity-view/with-entity"
 import { getClient } from "../../../../lib/ktg/ktg-client"
 import Client from "../../../../entity/client"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import ManagementRateEditorGotcha from "../../../booking-valuation/management-rate-editor-gotcha"
 import { useInvoicesOfClient } from "../../../../lib/data/invoice-ops"
 import InvoiceStubRenderMeta from "../../../entity-render/invoice-stub-render"
+import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 const useStyles = makeStyles(() => ({
   clientInfoContainer: {
@@ -33,10 +33,9 @@ const useStyles = makeStyles(() => ({
 const ClientManagementRateEditor: React.FunctionComponent<{
   entity: Client
 }> = ({ entity: client }) => {
-  const valuationStore = useValuationStore()
-  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
 
-  if (!defaultValuation) {
+  if (!defaultBookingValuation) {
     return <span />
   }
 
@@ -56,11 +55,10 @@ const ClientPage: React.FunctionComponent = () => {
 const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const classes = useStyles()
   const missing = ClientRenderMeta.missing()
-  const valuationStore = useValuationStore()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
   const { data: clients } = useClientStreamOf(id)
-  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
   const client = clients?.clients.first()
-  if (!defaultValuation || !client) {
+  if (!defaultBookingValuation || !client) {
     return <span />
   }
   return (
@@ -88,7 +86,7 @@ const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
                     getEntity={(data) => getClient(data, `${id}`)}
                     component={ClientManagementRateEditor}
                     toComponentProps={(data) => ({
-                      defaultValuation,
+                      defaultValuation: defaultBookingValuation,
                       clientValuation: data?.bookingValuationByClientId.get(`${id}`),
                     })}
                   />

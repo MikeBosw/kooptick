@@ -21,13 +21,13 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { be } from "../../../../lib/nulls"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import { KtgResultWithData } from "../../../../lib/ktg/ktg"
 import { Moment } from "moment"
 import { SelectInvoiceDateRange } from "../../../select-invoice-date-range/select-invoice-date-range"
 import { useFreshBookingsInRange } from "../../../../lib/data/booking-ops"
 import Booking from "../../../../entity/booking"
 import BookingComposite from "../../../../entity/booking-composite"
+import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -137,8 +137,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const valuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
   const clients = useClientStream()
-  const valuationStore = useValuationStore()
-  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
   useLoadingEffect("create-invoice-page", {
     invoicesLoading: invoices.loading,
     valuationsLoading: valuations.loading,

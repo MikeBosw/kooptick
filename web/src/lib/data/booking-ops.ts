@@ -16,13 +16,13 @@ import BookingComposite, {
   BookingCompositeMeta,
   toBookingComposite,
 } from "../../entity/booking-composite"
-import { useValuationStore } from "./store/valuation-store-context"
 import { useKooptianPrefs } from "./kooptian-ops"
 import BookingValuation from "../../entity/booking-valuation"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { EntityMeta } from "../../entity/entity"
 import { Moment } from "moment"
 import { createComputationContext } from "../invoice/booking-computation"
+import { useDefaultBookingValuation } from "./store/booking-valuation-context"
 
 const INIT_FRESH_BOOKINGS = gql`
   query InitFreshBookings($username: String!) {
@@ -275,18 +275,17 @@ export const useFreshBookingsInRange = (
   client?: Client
 ): KtgResult<ReadonlyMap<Client, readonly BookingComposite[]>> => {
   const realties = useFreshBookingStream()
-  const valuationStore = useValuationStore()
-  const valuation = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation: valuation } = useDefaultBookingValuation()
   const prefs = useKooptianPrefs()
-  const loading = realties.loading || valuation.loading || prefs.loading
+  const loading = realties.loading || !valuation || prefs.loading
   if (loading) {
     return { loading }
   }
-  const error = realties.error || valuation.error || prefs.error
+  const error = realties.error || !valuation || prefs.error
   if (error) {
     return { loading, error }
   }
-  const transformer = getBookingTransform(valuation.data, prefs.data, BookingCompositeMeta.create())
+  const transformer = getBookingTransform(valuation, prefs.data, BookingCompositeMeta.create())
   const data = getBookingsInRange(realties.data, start, end, client, transformer)
   return { loading, data }
 }

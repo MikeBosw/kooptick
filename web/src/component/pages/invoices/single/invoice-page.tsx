@@ -1,18 +1,10 @@
-import React, { useEffect, useState } from "react"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Collapse,
-  Dialog,
-  Theme,
-  Typography,
-} from "@material-ui/core"
+import React, { useState } from "react"
+import { Card, CardContent, CardHeader, Dialog, Theme, Typography } from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useInvoice, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
-import { Add, KeyboardArrowDown, KeyboardArrowUp } from "@material-ui/icons"
+import { KeyboardArrowDown, KeyboardArrowUp } from "@material-ui/icons"
 import { makeStyles } from "@material-ui/core/styles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
@@ -29,15 +21,13 @@ import BookingEditor from "../../../booking-editor/booking-editor"
 import ContainedTextButton from "../../../contained-text-button"
 import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
 import { cloneValuationForOverriding } from "../../../../lib/invoice/booking-computation"
-import ContainedIconButton from "../../../contained-icon-button"
 import { be, ifExists } from "../../../../lib/nulls"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
 import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
-import { Cookies } from "../../../../lib/cookies"
+import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 Arrays.extend()
 
@@ -67,33 +57,18 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const [bookingToEditInView, setBookingToEditInView] = useState<string>()
   // bookingToEditSoon exists so that we can toggle the booking editor's visibility a half-second
   // after the Kooptian clicks on the edit button
-  const [bookingToEditSoon, setBookingToEditSoon] = useState<string>()
   const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data: invoice, loading: loadingInvoiceStream, error } = useInvoice(id)
-  const valuationStore = useValuationStore()
-  const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
   useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
-  useLoadingOverlayEffect("booking-editor-loading", {
-    bookingToEditSoon: !!bookingToEditSoon && !bookingToEditInView,
-  })
-  useEffect(() => {
-    if (!bookingToEditSoon) {
-      return
-    }
-    if (bookingToEdit === bookingToEditSoon && bookingToEditInView === bookingToEditSoon) {
-      return
-    }
-    const timeout = setTimeout(() => {
-      setBookingToEdit(bookingToEditSoon)
-      setBookingToEditInView(bookingToEditSoon)
-    }, 1000)
-    return () => {
-      clearTimeout(timeout)
-    }
-  }, [bookingToEditSoon, bookingToEdit, bookingToEditInView])
+
+  const setBookingToEditSoon = (bookingToEditSoon: string | undefined) => {
+    setBookingToEdit(bookingToEditSoon)
+    setBookingToEditInView(bookingToEditSoon)
+  }
 
   if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
     return (
@@ -207,7 +182,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                       setShowSelectAdjustments(false)
                     }
                   }}
-                  disabled={!!bookingToEditSoon}
+                  disabled={!!bookingToEdit}
                 >
                   Add {showSelectBookings ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                 </ContainedTextButton>
@@ -299,7 +274,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   component={InvoiceViewBookings}
                   componentProps={{
                     onEdit: (b) => selectBookingToEdit(b),
-                    actionsDisabled: showSelectBookings || !!bookingToEditSoon,
+                    actionsDisabled: showSelectBookings || !!bookingToEdit,
                   }}
                 />
               </div>

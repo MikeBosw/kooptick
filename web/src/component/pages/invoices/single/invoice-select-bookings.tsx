@@ -22,13 +22,13 @@ import Arrays from "../../../../lib/arrays"
 import Gv from "../../../grid/gv"
 import { Autocomplete } from "@material-ui/lab"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
-import { useValuationStore } from "../../../../lib/data/store/valuation-store-context"
 import { toBooking, toBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import { toSentenceCase } from "../../../../lib/text/text"
 import Gh from "../../../grid/gh"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
+import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 Arrays.extend()
 
@@ -48,8 +48,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
   const { data: prefs } = useKooptianPrefs()
-  const valuationStore = useValuationStore()
-  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
   const realtyStream = getRealtyStream(invoice.client)
   const defaultRealtyBookings = realtyStream.data?.realties.first()
   const realtySelection = realtyBookings || defaultRealtyBookings
@@ -66,7 +65,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
         .map((b) => {
           const { realty } = realtySelection
           const { client } = invoice
-          const valuation = be(defaultValuation)
+          const valuation = be(defaultBookingValuation)
           return toBookingComposite(
             {
               booking: b,
@@ -98,7 +97,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
     !defaultRealtyBookings ||
     !realtySelection ||
     !prefs ||
-    !defaultValuation
+    !defaultBookingValuation
   ) {
     console.log("invoice-select-bookings not ready; 1 or more of these are falsey:", {
       realtyStream,
@@ -106,7 +105,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
       defaultRealtyBookings,
       realtySelection,
       prefs,
-      defaultValuation,
+      defaultValuation: defaultBookingValuation,
     })
   }
   const onSaveClick = (selection: readonly Booking[]) => {
@@ -145,7 +144,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
         !defaultRealtyBookings ||
         !realtySelection ||
         !prefs ||
-        !defaultValuation ? (
+        !defaultBookingValuation ? (
             <Gv>
               <LinearProgress variant="indeterminate" />
             </Gv>

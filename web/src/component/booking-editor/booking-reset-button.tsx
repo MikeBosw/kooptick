@@ -9,8 +9,8 @@ import {
   cloneValuationForOverriding,
 } from "../../lib/invoice/booking-computation"
 import InvoiceComposite from "../../entity/invoice-composite"
-import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
+import { useDefaultBookingValuation } from "../../lib/data/store/booking-valuation-context"
 
 const BookingResetButton: React.FunctionComponent<{
   entity: BookingComposite
@@ -19,11 +19,10 @@ const BookingResetButton: React.FunctionComponent<{
 }> = ({ entity: booking, invoice }) => {
   const updateBookingValuation = useUpdateBookingValuation()
   const [isUpdating, setIsUpdating] = useState(false)
-  const valuationStore = useValuationStore()
-  const { data: defaultValuation } = valuationStore.getOrCreateBookingDefault()
+  const { defaultBookingValuation } = useDefaultBookingValuation()
   const updateInvoice = useUpdateInvoice()
 
-  if (!defaultValuation) {
+  if (!defaultBookingValuation) {
     return <span />
   }
   const { valuation } = booking
@@ -37,7 +36,7 @@ const BookingResetButton: React.FunctionComponent<{
             valuation: bookingValuationCopy(
               valuation,
               {
-                ...defaultValuation,
+                ...defaultBookingValuation,
                 isDefault: false,
               },
               "skipValidation",
@@ -56,7 +55,11 @@ const BookingResetButton: React.FunctionComponent<{
       setIsUpdating(false)
     })
   }
-  const valuationsDoSameThing = bookingValuationsDoSameThing(valuation, defaultValuation, booking)
+  const valuationsDoSameThing = bookingValuationsDoSameThing(
+    valuation,
+    defaultBookingValuation,
+    booking
+  )
 
   return (
     <ContainedTextButton
