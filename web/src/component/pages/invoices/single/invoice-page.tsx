@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, Collapse, Theme, Typography } from "@material-ui/core"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Collapse,
+  Dialog,
+  Theme,
+  Typography,
+} from "@material-ui/core"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useInvoice, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
@@ -41,6 +49,10 @@ const useStyles = makeStyles((theme: Theme) => ({
   invoicePageContentContainer: {
     maxWidth: theme.spacing() * 80,
   },
+  bookingEditorView: {
+    maxHeight: "85vh",
+    overflowY: "scroll",
+  },
 }))
 
 const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId: id }) => {
@@ -50,10 +62,13 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
   const [bookingToEdit, setBookingToEdit] = useState<string>()
-  // this state exists purely for cosmetic reasons - prevents a size flickering.
+  // whereas bookingToEdit determines whether the booking editor is visible, bookingToEditInView is
+  // what determines the editor's content. this state exists purely for reactivity.
   const [bookingToEditInView, setBookingToEditInView] = useState<string>()
+  // bookingToEditSoon exists so that we can toggle the booking editor's visibility a half-second
+  // after the Kooptian clicks on the edit button
+  const [bookingToEditSoon, setBookingToEditSoon] = useState<string>()
   const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
-  const [fakeFailure, setFakeFailure] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data: invoice, loading: loadingInvoiceStream, error } = useInvoice(id)
@@ -61,15 +76,24 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
-  useEffect(() => {
-    // TODO: remove this effect once alert fxnality has been confirmed
-    const t = setTimeout(() => {
-      if (Cookies.get("should-fail-fakely") === "true") {
-        setFakeFailure(true)
-      }
-    }, 10000)
-    return () => clearTimeout(t)
+  useLoadingOverlayEffect("booking-editor-loading", {
+    bookingToEditSoon: !!bookingToEditSoon && !bookingToEditInView,
   })
+  useEffect(() => {
+    if (!bookingToEditSoon) {
+      return
+    }
+    if (bookingToEdit === bookingToEditSoon && bookingToEditInView === bookingToEditSoon) {
+      return
+    }
+    const timeout = setTimeout(() => {
+      setBookingToEdit(bookingToEditSoon)
+      setBookingToEditInView(bookingToEditSoon)
+    }, 1000)
+    return () => {
+      clearTimeout(timeout)
+    }
+  }, [bookingToEditSoon, bookingToEdit, bookingToEditInView])
 
   if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
     return (
@@ -106,6 +130,9 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   }
   const selectBookingToEdit = (b: BookingComposite | undefined) => {
     if (!b) {
+      // disable the current timer, if one exists
+      setBookingToEditSoon(undefined)
+      // close the view
       setBookingToEdit(undefined)
       // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
       return
@@ -120,8 +147,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
         `already using custom valuation ${b.valuation.id} for ${defaultBookingValuation.id}, ` +
           `not creating a new one ( booking = ${b.id} )`
       )
-      setBookingToEdit(b.id)
-      setBookingToEditInView(b.id)
+      setBookingToEditSoon(b.id)
       return
     }
     cloneBookingValuation(invoice, b)
@@ -134,14 +160,9 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
           "now:",
           custom.valuation
         )
-        setBookingToEdit(custom.id)
-        setBookingToEditInView(custom.id)
+        setBookingToEditSoon(custom.id)
       })
       .finally(() => setBookingUpdateInProgress(false))
-  }
-
-  if (fakeFailure) {
-    throw new Error("failing fakely")
   }
 
   return (
@@ -186,7 +207,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                       setShowSelectAdjustments(false)
                     }
                   }}
-                  disabled={!!bookingToEdit}
+                  disabled={!!bookingToEditSoon}
                 >
                   Add {showSelectBookings ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                 </ContainedTextButton>
@@ -202,16 +223,18 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   onCancel: () => setShowSelectBookings(false),
                 }}
               />
-              <Collapse
-                onEntering={() => setExitedBookingEditor(false)}
-                onExited={() => {
-                  setExitedBookingEditor(true)
-                  setBookingToEditInView(undefined)
+              <Dialog
+                TransitionProps={{
+                  onEntering: () => setExitedBookingEditor(false),
+                  onExited: () => {
+                    setExitedBookingEditor(true)
+                    setBookingToEditInView(undefined)
+                  },
+                  timeout: { enter: 0, exit: 0 },
                 }}
-                timeout={{ enter: 500, exit: 500 }}
-                in={!!bookingToEdit}
+                open={!!bookingToEdit}
               >
-                <Card variant={"outlined"}>
+                <Card variant={"outlined"} className={classes.bookingEditorView}>
                   <CardContent>
                     <Gv>
                       <Gh spread>
@@ -258,7 +281,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                     </Gv>
                   </CardContent>
                 </Card>
-              </Collapse>
+              </Dialog>
               <div
                 style={
                   bookingToEdit || !exitedBookingEditor || bookingUpdateInProgress
@@ -276,7 +299,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   component={InvoiceViewBookings}
                   componentProps={{
                     onEdit: (b) => selectBookingToEdit(b),
-                    actionsDisabled: showSelectBookings || !!bookingToEdit,
+                    actionsDisabled: showSelectBookings || !!bookingToEditSoon,
                   }}
                 />
               </div>
