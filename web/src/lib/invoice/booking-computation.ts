@@ -52,7 +52,7 @@ export const TAXES = "taxes"
 export const TAXES_AND_MIDDLEMAN_FEES = "taxes_and_middleman_fees"
 /** The total payment as reported by Hostfully, which is purportedly not the real payout amount
  * in the case of Airbnb, but apparently *is* the real payout amount in the case of VRBO. */
-export const TOTAL = "total"
+export const GUEST_PAYMENT = "guest_payment"
 /** The subtotal payment as reported by Hostfully, which I believe reflects the real payout amount
  * in the case of Airbnb minus the cleaning fee. Not sure what it represents in the case of VRBO. */
 export const SUBTOTAL = "subtotal"
@@ -116,7 +116,7 @@ export const createComputationContext = (
  * client). For the sake of not having to add "or, in the case of chargeback" everywhere in this
  * documentation, we assume that it's a non-chargeback invoice --- the Kooptian receives the payout.
  */
-const PAYOUT_FORMULA = `${TOTAL} - ${WITHHELD_BY_PLATFORM}`
+const PAYOUT_FORMULA = `${GUEST_PAYMENT} - ${WITHHELD_BY_PLATFORM}`
 
 /** How much of the guest's payout remains to be divvied up between the Kooptian and the client.
  * This pool is what remains after the Kooptian has paid the cleaning person, the government, the
@@ -141,7 +141,7 @@ const CLIENT_NET_INCOME_FORMULA = `${INCOME_POOL} - ${MANAGEMENT_FEE}`
 const MANAGEMENT_FEE_FORMULA = `${INCOME_POOL} * ${MANAGEMENT_RATE}`
 
 /** What Hostfully appears to use to compute TOTAL. */
-const SUBTOTAL_FORMULA = `${TOTAL} - ${CLEANING_FEE} - ${REGULATORY_AND_PLATFORM_FEES} - ${CLEANING_FEE_TAX}`
+const SUBTOTAL_FORMULA = `${GUEST_PAYMENT} - ${CLEANING_FEE} - ${REGULATORY_AND_PLATFORM_FEES} - ${CLEANING_FEE_TAX}`
 
 const roundToTwoDecimals = (n: number): number => {
   return Math.round(n * 100) / 100.0
@@ -697,7 +697,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           kind: "fee-kooptian",
           displayName: "Processing Fee Owed",
           id: PROCESSING_FEE_OWED,
-          expression: `${PROCESSING_FEE_RATE} * ${TOTAL}`,
+          expression: `${PROCESSING_FEE_RATE} * ${GUEST_PAYMENT}`,
           description: "Fee owed, if any, to the payment processor.",
           indelible: true,
           cannotRename: true,
@@ -729,7 +729,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           id: PLATFORM_FEE_OWED,
           // let's try to remove the SUBTOTAL term from this, as it's a very confusing term.
           // need to figure out what we can use to replace it.
-          expression: `${PLATFORM_FEE_RATE} * (${TOTAL} - ${REGULATORY_AND_PLATFORM_FEES} - ${TAXES})`,
+          expression: `${PLATFORM_FEE_RATE} * (${GUEST_PAYMENT} - ${REGULATORY_AND_PLATFORM_FEES} - ${TAXES})`,
           description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
@@ -761,7 +761,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Taxes and Fees Withheld by Platform",
           id: WITHHELD_BY_PLATFORM,
           expression: `${WITHHOLDING_TOGGLE} * (${REGULATORY_AND_PLATFORM_FEES} + abs(${AIRBNB_FEE}))`,
-          description: "Taxes and fees that were not passed along to you by the platform.",
+          description: "Taxes and fees that were kept by the platform.",
           indelible: true,
           cannotRename: true,
           uneditable: true,
@@ -820,7 +820,8 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-vendor",
-          displayName: toSentenceCase(TOTAL),
+          displayName: "Guest Payment",
+          id: GUEST_PAYMENT,
           vendorFeeName: "total",
           description: "What the guest paid.",
           valueFormat: "dollar",

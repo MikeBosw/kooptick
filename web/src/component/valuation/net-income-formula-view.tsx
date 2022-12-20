@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
-import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
+import BookingValuation, { BookingNamedFee, KooptianFee } from "../../entity/booking-valuation"
 import { bookingValuationCopy, JUST_THE_RENT, PAYOUT } from "../../lib/invoice/booking-computation"
 import { alpha } from "@material-ui/core/styles/colorManipulator"
 import { AlertError } from "../../lib/alerts/alerts"
@@ -312,7 +312,18 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                                 className={stylez.noBorderBottom}
                                 style={{ verticalAlign: "top" }}
                               >
-                                The payout amount, minus security deposit.
+                                <Gv>
+                                  {"What the platform paid out for this booking."}
+                                  <Typography variant={"caption"}>
+                                    {
+                                      (
+                                        valuation.namedFees.find(
+                                          (f) => f.getId() === PAYOUT
+                                        ) as KooptianFee
+                                      ).expression
+                                    }
+                                  </Typography>
+                                </Gv>
                               </TableCell>
                             </TableRow>
                           )}
