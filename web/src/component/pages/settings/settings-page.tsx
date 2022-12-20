@@ -12,6 +12,8 @@ const SettingsPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Gv spacious>
+        {AUTH0_BYPASS && <DevToolsView />}
+        {AUTH0_BYPASS && <span />}
         <SubscriptionView />
         <span />
         <BrandingView />
@@ -19,8 +21,6 @@ const SettingsPage: React.FunctionComponent = () => {
         <IntegrationAccountingView firstTime={false} />
         <span />
         <IntegrationVerifyView asSettings />
-        {AUTH0_BYPASS && <span />}
-        {AUTH0_BYPASS && <DevToolsView />}
       </Gv>
     </Layout>
   )
