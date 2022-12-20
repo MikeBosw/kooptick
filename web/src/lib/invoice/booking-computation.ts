@@ -70,8 +70,8 @@ export const WITHHELD_BY_PLATFORM = "withheld_by_platform"
 export const WITHHOLDING_TOGGLE = "ifAirbnbThen1Else0"
 /** How much got paid directly to the Kooptian. */
 export const PAYOUT = "payout"
+export const EXPENSES = "expenses"
 export const MANAGEMENT_RATE = "management_rate"
-export const INCOME_POOL = "income_pool"
 export const TAXES_SANS_CLEANING = "taxes_sans_cleaning"
 export const MANAGEMENT_FEE = "management_fee"
 /** Sum of all fees paid by the guest other than cleaning and the deposit of which Hostfully is
@@ -118,27 +118,26 @@ export const createComputationContext = (
  */
 const PAYOUT_FORMULA = `${GUEST_PAYMENT} - ${WITHHELD_BY_PLATFORM}`
 
-/** How much of the guest's payout remains to be divvied up between the Kooptian and the client.
- * This pool is what remains after the Kooptian has paid the cleaning person, the government, the
- * rental platform, the payment processor, and whichever other middlemen there may be. For reasons
- * that escape me, the Airbnb fee has to get dealt with specially, despite the WITHHELD_BY_PLATFORM
- * term in the TAXES_AND_PLATFORM_FEES expression. (That term is also used by PAYOUT_FORMULA, so
- * beware when fiddling). */
-const INCOME_POOL_FORMULA = `${PAYOUT} - ${CLEANING_FEE} - ${TAXES} - ${PROCESSING_FEE_OWED} - 
-   ${PLATFORM_FEE_OWED} - (${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM}) - 
+/** How much gets taken out of the payout before splitting up between Kooptian and client. This pool
+ * is what goes to the cleaning person, the government, the rental platform, the payment processor,
+ * and whichever other middlemen there may be. For reasons that escape me, the Airbnb fee has to
+ * get dealt with specially, despite the WITHHELD_BY_PLATFORM term in the TAXES_AND_PLATFORM_FEES
+ * expression. (That term is also used by PAYOUT_FORMULA, so beware when fiddling). */
+const EXPENSES_FORMULA = `${CLEANING_FEE} + ${TAXES} + ${PROCESSING_FEE_OWED} + 
+   ${PLATFORM_FEE_OWED} + (${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM}) + 
    abs(airbnb_fee)`
 
 /**
  * How much of the payout should go to the client. The platform fee is excluded because the payout
  * never includes it. The payout *does* include taxes.
  */
-const CLIENT_NET_INCOME_FORMULA = `${INCOME_POOL} - ${MANAGEMENT_FEE}`
+const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${EXPENSES} - ${MANAGEMENT_FEE}`
 
 /**
  * How much to charge the client for managing this booking. The payout amount includes cleaning fee
  * and taxes, but not the platform fee.
  */
-const MANAGEMENT_FEE_FORMULA = `${INCOME_POOL} * ${MANAGEMENT_RATE}`
+const MANAGEMENT_FEE_FORMULA = `(${PAYOUT} - ${EXPENSES}) * ${MANAGEMENT_RATE}`
 
 /** What Hostfully appears to use to compute TOTAL. */
 const SUBTOTAL_FORMULA = `${GUEST_PAYMENT} - ${CLEANING_FEE} - ${REGULATORY_AND_PLATFORM_FEES} - ${CLEANING_FEE_TAX}`
@@ -859,12 +858,12 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-kooptian",
-          displayName: "Manager-Owner Income Pool",
-          id: INCOME_POOL,
-          expression: INCOME_POOL_FORMULA,
+          displayName: "Expenses",
+          id: EXPENSES,
+          expression: EXPENSES_FORMULA,
           description:
-            "How much remains to be divvied up between you and the client after other expenses " +
-            "are paid.",
+            "How much gets taken out of the payout before it gets divvied up between you and the " +
+            "client. Includes the cleaning fee, for example.",
           indelible: true,
           valueFormat: "dollar",
           cannotRename: true,
