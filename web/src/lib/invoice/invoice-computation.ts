@@ -7,6 +7,7 @@ import {
 import uuid4 from "../uuid4"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { PAYOUT } from "./booking-computation"
+import moment, { Moment } from "moment"
 
 type Id = { readonly id: string | null }
 
@@ -59,16 +60,41 @@ function getNamedFeesInKindaOrder(invoice: InvoiceComposite) {
 }
 
 const namedFeesByInvoice = new Map<string, ReadonlyArray<{ fee: BookingNamedFee; cents: number }>>()
+const netAmountByInvoice = new Map<string, number>()
+const payoutByInvoice = new Map<string, number>()
 
-export const computeNamedFees = (
+const keyOf = (invoice: InvoiceComposite) => `${invoice.id}-${invoice.revision}`
+
+const memoized =
+  <T>(
+    fn: (invoice: InvoiceComposite) => T,
+    cache: Map<string, T>
+  ): ((
+    invoice: InvoiceComposite,
+    options?: { forceInvalidate?: boolean; purgeAfterSeconds: number }
+  ) => T) =>
+    (
+      invoice,
+      { forceInvalidate, purgeAfterSeconds } = { forceInvalidate: false, purgeAfterSeconds: 31 }
+    ) => {
+      const key = keyOf(invoice)
+      if (!forceInvalidate) {
+        const cached = cache.get(key)
+        if (cached !== undefined) {
+          return cached
+        }
+      }
+      const result = fn(invoice)
+      cache.set(key, result)
+      setTimeout(() => cache.delete(key), purgeAfterSeconds)
+      return result
+    }
+
+const computeNamedFeesImpl = (
   invoice: InvoiceComposite
 ): ReadonlyArray<{ fee: BookingNamedFee; cents: number }> => {
-  const cached = namedFeesByInvoice.get(`${invoice.id}-${invoice.revision}`)
-  if (cached) {
-    return cached
-  }
   const namedFees = getNamedFeesInKindaOrder(invoice)
-  const result = namedFees.map((fee) => {
+  return namedFees.map((fee) => {
     const cents = invoice.bookings
       .map((b) => {
         return b.valuation.computeFeeCents(fee.getId(), b, b.context) || 0
@@ -76,18 +102,13 @@ export const computeNamedFees = (
       .reduce((a, b) => a + b, 0)
     return { fee, cents: Math.round(cents) }
   })
-  namedFeesByInvoice.set(`${invoice.id}-${invoice.revision}`, result)
-  setTimeout(() => {
-    namedFeesByInvoice.delete(`${invoice.id}-${invoice.revision}`)
-  }, 30000)
-  return result
 }
 
-export const computeInvoicePayoutCents = (invoice: InvoiceComposite): number => {
-  return computeNamedFees(invoice).find((f) => f.fee.getId() === PAYOUT)?.cents || 0
+const computeInvoicePayoutCentsImpl = (invoice: InvoiceComposite): number => {
+  return computeNamedFeesImpl(invoice).find((f) => f.fee.getId() === PAYOUT)?.cents || 0
 }
 
-export const computeInvoiceAmountCents = (invoice: InvoiceComposite): number => {
+const computeInvoiceAmountCentsImpl = (invoice: InvoiceComposite): number => {
   const bookingIncome = invoice.bookings
     .map((b) => b.valuation.computeIncomeCents(b, b.context))
     .reduce((a, b) => a + b, 0)
@@ -96,6 +117,10 @@ export const computeInvoiceAmountCents = (invoice: InvoiceComposite): number => 
   if (invoice.valuation.formula.direction === "disbursement") {
     return owedToClient
   } else {
-    return computeInvoicePayoutCents(invoice) - owedToClient
+    return computeInvoicePayoutCentsImpl(invoice) - owedToClient
   }
 }
+
+export const computeNamedFees = memoized(computeNamedFeesImpl, namedFeesByInvoice)
+export const computeInvoicePayoutCents = memoized(computeInvoicePayoutCentsImpl, payoutByInvoice)
+export const computeInvoiceAmountCents = memoized(computeInvoiceAmountCentsImpl, netAmountByInvoice)

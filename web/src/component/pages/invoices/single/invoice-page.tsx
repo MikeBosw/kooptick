@@ -52,9 +52,6 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
   const [exitedBookingEditor, setExitedBookingEditor] = useState(true)
   const [bookingToEdit, setBookingToEdit] = useState<string>()
-  // whereas bookingToEdit determines whether the booking editor is visible, bookingToEditInView is
-  // what determines the editor's content. this state exists purely for reactivity.
-  const [bookingToEditInView, setBookingToEditInView] = useState<string>()
   // bookingToEditSoon exists so that we can toggle the booking editor's visibility a half-second
   // after the Kooptian clicks on the edit button
   const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
@@ -67,7 +64,6 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
 
   const setBookingToEditSoon = (bookingToEditSoon: string | undefined) => {
     setBookingToEdit(bookingToEditSoon)
-    setBookingToEditInView(bookingToEditSoon)
   }
 
   if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
@@ -107,9 +103,6 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
     if (!b) {
       // disable the current timer, if one exists
       setBookingToEditSoon(undefined)
-      // close the view
-      setBookingToEdit(undefined)
-      // do not set bookingToEditInView. let the booking editor clear that value once it's exited.
       return
     }
     if (!invoice) {
@@ -203,7 +196,6 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   onEntering: () => setExitedBookingEditor(false),
                   onExited: () => {
                     setExitedBookingEditor(true)
-                    setBookingToEditInView(undefined)
                   },
                   timeout: { enter: 0, exit: 0 },
                 }}
@@ -222,7 +214,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                             useStream={() => useInvoice(id)}
                             getEntity={(data) => {
                               return (
-                                data?.bookings.find((b) => b.id === bookingToEditInView) ||
+                                data?.bookings.find((b) => b.id === bookingToEdit) ||
                                 BookingCompositeMeta.missing()
                               )
                             }}
@@ -244,7 +236,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                         useStream={() => useInvoice(id)}
                         getEntity={(data) => {
                           return (
-                            data?.bookings.find((b) => b.id === bookingToEditInView) ||
+                            data?.bookings.find((b) => b.id === bookingToEdit) ||
                             BookingCompositeMeta.missing()
                           )
                         }}

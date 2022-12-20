@@ -73,6 +73,10 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
   const [triggerUpdate, setTriggerUpdate] = useState(false)
   useEffect(() => {
     const interval = setInterval(() => {
+      if (typeof updateInvoiceIfNecessary !== "function") {
+        // no clue how this happens but it has been happening
+        return
+      }
       updateInvoiceIfNecessary()
     }, 2000)
     return () => clearInterval(interval)
