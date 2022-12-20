@@ -28,6 +28,8 @@ import { Motion, spring } from "react-motion"
 import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
+import TextFieldWithActions from "../text-field-with-actions/text-field-with-actions"
+import { centsToDollarStringUnadorned, dollarStringToCents } from "../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -70,6 +72,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   largeHelperTextContainer: {},
   feeDefinitionRow: {
     borderBottom: `1px solid ${alpha(theme.palette.primary.light, 0.2)}`,
+  },
+  editableTerm: {
+    minWidth: "30em",
   },
 }))
 
@@ -129,6 +134,28 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   }
   const editNetIncome = () => {
     (valuationTextFieldRef.current as Focusable | null)?.focus()
+  }
+  const saveFee = (fee: BookingNamedFee, expression: string) => {
+    let newValuation: BookingValuation
+    try {
+      newValuation = bookingValuationCopy(valuation, {
+        namedFees: valuation.namedFees.map((f) =>
+          f.getId() === fee.getId() ? { ...fee, expression } : f
+        ),
+      })
+    } catch (e) {
+      const error = `${(e instanceof AlertError ? e.cause : (e as { message?: unknown }))?.message}`
+        .toLowerCase()
+        .trim()
+      const { humanFriendlyError } = parseMathError(error, expression)
+      throw new Error(humanFriendlyError)
+    }
+    updateValuation(newValuation)
+      .then()
+      .catch((error) => {
+        console.error("failed to save valuation:", { error })
+        throw new Error("unable to save. Please try again in a moment.")
+      })
   }
   const saveClientNetIncome = (expression: string) => {
     setEverDidAnything(true)
@@ -195,11 +222,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       }}
     >
       {(s) => {
-        const largeHelperText = !isEditing
-          ? ""
-          : everDidAnything
-            ? ""
-            : "Most likely, you don't need to change this part."
+        const largeHelperText = !isEditing ? "" : everDidAnything ? "" : ""
         const largeHelperTextClass = classes.largeHelperTextWarning
         return (
           <Card
@@ -326,11 +349,30 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                                     <Gv>
                                       {`${f.description || f.displayName}`}
                                       {f.kind === "fee-kooptian" &&
-                                        f.expression.match(/[a-zA-Z]/) && (
-                                        <Typography variant={"caption"}>
-                                          {f.expression}
-                                        </Typography>
-                                      )}
+                                        f.expression.match(/[a-zA-Z]/) &&
+                                        (f.uneditable ? (
+                                          <Typography variant={"caption"}>
+                                            {f.expression}
+                                          </Typography>
+                                        ) : (
+                                          <TextFieldWithActions
+                                            textFieldProps={{
+                                              multiline: true,
+                                              className: classes.editableTerm,
+                                            }}
+                                            context={f}
+                                            defaultValue={f.expression}
+                                            render={{
+                                              allowInput: (s) => !s.match(FORBIDDEN_FORMULA_CHAR),
+                                              renderingToValue: (s) => s,
+                                              valueToRendering: (s) => s,
+                                            }}
+                                            onSave={async (valueUnrendered, fee) => {
+                                              saveFee(fee, valueUnrendered)
+                                            }}
+                                            weeButtons
+                                          />
+                                        ))}
                                     </Gv>
                                   </TableCell>
                                 </TableRow>

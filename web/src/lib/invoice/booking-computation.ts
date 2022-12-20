@@ -631,6 +631,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         valueFormat: "dollar",
         cannotRename: true,
         overridable: true,
+        uneditable: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -651,6 +652,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         omitFromIncomeExplanation: true,
         valueFormat: "percentage",
         cannotRename: true,
+        uneditable: true,
       }),
       createBookingFee({
         kind: "fee-kooptian",
@@ -660,6 +662,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         indelible: true,
         omitFromIncomeExplanation: true,
         valueFormat: "percentage",
+        uneditable: true,
       }),
       {
         ...createBookingFee({
@@ -865,7 +868,8 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           indelible: true,
           valueFormat: "dollar",
           cannotRename: true,
-          overridable: false,
+          overridable: true,
+          uneditable: true,
           omitFromIncomeExplanation: false,
           omitFromClientExplanation: true,
         }),
@@ -875,8 +879,8 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         displayName: "Management Fee",
         id: MANAGEMENT_FEE,
         expression: MANAGEMENT_FEE_FORMULA,
-        description: "Management fee.",
-        uneditable: true,
+        description: "What you charge. The per-client management_rate is imported during Refresh.",
+        uneditable: false,
         valueFormat: "dollar",
       }),
     ],

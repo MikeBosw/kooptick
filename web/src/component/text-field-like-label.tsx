@@ -42,6 +42,7 @@ export type Adornable =
 
 const TextFieldLikeLabel: FunctionComponent<
   {
+    multiline?: boolean
     label?: string
     value: string
     placeholder?: string
@@ -49,7 +50,7 @@ const TextFieldLikeLabel: FunctionComponent<
     className?: string
     editable?: boolean
     numeric?: boolean
-    wee?: boolean
+    weeText?: boolean
     isEditingEvenIfBlurred?: boolean
     disabled?: boolean
     onFocus?: () => void
@@ -61,13 +62,14 @@ const TextFieldLikeLabel: FunctionComponent<
     error?: boolean
   } & Adornable
 > = ({
+  multiline,
   label,
   value,
   helperText,
   className,
   editable,
   numeric,
-  wee,
+  weeText,
   isEditingEvenIfBlurred,
   disabled,
   adornWithDollar,
@@ -84,7 +86,7 @@ const TextFieldLikeLabel: FunctionComponent<
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
   const numericFieldClass = numeric
-    ? wee
+    ? weeText
       ? adornWithDollar
         ? classes.numericTextFieldWeeAdorned
         : classes.numericTextFieldWee
@@ -92,7 +94,7 @@ const TextFieldLikeLabel: FunctionComponent<
         ? classes.percentTextField
         : classes.numericTextField
     : ""
-  const weeInputClass = wee ? classes.smallText : ""
+  const weeInputClass = weeText ? classes.smallText : ""
   const textAlignClass = numeric && adornWithPercent ? classes.alignPercent : undefined
   const hideBorderClass = !editable
     ? CommonCss.hideTextFieldBorderAlways
@@ -116,6 +118,7 @@ const TextFieldLikeLabel: FunctionComponent<
   }
   return (
     <TextField
+      multiline={multiline}
       size={"small"}
       focused={!editable ? false : undefined}
       inputProps={{

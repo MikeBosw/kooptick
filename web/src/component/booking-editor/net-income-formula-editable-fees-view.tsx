@@ -336,10 +336,11 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   <TableCell
                     align={"right"}
                     className={`${stylez.noBorderBottom} ${classes.smallText}`}
+                    style={{ minWidth: "16em" }}
                   >
                     <Gh left>
                       <TextFieldLikeLabel
-                        wee
+                        weeText
                         editable
                         numeric
                         adornWithDollar
@@ -412,7 +413,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                       >
                         <Gh left>
                           <TextFieldLikeLabel
-                            wee
+                            weeText
                             editable={editable}
                             numeric
                             adornWithDollar

@@ -322,7 +322,7 @@ const NamedFeesView: React.FunctionComponent<{
               <TableHead>
                 <TableRow>
                   <TableCell className={classes.tightTableHeadCell} align={"center"}>
-                    <Typography variant={"overline"}>Standard Fee</Typography>
+                    <Typography variant={"overline"}>Name</Typography>
                   </TableCell>
                   <TableCell className={classes.tightTableHeadCell} align={"center"}>
                     <Typography variant={"overline"}>Amount</Typography>
@@ -360,6 +360,7 @@ const NamedFeesView: React.FunctionComponent<{
                                   ? CommonCss.hideTextFieldBorder
                                   : ""
                             }
+                            style={{ width: "100%" }}
                             size={"small"}
                             disabled={f.cannotRename}
                             variant={"outlined"}
@@ -393,6 +394,7 @@ const NamedFeesView: React.FunctionComponent<{
                         </TableCell>
                         <TableCell className={classes.tightTableCell} align={"center"}>
                           <TextField
+                            style={{ width: "100%" }}
                             size={"small"}
                             disabled={f.kind !== "fee-kooptian" || f.uneditable}
                             variant={"outlined"}

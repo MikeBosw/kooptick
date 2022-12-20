@@ -30,7 +30,12 @@ interface TextFieldWithActionsProps<T> {
     renderingToValue: (s: string) => string
     allowInput: (rendered: string) => boolean
   }
-  textFieldProps?: { className?: string; numeric?: boolean; placeholder?: string } & Adornable
+  textFieldProps?: {
+    className?: string
+    numeric?: boolean
+    placeholder?: string
+    multiline?: boolean
+  } & Adornable
   helperMessage?: string | false
   className?: string
   showErrorsAsPopUp?: boolean
@@ -153,7 +158,7 @@ export function TextFieldWithActions<T>({
           onSubmit={onSave}
           onCancel={onCancel}
           helperText={errorMsg || helperMessage || " "}
-          wee={weeButtons}
+          weeText={weeButtons}
         />
         <span />
         <Gv squish>

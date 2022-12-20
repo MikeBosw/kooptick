@@ -54,7 +54,7 @@ export const parseMathError = (
   return {
     badCharIndex,
     humanFriendlyError: errUpToParens
-      .replace("undefined symbol", "there's no such variable:")
+      .replace("undefined symbol", "there's no such term:")
       .replace("value expected", "")
       .replace("unexpected end of expression", "a formula cannot end that way")
       .trim(),
