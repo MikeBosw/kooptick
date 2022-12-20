@@ -7,7 +7,6 @@ import {
 import uuid4 from "../uuid4"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { PAYOUT } from "./booking-computation"
-import moment, { Moment } from "moment"
 
 type Id = { readonly id: string | null }
 
