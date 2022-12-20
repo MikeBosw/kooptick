@@ -44,7 +44,7 @@ export const JUST_THE_RENT = "booking_cost"
 /** How much of the guest payment should go to a cleaning person. The Kooptian receives this. */
 export const CLEANING_FEE = "cleaning_fee"
 /** How much of the guest payment paid for the cleaning person's taxes. */
-export const CLEANING_FEE_TAX_AMOUNT = "cleaning_fee_tax_amount"
+export const CLEANING_FEE_TAX = "cleaning_fee_tax"
 /** How much of the guest payment belongs to the government. The Kooptian receives this. */
 export const TAXES = "taxes"
 /** Big roll-up of taxes, platform, and payment processor fees, to keep it simple for the clients
@@ -67,7 +67,7 @@ export const PLATFORM_FEE_OWED = "platform_fee_owed"
 /** How much of the guest's payment was kept by the platform, i.e., excluded from the payout. */
 export const WITHHELD_BY_PLATFORM = "withheld_by_platform"
 /** 1 if fees were withheld by the platform, 0 if not. */
-export const WITHHOLDING_TOGGLE = "withholding_toggle"
+export const WITHHOLDING_TOGGLE = "ifAirbnbThen1Else0"
 /** How much got paid directly to the Kooptian. */
 export const PAYOUT = "payout"
 export const MANAGEMENT_RATE = "management_rate"
@@ -139,6 +139,9 @@ const CLIENT_NET_INCOME_FORMULA = `${INCOME_POOL} - ${MANAGEMENT_FEE}`
  * and taxes, but not the platform fee.
  */
 const MANAGEMENT_FEE_FORMULA = `${INCOME_POOL} * ${MANAGEMENT_RATE}`
+
+/** What Hostfully appears to use to compute TOTAL. */
+const SUBTOTAL_FORMULA = `${TOTAL} - ${CLEANING_FEE} - ${REGULATORY_AND_PLATFORM_FEES} - ${CLEANING_FEE_TAX}`
 
 const roundToTwoDecimals = (n: number): number => {
   return Math.round(n * 100) / 100.0
@@ -275,7 +278,7 @@ const normalizeFeeName = (nameRaw: string): string => {
   return spaceAsUnderscore
     .split("_")
     .map((s) => s.toLowerCase())
-    .reduce((a, b) => a + "_" + b)
+    .reduce((a, b) => a + "_" + b, "")
 }
 
 const findFeeInBooking = (
@@ -633,7 +636,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         kind: "fee-kooptian",
         displayName: toSentenceCase(TAXES),
         id: TAXES,
-        expression: `${TAXES_SANS_CLEANING} + ${CLEANING_FEE_TAX_AMOUNT}`,
+        expression: `${TAXES_SANS_CLEANING} + ${CLEANING_FEE_TAX}`,
         description: "How much of the payout is owed to the government.",
         uneditable: true,
         valueFormat: "dollar",
@@ -721,7 +724,10 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           kind: "fee-kooptian",
           displayName: "Platform Fee Owed",
           id: PLATFORM_FEE_OWED,
-          expression: `${PLATFORM_FEE_RATE} * (${SUBTOTAL} - ${TAXES} + ${CLEANING_FEE} + ${CLEANING_FEE_TAX_AMOUNT})`,
+          // let's try to remove the SUBTOTAL term from this, as it's a very confusing term.
+          // need to figure out what we can use to replace it.
+          expression: `${PLATFORM_FEE_RATE} * (${TOTAL} - ${REGULATORY_AND_PLATFORM_FEES} - 
+                       ${CLEANING_FEE_TAX} - ${TAXES_SANS_CLEANING})`,
           description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
@@ -786,10 +792,10 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-vendor",
-          displayName: "Cleaning Fee Tax Amount",
-          id: CLEANING_FEE_TAX_AMOUNT,
+          displayName: "Cleaning Fee Tax",
+          id: CLEANING_FEE_TAX,
           vendorFeeName: "cleaningFeeTaxAmount",
-          description: "Taxes paid by the guest, if any, on top of the cleaning fee.",
+          description: "Taxes paid by the guest, if any, for the cleaning.",
           advanced: false,
           valueFormat: "dollar",
           omitFromClientExplanation: true,
@@ -801,7 +807,8 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           displayName: "Taxes (Non-Cleaning) to Repay",
           id: TAXES_SANS_CLEANING,
           vendorFeeName: "taxAmount",
-          description: "Taxes included in payout, if any. Excludes cleaning fee tax.",
+          description:
+            "Taxes included in payout, not withheld by platform. Excludes any cleaning fee tax.",
           advanced: false,
           valueFormat: "dollar",
           overridable: true,
@@ -813,12 +820,10 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           kind: "fee-vendor",
           displayName: toSentenceCase(TOTAL),
           vendorFeeName: "total",
-          description: "\"total\" as reported by Hostfully",
-          advanced: true,
+          description: "What the guest paid.",
           valueFormat: "dollar",
           overridable: true,
           omitFromClientExplanation: true,
-          omitFromIncomeExplanation: true,
         }),
       },
       {
@@ -826,7 +831,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           kind: "fee-vendor",
           displayName: toSentenceCase(SUBTOTAL),
           vendorFeeName: "subTotal",
-          description: "\"subtotal\" as reported by Hostfully",
+          description: `Subtotal, as reported. Appears to be: ${SUBTOTAL_FORMULA}`,
           advanced: true,
           valueFormat: "dollar",
           overridable: true,

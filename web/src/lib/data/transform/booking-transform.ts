@@ -13,7 +13,10 @@ const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
       feesByName.set(name, [0])
     }
   })
-  return new Map<string, number>(
+  if (feesByName.size === 0) {
+    return new Map()
+  }
+  return new Map(
     Array.from(feesByName.entries())
       .map(([name, fees]): readonly [string, number][] => {
         return fees.length === 1

@@ -56,10 +56,12 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
       return
     }
     const pdf = toInvoicePdf(kooptian, invoice)
-    const net = pdf.items.map((item) => item.quantity * item.unitCostCents).reduce((a, b) => a + b)
+    const net = pdf.items
+      .map((item) => item.quantity * item.unitCostCents)
+      .reduce((a, b) => a + b, 0)
     const abs = pdf.items
       .map((item) => Math.abs(item.quantity * item.unitCostCents))
-      .reduce((a, b) => a + b)
+      .reduce((a, b) => a + b, 0)
     setResults(new Map(results.set(invoice.id, { abs, net })))
   }
   const createCsv = () => {

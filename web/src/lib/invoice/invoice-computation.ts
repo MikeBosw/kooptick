@@ -67,7 +67,7 @@ export const computeNamedFees = (
       .map((b) => {
         return b.valuation.computeFeeCents(fee.getId(), b, b.context) || 0
       })
-      .reduce((a, b) => a + b)
+      .reduce((a, b) => a + b, 0)
     return { fee, cents: Math.round(cents) }
   })
 }
