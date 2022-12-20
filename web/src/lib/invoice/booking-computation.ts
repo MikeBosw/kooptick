@@ -878,7 +878,9 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         displayName: "Management Fee",
         id: MANAGEMENT_FEE,
         expression: MANAGEMENT_FEE_FORMULA,
-        description: "What you charge. Per-client management rate is imported during Refresh.",
+        description:
+          "What you charge. The \"management_rate\" term is defined on a per-client basis and gets " +
+          "imported during Refresh.",
         uneditable: false,
         valueFormat: "dollar",
       }),
