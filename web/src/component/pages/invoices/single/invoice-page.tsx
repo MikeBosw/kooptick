@@ -56,7 +56,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const [fakeFailure, setFakeFailure] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
-  const { data: invoice, loading: loadingInvoiceStream } = useInvoice(id)
+  const { data: invoice, loading: loadingInvoiceStream, error } = useInvoice(id)
   const valuationStore = useValuationStore()
   const { data: defaultBookingValuation } = valuationStore.getOrCreateBookingDefault()
   useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
@@ -70,6 +70,14 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
     }, 10000)
     return () => clearTimeout(t)
   })
+
+  if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
+    return (
+      <Card>
+        <CardHeader>No such invoice.</CardHeader>
+      </Card>
+    )
+  }
 
   if (!defaultBookingValuation) {
     return <span />
