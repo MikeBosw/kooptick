@@ -74,7 +74,8 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
     return (
       <Card>
-        <CardHeader>No such invoice.</CardHeader>
+        <CardHeader title={"No such invoice."} />
+        <CardContent>This invoice either does not exist or was deleted.</CardContent>
       </Card>
     )
   }
