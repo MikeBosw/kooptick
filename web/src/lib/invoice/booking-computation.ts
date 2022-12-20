@@ -729,8 +729,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           id: PLATFORM_FEE_OWED,
           // let's try to remove the SUBTOTAL term from this, as it's a very confusing term.
           // need to figure out what we can use to replace it.
-          expression: `${PLATFORM_FEE_RATE} * (${TOTAL} - ${REGULATORY_AND_PLATFORM_FEES} - 
-                       ${CLEANING_FEE_TAX} - ${TAXES_SANS_CLEANING})`,
+          expression: `${PLATFORM_FEE_RATE} * (${TOTAL} - ${REGULATORY_AND_PLATFORM_FEES} - ${TAXES})`,
           description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
