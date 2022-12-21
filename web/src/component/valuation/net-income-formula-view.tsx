@@ -65,8 +65,8 @@ const useStyles = makeStyles((theme: Theme) => ({
   largeHelperTextDefault: {
     color: theme.palette.success.dark,
   },
-  largeHelperTextWarning: {
-    color: theme.palette.warning.dark,
+  largeHelperTextInfo: {
+    color: theme.palette.info.dark,
     fontWeight: "bold",
   },
   largeHelperTextContainer: {},
@@ -222,8 +222,12 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       }}
     >
       {(s) => {
-        const largeHelperText = !isEditing ? "" : everDidAnything ? "" : ""
-        const largeHelperTextClass = classes.largeHelperTextWarning
+        const largeHelperText = !isEditing
+          ? ""
+          : everDidAnything
+            ? ""
+            : "If you need any guidance, email help@kooptick.com"
+        const largeHelperTextClass = classes.largeHelperTextInfo
         return (
           <Card
             variant={s.h > 0 ? "elevation" : "outlined"}

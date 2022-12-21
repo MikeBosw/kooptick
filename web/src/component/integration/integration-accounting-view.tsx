@@ -139,10 +139,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
               </Typography>
             </Gh>
             <Gh>
-              <Typography>Changes that you make will only affect new invoices.</Typography>
-            </Gh>
-            <Gh>
-              <Typography>Existing invoices are unaffected.</Typography>
+              <Typography>Existing invoice amounts are unaffected by these changes.</Typography>
             </Gh>
             <div />
             <Divider />
