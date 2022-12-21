@@ -226,7 +226,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
           ? ""
           : everDidAnything
             ? ""
-            : "If you need any guidance, email help@kooptick.com."
+            : "If you need any guidance, please email help@kooptick.com."
         const largeHelperTextClass = classes.largeHelperTextInfo
         return (
           <Card
