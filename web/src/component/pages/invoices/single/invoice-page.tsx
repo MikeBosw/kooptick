@@ -199,6 +199,11 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   },
                   timeout: { enter: 0, exit: 0 },
                 }}
+                onClose={() => {
+                  if (bookingToEdit !== undefined) {
+                    selectBookingToEdit(undefined)
+                  }
+                }}
                 open={!!bookingToEdit}
               >
                 <Card variant={"outlined"} className={classes.bookingEditorView}>
