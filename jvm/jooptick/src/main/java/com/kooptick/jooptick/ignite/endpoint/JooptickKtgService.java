@@ -3,10 +3,13 @@ package com.kooptick.jooptick.ignite.endpoint;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.RateLimits;
 import java.time.Duration;
@@ -28,18 +31,21 @@ public final class JooptickKtgService {
 
   private final JooptickIgniteStripe stripe;
   private final Ktdb ktdb;
+  private final AdminAlertSender alerter;
   private final RateLimit rateLimitOnNewKooptian;
   private final RateLimit rateLimitOnNewStripeEvent;
   private final RateLimit rateLimitOnSubscriptionChange;
 
   @Inject
-  JooptickKtgService(RateLimits limits, JooptickIgniteStripe stripe, Ktdb ktdb) {
+  JooptickKtgService(
+      RateLimits limits, JooptickIgniteStripe stripe, Ktdb ktdb, AdminAlertSender alerter) {
     this.stripe = stripe;
     this.ktdb = ktdb;
     // I have chosen 50 requests per second on a whim, let's see how it holds up
     rateLimitOnNewKooptian = limits.create(Duration.ofSeconds(1), 10);
     rateLimitOnSubscriptionChange = limits.create(Duration.ofSeconds(1), 10);
     rateLimitOnNewStripeEvent = limits.create(Duration.ofSeconds(1), 30);
+    this.alerter = alerter;
   }
 
   public void onKtgEvent(KtgEvent event) {
@@ -84,5 +90,11 @@ public final class JooptickKtgService {
       return;
     }
     stripe.onKooptianCreated(kooptian.get());
+    Alerts.builder()
+        .severity(Alert.Severity.BENIGN)
+        .affecting(kooptian.get())
+        .about("New sign-up.")
+        .saying("")
+        .send(alerter);
   }
 }
