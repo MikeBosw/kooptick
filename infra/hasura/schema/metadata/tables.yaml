@@ -1669,6 +1669,30 @@
           username:
             _eq: X-Hasura-User-Id
         check: null
+  event_triggers:
+    - name: kooptian__on_insert
+      definition:
+        enable_manual: false
+        insert:
+          columns: '*'
+      retry_conf:
+        interval_sec: 10
+        num_retries: 0
+        timeout_sec: 60
+      webhook_from_env: JOOPTICK_KTG_ENDPOINT_KOOPTIAN
+      request_transform:
+        body:
+          action: transform
+          template: '{{$body.event.data.new}}'
+        template_engine: Kriti
+        version: 2
+      cleanup_config:
+        batch_size: 10000
+        clean_invocation_logs: false
+        clear_older_than: 168
+        paused: true
+        schedule: 0 0 * * *
+        timeout: 60
 - table:
     name: kooptian_revision
     schema: public
