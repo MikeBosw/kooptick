@@ -34,7 +34,7 @@ import { isWithinTourPeriod } from "../../lib/kubscription/kubscription"
 import { useGoToCheckout } from "./go-to-checkout"
 import { LoadingBar } from "../loading/loading-bar"
 import { useRouter } from "next/router"
-import { useAuth, useKooptian } from "../../lib/auth/auth-context"
+import { useAuth } from "../../lib/auth/auth-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -158,6 +158,7 @@ const NoDecisionYet: ComponentWithSituation = ({
   } = useKubscription()
   const { data: plans } = useKubscriptionPlans()
   const { loading: loadingRealtyCount, data: realtyCount } = useRealtyCount()
+  const router = useRouter()
 
   const [preference, setPreference] = useState<KubscriptionTier>()
   const [showTip1, setShowTip1] = useState(false)
@@ -184,7 +185,9 @@ const NoDecisionYet: ComponentWithSituation = ({
     return () => clearTimeout(timer)
   }, [loadingRealtyCount, showTip1, showTip2])
 
-  const open = !loadingKubscription && !kubscription?.tier_active && !kubscriptionError
+  const isOnboarding = router.asPath.startsWith("/onboard")
+  const open =
+    !loadingKubscription && !kubscription?.tier_active && !kubscriptionError && !isOnboarding
   const tipPlan = plans === undefined || preference === undefined ? undefined : plans[preference]
   const tipEstimate = computeEstimateCents(tipPlan, realtyCount) / 100
   const estimateStarter = computeEstimateCents(plans && plans["starter"], realtyCount)
