@@ -28,7 +28,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
@@ -68,14 +67,15 @@ public final class JooptickHttpClient {
     }
   }
 
-  public Optional<JooptickResponse> refresh(ImpAttempt.Request request, Instant timeout)
+  public JooptickResponse refresh(ImpAttempt.Request request, Instant timeout)
       throws ConnectException {
     Response response =
         request(new JooptickRequest(request.requestId(), timeout), JooptickEndpoint.class);
     if (response.status() != 200) {
-      return Optional.empty();
+      throw new ConnectException(
+          "got response %s from Jooptick service".formatted(response.status()));
     }
-    return Optional.of(gson.fromJson(response.body(), JooptickResponse.class));
+    return gson.fromJson(response.body(), JooptickResponse.class);
   }
 
   public Echo echo(Echo message) {
