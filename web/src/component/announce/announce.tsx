@@ -65,7 +65,7 @@ const Announce: React.FunctionComponent<{
           <Gv>
             <span />
             <Gh>
-              <ContainedTextButton color={"primary"} onClick={onClose}>
+              <ContainedTextButton color={"secondary"} onClick={onClose}>
                 {closeButtonText || "Close"}
               </ContainedTextButton>
             </Gh>

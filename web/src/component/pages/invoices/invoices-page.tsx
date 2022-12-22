@@ -11,6 +11,7 @@ import { getInvoices } from "../../../lib/ktg/ktg-invoice"
 import Gv from "../../grid/gv"
 import {
   Archive,
+  Cake,
   Check,
   DeleteForever,
   Error,
@@ -370,7 +371,16 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceStub }> = ({ enti
         <span />
       </Confirm>
       <div className={classes.slightlyWideButton}>
-        <MailActionButton invoice={invoice} />
+        <ContainedIconButton
+          disabled={updating}
+          wee
+          className={archiveToggleClassName}
+          color={archiveToggleColor}
+          caption={archiveToggleCaption}
+          onClick={archiveToggleAction}
+        >
+          <Cake />
+        </ContainedIconButton>
       </div>
       <div className={classes.slightlyWideButton}>
         <ContainedIconButton

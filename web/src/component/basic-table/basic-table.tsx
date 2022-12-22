@@ -484,12 +484,12 @@ function getKey<T extends Entity<T>>(row: T, meta: EntityMeta<T>) {
   return (meta.getKey && meta.getKey(row)) || row.id
 }
 
-export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
+const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
   dense: denseProp,
   columns: dataColumns,
   title,
   subtitle,
-  rows: rowsUnfiltered,
+  rows,
   noHeader,
   lockSort,
   columnToSortBy,
@@ -508,7 +508,6 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   disabled,
   actionsDisabled,
   actionsComponent: ActionsComponent,
-  filter,
   filterComponent,
   keepExpandedIfEmpty,
 }: BasicTableDefaultProps<RowData, C>): ReactElement => {
@@ -542,7 +541,6 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
   }, [scrollBarState])
 
   const rowById = new Map<string | number, { row: RowData; index: number }>()
-  const rows = filter ? rowsUnfiltered.filter(filter) : rowsUnfiltered
   rows.forEach((row, index) => rowById.set(getKey(row, meta), { row, index }))
   const selected = (selectionState && selectedExternal) || selectedInternal
   const setSelected = (selectionState && setSelectedExternal) || setSelectedInternal
@@ -553,11 +551,13 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
       kind: "action",
       disableSorting: true,
       render(row, state) {
-        return ActionsComponent ? (
-          <ActionsComponent entity={row} state={state} />
+        const Memoized = !!ActionsComponent && React.memo(ActionsComponent)
+        return Memoized ? (
+          <Memoized key={row.id} entity={row} state={state} />
         ) : (
           <ActionButtons
             row={row}
+            key={row.id}
             onEditClick={onEditClick as (row: unknown) => void}
             onDeleteClick={onDeleteClick as (row: unknown) => void}
             disabled={!!disabled || !!actionsDisabled}
@@ -655,7 +655,7 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
         numSelected={selected.length}
         title={title || ""}
         subtitle={subtitle || ""}
-        filterComponent={rowsUnfiltered.length ? filterComponent : undefined}
+        filterComponent={rows.length ? filterComponent : undefined}
         actions={selectionActions}
       />
       {(rows.length || keepExpandedIfEmpty || undefined) && (
@@ -754,4 +754,12 @@ export const BasicTable = <RowData extends Entity<RowData>, C = RowData>({
       )}
     </div>
   )
+}
+
+export const BasicTable = <RowData extends Entity<RowData>, C = RowData>(
+  props: BasicTableDefaultProps<RowData, C>
+): ReactElement => {
+  const { rows: rowsUnfiltered, filter, ...rest } = props
+  const rows = filter ? rowsUnfiltered.filter(filter) : rowsUnfiltered
+  return <BasicTableFiltered rows={rows} {...rest} />
 }

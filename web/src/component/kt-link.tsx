@@ -31,6 +31,7 @@ type KtLinkProps = {
   color?: "primary" | "secondary"
   style?: CSSProperties
   linkStyle?: CSSProperties
+  linkClassName?: string
   newTab?: boolean
   doNotPreventDefault?: boolean
 }
@@ -42,6 +43,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   children,
   color,
   loading,
+  linkClassName,
   style,
   linkStyle,
   newTab,
@@ -74,7 +76,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
           underline={loading ? "none" : "hover"}
           onClick={loading ? undefined : onClickIfNoSpecialKey}
           color={color || "primary"}
-          className={className}
+          className={`${className} ${linkClassName}`}
           href={href}
           target={newTab ? "_blank" : undefined}
           style={linkStyle}

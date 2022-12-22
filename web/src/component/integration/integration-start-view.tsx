@@ -15,6 +15,7 @@ import {
   Radio,
   RadioGroup,
   TextField,
+  Theme,
   Typography,
 } from "@material-ui/core"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
@@ -22,6 +23,14 @@ import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 import { KtLink } from "../kt-link"
 import Announce from "../announce/announce"
 import Gv from "../grid/gv"
+import { makeStyles } from "@material-ui/core/styles"
+import { Env } from "../../lib/env/env"
+
+const useStyles = makeStyles((theme: Theme) => ({
+  howDoILookUp: {
+    color: theme.palette.primary.dark,
+  },
+}))
 
 const ApiKeyHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) => {
   return (
@@ -78,9 +87,10 @@ export const IntegrationStartView: React.FunctionComponent<{
   fakeKey: string
   fakeUid: string
 }> = ({ onStart, fakeKey, fakeUid }) => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return <span />
   }
+  const classes = useStyles()
   const valuationStore = useValuationStore()
   valuationStore.getOrCreateBookingDefault()
   valuationStore.getOrCreateDisbursementDefault()
@@ -157,7 +167,7 @@ export const IntegrationStartView: React.FunctionComponent<{
                 key={p}
                 control={
                   <Radio
-                    color={p === "premium" ? "primary" : "secondary"}
+                    color={"primary"}
                     onClick={() => {
                       setHostfullyAccountType(p)
                     }}
@@ -174,15 +184,17 @@ export const IntegrationStartView: React.FunctionComponent<{
           </RadioGroup>
           <p />
           <Collapse in={apiKeyConfusion}>
-            <KtLink
-              linkStyle={{ color: "purple" }}
-              onClick={() => setShowApiKeyOrUuidHelper(true)}
-              href={"#"}
-            >
-              <Typography style={{ color: "purple" }}>
-                How do I look up my {nameOfKeyField}?
-              </Typography>
-            </KtLink>
+            <div style={{ textAlign: "center" }}>
+              <KtLink
+                onClick={() => setShowApiKeyOrUuidHelper(true)}
+                href={"#"}
+                linkClassName={classes.howDoILookUp}
+              >
+                <Typography className={classes.howDoILookUp}>
+                  How do I look up my {nameOfKeyField}?
+                </Typography>
+              </KtLink>
+            </div>
             <p />
           </Collapse>
           <Announce
