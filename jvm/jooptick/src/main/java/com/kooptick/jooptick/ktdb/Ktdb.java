@@ -139,43 +139,47 @@ public final class Ktdb {
   }
 
   private boolean isBookingChanged(
-      FromDb.BookingHostfully existing,
-      FromDb.BookingHostfully currentWithOrWithoutOrder,
+      FromDb.BookingHostfully previous,
+      FromDb.BookingHostfully updateWithOrWithoutOrder,
       Optional<JsonElement> feesQueriedFromDb) {
     FromDb.BookingHostfully current;
-    if (existing.order().isPresent() && currentWithOrWithoutOrder.order().isEmpty()) {
+    if (previous.order().isPresent() && updateWithOrWithoutOrder.order().isEmpty()) {
       // This happens because Hostfully doesn't return orders for cancelled bookings when you make a
       // call to api.hostfully.com/v2/orders?propertyUid=<propertyUid>. Kooptians will have to edit
       // cancellations manually for now anyway, so it's probably ok for the time being not to
       // refresh each order booking by booking, which would eat up all the API rate limit.
       current =
           new FromDb.BookingHostfully(
-              currentWithOrWithoutOrder.booking(),
-              currentWithOrWithoutOrder.lead(),
-              existing.order());
+              updateWithOrWithoutOrder.booking(),
+              updateWithOrWithoutOrder.lead(),
+              previous.order());
     } else {
-      current = currentWithOrWithoutOrder;
+      current = updateWithOrWithoutOrder;
     }
-    HostfullyBookingNormalized normalizedExisting = normalizedBooking(existing);
-    HostfullyBookingNormalized normalizedCurrent = normalizedBooking(current);
-    boolean isChanged = !normalizedExisting.equals(normalizedCurrent);
-    if (!isChanged && !existing.order().equals(current.order())) {
+    HostfullyBookingNormalized normalizedPrevious = normalizedBooking(previous);
+    HostfullyBookingNormalized normalizedUpdated = normalizedBooking(current);
+    boolean isChanged = !normalizedPrevious.equals(normalizedUpdated);
+    if (!isChanged && !previous.order().equals(current.order())) {
       logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
           "change in booking's order blob had no impact on booking, so will not update booking; had"
               + " %s, now %s",
-          existing.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
+          previous.order().map(HostfullyOrder::blob), current.order().map(HostfullyOrder::blob));
     }
     // For reasons that I have not yet identified...... we got into a state where the order blob
     // did not match up with the named_fees field in the booking table. Check not just the new
     // normalized fees against existing normalized but also existing normalized against in-DB.
-    JsonElement feesSupposedlyExisting = gson.toJsonTree(normalizedExisting.fees());
-    JsonElement feesCurrent = gson.toJsonTree(normalizedExisting.fees());
+    JsonElement feesSupposedlyInDb = gson.toJsonTree(normalizedPrevious.fees());
+    JsonElement feesUpdated = gson.toJsonTree(normalizedUpdated.fees());
     boolean feesChanged =
         feesQueriedFromDb
-            .map(fees -> !fees.equals(feesSupposedlyExisting) || !fees.equals(feesCurrent))
-            .orElse(!normalizedExisting.fees().isEmpty());
+            .map(fees -> !fees.equals(feesSupposedlyInDb) || !fees.equals(feesUpdated))
+            .orElse(
+                !normalizedPrevious.fees().stream()
+                    .map(f -> Math.abs(f.cents()))
+                    .reduce(0, Integer::sum)
+                    .equals(0));
     boolean revenueChanged =
-        !existing.booking().revenueCents().equals(normalizedExisting.guestPaymentCentsImaginary());
+        !previous.booking().revenueCents().equals(normalizedPrevious.guestPaymentCentsImaginary());
     return isChanged || revenueChanged || feesChanged;
   }
 
