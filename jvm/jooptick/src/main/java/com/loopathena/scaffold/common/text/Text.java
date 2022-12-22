@@ -6,11 +6,18 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public final class Text {
+  private static final Pattern UUID_PATTERN =
+      Pattern.compile("^([a-z0-9]){8}-([a-z0-9]){4}-([a-z0-9]){4}-([a-z0-9]){4}-([a-z0-9]){12}$");
   private static final Pattern EMAIL_PATTERN =
       Pattern.compile(
           "^(?=.{1,128}@)[a-z0-9_-]+(\\.[a-z0-9_-]+)*@[^-][a-z0-9-]+(\\.[a-z0-9-]+)*(\\.[a-z]{2,})$");
 
   private Text() {}
+
+  /** Verifies that the given string matches a UUID pattern. */
+  public static boolean isUuid(String string) {
+    return UUID_PATTERN.matcher(string.toLowerCase()).matches();
+  }
 
   /** Verifies that the given string matches an email pattern. */
   public static boolean isEmail(String string) {
