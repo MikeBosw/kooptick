@@ -185,9 +185,14 @@ const NoDecisionYet: ComponentWithSituation = ({
     return () => clearTimeout(timer)
   }, [loadingRealtyCount, showTip1, showTip2])
 
-  const isOnboarding = router.asPath.startsWith("/onboard")
+  const isPaywalledPage =
+    !router.asPath.startsWith("/onboard") &&
+    router.asPath !== "" &&
+    router.asPath !== "/" &&
+    router.asPath !== "/dashboard"
+
   const open =
-    !loadingKubscription && !kubscription?.tier_active && !kubscriptionError && !isOnboarding
+    isPaywalledPage && !loadingKubscription && !kubscription?.tier_active && !kubscriptionError
   const tipPlan = plans === undefined || preference === undefined ? undefined : plans[preference]
   const tipEstimate = computeEstimateCents(tipPlan, realtyCount) / 100
   const estimateStarter = computeEstimateCents(plans && plans["starter"], realtyCount)
