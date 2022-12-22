@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 
 class HostfullyBlobNormalizerTest {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private static final HostfullyCredentials REQUEST_DETAILS = new HostfullyCredentials("");
+  private static final HostfullyCredentials REQUEST_DETAILS = HostfullyCredentials.forTest("");
   private Jdbi jdbi;
   private Ktdb.DbOfKooptian ktdb;
   private Gson gson;

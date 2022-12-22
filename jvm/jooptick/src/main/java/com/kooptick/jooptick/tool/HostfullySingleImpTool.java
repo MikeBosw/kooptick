@@ -39,7 +39,7 @@ final class HostfullySingleImpTool {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
-    HostfullyCredentials credentials = new HostfullyCredentials(ToolFlagz.API_KEY.get());
+    HostfullyCredentials credentials = HostfullyCredentials.forTest(ToolFlagz.API_KEY.get());
     Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     Ktdb ktdb = injector.getInstance(Ktdb.class);
     Kooptian kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();

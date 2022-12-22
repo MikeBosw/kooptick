@@ -83,15 +83,24 @@ public final class Ktdb {
   private final Env env;
   private final WallClock clock;
   private final ConcurrentMap<Kooptian, ReentrantLock> lockByKooptian;
+  private final HostfullyCredentialsManager hostfullyCredentials;
 
   @Inject
   Ktdb(
-      Startup startup, Shutdown shutdown, Jdbi jdbi, Gson gson, App app, Env env, WallClock clock) {
+      Startup startup,
+      Shutdown shutdown,
+      Jdbi jdbi,
+      Gson gson,
+      App app,
+      Env env,
+      WallClock clock,
+      HostfullyCredentialsManager hostfullyCredentials) {
     this.jdbi = jdbi;
     this.gson = gson;
     this.app = app;
     this.env = env;
     this.clock = clock;
+    this.hostfullyCredentials = hostfullyCredentials;
     lockByKooptian = Maps.newConcurrentMap();
     jdbi.registerRowMapper(
         RowMapperFactory.of(
@@ -253,7 +262,7 @@ public final class Ktdb {
             r -> {
               Kooptian kooptian = kooptians.get(r.getColumn("kooptian_id", UUID.class));
               HostfullyCredentials credentials =
-                  new HostfullyCredentials(r.getColumn("vendor_key", String.class));
+                  hostfullyCredentials.create(r.getColumn("vendor_key", String.class));
               return new ImpAttempt(
                   new ImpAttempt.Request(
                       new ImpAttempt.RequestId(r.getColumn("id", UUID.class)),
@@ -513,7 +522,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         row.kooptian,
                         Vendor.HOSTFULLY,
-                        Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
+                        Optional.of(hostfullyCredentials.create(row.credentials().apiKey()))),
                     row.state.withRerunReadiness(),
                     row.succeededEver))
         .collect(toImmutableList());
@@ -539,7 +548,7 @@ WHERE when_acked IS NULL OR (
     UUID requestId = row.getColumn("request_id", UUID.class);
     Instant created = row.getColumn("created", Instant.class);
     HostfullyCredentials credentials =
-        new HostfullyCredentials(row.getColumn("vendor_key", String.class));
+        hostfullyCredentials.create(row.getColumn("vendor_key", String.class));
     boolean everSucceeded =
         Optional.ofNullable(row.getColumn("ever_succeeded", Boolean.class)).orElse(false);
     Long version = row.getColumn("version", Long.class);
@@ -628,7 +637,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         row.kooptian,
                         Vendor.HOSTFULLY,
-                        Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
+                        Optional.of(hostfullyCredentials.create(row.credentials().apiKey()))),
                     row.state,
                     row.succeededEver))
         .collect(toImmutableList());
@@ -683,7 +692,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         row.kooptian,
                         Vendor.HOSTFULLY,
-                        Optional.of(new HostfullyCredentials(row.credentials().apiKey()))),
+                        Optional.of(hostfullyCredentials.create(row.credentials().apiKey()))),
                     row.state,
                     row.succeededEver))
         .collect(toImmutableList());
@@ -1048,7 +1057,7 @@ SELECT vendor_key FROM import_request WHERE kooptian_id = :kooptian_id ORDER BY 
                       .stream()
                       .findFirst()
                       .orElseThrow());
-      return new HostfullyCredentials(apiKey);
+      return hostfullyCredentials.create(apiKey);
     }
 
     public void destroyRequestIfPresent(ImpSpec request) {

@@ -22,10 +22,7 @@ import com.kooptick.jooptick.entity.alert.Event;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailId;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLead;
-import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOrder;
-import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
+import com.kooptick.jooptick.entity.hostfully.*;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
@@ -74,6 +71,7 @@ class KtdbTest {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
     gson = injector.getInstance(Gson.class);
     jdbi = injector.getInstance(Jdbi.class);
+    var hostfullyCredentials = injector.getInstance(HostfullyCredentialsManager.class);
     JdbiFactory jdbiFactory = injector.getInstance(JdbiFactory.class);
     Jdbi jdbiRestricted =
         jdbiFactory.create(
@@ -91,7 +89,8 @@ class KtdbTest {
             injector.getInstance(Gson.class),
             App.JOOPTICK_IGNITE,
             Env.TEST,
-            clock);
+            clock,
+            hostfullyCredentials);
     ktdbAll = injector.getInstance(Ktdb.class);
     clock = injector.getInstance(FakeClock.class);
     clock.freeze();

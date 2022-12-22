@@ -55,7 +55,7 @@ final class HostfullyHttpRecorder {
     Flags.initFlagz(args);
     HostfullyHttpRecorder recorder = new HostfullyHttpRecorder(Env.DEV);
     String apiKey = System.getenv("HOSTFULLY_API_KEY");
-    recorder.record(new HostfullyCredentials(apiKey), "/example", JsonParser.parseString("{}"));
+    recorder.record(HostfullyCredentials.forTest(apiKey), "/example", JsonParser.parseString("{}"));
     recorder.executor.shutdown();
     recorder.executor.awaitTermination(1, TimeUnit.SECONDS);
     recorder.load();
@@ -105,7 +105,7 @@ final class HostfullyHttpRecorder {
     // these are just sanity checks
     checkState(getRecordingString(content, "apiKey").map(apiKey::equals).orElse(true));
     checkState(uriHash.map(hash -> Arrays.equals(hash, sha256(uri))).orElse(true));
-    return new Recording(new HostfullyCredentials(apiKey), uri, content);
+    return new Recording(HostfullyCredentials.forTest(apiKey), uri, content);
   }
 
   private byte[] sha256(String uri) {

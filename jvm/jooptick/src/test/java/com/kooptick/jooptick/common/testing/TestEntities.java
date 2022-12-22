@@ -22,7 +22,8 @@ public final class TestEntities {
   public static final String STRIPE_CUSTOMER_ID = "xyz_stripe_id";
   public static final String STRIPE_CHECKOUT_SESSION_ID = "xyz_stripe_checkout_session_id";
   public static final StripeCustomer STRIPE_CUSTOMER = new StripeCustomer(STRIPE_CUSTOMER_ID);
-  public static final HostfullyCredentials HOSTFULLY_API_KEY_2 = new HostfullyCredentials("hidden");
+  public static final HostfullyCredentials HOSTFULLY_API_KEY_2 =
+      HostfullyCredentials.forTest("hidden");
   public static final Kooptian SOMEBODY_ELSE =
       new Kooptian(
           TestIds.KOOPTIAN_UUID_B,
@@ -48,7 +49,8 @@ public final class TestEntities {
   public static final StripeCustomer STRIPE_CUSTOMER_ALT = new StripeCustomer("xyz_stripe_alt_id");
   public static final Kooptian SOMEBODY =
       new Kooptian(TestIds.KOOPTIAN_UUID_A, "somebody", "kooptian");
-  public static final HostfullyCredentials HOSTFULLY_API_KEY = new HostfullyCredentials("secret");
+  public static final HostfullyCredentials HOSTFULLY_API_KEY =
+      HostfullyCredentials.forTest("secret");
   public static final ImpSpec IMPORT_SPEC_1 =
       new ImpSpec(
           new ImpSpecId(TestIds.IMPORT_SPEC_UUID_A),
@@ -221,7 +223,7 @@ public final class TestEntities {
         Instant.now(),
         SOMEBODY,
         Vendor.HOSTFULLY,
-        Optional.of(new HostfullyCredentials("")));
+        Optional.of(HostfullyCredentials.forTest("")));
   }
 
   public static ImpState withUpdateTs(ImpState state, Instant lastUpdate) {

@@ -9,8 +9,12 @@ import java.util.UUID;
  * UUID of the agency of a Hostfully user who has enabled integration with Kooptick.
  */
 public record HostfullyCredentials(String apiKey, Optional<UUID> agencyUuid) {
-  public HostfullyCredentials(String apiKey) {
+  HostfullyCredentials(String apiKey) {
     this(apiKey, Optional.empty());
+  }
+
+  public static HostfullyCredentials forTest(String apiKey) {
+    return new HostfullyCredentials(apiKey);
   }
 
   @Override
