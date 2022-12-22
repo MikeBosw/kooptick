@@ -55,11 +55,12 @@ final class HostfullyClient {
     }
 
     public HostfullyAgency getAgency() throws InterruptedException {
-      var agencies = http.get("/agencies", credentials).getAsJsonArray();
+      String uri = credentials.agencyUuid().map(uuid -> "/agencies/" + uuid).orElse("/agencies");
+      var agencies = http.get(uri, credentials).getAsJsonArray();
       if (agencies.size() > 1) {
         throw new ReadableException(
             "This Hostfully account has more than one agency. Multi-agency accounts are not yet"
-                + " supported. Coming soon!",
+                + " supported.",
             "user %s has %s agencies: %s".formatted(kooptian, agencies.size(), agencies));
       }
       if (agencies.size() == 0) {
