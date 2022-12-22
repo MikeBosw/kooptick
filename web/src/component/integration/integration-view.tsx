@@ -19,6 +19,7 @@ const makeFakeKey = (length: number): string => {
 }
 
 const fakeKey = makeFakeKey(16)
+const fakeUid = "44f98446-0eb7-41c0-9909-2e0e3ef78ba8"
 
 // optimistic ktg updates are not working for some reason so we cache this at page level for now
 let startedImport = false
@@ -33,6 +34,7 @@ const IntegrationView: React.FunctionComponent = () => {
       {pid === "start" && (
         <IntegrationStartView
           fakeKey={fakeKey}
+          fakeUid={fakeUid}
           onStart={() => {
             startedImport = true
           }}

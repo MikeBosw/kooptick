@@ -30,6 +30,7 @@ type KtLinkProps = {
   loading?: boolean
   color?: "primary" | "secondary"
   style?: CSSProperties
+  linkStyle?: CSSProperties
   newTab?: boolean
   doNotPreventDefault?: boolean
 }
@@ -42,6 +43,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
   color,
   loading,
   style,
+  linkStyle,
   newTab,
 }) => {
   const classes = useStyles()
@@ -75,6 +77,7 @@ export const KtLink: React.FunctionComponent<KtLinkProps> = ({
           className={className}
           href={href}
           target={newTab ? "_blank" : undefined}
+          style={linkStyle}
         >
           {children}
         </MuiLink>

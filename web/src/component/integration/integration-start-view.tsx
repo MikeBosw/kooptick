@@ -9,8 +9,11 @@ import {
   CardContent,
   CardHeader,
   Collapse,
+  FormControlLabel,
   FormHelperText,
   Grid,
+  Radio,
+  RadioGroup,
   TextField,
   Typography,
 } from "@material-ui/core"
@@ -23,7 +26,33 @@ import Gv from "../grid/gv"
 const ApiKeyHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) => {
   return (
     <Gv>
-      <Typography>Your API key appears on the Agency Settings page within Hostfully.</Typography>
+      <Typography>Your API key appears a little ways down the Agency Settings page.</Typography>
+      <Typography>To go there now, first sign in to Hostfully in another tab.</Typography>
+      <Typography>
+        Then{" "}
+        <KtLink
+          doNotPreventDefault
+          onClick={hide}
+          newTab
+          href={"https://platform.hostfully.com/agency.jsp"}
+        >
+          click here
+        </KtLink>
+        .
+      </Typography>
+      <FormHelperText>
+        If the page fails to open, try visiting: https://platform.hostfully.com/agency.jsp
+      </FormHelperText>
+    </Gv>
+  )
+}
+
+const UuidHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) => {
+  return (
+    <Gv>
+      <Typography>
+        Your agency UID appears at the very bottom of the Agency Settings page.
+      </Typography>
       <Typography>To go there now, first sign in to Hostfully in another tab.</Typography>
       <Typography>
         Then{" "}
@@ -47,7 +76,8 @@ const ApiKeyHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) =
 export const IntegrationStartView: React.FunctionComponent<{
   onStart: () => void
   fakeKey: string
-}> = ({ onStart, fakeKey }) => {
+  fakeUid: string
+}> = ({ onStart, fakeKey, fakeUid }) => {
   if (!process.browser) {
     return <span />
   }
@@ -59,8 +89,9 @@ export const IntegrationStartView: React.FunctionComponent<{
   const router = useLoadingRouterWithLoadingKey("integration-start-page-to-await-page")
   const [requestInFlight, setRequestInFlight] = useState(false)
   const createImportRequest = useCreateImportRequest()
-  const [apiKey, setApiKey] = useState("")
-  const [showApiKeyHelper, setShowApiKeyHelper] = useState(false)
+  const [apiKeyOrUuid, setApiKeyOrUuid] = useState("")
+  const [showApiKeyOrUuidHelper, setShowApiKeyOrUuidHelper] = useState(false)
+  const [hostfullyAccountType, setHostfullyAccountType] = useState<"premium" | "non-premium">()
   // indicates that we should offer the API key helper pop-up
   const [apiKeyConfusion, setApiKeyConfusion] = useState(false)
   // helper text to display to the user
@@ -71,26 +102,34 @@ export const IntegrationStartView: React.FunctionComponent<{
       setApiKeyError("")
     }, 7000)
     return () => clearTimeout(timeout)
-  }, [apiKeyError])
+  }, [apiKeyError, hostfullyAccountType])
   useEffect(() => {
+    if (!hostfullyAccountType) {
+      return
+    }
     const timeout = setTimeout(() => {
       setApiKeyConfusion(true)
     }, 3000)
     return () => clearTimeout(timeout)
-  })
+  }, [hostfullyAccountType])
 
-  const validApiKey = apiKey.match(/^[a-zA-Z0-9]+$/) && apiKey.length > 10
+  const nameOfKeyField = hostfullyAccountType === "premium" ? "API key" : "agency UID"
+  const validApiKey = apiKeyOrUuid.match(/^[a-zA-Z0-9]+$/) && apiKeyOrUuid.length > 10
+  const validUuid =
+    apiKeyOrUuid.match(
+      /^([a-zA-Z0-9]){8}-([a-zA-Z0-9]){4}-([a-zA-Z0-9]){4}-([a-zA-Z0-9]){4}-([a-zA-Z0-9]){12}$/
+    ) && apiKeyOrUuid.length > 10
   const onClick = () => {
-    if (!apiKey) {
-      setApiKeyError("Please enter your Hostfully API key here to continue.")
+    if (!apiKeyOrUuid) {
+      setApiKeyError(`Please enter your Hostfully ${nameOfKeyField} here to continue.`)
       return
     }
-    if (apiKey.length < 5) {
-      setApiKeyError("This value is too short to be a Hostfully API key.")
+    if (apiKeyOrUuid.length < 5) {
+      setApiKeyError(`This value is too short to be a Hostfully ${nameOfKeyField}.`)
       return
     }
     setRequestInFlight(true)
-    createImportRequest({ apiKey })
+    createImportRequest({ apiKey: apiKeyOrUuid })
       .then(() => {
         onStart()
         router.goToRoute("/onboard/await", "on-click")
@@ -110,41 +149,83 @@ export const IntegrationStartView: React.FunctionComponent<{
         <div>
           <Typography>{"Let's"} import your bookings and clients from Hostfully.</Typography>
           <p />
-          <Typography>To get started, just enter your Hostfully API key.</Typography>
+          <Typography>To get started, what kind of Hostfully account do you have?</Typography>
+          <p />
+          <RadioGroup>
+            {(["premium", "non-premium"] as ReadonlyArray<"premium" | "non-premium">).map((p) => (
+              <FormControlLabel
+                key={p}
+                control={
+                  <Radio
+                    color={p === "premium" ? "primary" : "secondary"}
+                    onClick={() => {
+                      setHostfullyAccountType(p)
+                    }}
+                    checked={hostfullyAccountType === p}
+                  />
+                }
+                label={
+                  p === "premium"
+                    ? "I have a Premium or Gold account with Hostfully."
+                    : "My Hostfully account is neither Premium nor Gold."
+                }
+              />
+            ))}
+          </RadioGroup>
           <p />
           <Collapse in={apiKeyConfusion}>
-            <KtLink onClick={() => setShowApiKeyHelper(true)} href={"#"}>
-              How do I look up my API key?
+            <KtLink
+              linkStyle={{ color: "purple" }}
+              onClick={() => setShowApiKeyOrUuidHelper(true)}
+              href={"#"}
+            >
+              <Typography style={{ color: "purple" }}>
+                How do I look up my {nameOfKeyField}?
+              </Typography>
             </KtLink>
             <p />
           </Collapse>
           <Announce
-            open={showApiKeyHelper}
+            open={showApiKeyOrUuidHelper}
             onClose={() => {
-              setShowApiKeyHelper(false)
+              setShowApiKeyOrUuidHelper(false)
             }}
-            title={"Where is my API key?"}
+            title={`Where is my ${nameOfKeyField}?`}
             closeButtonText={"Back"}
           >
-            <ApiKeyHelper hide={() => setShowApiKeyHelper(false)} />
+            {hostfullyAccountType === "premium" ? (
+              <ApiKeyHelper hide={() => setShowApiKeyOrUuidHelper(false)} />
+            ) : (
+              <UuidHelper hide={() => setShowApiKeyOrUuidHelper(false)} />
+            )}
           </Announce>
         </div>
         <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
           <Grid item>
             <TextField
-              value={apiKey}
+              value={apiKeyOrUuid}
+              disabled={!hostfullyAccountType}
+              label={
+                hostfullyAccountType
+                  ? `Enter your ${nameOfKeyField} here.`
+                  : "Please specify an account type."
+              }
               onChange={(e) => {
                 const value = e.target.value
-                if (value.indexOf("-") >= 0) {
+                if (value.indexOf("-") >= 0 && hostfullyAccountType === "premium") {
                   setApiKeyError("This looks like a UID, not an API key.")
                   setApiKeyConfusion(true)
                 } else {
                   setApiKeyError("")
                 }
-                setApiKey(value.replace(" ", ""))
+                setApiKeyOrUuid(value.replaceAll(/[^a-zA-Z0-9\\-]/g, ""))
               }}
               autoFocus
-              placeholder={`For example, ${fakeKey}`}
+              placeholder={
+                hostfullyAccountType
+                  ? `For example, ${hostfullyAccountType === "premium" ? fakeKey : fakeUid}`
+                  : "Choose an account type."
+              }
               fullWidth
               error={!!apiKeyError}
               helperText={apiKeyError || " "}
@@ -158,7 +239,11 @@ export const IntegrationStartView: React.FunctionComponent<{
             <Button
               color={"primary"}
               variant={"contained"}
-              disabled={requestInFlight || !validApiKey}
+              disabled={
+                requestInFlight ||
+                (hostfullyAccountType === "premium" && !validApiKey) ||
+                (hostfullyAccountType === "non-premium" && !validUuid)
+              }
               onClick={onClick}
             >
               Import
