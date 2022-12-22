@@ -3,7 +3,7 @@ package com.kooptick.jooptick;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.auth.key.KeyUsage;
-import com.kooptick.jooptick.auth.key.Keychain;
+import com.loopathena.scaffold.auth.key.Keychain;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.process.Shutdown;
