@@ -9,7 +9,7 @@ public interface Backoffs extends Backoff.Factory {
    * there are no errors, there is no backoff.)
    */
   default Backoff quadratic(FluentLogger logger) {
-    return create(Backoff.QUADRATIC_STRATEGY, logger);
+    return create(BackoffStrategies.quadratic(), logger);
   }
 
   /**
@@ -18,6 +18,6 @@ public interface Backoffs extends Backoff.Factory {
    * (Even if there are no errors, there is a backoff.)
    */
   default Backoff quadratic(RateLimit minimum, FluentLogger logger) {
-    return create(Backoff.quadraticStrategy(minimum::acquireOrGetTimeToWait), logger);
+    return create(BackoffStrategies.quadratic(minimum::acquireOrGetTimeToWait), logger);
   }
 }

@@ -2,7 +2,6 @@ package com.loopathena.scaffold.common.thread;
 
 import static com.google.common.base.Preconditions.checkState;
 
-import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.assistedinject.Assisted;
 import java.time.Duration;
@@ -10,7 +9,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 import javax.inject.Inject;
 
 /**
@@ -24,7 +22,6 @@ public final class Backoff {
       (e) -> {
         throw e;
       };
-  static final BackoffStrategy QUADRATIC_STRATEGY = quadraticStrategy(() -> Duration.ZERO);
   private final AtomicReference<Duration> backoff;
   private final Sleeper sleeper;
   private final BackoffStrategy strategy;
@@ -36,17 +33,6 @@ public final class Backoff {
     this.sleeper = sleeper;
     this.strategy = strategy;
     this.logger = logger;
-  }
-
-  static BackoffStrategy quadraticStrategy(Supplier<Duration> min) {
-    return (previous, status) ->
-        Ordering.natural()
-            .max(
-                min.get(),
-                switch (status) {
-                  case OK -> Duration.ofSeconds(previous.toSeconds() / 2);
-                  case ERROR -> Duration.ofSeconds(Math.max(previous.toSeconds() * 2, 1));
-                });
   }
 
   /** Waits for the current backoff duration, as computed based on incoming failures and errors. */
@@ -268,10 +254,6 @@ public final class Backoff {
      * appropriately.
      */
     <T> Result<T> awaitAndTry(Retries retries, Interruptible<T> cmd) throws InterruptedException;
-  }
-
-  interface BackoffStrategy {
-    Duration computeDelay(Duration previous, MostRecentStatus status);
   }
 
   interface Factory {
