@@ -22,15 +22,7 @@ import {
 import ContainedIconButton from "../../contained-icon-button"
 
 import { makeStyles } from "@material-ui/core/styles"
-import {
-  Card,
-  CardContent,
-  FormControlLabel,
-  Switch,
-  Theme,
-  Tooltip,
-  Typography,
-} from "@material-ui/core"
+import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@material-ui/core"
 import InvoiceStub from "../../../entity/invoice-stub"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"
@@ -50,7 +42,6 @@ import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
 import { useGoToCheckout } from "../../kubscription/go-to-checkout"
 import { LoadingBar } from "../../loading/loading-bar"
-import InvoiceComposite from "../../../entity/invoice-composite"
 
 Arrays.extend()
 
@@ -570,11 +561,8 @@ const InvoicesPage: React.FunctionComponent = () => {
           meta={InvoiceStubRenderMeta.create()}
           title={"Existing Invoices"}
           tableProps={{
-            // memoization apparently does not prevent the action component from re-mounting
-            actionsComponent: React.memo(
-              InvoiceActions,
-              (prev, next) => prev.entity.id !== next.entity.id
-            ),
+            // memoization apparently does not prevent the action component from re-rendering
+            actionsComponent: InvoiceActions,
             filter: (i) => showArchived || !i.archived,
             filterComponent: function InvoiceFilter() {
               return (
