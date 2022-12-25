@@ -557,9 +557,8 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
       kind: "action",
       disableSorting: true,
       render(row, state) {
-        const Memoized = !!ActionsComponent && React.memo(ActionsComponent)
-        return Memoized ? (
-          <Memoized key={row.id} entity={row} state={state} />
+        return ActionsComponent ? (
+          <ActionsComponent key={row.id} entity={row} state={state} />
         ) : (
           <ActionButtons
             row={row}
