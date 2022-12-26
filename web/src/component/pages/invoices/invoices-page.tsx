@@ -1,4 +1,4 @@
-import React, { MouseEventHandler, ReactElement, useEffect, useRef, useState } from "react"
+import React, { memo, MouseEventHandler, ReactElement, useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
 import {
@@ -296,7 +296,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   )
 }
 
-const InvoiceActions: React.FunctionComponent<{ entity: InvoiceStub }> = ({ entity: invoice }) => {
+const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
+  entity: invoice,
+}) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoiceFields()
   const [shouldToggleArchival, setShouldToggleArchival] = useState(false)
@@ -307,9 +309,6 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceStub }> = ({ enti
   const archiveToggleCaption = visible ? "Archive" : "Restore"
   useEffect(() => {
     console.log("mounted action buttons")
-    return () => {
-      console.log("unmounted action buttons")
-    }
   })
   useEffect(() => {
     if (!shouldToggleArchival && !shouldDestroy) {
@@ -389,6 +388,11 @@ const InvoiceActions: React.FunctionComponent<{ entity: InvoiceStub }> = ({ enti
     </Gh>
   )
 }
+
+const InvoiceActions = memo(InvoiceActionsRaw, (prev, next) => {
+  console.log("comparing actions props")
+  return `${prev.entity.id}-${prev.entity.revision}` === `${next.entity.id}-${next.entity.revision}`
+})
 
 const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   const classes = useStyles()
