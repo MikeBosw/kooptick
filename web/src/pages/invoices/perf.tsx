@@ -38,6 +38,10 @@ function tag() {
   return `${Math.random()}`.padEnd(20, "0")
 }
 
+const Tag: React.FunctionComponent = () => {
+  return <span>{tag()}</span>
+}
+
 const MemoTests: React.FunctionComponent<{ value: string }> = () => {
   const random = useMemo(() => {
     return <div>{tag()}</div>
@@ -54,8 +58,8 @@ const MemoTests: React.FunctionComponent<{ value: string }> = () => {
 
   return (
     <Layout restricted>
-      <Collapse in={steps % 6 === 0}>Intermission</Collapse>
-      <Collapse in={steps % 6 !== 0}>
+      <Collapse in={steps % 16 === 0}>Intermission</Collapse>
+      <Collapse in={steps % 16 !== 0}>
         <Gv spacious right>
           <div>Context</div>
           <Gh right>
@@ -64,6 +68,12 @@ const MemoTests: React.FunctionComponent<{ value: string }> = () => {
           <div>Normal</div>
           <Gh right>
             <div>{tag()}</div>
+          </Gh>
+          <div>Normal Nested</div>
+          <Gh right>
+            <div>
+              <Tag />
+            </div>
           </Gh>
           <div>Memoized</div>
           <Gh right>{random}</Gh>
