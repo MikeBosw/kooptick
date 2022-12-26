@@ -40,6 +40,13 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
+const EmptyShell: React.FunctionComponent = ({ children }) => <span>{children}</span>
+const CardShell: React.FunctionComponent = ({ children }) => (
+  <Card>
+    <CardContent>{children}</CardContent>
+  </Card>
+)
+
 export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>({
   entities,
   fields,
@@ -115,16 +122,10 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   const subtitle = (parent && asEntity(parent)?.name) || undefined
   const showGroupActions = !!(create || groupActions) && (!!entities?.length || allowEmptyTable)
   const tableContainerClass = embed ? classes.entityViewEmbedded : classes.entityView
+  const Shell = embed ? EmptyShell : CardShell
   return (
     <div className={joinTheTruthy([tableContainerClass, className])} style={style}>
-      <Wrap
-        when={!embed}
-        wrapper={({ children }) => (
-          <Card>
-            <CardContent>{children}</CardContent>
-          </Card>
-        )}
-      >
+      <Shell>
         <Gv>
           {showGroupActions && (
             <Gh right>
@@ -167,7 +168,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
             )}
           </Grid>
         </Gv>
-      </Wrap>
+      </Shell>
     </div>
   )
 }

@@ -389,10 +389,11 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
   )
 }
 
-const InvoiceActions = memo(InvoiceActionsRaw, (prev, next) => {
-  console.log("comparing actions props")
-  return `${prev.entity.id}-${prev.entity.revision}` === `${next.entity.id}-${next.entity.revision}`
-})
+const InvoiceActions = memo(
+  InvoiceActionsRaw,
+  (prev, next) =>
+    `${prev.entity.id}-${prev.entity.revision}` === `${next.entity.id}-${next.entity.revision}`
+)
 
 const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   const classes = useStyles()
