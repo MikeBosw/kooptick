@@ -17,7 +17,6 @@ import {
 } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
 import { joinTheTruthy, toSentenceCase } from "../../lib/text/text"
-import Wrap from "../wrap"
 import { useRouter } from "next/router"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
