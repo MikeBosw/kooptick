@@ -1,13 +1,10 @@
 import React from "react"
+import { Card, CardContent } from "@material-ui/core"
 
-const EmptyShell: React.FunctionComponent = ({ children }) => <span>{children}</span>
+export const EmptyShell: React.FunctionComponent = ({ children }) => <span>{children}</span>
 
-const Wrap: React.FunctionComponent<{
-  when?: boolean
-  Wrapper: React.FunctionComponent
-}> = ({ when, Wrapper, children }) => {
-  const Shell = when ? Wrapper : EmptyShell
-  return <Shell>{children}</Shell>
-}
-
-export default Wrap
+export const CardShell: React.FunctionComponent = ({ children }) => (
+  <Card>
+    <CardContent>{children}</CardContent>
+  </Card>
+)

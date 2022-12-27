@@ -1,8 +1,7 @@
 import React, { ReactElement, useEffect, useState } from "react"
-import { Card, CardContent } from "@material-ui/core"
 import { asEntity, Entity, EntityField, EntityMeta, MapToEntity } from "../../entity/entity"
 import { KtgResult } from "../../lib/ktg/ktg"
-import Wrap from "../wrap"
+import { CardShell, EmptyShell } from "../wrap"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
@@ -52,26 +51,13 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
     )
   }, [entity, entityRendered, data])
 
+  const OuterWrapper = embed ? EmptyShell : CardShell
+  const InnerWrapper: React.FunctionComponent = horizontal
+    ? ({ children }) => <Gh squish={squish}>{children}</Gh>
+    : ({ children }) => <Gv spacious={!squish}>{children}</Gv>
   return (
-    <Wrap
-      when={!embed}
-      wrapper={({ children }) => (
-        <Card>
-          <CardContent>{children}</CardContent>
-        </Card>
-      )}
-    >
-      <Wrap
-        wrapper={({ children }) =>
-          horizontal ? (
-            <Gh squish={squish}>{children}</Gh>
-          ) : squish ? (
-            <Gv>{children}</Gv>
-          ) : (
-            <Gv spacious>{children}</Gv>
-          )
-        }
-      >
+    <OuterWrapper>
+      <InnerWrapper>
         {fields.map((field: EntityField<T>, index) => {
           if (
             !entity ||
@@ -104,7 +90,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
             </Gh>
           )
         })}
-      </Wrap>
-    </Wrap>
+      </InnerWrapper>
+    </OuterWrapper>
   )
 }

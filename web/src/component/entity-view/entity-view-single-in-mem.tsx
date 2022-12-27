@@ -1,7 +1,6 @@
 import React, { MutableRefObject, ReactElement, useEffect, useRef, useState } from "react"
-import { Card, CardContent } from "@material-ui/core"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
-import Wrap from "../wrap"
+import { CardShell, EmptyShell } from "../wrap"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import EntityFieldViewInMem from "./entity-field-view-in-mem"
@@ -75,26 +74,13 @@ export default function EntityViewSingleInMem<T extends Entity<T>, P extends Ent
       console.log("focus cancelled")
     }
   }, [needToFocus])
+  const OuterWrapper = embed ? EmptyShell : CardShell
+  const InnerWrapper: React.FunctionComponent = horizontal
+    ? ({ children }) => <Gh squish={squish}>{children}</Gh>
+    : ({ children }) => <Gv spacious={!squish}>{children}</Gv>
   return (
-    <Wrap
-      when={!embed}
-      wrapper={({ children }) => (
-        <Card>
-          <CardContent>{children}</CardContent>
-        </Card>
-      )}
-    >
-      <Wrap
-        wrapper={({ children }) =>
-          horizontal ? (
-            <Gh squish={!!squish}>{children}</Gh>
-          ) : squish ? (
-            <Gv>{children}</Gv>
-          ) : (
-            <Gv spacious>{children}</Gv>
-          )
-        }
-      >
+    <OuterWrapper>
+      <InnerWrapper>
         {fields.map((field: EntityField<T>) => {
           const renderReal = meta.fields[field]?.render
           const renderFallback = (v: unknown) => `${v}`
@@ -144,7 +130,7 @@ export default function EntityViewSingleInMem<T extends Entity<T>, P extends Ent
             </Gh>
           )
         })}
-      </Wrap>
-    </Wrap>
+      </InnerWrapper>
+    </OuterWrapper>
   )
 }

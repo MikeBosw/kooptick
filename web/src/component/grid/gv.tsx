@@ -4,8 +4,8 @@ import { LeftOrRight } from "./left-or-right"
 import { toGridItems } from "./gi"
 
 type SquishOrSpacious =
-  | { squish?: undefined; spacious: true }
-  | { squish: true; spacious?: undefined }
+  | { squish?: undefined; spacious: boolean }
+  | { squish: boolean; spacious?: undefined }
   | { squish?: undefined; spacious?: undefined }
 
 const Gv: React.FunctionComponent<
