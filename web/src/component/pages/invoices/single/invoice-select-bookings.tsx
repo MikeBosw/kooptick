@@ -28,7 +28,7 @@ import { toSentenceCase } from "../../../../lib/text/text"
 import Gh from "../../../grid/gh"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
-import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 
 Arrays.extend()
 
@@ -48,7 +48,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const [shouldSave, setShouldSave] = useState(false)
   const [realtyBookings, setRealtyBookings] = useState<RealtyBookings>()
   const { data: prefs } = useKooptianPrefs()
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const realtyStream = getRealtyStream(invoice.client)
   const defaultRealtyBookings = realtyStream.data?.realties.first()
   const realtySelection = realtyBookings || defaultRealtyBookings

@@ -12,7 +12,7 @@ import { toBookingComposite } from "../../../../entity/booking-composite"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
-import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -23,7 +23,7 @@ const useStyles = makeStyles(() => ({
 const BookingPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const router = useRouter()
-  const { defaultBookingValuation: valuation } = useDefaultBookingValuation()
+  const { data: valuation } = useDefaultBookingValuationStream()
   const { id } = router.query
   const missing = BookingCompositeRenderMeta.missing()
   const { data: prefs } = useKooptianPrefs()

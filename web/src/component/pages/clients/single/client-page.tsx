@@ -19,7 +19,7 @@ import Client from "../../../../entity/client"
 import ManagementRateEditorGotcha from "../../../booking-valuation/management-rate-editor-gotcha"
 import { useInvoicesOfClient } from "../../../../lib/data/invoice-ops"
 import InvoiceStubRenderMeta from "../../../entity-render/invoice-stub-render"
-import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 
 const useStyles = makeStyles(() => ({
   clientInfoContainer: {
@@ -33,7 +33,7 @@ const useStyles = makeStyles(() => ({
 const ClientManagementRateEditor: React.FunctionComponent<{
   entity: Client
 }> = ({ entity: client }) => {
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
 
   if (!defaultBookingValuation) {
     return <span />
@@ -55,7 +55,7 @@ const ClientPage: React.FunctionComponent = () => {
 const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const classes = useStyles()
   const missing = ClientRenderMeta.missing()
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const { data: clients } = useClientStreamOf(id)
   const client = clients?.clients.first()
   if (!defaultBookingValuation || !client) {

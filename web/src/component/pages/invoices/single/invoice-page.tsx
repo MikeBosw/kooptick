@@ -19,7 +19,10 @@ import InvoiceSummary from "./invoice-summary"
 import BookingComposite, { BookingCompositeMeta } from "../../../../entity/booking-composite"
 import BookingEditor from "../../../booking-editor/booking-editor"
 import ContainedTextButton from "../../../contained-text-button"
-import { useCreateBookingValuation } from "../../../../lib/data/booking-valuation-ops"
+import {
+  useCreateBookingValuation,
+  useDefaultBookingValuationStream,
+} from "../../../../lib/data/booking-valuation-ops"
 import { cloneValuationForOverriding } from "../../../../lib/invoice/booking-computation"
 import { be, ifExists } from "../../../../lib/nulls"
 import InvoiceAttributeEditor from "../../../invoice-attribute-editor/invoice-attribute-editor"
@@ -27,7 +30,6 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
-import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
 
 Arrays.extend()
 
@@ -58,7 +60,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
   const { data: invoice, loading: loadingInvoiceStream, error } = useInvoice(id)
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
 

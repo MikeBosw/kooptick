@@ -26,6 +26,7 @@ import { Paywall } from "./kubscription/paywall"
 import DevTools from "./dev-tools/dev-tools"
 import { useValuationStore } from "../lib/data/store/valuation-store-context"
 import { DefaultBookingValuationProvider } from "../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../lib/data/booking-valuation-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -136,8 +137,13 @@ const NavButtonsLeft: FunctionComponent<{ className?: string }> = ({ className }
 
 const WithDefaultBookingValuation: React.FunctionComponent = ({ children }) => {
   const store = useValuationStore()
-  const { data } = store.getOrCreateBookingDefault()
-  return <DefaultBookingValuationProvider value={data}>{children}</DefaultBookingValuationProvider>
+  const { data: fromStore } = store.getOrCreateBookingDefault()
+  const { data: fromStream } = useDefaultBookingValuationStream()
+  return (
+    <DefaultBookingValuationProvider value={fromStore || fromStream || undefined}>
+      {children}
+    </DefaultBookingValuationProvider>
+  )
 }
 
 const Layout: React.FunctionComponent<{

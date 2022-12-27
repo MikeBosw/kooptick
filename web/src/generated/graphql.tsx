@@ -1,5 +1,6 @@
-import { gql } from "@apollo/client"
 import * as Apollo from "@apollo/client"
+import { gql } from "@apollo/client"
+
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -22554,6 +22555,40 @@ export type StreamBookingValuationsSubscription = {
   }>
 }
 
+export type InitDefaultBookingValuationQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitDefaultBookingValuationQuery = {
+  readonly __typename?: "query_root"
+  readonly booking_valuation: ReadonlyArray<{
+    readonly __typename?: "booking_valuation"
+    readonly id: any
+    readonly named_fee_formulas: any
+    readonly net_income_formula: any
+    readonly is_default: boolean
+    readonly field_names: any
+    readonly isPlaceholder: boolean
+  }>
+}
+
+export type StreamDefaultBookingValuationSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamDefaultBookingValuationSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly booking_valuation: ReadonlyArray<{
+    readonly __typename?: "booking_valuation"
+    readonly id: any
+    readonly named_fee_formulas: any
+    readonly net_income_formula: any
+    readonly is_default: boolean
+    readonly field_names: any
+    readonly isPlaceholder: boolean
+  }>
+}
+
 export type InsertBookingValuationMutationVariables = Exact<{
   netIncomeFormula: Scalars["jsonb"]
   namedFeeFormulas: Scalars["jsonb"]
@@ -25005,6 +25040,119 @@ export type StreamBookingValuationsSubscriptionHookResult = ReturnType<
 >
 export type StreamBookingValuationsSubscriptionResult =
   Apollo.SubscriptionResult<StreamBookingValuationsSubscription>
+export const InitDefaultBookingValuationDocument = gql`
+  query InitDefaultBookingValuation($username: String!) {
+    booking_valuation(
+      where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
+    ) {
+      id
+      named_fee_formulas
+      net_income_formula
+      is_default
+      field_names
+      isPlaceholder
+    }
+  }
+`
+
+/**
+ * __useInitDefaultBookingValuationQuery__
+ *
+ * To run a query within a React component, call `useInitDefaultBookingValuationQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitDefaultBookingValuationQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitDefaultBookingValuationQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitDefaultBookingValuationQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    InitDefaultBookingValuationQuery,
+    InitDefaultBookingValuationQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<
+    InitDefaultBookingValuationQuery,
+    InitDefaultBookingValuationQueryVariables
+  >(InitDefaultBookingValuationDocument, options)
+}
+export function useInitDefaultBookingValuationLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitDefaultBookingValuationQuery,
+    InitDefaultBookingValuationQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<
+    InitDefaultBookingValuationQuery,
+    InitDefaultBookingValuationQueryVariables
+  >(InitDefaultBookingValuationDocument, options)
+}
+export type InitDefaultBookingValuationQueryHookResult = ReturnType<
+  typeof useInitDefaultBookingValuationQuery
+>
+export type InitDefaultBookingValuationLazyQueryHookResult = ReturnType<
+  typeof useInitDefaultBookingValuationLazyQuery
+>
+export type InitDefaultBookingValuationQueryResult = Apollo.QueryResult<
+  InitDefaultBookingValuationQuery,
+  InitDefaultBookingValuationQueryVariables
+>
+export const StreamDefaultBookingValuationDocument = gql`
+  subscription StreamDefaultBookingValuation($username: String!) {
+    booking_valuation(
+      where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
+    ) {
+      id
+      named_fee_formulas
+      net_income_formula
+      is_default
+      field_names
+      isPlaceholder
+    }
+  }
+`
+
+/**
+ * __useStreamDefaultBookingValuationSubscription__
+ *
+ * To run a query within a React component, call `useStreamDefaultBookingValuationSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamDefaultBookingValuationSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamDefaultBookingValuationSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamDefaultBookingValuationSubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamDefaultBookingValuationSubscription,
+    StreamDefaultBookingValuationSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamDefaultBookingValuationSubscription,
+    StreamDefaultBookingValuationSubscriptionVariables
+  >(StreamDefaultBookingValuationDocument, options)
+}
+export type StreamDefaultBookingValuationSubscriptionHookResult = ReturnType<
+  typeof useStreamDefaultBookingValuationSubscription
+>
+export type StreamDefaultBookingValuationSubscriptionResult =
+  Apollo.SubscriptionResult<StreamDefaultBookingValuationSubscription>
 export const InsertBookingValuationDocument = gql`
   mutation InsertBookingValuation(
     $netIncomeFormula: jsonb!

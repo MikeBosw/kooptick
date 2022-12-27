@@ -27,7 +27,7 @@ import { SelectInvoiceDateRange } from "../../../select-invoice-date-range/selec
 import { useFreshBookingsInRange } from "../../../../lib/data/booking-ops"
 import Booking from "../../../../entity/booking"
 import BookingComposite from "../../../../entity/booking-composite"
-import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 
 const useStyles = makeStyles(() => ({
   createInvoiceCard: {
@@ -137,7 +137,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const valuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
   const clients = useClientStream()
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   useLoadingEffect("create-invoice-page", {
     invoicesLoading: invoices.loading,
     valuationsLoading: valuations.loading,
@@ -176,6 +176,16 @@ const CreateInvoicePage: React.FunctionComponent = () => {
       !startDate ||
       !endDate
     ) {
+      console.log("cannot create invoice as one or more data are missing:", {
+        loading,
+        valuations,
+        prefs,
+        invoices,
+        client,
+        defaultBookingValuation,
+        startDate,
+        endDate,
+      })
       return
     }
     const direction = prefs.data.invoices.directions.disbursement ? "disbursement" : "chargeback"

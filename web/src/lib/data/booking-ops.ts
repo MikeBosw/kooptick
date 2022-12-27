@@ -22,7 +22,7 @@ import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { EntityMeta } from "../../entity/entity"
 import { Moment } from "moment"
 import { createComputationContext } from "../invoice/booking-computation"
-import { useDefaultBookingValuation } from "./store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "./booking-valuation-ops"
 
 const INIT_FRESH_BOOKINGS = gql`
   query InitFreshBookings($username: String!) {
@@ -275,7 +275,7 @@ export const useFreshBookingsInRange = (
   client?: Client
 ): KtgResult<ReadonlyMap<Client, readonly BookingComposite[]>> => {
   const realties = useFreshBookingStream()
-  const { defaultBookingValuation: valuation } = useDefaultBookingValuation()
+  const { data: valuation } = useDefaultBookingValuationStream()
   const prefs = useKooptianPrefs()
   const loading = realties.loading || !valuation || prefs.loading
   if (loading) {

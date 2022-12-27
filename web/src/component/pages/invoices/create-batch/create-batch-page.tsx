@@ -41,7 +41,7 @@ import {
   SelectInvoiceDateRange,
   SelectInvoiceDateRangeProps,
 } from "../../../select-invoice-date-range/select-invoice-date-range"
-import { useDefaultBookingValuation } from "../../../../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -99,7 +99,7 @@ const BatchReviewView: React.FunctionComponent<{
 }> = ({ bookingsInRange, startDate: start, endDate: end }) => {
   const classes = useStyles()
   const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const { data: valuationsData, loading: loadingInvoiceValuations } = useInvoiceValuationStream()
   const { data: invoiceData, loading: loadingAllInvoices } = useInvoices("includeDeleted")
   useLoadingEffect("awaiting-data-for-batch-review", {

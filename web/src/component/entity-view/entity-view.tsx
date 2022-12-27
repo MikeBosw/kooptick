@@ -21,7 +21,7 @@ import { useRouter } from "next/router"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import ContainedTextButton from "../contained-text-button"
-import { useHorizontalScale, useIsWide } from "../../lib/screen"
+import { useIsWide } from "../../lib/screen"
 
 const useStyles = makeStyles((theme: Theme) => ({
   entityViewMedium: {},
@@ -126,7 +126,8 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   const subtitle = (parent && asEntity(parent)?.name) || undefined
   const showGroupActions = !!(create || groupActions) && (!!entities?.length || allowEmptyTable)
   const tableContainerClass = embed ? classes.entityViewEmbedded : classes.entityView
-  const tableContainerSizeClass = wide ? classes.entityViewFullSize : classes.entityViewMedium
+  const tableContainerSizeClass =
+    !embed && (wide ? classes.entityViewFullSize : classes.entityViewMedium)
   const Shell = embed ? EmptyShell : CardShell
   return (
     <div

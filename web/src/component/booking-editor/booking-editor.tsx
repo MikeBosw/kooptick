@@ -9,7 +9,7 @@ import { FormHelperText, Theme, Typography } from "@material-ui/core"
 import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
-import { useDefaultBookingValuation } from "../../lib/data/store/booking-valuation-context"
+import { useDefaultBookingValuationStream } from "../../lib/data/booking-valuation-ops"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -25,7 +25,7 @@ const BookingEditor: React.FunctionComponent<{
 }> = ({ entity: booking, invoice }) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
 
   if (!defaultBookingValuation || defaultBookingValuation.id === booking.valuation.id) {
     return (

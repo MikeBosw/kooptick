@@ -1,7 +1,10 @@
 import React, { useState } from "react"
 import BookingComposite from "../../entity/booking-composite"
 import ContainedTextButton from "../contained-text-button"
-import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
+import {
+  useDefaultBookingValuationStream,
+  useUpdateBookingValuation,
+} from "../../lib/data/booking-valuation-ops"
 import Client from "../../entity/client"
 import {
   bookingValuationCopy,
@@ -10,7 +13,6 @@ import {
 } from "../../lib/invoice/booking-computation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
-import { useDefaultBookingValuation } from "../../lib/data/store/booking-valuation-context"
 
 const BookingResetButton: React.FunctionComponent<{
   entity: BookingComposite
@@ -19,7 +21,7 @@ const BookingResetButton: React.FunctionComponent<{
 }> = ({ entity: booking, invoice }) => {
   const updateBookingValuation = useUpdateBookingValuation()
   const [isUpdating, setIsUpdating] = useState(false)
-  const { defaultBookingValuation } = useDefaultBookingValuation()
+  const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const updateInvoice = useUpdateInvoice()
 
   if (!defaultBookingValuation) {

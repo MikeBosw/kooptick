@@ -17,6 +17,9 @@ import { bookingValuationFromKtg } from "./transform/booking-valuation-transform
 import JsonSafe from "../json-safe"
 import { useEffect, useState } from "react"
 import { bookingValuationCopy } from "../invoice/booking-computation"
+import { Env } from "../env/env"
+import { useStream } from "./data-ops"
+import { useAlerts } from "../alerts/alerts-context"
 
 interface BookingValuations {
   readonly valuations: readonly BookingValuation[]
@@ -41,6 +44,36 @@ export const INIT_BOOKING_VALUATIONS = gql`
 export const STREAM_BOOKING_VALUATIONS = gql`
   subscription StreamBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
+      id
+      named_fee_formulas
+      net_income_formula
+      is_default
+      field_names
+      isPlaceholder
+    }
+  }
+`
+
+export const INIT_DEFAULT_BOOKING_VALUATION = gql`
+  query InitDefaultBookingValuation($username: String!) {
+    booking_valuation(
+      where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
+    ) {
+      id
+      named_fee_formulas
+      net_income_formula
+      is_default
+      field_names
+      isPlaceholder
+    }
+  }
+`
+
+export const STREAM_DEFAULT_BOOKING_VALUATION = gql`
+  subscription StreamDefaultBookingValuation($username: String!) {
+    booking_valuation(
+      where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
+    ) {
       id
       named_fee_formulas
       net_income_formula
@@ -102,8 +135,40 @@ const UPDATE_BOOKING_VALUATION = gql`
   }
 `
 
+export const useDefaultBookingValuationStream = () => {
+  const { alerter } = useAlerts()
+  return useStream<InitBookingValuationsQuery, BookingValuation | null>(
+    "default booking valuation",
+    INIT_DEFAULT_BOOKING_VALUATION,
+    STREAM_DEFAULT_BOOKING_VALUATION,
+    (data) => {
+      const defaults = data.booking_valuation.filter((valuation) => valuation.is_default)
+      if (defaults.length > 1) {
+        alerter.alertAdmin(
+          "more than one default booking valuation exists for Kooptian",
+          `found default booking valuations with the following ids: ${defaults.map((v) => v.id)}`,
+          defaults
+        )
+      }
+      const valid = defaults.filter((v) => {
+        try {
+          bookingValuationFromKtg(v, "validate")
+          return true
+        } catch (e) {
+          alerter.alertAdmin("found invalid default booking valuation", `${JSON.stringify(v)}`, e)
+          return false
+        }
+      })
+      if (valid.length === 0) {
+        return null
+      }
+      return bookingValuationFromKtg(valid[0], "validate")
+    }
+  )
+}
+
 export const useBookingValuationStream = (): KtgResult<BookingValuations> => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return { loading: true }
   }
   const { kooptian } = useAuth()
