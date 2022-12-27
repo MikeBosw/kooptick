@@ -137,7 +137,7 @@ const UPDATE_BOOKING_VALUATION = gql`
 
 export const useDefaultBookingValuationStream = () => {
   const { alerter } = useAlerts()
-  return useStream<InitBookingValuationsQuery, BookingValuation | null>(
+  return useStream<InitBookingValuationsQuery, BookingValuation | undefined>(
     "default booking valuation",
     INIT_DEFAULT_BOOKING_VALUATION,
     STREAM_DEFAULT_BOOKING_VALUATION,
@@ -160,7 +160,7 @@ export const useDefaultBookingValuationStream = () => {
         }
       })
       if (valid.length === 0) {
-        return null
+        return undefined
       }
       return bookingValuationFromKtg(valid[0], "validate")
     }
