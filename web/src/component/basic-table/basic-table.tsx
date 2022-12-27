@@ -17,7 +17,7 @@ import Tooltip from "@material-ui/core/Tooltip"
 import DeleteIcon from "@material-ui/icons/Delete"
 import FilterListIcon from "@material-ui/icons/FilterList"
 import { centsToDollarString } from "../../lib/money/money"
-import { useCramped } from "../../lib/screen"
+import { useIsCramped } from "../../lib/screen"
 import { Card, Grid } from "@material-ui/core"
 import { be } from "../../lib/nulls"
 import { Entity, EntityComparators, EntityField, EntityMeta, FieldMeta } from "../../entity/entity"
@@ -515,7 +515,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
   }
   const classes = useStyles()
-  const dense = useCramped() || !!denseProp
+  const dense = useIsCramped() || !!denseProp
   const [order, setOrder] = React.useState<Ordering>(sortDirection || "asc")
   const [orderBy, setOrderBy] = React.useState<keyof RowData | undefined>(columnToSortBy)
   const [selectedInternal, setSelectedInternal] = React.useState<ReadonlyArray<RowData>>([])

@@ -21,10 +21,14 @@ import { useRouter } from "next/router"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import ContainedTextButton from "../contained-text-button"
+import { useHorizontalScale, useIsWide } from "../../lib/screen"
 
 const useStyles = makeStyles((theme: Theme) => ({
-  entityView: {
+  entityViewMedium: {},
+  entityViewFullSize: {
     width: "80vw",
+  },
+  entityView: {
     height: "100%",
     textAlign: "left",
   },
@@ -67,6 +71,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   style,
 }: EntityTableProps<T, P, C>): ReactElement {
   const classes = useStyles()
+  const wide = useIsWide()
   const viewEntity = useViewEntity("on-click")
   const router = useRouter()
   const onRowClickImpl = (row: T) => {
@@ -121,9 +126,13 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   const subtitle = (parent && asEntity(parent)?.name) || undefined
   const showGroupActions = !!(create || groupActions) && (!!entities?.length || allowEmptyTable)
   const tableContainerClass = embed ? classes.entityViewEmbedded : classes.entityView
+  const tableContainerSizeClass = wide ? classes.entityViewFullSize : classes.entityViewMedium
   const Shell = embed ? EmptyShell : CardShell
   return (
-    <div className={joinTheTruthy([tableContainerClass, className])} style={style}>
+    <div
+      className={joinTheTruthy([tableContainerClass, tableContainerSizeClass, className])}
+      style={style}
+    >
       <Shell>
         <Gv>
           {showGroupActions && (

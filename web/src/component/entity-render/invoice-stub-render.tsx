@@ -13,6 +13,8 @@ const InvoiceStubRenderMeta = entityMetaFactory(() =>
     .withRender("client", (value) => value.name)
     .withRender("archived", (value) => (value ? "Yes" : "No"))
     .withRender("date", (value) => moment(value).toDate().toLocaleDateString())
+    .withRender("intendedStartOfBookings", (value) => moment(value).toDate().toLocaleDateString())
+    .withRender("intendedEndOfBookings", (value) => moment(value).toDate().toLocaleDateString())
     .withRender("emails", (value) => {
       const sent = value
         .filter((e) => e.when_succeeded)

@@ -1,18 +1,13 @@
 import React from "react"
 
-// This component can have a disastrous impact on the performance of its child component(s) and may
-// force an unmount-remount that messes with their scrolling position, or any other
-// transient render-dependent state.
+const EmptyShell: React.FunctionComponent = ({ children }) => <span>{children}</span>
+
 const Wrap: React.FunctionComponent<{
   when?: boolean
-  wrapper: React.FunctionComponent
-}> = ({ when, wrapper, children }) => {
-  const Wrapper = wrapper
-  if (when !== false) {
-    return <Wrapper>{children}</Wrapper>
-  } else {
-    return <span>{children}</span>
-  }
+  Wrapper: React.FunctionComponent
+}> = ({ when, Wrapper, children }) => {
+  const Shell = when ? Wrapper : EmptyShell
+  return <Shell>{children}</Shell>
 }
 
 export default Wrap

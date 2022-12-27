@@ -42,6 +42,10 @@ import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
 import { useGoToCheckout } from "../../kubscription/go-to-checkout"
 import { LoadingBar } from "../../loading/loading-bar"
+import { useIsCramped, useIsNarrow, useIsWide } from "../../../lib/screen"
+import { CLEANING_FEE } from "../../../lib/invoice/booking-computation"
+import { EntityField } from "../../../entity/entity"
+import { Env } from "../../../lib/env/env"
 
 Arrays.extend()
 
@@ -417,9 +421,11 @@ const InvoicesPage: React.FunctionComponent = () => {
   const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
   const [updating, setUpdating] = useState(false)
   const [shouldArchiveSelection, setShouldArchiveSelection] = useState(false)
+  const isWide = useIsWide()
+  const isNarrow = useIsNarrow()
 
   useEffect(() => {
-    if (!process.browser) {
+    if (!Env.browser) {
       return
     }
     const currentElement = viewRefForScrolling.current
@@ -476,10 +482,21 @@ const InvoicesPage: React.FunctionComponent = () => {
   const toggleShowArchived = () => {
     setShowArchived(!showArchived)
   }
+  const crampedFields: ReadonlyArray<EntityField<InvoiceStub>> = ["name", "client"]
+  const mediumFields: ReadonlyArray<EntityField<InvoiceStub>> = ["intendedStartOfBookings"]
+  const wideFields: ReadonlyArray<EntityField<InvoiceStub>> = ["date"]
+  const noFields: ReadonlyArray<EntityField<InvoiceStub>> = []
+  const fields = crampedFields.concat(
+    isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
+  )
+
   return (
     <Layout restricted={true}>
-      <Gv>
-        <Card>
+      <Gv noStretch>
+        <Card
+          style={{ marginLeft: "2em", marginRight: "2em", maxWidth: isWide ? "" : "32.5em" }}
+          elevation={3}
+        >
           <CardContent>
             <Gv spacious>
               <Gh left>
@@ -539,8 +556,10 @@ const InvoicesPage: React.FunctionComponent = () => {
             </Gv>
           </CardContent>
         </Card>
+        <div />
         <span ref={viewRefForScrolling} />
         <EntityView
+          style={{ marginLeft: "2em", marginRight: "2em" }}
           selectionState={[
             selection,
             (items) => {
@@ -562,9 +581,16 @@ const InvoicesPage: React.FunctionComponent = () => {
           ]}
           useStream={useInvoices}
           getEntities={getInvoices}
-          fields={["name", "client"]}
+          fields={fields}
           meta={InvoiceStubRenderMeta.create()}
           title={"Existing Invoices"}
+          onRowClick={(invoice) => {
+            console.log({ invoice })
+            if (typeof window !== "undefined") {
+              const globals = window as { invoice?: unknown }
+              globals.invoice = invoice
+            }
+          }}
           tableProps={{
             // memoization apparently does not prevent the action component from re-rendering
             actionsComponent: InvoiceActions,

@@ -13,7 +13,7 @@ import { joinTheTruthy } from "../lib/text/text"
 import VisibilitySensor from "react-visibility-sensor"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { useCramped } from "../lib/screen"
+import { useIsCramped } from "../lib/screen"
 import { useRouter } from "next/router"
 import { Onboarded } from "../lib/onboard/onboarded"
 import gql from "graphql-tag"
@@ -170,7 +170,7 @@ const SignedOutElement: React.FunctionComponent = () => {
   const auth = useAuth()
   const [loading, setLoading] = useState(false)
   const [isBrandScreenshotVisible, setIsBrandScreenshotVisible] = useState(false)
-  const cramped = useCramped()
+  const cramped = useIsCramped()
   useEffect(() => {
     setLoading(auth.loading)
   }, [auth.loading])

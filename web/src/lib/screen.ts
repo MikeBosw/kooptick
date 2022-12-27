@@ -1,5 +1,6 @@
 import { Theme, useTheme } from "@material-ui/core"
 import { useEffect, useState } from "react"
+import { Env } from "./env/env"
 
 const getCallbackId: () => number = (() => {
   let nextId = 0
@@ -19,9 +20,11 @@ if (process.browser) {
   window.addEventListener("resize", handleResizeGlobal)
 }
 
-export const useCramped = (): boolean => {
+export type HorizontalScale = "cramped" | "narrow" | "medium" | "wide"
+
+export const useHorizontalScale = (): HorizontalScale => {
   const theme = useTheme()
-  const [cramped, setCramped] = useState(isCramped(theme))
+  const [scale, setScale] = useState(getHorizontalScale(theme))
   useEffect(() => {
     const callbackId = getCallbackId()
     let didDismount = false
@@ -29,8 +32,8 @@ export const useCramped = (): boolean => {
       if (didDismount) {
         return
       }
-      const cramped = isCramped(theme)
-      setCramped(cramped)
+      const scale = getHorizontalScale(theme)
+      setScale(scale)
     }
     callbacks.set(callbackId, handleResize)
     handleResize()
@@ -39,14 +42,33 @@ export const useCramped = (): boolean => {
       didDismount = true
     }
   })
-  return cramped
+  return scale
 }
 
-const isCramped = (theme: Theme) => {
-  if (!process.browser) {
-    return false
+export const useIsCramped = (): boolean => {
+  return useHorizontalScale() === "cramped"
+}
+
+export const useIsNarrow = (): boolean => {
+  return useHorizontalScale() === "narrow"
+}
+
+export const useIsWide = (): boolean => {
+  return useHorizontalScale() === "wide"
+}
+
+const getHorizontalScale = (theme: Theme): HorizontalScale => {
+  if (!Env.browser) {
+    return "medium"
   }
-  return (
-    Math.max(document.documentElement.clientWidth, window.innerWidth || 0) < theme.spacing() * 60
-  )
+  const width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0)
+  if (width < theme.spacing() * 60) {
+    return "cramped"
+  } else if (width < theme.spacing() * 90) {
+    return "narrow"
+  } else if (width < theme.spacing() * 120) {
+    return "medium"
+  } else {
+    return "wide"
+  }
 }
