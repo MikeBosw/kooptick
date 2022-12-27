@@ -660,7 +660,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
         numSelected={selected.length}
         title={title || ""}
         subtitle={subtitle || ""}
-        filterComponent={rows.length ? filterComponent : undefined}
+        filterComponent={filterComponent}
         actions={selectionActions}
       />
       {(rows.length || keepExpandedIfEmpty || undefined) && (
