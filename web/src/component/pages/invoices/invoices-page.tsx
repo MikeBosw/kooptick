@@ -3,6 +3,7 @@ import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
 import {
   useArchiveInvoices,
+  useDeleteInvoices,
   useInvoiceLazy,
   useInvoices,
   useUpdateInvoiceFields,
@@ -42,8 +43,7 @@ import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
 import { useGoToCheckout } from "../../kubscription/go-to-checkout"
 import { LoadingBar } from "../../loading/loading-bar"
-import { useIsCramped, useIsNarrow, useIsWide } from "../../../lib/screen"
-import { CLEANING_FEE } from "../../../lib/invoice/booking-computation"
+import { useIsNarrow, useIsWide } from "../../../lib/screen"
 import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 
@@ -414,13 +414,14 @@ const InvoicesPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-invoices-page-to-reports-page")
   const archiveInvoices = useArchiveInvoices()
+  const deleteInvoices = useDeleteInvoices()
   const { alerter } = useAlerts()
   const [showArchived, setShowArchived] = useState(false)
   const viewRefForScrolling = useRef<HTMLSpanElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
   const [updating, setUpdating] = useState(false)
-  const [shouldArchiveSelection, setShouldArchiveSelection] = useState(false)
+  const [shouldMutateSelection, setShouldMutateSelection] = useState<"archive" | "delete" | false>()
   const isWide = useIsWide()
   const isNarrow = useIsNarrow()
 
@@ -453,15 +454,16 @@ const InvoicesPage: React.FunctionComponent = () => {
     }
   }, [viewRefForScrolling, scrolled])
   useEffect(() => {
-    if (!shouldArchiveSelection) {
+    if (!shouldMutateSelection) {
       return
     }
-    setShouldArchiveSelection(false)
+    const mutate = shouldMutateSelection === "archive" ? archiveInvoices : deleteInvoices
+    setShouldMutateSelection(false)
     let dismounted = false
-    archiveInvoices(selection)
+    mutate(selection)
       .catch((e) => {
         console.error("failed to archive invoices:", { e })
-        alerter.tellKooptian("Unable to archive invoices.\nPlease try again.")
+        alerter.tellKooptian(`Unable to ${shouldMutateSelection} invoices.\nPlease try again.`)
       })
       .finally(() => {
         if (dismounted) {
@@ -473,11 +475,15 @@ const InvoicesPage: React.FunctionComponent = () => {
     return () => {
       dismounted = true
     }
-  }, [shouldArchiveSelection, setShouldArchiveSelection])
+  }, [shouldMutateSelection, setShouldMutateSelection])
 
   const archiveSelection = () => {
     setUpdating(true)
-    setShouldArchiveSelection(true)
+    setShouldMutateSelection("archive")
+  }
+  const deleteSelection = () => {
+    setUpdating(true)
+    setShouldMutateSelection("delete")
   }
   const toggleShowArchived = () => {
     setShowArchived(!showArchived)
@@ -577,6 +583,15 @@ const InvoicesPage: React.FunctionComponent = () => {
               key={"archive-selection"}
             >
               <Archive />
+            </ContainedIconButton>,
+            <ContainedIconButton
+              disabled={updating}
+              wee
+              className={classes.danger}
+              onClick={deleteSelection}
+              key={"delete-selection"}
+            >
+              <DeleteForever />
             </ContainedIconButton>,
           ]}
           useStream={useInvoices}

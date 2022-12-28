@@ -8,6 +8,8 @@ import {
   CreateInvoiceBatchMutationVariables,
   CreateInvoiceMutation,
   CreateInvoiceMutationVariables,
+  DeleteInvoicesMutation,
+  DeleteInvoicesMutationVariables,
   GetInvoiceQuery,
   GetInvoiceQueryVariables,
   InitInvoicesHeavyQuery,
@@ -890,6 +892,14 @@ const ARCHIVE_BATCH = gql`
   }
 `
 
+const DELETE_BATCH = gql`
+  mutation DeleteInvoices($_in: [uuid!]!) {
+    update_invoice(where: { id: { _in: $_in } }, _set: { deleted: true }) {
+      affected_rows
+    }
+  }
+`
+
 export type KooptianInvoiceStubs = {
   readonly kooptian: Kooptian
   readonly invoices: ReadonlyArray<InvoiceStub>
@@ -979,6 +989,30 @@ export const useArchiveInvoices = (): ((invoices: readonly InvoiceStub[]) => Pro
     }
     const update = await ktg.mutate<ArchiveInvoicesMutation, ArchiveInvoicesMutationVariables>({
       mutation: ARCHIVE_BATCH,
+      variables: { _in: invoices.map((i) => i.id) },
+      optimisticResponse: (vars) => {
+        return {
+          update_invoice: {
+            affected_rows: invoices.length,
+          },
+        }
+      },
+    })
+    const { errors } = update
+    if (errors && errors.length) {
+      throw errors
+    }
+  }
+}
+
+export const useDeleteInvoices = (): ((invoices: readonly InvoiceStub[]) => Promise<void>) => {
+  const { ktg, kooptian } = useAuth()
+  return async (invoices) => {
+    if (!ktg || !kooptian) {
+      throw new Error("Kooptian was not logged in but somehow able to try to archive invoices")
+    }
+    const update = await ktg.mutate<DeleteInvoicesMutation, DeleteInvoicesMutationVariables>({
+      mutation: DELETE_BATCH,
       variables: { _in: invoices.map((i) => i.id) },
       optimisticResponse: (vars) => {
         return {

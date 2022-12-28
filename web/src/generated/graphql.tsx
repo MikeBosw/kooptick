@@ -1,6 +1,5 @@
-import * as Apollo from "@apollo/client"
 import { gql } from "@apollo/client"
-
+import * as Apollo from "@apollo/client"
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -23942,6 +23941,18 @@ export type ArchiveInvoicesMutation = {
   } | null
 }
 
+export type DeleteInvoicesMutationVariables = Exact<{
+  _in: ReadonlyArray<Scalars["uuid"]> | Scalars["uuid"]
+}>
+
+export type DeleteInvoicesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly update_invoice?: {
+    readonly __typename?: "invoice_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
 export type InitInvoiceValuationsQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -27479,6 +27490,50 @@ export type ArchiveInvoicesMutationResult = Apollo.MutationResult<ArchiveInvoice
 export type ArchiveInvoicesMutationOptions = Apollo.BaseMutationOptions<
   ArchiveInvoicesMutation,
   ArchiveInvoicesMutationVariables
+>
+export const DeleteInvoicesDocument = gql`
+  mutation DeleteInvoices($_in: [uuid!]!) {
+    update_invoice(where: { id: { _in: $_in } }, _set: { deleted: true }) {
+      affected_rows
+    }
+  }
+`
+export type DeleteInvoicesMutationFn = Apollo.MutationFunction<
+  DeleteInvoicesMutation,
+  DeleteInvoicesMutationVariables
+>
+
+/**
+ * __useDeleteInvoicesMutation__
+ *
+ * To run a mutation, you first call `useDeleteInvoicesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteInvoicesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteInvoicesMutation, { data, loading, error }] = useDeleteInvoicesMutation({
+ *   variables: {
+ *      _in: // value for '_in'
+ *   },
+ * });
+ */
+export function useDeleteInvoicesMutation(
+  baseOptions?: Apollo.MutationHookOptions<DeleteInvoicesMutation, DeleteInvoicesMutationVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<DeleteInvoicesMutation, DeleteInvoicesMutationVariables>(
+    DeleteInvoicesDocument,
+    options
+  )
+}
+export type DeleteInvoicesMutationHookResult = ReturnType<typeof useDeleteInvoicesMutation>
+export type DeleteInvoicesMutationResult = Apollo.MutationResult<DeleteInvoicesMutation>
+export type DeleteInvoicesMutationOptions = Apollo.BaseMutationOptions<
+  DeleteInvoicesMutation,
+  DeleteInvoicesMutationVariables
 >
 export const InitInvoiceValuationsDocument = gql`
   query InitInvoiceValuations($username: String!) {
