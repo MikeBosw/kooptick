@@ -119,10 +119,6 @@ public final class Backoff {
         if (Threads.isInterruption(e)) {
           return Result.of(ThreadFlag.INTERRUPTED);
         }
-        if (e.getCause() instanceof InterruptedException) {
-          Thread.currentThread().interrupt();
-          return Result.of(ThreadFlag.INTERRUPTED);
-        }
         failed();
         if (retriesLeft <= 0) {
           UUID id = UUID.randomUUID();
