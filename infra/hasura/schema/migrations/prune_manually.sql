@@ -65,11 +65,11 @@ WITH to_delete AS (
            INNER JOIN booking_revision br on leads.revision = br.hostfully_lead_revision and
                                              leads.hostfully_id = br.hostfully_lead_id
     ),
-       hostfully_lead_revisions_latest AS (
-         SELECT leads.hostfully_id, max(leads.revision)
-         FROM hostfully_booking_lead_revision leads
-         GROUP BY hostfully_id
-         )
+    hostfully_lead_revisions_latest AS (
+     SELECT leads.hostfully_id, max(leads.revision)
+     FROM hostfully_booking_lead_revision leads
+     GROUP BY hostfully_id
+    )
   SELECT hostfully_id, revision
   FROM hostfully_booking_lead_revision
   WHERE (hostfully_id, revision) NOT IN (
