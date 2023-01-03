@@ -899,7 +899,6 @@
           - most_recent_terminated
           - past_failures
           - vendor
-          - vendor_key
           - version
         filter:
           kooptian:
