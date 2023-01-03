@@ -78,6 +78,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   } = useInvoiceLazy(invoiceStub.id)
   const [clearUpdatingSoon, setClearUpdatingSoon] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
+  const [didShowFailureMessage, setDidShowFailureMessage] = useState(false)
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
   const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string | ReactElement>>([])
   const { data: kubscription } = useKubscription()
@@ -149,8 +150,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   let showConfirm = false
   let appropriatePromptTitle: string | undefined
   let appropriatePromptContent: ReadonlyArray<string | ReactElement> | undefined
+  const isFailurePrompt = status?.name === "failed"
   let icon: JSX.Element
-  if (!email || !status) {
+  if (!email || !status || didShowFailureMessage) {
     caption = "Email"
     icon = <Send />
     if (invoiceEmailsRequested === 0) {
@@ -241,6 +243,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       setEmailPromptTitle(appropriatePromptTitle)
       setEmailPromptText(appropriatePromptContent)
       setShowEmailPrompt(true)
+      if (isFailurePrompt) {
+        setDidShowFailureMessage(true)
+      }
     } else {
       onConfirmEmail(e)
     }
