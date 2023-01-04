@@ -195,7 +195,7 @@ class JooptickImpExecutorTest {
     scheduler = createScheduler(stepper);
 
     @SuppressWarnings("unchecked")
-    ArgumentCaptor<Alert<Kooptian>> alertCaptor = ArgumentCaptor.forClass(Alert.class);
+    ArgumentCaptor<Alert> alertCaptor = ArgumentCaptor.forClass(Alert.class);
 
     scheduler.start();
     kickOffWork(impAttempt);

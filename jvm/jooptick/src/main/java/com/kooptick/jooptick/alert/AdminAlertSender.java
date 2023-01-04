@@ -21,6 +21,7 @@ import com.loopathena.scaffold.common.thread.Backoffs;
 import com.loopathena.scaffold.common.thread.RateLimits;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.entity.User;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,13 +33,13 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class AdminAlertSender implements AlertSender<Kooptian> {
+public final class AdminAlertSender implements AlertSender {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;
   private final Backoff backoff;
   private final AtomicBoolean init = new AtomicBoolean();
-  private final BlockingDeque<Alert<Kooptian>> alerts = new LinkedBlockingDeque<>(1000);
+  private final BlockingDeque<Alert> alerts = new LinkedBlockingDeque<>(1000);
   private final ExecutorService executor;
   private final App app;
 
@@ -69,7 +70,7 @@ public final class AdminAlertSender implements AlertSender<Kooptian> {
     checkState(init.get(), "must call init first");
     logger.atInfo().log("alert loop starting");
     while (!Thread.currentThread().isInterrupted()) {
-      Alert<Kooptian> alert;
+      Alert alert;
       try {
         alert = alerts.takeLast();
         backoff
@@ -94,7 +95,13 @@ public final class AdminAlertSender implements AlertSender<Kooptian> {
                           .worthMentioningEvenIfBenign(true) // anything backend needs mentioning
                           .build();
                   if (alert.victim().isPresent()) {
-                    ktdb.of(alert.victim().get()).upsertEvent(event);
+                    User user = alert.victim().get();
+                    if (user instanceof Kooptian kooptian) {
+                      ktdb.of(kooptian).upsertEvent(event);
+                    } else {
+                      logger.atSevere().log("quite weirdly, a non-Kooptian user object: %s", user);
+                      ktdb.upsertEvent(event);
+                    }
                   } else {
                     ktdb.upsertEvent(event);
                   }
@@ -108,7 +115,7 @@ public final class AdminAlertSender implements AlertSender<Kooptian> {
   }
 
   @Override
-  public void send(Alert<Kooptian> alert) {
+  public void send(Alert alert) {
     if (!init.get()) {
       logger.atSevere().log("must first call init, not sending alert %s", alert);
       return;

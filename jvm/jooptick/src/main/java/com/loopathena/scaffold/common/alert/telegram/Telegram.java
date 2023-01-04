@@ -148,7 +148,7 @@ public final class Telegram {
   }
 
   /** Sends the message. Throws an alert if something goes wrong. */
-  public void send(Alert<?> alert) throws InterruptedException {
+  public void send(Alert alert) throws InterruptedException {
     send(alert.key().value(), alert.toString());
   }
 
