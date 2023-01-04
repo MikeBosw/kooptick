@@ -1,0 +1,104 @@
+package com.loopathena.scaffold.common.email;
+
+import static com.google.common.flogger.FluentLogger.forEnclosingClass;
+
+import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableList;
+import com.google.common.flogger.FluentLogger;
+import com.loopathena.scaffold.common.process.Shutdown;
+import com.loopathena.scaffold.common.thread.Threads;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import javax.inject.Singleton;
+import javax.mail.Flags;
+import javax.mail.Message;
+import javax.mail.MessagingException;
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
+
+@Singleton
+public final class EmailMonitor {
+  private static final FluentLogger logger = forEnclosingClass();
+  private final EmailSender emailSender;
+  private final EmailConfig emailConfig;
+  private final ScheduledExecutorService testEmailExecutor;
+
+  public EmailMonitor(EmailSender emailSender, EmailConfig emailConfig, Shutdown shutdown) {
+    this.emailSender = emailSender;
+    this.emailConfig = emailConfig;
+    testEmailExecutor = Threads.newSingleThreadScheduledExecutor("email-test-loop", shutdown);
+  }
+
+  public void start() {
+    testEmailExecutor.scheduleWithFixedDelay(this::runEmailTestNoThrow, 1, 15, TimeUnit.MINUTES);
+  }
+
+  private void runEmailTestNoThrow() {
+    try {
+      this.runEmailTest();
+    } catch (Exception e) {
+      if (Threads.isInterruption(e)) {
+        Thread.currentThread().interrupt();
+        testEmailExecutor.shutdownNow();
+      } else {
+        logger.atSevere().withCause(e).log("failed to run email service test");
+      }
+    }
+  }
+
+  private void runEmailTest() {
+    InternetAddress actor;
+    try {
+      actor = new InternetAddress(emailConfig.username());
+    } catch (AddressException e) {
+      announceError("Invalid email config. Username not an email address.", emailConfig.toString());
+      return;
+    }
+    try {
+      Email email =
+          EmailBuilder.builder()
+              .from(actor)
+              .to(ImmutableList.of(actor))
+              .cc(ImmutableList.of())
+              .bcc(ImmutableList.of())
+              .subject("Test")
+              .body("Verifying that programmatic email works")
+              .replyTo(actor)
+              .build();
+      emailSender.send(email);
+      ImmutableList<Message> messages = emailSender.listEmails();
+      for (Message message : messages) {
+        if (!matches(message, email)) {
+          continue;
+        }
+        message.setFlag(Flags.Flag.DELETED, true);
+      }
+    } catch (RuntimeException | MessagingException e) {
+      if (Threads.isInterruption(e)) {
+        return;
+      }
+      announceError(
+          "Cannot confirm that emails work.",
+          "Error message: %s\n\nStack:\n%s",
+          e.getMessage(),
+          Throwables.getStackTraceAsString(e));
+    }
+  }
+
+  private void announceError(String topic, String detailFmt, Object... detailArgs) {
+    throw new UnsupportedOperationException("TODO");
+  }
+
+  private boolean matches(Message message, Email email) throws MessagingException {
+    if (!message.getSubject().equals(email.subject())) {
+      return false;
+    }
+    if (!ImmutableList.copyOf(message.getFrom()).equals(ImmutableList.of(email.from()))) {
+      return false;
+    }
+    if (!ImmutableList.copyOf(message.getAllRecipients()).equals(email.to())) {
+      return false;
+    }
+    return true;
+  }
+}

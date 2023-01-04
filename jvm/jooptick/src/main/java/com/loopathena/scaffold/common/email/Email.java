@@ -30,8 +30,8 @@ public record Email(
       Optional<Attachment> attachment)
       throws AddressException {
     this(
-        toInternetAddresses(ImmutableList.of(from)).stream().findFirst().orElseThrow(),
-        toInternetAddresses(ImmutableList.of(replyTo)).stream().findFirst().orElseThrow(),
+        new InternetAddress(from),
+        new InternetAddress(replyTo),
         toInternetAddresses(to),
         toInternetAddresses(cc),
         toInternetAddresses(bcc),
