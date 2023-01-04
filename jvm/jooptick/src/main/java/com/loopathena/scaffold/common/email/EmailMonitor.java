@@ -5,10 +5,13 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
+import com.loopathena.scaffold.common.alert.AlertSender;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.mail.Flags;
 import javax.mail.Message;
@@ -22,11 +25,15 @@ public final class EmailMonitor {
   private final EmailSender emailSender;
   private final EmailConfig emailConfig;
   private final ScheduledExecutorService testEmailExecutor;
+  private final AlertSender alerter;
 
-  public EmailMonitor(EmailSender emailSender, EmailConfig emailConfig, Shutdown shutdown) {
+  @Inject
+  EmailMonitor(
+      EmailSender emailSender, EmailConfig emailConfig, Shutdown shutdown, AlertSender alerter) {
+    testEmailExecutor = Threads.newSingleThreadScheduledExecutor("email-test-loop", shutdown);
     this.emailSender = emailSender;
     this.emailConfig = emailConfig;
-    testEmailExecutor = Threads.newSingleThreadScheduledExecutor("email-test-loop", shutdown);
+    this.alerter = alerter;
   }
 
   public void start() {
@@ -86,7 +93,12 @@ public final class EmailMonitor {
   }
 
   private void announceError(String topic, String detailFmt, Object... detailArgs) {
-    throw new UnsupportedOperationException("TODO");
+    Alert.builder()
+        .severity(Alert.Severity.ERROR)
+        .affectingSomeone()
+        .about(topic)
+        .saying(detailFmt.formatted(detailArgs))
+        .send(alerter);
   }
 
   private boolean matches(Message message, Email email) throws MessagingException {
