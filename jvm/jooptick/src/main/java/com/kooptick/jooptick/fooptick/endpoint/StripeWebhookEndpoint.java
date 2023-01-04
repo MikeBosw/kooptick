@@ -4,11 +4,11 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonSyntaxException;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.service.stripe.StripeWebhookService;
 import com.loopathena.scaffold.auth.key.Keychain;
 import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.http.server.Endpoint;
 import com.loopathena.scaffold.common.http.server.Verb;
@@ -32,15 +32,12 @@ public final class StripeWebhookEndpoint implements Endpoint {
   private static final FluentLogger logger = forEnclosingClass();
   private final Keychain keychain;
   private final StripeWebhookService stripeWebhookService;
-  private final AdminAlertSender alerts;
+  private final AlertSender alerts;
   private final Env env;
 
   @Inject
   StripeWebhookEndpoint(
-      Keychain keychain,
-      StripeWebhookService stripeWebhookService,
-      AdminAlertSender alerts,
-      Env env) {
+      Keychain keychain, StripeWebhookService stripeWebhookService, AlertSender alerts, Env env) {
     this.keychain = keychain;
     this.stripeWebhookService = stripeWebhookService;
     this.alerts = alerts;

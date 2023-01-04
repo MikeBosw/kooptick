@@ -7,7 +7,6 @@ import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.flogger.FluentLogger;
 import com.google.inject.Injector;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.KooptianBuilder;
@@ -25,6 +24,7 @@ import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.init.Init;
@@ -72,7 +72,7 @@ class StripeHttp {
       WallClock clock,
       HttpClient client,
       Keychain keychain,
-      AdminAlertSender alerts,
+      AlertSender alerts,
       StripeHttpCmdRunner runner) {
     // per Stripe, the rate limit is 100 per second for prod and 25 for dev, except for search API
     // endpoints, which are 20 per second in both environments.

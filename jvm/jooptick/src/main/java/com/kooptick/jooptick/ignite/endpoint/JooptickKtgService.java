@@ -3,11 +3,11 @@ package com.kooptick.jooptick.ignite.endpoint;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.thread.RateLimit;
 import com.loopathena.scaffold.common.thread.RateLimits;
@@ -30,14 +30,14 @@ public final class JooptickKtgService {
 
   private final JooptickIgniteStripe stripe;
   private final Ktdb ktdb;
-  private final AdminAlertSender alerter;
+  private final AlertSender alerter;
   private final RateLimit rateLimitOnNewKooptian;
   private final RateLimit rateLimitOnNewStripeEvent;
   private final RateLimit rateLimitOnSubscriptionChange;
 
   @Inject
   JooptickKtgService(
-      RateLimits limits, JooptickIgniteStripe stripe, Ktdb ktdb, AdminAlertSender alerter) {
+      RateLimits limits, JooptickIgniteStripe stripe, Ktdb ktdb, AlertSender alerter) {
     this.stripe = stripe;
     this.ktdb = ktdb;
     // I have chosen 50 requests per second on a whim, let's see how it holds up

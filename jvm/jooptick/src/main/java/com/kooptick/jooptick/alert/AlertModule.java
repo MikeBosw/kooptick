@@ -1,11 +1,11 @@
 package com.kooptick.jooptick.alert;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.TypeLiteral;
+import com.loopathena.scaffold.common.alert.AlertSender;
 
 public final class AlertModule extends AbstractModule {
   @Override
   protected void configure() {
-    bind(new TypeLiteral<AdminAlertSender>() {}).to(AdminAlertSender.class);
+    bind(AlertSender.class).to(KtdbAlertWriter.class);
   }
 }

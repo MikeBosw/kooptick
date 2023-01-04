@@ -15,13 +15,13 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.common.testing.TestEntities;
 import com.kooptick.jooptick.common.testing.TestIds;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.time.testing.FakeClock;
@@ -54,7 +54,7 @@ class JooptickImpExecutorTest {
       TestEntities.createInProgressImportState(new UUID(0, 0));
   private Ktdb ktdb;
   private FakeClock clock;
-  private AdminAlertSender adminAlerter;
+  private AlertSender alerter;
   private FakeImpStepper stepper;
   private JooptickImpExecutor scheduler;
 
@@ -69,7 +69,7 @@ class JooptickImpExecutorTest {
     ktdb = Mockito.mock(Ktdb.class);
     Ktdb.DbOfKooptian dbOfKooptian = mock(Ktdb.DbOfKooptian.class);
     clock = new FakeClock();
-    adminAlerter = Mockito.mock(AdminAlertSender.class);
+    alerter = Mockito.mock(AlertSender.class);
     when(ktdb.getImpsTerminatedBefore(any())).thenReturn(ImmutableList.of());
     when(ktdb.of(any(Kooptian.class))).thenReturn(dbOfKooptian);
     doAnswer(
@@ -77,7 +77,7 @@ class JooptickImpExecutorTest {
               logger.atSevere().log("alert sent");
               return null;
             })
-        .when(adminAlerter)
+        .when(alerter)
         .send(any());
   }
 
@@ -136,7 +136,7 @@ class JooptickImpExecutorTest {
     return new JooptickImpExecutor(
         ktdb,
         clock,
-        adminAlerter,
+        alerter,
         new ImpStepperMultiVendor(ImmutableSet.of(stepper)),
         Duration.ofMillis(10),
         Duration.ofMillis(10),
@@ -177,7 +177,7 @@ class JooptickImpExecutorTest {
     scheduler.stop();
 
     assertThat(stepper.failures).hasSize(10);
-    verify(adminAlerter, never()).send(any());
+    verify(alerter, never()).send(any());
   }
 
   @SuppressWarnings("BusyWait")
@@ -206,7 +206,7 @@ class JooptickImpExecutorTest {
     scheduler.stop();
 
     assertThat(stepper.preparationCompletions).hasSize(15);
-    verify(adminAlerter, atLeastOnce()).send(alertCaptor.capture());
+    verify(alerter, atLeastOnce()).send(alertCaptor.capture());
     assertThat(alertCaptor.getValue().key()).isEqualTo(createFailureNotificationKey(REQUEST));
   }
 

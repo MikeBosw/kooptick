@@ -8,7 +8,6 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.*;
@@ -16,6 +15,7 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.imp.ImpStepper;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.MichaelException;
@@ -35,14 +35,14 @@ public final class HostfullyImpStepper implements ImpStepper {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final HostfullyClient hostfully;
   private final HostfullyBlobNormalizer normalizer;
-  private final AdminAlertSender adminNotifier;
+  private final AlertSender adminNotifier;
   private final TimeZoneService timeZoneService;
 
   @Inject
   HostfullyImpStepper(
       HostfullyClient hostfully,
       HostfullyBlobNormalizer normalizer,
-      AdminAlertSender adminAlerter,
+      AlertSender adminAlerter,
       TimeZoneService timeZoneService) {
     this.hostfully = hostfully;
     this.normalizer = normalizer;

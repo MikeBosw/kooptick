@@ -6,7 +6,6 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -14,6 +13,7 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTask.VendorFetchHint;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.error.ClientException;
@@ -49,7 +49,7 @@ public final class JooptickImpExecutor {
 
   private final Ktdb db;
   private final WallClock clock;
-  private final AdminAlertSender adminAlerter;
+  private final AlertSender alerter;
   private final ImpStepperMultiVendor stepper;
   private final BlockingQueue<ImpEvent> events;
   private final IrreversibleCondition markedCompleteInDb;
@@ -69,11 +69,11 @@ public final class JooptickImpExecutor {
 
   @Inject
   JooptickImpExecutor(
-      Ktdb db, WallClock clock, AdminAlertSender adminAlerter, ImpStepperMultiVendor stepper) {
+      Ktdb db, WallClock clock, AlertSender alerter, ImpStepperMultiVendor stepper) {
     this(
         db,
         clock,
-        adminAlerter,
+        alerter,
         stepper,
         Duration.ofSeconds(5),
         Duration.ofSeconds(5),
@@ -84,14 +84,14 @@ public final class JooptickImpExecutor {
   JooptickImpExecutor(
       Ktdb db,
       WallClock clock,
-      AdminAlertSender adminAlerter,
+      AlertSender alerter,
       ImpStepperMultiVendor stepper,
       Duration delayAfterFailure,
       Duration delayBeforeExit,
       int maxCumulativeFailures) {
     this.db = db;
     this.clock = clock;
-    this.adminAlerter = adminAlerter;
+    this.alerter = alerter;
     this.stepper = stepper;
     this.delayAfterFailure = delayAfterFailure;
     this.delayBeforeExit = delayBeforeExit;
@@ -307,7 +307,7 @@ public final class JooptickImpExecutor {
             .saying(
                 "error msg: %s, stack trace: %s"
                     .formatted(e.getMessage(), Throwables.getStackTraceAsString(e)))
-            .send(adminAlerter);
+            .send(alerter);
       }
     }
     logger.atInfo().log("event handling loop is exiting");
@@ -407,7 +407,7 @@ Stack trace:
                             tasklet.id(),
                             request.toString(),
                             Throwables.getStackTraceAsString(e)))
-                .send(adminAlerter);
+                .send(alerter);
             events.add(new MaxFailuresReached(tasklet, e));
             break;
           }
@@ -443,7 +443,7 @@ Stack trace:
             .affecting(kooptian)
             .about("imp state updated from higher version to lower version! %s".formatted(kooptian))
             .saying("persisted=%s, local=%s".formatted(this.persistedState, currentState))
-            .send(adminAlerter);
+            .send(alerter);
         logger.atSevere().log("local state was updated from higher version to lower version!");
       }
       return;

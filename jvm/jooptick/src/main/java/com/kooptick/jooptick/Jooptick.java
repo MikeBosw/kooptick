@@ -5,7 +5,7 @@
  */
 package com.kooptick.jooptick;
 
-import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.KtdbAlertWriterInit;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
 import com.kooptick.jooptick.imp.JooptickImpBot;
@@ -21,7 +21,7 @@ import javax.inject.Singleton;
 public final class Jooptick extends ServerMain {
   private final JooptickImpBot importBot;
   private final JooptickIgniteBot igniteBot;
-  private final AdminAlertSender alerter;
+  private final KtdbAlertWriterInit alerter;
 
   @Inject
   Jooptick(
@@ -30,7 +30,7 @@ public final class Jooptick extends ServerMain {
       Shutdown shutdown,
       JooptickImpBot importBot,
       JooptickIgniteBot igniteBot,
-      AdminAlertSender alerter) {
+      KtdbAlertWriterInit alerter) {
     super(server, startup, shutdown);
     this.importBot = importBot;
     this.igniteBot = igniteBot;

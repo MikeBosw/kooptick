@@ -14,7 +14,6 @@ import com.google.common.collect.Ordering;
 import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonParser;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -23,6 +22,7 @@ import com.kooptick.jooptick.entity.StreetAddress;
 import com.kooptick.jooptick.entity.hostfully.*;
 import com.kooptick.jooptick.entity.imp.ImpSpec;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.json.Json;
@@ -53,10 +53,10 @@ final class HostfullyBlobNormalizer {
           "BLOCKED");
 
   private final Ktdb db;
-  private final AdminAlertSender adminAlerter;
+  private final AlertSender adminAlerter;
 
   @Inject
-  HostfullyBlobNormalizer(Ktdb ktdb, AdminAlertSender adminAlerter) {
+  HostfullyBlobNormalizer(Ktdb ktdb, AlertSender adminAlerter) {
     this.db = ktdb;
     this.adminAlerter = adminAlerter;
   }

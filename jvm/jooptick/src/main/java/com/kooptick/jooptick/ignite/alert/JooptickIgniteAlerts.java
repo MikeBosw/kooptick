@@ -1,7 +1,7 @@
 package com.kooptick.jooptick.ignite.alert;
 
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.alert.Event;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
@@ -12,7 +12,7 @@ import javax.inject.Singleton;
 @Singleton
 public final class JooptickIgniteAlerts {
   private final StateMachineLoop<Event.Ref> loop;
-  private final AdminAlertSender alerts;
+  private final AlertSender alerts;
   private final WallClock clock;
 
   @Inject
@@ -20,7 +20,7 @@ public final class JooptickIgniteAlerts {
       Startup startup,
       StateMachineLoop.Factory loops,
       AlertStateMachine machine,
-      AdminAlertSender alerts,
+      AlertSender alerts,
       WallClock clock) {
     this.clock = clock;
     startup.postscript("let admin know of app start", this::onStarted);

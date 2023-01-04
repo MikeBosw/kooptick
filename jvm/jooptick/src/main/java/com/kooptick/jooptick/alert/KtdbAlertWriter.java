@@ -32,8 +32,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+/**
+ * Writes alerts to the database as entries in the event table. There is an AlertStateMachine
+ * running inside ignite that polls the events table and handles actual transmission of the alerts.
+ */
 @Singleton
-public final class AdminAlertSender implements AlertSender {
+final class KtdbAlertWriter implements AlertSender {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;
@@ -44,7 +48,7 @@ public final class AdminAlertSender implements AlertSender {
   private final App app;
 
   @Inject
-  public AdminAlertSender(
+  public KtdbAlertWriter(
       Backoffs backoffs,
       Shutdown shutdown,
       RateLimits limits,
@@ -129,8 +133,8 @@ public final class AdminAlertSender implements AlertSender {
   }
 
   public static void main(String[] args) {
-    AdminAlertSender alerter =
-        Modules.injector(Env.DEV, App.CLI_TOOL).getInstance(AdminAlertSender.class);
+    KtdbAlertWriter alerter =
+        Modules.injector(Env.DEV, App.CLI_TOOL).getInstance(KtdbAlertWriter.class);
 
     alerter.init();
 

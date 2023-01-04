@@ -1,7 +1,7 @@
 package com.kooptick.jooptick;
 
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
+import com.kooptick.jooptick.alert.KtdbAlertWriterInit;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.loopathena.scaffold.auth.key.Keychain;
 import com.loopathena.scaffold.common.App;
@@ -36,7 +36,7 @@ import javax.inject.Inject;
 public final class Fooptick extends ServerMain {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Keychain keychain;
-  private final AdminAlertSender alerter;
+  private final KtdbAlertWriterInit alerter;
 
   @Inject
   Fooptick(
@@ -44,7 +44,7 @@ public final class Fooptick extends ServerMain {
       Startup startup,
       Shutdown shutdown,
       Keychain keychain,
-      AdminAlertSender alerter) {
+      KtdbAlertWriterInit alerter) {
     super(server, startup, shutdown);
     this.keychain = keychain;
     this.alerter = alerter;

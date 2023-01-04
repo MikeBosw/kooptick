@@ -5,11 +5,11 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.text.Text;
@@ -37,15 +37,11 @@ class StripeCustomerStateMachine implements StateMachine<Kooptian> {
   private final Map<Kooptian, StripeState> stateByKooptian;
   private final ExecutorService stripeHttpExecutor;
   private final StripeHttpApi stripe;
-  private final AdminAlertSender alerts;
+  private final AlertSender alerts;
 
   @Inject
   StripeCustomerStateMachine(
-      Ktdb ktdb,
-      WallClock clock,
-      StripeHttpApi stripe,
-      com.kooptick.jooptick.alert.AdminAlertSender alerts,
-      Shutdown shutdown) {
+      Ktdb ktdb, WallClock clock, StripeHttpApi stripe, AlertSender alerts, Shutdown shutdown) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.stripe = stripe;

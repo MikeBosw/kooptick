@@ -10,13 +10,13 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
-import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
@@ -55,7 +55,7 @@ final class StripeEventEtlLoop {
   private final ScheduledExecutorService nanny;
   private final WallClock clock;
   private final RateLimit alertLimit;
-  private final AdminAlertSender alerts;
+  private final AlertSender alerts;
   private final Ktdb ktdb;
   private final StripeHttpApi stripe;
   private final Env env;
@@ -66,7 +66,7 @@ final class StripeEventEtlLoop {
       EventBus bus,
       Shutdown shutdown,
       WallClock clock,
-      AdminAlertSender alerts,
+      AlertSender alerts,
       Ktdb ktdb,
       StripeHttpApi stripe,
       Env env) {
