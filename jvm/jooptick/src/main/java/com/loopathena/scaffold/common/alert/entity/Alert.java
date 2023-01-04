@@ -1,5 +1,6 @@
 package com.loopathena.scaffold.common.alert.entity;
 
+import com.loopathena.scaffold.common.alert.AlertSender;
 import java.util.Arrays;
 import java.util.Optional;
 
