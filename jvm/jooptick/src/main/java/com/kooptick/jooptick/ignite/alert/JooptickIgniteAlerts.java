@@ -1,7 +1,6 @@
 package com.kooptick.jooptick.ignite.alert;
 
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.alert.Event;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Startup;
@@ -34,7 +33,7 @@ public final class JooptickIgniteAlerts {
   }
 
   private void onStarted() {
-    Alerts.builder()
+    Alert.builder()
         .severity(Alert.Severity.BENIGN)
         .affectingSomeone()
         .about("started up at %s".formatted(clock.rightNow().toEpochMilli()))

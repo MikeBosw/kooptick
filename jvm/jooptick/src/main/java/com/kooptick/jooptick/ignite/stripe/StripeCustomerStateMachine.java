@@ -6,7 +6,6 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
@@ -123,7 +122,7 @@ but did not apparently succeed; will retry""",
             }
             StripeCustomer stored = ktdb.of(ref).setStripeCustomerIfAbsent(customer);
             if (!stored.equals(customer)) {
-              Alerts.builder()
+              Alert.builder()
                   .severity(Alert.Severity.ERROR)
                   .affecting(ref)
                   .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)

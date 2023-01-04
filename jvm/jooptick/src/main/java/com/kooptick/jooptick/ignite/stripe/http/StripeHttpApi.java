@@ -8,7 +8,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeSignUp;
@@ -105,7 +104,7 @@ public final class StripeHttpApi {
   private Optional<StripeCustomer> getCustomer(Kooptian kooptian) {
     CustomerSearchResult customers = http.searchCustomer(kooptian);
     if (customers.getData().size() > 1) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about(StripeAlerts.DUPLICATE_STRIPE_CUSTOMERS)
@@ -139,7 +138,7 @@ public final class StripeHttpApi {
       return subscriptions.stream().min(Comparator.comparing(Subscription::getId));
     }
     if (actives.size() > 1) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about(StripeAlerts.DUPLICATE_SUBSCRIPTIONS)
@@ -232,7 +231,7 @@ public final class StripeHttpApi {
               }
               logger.atInfo().log("have Stripe price for %s Plan: %s", tier, priceInStripe.getId());
               if (!StripeEntities.from(priceInStripe).equals(price)) {
-                Alerts.builder()
+                Alert.builder()
                     .severity(Alert.Severity.ERROR)
                     .affectingSomeone()
                     .about(StripeAlerts.OUT_OF_SYNC_SUBSCRIPTION_DEFINITION)

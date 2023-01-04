@@ -134,7 +134,7 @@ public final class AdminAlertSender implements AlertSender {
 
     alerter.init();
 
-    Alerts.builder()
+    Alert.builder()
         .severity(Alert.Severity.ERROR)
         .affectingSomeone()
         .about(AlertKey.of("something"))

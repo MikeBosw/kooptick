@@ -9,7 +9,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.*;
@@ -241,7 +240,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   ImpStateTransformer initTimeZone(ImpTask task, HostfullyProperty property) {
     var timeZoneId = getTimeZoneId(property);
     if (timeZoneId.isEmpty()) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affecting(task.request().kooptian())
           .about(

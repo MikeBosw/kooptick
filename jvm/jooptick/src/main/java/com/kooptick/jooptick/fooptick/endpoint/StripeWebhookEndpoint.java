@@ -5,7 +5,6 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonSyntaxException;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.service.stripe.StripeWebhookService;
 import com.loopathena.scaffold.auth.key.Keychain;
@@ -49,7 +48,7 @@ public final class StripeWebhookEndpoint implements Endpoint {
     try {
       keychain.getKey(KeyUsage.STRIPE_WEBHOOK);
     } catch (Keychain.NoSuchKeyException e) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affectingSomeone()
           .about("missing %s key".formatted(KeyUsage.STRIPE_WEBHOOK))
@@ -101,7 +100,7 @@ public final class StripeWebhookEndpoint implements Endpoint {
       // Deserialization failed, probably due to an API version mismatch.
       // Refer to the Javadoc documentation on `EventDataObjectDeserializer` for
       // instructions on how to handle this case, or return an error here.
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affectingSomeone()
           .about("unable to parse Stripe webhook event")
@@ -112,7 +111,7 @@ public final class StripeWebhookEndpoint implements Endpoint {
     }
     // dev is unstable, they do weird stuff, including sending events with *old* API versions
     if (parsed.serializationError() && env != Env.DEV) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.WARNING)
           .affectingSomeone()
           .about("Jooptick may have out-of-date Stripe dependency (but was able to parse event)")

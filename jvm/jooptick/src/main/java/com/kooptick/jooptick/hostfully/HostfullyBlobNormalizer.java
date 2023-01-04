@@ -15,7 +15,6 @@ import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Booking;
 import com.kooptick.jooptick.entity.Client;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -139,7 +138,7 @@ final class HostfullyBlobNormalizer {
                   .map(HostfullyProperty::toString)
                   .collect(joining(", "));
       String details = missing == null ? "" : (" Missing the following: " + missing);
-      Alerts.builder()
+      Alert.builder()
           .severity(severity)
           .affecting(request.kooptian())
           .about(AlertKey.of(key, request.kooptian()))
@@ -185,7 +184,7 @@ final class HostfullyBlobNormalizer {
                         leadOrderByBooking.get(bookings.get(i + 1)).lead().id()))
             .collect(toImmutableList());
     if (!overlaps.isEmpty()) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about("%s has one or more overlapping booking(s)".formatted(kooptian))

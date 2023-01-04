@@ -4,7 +4,6 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeEventFromDb;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
@@ -90,7 +89,7 @@ public final class JooptickKtgService {
       return;
     }
     stripe.onKooptianCreated(kooptian.get());
-    Alerts.builder()
+    Alert.builder()
         .severity(Alert.Severity.BENIGN)
         .affecting(kooptian.get())
         .about("New sign-up.")

@@ -11,7 +11,6 @@ import com.google.common.collect.Maps;
 import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
@@ -114,7 +113,7 @@ final class StripeEventEtlLoop {
           if (Threads.isInterruption(e)) {
             break;
           }
-          Alerts.builder()
+          Alert.builder()
               .severity(Alert.Severity.ERROR)
               .affecting(event.kooptian())
               .about("failed to incorporate Stripe subscription update")
@@ -193,7 +192,7 @@ final class StripeEventEtlLoop {
               .etlStatus(StripeEtlStatus.ERROR)
               .etlComment(Optional.of(comment))
               .build());
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affectingMaybe(kooptian)
           .about(comment)
@@ -237,7 +236,7 @@ final class StripeEventEtlLoop {
             .map(i -> i.getPrice().getId())
             .collect(toImmutableSet());
     if (activePrices.size() > 1) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about("multiple active Stripe subscriptions for %s!".formatted(kooptian))
@@ -289,7 +288,7 @@ final class StripeEventEtlLoop {
       ktdb.of(kooptian).activateSubscription(KubscriptionTier.STARTER, item.getId());
     }
     if (tiers.size() != activePrices.size()) {
-      Alerts.builder()
+      Alert.builder()
           .severity(Alert.Severity.ERROR)
           .affecting(kooptian)
           .about("Kooptian has >= 1 Stripe subscriptions that do not correspond to a known tier")
@@ -318,7 +317,7 @@ final class StripeEventEtlLoop {
   private void alertIfTooMuchWork() {
     if (noticed.size() > 10000) {
       if (alertLimit.tryAcquire()) {
-        Alerts.builder()
+        Alert.builder()
             .severity(Alert.Severity.ERROR)
             .affectingSomeone()
             .about("troubling number of unique incoming Stripe events")

@@ -7,7 +7,6 @@ import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.alert.AdminAlertSender;
-import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
@@ -297,8 +296,8 @@ public final class JooptickImpExecutor {
         }
       } catch (Exception e) {
         Optional.ofNullable(kooptian.get())
-            .map(k -> Alerts.builder().severity(Alert.Severity.ERROR).affecting(k))
-            .orElse(Alerts.builder().severity(Alert.Severity.ERROR).affectingSomeone())
+            .map(k -> Alert.builder().severity(Alert.Severity.ERROR).affecting(k))
+            .orElse(Alert.builder().severity(Alert.Severity.ERROR).affectingSomeone())
             .about(
                 "error when running import for %s"
                     .formatted(
@@ -392,7 +391,7 @@ public final class JooptickImpExecutor {
           int failures = this.failures.incrementAndGet();
           if (failures >= maxCumulativeFailures || e instanceof ReadableException) {
             ImpSpec request = currentState.get().request();
-            Alerts.builder()
+            Alert.builder()
                 .severity(Alert.Severity.ERROR)
                 .affecting(request.kooptian())
                 .about(createFailureNotificationKey(request))
@@ -439,7 +438,7 @@ Stack trace:
     if (persisted != null && persisted.version() >= current.version()) {
       if (persisted.version() > current.version()) {
         // we persisted a state that got... reverted?
-        Alerts.builder()
+        Alert.builder()
             .severity(Alert.Severity.ERROR)
             .affecting(kooptian)
             .about("imp state updated from higher version to lower version! %s".formatted(kooptian))
