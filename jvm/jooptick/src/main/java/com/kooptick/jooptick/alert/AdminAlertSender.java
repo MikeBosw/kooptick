@@ -11,6 +11,7 @@ import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
 import com.loopathena.scaffold.common.json.Json;
@@ -31,8 +32,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
-public final class AdminAlertSender
-    implements com.loopathena.scaffold.common.alert.admin.AdminAlertSender<Kooptian> {
+public final class AdminAlertSender implements AlertSender<Kooptian> {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final Ktdb ktdb;
   private final WallClock clock;

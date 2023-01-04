@@ -7,6 +7,7 @@ import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
+import com.kooptick.jooptick.alert.AdminAlertSender;
 import com.kooptick.jooptick.alert.Alerts;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
@@ -19,7 +20,6 @@ import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbEntities;
-import com.loopathena.scaffold.common.alert.admin.AdminAlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -51,12 +51,16 @@ public final class StripeHttpApi {
       new AtomicReference<>(Optional.empty());
   private final AtomicReference<Optional<String>> priceIdPro =
       new AtomicReference<>(Optional.empty());
-  private final AdminAlertSender<Kooptian> alerts;
+  private final AdminAlertSender alerts;
   private final Ktdb ktdb;
   private final WallClock clock;
 
   @Inject
-  StripeHttpApi(StripeHttp http, AdminAlertSender<Kooptian> alerts, Ktdb ktdb, WallClock clock) {
+  StripeHttpApi(
+      StripeHttp http,
+      com.kooptick.jooptick.alert.AdminAlertSender alerts,
+      Ktdb ktdb,
+      WallClock clock) {
     this.http = http;
     this.alerts = alerts;
     this.ktdb = ktdb;
