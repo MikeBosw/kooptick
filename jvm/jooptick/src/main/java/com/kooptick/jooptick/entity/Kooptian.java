@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.entity;
 
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
+import com.loopathena.scaffold.entity.User;
 import io.soabase.recordbuilder.core.RecordBuilder;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,7 +16,7 @@ public record Kooptian(
     Optional<String> usernameOfClonee,
     boolean enabled,
     Optional<StripeCustomer> stripeCustomer)
-    implements HasId<UUID>, KooptianOrNot {
+    implements HasId<UUID>, KooptianOrNot, User {
 
   @SuppressWarnings("BooleanParameter")
   @JdbiConstructor

@@ -9,6 +9,7 @@ import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.email.InvoiceEmail;
 import com.kooptick.jooptick.entity.email.InvoiceEmailKooptianHistory;
 import com.kooptick.jooptick.ktdb.Ktdb;
+import com.loopathena.scaffold.common.email.EmailMonitor;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -30,15 +31,21 @@ public final class JooptickIgniteEmail {
   private final Ktdb ktdb;
   private final WallClock clock;
   private final Shutdown shutdown;
+  private final EmailMonitor monitor;
   private volatile boolean initialized;
 
   @Inject
   JooptickIgniteEmail(
-      InvoiceEmailStateMachine stateMachine, Ktdb ktdb, WallClock clock, Shutdown shutdown) {
+      InvoiceEmailStateMachine stateMachine,
+      Ktdb ktdb,
+      WallClock clock,
+      Shutdown shutdown,
+      EmailMonitor monitor) {
     this.stateMachine = stateMachine;
     this.ktdb = ktdb;
     this.clock = clock;
     this.shutdown = shutdown;
+    this.monitor = monitor;
     mutator = Threads.newSingleThreadScheduledExecutor("email-ignite-loop", shutdown);
     requestPollExecutor = Threads.newSingleThreadScheduledExecutor("email-request-poll", shutdown);
     inNeedOfAttention = new LinkedBlockingDeque<>(20000);
@@ -48,6 +55,7 @@ public final class JooptickIgniteEmail {
     init();
     mutator.submit(this::runEmailServiceForever);
     requestPollExecutor.scheduleWithFixedDelay(this::pollForEmailRequests, 10, 5, TimeUnit.SECONDS);
+    monitor.start();
     logger.atInfo().log("started email service");
   }
 

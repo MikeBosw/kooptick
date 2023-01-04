@@ -42,8 +42,7 @@ final class InvoiceEmailStateMachine {
       Shutdown shutdown) {
     this.invoiceEmailSender = invoiceEmailSender;
     this.limits = limits;
-    this.ktdb =
-        ktdb;
+    this.ktdb = ktdb;
     this.clock = clock;
     // same as Executors.newCachedThreadPool() except that we bound threads to 16
     emailExecutor =
