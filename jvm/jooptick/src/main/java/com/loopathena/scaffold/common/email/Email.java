@@ -1,12 +1,14 @@
 package com.loopathena.scaffold.common.email;
 
 import com.google.common.collect.ImmutableList;
+import io.soabase.recordbuilder.core.RecordBuilder;
 import java.util.List;
 import java.util.Optional;
 import javax.activation.DataSource;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 
+@RecordBuilder
 public record Email(
     InternetAddress from,
     InternetAddress replyTo,
@@ -38,7 +40,7 @@ public record Email(
         attachment);
   }
 
-  private static ImmutableList<InternetAddress> toInternetAddresses(List<String> addresses)
+  private static ImmutableList<InternetAddress> toInternetAddresses(Iterable<String> addresses)
       throws AddressException {
     ImmutableList.Builder<InternetAddress> addressBuilder = new ImmutableList.Builder<>();
     for (String address : addresses) {
