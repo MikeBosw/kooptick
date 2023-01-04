@@ -40,7 +40,11 @@ public final class JooptickIgniteDbPruning {
   }
 
   private interface PruneCmd {
-    long pruneAndReturnRemaining(Optional<Long> remaining);
+    /**
+     * Prunes some number of rows and returns the total number of rows that need or needed to be
+     * deleted this session. If {@code total} is specified, returns that.
+     */
+    long pruneAndReturnTotal(Optional<Long> total);
   }
 
   private void prune() {
@@ -51,11 +55,11 @@ public final class JooptickIgniteDbPruning {
         ImmutableList.of(this::pruneBookings, this::pruneOrders, this::pruneLeads);
     try {
       for (PruneCmd pruner : prunes) {
-        Long remaining = null;
+        Long total = null;
         while (!Thread.currentThread().isInterrupted()) {
           limit.acquireThrowing();
-          remaining = pruner.pruneAndReturnRemaining(Optional.ofNullable(remaining));
-          if (remaining == 0) {
+          total = pruner.pruneAndReturnTotal(Optional.ofNullable(total));
+          if (total == 0) {
             break;
           }
         }
@@ -69,48 +73,51 @@ public final class JooptickIgniteDbPruning {
     }
   }
 
-  private long pruneBookings(Optional<Long> remaining) {
+  private long pruneBookings(Optional<Long> sessionTotal) {
     Prune p = ktdb.pruner().pruneBookings(1000);
+    long total = sessionTotal.orElse(p.total());
     if (p.pruned() > 0) {
       logger
           .atInfo()
           .per(PruneLogKey.IN_PROGRESS)
           .atMostEvery(1, TimeUnit.SECONDS)
-          .log("pruned %s/%s stale booking versions", p.pruned(), p.total());
+          .log("pruned %s/%s stale booking versions", total - p.remaining(), total);
     } else {
       logger.atInfo().atMostEvery(45, TimeUnit.MINUTES).log("no stale bookings to be pruned");
     }
-    return remaining.orElse(p.remaining());
+    return total;
   }
 
-  private long pruneLeads(Optional<Long> remaining) {
+  private long pruneLeads(Optional<Long> sessionTotal) {
     Prune p = ktdb.pruner().pruneHostfullyBookingLeads(100);
+    long total = sessionTotal.orElse(p.total());
     if (p.pruned() > 0) {
       logger
           .atInfo()
           .per(PruneLogKey.IN_PROGRESS)
           .atMostEvery(1, TimeUnit.SECONDS)
-          .log("pruned %s/%s stale Hostfully leads", p.pruned(), p.total());
+          .log("pruned %s/%s stale Hostfully leads", total - p.remaining(), total);
     } else {
       logger.atInfo().atMostEvery(45, TimeUnit.MINUTES).log(
           "no stale Hostfully leads to be pruned");
     }
-    return remaining.orElse(p.remaining());
+    return total;
   }
 
-  private long pruneOrders(Optional<Long> remaining) {
+  private long pruneOrders(Optional<Long> sessionTotal) {
     Prune p = ktdb.pruner().pruneHostfullyBookingOrders(100);
+    long total = sessionTotal.orElse(p.total());
     if (p.pruned() > 0) {
       logger
           .atInfo()
           .per(PruneLogKey.IN_PROGRESS)
           .atMostEvery(1, TimeUnit.SECONDS)
-          .log("pruned %s/%s stale Hostfully orders", p.pruned(), p.total());
+          .log("pruned %s/%s stale Hostfully orders", total - p.remaining(), total);
     } else {
       logger.atInfo().atMostEvery(45, TimeUnit.MINUTES).log(
           "no stale Hostfully orders to be pruned");
     }
-    return remaining.orElse(p.remaining());
+    return total;
   }
 
   private enum PruneLogKey {

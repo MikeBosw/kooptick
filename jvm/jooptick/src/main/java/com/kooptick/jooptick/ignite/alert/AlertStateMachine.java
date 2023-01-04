@@ -444,7 +444,7 @@ This happened %s %s, starting %s. Unix timestamps: %s
                                           - escape(title.strip()).length()
                                           - escape(prefix.strip()).length()
                                           - escape(history).strip().length(),
-                                      details.length()))))
+                                      details.strip().length()))))
               : "";
       return """
 %s %s
