@@ -26,7 +26,7 @@ public final class JooptickIgniteEmail {
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
   private final BlockingDeque<InvoiceEmailRef> inNeedOfAttention;
-  private final EmailStateMachine stateMachine;
+  private final InvoiceEmailStateMachine stateMachine;
   private final Ktdb ktdb;
   private final WallClock clock;
   private final Shutdown shutdown;
@@ -34,7 +34,7 @@ public final class JooptickIgniteEmail {
 
   @Inject
   JooptickIgniteEmail(
-      EmailStateMachine stateMachine, Ktdb ktdb, WallClock clock, Shutdown shutdown) {
+      InvoiceEmailStateMachine stateMachine, Ktdb ktdb, WallClock clock, Shutdown shutdown) {
     this.stateMachine = stateMachine;
     this.ktdb = ktdb;
     this.clock = clock;

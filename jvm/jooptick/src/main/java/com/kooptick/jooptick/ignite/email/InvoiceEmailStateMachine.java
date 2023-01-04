@@ -24,7 +24,7 @@ import javax.inject.Singleton;
 import javax.mail.internet.AddressException;
 
 @Singleton
-final class EmailStateMachine {
+final class InvoiceEmailStateMachine {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final ConcurrentMap<InvoiceEmailRef, EmailOutcome> outcomeByEmailId;
   private final ExecutorService emailExecutor;
@@ -34,7 +34,7 @@ final class EmailStateMachine {
   private final WallClock clock;
 
   @Inject
-  EmailStateMachine(
+  InvoiceEmailStateMachine(
       InvoiceEmailSender invoiceEmailSender,
       Ktdb ktdb,
       WallClock clock,
@@ -43,9 +43,9 @@ final class EmailStateMachine {
     this.invoiceEmailSender = invoiceEmailSender;
     this.limits = limits;
     this.ktdb =
-        ktdb; // this is the same as Executors.newCachedThreadPool() except that we bound threads to
+        ktdb;
     this.clock = clock;
-    // 16
+    // same as Executors.newCachedThreadPool() except that we bound threads to 16
     emailExecutor =
         new ThreadPoolExecutor(
             0,

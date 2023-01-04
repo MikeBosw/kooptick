@@ -25,10 +25,8 @@ public final class EmailConfigModule extends AbstractModule {
   @Provides
   @Inject
   EmailConfig provideEmailConfig(Env env) {
-    return new EmailConfig(
+    return EmailConfig.gmail(
         Constants.EMAIL_LOCALHOST,
-        Constants.EMAIL_SMTP_HOST,
-        Constants.EMAIL_SMTP_PORT,
         Constants.EMAIL_USERNAME,
         password.orElseGet(() -> getPasswordFromEnv(env)));
   }
