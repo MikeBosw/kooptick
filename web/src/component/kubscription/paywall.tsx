@@ -35,6 +35,7 @@ import { useGoToCheckout } from "./go-to-checkout"
 import { LoadingBar } from "../loading/loading-bar"
 import { useRouter } from "next/router"
 import { useAuth } from "../../lib/auth/auth-context"
+import { useInvoices } from "../../lib/data/invoice-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -157,6 +158,7 @@ const NoDecisionYet: ComponentWithSituation = ({
     error: kubscriptionError,
   } = useKubscription()
   const { data: plans } = useKubscriptionPlans()
+  const { data: invoices } = useInvoices()
   const { loading: loadingRealtyCount, data: realtyCount } = useRealtyCount()
   const router = useRouter()
 
@@ -173,7 +175,6 @@ const NoDecisionYet: ComponentWithSituation = ({
     setPreference(planJustSelected.id)
     setShowTip1(true)
   }, [loadingRealtyCount, showTip1])
-
   useEffect(() => {
     if (loadingRealtyCount) {
       return
@@ -191,8 +192,14 @@ const NoDecisionYet: ComponentWithSituation = ({
     router.asPath !== "/" &&
     router.asPath !== "/dashboard"
 
+  const didEverCreateAnInvoice = !!invoices?.invoices.length
+
   const open =
-    isPaywalledPage && !loadingKubscription && !kubscription?.tier_active && !kubscriptionError
+    isPaywalledPage &&
+    !loadingKubscription &&
+    !kubscription?.tier_active &&
+    !kubscriptionError &&
+    didEverCreateAnInvoice
   const tipPlan = plans === undefined || preference === undefined ? undefined : plans[preference]
   const tipEstimate = computeEstimateCents(tipPlan, realtyCount) / 100
   const estimateStarter = computeEstimateCents(plans && plans["starter"], realtyCount)
