@@ -22,35 +22,14 @@ interface PrunerImpl extends Pruner {
           int pruned =
               h.createUpdate(
                       """
-WITH to_delete AS (
-WITH booking_revisions_in_use AS (
-SELECT br.id, br.revision
-FROM invoice_booking_revision ibr
-     INNER JOIN booking_revision br
-                on br.revision = ibr.booking_revision and br.id = ibr.booking_id
-),
- booking_revisions_latest AS (
-   SELECT br.id, max(br.revision)
-   FROM booking_revision br
-   GROUP BY id
-   )
-SELECT id, revision
-FROM booking_revision
-WHERE (id, revision) NOT IN (
-SELECT *
-FROM booking_revisions_in_use
-)
-AND (id, revision) NOT IN (
-SELECT *
-FROM booking_revisions_latest
-)
-AND revision_ts < (select now() - interval '2 month')
-)
-DELETE
-FROM booking_revision
-WHERE (id, revision) IN (
-  SELECT DISTINCT id, revision
-  FROM to_delete
+-- We want to delete everything that is (1) not in use and (2) not the latest version.
+DELETE FROM booking_revision WHERE (id, revision) IN (
+  SELECT id, revision FROM booking_revision
+  WHERE (id, revision) NOT IN (
+    SELECT booking_id, booking_revision FROM invoice_booking_revision
+  )
+  EXCEPT
+  SELECT id, MAX(revision) FROM booking_revision GROUP BY id
   LIMIT :limit
 );
 """)
@@ -59,31 +38,14 @@ WHERE (id, revision) IN (
           Long remaining =
               h.createQuery(
                       """
-          WITH to_delete AS (
-            WITH booking_revisions_in_use AS (
-              SELECT br.id, br.revision
-              FROM invoice_booking_revision ibr
-                     INNER JOIN booking_revision br
-                                on br.revision = ibr.booking_revision and br.id = ibr.booking_id
-              ),
-                 booking_revisions_latest AS (
-                   SELECT br.id, max(br.revision)
-                   FROM booking_revision br
-                   GROUP BY id
-                   )
-            SELECT id, revision
-            FROM booking_revision
-            WHERE (id, revision) NOT IN (
-              SELECT *
-              FROM booking_revisions_in_use
-              )
-              AND (id, revision) NOT IN (
-              SELECT *
-              FROM booking_revisions_latest
-              )
-            AND revision_ts < (select now() - interval '2 month')
-            )
-          SELECT DISTINCT COUNT(*) FROM to_delete
+SELECT COUNT(*) FROM booking_revision WHERE (id, revision) IN (
+  SELECT id, revision FROM booking_revision
+  WHERE (id, revision) NOT IN (
+    SELECT booking_id, booking_revision FROM invoice_booking_revision
+  )
+  EXCEPT
+  SELECT id, MAX(revision) FROM booking_revision GROUP BY id
+);
           """)
                   .mapTo(Long.class)
                   .findOne()
