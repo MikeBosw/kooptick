@@ -74,7 +74,7 @@ public final class JooptickIgniteDbPruning {
   }
 
   private long pruneBookings(Optional<Long> sessionTotal) {
-    Prune p = ktdb.pruner().pruneBookings(1000);
+    Prune p = ktdb.pruner().pruneBookings(500);
     long total = sessionTotal.orElse(p.total());
     if (p.pruned() > 0) {
       logger
