@@ -11,6 +11,7 @@ import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.mail.Flags;
@@ -26,6 +27,7 @@ public final class EmailMonitor {
   private final EmailConfig emailConfig;
   private final ScheduledExecutorService testEmailExecutor;
   private final AlertSender alerter;
+  private final AtomicReference<Status> lastStatus = new AtomicReference<>(Status.TBD);
 
   @Inject
   EmailMonitor(
@@ -58,7 +60,7 @@ public final class EmailMonitor {
     try {
       actor = new InternetAddress(emailConfig.username());
     } catch (AddressException e) {
-      announceError("Invalid email config. Username not an email address.", emailConfig.toString());
+      handleError("Invalid email config. Username not an email address.", emailConfig.toString());
       return;
     }
     try {
@@ -80,11 +82,12 @@ public final class EmailMonitor {
         }
         message.setFlag(Flags.Flag.DELETED, true);
       }
+      handleSuccess();
     } catch (RuntimeException | MessagingException e) {
       if (Threads.isInterruption(e)) {
         return;
       }
-      announceError(
+      handleError(
           "Cannot confirm that emails work.",
           "Error message: %s\n\nStack:\n%s",
           e.getMessage(),
@@ -92,7 +95,25 @@ public final class EmailMonitor {
     }
   }
 
-  private void announceError(String topic, String detailFmt, Object... detailArgs) {
+  private void handleSuccess() {
+    Status prev = lastStatus.getAndSet(Status.HEALTHY);
+    if (prev == Status.HEALTHY) {
+      return;
+    }
+    Alert.builder()
+        .severity(Alert.Severity.BENIGN)
+        .affectingSomeone()
+        .about("Email service is back online.")
+        .saying("")
+        .send(alerter);
+  }
+
+  private void handleError(String topic, String detailFmt, Object... detailArgs) {
+    Status prev = lastStatus.getAndSet(Status.BROKEN);
+    if (prev == Status.BROKEN) {
+      logger.atSevere().log("email service remains broken but not alerting because already did so");
+      return;
+    }
     Alert.builder()
         .severity(Alert.Severity.ERROR)
         .affectingSomeone()
@@ -112,5 +133,11 @@ public final class EmailMonitor {
       return false;
     }
     return true;
+  }
+
+  private enum Status {
+    TBD,
+    BROKEN,
+    HEALTHY,
   }
 }
