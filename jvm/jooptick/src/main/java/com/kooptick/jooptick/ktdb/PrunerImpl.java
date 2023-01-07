@@ -35,6 +35,28 @@ DELETE FROM booking_revision WHERE (id, revision) IN (
 """)
                   .bind("limit", maxRowsToDelete)
                   .execute();
+          h.createUpdate(
+                  """
+DELETE FROM raw_json_kooptian WHERE raw_json_id IN (
+  SELECT rj.id FROM raw_json as rj
+  LEFT JOIN booking_revision br ON br.named_fees_blob_id = rj.id
+  WHERE br.id IS NULL
+  LIMIT :limit
+);
+""")
+              .bind("limit", maxRowsToDelete)
+              .execute();
+          h.createUpdate(
+                  """
+DELETE FROM raw_json WHERE id IN (
+  SELECT rj.id FROM raw_json as rj
+  LEFT JOIN booking_revision br ON br.named_fees_blob_id = rj.id
+  WHERE br.id IS NULL
+  LIMIT :limit
+);
+""")
+              .bind("limit", maxRowsToDelete)
+              .execute();
           Long remaining =
               h.createQuery(
                       """
