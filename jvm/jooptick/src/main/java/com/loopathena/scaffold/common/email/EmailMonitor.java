@@ -97,7 +97,7 @@ public final class EmailMonitor {
 
   private void handleSuccess() {
     Status prev = lastStatus.getAndSet(Status.HEALTHY);
-    if (prev == Status.HEALTHY) {
+    if (prev == Status.HEALTHY || prev == Status.TBD) {
       return;
     }
     Alert.builder()
