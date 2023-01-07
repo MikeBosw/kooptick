@@ -1201,7 +1201,9 @@ export type Booking = {
   readonly invoice_bookings: ReadonlyArray<InvoiceBooking>
   /** An aggregate relationship */
   readonly invoice_bookings_aggregate: InvoiceBookingAggregate
-  readonly named_fees?: Maybe<Scalars["jsonb"]>
+  /** An object relationship */
+  readonly named_fees_blob?: Maybe<RawJson>
+  readonly named_fees_blob_id?: Maybe<Scalars["String"]>
   readonly realty_id: Scalars["uuid"]
   readonly realty_revision: Scalars["Int"]
   /** An object relationship */
@@ -1245,11 +1247,6 @@ export type BookingInvoiceBookingsAggregateArgs = {
   offset?: InputMaybe<Scalars["Int"]>
   order_by?: InputMaybe<ReadonlyArray<InvoiceBookingOrderBy>>
   where?: InputMaybe<InvoiceBookingBoolExp>
-}
-
-/** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
-export type BookingNamedFeesArgs = {
-  path?: InputMaybe<Scalars["String"]>
 }
 
 /** aggregated selection of "booking" */
@@ -1296,11 +1293,6 @@ export type BookingAggregateOrderBy = {
   readonly variance?: InputMaybe<BookingVarianceOrderBy>
 }
 
-/** append existing jsonb value of filtered columns with new jsonb value */
-export type BookingAppendInput = {
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
-}
-
 /** input type for inserting array relation for remote table "booking" */
 export type BookingArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingInsertInput>
@@ -1342,7 +1334,8 @@ export type BookingBoolExp = {
   readonly hostfully_order_revision?: InputMaybe<IntComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
-  readonly named_fees?: InputMaybe<JsonbComparisonExp>
+  readonly named_fees_blob?: InputMaybe<RawJsonBoolExp>
+  readonly named_fees_blob_id?: InputMaybe<StringComparisonExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly realty_revision?: InputMaybe<IntComparisonExp>
   readonly realty_version?: InputMaybe<RealtyRevisionBoolExp>
@@ -1357,21 +1350,6 @@ export enum BookingConstraint {
   BookingPkey = "booking_pkey",
   /** unique or primary key constraint on columns "hostfully_lead_id", "realty_id" */
   BookingRealtyIdHostfullyLeadIdKey = "booking_realty_id_hostfully_lead_id_key",
-}
-
-/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-export type BookingDeleteAtPathInput = {
-  readonly named_fees?: InputMaybe<ReadonlyArray<Scalars["String"]>>
-}
-
-/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-export type BookingDeleteElemInput = {
-  readonly named_fees?: InputMaybe<Scalars["Int"]>
-}
-
-/** delete key/value pair or string element. key/value pairs are matched based on their key value */
-export type BookingDeleteKeyInput = {
-  readonly named_fees?: InputMaybe<Scalars["String"]>
 }
 
 /** input type for incrementing numeric columns in table "booking" */
@@ -1396,7 +1374,8 @@ export type BookingInsertInput = {
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
+  readonly named_fees_blob?: InputMaybe<RawJsonObjRelInsertInput>
+  readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly realty_version?: InputMaybe<RealtyRevisionObjRelInsertInput>
@@ -1416,6 +1395,7 @@ export type BookingMaxFields = {
   readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly named_fees_blob_id?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1433,6 +1413,7 @@ export type BookingMaxOrderBy = {
   readonly hostfully_order_id?: InputMaybe<OrderBy>
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly named_fees_blob_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1451,6 +1432,7 @@ export type BookingMinFields = {
   readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly named_fees_blob_id?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1468,6 +1450,7 @@ export type BookingMinOrderBy = {
   readonly hostfully_order_id?: InputMaybe<OrderBy>
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly named_fees_blob_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1512,7 +1495,8 @@ export type BookingOrderBy = {
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
-  readonly named_fees?: InputMaybe<OrderBy>
+  readonly named_fees_blob?: InputMaybe<RawJsonOrderBy>
+  readonly named_fees_blob_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly realty_version?: InputMaybe<RealtyRevisionOrderBy>
@@ -1524,11 +1508,6 @@ export type BookingOrderBy = {
 /** primary key columns input for table: booking */
 export type BookingPkColumnsInput = {
   readonly id: Scalars["uuid"]
-}
-
-/** prepend existing jsonb value of filtered columns with new jsonb value */
-export type BookingPrependInput = {
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
 }
 
 /** columns and relationships of "booking_revision" */
@@ -1548,7 +1527,9 @@ export type BookingRevision = {
   readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id: Scalars["uuid"]
-  readonly named_fees?: Maybe<Scalars["jsonb"]>
+  /** An object relationship */
+  readonly named_fees_blob?: Maybe<RawJson>
+  readonly named_fees_blob_id?: Maybe<Scalars["String"]>
   readonly realty_id: Scalars["uuid"]
   readonly realty_revision: Scalars["Int"]
   /** An object relationship */
@@ -1558,11 +1539,6 @@ export type BookingRevision = {
   readonly revision_ts: Scalars["timestamptz"]
   readonly start_ts: Scalars["timestamptz"]
   readonly status?: Maybe<Scalars["String"]>
-}
-
-/** columns and relationships of "booking_revision" */
-export type BookingRevisionNamedFeesArgs = {
-  path?: InputMaybe<Scalars["String"]>
 }
 
 /** aggregated selection of "booking_revision" */
@@ -1609,11 +1585,6 @@ export type BookingRevisionAggregateOrderBy = {
   readonly variance?: InputMaybe<BookingRevisionVarianceOrderBy>
 }
 
-/** append existing jsonb value of filtered columns with new jsonb value */
-export type BookingRevisionAppendInput = {
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
-}
-
 /** input type for inserting array relation for remote table "booking_revision" */
 export type BookingRevisionArrRelInsertInput = {
   readonly data: ReadonlyArray<BookingRevisionInsertInput>
@@ -1656,7 +1627,8 @@ export type BookingRevisionBoolExp = {
   readonly hostfully_order_id?: InputMaybe<UuidComparisonExp>
   readonly hostfully_order_revision?: InputMaybe<IntComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
-  readonly named_fees?: InputMaybe<JsonbComparisonExp>
+  readonly named_fees_blob?: InputMaybe<RawJsonBoolExp>
+  readonly named_fees_blob_id?: InputMaybe<StringComparisonExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly realty_revision?: InputMaybe<IntComparisonExp>
   readonly realty_version?: InputMaybe<RealtyRevisionBoolExp>
@@ -1671,21 +1643,6 @@ export type BookingRevisionBoolExp = {
 export enum BookingRevisionConstraint {
   /** unique or primary key constraint on columns "revision", "id" */
   BookingRevisionPkey = "booking_revision_pkey",
-}
-
-/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-export type BookingRevisionDeleteAtPathInput = {
-  readonly named_fees?: InputMaybe<ReadonlyArray<Scalars["String"]>>
-}
-
-/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-export type BookingRevisionDeleteElemInput = {
-  readonly named_fees?: InputMaybe<Scalars["Int"]>
-}
-
-/** delete key/value pair or string element. key/value pairs are matched based on their key value */
-export type BookingRevisionDeleteKeyInput = {
-  readonly named_fees?: InputMaybe<Scalars["String"]>
 }
 
 /** input type for incrementing numeric columns in table "booking_revision" */
@@ -1710,7 +1667,8 @@ export type BookingRevisionInsertInput = {
   readonly hostfully_order_id?: InputMaybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
+  readonly named_fees_blob?: InputMaybe<RawJsonObjRelInsertInput>
+  readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly realty_version?: InputMaybe<RealtyRevisionObjRelInsertInput>
@@ -1732,6 +1690,7 @@ export type BookingRevisionMaxFields = {
   readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly named_fees_blob_id?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1751,6 +1710,7 @@ export type BookingRevisionMaxOrderBy = {
   readonly hostfully_order_id?: InputMaybe<OrderBy>
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly named_fees_blob_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1771,6 +1731,7 @@ export type BookingRevisionMinFields = {
   readonly hostfully_order_id?: Maybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly named_fees_blob_id?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1790,6 +1751,7 @@ export type BookingRevisionMinOrderBy = {
   readonly hostfully_order_id?: InputMaybe<OrderBy>
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly named_fees_blob_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1835,7 +1797,8 @@ export type BookingRevisionOrderBy = {
   readonly hostfully_order_id?: InputMaybe<OrderBy>
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
-  readonly named_fees?: InputMaybe<OrderBy>
+  readonly named_fees_blob?: InputMaybe<RawJsonOrderBy>
+  readonly named_fees_blob_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly realty_version?: InputMaybe<RealtyRevisionOrderBy>
@@ -1850,11 +1813,6 @@ export type BookingRevisionOrderBy = {
 export type BookingRevisionPkColumnsInput = {
   readonly id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
-}
-
-/** prepend existing jsonb value of filtered columns with new jsonb value */
-export type BookingRevisionPrependInput = {
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
 }
 
 /** select columns of table "booking_revision" */
@@ -1876,7 +1834,7 @@ export enum BookingRevisionSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
-  NamedFees = "named_fees",
+  NamedFeesBlobId = "named_fees_blob_id",
   /** column name */
   RealtyId = "realty_id",
   /** column name */
@@ -1903,7 +1861,7 @@ export type BookingRevisionSetInput = {
   readonly hostfully_order_id?: InputMaybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
+  readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -1988,7 +1946,7 @@ export type BookingRevisionStreamCursorValueInput = {
   readonly hostfully_order_id?: InputMaybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
+  readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -2036,7 +1994,7 @@ export enum BookingRevisionUpdateColumn {
   /** column name */
   Id = "id",
   /** column name */
-  NamedFees = "named_fees",
+  NamedFeesBlobId = "named_fees_blob_id",
   /** column name */
   RealtyId = "realty_id",
   /** column name */
@@ -2054,18 +2012,8 @@ export enum BookingRevisionUpdateColumn {
 }
 
 export type BookingRevisionUpdates = {
-  /** append existing jsonb value of filtered columns with new jsonb value */
-  readonly _append?: InputMaybe<BookingRevisionAppendInput>
-  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-  readonly _delete_at_path?: InputMaybe<BookingRevisionDeleteAtPathInput>
-  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-  readonly _delete_elem?: InputMaybe<BookingRevisionDeleteElemInput>
-  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
-  readonly _delete_key?: InputMaybe<BookingRevisionDeleteKeyInput>
   /** increments the numeric columns with given value of the filtered values */
   readonly _inc?: InputMaybe<BookingRevisionIncInput>
-  /** prepend existing jsonb value of filtered columns with new jsonb value */
-  readonly _prepend?: InputMaybe<BookingRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BookingRevisionSetInput>
   readonly where: BookingRevisionBoolExp
@@ -2147,7 +2095,7 @@ export enum BookingSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
-  NamedFees = "named_fees",
+  NamedFeesBlobId = "named_fees_blob_id",
   /** column name */
   RealtyId = "realty_id",
   /** column name */
@@ -2170,7 +2118,7 @@ export type BookingSetInput = {
   readonly hostfully_order_id?: InputMaybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
+  readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -2247,7 +2195,7 @@ export type BookingStreamCursorValueInput = {
   readonly hostfully_order_id?: InputMaybe<Scalars["uuid"]>
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  readonly named_fees?: InputMaybe<Scalars["jsonb"]>
+  readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -2291,7 +2239,7 @@ export enum BookingUpdateColumn {
   /** column name */
   Id = "id",
   /** column name */
-  NamedFees = "named_fees",
+  NamedFeesBlobId = "named_fees_blob_id",
   /** column name */
   RealtyId = "realty_id",
   /** column name */
@@ -2305,18 +2253,8 @@ export enum BookingUpdateColumn {
 }
 
 export type BookingUpdates = {
-  /** append existing jsonb value of filtered columns with new jsonb value */
-  readonly _append?: InputMaybe<BookingAppendInput>
-  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-  readonly _delete_at_path?: InputMaybe<BookingDeleteAtPathInput>
-  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-  readonly _delete_elem?: InputMaybe<BookingDeleteElemInput>
-  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
-  readonly _delete_key?: InputMaybe<BookingDeleteKeyInput>
   /** increments the numeric columns with given value of the filtered values */
   readonly _inc?: InputMaybe<BookingIncInput>
-  /** prepend existing jsonb value of filtered columns with new jsonb value */
-  readonly _prepend?: InputMaybe<BookingPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BookingSetInput>
   readonly where: BookingBoolExp
@@ -13914,6 +13852,14 @@ export type MutationRoot = {
   readonly delete_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
   /** delete single row from the table: "one_time_migration" */
   readonly delete_one_time_migration_by_pk?: Maybe<OneTimeMigration>
+  /** delete data from the table: "raw_json" */
+  readonly delete_raw_json?: Maybe<RawJsonMutationResponse>
+  /** delete single row from the table: "raw_json" */
+  readonly delete_raw_json_by_pk?: Maybe<RawJson>
+  /** delete data from the table: "raw_json_kooptian" */
+  readonly delete_raw_json_kooptian?: Maybe<RawJsonKooptianMutationResponse>
+  /** delete single row from the table: "raw_json_kooptian" */
+  readonly delete_raw_json_kooptian_by_pk?: Maybe<RawJsonKooptian>
   /** delete data from the table: "realty" */
   readonly delete_realty?: Maybe<RealtyMutationResponse>
   /** delete single row from the table: "realty" */
@@ -14092,6 +14038,14 @@ export type MutationRoot = {
   readonly insert_one_time_migration?: Maybe<OneTimeMigrationMutationResponse>
   /** insert a single row into the table: "one_time_migration" */
   readonly insert_one_time_migration_one?: Maybe<OneTimeMigration>
+  /** insert data into the table: "raw_json" */
+  readonly insert_raw_json?: Maybe<RawJsonMutationResponse>
+  /** insert data into the table: "raw_json_kooptian" */
+  readonly insert_raw_json_kooptian?: Maybe<RawJsonKooptianMutationResponse>
+  /** insert a single row into the table: "raw_json_kooptian" */
+  readonly insert_raw_json_kooptian_one?: Maybe<RawJsonKooptian>
+  /** insert a single row into the table: "raw_json" */
+  readonly insert_raw_json_one?: Maybe<RawJson>
   /** insert data into the table: "realty" */
   readonly insert_realty?: Maybe<RealtyMutationResponse>
   /** insert a single row into the table: "realty" */
@@ -14396,6 +14350,20 @@ export type MutationRoot = {
   readonly update_one_time_migration_many?: Maybe<
     ReadonlyArray<Maybe<OneTimeMigrationMutationResponse>>
   >
+  /** update data of the table: "raw_json" */
+  readonly update_raw_json?: Maybe<RawJsonMutationResponse>
+  /** update single row of the table: "raw_json" */
+  readonly update_raw_json_by_pk?: Maybe<RawJson>
+  /** update data of the table: "raw_json_kooptian" */
+  readonly update_raw_json_kooptian?: Maybe<RawJsonKooptianMutationResponse>
+  /** update single row of the table: "raw_json_kooptian" */
+  readonly update_raw_json_kooptian_by_pk?: Maybe<RawJsonKooptian>
+  /** update multiples rows of table: "raw_json_kooptian" */
+  readonly update_raw_json_kooptian_many?: Maybe<
+    ReadonlyArray<Maybe<RawJsonKooptianMutationResponse>>
+  >
+  /** update multiples rows of table: "raw_json" */
+  readonly update_raw_json_many?: Maybe<ReadonlyArray<Maybe<RawJsonMutationResponse>>>
   /** update data of the table: "realty" */
   readonly update_realty?: Maybe<RealtyMutationResponse>
   /** update single row of the table: "realty" */
@@ -14832,6 +14800,27 @@ export type MutationRootDeleteOneTimeMigrationArgs = {
 /** mutation root */
 export type MutationRootDeleteOneTimeMigrationByPkArgs = {
   migration_name: Scalars["String"]
+}
+
+/** mutation root */
+export type MutationRootDeleteRawJsonArgs = {
+  where: RawJsonBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteRawJsonByPkArgs = {
+  id: Scalars["String"]
+}
+
+/** mutation root */
+export type MutationRootDeleteRawJsonKooptianArgs = {
+  where: RawJsonKooptianBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteRawJsonKooptianByPkArgs = {
+  kooptian_id: Scalars["uuid"]
+  raw_json_id: Scalars["String"]
 }
 
 /** mutation root */
@@ -15355,6 +15344,30 @@ export type MutationRootInsertOneTimeMigrationOneArgs = {
 }
 
 /** mutation root */
+export type MutationRootInsertRawJsonArgs = {
+  objects: ReadonlyArray<RawJsonInsertInput>
+  on_conflict?: InputMaybe<RawJsonOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertRawJsonKooptianArgs = {
+  objects: ReadonlyArray<RawJsonKooptianInsertInput>
+  on_conflict?: InputMaybe<RawJsonKooptianOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertRawJsonKooptianOneArgs = {
+  object: RawJsonKooptianInsertInput
+  on_conflict?: InputMaybe<RawJsonKooptianOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertRawJsonOneArgs = {
+  object: RawJsonInsertInput
+  on_conflict?: InputMaybe<RawJsonOnConflict>
+}
+
+/** mutation root */
 export type MutationRootInsertRealtyArgs = {
   objects: ReadonlyArray<RealtyInsertInput>
   on_conflict?: InputMaybe<RealtyOnConflict>
@@ -15517,24 +15530,14 @@ export type MutationRootUpdateBlobUploadDownloadUrlManyArgs = {
 
 /** mutation root */
 export type MutationRootUpdateBookingArgs = {
-  _append?: InputMaybe<BookingAppendInput>
-  _delete_at_path?: InputMaybe<BookingDeleteAtPathInput>
-  _delete_elem?: InputMaybe<BookingDeleteElemInput>
-  _delete_key?: InputMaybe<BookingDeleteKeyInput>
   _inc?: InputMaybe<BookingIncInput>
-  _prepend?: InputMaybe<BookingPrependInput>
   _set?: InputMaybe<BookingSetInput>
   where: BookingBoolExp
 }
 
 /** mutation root */
 export type MutationRootUpdateBookingByPkArgs = {
-  _append?: InputMaybe<BookingAppendInput>
-  _delete_at_path?: InputMaybe<BookingDeleteAtPathInput>
-  _delete_elem?: InputMaybe<BookingDeleteElemInput>
-  _delete_key?: InputMaybe<BookingDeleteKeyInput>
   _inc?: InputMaybe<BookingIncInput>
-  _prepend?: InputMaybe<BookingPrependInput>
   _set?: InputMaybe<BookingSetInput>
   pk_columns: BookingPkColumnsInput
 }
@@ -15546,24 +15549,14 @@ export type MutationRootUpdateBookingManyArgs = {
 
 /** mutation root */
 export type MutationRootUpdateBookingRevisionArgs = {
-  _append?: InputMaybe<BookingRevisionAppendInput>
-  _delete_at_path?: InputMaybe<BookingRevisionDeleteAtPathInput>
-  _delete_elem?: InputMaybe<BookingRevisionDeleteElemInput>
-  _delete_key?: InputMaybe<BookingRevisionDeleteKeyInput>
   _inc?: InputMaybe<BookingRevisionIncInput>
-  _prepend?: InputMaybe<BookingRevisionPrependInput>
   _set?: InputMaybe<BookingRevisionSetInput>
   where: BookingRevisionBoolExp
 }
 
 /** mutation root */
 export type MutationRootUpdateBookingRevisionByPkArgs = {
-  _append?: InputMaybe<BookingRevisionAppendInput>
-  _delete_at_path?: InputMaybe<BookingRevisionDeleteAtPathInput>
-  _delete_elem?: InputMaybe<BookingRevisionDeleteElemInput>
-  _delete_key?: InputMaybe<BookingRevisionDeleteKeyInput>
   _inc?: InputMaybe<BookingRevisionIncInput>
-  _prepend?: InputMaybe<BookingRevisionPrependInput>
   _set?: InputMaybe<BookingRevisionSetInput>
   pk_columns: BookingRevisionPkColumnsInput
 }
@@ -16331,6 +16324,50 @@ export type MutationRootUpdateOneTimeMigrationManyArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateRawJsonArgs = {
+  _append?: InputMaybe<RawJsonAppendInput>
+  _delete_at_path?: InputMaybe<RawJsonDeleteAtPathInput>
+  _delete_elem?: InputMaybe<RawJsonDeleteElemInput>
+  _delete_key?: InputMaybe<RawJsonDeleteKeyInput>
+  _prepend?: InputMaybe<RawJsonPrependInput>
+  _set?: InputMaybe<RawJsonSetInput>
+  where: RawJsonBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateRawJsonByPkArgs = {
+  _append?: InputMaybe<RawJsonAppendInput>
+  _delete_at_path?: InputMaybe<RawJsonDeleteAtPathInput>
+  _delete_elem?: InputMaybe<RawJsonDeleteElemInput>
+  _delete_key?: InputMaybe<RawJsonDeleteKeyInput>
+  _prepend?: InputMaybe<RawJsonPrependInput>
+  _set?: InputMaybe<RawJsonSetInput>
+  pk_columns: RawJsonPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateRawJsonKooptianArgs = {
+  _set?: InputMaybe<RawJsonKooptianSetInput>
+  where: RawJsonKooptianBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateRawJsonKooptianByPkArgs = {
+  _set?: InputMaybe<RawJsonKooptianSetInput>
+  pk_columns: RawJsonKooptianPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateRawJsonKooptianManyArgs = {
+  updates: ReadonlyArray<RawJsonKooptianUpdates>
+}
+
+/** mutation root */
+export type MutationRootUpdateRawJsonManyArgs = {
+  updates: ReadonlyArray<RawJsonUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateRealtyArgs = {
   _append?: InputMaybe<RealtyAppendInput>
   _delete_at_path?: InputMaybe<RealtyDeleteAtPathInput>
@@ -16924,6 +16961,18 @@ export type QueryRoot = {
   readonly one_time_migration_aggregate: OneTimeMigrationAggregate
   /** fetch data from the table: "one_time_migration" using primary key columns */
   readonly one_time_migration_by_pk?: Maybe<OneTimeMigration>
+  /** fetch data from the table: "raw_json" */
+  readonly raw_json: ReadonlyArray<RawJson>
+  /** fetch aggregated fields from the table: "raw_json" */
+  readonly raw_json_aggregate: RawJsonAggregate
+  /** fetch data from the table: "raw_json" using primary key columns */
+  readonly raw_json_by_pk?: Maybe<RawJson>
+  /** fetch data from the table: "raw_json_kooptian" */
+  readonly raw_json_kooptian: ReadonlyArray<RawJsonKooptian>
+  /** fetch aggregated fields from the table: "raw_json_kooptian" */
+  readonly raw_json_kooptian_aggregate: RawJsonKooptianAggregate
+  /** fetch data from the table: "raw_json_kooptian" using primary key columns */
+  readonly raw_json_kooptian_by_pk?: Maybe<RawJsonKooptian>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -17714,6 +17763,47 @@ export type QueryRootOneTimeMigrationByPkArgs = {
   migration_name: Scalars["String"]
 }
 
+export type QueryRootRawJsonArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonOrderBy>>
+  where?: InputMaybe<RawJsonBoolExp>
+}
+
+export type QueryRootRawJsonAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonOrderBy>>
+  where?: InputMaybe<RawJsonBoolExp>
+}
+
+export type QueryRootRawJsonByPkArgs = {
+  id: Scalars["String"]
+}
+
+export type QueryRootRawJsonKooptianArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonKooptianOrderBy>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+export type QueryRootRawJsonKooptianAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonKooptianOrderBy>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+export type QueryRootRawJsonKooptianByPkArgs = {
+  kooptian_id: Scalars["uuid"]
+  raw_json_id: Scalars["String"]
+}
+
 export type QueryRootRealtyArgs = {
   distinct_on?: InputMaybe<ReadonlyArray<RealtySelectColumn>>
   limit?: InputMaybe<Scalars["Int"]>
@@ -17891,6 +17981,425 @@ export type QueryRootWebhookStripeCustomerAggregateArgs = {
 
 export type QueryRootWebhookStripeCustomerByPkArgs = {
   stripe_customer_id: Scalars["String"]
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJson = {
+  readonly __typename?: "raw_json"
+  readonly blob: Scalars["jsonb"]
+  /** An array relationship */
+  readonly booking_named_fees_blobs: ReadonlyArray<Booking>
+  /** An aggregate relationship */
+  readonly booking_named_fees_blobs_aggregate: BookingAggregate
+  /** An array relationship */
+  readonly booking_version_named_fees_blobs: ReadonlyArray<BookingRevision>
+  /** An aggregate relationship */
+  readonly booking_version_named_fees_blobs_aggregate: BookingRevisionAggregate
+  readonly id: Scalars["String"]
+  /** An array relationship */
+  readonly raw_json_kooptians: ReadonlyArray<RawJsonKooptian>
+  /** An aggregate relationship */
+  readonly raw_json_kooptians_aggregate: RawJsonKooptianAggregate
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonBlobArgs = {
+  path?: InputMaybe<Scalars["String"]>
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonBookingNamedFeesBlobsArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<BookingSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<BookingOrderBy>>
+  where?: InputMaybe<BookingBoolExp>
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonBookingNamedFeesBlobsAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<BookingSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<BookingOrderBy>>
+  where?: InputMaybe<BookingBoolExp>
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonBookingVersionNamedFeesBlobsArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<BookingRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<BookingRevisionOrderBy>>
+  where?: InputMaybe<BookingRevisionBoolExp>
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonBookingVersionNamedFeesBlobsAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<BookingRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<BookingRevisionOrderBy>>
+  where?: InputMaybe<BookingRevisionBoolExp>
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonRawJsonKooptiansArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonKooptianOrderBy>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+/** columns and relationships of "raw_json" */
+export type RawJsonRawJsonKooptiansAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonKooptianOrderBy>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+/** aggregated selection of "raw_json" */
+export type RawJsonAggregate = {
+  readonly __typename?: "raw_json_aggregate"
+  readonly aggregate?: Maybe<RawJsonAggregateFields>
+  readonly nodes: ReadonlyArray<RawJson>
+}
+
+/** aggregate fields of "raw_json" */
+export type RawJsonAggregateFields = {
+  readonly __typename?: "raw_json_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<RawJsonMaxFields>
+  readonly min?: Maybe<RawJsonMinFields>
+}
+
+/** aggregate fields of "raw_json" */
+export type RawJsonAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<RawJsonSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type RawJsonAppendInput = {
+  readonly blob?: InputMaybe<Scalars["jsonb"]>
+}
+
+/** Boolean expression to filter rows from the table "raw_json". All fields are combined with a logical 'AND'. */
+export type RawJsonBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<RawJsonBoolExp>>
+  readonly _not?: InputMaybe<RawJsonBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<RawJsonBoolExp>>
+  readonly blob?: InputMaybe<JsonbComparisonExp>
+  readonly booking_named_fees_blobs?: InputMaybe<BookingBoolExp>
+  readonly booking_version_named_fees_blobs?: InputMaybe<BookingRevisionBoolExp>
+  readonly id?: InputMaybe<StringComparisonExp>
+  readonly raw_json_kooptians?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+/** unique or primary key constraints on table "raw_json" */
+export enum RawJsonConstraint {
+  /** unique or primary key constraint on columns "blob" */
+  RawJsonBlobKey = "raw_json_blob_key",
+  /** unique or primary key constraint on columns "id" */
+  RawJsonPkey = "raw_json_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type RawJsonDeleteAtPathInput = {
+  readonly blob?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type RawJsonDeleteElemInput = {
+  readonly blob?: InputMaybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type RawJsonDeleteKeyInput = {
+  readonly blob?: InputMaybe<Scalars["String"]>
+}
+
+/** input type for inserting data into table "raw_json" */
+export type RawJsonInsertInput = {
+  readonly blob?: InputMaybe<Scalars["jsonb"]>
+  readonly booking_named_fees_blobs?: InputMaybe<BookingArrRelInsertInput>
+  readonly booking_version_named_fees_blobs?: InputMaybe<BookingRevisionArrRelInsertInput>
+  readonly raw_json_kooptians?: InputMaybe<RawJsonKooptianArrRelInsertInput>
+}
+
+/** Authorizes access to rows in the raw_json table. */
+export type RawJsonKooptian = {
+  readonly __typename?: "raw_json_kooptian"
+  /** An object relationship */
+  readonly kooptian: Kooptian
+  readonly kooptian_id: Scalars["uuid"]
+  /** An object relationship */
+  readonly raw_json: RawJson
+  readonly raw_json_id: Scalars["String"]
+}
+
+/** aggregated selection of "raw_json_kooptian" */
+export type RawJsonKooptianAggregate = {
+  readonly __typename?: "raw_json_kooptian_aggregate"
+  readonly aggregate?: Maybe<RawJsonKooptianAggregateFields>
+  readonly nodes: ReadonlyArray<RawJsonKooptian>
+}
+
+/** aggregate fields of "raw_json_kooptian" */
+export type RawJsonKooptianAggregateFields = {
+  readonly __typename?: "raw_json_kooptian_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<RawJsonKooptianMaxFields>
+  readonly min?: Maybe<RawJsonKooptianMinFields>
+}
+
+/** aggregate fields of "raw_json_kooptian" */
+export type RawJsonKooptianAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** order by aggregate values of table "raw_json_kooptian" */
+export type RawJsonKooptianAggregateOrderBy = {
+  readonly count?: InputMaybe<OrderBy>
+  readonly max?: InputMaybe<RawJsonKooptianMaxOrderBy>
+  readonly min?: InputMaybe<RawJsonKooptianMinOrderBy>
+}
+
+/** input type for inserting array relation for remote table "raw_json_kooptian" */
+export type RawJsonKooptianArrRelInsertInput = {
+  readonly data: ReadonlyArray<RawJsonKooptianInsertInput>
+  /** upsert condition */
+  readonly on_conflict?: InputMaybe<RawJsonKooptianOnConflict>
+}
+
+/** Boolean expression to filter rows from the table "raw_json_kooptian". All fields are combined with a logical 'AND'. */
+export type RawJsonKooptianBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<RawJsonKooptianBoolExp>>
+  readonly _not?: InputMaybe<RawJsonKooptianBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<RawJsonKooptianBoolExp>>
+  readonly kooptian?: InputMaybe<KooptianBoolExp>
+  readonly kooptian_id?: InputMaybe<UuidComparisonExp>
+  readonly raw_json?: InputMaybe<RawJsonBoolExp>
+  readonly raw_json_id?: InputMaybe<StringComparisonExp>
+}
+
+/** unique or primary key constraints on table "raw_json_kooptian" */
+export enum RawJsonKooptianConstraint {
+  /** unique or primary key constraint on columns "raw_json_id", "kooptian_id" */
+  RawJsonKooptianPkey = "raw_json_kooptian_pkey",
+}
+
+/** input type for inserting data into table "raw_json_kooptian" */
+export type RawJsonKooptianInsertInput = {
+  readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
+  readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
+  readonly raw_json?: InputMaybe<RawJsonObjRelInsertInput>
+  readonly raw_json_id?: InputMaybe<Scalars["String"]>
+}
+
+/** aggregate max on columns */
+export type RawJsonKooptianMaxFields = {
+  readonly __typename?: "raw_json_kooptian_max_fields"
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly raw_json_id?: Maybe<Scalars["String"]>
+}
+
+/** order by max() on columns of table "raw_json_kooptian" */
+export type RawJsonKooptianMaxOrderBy = {
+  readonly kooptian_id?: InputMaybe<OrderBy>
+  readonly raw_json_id?: InputMaybe<OrderBy>
+}
+
+/** aggregate min on columns */
+export type RawJsonKooptianMinFields = {
+  readonly __typename?: "raw_json_kooptian_min_fields"
+  readonly kooptian_id?: Maybe<Scalars["uuid"]>
+  readonly raw_json_id?: Maybe<Scalars["String"]>
+}
+
+/** order by min() on columns of table "raw_json_kooptian" */
+export type RawJsonKooptianMinOrderBy = {
+  readonly kooptian_id?: InputMaybe<OrderBy>
+  readonly raw_json_id?: InputMaybe<OrderBy>
+}
+
+/** response of any mutation on the table "raw_json_kooptian" */
+export type RawJsonKooptianMutationResponse = {
+  readonly __typename?: "raw_json_kooptian_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<RawJsonKooptian>
+}
+
+/** on_conflict condition type for table "raw_json_kooptian" */
+export type RawJsonKooptianOnConflict = {
+  readonly constraint: RawJsonKooptianConstraint
+  readonly update_columns?: ReadonlyArray<RawJsonKooptianUpdateColumn>
+  readonly where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+/** Ordering options when selecting data from "raw_json_kooptian". */
+export type RawJsonKooptianOrderBy = {
+  readonly kooptian?: InputMaybe<KooptianOrderBy>
+  readonly kooptian_id?: InputMaybe<OrderBy>
+  readonly raw_json?: InputMaybe<RawJsonOrderBy>
+  readonly raw_json_id?: InputMaybe<OrderBy>
+}
+
+/** primary key columns input for table: raw_json_kooptian */
+export type RawJsonKooptianPkColumnsInput = {
+  readonly kooptian_id: Scalars["uuid"]
+  readonly raw_json_id: Scalars["String"]
+}
+
+/** select columns of table "raw_json_kooptian" */
+export enum RawJsonKooptianSelectColumn {
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  RawJsonId = "raw_json_id",
+}
+
+/** input type for updating data in table "raw_json_kooptian" */
+export type RawJsonKooptianSetInput = {
+  readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
+  readonly raw_json_id?: InputMaybe<Scalars["String"]>
+}
+
+/** Streaming cursor of the table "raw_json_kooptian" */
+export type RawJsonKooptianStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: RawJsonKooptianStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type RawJsonKooptianStreamCursorValueInput = {
+  readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
+  readonly raw_json_id?: InputMaybe<Scalars["String"]>
+}
+
+/** update columns of table "raw_json_kooptian" */
+export enum RawJsonKooptianUpdateColumn {
+  /** column name */
+  KooptianId = "kooptian_id",
+  /** column name */
+  RawJsonId = "raw_json_id",
+}
+
+export type RawJsonKooptianUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: InputMaybe<RawJsonKooptianSetInput>
+  readonly where: RawJsonKooptianBoolExp
+}
+
+/** aggregate max on columns */
+export type RawJsonMaxFields = {
+  readonly __typename?: "raw_json_max_fields"
+  readonly id?: Maybe<Scalars["String"]>
+}
+
+/** aggregate min on columns */
+export type RawJsonMinFields = {
+  readonly __typename?: "raw_json_min_fields"
+  readonly id?: Maybe<Scalars["String"]>
+}
+
+/** response of any mutation on the table "raw_json" */
+export type RawJsonMutationResponse = {
+  readonly __typename?: "raw_json_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<RawJson>
+}
+
+/** input type for inserting object relation for remote table "raw_json" */
+export type RawJsonObjRelInsertInput = {
+  readonly data: RawJsonInsertInput
+  /** upsert condition */
+  readonly on_conflict?: InputMaybe<RawJsonOnConflict>
+}
+
+/** on_conflict condition type for table "raw_json" */
+export type RawJsonOnConflict = {
+  readonly constraint: RawJsonConstraint
+  readonly update_columns?: ReadonlyArray<RawJsonUpdateColumn>
+  readonly where?: InputMaybe<RawJsonBoolExp>
+}
+
+/** Ordering options when selecting data from "raw_json". */
+export type RawJsonOrderBy = {
+  readonly blob?: InputMaybe<OrderBy>
+  readonly booking_named_fees_blobs_aggregate?: InputMaybe<BookingAggregateOrderBy>
+  readonly booking_version_named_fees_blobs_aggregate?: InputMaybe<BookingRevisionAggregateOrderBy>
+  readonly id?: InputMaybe<OrderBy>
+  readonly raw_json_kooptians_aggregate?: InputMaybe<RawJsonKooptianAggregateOrderBy>
+}
+
+/** primary key columns input for table: raw_json */
+export type RawJsonPkColumnsInput = {
+  readonly id: Scalars["String"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type RawJsonPrependInput = {
+  readonly blob?: InputMaybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "raw_json" */
+export enum RawJsonSelectColumn {
+  /** column name */
+  Blob = "blob",
+  /** column name */
+  Id = "id",
+}
+
+/** input type for updating data in table "raw_json" */
+export type RawJsonSetInput = {
+  readonly blob?: InputMaybe<Scalars["jsonb"]>
+}
+
+/** Streaming cursor of the table "raw_json" */
+export type RawJsonStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: RawJsonStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type RawJsonStreamCursorValueInput = {
+  readonly blob?: InputMaybe<Scalars["jsonb"]>
+  readonly id?: InputMaybe<Scalars["String"]>
+}
+
+/** update columns of table "raw_json" */
+export enum RawJsonUpdateColumn {
+  /** column name */
+  Blob = "blob",
+}
+
+export type RawJsonUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: InputMaybe<RawJsonAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: InputMaybe<RawJsonDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: InputMaybe<RawJsonDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: InputMaybe<RawJsonDeleteKeyInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: InputMaybe<RawJsonPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: InputMaybe<RawJsonSetInput>
+  readonly where: RawJsonBoolExp
 }
 
 /** realties managed by a Kooptian. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
@@ -19783,6 +20292,22 @@ export type SubscriptionRoot = {
   readonly one_time_migration_by_pk?: Maybe<OneTimeMigration>
   /** fetch data from the table in a streaming manner : "one_time_migration" */
   readonly one_time_migration_stream: ReadonlyArray<OneTimeMigration>
+  /** fetch data from the table: "raw_json" */
+  readonly raw_json: ReadonlyArray<RawJson>
+  /** fetch aggregated fields from the table: "raw_json" */
+  readonly raw_json_aggregate: RawJsonAggregate
+  /** fetch data from the table: "raw_json" using primary key columns */
+  readonly raw_json_by_pk?: Maybe<RawJson>
+  /** fetch data from the table: "raw_json_kooptian" */
+  readonly raw_json_kooptian: ReadonlyArray<RawJsonKooptian>
+  /** fetch aggregated fields from the table: "raw_json_kooptian" */
+  readonly raw_json_kooptian_aggregate: RawJsonKooptianAggregate
+  /** fetch data from the table: "raw_json_kooptian" using primary key columns */
+  readonly raw_json_kooptian_by_pk?: Maybe<RawJsonKooptian>
+  /** fetch data from the table in a streaming manner : "raw_json_kooptian" */
+  readonly raw_json_kooptian_stream: ReadonlyArray<RawJsonKooptian>
+  /** fetch data from the table in a streaming manner : "raw_json" */
+  readonly raw_json_stream: ReadonlyArray<RawJson>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
   /** fetch aggregated fields from the table: "realty" */
@@ -20805,6 +21330,59 @@ export type SubscriptionRootOneTimeMigrationStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<InputMaybe<OneTimeMigrationStreamCursorInput>>
   where?: InputMaybe<OneTimeMigrationBoolExp>
+}
+
+export type SubscriptionRootRawJsonArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonOrderBy>>
+  where?: InputMaybe<RawJsonBoolExp>
+}
+
+export type SubscriptionRootRawJsonAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonOrderBy>>
+  where?: InputMaybe<RawJsonBoolExp>
+}
+
+export type SubscriptionRootRawJsonByPkArgs = {
+  id: Scalars["String"]
+}
+
+export type SubscriptionRootRawJsonKooptianArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonKooptianOrderBy>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+export type SubscriptionRootRawJsonKooptianAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<RawJsonKooptianOrderBy>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+export type SubscriptionRootRawJsonKooptianByPkArgs = {
+  kooptian_id: Scalars["uuid"]
+  raw_json_id: Scalars["String"]
+}
+
+export type SubscriptionRootRawJsonKooptianStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<RawJsonKooptianStreamCursorInput>>
+  where?: InputMaybe<RawJsonKooptianBoolExp>
+}
+
+export type SubscriptionRootRawJsonStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<RawJsonStreamCursorInput>>
+  where?: InputMaybe<RawJsonBoolExp>
 }
 
 export type SubscriptionRootRealtyArgs = {
@@ -22457,7 +23035,7 @@ export type InitFreshBookingsQuery = {
     readonly guest_first_name?: string | null
     readonly guest_last_name?: string | null
     readonly revenue_cents?: number | null
-    readonly named_fees?: any | null
+    readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     readonly realty_version?: {
       readonly __typename?: "realty_revision"
       readonly id: any
@@ -22496,7 +23074,7 @@ export type StreamFreshBookingsSubscription = {
     readonly guest_first_name?: string | null
     readonly guest_last_name?: string | null
     readonly revenue_cents?: number | null
-    readonly named_fees?: any | null
+    readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     readonly realty_version?: {
       readonly __typename?: "realty_revision"
       readonly id: any
@@ -23224,7 +23802,7 @@ export type InitInvoicesHeavyQuery = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
-        readonly named_fees?: any | null
+        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
           readonly address: any
@@ -23367,7 +23945,7 @@ export type StreamInvoicesHeavySubscription = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
-        readonly named_fees?: any | null
+        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
           readonly address: any
@@ -23511,7 +24089,7 @@ export type GetInvoiceQuery = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
-        readonly named_fees?: any | null
+        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
           readonly address: any
@@ -23655,7 +24233,7 @@ export type StreamInvoiceSubscription = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
-        readonly named_fees?: any | null
+        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
           readonly address: any
@@ -23806,7 +24384,7 @@ export type CreateInvoiceMutation = {
           readonly guest_first_name?: string | null
           readonly guest_last_name?: string | null
           readonly revenue_cents?: number | null
-          readonly named_fees?: any | null
+          readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
           readonly realty_version?: {
             readonly __typename?: "realty_revision"
             readonly address: any
@@ -24189,7 +24767,7 @@ export type InitRealtiesQuery = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
-      readonly named_fees?: any | null
+      readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     }>
   }>
 }
@@ -24228,7 +24806,7 @@ export type StreamRealtiesSubscription = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
-      readonly named_fees?: any | null
+      readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     }>
   }>
 }
@@ -24291,7 +24869,7 @@ export type InitRealtiesOfClientQuery = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
-      readonly named_fees?: any | null
+      readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
       readonly hostfully_booking_lead_version?: {
         readonly __typename?: "hostfully_booking_lead_revision"
         readonly hostfully_id: any
@@ -24343,7 +24921,7 @@ export type StreamRealtiesOfClientSubscription = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
-      readonly named_fees?: any | null
+      readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
       readonly hostfully_booking_lead_version?: {
         readonly __typename?: "hostfully_booking_lead_revision"
         readonly hostfully_id: any
@@ -24804,7 +25382,9 @@ export const InitFreshBookingsDocument = gql`
       guest_first_name
       guest_last_name
       revenue_cents
-      named_fees
+      named_fees_blob {
+        blob
+      }
       realty_version {
         id
         revision
@@ -24888,7 +25468,9 @@ export const StreamFreshBookingsDocument = gql`
       guest_first_name
       guest_last_name
       revenue_cents
-      named_fees
+      named_fees_blob {
+        blob
+      }
       realty_version {
         id
         revision
@@ -26481,7 +27063,9 @@ export const InitInvoicesHeavyDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -26646,7 +27230,9 @@ export const StreamInvoicesHeavyDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -26806,7 +27392,9 @@ export const GetInvoiceDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -26965,7 +27553,9 @@ export const StreamInvoiceDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -27140,7 +27730,9 @@ export const CreateInvoiceDocument = gql`
             guest_first_name
             guest_last_name
             revenue_cents
-            named_fees
+            named_fees_blob {
+              blob
+            }
             realty_version {
               address
               name
@@ -28262,7 +28854,9 @@ export const InitRealtiesDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
       }
     }
   }
@@ -28341,7 +28935,9 @@ export const StreamRealtiesDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
       }
     }
   }
@@ -28513,7 +29109,9 @@ export const InitRealtiesOfClientDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
         hostfully_booking_lead_version {
           hostfully_id
           revision
@@ -28617,7 +29215,9 @@ export const StreamRealtiesOfClientDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
         hostfully_booking_lead_version {
           hostfully_id
           revision

@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- UPDATE booking_revision SET named_fees_blob_id = encode(sha512(((named_fees)::text)::bytea), 'hex'::text);

@@ -39,7 +39,9 @@ const INIT_FRESH_BOOKINGS = gql`
       guest_first_name
       guest_last_name
       revenue_cents
-      named_fees
+      named_fees_blob {
+        blob
+      }
       realty_version {
         id
         revision
@@ -83,7 +85,9 @@ const STREAM_FRESH_BOOKINGS = gql`
       guest_first_name
       guest_last_name
       revenue_cents
-      named_fees
+      named_fees_blob {
+        blob
+      }
       realty_version {
         id
         revision

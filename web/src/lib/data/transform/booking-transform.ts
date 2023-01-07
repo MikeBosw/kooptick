@@ -1,10 +1,10 @@
-import { Booking as BookingKtg } from "../../../generated/graphql"
+import { Booking as BookingKtg, Maybe, RawJson } from "../../../generated/graphql"
 import Booking, { BookingMeta, REQUIRED_FEES } from "../../../entity/booking"
 import { tsToDateStr } from "../../time/time"
 
 const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
   const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
-  const namedFees = b.named_fees as readonly { name: string; cents: number }[]
+  const namedFees = (b.named_fees_blob?.blob || []) as readonly { name: string; cents: number }[]
   namedFees.forEach(({ name, cents }) => {
     feesByName.set(name, [...(feesByName.get(name) || []), Math.abs(cents)])
   })
@@ -29,16 +29,10 @@ const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
 
 type BookingFromKtg = Pick<
   BookingKtg,
-  | "id"
-  | "start_ts"
-  | "end_ts"
-  | "revenue_cents"
-  | "guest_first_name"
-  | "guest_last_name"
-  | "status"
-  | "named_fees"
+  "id" | "start_ts" | "end_ts" | "revenue_cents" | "guest_first_name" | "guest_last_name" | "status"
 > & {
   revision_ts?: number
+  named_fees_blob?: Maybe<Pick<RawJson, "blob">>
 }
 
 const HOSTFULLY_BLOBLESSNESS_CUTOFF = new Date("2021-02-05T21:00:00.000000+00:00").getTime()

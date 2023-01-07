@@ -675,11 +675,25 @@ id, invoice_id, batch_id, pdf_spec, terminated
                 TestEntities.Hostfully.LEAD,
                 Optional.of(new HostfullyOrder(newOrderBlob.getAsJsonObject()))),
             TestEntities.BOOKING.withRevenue(100000)));
-    jdbi.withHandle(h -> h.createUpdate("UPDATE booking SET named_fees = '[]'::jsonb").execute());
+    jdbi.withHandle(
+        h ->
+            h.createUpdate(
+                    "INSERT INTO raw_json (blob) VALUES ('[]'::jsonb) ON CONFLICT DO NOTHING")
+                .execute());
+    jdbi.withHandle(
+        h ->
+            h.createUpdate(
+                    """
+UPDATE booking SET named_fees_blob_id = (SELECT id FROM raw_json WHERE blob = '[]'::jsonb)
+""")
+                .execute());
     String namedFeesBefore =
         jdbi.withHandle(
             h ->
-                h.createQuery("SELECT named_fees::text FROM booking")
+                h.createQuery(
+                        """
+SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id = j.id
+""")
                     .mapTo(String.class)
                     .findOne()
                     .orElseThrow());
@@ -695,7 +709,10 @@ id, invoice_id, batch_id, pdf_spec, terminated
     String result =
         jdbi.withHandle(
             h ->
-                h.createQuery("SELECT named_fees::text FROM booking")
+                h.createQuery(
+                        """
+SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id = j.id
+""")
                     .mapTo(String.class)
                     .findOne()
                     .orElseThrow());

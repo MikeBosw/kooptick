@@ -170,6 +170,9 @@
           remote_table:
             name: hostfully_booking_order_revision
             schema: public
+    - name: named_fees_blob
+      using:
+        foreign_key_constraint_on: named_fees_blob_id
     - name: realty_version
       using:
         manual_configuration:
@@ -199,20 +202,20 @@
     - role: kooptian
       permission:
         columns:
-          - id
-          - start_ts
           - end_ts
-          - realty_id
-          - hostfully_lead_id
-          - hostfully_order_id
-          - realty_revision
-          - hostfully_lead_revision
-          - hostfully_order_revision
-          - status
           - guest_first_name
           - guest_last_name
+          - hostfully_lead_id
+          - hostfully_lead_revision
+          - hostfully_order_id
+          - hostfully_order_revision
+          - id
+          - named_fees_blob_id
+          - realty_id
+          - realty_revision
           - revenue_cents
-          - named_fees
+          - start_ts
+          - status
         filter:
           realty_version:
             kooptian:
@@ -245,6 +248,9 @@
           remote_table:
             name: hostfully_booking_order_revision
             schema: public
+    - name: named_fees_blob
+      using:
+        foreign_key_constraint_on: named_fees_blob_id
     - name: realty_version
       using:
         manual_configuration:
@@ -259,22 +265,22 @@
     - role: kooptian
       permission:
         columns:
-          - hostfully_lead_revision
-          - hostfully_order_revision
-          - realty_revision
-          - revision
-          - status
+          - end_ts
           - guest_first_name
           - guest_last_name
+          - hostfully_lead_id
+          - hostfully_lead_revision
+          - hostfully_order_id
+          - hostfully_order_revision
+          - id
+          - named_fees_blob_id
+          - realty_id
+          - realty_revision
           - revenue_cents
-          - named_fees
-          - end_ts
+          - revision
           - revision_ts
           - start_ts
-          - hostfully_lead_id
-          - hostfully_order_id
-          - id
-          - realty_id
+          - status
         filter:
           realty_version:
             kooptian:
@@ -1777,6 +1783,52 @@
 - table:
     name: one_time_migration
     schema: public
+- table:
+    name: raw_json
+    schema: public
+  array_relationships:
+    - name: booking_named_fees_blobs
+      using:
+        foreign_key_constraint_on:
+          column: named_fees_blob_id
+          table:
+            name: booking
+            schema: public
+    - name: booking_version_named_fees_blobs
+      using:
+        foreign_key_constraint_on:
+          column: named_fees_blob_id
+          table:
+            name: booking_revision
+            schema: public
+    - name: raw_json_kooptians
+      using:
+        foreign_key_constraint_on:
+          column: raw_json_id
+          table:
+            name: raw_json_kooptian
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - blob
+          - id
+        filter:
+          raw_json_kooptians:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+- table:
+    name: raw_json_kooptian
+    schema: public
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
+    - name: raw_json
+      using:
+        foreign_key_constraint_on: raw_json_id
 - table:
     name: realty
     schema: public

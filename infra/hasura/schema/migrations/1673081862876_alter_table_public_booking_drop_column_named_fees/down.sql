@@ -1,0 +1,3 @@
+comment on column "public"."booking"."named_fees" is E'bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian.';
+alter table "public"."booking" alter column "named_fees" drop not null;
+alter table "public"."booking" add column "named_fees" jsonb;

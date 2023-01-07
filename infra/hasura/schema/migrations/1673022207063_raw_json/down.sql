@@ -1,0 +1,6 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- CREATE TABLE raw_json (
+--     blob jsonb,
+--     id text GENERATED ALWAYS AS (encode(sha512(blob::text::bytea), 'hex')) STORED PRIMARY KEY
+-- );

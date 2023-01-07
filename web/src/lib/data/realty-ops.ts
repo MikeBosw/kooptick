@@ -48,7 +48,9 @@ const INIT_REALTIES = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
       }
     }
   }
@@ -86,7 +88,9 @@ const STREAM_REALTIES = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
       }
     }
   }
@@ -145,7 +149,9 @@ const INIT_REALTIES_OF_CLIENT = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
         hostfully_booking_lead_version {
           hostfully_id
           revision
@@ -200,7 +206,9 @@ const STREAM_REALTIES_OF_CLIENT = gql`
         guest_first_name
         guest_last_name
         revenue_cents
-        named_fees
+        named_fees_blob {
+          blob
+        }
         hostfully_booking_lead_version {
           hostfully_id
           revision

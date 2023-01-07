@@ -1797,8 +1797,9 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       ImmutableMap<UUID, Optional<JsonElement>> namedFeesByBookingId =
           h.createQuery(
                   """
-          SELECT id, named_fees::text as named_fees, o.blob::text as order_blob FROM booking b
+          SELECT b.id, rj.blob::text as named_fees, o.blob::text as order_blob FROM booking b
           INNER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
+          INNER JOIN raw_json rj ON b.named_fees_blob_id = rj.id
           WHERE hostfully_order_id IS NOT NULL;
           """)
               .map(
@@ -1915,6 +1916,11 @@ ON CONFLICT (hostfully_lead_id)
           });
       h.useTransaction(
           t -> {
+            PreparedBatch namedFeesBatch =
+                t.prepareBatch(
+                    """
+INSERT INTO raw_json (blob) VALUES (:named_fees::jsonb) ON CONFLICT DO NOTHING
+""");
             PreparedBatch bookingBatch =
                 t.prepareBatch(
                     """
@@ -1933,7 +1939,7 @@ hostfully_order_id,
 guest_first_name,
 guest_last_name,
 revenue_cents,
-named_fees,
+named_fees_blob_id,
 status
 )
 VALUES (
@@ -1946,7 +1952,7 @@ VALUES (
 :guest_first_name,
 :guest_last_name,
 :revenue_cents,
-:named_fees::jsonb,
+encode(sha512(:named_fees::jsonb::text::bytea), 'hex'),
 :status
 )
 ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
@@ -1956,7 +1962,7 @@ hostfully_order_id = coalesce(booking.hostfully_order_id, :hostfully_order_id),
 guest_first_name = :guest_first_name,
 guest_last_name = :guest_last_name,
 revenue_cents = :revenue_cents,
-named_fees = :named_fees::jsonb,
+named_fees_blob_id = encode(sha512(:named_fees::jsonb::text::bytea), 'hex'),
 status = :status
 ;
 """);
@@ -1971,6 +1977,8 @@ status = :status
                   boolean useOld =
                       oldStatus.isPresent()
                           && normalized.status().orElse("").toLowerCase().contains("archive");
+                  String namedFees = gson.toJson(Lists.newArrayList(normalized.fees()));
+                  namedFeesBatch.bind("named_fees", namedFees);
                   bookingBatch
                       .bind("id", booking.id())
                       .bind("start_ts", booking.start())
@@ -1986,10 +1994,11 @@ status = :status
                       .bind("guest_first_name", normalized.guest().firstName())
                       .bind("guest_last_name", normalized.guest().lastName())
                       .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
-                      .bind("named_fees", gson.toJson(Lists.newArrayList(normalized.fees())))
+                      .bind("named_fees", namedFees)
                       .bind("status", useOld ? oldStatus : normalized.status())
                       .add();
                 });
+            namedFeesBatch.execute();
             bookingBatch.execute();
           });
       logger.atInfo().log(

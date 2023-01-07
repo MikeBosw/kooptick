@@ -1,0 +1,6 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- INSERT INTO raw_json_kooptian (raw_json_id, kooptian_id)
+-- SELECT DISTINCT encode(sha512(named_fees::text::bytea), 'hex'), kooptian_id
+-- FROM booking_revision br
+-- INNER JOIN realty_revision rr ON br.realty_id = rr.id AND br.realty_revision = rr.revision;

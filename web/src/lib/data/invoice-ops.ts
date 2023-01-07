@@ -225,7 +225,9 @@ const INIT_INVOICES_HEAVY = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -350,7 +352,9 @@ const STREAM_INVOICES_HEAVY = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -477,7 +481,9 @@ const QUERY_ONE = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -604,7 +610,9 @@ const SUBSCRIBE_ONE = gql`
           guest_first_name
           guest_last_name
           revenue_cents
-          named_fees
+          named_fees_blob {
+            blob
+          }
           realty_version {
             address
             name
@@ -748,7 +756,9 @@ const CREATE_ONE = gql`
             guest_first_name
             guest_last_name
             revenue_cents
-            named_fees
+            named_fees_blob {
+              blob
+            }
             realty_version {
               address
               name
