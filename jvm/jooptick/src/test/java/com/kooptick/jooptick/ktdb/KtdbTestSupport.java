@@ -45,6 +45,8 @@ public final class KtdbTestSupport {
           "webhook_stripe_customer",
           "stripe_checkout_session",
           "blob_upload_download_url",
+          "raw_json_kooptian",
+          "raw_json",
           "kooptian",
           "vendor_import_state",
           "time_zone");
