@@ -16,6 +16,6 @@ echo "killing live non-docker processes (if any)"
 
 echo "killing docker processes"
 export DB_PROXY="${DB_PROXY:-dummy-proxy-value-to-silence-docker-compose-warning-about-env-var}"
-docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env down
+docker-compose -p kt-dev -f infra/docker-compose.yml --env-file=infra/dev.env kill
 
 set +eu
