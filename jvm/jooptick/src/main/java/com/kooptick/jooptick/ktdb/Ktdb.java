@@ -1914,6 +1914,15 @@ ON CONFLICT (hostfully_lead_id)
               logger.atSevere().withCause(e).log("failed to update order batch");
             }
           });
+      ImmutableMap<HostfullyLeadId, String> namedFeesByLeadId =
+          upsertableBookingByLeadId.entrySet().stream()
+              .collect(
+                  toImmutableMap(
+                      Map.Entry::getKey,
+                      e -> {
+                        HostfullyBookingNormalized normalized = normalizedBooking(e.getValue());
+                        return gson.toJson(Lists.newArrayList(normalized.fees()));
+                      }));
       h.useTransaction(
           t -> {
             PreparedBatch namedFeesBatch =
@@ -1921,6 +1930,13 @@ ON CONFLICT (hostfully_lead_id)
                     """
 INSERT INTO raw_json (blob) VALUES (:named_fees::jsonb) ON CONFLICT DO NOTHING
 """);
+            namedFeesByLeadId
+                .values()
+                .forEach(namedFees -> namedFeesBatch.bind("named_fees", namedFees).add());
+            namedFeesBatch.execute();
+          });
+      h.useTransaction(
+          t -> {
             PreparedBatch namedFeesAuthBatch =
                 t.prepareBatch(
                     """
@@ -1928,6 +1944,18 @@ INSERT INTO raw_json_kooptian (raw_json_id, kooptian_id)
 VALUES (encode(sha512(:named_fees::jsonb::text::bytea), 'hex'), :kooptian_id)
 ON CONFLICT DO NOTHING
 """);
+            namedFeesByLeadId
+                .values()
+                .forEach(
+                    namedFees ->
+                        namedFeesAuthBatch
+                            .bind("named_fees", namedFees)
+                            .bind("kooptian_id", kooptian.id())
+                            .add());
+            namedFeesAuthBatch.execute();
+          });
+      h.useTransaction(
+          t -> {
             PreparedBatch bookingBatch =
                 t.prepareBatch(
                     """
@@ -1984,12 +2012,7 @@ status = :status
                   boolean useOld =
                       oldStatus.isPresent()
                           && normalized.status().orElse("").toLowerCase().contains("archive");
-                  String namedFees = gson.toJson(Lists.newArrayList(normalized.fees()));
-                  namedFeesBatch.bind("named_fees", namedFees).add();
-                  namedFeesAuthBatch
-                      .bind("named_fees", namedFees)
-                      .bind("kooptian_id", kooptian.id())
-                      .add();
+                  String namedFees = namedFeesByLeadId.get(key);
                   bookingBatch
                       .bind("id", booking.id())
                       .bind("start_ts", booking.start())
@@ -2009,8 +2032,6 @@ status = :status
                       .bind("status", useOld ? oldStatus : normalized.status())
                       .add();
                 });
-            namedFeesBatch.execute();
-            namedFeesAuthBatch.execute();
             bookingBatch.execute();
           });
       logger.atInfo().log(
