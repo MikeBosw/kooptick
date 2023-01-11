@@ -7,6 +7,7 @@ import { computePayoutCents } from "../invoice/booking-computation"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
+import { Env } from "../env/env"
 
 type InvoiceLineItem = {
   readonly name: string
@@ -89,11 +90,22 @@ export const toInvoicePdf = (
           description,
         },
       ]
+      const incomeCents = valuation.computeIncomeCents(booking, context)
       valuation.namedFees
         .filter(
           (fee) => !fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation
         )
-        .filter((fee) => !!valuation.computeFeeCents(fee.getId(), booking, context))
+        .filter((fee) => {
+          const cents = valuation.computeFeeCents(fee.getId(), booking, context)
+          return cents !== undefined && Math.round(cents) !== 0
+        })
+        .filter((fee) => {
+          const incomeCentsWithoutThisFee = valuation
+            .withFeeOverride(fee, { value: 0 })
+            .computeIncomeCents(booking, context)
+          // if this fee makes no difference to the income, don't show it
+          return incomeCents !== incomeCentsWithoutThisFee
+        })
         .forEach((fee) => {
           const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
           const name = `${checkInDate} ${fee.displayName}`
@@ -103,7 +115,7 @@ export const toInvoicePdf = (
     })
     .reduce((a, b) => a.concat(b), [])
 
-  return {
+  const pdf = {
     from: joinTheTruthy([kooptian.given_name, kooptian.family_name]),
     to: joinTheTruthy([invoice.client.firstName, invoice.client.lastName]),
     items: lineItemsNameCents.map(({ name, cents, description }) => ({
@@ -115,6 +127,11 @@ export const toInvoicePdf = (
     date: new Date().toLocaleDateString(),
     logo: logo || "",
   }
+  if (Env.browser) {
+    const global = window as unknown as { pdf?: unknown }
+    global.pdf = pdf
+  }
+  return pdf
 }
 
 export const downloadPdf = async (
