@@ -167,13 +167,14 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     if (invoiceStub.revision && email?.invoice_revision === invoiceStub.revision) {
       caption = "Sent"
       icon = <Check />
-      appropriatePromptTitle = "Invoice sent."
+      appropriatePromptTitle = "Resend this invoice?"
       appropriatePromptContent = [
-        `This invoice was sent to ${invoiceStub.client.email}`,
+        `This invoice was already sent to ${invoiceStub.client.email}`,
         `The email went out at ${status.when.toDate().toLocaleTimeString()} on ${status.when
           .toDate()
           .toLocaleDateString()}.`,
       ]
+      showConfirm = true
     } else {
       caption = "Resend"
       icon = <Send />
