@@ -150,6 +150,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   let showConfirm = false
   let appropriatePromptTitle: string | undefined
   let appropriatePromptContent: ReadonlyArray<string | ReactElement> | undefined
+  let hideConfirmImmediatelyOnClick = false
   const isFailurePrompt = status?.name === "failed"
   let icon: JSX.Element
   if (!email || !status || didShowFailureMessage) {
@@ -175,6 +176,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
           .toLocaleDateString()}.`,
       ]
       showConfirm = true
+      hideConfirmImmediatelyOnClick = true
     } else {
       caption = "Resend"
       icon = <Send />
@@ -273,7 +275,12 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       {showConfirm ? (
         <Confirm
           open={showEmailPrompt}
-          onConfirm={onConfirmEmail}
+          onConfirm={(e) => {
+            onConfirmEmail(e)
+            if (hideConfirmImmediatelyOnClick) {
+              setShowEmailPrompt(false)
+            }
+          }}
           onCancel={onCancelEmail}
           title={emailPromptTitle}
         >
