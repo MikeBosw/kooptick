@@ -1,12 +1,14 @@
 import { Entity, EntityField, FieldMeta } from "../../entity/entity"
 import { NUMBER_WITH_HUNDREDTHS, joinTheTruthy, toSentenceCase } from "../../lib/text/text"
-import { InputAdornment, TextField, Theme } from "@material-ui/core"
+import { FormControl, FormLabel, InputAdornment, TextField, Theme } from "@material-ui/core"
 import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import { makeStyles } from "@material-ui/core/styles"
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
 import DateFnsUtils from "@date-io/date-fns"
 import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
+import Gv from "../grid/gv"
+import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   textFieldReadOnly: {
@@ -62,7 +64,7 @@ export function TextEntityFieldView<
   meta: FieldMeta<T, K>
   value: string
   setValue: (v: string) => void
-  valueRendered: string
+  valueRendered: string | ReactElement
   setValueRendered: (v: string) => void
   getValueError?: (v: string) => string | undefined
   disabled?: boolean
@@ -93,8 +95,8 @@ export function TextEntityFieldView<
       placeholder={meta.suggestedValue ? `${meta.suggestedValue}` : ""}
       inputRef={inputRef}
       onBlur={onBlur}
-      helperText={getValueError && (getValueError(valueRendered) || " ")}
-      error={!!(getValueError && getValueError(valueRendered))}
+      helperText={getValueError && (getValueError(`${valueRendered}`) || " ")}
+      error={!!(getValueError && getValueError(`${valueRendered}`))}
       onChange={(e) => {
         if (disabled) {
           return
@@ -120,7 +122,7 @@ export function NumericEntityFieldView<
   meta: FieldMeta<T, K>
   value: number
   setValue: (v: number) => void
-  valueRendered: string
+  valueRendered: string | ReactElement
   setValueRendered: (v: string) => void
   scaleFromRendering: (v: number) => number
   disabled?: boolean
@@ -189,7 +191,7 @@ export function DollarEntityFieldView<
   meta: FieldMeta<T, K>
   value: number
   setValue: (v: number) => void
-  valueRendered: string
+  valueRendered: string | ReactElement
   setValueRendered: (v: string) => void
   disabled?: boolean
 }): ReactElement {
@@ -211,7 +213,7 @@ export function PercentEntityFieldView<
   meta: FieldMeta<T, K>
   value: number
   setValue: (v: number) => void
-  valueRendered: string
+  valueRendered: string | ReactElement
   setValueRendered: (v: string) => void
   disabled?: boolean
 }): ReactElement {
@@ -271,26 +273,37 @@ export function ImmutableEntityFieldView<T extends Entity<T>, K extends keyof T 
   value,
 }: {
   meta: FieldMeta<T, K>
-  value: string
+  value: string | ReactElement
 }): ReactElement {
   const classes = useStyles()
-  return (
-    <TextField
-      size={"small"}
-      inputProps={{
-        classes: { underline: classes.noBorderBottom },
-        className: joinTheTruthy([classes.textFieldReadOnly, classes.textFieldSmallerText]),
-      }}
-      InputLabelProps={{
-        className: styles.textLabelEnabled,
-      }}
-      value={value}
-      label={meta.name}
-      variant={"standard"}
-      className={joinTheTruthy(["no-border-at-all", classes.textFieldImmutable])}
-      disabled
-    />
-  )
+  if (typeof value === "string") {
+    return (
+      <TextField
+        size={"small"}
+        inputProps={{
+          classes: { underline: classes.noBorderBottom },
+          className: joinTheTruthy([classes.textFieldReadOnly, classes.textFieldSmallerText]),
+        }}
+        InputLabelProps={{
+          className: styles.textLabelEnabled,
+        }}
+        value={value}
+        label={meta.name}
+        variant={"standard"}
+        className={joinTheTruthy(["no-border-at-all", classes.textFieldImmutable])}
+        disabled
+      />
+    )
+  } else {
+    return (
+      <FormControl className={classes.textFieldImmutable}>
+        <FormLabel className={joinTheTruthy([classes.textLabelEnabled, "MuiInputLabel-shrink"])}>
+          {meta.name}
+        </FormLabel>
+        {value}
+      </FormControl>
+    )
+  }
 }
 
 export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & EntityField<T>>({
@@ -304,7 +317,7 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
   meta: FieldMeta<T, K>
   value: unknown
   setValue: (v: T[K]) => void
-  valueRendered: string
+  valueRendered: string | ReactElement
   setValueRendered: (v: string) => void
   disabled?: boolean
 }): ReactElement {
@@ -316,8 +329,8 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
     return (
       <TextEntityFieldView
         meta={meta}
-        value={(value as unknown) as string}
-        setValue={(value) => setValue((value as unknown) as T[K])}
+        value={value as unknown as string}
+        setValue={(value) => setValue(value as unknown as T[K])}
         valueRendered={valueRendered}
         setValueRendered={setValueRendered}
         disabled={disabled}
@@ -327,8 +340,8 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
     return (
       <DollarEntityFieldView
         meta={meta}
-        value={(value as unknown) as number}
-        setValue={(value) => setValue((value as unknown) as T[K])}
+        value={value as unknown as number}
+        setValue={(value) => setValue(value as unknown as T[K])}
         valueRendered={valueRendered}
         setValueRendered={setValueRendered}
         disabled={disabled}
@@ -338,8 +351,8 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
     return (
       <DateEntityFieldView
         meta={meta}
-        value={(value as unknown) as number & T[K]}
-        setValue={(value) => setValue((value as unknown) as T[K])}
+        value={value as unknown as number & T[K]}
+        setValue={(value) => setValue(value as unknown as T[K])}
         disabled={disabled}
       />
     )
@@ -348,8 +361,8 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
       return (
         <PercentEntityFieldView
           meta={meta}
-          value={(value as unknown) as number}
-          setValue={(value) => setValue((value as unknown) as T[K])}
+          value={value as unknown as number}
+          setValue={(value) => setValue(value as unknown as T[K])}
           valueRendered={valueRendered}
           setValueRendered={setValueRendered}
           disabled={disabled}
@@ -359,8 +372,8 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
       return (
         <NumericEntityFieldView
           meta={meta}
-          value={(value as unknown) as number}
-          setValue={(value) => setValue((value as unknown) as T[K])}
+          value={value as unknown as number}
+          setValue={(value) => setValue(value as unknown as T[K])}
           valueRendered={valueRendered}
           setValueRendered={setValueRendered}
           disabled={disabled}

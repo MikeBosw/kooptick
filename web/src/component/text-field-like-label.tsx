@@ -30,15 +30,10 @@ const useStyles = makeStyles((theme: Theme) => ({
   alignPercent: {},
 }))
 
-export type Adornable =
-  | {
-      adornWithDollar?: true
-      adornWithPercent?: undefined
-    }
-  | {
-      adornWithDollar?: undefined
-      adornWithPercent?: true
-    }
+export type Adornable = {
+  adornWithDollar?: boolean
+  adornWithPercent?: boolean
+}
 
 const TextFieldLikeLabel: FunctionComponent<
   {
@@ -87,7 +82,7 @@ const TextFieldLikeLabel: FunctionComponent<
   const [isFocused, setIsFocused] = useState(false)
   const numericFieldClass = numeric
     ? weeText
-      ? adornWithDollar
+      ? adornWithDollar || adornWithPercent
         ? classes.numericTextFieldWeeAdorned
         : classes.numericTextFieldWee
       : adornWithPercent

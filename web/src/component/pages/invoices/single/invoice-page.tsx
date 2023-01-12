@@ -45,6 +45,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     maxHeight: "85vh",
     overflowY: "scroll",
   },
+  bookingEditorDialog: {
+    maxWidth: "85vw",
+  },
 }))
 
 const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId: id }) => {
@@ -207,6 +210,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                   }
                 }}
                 open={!!bookingToEdit}
+                PaperProps={{ className: classes.bookingEditorDialog }}
               >
                 <Card variant={"outlined"} className={classes.bookingEditorView}>
                   <CardContent>

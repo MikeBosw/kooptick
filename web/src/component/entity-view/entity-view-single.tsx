@@ -35,7 +35,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   const { data, loading } = useStream()
   const [isUpdating] = useState(false)
   const [entity, setEntity] = useState<T>()
-  const [entityRendered, setEntityRendered] = useState<readonly string[]>()
+  const [entityRendered, setEntityRendered] = useState<readonly (string | ReactElement)[]>()
   useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, { loading })
   useEffect(() => {
     if (!data || entity || entityRendered) {
@@ -46,7 +46,18 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
     setEntityRendered(
       fields.map((f) => {
         const render = meta.fields[f].render
-        return `${(render && render(value[f], value)) || value[f]}`
+        const raw = render && render(value[f], value)
+        if (raw === undefined) {
+          return `${value[f]}`
+        }
+        if (typeof raw === "string") {
+          return raw
+        }
+        const rendered = raw.key !== undefined ? raw : `${raw}`
+        if (rendered === "[object Object]") {
+          return `${value[f]}`
+        }
+        return rendered
       })
     )
   }, [entity, entityRendered, data])
@@ -79,7 +90,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                   copy[field] = value
                   setEntity(entity)
                 }}
-                valueRendered={`${rendered}`}
+                valueRendered={rendered}
                 setValueRendered={(value) => {
                   if (!entityRendered) {
                     return

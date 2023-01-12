@@ -20,6 +20,14 @@ export const joinTheTruthy = (strings: readonly (string | undefined | false | nu
   return filtered.reduce((a, b) => `${a} ${b}`, "").trim()
 }
 
+export const rateToPercentage = (rate: number): string => {
+  return `${rateToPercentageUnadorned(rate)}%`
+}
+
+export const rateToPercentageUnadorned = (rate: number): string => {
+  return `${(rate * 100).toFixed(1)}`
+}
+
 export const toTitleCase = toTitleCaseLA
 
 export const NUMBER_WITH_HUNDREDTHS = /^-?[0-9]*[.]?[0-9]?[0-9]?$/

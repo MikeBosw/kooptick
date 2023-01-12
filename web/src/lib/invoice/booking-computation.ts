@@ -23,6 +23,7 @@ import { AUTH0_BYPASS } from "../auth/auth-dev"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import Client from "../../entity/client"
 import Realty from "../../entity/realty"
+import { Env } from "../env/env"
 
 Arrays.extend()
 
@@ -31,7 +32,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 1
+export const CURRENT_CODE_VERSION = 2
 
 export const VRBO_PROCESSING_FEE_RATE = 0.03
 export const VRBO_PLATFORM_FEE_RATE = 0.05
@@ -548,7 +549,7 @@ class BookingValuationImpl implements BookingValuation {
 
   withFeeOverride(fee: BookingNamedFee, update: { value: number | undefined }): BookingValuation {
     return bookingValuationCopy(this, {
-      netIncome: { expression: this.netIncome.expression },
+      netIncome: { expression: this.netIncome.expression, codeVersion: this.netIncome.codeVersion },
       namedFees: this.namedFees
         .map((f) =>
           createBookingFee({
@@ -578,7 +579,10 @@ class BookingValuationImpl implements BookingValuation {
       }
     }
     return bookingValuationCopy(this, {
-      netIncome: { expression: this.netIncome.expression.replaceAll(fee.getId(), newFee.getId()) },
+      netIncome: {
+        expression: this.netIncome.expression.replaceAll(fee.getId(), newFee.getId()),
+        codeVersion: this.netIncome.codeVersion,
+      },
       namedFees: this.namedFees
         .map((f) => (f.getId() !== fee.getId() ? f : newFee))
         .map((f) => {
@@ -686,7 +690,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           indelible: true,
           cannotRename: true,
           uneditable: true,
-          valueFormat: "dollar",
+          valueFormat: "percentage",
           overridable: true,
           omitFromClientExplanation: true,
         }),
@@ -716,7 +720,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           indelible: true,
           cannotRename: true,
           uneditable: true,
-          valueFormat: "dollar",
+          valueFormat: "percentage",
           overridable: true,
           omitFromClientExplanation: true,
         }),
@@ -809,7 +813,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           id: TAXES_SANS_CLEANING,
           vendorFeeName: "taxAmount",
           description:
-            "Taxes included in payout, not withheld by platform. Excludes any cleaning fee tax.",
+            "Taxes included in payout, not withheld by platform. Excludes any cleaning tax.",
           advanced: false,
           valueFormat: "dollar",
           overridable: true,

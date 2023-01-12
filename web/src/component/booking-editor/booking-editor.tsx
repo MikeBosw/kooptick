@@ -5,11 +5,12 @@ import Gv from "../grid/gv"
 import EntityViewSingle from "../entity-view/entity-view-single"
 import BookingCompositeRenderMeta from "../entity-render/booking-composite-render"
 import Gh from "../grid/gh"
-import { FormHelperText, Theme, Typography } from "@material-ui/core"
+import { Card, FormHelperText, Theme, Typography } from "@material-ui/core"
 import NetIncomeFormulaEditableFeesView from "./net-income-formula-editable-fees-view"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useDefaultBookingValuationStream } from "../../lib/data/booking-valuation-ops"
+import { timeRangeToDateStr } from "../../lib/time/time"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -77,9 +78,11 @@ const BookingEditor: React.FunctionComponent<{
       return (
         <Gv squish>
           <Gh right>
-            <Typography variant={"body2"}>{`Current booking status: "${booking.status
-              .toLowerCase()
-              .replaceAll("_", " ")}."`}</Typography>
+            <Typography
+              variant={"body2"}
+            >{`Per Hostfully, the booking's status is currently "${booking.status
+                .toLowerCase()
+                .replaceAll("_", " ")}."`}</Typography>
           </Gh>
           <div>&nbsp;</div>
           <Gh right>
@@ -96,16 +99,18 @@ const BookingEditor: React.FunctionComponent<{
       )
     }
     return (
-      <Typography variant={"body2"}>{`Current booking status: "${booking.status
-        .toLowerCase()
-        .replaceAll("_", " ")}."`}</Typography>
+      <Typography variant={"body2"}>
+        {`Per Hostfully, the booking's status is currently "${booking.status
+          .toLowerCase()
+          .replaceAll("_", " ")}."`}
+      </Typography>
     )
   }
   return (
     <Gv>
       <span />
       <Gh>
-        <Typography variant={"body2"} style={{ fontWeight: "normal" }}>
+        <Typography style={{ fontWeight: "normal" }}>
           Changes made to this booking do not affect the others.
         </Typography>
       </Gh>
@@ -118,9 +123,23 @@ const BookingEditor: React.FunctionComponent<{
           getEntity={() => booking}
           update={async () => undefined}
           fields={["realty", "range", "guest"]}
-          meta={BookingCompositeRenderMeta.create()}
+          meta={BookingCompositeRenderMeta.builder()
+            .withRender("range", (value: BookingComposite["range"], entity) => {
+              return (
+                <Typography variant={"body2"} key={`${entity.id}-range`}>
+                  {timeRangeToDateStr(value)}
+                </Typography>
+              )
+            })
+            .build()}
         />
         <div style={{ width: "100%" }}>
+          <Gh right>
+            <Typography variant={"body2"}>
+              Platform: {booking.context.platform === "airbnb" ? "Airbnb" : "non-Airbnb"}.
+            </Typography>
+          </Gh>
+          <p />
           <Gh right>{statusInfo()}</Gh>
         </div>
       </Gh>
