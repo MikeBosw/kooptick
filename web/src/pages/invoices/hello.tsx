@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import Layout from "../../component/layout"
 import { Card, CardContent, TextField } from "@material-ui/core"
 import Gv from "../../component/grid/gv"
@@ -17,6 +17,8 @@ function validate(text: string): { message: string; isError: boolean } {
   }
   if (isNaN(Number(text))) {
     return { message: ERR_ALPHA, isError: true }
+  } else if (Number(text) == 42) {
+    return { message: NON_ERR, isError: false }
   } else if (Number(text) >= 25) {
     return { message: ERR_MAX, isError: true }
   } else if (Number(text) < 0) {
@@ -25,10 +27,31 @@ function validate(text: string): { message: string; isError: boolean } {
   return { message: NON_ERR, isError: false }
 }
 
+const FULL_TEXT = `
+Instructions pour voler:
+
+1) Monte sur une chaise
+2) Saute n'importe comment en ciblant le sol
+3) Rate le sol (très important)
+`
+
 const Hello: React.FunctionComponent = () => {
-  const [elevation, setElevation] = React.useState(0)
-  const [text, setText] = React.useState("")
+  const [elevation, setElevation] = useState(0)
+  const [text, setText] = useState("")
+  const [meaningful, setMeaningful] = useState(false)
   const { message, isError } = validate(text)
+  const [instructions, setInstructions] = useState("")
+  useEffect(() => {
+    if (!meaningful) {
+      return
+    }
+    setTimeout(() => {
+      if (instructions.length >= FULL_TEXT.length) {
+        return
+      }
+      setInstructions(FULL_TEXT.slice(0, instructions.length + 1))
+    }, Math.random() * 80)
+  }, [meaningful, instructions])
   return (
     <Layout restricted={false}>
       <Card elevation={elevation}>
@@ -46,12 +69,17 @@ const Hello: React.FunctionComponent = () => {
               <ContainedTextButton
                 disabled={isError || !text.trim()}
                 onClick={() => {
-                  setElevation(parseInt(text))
+                  const number = parseInt(text)
+                  if (number === 42) {
+                    setMeaningful(true)
+                  }
+                  setElevation(number)
                 }}
               >
                 Clique Moi
               </ContainedTextButton>
             </Gh>
+            <pre>{instructions}</pre>
           </Gv>
         </CardContent>
       </Card>
