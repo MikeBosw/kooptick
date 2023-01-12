@@ -8,6 +8,7 @@ import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
 import { Env } from "../env/env"
+import { parse } from "mathjs"
 
 type InvoiceLineItem = {
   readonly name: string
@@ -83,15 +84,16 @@ export const toInvoicePdf = (
       const { valuation, context } = booking
       const start = new Date(booking.startTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
+      const payoutCents = computePayoutCents(booking, valuation, context)
       const result: InvoiceLineItem[] = [
         {
           name: `${checkInDate} Check-In`,
-          cents: clientGets(computePayoutCents(booking, valuation, context)),
+          cents: clientGets(payoutCents),
           description,
         },
       ]
       const incomeCents = valuation.computeIncomeCents(booking, context)
-      valuation.namedFees
+      const feesDefault: readonly InvoiceLineItem[] = valuation.namedFees
         .filter(
           (fee) => !fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation
         )
@@ -106,11 +108,25 @@ export const toInvoicePdf = (
           // if this fee makes no difference to the income, don't show it
           return incomeCents !== incomeCentsWithoutThisFee
         })
-        .forEach((fee) => {
+        .map((fee) => {
           const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
           const name = `${checkInDate} ${fee.displayName}`
-          result.push({ name, cents, description })
+          return { name, cents, description }
         })
+
+      const feesDefaultSumCents = Math.round(
+        feesDefault.map((fee) => fee.cents).reduce((a, b) => a + b, 0)
+      )
+      const expectedFeesSumCents = Math.round(Math.abs(payoutCents) - Math.abs(incomeCents))
+      if (feesDefaultSumCents !== expectedFeesSumCents) {
+        result.push({
+          name: `${checkInDate} Fees (Cleaning, Management, etc.)`,
+          cents: kooptianGets(Math.round(expectedFeesSumCents)),
+        })
+      } else {
+        result.push(...feesDefault)
+      }
+
       return result
     })
     .reduce((a, b) => a.concat(b), [])
