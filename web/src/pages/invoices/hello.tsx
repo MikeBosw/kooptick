@@ -26,7 +26,7 @@ function validate(text: string): { message: string; isError: boolean } {
 }
 
 const Hello: React.FunctionComponent = () => {
-  const [elevation, setElevation] = React.useState(10)
+  const [elevation, setElevation] = React.useState(0)
   const [text, setText] = React.useState("")
   const { message, isError } = validate(text)
   return (
