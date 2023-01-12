@@ -12,7 +12,7 @@ const NON_ERR = "Ah ouais quand même"
 const VIDE = " "
 
 function validate(text: string): { message: string; isError: boolean } {
-  if (!text) {
+  if (!text.trim()) {
     return { message: VIDE, isError: false }
   }
   if (isNaN(Number(text))) {
@@ -36,6 +36,7 @@ const Hello: React.FunctionComponent = () => {
           <Gv>
             <Gh>Hello, Laure!</Gh>
             <TextField
+              autoFocus={true}
               value={text}
               error={isError}
               onChange={(e) => setText(e.target.value)}
@@ -43,7 +44,7 @@ const Hello: React.FunctionComponent = () => {
             ></TextField>
             <Gh>
               <ContainedTextButton
-                disabled={isError}
+                disabled={isError || !text.trim()}
                 onClick={() => {
                   setElevation(parseInt(text))
                 }}
