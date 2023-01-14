@@ -98,11 +98,16 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
   const [diffCount, setDiffCount] = useState(0)
   const [aborted, setAborted] = useState(false)
   const invoices =
-    invoicesMaybe?.invoices.sortStable((a, b) =>
-      `${b.date || 0}-${b.revision || 0}-${b.name}`.localeCompare(
+    invoicesMaybe?.invoices.sortStable((a, b) => {
+      const invoiceNumberA = a.name.match(/[0-9]+/)
+      const invoiceNumberB = b.name.match(/[0-9]+/)
+      if (invoiceNumberA && invoiceNumberB && invoiceNumberA[0] && invoiceNumberB[0]) {
+        return parseInt(invoiceNumberB[0]) - parseInt(invoiceNumberA[0])
+      }
+      return `${b.date || 0}-${b.revision || 0}-${b.name}`.localeCompare(
         `${a.date || 0}-${a.revision || 0}-${a.name}`
       )
-    ) || []
+    }) || []
   const invoicesFull = useRef(new Map<string, InvoiceComposite>())
   const kooptian = invoicesMaybe?.kooptian
   const onLoaded = (invoice: InvoiceComposite) => {
