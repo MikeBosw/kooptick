@@ -15,7 +15,9 @@ const Gv: React.FunctionComponent<
     <Grid
       container
       direction={"column"}
-      justify={left ? "flex-start" : right ? "flex-end" : spread ? "space-between" : "center"}
+      justifyContent={
+        left ? "flex-start" : right ? "flex-end" : spread ? "space-between" : "center"
+      }
       alignItems={noStretch ? "center" : "stretch"}
       alignContent={
         left

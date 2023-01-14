@@ -356,7 +356,7 @@ class BookingValuationImpl implements BookingValuation {
     netIncomeFormula: BookingValuationFormula,
     namedFees: BookingNamedFees
   ) {
-    const scope: { [k in string]: 0 } = {}
+    const scope: Record<string, number> = {}
     scope[JUST_THE_RENT] = 0
     namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
     namedFees.forEach((f) => {
@@ -446,8 +446,8 @@ class BookingValuationImpl implements BookingValuation {
     overrides: "apply-overrides" | "ignore-overrides",
     booking?: HasBookingFields,
     context?: BookingValuationContext
-  ): { [k in string]: number } {
-    const scope: { [k in string]: number } = {}
+  ): Record<string, number> {
+    const scope: Record<string, number> = {}
     scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
@@ -642,6 +642,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         expression: `${TAXES_SANS_CLEANING} + ${CLEANING_FEE_TAX}`,
         description: "How much of the payout is owed to the government.",
         uneditable: true,
+        mustShowDefinitionInBookingEditor: true,
         valueFormat: "dollar",
         omitFromClientExplanation: true,
       }),
@@ -789,6 +790,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           id: AIRBNB_FEE,
           vendorFeeName: AIRBNB_HOST_SERVICE_FEE,
           description: "Airbnb's service fee, if any.",
+          overridable: true,
           advanced: true,
           valueFormat: "dollar",
         }),
@@ -801,6 +803,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           vendorFeeName: "cleaningFeeTaxAmount",
           description: "Taxes paid by the guest, if any, for the cleaning.",
           advanced: false,
+          overridable: true,
           valueFormat: "dollar",
           omitFromClientExplanation: true,
         }),
@@ -892,11 +895,13 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
     "non-placeholder"
   )
 
-export const getOverridableBookingFees = (
+export const getFeesForBookingEditor = (
   valuation: BookingValuation,
   advanced?: boolean
 ): readonly BookingNamedFee[] =>
-  [...valuation.namedFees].filter((f) => advanced || (!f.advanced && f.overridable))
+  [...valuation.namedFees].filter(
+    (f) => advanced || (!f.advanced && f.overridable) || f.mustShowDefinitionInBookingEditor
+  )
 
 /**
  * When the Kooptian overrides one (editable) fee, we don't want that affecting the other ones.

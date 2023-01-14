@@ -2,9 +2,9 @@ import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
   bookingValuationCopy,
+  getFeesForBookingEditor,
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
-  getOverridableBookingFees,
   JUST_THE_RENT,
   PAYOUT,
 } from "../../lib/invoice/booking-computation"
@@ -44,10 +44,16 @@ import { centsToDollarString, centsToDollarStringUnadorned } from "../../lib/mon
 import TextFieldLikeLabel from "../text-field-like-label"
 import { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
+import ContainedIconButton from "../contained-icon-button"
+import { Clear, ClearAll } from "@material-ui/icons"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
     fontSize: theme.typography.body2.fontSize,
+  },
+  blackIconButton: {
+    backgroundColor: theme.palette.common.black,
+    height: "28px",
   },
   smallTableCell: {
     padding: "5px 8px 5px 8px",
@@ -147,25 +153,34 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     console.log(`changed fee "${feeBeingEdited}" to ${value}`)
     setValueOfFeeBeingEdited(value)
   }
-  const onSaveFee = () => {
-    const fee = valuation.namedFees.find((f) => f.getId() === feeBeingEdited)
+  const onSaveFee = (feeId = feeBeingEdited, overrideValue = valueOfFeeBeingEdited) => {
+    const fee = valuation.namedFees.find((f) => f.getId() === feeId)
     if (!fee) {
-      console.log(`cannot save fee ${feeBeingEdited} because it does not exist`)
+      console.log(`cannot save fee ${feeId} because it does not exist`)
       return
     }
-    const dollarsOrPct = Number(valueOfFeeBeingEdited)
-    if (isNaN(dollarsOrPct)) {
-      throw new AlertError(
-        "Fee adjustments must be numeric values.",
-        `Fee was: ${fee.getId()}, value was: ${valueOfFeeBeingEdited}`
-      )
+    if (overrideValue === "") {
+      console.log(`resetting ${feeId}`)
+    } else {
+      console.log(`setting ${feeId} to ${overrideValue}`)
     }
-    const matchingFeeScale = Math.round(dollarsOrPct * (fee.valueFormat === "dollar" ? 100 : 1))
-    if (valuation.computeFeeCents(fee.getId(), booking, context) === matchingFeeScale) {
-      setFeeBeingEdited(undefined)
-      return
+    let value: undefined | number
+    if (overrideValue !== "") {
+      const dollarsOrPct = Number(overrideValue)
+      if (isNaN(dollarsOrPct)) {
+        throw new AlertError(
+          "Fee adjustments must be numeric values.",
+          `Fee was: ${fee.getId()}, value was: ${overrideValue}`
+        )
+      }
+      const matchingFeeScale = Math.round(dollarsOrPct * (fee.valueFormat === "dollar" ? 100 : 1))
+      if (valuation.computeFeeCents(fee.getId(), booking, context) === matchingFeeScale) {
+        setFeeBeingEdited(undefined)
+        return
+      }
+      value = dollarsOrPct / (fee.valueFormat === "dollar" ? 1 : 100)
     }
-    const newValuation = valuation.withFeeOverride(fee, { value: dollarsOrPct / 100 })
+    const newValuation = valuation.withFeeOverride(fee, { value })
     setIsUpdating(true)
     const doPersist = async () => {
       const managementRate = getInMemoryManagementRate(newValuation)
@@ -264,7 +279,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     setShowAdvanced(!showAdvanced)
   }
   const valuationCursorClass = isUpdating || isEditingIncome ? "" : classes.defaultCursorAlways
-  const payout = getOverridableBookingFees(valuation, true).find((f) => f.getId() === PAYOUT)
+  const payout = getFeesForBookingEditor(valuation, true).find((f) => f.getId() === PAYOUT)
   const payoutExpression =
     payout?.kind === "fee-kooptian" ? payout.expression : "What the platform paid out."
 
@@ -342,7 +357,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           <Table size={"small"} cellSpacing={0} className={classes.feeTable}>
             <TableHead>
               <TableRow>
-                <TableCell>Revenue/Fee</TableCell>
+                <TableCell>Revenue/Fee/Rate</TableCell>
                 <TableCell>Original Amount</TableCell>
                 <TableCell>Adjusted Amount</TableCell>
               </TableRow>
@@ -370,7 +385,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   <TableCell
                     align={"right"}
                     className={`${stylez.noBorderBottom} ${classes.smallText} ${classes.smallTableCell}`}
-                    style={{ minWidth: "16em" }}
+                    style={{ minWidth: "20em" }}
                   >
                     <Gh left>
                       <TextFieldLikeLabel
@@ -396,14 +411,35 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                         onBeginToEdit={() => {
                           beginToEditFee(PAYOUT, "dollar")
                         }}
-                        onSave={onSaveFee}
+                        onSave={() => onSaveFee()}
                         onCancel={() => setFeeBeingEdited(undefined)}
                       />
+                      <div>
+                        <ContainedIconButton
+                          disabled={isUpdating || feeBeingEdited === PAYOUT}
+                          style={{
+                            position: "relative",
+                            top: "10.5px",
+                            visibility:
+                              valuation.namedFees.find((f) => f.getId() === PAYOUT)
+                                ?.overrideValue !== undefined
+                                ? "visible"
+                                : "hidden",
+                          }}
+                          className={classes.blackIconButton}
+                          caption={isUpdating || feeBeingEdited === PAYOUT ? " " : "Reset"}
+                          onClick={() => {
+                            onSaveFee(PAYOUT, "")
+                          }}
+                        >
+                          <ClearAll />
+                        </ContainedIconButton>
+                      </div>
                     </Gh>
                   </TableCell>
                 </TableRow>
               )}
-              {getOverridableBookingFees(valuation, advanced)
+              {getFeesForBookingEditor(valuation, advanced)
                 .sortStable((a, b) => {
                   const a_i = valuation.netIncome.expression.indexOf(a.getId())
                   const b_i = valuation.netIncome.expression.indexOf(b.getId())
@@ -467,6 +503,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                       <TableCell
                         align={"right"}
                         className={`${stylez.noBorderBottom} ${classes.smallText} ${classes.smallTableCell}`}
+                        style={{ minWidth: "20em" }}
                       >
                         <Gh left>
                           <TextFieldLikeLabel
@@ -486,10 +523,27 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                             disabled={isUpdating}
                             isEditing={feeBeingEdited === f.getId()}
                             onBeginToEdit={() => beginToEditFee(f.getId(), f.valueFormat)}
-                            onSave={onSaveFee}
+                            onSave={() => onSaveFee()}
                             onCancel={() => setFeeBeingEdited(undefined)}
                           />
-                        </Gh>{" "}
+                          <div>
+                            <ContainedIconButton
+                              style={{
+                                position: "relative",
+                                top: "10.5px",
+                                visibility: f.overrideValue !== undefined ? "visible" : "hidden",
+                              }}
+                              className={classes.blackIconButton}
+                              caption={isUpdating || feeBeingEdited === f.getId() ? " " : "Reset"}
+                              disabled={isUpdating || feeBeingEdited === f.getId()}
+                              onClick={() => {
+                                onSaveFee(f.getId(), "")
+                              }}
+                            >
+                              <ClearAll />
+                            </ContainedIconButton>
+                          </div>
+                        </Gh>
                       </TableCell>
                     </TableRow>
                   )
