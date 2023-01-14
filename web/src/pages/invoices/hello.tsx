@@ -28,11 +28,10 @@ function validate(text: string): { message: string; isError: boolean } {
 }
 
 const FULL_TEXT = `
-Instructions pour voler:
-
-1) Monte sur une chaise
-2) Saute n'importe comment en ciblant le sol
-3) Rate le sol (très important)
+Laure by the theatre was walking at night
+But was startled by something and cried out in fright
+So I by her side jumped as high as a kite
+"What was it?" she said. "And are you alright?"
 `
 
 const Hello: React.FunctionComponent = () => {
