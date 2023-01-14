@@ -49,7 +49,7 @@ const Hello: React.FunctionComponent = () => {
         return
       }
       setInstructions(FULL_TEXT.slice(0, instructions.length + 1))
-    }, Math.random() * 80)
+    }, Math.random() * 25 + 25)
   }, [meaningful, instructions])
   return (
     <Layout restricted={false}>
