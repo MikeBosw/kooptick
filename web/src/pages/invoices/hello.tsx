@@ -29,7 +29,7 @@ function validate(text: string): { message: string; isError: boolean } {
 
 const FULL_TEXT = `
 Laure by the theatre was walking at night
-But was startled by something and cried out in fright
+When startled by something she cried out in fright
 So I by her side jumped as high as a kite
 "What was it?" she said. "And are you alright?"
 `
