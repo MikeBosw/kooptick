@@ -107,7 +107,7 @@ const computeInvoicePayoutCentsImpl = (invoice: InvoiceComposite): number => {
   return computeNamedFeesImpl(invoice).find((f) => f.fee.getId() === PAYOUT)?.cents || 0
 }
 
-const computeInvoiceAmountCentsImpl = (invoice: InvoiceComposite): number => {
+export const computeInvoiceAmountCentsNoCache = (invoice: InvoiceComposite): number => {
   const bookingIncome = invoice.bookings
     .map((b) => b.valuation.computeIncomeCents(b, b.context))
     .reduce((a, b) => a + b, 0)
@@ -122,4 +122,7 @@ const computeInvoiceAmountCentsImpl = (invoice: InvoiceComposite): number => {
 
 export const computeNamedFees = memoized(computeNamedFeesImpl, namedFeesByInvoice)
 export const computeInvoicePayoutCents = memoized(computeInvoicePayoutCentsImpl, payoutByInvoice)
-export const computeInvoiceAmountCents = memoized(computeInvoiceAmountCentsImpl, netAmountByInvoice)
+export const computeInvoiceAmountCents = memoized(
+  computeInvoiceAmountCentsNoCache,
+  netAmountByInvoice
+)

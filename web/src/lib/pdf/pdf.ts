@@ -117,7 +117,7 @@ export const toInvoicePdf = (
       const feesDefaultSumCents = Math.round(
         feesDefault.map((fee) => fee.cents).reduce((a, b) => a + b, 0)
       )
-      const expectedFeesSumCents = Math.round(Math.abs(payoutCents) - Math.abs(incomeCents))
+      const expectedFeesSumCents = Math.round(payoutCents - incomeCents)
       if (feesDefaultSumCents !== expectedFeesSumCents) {
         result.push({
           name: `${checkInDate} Fees (Cleaning, Management, etc.)`,
