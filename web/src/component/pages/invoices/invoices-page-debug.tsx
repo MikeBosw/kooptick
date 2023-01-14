@@ -211,7 +211,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
                   <TableCell>PDF absolute</TableCell>
                   <TableCell>UX income</TableCell>
                   <TableCell>UX absolute</TableCell>
-                  <TableCell>PDF income - UX income</TableCell>
+                  <TableCell>Income diff (PDF - UX)</TableCell>
                   <TableCell>Non-standard bookings</TableCell>
                 </TableHead>
                 {(invoices.slice(0, Math.min(results.size + 10, 250)) || []).map((i) => {
@@ -258,11 +258,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
                             : "loading"}
                       </TableCell>
                       <TableCell>
-                        {result
-                          ? centsToDollarString(delta / 100)
-                          : aborted
-                            ? "aborted"
-                            : "loading"}
+                        {result ? centsToDollarString(delta) : aborted ? "aborted" : "loading"}
                       </TableCell>
                       <TableCell>
                         <Gv>
