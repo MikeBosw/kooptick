@@ -9,7 +9,7 @@ import { TransitionProps } from "@material-ui/core/transitions"
 import { Warning } from "@material-ui/icons"
 
 import { makeStyles } from "@material-ui/core/styles"
-import { Button, Theme } from "@material-ui/core"
+import { Theme } from "@material-ui/core"
 import Gh from "../grid/gh"
 import Gv from "../grid/gv"
 import ContainedTextButton from "../contained-text-button"

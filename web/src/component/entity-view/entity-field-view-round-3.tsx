@@ -1,5 +1,5 @@
 import { Entity, EntityField, FieldMeta } from "../../entity/entity"
-import { NUMBER_WITH_HUNDREDTHS, joinTheTruthy, toSentenceCase } from "../../lib/text/text"
+import { joinTheTruthy, NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib/text/text"
 import { FormControl, FormLabel, InputAdornment, TextField, Theme } from "@material-ui/core"
 import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import { makeStyles } from "@material-ui/core/styles"
@@ -7,8 +7,6 @@ import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/picker
 import DateFnsUtils from "@date-io/date-fns"
 import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
-import Gv from "../grid/gv"
-import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   textFieldReadOnly: {

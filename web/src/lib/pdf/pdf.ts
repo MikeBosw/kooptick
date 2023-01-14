@@ -8,7 +8,6 @@ import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
 import { Env } from "../env/env"
-import { parse } from "mathjs"
 
 type InvoiceLineItem = {
   readonly name: string

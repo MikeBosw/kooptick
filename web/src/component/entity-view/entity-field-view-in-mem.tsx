@@ -159,7 +159,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
         if (!isCents) {
           // then this is a text field
           if (value.trim() !== `${displayValueOrDefault}`.trim()) {
-            emitNewValue((value.trim() as unknown) as T[K])
+            emitNewValue(value.trim() as unknown as T[K])
           } else {
             // don't update the real value, but definitely allow such changes in the editor
           }
@@ -176,7 +176,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
         }
         setDisplayValue(value)
         if (dollarsToCents(Number(value)) !== dollarsToCents(Number(displayValue))) {
-          emitNewValue((Math.round(Number(value) * 100) as unknown) as T[K])
+          emitNewValue(Math.round(Number(value) * 100) as unknown as T[K])
         }
       }}
     />

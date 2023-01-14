@@ -6,7 +6,7 @@ import {
   useMutation,
   useQuery,
 } from "@apollo/client"
-import { NamedKtgResult, LazyResult } from "../ktg/ktg"
+import { LazyResult, NamedKtgResult } from "../ktg/ktg"
 import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { useEffect, useState } from "react"

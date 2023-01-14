@@ -1,6 +1,6 @@
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
-import { Edit, Sync } from "@material-ui/icons"
+import { Edit } from "@material-ui/icons"
 import Announce from "../../../announce/announce"
 
 import { makeStyles } from "@material-ui/core/styles"

@@ -29,7 +29,6 @@ import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import TextFieldWithActions from "../text-field-with-actions/text-field-with-actions"
-import { centsToDollarStringUnadorned, dollarStringToCents } from "../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {

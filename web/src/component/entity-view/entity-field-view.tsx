@@ -3,7 +3,7 @@ import { toSentenceCase } from "../../lib/text/text"
 import { InputAdornment, TextField, Theme } from "@material-ui/core"
 import React, { ReactElement, useState } from "react"
 import { makeStyles } from "@material-ui/core/styles"
-import { MuiPickersUtilsProvider, KeyboardDatePicker } from "@material-ui/pickers"
+import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
 import DateFnsUtils from "@date-io/date-fns"
 import { dollarsToCents } from "../../lib/money/money"
 
@@ -121,7 +121,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
           onChange={(d) => setValueAsDate(d)}
           onBlur={() => {
             const entityMutable = { ...entity }
-            entityMutable[fieldAny] = (valueAsDate as unknown) as T[K]
+            entityMutable[fieldAny] = valueAsDate as unknown as T[K]
             onUpdate && onUpdate(entity, entityMutable)
             if (onBlur) {
               onBlur()
@@ -135,7 +135,7 @@ export default function EntityFieldView<T extends Entity<T>, K extends keyof T>(
 
   function emitNewValue(newValue: string) {
     const entityMutable = { ...entity }
-    entityMutable[fieldAny] = (newValue as unknown) as T[K]
+    entityMutable[fieldAny] = newValue as unknown as T[K]
     onUpdate && onUpdate(entity, entityMutable)
   }
 
