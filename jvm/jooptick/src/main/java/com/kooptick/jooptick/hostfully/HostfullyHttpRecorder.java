@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Optional;
@@ -47,18 +48,6 @@ final class HostfullyHttpRecorder {
     this.env = env;
     // recorder threads (up to 32) are created as needed, but killed after 10 seconds of disuse
     this.executor = new ThreadPoolExecutor(0, 32, 10L, TimeUnit.SECONDS, new SynchronousQueue<>());
-  }
-
-  public static void main(String[] args) throws InterruptedException, IOException {
-    Logging.setFormat();
-    Logging.setLevel(Level.FINE);
-    Flags.initFlagz(args);
-    HostfullyHttpRecorder recorder = new HostfullyHttpRecorder(Env.DEV);
-    String apiKey = System.getenv("HOSTFULLY_API_KEY");
-    recorder.record(HostfullyCredentials.forTest(apiKey), "/example", JsonParser.parseString("{}"));
-    recorder.executor.shutdown();
-    recorder.executor.awaitTermination(1, TimeUnit.SECONDS);
-    recorder.load();
   }
 
   private Optional<Path> requestToPath(HostfullyCredentials credentials, String url) {
@@ -158,17 +147,21 @@ final class HostfullyHttpRecorder {
     return Optional.of(recording.getAsJsonObject().get(apiKey).getAsString());
   }
 
-  void record(HostfullyCredentials credentials, String url, JsonElement content) {
+  void record(HostfullyCredentials credentials, String url, JsonElement content, Duration elapsed) {
     Optional<Path> path = requestToPath(credentials, url);
     if (path.isEmpty()) {
       return;
     }
     var file = path.get();
-    executor.submit(() -> record(credentials, url, content, file));
+    executor.submit(() -> record(credentials, url, content, file, elapsed));
   }
 
   private void record(
-      HostfullyCredentials credentials, String url, JsonElement content, Path file) {
+      HostfullyCredentials credentials,
+      String url,
+      JsonElement content,
+      Path file,
+      Duration elapsed) {
     try {
       file.getParent().toFile().mkdirs();
       if (!Files.exists(file)) {
@@ -178,6 +171,7 @@ final class HostfullyHttpRecorder {
       jsonWithUrl.add("apiKey", new JsonPrimitive(credentials.apiKey()));
       jsonWithUrl.add("uri", new JsonPrimitive(url));
       jsonWithUrl.add("response", content);
+      jsonWithUrl.add("elapsed", new JsonPrimitive(elapsed.toMillis()));
       Files.writeString(file, jsonWithUrl.toString());
     } catch (IOException e) {
       logger.atSevere().withCause(e).log();
@@ -185,4 +179,20 @@ final class HostfullyHttpRecorder {
   }
 
   private record Recording(HostfullyCredentials credentials, String url, JsonElement content) {}
+
+  public static void main(String[] args) throws InterruptedException, IOException {
+    Logging.setFormat();
+    Logging.setLevel(Level.FINE);
+    Flags.initFlagz(args);
+    HostfullyHttpRecorder recorder = new HostfullyHttpRecorder(Env.DEV);
+    String apiKey = System.getenv("HOSTFULLY_API_KEY");
+    recorder.record(
+        HostfullyCredentials.forTest(apiKey),
+        "/example",
+        JsonParser.parseString("{}"),
+        Duration.ZERO);
+    recorder.executor.shutdown();
+    recorder.executor.awaitTermination(1, TimeUnit.SECONDS);
+    recorder.load();
+  }
 }

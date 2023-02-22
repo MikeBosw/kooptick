@@ -10,12 +10,14 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.thread.*;
+import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Semaphore;
 import javax.inject.Inject;
@@ -37,6 +39,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final ConcurrentMap<HostfullyCredentials, Backoff> backoffByCredentials;
   private final Semaphore connections = new Semaphore(6);
   private final HostfullyHttpRecorder recorder;
+  private final WallClock clock;
 
   @Inject
   HostfullyHttpImpl(
@@ -44,11 +47,13 @@ final class HostfullyHttpImpl implements HostfullyHttp {
       HttpClient http,
       RateLimits rateLimits,
       Backoffs backoffs,
-      HostfullyHttpRecorder recorder) {
+      HostfullyHttpRecorder recorder,
+      WallClock clock) {
     this.env = env;
     this.http = http;
     this.rateLimits = rateLimits;
     this.backoffs = backoffs;
+    this.clock = clock;
     this.rateLimitByCredentials = Maps.newConcurrentMap();
     this.backoffByCredentials = Maps.newConcurrentMap();
     this.recorder = recorder;
@@ -58,6 +63,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   public JsonElement get(String uri, HostfullyCredentials credentials) throws InterruptedException {
     checkArgument(uri.startsWith("/"));
     JsonElement json;
+    Duration elapsed;
     try {
       connections.acquire();
       RateLimit rateLimit =
@@ -72,6 +78,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
       Backoff backoff =
           backoffByCredentials.computeIfAbsent(
               credentials, e -> backoffs.quadratic(rateLimit, logger));
+      Instant start = clock.rightNow();
       json =
           backoff
               .ifFailsDoThrow()
@@ -85,12 +92,13 @@ final class HostfullyHttpImpl implements HostfullyHttp {
                           -1,
                           "an error should've been thrown earlier preventing us from ever reaching"
                               + " this code, but somehow wasn't"));
+      elapsed = Duration.between(start, clock.rightNow());
     } finally {
       connections.release();
     }
     if (env != Env.PROD) {
       try {
-        recorder.record(credentials, uri, json);
+        recorder.record(credentials, uri, json, elapsed);
       } catch (Exception e) {
         logger.atSevere().withCause(e).log("could not record result of request %s", uri);
       }
