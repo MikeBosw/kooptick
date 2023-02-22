@@ -48,6 +48,7 @@ const CREATE_PREFS_IF_ABSENT = gql`
 `
 
 export const useCreateKooptianPrefsIfAbsent = (): (() => Promise<void>) => {
+  const emptyPrefs = createEmptyKooptianPrefs()
   const doUpdate = useUpdate<KooptianPrefs, CreatePrefsIfAbsentMutation>(
     "create_kooptian prefs_if_absent",
     CREATE_PREFS_IF_ABSENT,
@@ -56,14 +57,14 @@ export const useCreateKooptianPrefsIfAbsent = (): (() => Promise<void>) => {
         __typename: "mutation_root",
         update_kooptian: {
           __typename: "kooptian_mutation_response",
-          returning: [{ __typename: "kooptian" }],
+          returning: [{ __typename: "kooptian", prefs: emptyPrefs }],
         },
       }
     },
     { kooptian_id: false, username: true }
   )
   return async () => {
-    await doUpdate(createEmptyKooptianPrefs())
+    await doUpdate(emptyPrefs)
   }
 }
 

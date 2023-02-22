@@ -38,7 +38,6 @@ const Announce: React.FunctionComponent<{
   return (
     <div>
       <Dialog
-        onBackdropClick={onClose}
         open={open}
         TransitionComponent={Transition}
         onClose={onClose}

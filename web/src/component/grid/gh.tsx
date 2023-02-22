@@ -14,7 +14,9 @@ const Gh: React.FunctionComponent<LeftOrRightOrSpread & { squish?: boolean }> = 
     <Grid
       container
       direction={"row"}
-      justify={left ? "flex-start" : right ? "flex-end" : spread ? "space-between" : "center"}
+      justifyContent={
+        left ? "flex-start" : right ? "flex-end" : spread ? "space-between" : "center"
+      }
       alignItems={"center"}
       alignContent={"center"}
       spacing={squish ? 0 : 1}
