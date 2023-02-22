@@ -12,7 +12,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
-import com.kooptick.jooptick.entity.Pair;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;
@@ -90,9 +89,9 @@ final class HostfullyHttpRecorder {
       uriHash = Optional.empty();
     }
     JsonElement content = JsonParser.parseString(Files.readString(path));
-    String uri = getRecordingString(content, "uri").orElseThrow();
+    String uri = getRecordingString(content, Keys.URI).orElseThrow();
     // these are just sanity checks
-    checkState(getRecordingString(content, "apiKey").map(apiKey::equals).orElse(true));
+    checkState(getRecordingString(content, Keys.API_KEY).map(apiKey::equals).orElse(true));
     checkState(uriHash.map(hash -> Arrays.equals(hash, sha256(uri))).orElse(true));
     return new Recording(HostfullyCredentials.forTest(apiKey), uri, content);
   }
@@ -105,7 +104,7 @@ final class HostfullyHttpRecorder {
     }
   }
 
-  ImmutableMap<Pair<HostfullyCredentials, String>, JsonElement> load() throws IOException {
+  ImmutableMap<HostfullyHttpQuery, JsonObject> load() throws IOException {
     checkState(recordingBaseDir().isPresent());
     logger.atInfo().log("loading recorded Hostfully responses from disk");
     recordingBaseDir().get().toFile().mkdirs();
@@ -115,8 +114,7 @@ final class HostfullyHttpRecorder {
                     .orElse(new File[] {}))
             .map(File::toPath)
             .collect(toImmutableSet());
-    ImmutableMap.Builder<Pair<HostfullyCredentials, String>, JsonElement> recordingByUri =
-        ImmutableMap.builder();
+    ImmutableMap.Builder<HostfullyHttpQuery, JsonObject> recordingByUri = ImmutableMap.builder();
     for (Path recordingDir : recordingDirs) {
       ImmutableSet<Path> files =
           ImmutableSet.copyOf(
@@ -133,8 +131,8 @@ final class HostfullyHttpRecorder {
           continue;
         }
         recordingByUri.put(
-            new Pair<>(recording.credentials, recording.url),
-            recording.content.getAsJsonObject().get("response"));
+            new HostfullyHttpQuery(recording.credentials, recording.url),
+            recording.content.getAsJsonObject());
       }
     }
     return recordingByUri.build();
@@ -168,14 +166,23 @@ final class HostfullyHttpRecorder {
         Files.createFile(file);
       }
       var jsonWithUrl = new JsonObject();
-      jsonWithUrl.add("apiKey", new JsonPrimitive(credentials.apiKey()));
-      jsonWithUrl.add("uri", new JsonPrimitive(url));
-      jsonWithUrl.add("response", content);
-      jsonWithUrl.add("elapsed", new JsonPrimitive(elapsed.toMillis()));
+      jsonWithUrl.add(Keys.API_KEY, new JsonPrimitive(credentials.apiKey()));
+      jsonWithUrl.add(Keys.URI, new JsonPrimitive(url));
+      jsonWithUrl.add(Keys.RESPONSE, content);
+      jsonWithUrl.add(Keys.ELAPSED, new JsonPrimitive(elapsed.toMillis()));
       Files.writeString(file, jsonWithUrl.toString());
     } catch (IOException e) {
       logger.atSevere().withCause(e).log();
     }
+  }
+
+  static class Keys {
+    static final String API_KEY = "apiKey";
+    static final String URI = "uri";
+    static final String RESPONSE = "response";
+    static final String ELAPSED = "elapsed";
+
+    private Keys() {}
   }
 
   private record Recording(HostfullyCredentials credentials, String url, JsonElement content) {}

@@ -5,7 +5,7 @@ import static com.google.common.base.Preconditions.checkState;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.JsonElement;
-import com.kooptick.jooptick.entity.Pair;
+import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.Env;
 import java.io.IOException;
@@ -25,12 +25,10 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   private static final Flag<Boolean> INJECT_LATENCY = Flagz.valueOf(true);
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-
   private final HostfullyHttpImpl realHttp;
   private final Lock recordingByUriLock = new ReentrantLock();
   private final HostfullyHttpRecorder recorder;
-  private volatile ImmutableMap<Pair<HostfullyCredentials, String>, JsonElement>
-      recordingByAuthUri = null;
+  private volatile ImmutableMap<HostfullyHttpQuery, JsonObject> recordingByAuthUri = null;
 
   @Inject
   HostfullyHttpSimulatedImpl(Env env, HostfullyHttpImpl realHttp, HostfullyHttpRecorder recorder) {
@@ -65,8 +63,9 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
     } catch (IOException e) {
       throw new RuntimeException("could not load cached requests", e);
     }
-    Pair<HostfullyCredentials, String> authUri = new Pair<>(credentials, uri);
-    if (!recordingByAuthUri.containsKey(authUri)) {
+    HostfullyHttpQuery authUri = new HostfullyHttpQuery(credentials, uri);
+    JsonObject record = recordingByAuthUri.get(authUri);
+    if (record == null) {
       if (!HostfullyFlagz.FALL_BACK_TO_REAL_HTTP.get()) {
         throw new IllegalStateException("this URI fetch has not been recorded: %s".formatted(uri));
       }
@@ -74,13 +73,13 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
     }
     if (INJECT_LATENCY.get()) {
       try {
-        Thread.sleep((long) (Math.random() * 300.0));
+        Thread.sleep(record.getAsJsonPrimitive(HostfullyHttpRecorder.Keys.ELAPSED).getAsLong());
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new RuntimeException(e);
       }
     }
     logger.atInfo().log("cached Hostfully HTTP GET: %s", uri);
-    return recordingByAuthUri.get(authUri);
+    return record.get(HostfullyHttpRecorder.Keys.RESPONSE);
   }
 }
