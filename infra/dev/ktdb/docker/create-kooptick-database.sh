@@ -14,4 +14,9 @@ if [ "${STATUS}" = "absent" ]; then
    ${PSQL} -c "CREATE DATABASE kooptick"
 fi
 
+if [ -f "/var/db/init.sql" ] ; then
+  echo "populating kooptick DB with example data"
+  ${PSQL} -d kooptick < /var/db/init.sql
+fi
+
 set +eux
