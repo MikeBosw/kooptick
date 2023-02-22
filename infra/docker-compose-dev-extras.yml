@@ -2,7 +2,7 @@ version: '3'
 
 # To activate these dev-only settings, add the extras file as an additional -f argument to docker-compose. For example:
 #
-#   docker-dev -f infra/docker-compose-dev-extras.yml up -d hasura
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose-dev-extras.yml up -d hasura
 #
 # ...assuming docker-dev has been aliased to a command
 
