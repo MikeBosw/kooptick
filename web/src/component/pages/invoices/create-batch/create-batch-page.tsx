@@ -309,6 +309,7 @@ const BatchDateRangeView: React.FunctionComponent<SelectInvoiceDateRangeProps> =
   endDate,
   ...props
 }) => {
+  const { data: invoices, loading: invoicesLoading } = useInvoices()
   const { goToRoute } = useLoadingRouterWithLoadingKey("batch-date-range-view to batch-review")
   const onConfirm = () =>
     goToRoute(
@@ -317,14 +318,23 @@ const BatchDateRangeView: React.FunctionComponent<SelectInvoiceDateRangeProps> =
       )}`,
       "on-click"
     )
+  const { loading: loadingAccordingToProps, ...rest } = props
+  const loading = loadingAccordingToProps || invoicesLoading
   return (
     <SelectInvoiceDateRange
       startDate={startDate}
       endDate={endDate}
       onConfirm={onConfirm}
-      title={"New Invoice Batch"}
+      title={
+        loading
+          ? "Loading..."
+          : invoices?.invoices.length === 0
+            ? "Create Your First Invoices"
+            : "New Batch of Invoices"
+      }
       confirmButtonText={"Review"}
-      {...props}
+      loading={loading}
+      {...rest}
     />
   )
 }
@@ -335,8 +345,13 @@ const CreateBatchPage: React.FunctionComponent = () => {
   } = useRouter()
   const hash = useRouteHash()
   const datesFromHash = parseDatesRouteHash(hash)
-  const [startDate, setStartDate] = useState<Moment | null>(datesFromHash?.from || null)
-  const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || null)
+  const isLastDayOfMonth = moment().subtract(1, "day").month() !== moment().month()
+  const sensibleStartDate = isLastDayOfMonth ? null : moment().subtract(1, "month").set({ date: 1 })
+  const sensibleEndDate = isLastDayOfMonth ? null : moment().subtract(1, "month").endOf("month")
+  const [startDate, setStartDate] = useState<Moment | null>(
+    datesFromHash?.from || sensibleStartDate
+  )
+  const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || sensibleEndDate)
   // since we're creating brand-new invoices, it's ok to use the latest (non-versioned) realty data
   const { loading, data: bookingsInRange } = useFreshBookingsInRange(startDate, endDate)
   useLoadingOverlayEffect("create-invoices-page-batch-range-view-loading", {

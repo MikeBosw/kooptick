@@ -190,10 +190,10 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             status = `Loaded booking dates for ${realtiesWithLeads} out of ${propertiesToFetch} active properties...`
           } else if (propertiesFetched === 0 && realtiesWithOrders < propertiesToFetch) {
             phase = 4
-            status = `Loaded booking payments for ${realtiesWithOrders} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking numbers for ${realtiesWithOrders} out of ${propertiesToFetch} properties...`
           } else {
             phase = 4
-            status = `Loaded booking payments for ${propertiesFetched} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking numbers for ${propertiesFetched} out of ${propertiesToFetch} properties...`
           }
         }
       } else if (bookingsToCreate) {
@@ -245,16 +245,16 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               {/* display a list of items with icons numbered from 1 to 5 using material UI*/}
               <List component="nav" aria-label="main mailbox folders">
                 <ImportPhaseListItem beginsAt={1} current={phase}>
-                  Load owners
+                  Import of owners
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={2} current={phase}>
-                  Load property addresses
+                  Import of property addresses
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={3} current={phase}>
-                  Load dates of bookings for each property
+                  Import of booking dates for each property
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={4} current={phase}>
-                  Load financials of each booking
+                  Import of revenue and expenses for each booking
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={5} current={phase}>
                   Create bookings in Kooptick

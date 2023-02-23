@@ -31,6 +31,9 @@ import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import TextFieldWithActions from "../text-field-with-actions/text-field-with-actions"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  clientEarnsTitle: {
+    paddingTop: theme.spacing(1),
+  },
   valuationEditorCardContent: {
     paddingBottom: theme.spacing(),
     "&:last-child": {
@@ -65,10 +68,10 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.success.dark,
   },
   largeHelperTextInfo: {
-    color: theme.palette.info.dark,
+    color: "#1976d2",
     fontWeight: "bold",
   },
-  largeHelperTextContainer: {},
+  largeHelperTextContainer: { marginTop: theme.spacing() },
   feeDefinitionRow: {
     borderBottom: `1px solid ${alpha(theme.palette.primary.light, 0.2)}`,
   },
@@ -92,6 +95,7 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const [formulaError, setFormulaError] = useState("")
   const [valuationAttention, setValuationAttention] = useState<"focus" | "blur">("blur")
   const [isEditing, setIsEditing] = useState(false)
+  const [showOnboardingHint, setShowOnboardingHint] = useState(false)
   const valuationTextFieldRef = useRef(null)
   const [unhighlightReady, setUnhighlightReady] = useState(false)
   const updateValuation = useUpdateBookingValuation()
@@ -119,6 +123,9 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   }, [closing])
 
   const valuationHelperTextFn = (highlightAnimationAmt: number) => {
+    if (onboarding && showOnboardingHint) {
+      return "If need be, you can edit this later on the Settings page."
+    }
     if (formulaError) {
       return formulaError
     }
@@ -206,11 +213,17 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   const onValuationAttention = (attention: "focus" | "blur") => {
     setValuationAttention(attention)
     if (attention === "focus") {
+      if (onboarding) {
+        setShowOnboardingHint(true)
+        return
+      }
       if (!isEditing) {
         onBeginEdit && onBeginEdit()
       }
       setIsEditing(true)
       setHighlight(false)
+    } else {
+      setShowOnboardingHint(false)
     }
   }
   return (
@@ -224,9 +237,11 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       {(s) => {
         const largeHelperText = !isEditing
           ? ""
-          : everDidAnything
-            ? ""
-            : "If you need any guidance, please email help@kooptick.com."
+          : onboarding
+            ? "You can always undo. If you would like guidance, please contact help@kooptick.com."
+            : everDidAnything
+              ? ""
+              : "If you would like guidance, please contact help@kooptick.com."
         const largeHelperTextClass = classes.largeHelperTextInfo
         return (
           <Card
@@ -239,13 +254,15 @@ const NetIncomeFormulaView: React.FunctionComponent<{
             <Gv>
               <CardDescription>
                 {onboarding ? (
-                  <span>
-                    Here is what the <b>client</b> earns for a typical booking.
-                  </span>
+                  <Gv className={classes.clientEarnsTitle}>
+                    <Gh>
+                      Here is what the <b>client</b> earns for a typical booking.
+                    </Gh>
+                  </Gv>
                 ) : (
-                  <span>
+                  <div className={classes.clientEarnsTitle}>
                     What does the <b>client</b> earn for a typical booking?
-                  </span>
+                  </div>
                 )}
               </CardDescription>
               <CardContent className={classes.valuationEditorCardContent}>
@@ -281,14 +298,17 @@ const NetIncomeFormulaView: React.FunctionComponent<{
                       className={`${classes.valuationTextField} ${classes.textField} ${classes.noMarginBottom}`}
                       inputRef={valuationTextFieldRef}
                       onChange={(e) => {
-                        reviseEditText(e.target.value)
+                        !onboarding && reviseEditText(e.target.value)
                       }}
                       multiline={true}
                       helperText={valuationHelperTextFn(s.h)}
                       FormHelperTextProps={{}}
                       error={!!formulaError}
                     />
-                    <div className={classes.netIncomeActions}>
+                    <div
+                      className={classes.netIncomeActions}
+                      style={{ display: onboarding ? "none" : undefined }}
+                    >
                       <DatumActionWidget
                         isEditing={isEditing}
                         erroneous={!!formulaError}

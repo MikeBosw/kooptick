@@ -171,7 +171,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: bo
                 <Gv>
                   <FormControl component="fieldset">
                     <FormLabel component="legend">What types of invoice do you create?</FormLabel>
-                    <FormLabel component={"legend"}>&nbsp;</FormLabel>
+                    <div style={{ height: "14px" }} />
                     <RadioGroup
                       value={defaultDirection || null}
                       onChange={(_, v) => onSelectInvoiceType(v)}

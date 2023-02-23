@@ -81,16 +81,10 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 </Typography>
               )}
               {selected && (
-                <Typography>{`There ${ifPlural(
-                  numBookings,
-                  "are",
-                  "is"
-                )} ${numBookings} check-in${ifPlural(numBookings, "s")} or cancellation${ifPlural(
-                  numBookings,
-                  "s"
-                )} in this date range.`}</Typography>
+                <Typography>Invoices will be created for the following dates.</Typography>
               )}
             </Gh>
+            <p />
             <Gh>
               <div className={classes.dateRangePickerContainer}>
                 <Gh>
@@ -119,6 +113,20 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 </Gh>
               </div>
             </Gh>
+            <p />
+            {selected && (
+              <Gh>
+                <Typography>{`There ${ifPlural(
+                  numBookings,
+                  "are",
+                  "is"
+                )} ${numBookings} check-in${ifPlural(numBookings, "s")} or cancellation${ifPlural(
+                  numBookings,
+                  "s"
+                )} in this date range.`}</Typography>
+              </Gh>
+            )}
+            <p />
             <Gh>
               <ContainedTextButton onClick={onConfirm} color={"secondary"} disabled={loading}>
                 {confirmButtonText}

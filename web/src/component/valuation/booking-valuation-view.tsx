@@ -69,9 +69,11 @@ const BookingValuationView: React.FunctionComponent<{
         onBeginEdit={() => setActive("net-income-formula")}
         onboarding={onboarding}
       />
-      <Gh>
-        <ContainedTextButton onClick={reset}>Reset</ContainedTextButton>
-      </Gh>
+      {!onboarding && (
+        <Gh>
+          <ContainedTextButton onClick={reset}>Reset</ContainedTextButton>
+        </Gh>
+      )}
     </Gv>
   )
 }
