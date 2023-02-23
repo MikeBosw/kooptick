@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/router"
-import { useHeavyImportStream } from "../../lib/data/integration-ops"
+import { useImportSummaryStream } from "../../lib/data/integration-ops"
 import {
   Card,
   CardContent,
@@ -37,7 +37,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
 }) => {
   const classes = useStyles()
   const router = useRouter()
-  const { data, loading } = useHeavyImportStream()
+  const { data, loading } = useImportSummaryStream()
   const [initializedPrefs, setInitializedPrefs] = useState(false)
   const createKooptianPrefsIfAbsent = useCreateKooptianPrefsIfAbsent()
   const valuationStore = useValuationStore()
@@ -89,9 +89,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   }
   const unstarted = !loading && !data?.import && !beganImport
   const terminated = !!data?.import && !!data?.import.state.most_recent_terminated
-  const blobFromHostfully = data?.import?.state.vendor_import_state?.blob
-  const apiKeyDenied =
-    terminated && (JSON.stringify(blobFromHostfully) === "{}" || !blobFromHostfully)
+  const apiKeyDenied = terminated && !data?.import?.state.most_recent_summary?.gotAgency
   const failed = apiKeyDenied
   const success =
     data?.import?.state.ever_succeeded &&
@@ -115,7 +113,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     status = "This API key does not appear to work."
   } else if (success) {
     status = "Import complete!"
-  } else if (!blobFromHostfully) {
+  } else if (data?.import?.state.most_recent_summary?.gotAgency === undefined) {
     status = "Verifying API key..."
   } else {
     const summary = data?.import?.state.most_recent_summary as
@@ -128,6 +126,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           propertiesWithBlob?: number
           propertiesWithBookingDates?: number
           propertiesWithBookingDollars?: number
+          gotAgency?: boolean
         }
       | undefined
       | null
@@ -147,7 +146,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           const realtiesWithLeads = summary.propertiesWithBookingDates || 0
           const realtiesWithOrders = summary.propertiesWithBookingDollars || 0
           if (propertiesFetched === 0 && realtiesWithLeads < propertiesToFetch) {
-            status = `Loaded booking dates for ${realtiesWithLeads} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking dates for ${realtiesWithLeads} out of ${propertiesToFetch} active properties...`
           } else if (propertiesFetched === 0 && realtiesWithOrders < propertiesToFetch) {
             status = `Loaded booking payments for ${realtiesWithOrders} out of ${propertiesToFetch} properties...`
           } else {
@@ -168,7 +167,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     }
   }
   if (typeof window !== "undefined") {
-    (window as unknown as { blobFromHostfully: unknown }).blobFromHostfully = blobFromHostfully
+    (window as unknown as { blobFromHostfully: unknown }).blobFromHostfully = data
   }
   return (
     <Card>
@@ -191,7 +190,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               {failed ? status : "This can take a few minutes if you have many properties."}
             </Typography>
             <p />
-            <Typography>Fear not: if you close this tab, the import will continue.</Typography>
+            <Typography>
+              Fear not: if you close this tab, the import will still progress.
+            </Typography>
             <p />
             <span className={failed ? "" : classes.hidden}>
               <Typography>

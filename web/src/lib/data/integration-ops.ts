@@ -11,8 +11,7 @@ import {
   InsertImportRequestMutation,
   InsertImportRequestMutationVariables,
   StreamBookingCountSubscription,
-  StreamImportStateHeavySubscription,
-  VendorImportState,
+  StreamImportStateSummarySubscription,
 } from "../../generated/graphql"
 import { KtgClient, KtgResult } from "../ktg/ktg"
 import Arrays from "../arrays"
@@ -26,7 +25,7 @@ import { Env } from "../env/env"
 
 Arrays.extend()
 
-let cached: HeavyImportOrNot | undefined
+let cached: SummarizedImportOrNot | undefined
 
 const INIT_IMPORT_REFRESH_REQUEST = gql`
   query InitImportRefreshRequest($username: String!) {
@@ -72,8 +71,8 @@ const STREAM_BOOKING_COUNT = gql`
   }
 `
 
-const STREAM_IMPORT_STATE_HEAVY = gql`
-  subscription StreamImportStateHeavy($username: String!) {
+const STREAM_IMPORT_STATE_SUMMARY = gql`
+  subscription StreamImportStateSummary($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
@@ -82,9 +81,6 @@ const STREAM_IMPORT_STATE_HEAVY = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
-        vendor_import_state {
-          blob
-        }
       }
       booking_valuations {
         is_default
@@ -180,17 +176,26 @@ export type ImportRefreshOrNot = {
   readonly refresh: Refresh | undefined
 }
 
-export type HeavyImportOrNot = {
+export type ImportSummary = {
+  ownersLoaded?: number
+  bookingsToCreate?: number
+  propertiesFetched: number
+  propertiesToFetch?: number
+  propertiesWithOwner?: number
+  propertiesWithBlob?: number
+  propertiesWithBookingDates?: number
+  propertiesWithBookingDollars?: number
+  gotAgency?: boolean
+}
+
+export type SummarizedImportOrNot = {
   import?: {
     state: Pick<
       ImportRequest,
-      | "created_ts"
-      | "id"
-      | "ever_succeeded"
-      | "most_recent_terminated"
-      | "most_recent_succeeded"
-      | "most_recent_summary"
-    > & { vendor_import_state?: Pick<VendorImportState, "blob"> | null }
+      "created_ts" | "id" | "ever_succeeded" | "most_recent_terminated" | "most_recent_succeeded"
+    > & {
+      most_recent_summary?: ImportSummary
+    }
     bookingValuations?: Pick<BookingValuation, "is_default">[]
     bookingCount?: number
   }
@@ -222,7 +227,7 @@ export const useImportStream = (): KtgResult<ImportOrNot> => {
   )
 }
 
-export const useHeavyImportStream = (): KtgResult<HeavyImportOrNot> => {
+export const useImportSummaryStream = (): KtgResult<SummarizedImportOrNot> => {
   if (!Env.browser) {
     return { loading: true }
   }
@@ -234,7 +239,7 @@ export const useHeavyImportStream = (): KtgResult<HeavyImportOrNot> => {
     data: importData,
     error: importError,
     loading: importLoading,
-  } = useSubscription<StreamImportStateHeavySubscription>(STREAM_IMPORT_STATE_HEAVY, {
+  } = useSubscription<StreamImportStateSummarySubscription>(STREAM_IMPORT_STATE_SUMMARY, {
     variables: { username: kooptian.username },
   })
   const {
@@ -265,9 +270,14 @@ export const useHeavyImportStream = (): KtgResult<HeavyImportOrNot> => {
   if (!importState) {
     return { data: {}, loading: false }
   }
-  const data: HeavyImportOrNot = {
+  const { most_recent_summary, ...restOfState } = importState
+  const state = {
+    ...restOfState,
+    most_recent_summary: most_recent_summary as unknown as ImportSummary,
+  }
+  const data: SummarizedImportOrNot = {
     import: {
-      state: importState,
+      state,
       bookingCount: bookingData?.hostfully_booking_order_aggregate.aggregate?.count || 0,
     },
   }

@@ -23398,11 +23398,11 @@ export type StreamBookingCountSubscription = {
   }
 }
 
-export type StreamImportStateHeavySubscriptionVariables = Exact<{
+export type StreamImportStateSummarySubscriptionVariables = Exact<{
   username: Scalars["String"]
 }>
 
-export type StreamImportStateHeavySubscription = {
+export type StreamImportStateSummarySubscription = {
   readonly __typename?: "subscription_root"
   readonly kooptian: ReadonlyArray<{
     readonly __typename?: "kooptian"
@@ -23414,10 +23414,6 @@ export type StreamImportStateHeavySubscription = {
       readonly most_recent_terminated: boolean
       readonly most_recent_succeeded: boolean
       readonly most_recent_summary?: any | null
-      readonly vendor_import_state?: {
-        readonly __typename?: "vendor_import_state"
-        readonly blob?: any | null
-      } | null
     }>
     readonly booking_valuations: ReadonlyArray<{
       readonly __typename?: "booking_valuation"
@@ -26284,8 +26280,8 @@ export type StreamBookingCountSubscriptionHookResult = ReturnType<
 >
 export type StreamBookingCountSubscriptionResult =
   Apollo.SubscriptionResult<StreamBookingCountSubscription>
-export const StreamImportStateHeavyDocument = gql`
-  subscription StreamImportStateHeavy($username: String!) {
+export const StreamImportStateSummaryDocument = gql`
+  subscription StreamImportStateSummary($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       import_requests(limit: 1, order_by: { created_ts: desc }) {
         created_ts
@@ -26294,9 +26290,6 @@ export const StreamImportStateHeavyDocument = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
-        vendor_import_state {
-          blob
-        }
       }
       booking_valuations {
         is_default
@@ -26306,38 +26299,38 @@ export const StreamImportStateHeavyDocument = gql`
 `
 
 /**
- * __useStreamImportStateHeavySubscription__
+ * __useStreamImportStateSummarySubscription__
  *
- * To run a query within a React component, call `useStreamImportStateHeavySubscription` and pass it any options that fit your needs.
- * When your component renders, `useStreamImportStateHeavySubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * To run a query within a React component, call `useStreamImportStateSummarySubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamImportStateSummarySubscription` returns an object from Apollo Client that contains loading, error, and data properties
  * you can use to render your UI.
  *
  * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
  *
  * @example
- * const { data, loading, error } = useStreamImportStateHeavySubscription({
+ * const { data, loading, error } = useStreamImportStateSummarySubscription({
  *   variables: {
  *      username: // value for 'username'
  *   },
  * });
  */
-export function useStreamImportStateHeavySubscription(
+export function useStreamImportStateSummarySubscription(
   baseOptions: Apollo.SubscriptionHookOptions<
-    StreamImportStateHeavySubscription,
-    StreamImportStateHeavySubscriptionVariables
+    StreamImportStateSummarySubscription,
+    StreamImportStateSummarySubscriptionVariables
   >
 ) {
   const options = { ...defaultOptions, ...baseOptions }
   return Apollo.useSubscription<
-    StreamImportStateHeavySubscription,
-    StreamImportStateHeavySubscriptionVariables
-  >(StreamImportStateHeavyDocument, options)
+    StreamImportStateSummarySubscription,
+    StreamImportStateSummarySubscriptionVariables
+  >(StreamImportStateSummaryDocument, options)
 }
-export type StreamImportStateHeavySubscriptionHookResult = ReturnType<
-  typeof useStreamImportStateHeavySubscription
+export type StreamImportStateSummarySubscriptionHookResult = ReturnType<
+  typeof useStreamImportStateSummarySubscription
 >
-export type StreamImportStateHeavySubscriptionResult =
-  Apollo.SubscriptionResult<StreamImportStateHeavySubscription>
+export type StreamImportStateSummarySubscriptionResult =
+  Apollo.SubscriptionResult<StreamImportStateSummarySubscription>
 export const InitImportStateDocument = gql`
   query InitImportState($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
