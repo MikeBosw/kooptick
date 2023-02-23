@@ -130,20 +130,20 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
 
     if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
       const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
+      const propertyStates = (blobFromHostfully?.properties || []).filter(
+        (p: { blob?: { isActive?: boolean } }) => !!p.blob?.isActive
+      )
       if (!propertiesToFetch) {
         status = "Looking up properties..."
-      } else if (propertiesToFetch !== propertiesFetched) {
-        const propertyStates = (blobFromHostfully?.properties || []).filter(
-          (p: { blob?: { isActive?: boolean } }) => !!p.blob?.isActive
-        )
+      } else if (propertiesFetched < propertyStates.length) {
         const countWithOwner = propertyStates.filter(
           (p: { owner?: { owner?: unknown } }) => !!p.owner?.owner
         ).length
         const countWithBlob = propertyStates.filter((p: { blob?: unknown }) => !!p.blob).length
         if (countWithOwner < propertyStates.length) {
-          status = `Loaded owners for ${countWithOwner} out of ${propertiesToFetch} properties...`
+          status = `Loaded owners for ${countWithOwner} out of ${propertyStates.length} properties...`
         } else if (countWithBlob < propertyStates.length) {
-          status = `Loaded addresses for ${countWithBlob} out of ${propertiesToFetch} properties...`
+          status = `Loaded addresses for ${countWithBlob} out of ${propertyStates.length} properties...`
         } else {
           const countWithLeads = propertyStates.filter(
             (p: { leads?: unknown }) => p.leads !== undefined && p.leads !== null
@@ -152,11 +152,11 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             (p: { orders?: unknown }) => p.orders !== undefined && p.orders !== null
           ).length
           if (propertiesFetched === 0 && countWithLeads < propertyStates.length) {
-            status = `Loaded booking dates for ${countWithLeads} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking dates for ${countWithLeads} out of ${propertyStates.length} properties...`
           } else if (propertiesFetched === 0 && countWithOrders < propertyStates.length) {
-            status = `Loaded booking payments for ${countWithOrders} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking payments for ${countWithOrders} out of ${propertyStates.length} properties...`
           } else {
-            status = `Loaded booking payments for ${propertiesFetched} out of ${propertiesToFetch} properties...`
+            status = `Loaded booking payments for ${propertiesFetched} out of ${propertyStates.length} properties...`
           }
         }
       } else if (bookingsToCreate) {
@@ -193,7 +193,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Typography>You requested a Hostfully import.</Typography>
             <p />
             <Typography className={failed ? classes.errorMessage : ""}>
-              {failed ? status : "Gathering info from Hostfully."}
+              {failed ? status : "This normally takes a few minutes."}
             </Typography>
             <p />
             <span className={failed ? "" : classes.hidden}>
