@@ -8,6 +8,7 @@ import {
   useUpsertKubscriptionTier,
 } from "../../lib/data/kubscription-ops"
 import { useEffect, useState } from "react"
+import { useLoadingOverlayEffect } from "../../lib/loading/loading-context"
 
 export const useGoToCheckout = (planMaybe?: KubscriptionPlan | null) => {
   const { alerter } = useAlerts()
@@ -17,6 +18,7 @@ export const useGoToCheckout = (planMaybe?: KubscriptionPlan | null) => {
   const { data: plans } = useKubscriptionPlans()
   const { data: kubscription } = useKubscription()
   const { data: checkout, loading: checkoutLoading, error: checkoutError } = useCheckoutSession()
+  useLoadingOverlayEffect("initiating checkout", { initiatingCheckout })
   const plan = planMaybe || (plans && kubscription && plans[kubscription.tier_preferred])
   useEffect(() => {
     if (checkoutLoading || checkoutError || !plan) {
@@ -28,7 +30,7 @@ export const useGoToCheckout = (planMaybe?: KubscriptionPlan | null) => {
     if (!checkout) {
       const timer = setTimeout(() => {
         alerter.tellKooptian(
-          "This is taking longer than it should.\n Please try again, or email: help@kooptick.com"
+          "This is taking longer than it should.\n Please try again, or contact help@kooptick.com"
         )
         const adminMsg = "Stripe checkout session taking more than 10 seconds to be created"
         alerter.alertAdmin(adminMsg, adminMsg)

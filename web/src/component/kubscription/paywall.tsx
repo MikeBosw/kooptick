@@ -36,6 +36,7 @@ import { LoadingBar } from "../loading/loading-bar"
 import { useRouter } from "next/router"
 import { useAuth } from "../../lib/auth/auth-context"
 import { useInvoices } from "../../lib/data/invoice-ops"
+import { useRouteHash } from "../../lib/route/route"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -152,6 +153,7 @@ const getXDaysFromNow = (days: moment.DurationInputArg1) =>
   moment().add(days, "days").toDate().toLocaleDateString()
 
 const NoDecisionYet: ComponentWithSituation = ({
+  situation,
   setSituation,
   setPlanJustSelected,
   planJustSelected,
@@ -165,13 +167,41 @@ const NoDecisionYet: ComponentWithSituation = ({
   const { data: plans } = useKubscriptionPlans()
   const { data: invoices } = useInvoices()
   const { loading: loadingRealtyCount, data: realtyCount } = useRealtyCount()
+  const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
+  const loading = loadingPrefs || loadingRealtyCount
   const router = useRouter()
+  const routeHash = useRouteHash()
+  const notTooLateForTour =
+    situation !== "mustSubscribe" || (!!kubscription && isWithinTourPeriod(kubscription))
+  const [initiatingTour, setInitiatingTour] = useState(false)
+  const updatePrefs = useUpdateKooptianPrefs()
+  const updateKubscriptionTier = useUpsertKubscriptionTier()
+  const { alerter } = useAlerts()
+  const goToTour = () => {
+    if (!planJustSelected || !prefs) {
+      return
+    }
+    setInitiatingTour(true)
+    const execute = async () => {
+      await updatePrefs({ ...prefs, subscription: { takeTheTour: true } })
+      await updateKubscriptionTier(planJustSelected.id)
+      setSituation("touring")
+    }
+    execute().catch((e) => {
+      alerter.tellKooptian(
+        "An error occurred. Please try again.\nFor help, contact help@kooptick.com."
+      )
+      const adminMsg = "error updating preferred Kubscription tier"
+      alerter.alertAdmin(adminMsg, adminMsg, e)
+      setInitiatingTour(false)
+    })
+  }
 
   const [preference, setPreference] = useState<KubscriptionTier>()
   const [showTip1, setShowTip1] = useState(false)
   const [showTip2, setShowTip2] = useState(false)
   useEffect(() => {
-    if (loadingRealtyCount) {
+    if (loading) {
       return
     }
     if (!planJustSelected) {
@@ -179,9 +209,9 @@ const NoDecisionYet: ComponentWithSituation = ({
     }
     setPreference(planJustSelected.id)
     setShowTip1(true)
-  }, [loadingRealtyCount, showTip1])
+  }, [loading, showTip1])
   useEffect(() => {
-    if (loadingRealtyCount) {
+    if (loading) {
       return
     }
     if (!showTip1) {
@@ -189,7 +219,7 @@ const NoDecisionYet: ComponentWithSituation = ({
     }
     const timer = setTimeout(() => setShowTip2(true), 3500)
     return () => clearTimeout(timer)
-  }, [loadingRealtyCount, showTip1, showTip2])
+  }, [loading, showTip1, showTip2])
 
   const isPaywalledPage =
     !router.asPath.startsWith("/onboard") &&
@@ -211,17 +241,27 @@ const NoDecisionYet: ComponentWithSituation = ({
   const estimatePro = computeEstimateCents(plans && plans["pro"], realtyCount)
   const costEffectiveTier: KubscriptionTier = estimateStarter > estimatePro ? "pro" : "starter"
   const ok: ButtonSpec = {
-    title: "Next",
+    title: "Continue",
     action: () => setSituation("justAfterPlanSelection"),
-    enabled: !!preference,
+    enabled: !loading && !!preference && !initiatingTour,
+  }
+  const tour: ButtonSpec = {
+    title: "Later",
+    action: () => goToTour(),
+    enabled: !loading && !!preference && !initiatingTour,
+    color: "secondary",
   }
   return (
     <Insist open={open} title={"Kooptick: Free 14-Day Trial"}>
       <Gv spacious>
-        <Typography>Select each plan to see which one would be the more cost-effective.</Typography>
+        <Typography>
+          {notTooLateForTour && !routeHash.endsWith("new-subscription")
+            ? "Do you want to start your trial period now?"
+            : "Compare the plans to see which one would be the more cost-effective."}
+        </Typography>
         <span>
-          <Typography className={classes.note}>Free to try out. Cancel anytime.</Typography>
-        </span>
+          <Typography className={classes.note}>Cancel anytime. Free to try out.</Typography>
+        </span>{" "}
         <div>
           <RadioGroup>
             {(["starter", "pro"] as ReadonlyArray<KubscriptionTier>).map((p) => (
@@ -268,7 +308,7 @@ const NoDecisionYet: ComponentWithSituation = ({
               </Typography>
             )}
           </Fade>
-          <Fade in={showTip2} timeout={2000}>
+          <Fade in={false} timeout={2000}>
             <FormHelperText>
               You can cancel your plan for free before the trial ends.
             </FormHelperText>
@@ -276,6 +316,14 @@ const NoDecisionYet: ComponentWithSituation = ({
         </Gv>
         <div style={{ margin: "0.2em" }}>
           <Gh>
+            <ContainedTextButton
+              color={tour.color || "primary"}
+              onClick={tour.action}
+              key={tour.title}
+              disabled={tour.enabled !== undefined && !tour.enabled}
+            >
+              {tour.title}
+            </ContainedTextButton>
             <ContainedTextButton
               color={ok.color || "primary"}
               onClick={ok.action}
@@ -291,132 +339,47 @@ const NoDecisionYet: ComponentWithSituation = ({
   )
 }
 
-const JustBeforeCheckout: ComponentWithSituation = ({
-  situation,
-  setSituation,
-  planJustSelected: plan,
-}) => {
+const JustBeforeCheckout: ComponentWithSituation = ({ setSituation, planJustSelected: plan }) => {
   const classes = useStyles()
-  const updateKubscriptionTier = useUpsertKubscriptionTier()
-  const {
-    data: kubscription,
-    loading: kubscriptionLoading,
-    error: kubscriptionError,
-  } = useKubscription()
   const { goToCheckout, initiatingCheckout } = useGoToCheckout(plan)
   const { data: prefs } = useKooptianPrefs()
-  const updatePrefs = useUpdateKooptianPrefs()
-  const { alerter } = useAlerts()
-  const [preference, setPreference] = useState<"now" | "change" | "tour">("now")
-  const [initiatingTour, setInitiatingTour] = useState(false)
-  useEffect(() => {
-    if (kubscriptionLoading || kubscriptionError || !prefs) {
-      return
-    }
-    if (!initiatingTour || !prefs.subscription?.takeTheTour || !kubscription) {
-      return
-    }
-    setSituation("touring")
-  }, [
-    prefs,
-    prefs?.subscription?.takeTheTour,
-    kubscription,
-    kubscriptionLoading,
-    kubscriptionError,
-    initiatingTour,
-  ])
   if (!plan || !prefs) {
     return <span />
   }
-  const goToTour = () => {
-    setInitiatingTour(true)
-    const execute = async () => {
-      await updatePrefs({ ...prefs, subscription: { takeTheTour: true } })
-      await updateKubscriptionTier(plan.id)
-    }
-    execute().catch((e) => {
-      alerter.tellKooptian(
-        "An error occurred. Please try again.\nFor help, contact help@kooptick.com."
-      )
-      const adminMsg = "error updating preferred Kubscription tier"
-      alerter.alertAdmin(adminMsg, adminMsg, e)
-      setInitiatingTour(false)
-    })
-  }
-  const notTooLateForTour =
-    situation !== "mustSubscribe" || (!!kubscription && isWithinTourPeriod(kubscription))
-  const loadingNextView = initiatingTour || initiatingCheckout
   return (
     <Insist open title={`Kooptick: the ${plan.name}`}>
       <Gv spacious>
-        <Typography>Would you like to activate your trial period?</Typography>
-        <RadioGroup>
-          <FormControlLabel
-            control={
-              <Radio
-                disabled={initiatingTour || initiatingCheckout}
-                onClick={() => {
-                  setPreference("now")
-                }}
-                checked={preference === "now"}
-                color={"primary"}
-              />
-            }
-            label={"Yes, I'd like full access now. Free for 14 days."}
-          />
-          {notTooLateForTour && (
-            <FormControlLabel
-              control={
-                <Radio
-                  disabled={initiatingTour || initiatingCheckout}
-                  onClick={() => {
-                    setPreference("tour")
-                  }}
-                  checked={preference === "tour"}
-                  color={"primary"}
-                />
-              }
-              label={"I'd like to see some of the features first."}
-            />
-          )}
-          <FormControlLabel
-            control={
-              <Radio
-                disabled={initiatingTour || initiatingCheckout}
-                onClick={() => {
-                  setPreference("change")
-                }}
-                checked={preference === "change"}
-              />
-            }
-            label={"No, I want to select the other plan."}
-          />
-        </RadioGroup>
-        <LoadingBar loadingNextView={loadingNextView} />
+        <Typography>To be taken to the checkout page, click Continue.</Typography>
+        <Typography>You will not be charged during the trial period.</Typography>
+        <LoadingBar loadingNextView={initiatingCheckout} />
         <FormHelperText>
           Cancel, upgrade, or downgrade anytime. First payment on {getXDaysFromNow(14)} if not
           cancelled.
         </FormHelperText>
         <div style={{ margin: "0.33em" }}>
-          <Gh>
+          <Gh spread>
+            <div />
             <ContainedTextButton
               className={classes.fixedSizeButton}
-              disabled={initiatingTour || initiatingCheckout}
-              color={"primary"}
+              disabled={initiatingCheckout}
+              color={"secondary"}
               onClick={() => {
-                if (preference === "now") {
-                  goToCheckout()
-                } else if (preference === "tour") {
-                  goToTour()
-                } else if (preference === "change") {
-                  setSituation("noDecisionYet")
-                }
+                setSituation("noDecisionYet")
               }}
             >
-              <span>
-                {preference === "change" ? "Back" : preference === "now" ? "Next" : "Next"}
-              </span>
+              <span>Back</span>
             </ContainedTextButton>
+            <ContainedTextButton
+              className={classes.fixedSizeButton}
+              disabled={initiatingCheckout}
+              color={"primary"}
+              onClick={() => {
+                goToCheckout()
+              }}
+            >
+              <span>Continue</span>
+            </ContainedTextButton>
+            <div />
           </Gh>
         </div>
       </Gv>
@@ -500,6 +463,7 @@ export const Paywall: React.FunctionComponent = () => {
   const { data: kubscription } = kubscriptionMaybe
   const { data: plans } = useKubscriptionPlans()
   const { data: prefs } = useKooptianPrefs()
+  const routeHash = useRouteHash()
   const router = useRouter()
 
   if (!kooptian) {
@@ -509,7 +473,7 @@ export const Paywall: React.FunctionComponent = () => {
   let initialPlanSelected: KubscriptionPlan | undefined
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {
     return <span />
-  } else if (!kubscription) {
+  } else if (!kubscription || routeHash.endsWith("new-subscription")) {
     initialSituation = "noDecisionYet"
   } else if (router.asPath.endsWith("?success=true")) {
     initialSituation = "allegedSuccess"

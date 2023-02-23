@@ -35,7 +35,7 @@ import {
   useCreateInvoiceEmail,
   useInvoiceEmailRequestCount,
 } from "../../../lib/data/invoice-email-ops"
-import { useKooptianPrefs } from "../../../lib/data/kooptian-ops"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
 import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
@@ -46,6 +46,7 @@ import { LoadingBar } from "../../loading/loading-bar"
 import { useIsNarrow, useIsWide } from "../../../lib/screen"
 import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
+import { useRouter } from "next/router"
 
 Arrays.extend()
 
@@ -91,6 +92,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const createInvoiceEmail = useCreateInvoiceEmail()
   const { data: invoiceEmailsRequested } = useInvoiceEmailRequestCount()
   const { alerter } = useAlerts()
+  const updatePrefs = useUpdateKooptianPrefs()
+  const router = useRouter()
+
   const email = invoiceStub.emails.first()
   const status = email && InvoiceEmails.getStatus(email)
   const createdThisOne = email?.invoice_revision === invoiceStub.revision
@@ -259,7 +263,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       return
     }
     if (!kubscription?.tier_active) {
-      goToCheckout()
+      updatePrefs({ ...prefs, subscription: { takeTheTour: false } }).then(() => {
+        router.push("/dashboard#new-subscription").then()
+      })
       return
     }
     getInvoice()

@@ -8,5 +8,5 @@ export const STRIPE_CUSTOMER_PORTAL_URL = be(
 )
 
 export const isWithinTourPeriod = (kubscription: Kubscription): boolean => {
-  return moment().isBefore(moment(kubscription.when_created).add(1, "day"))
+  return moment().isBefore(moment(kubscription.when_created).add(7, "day"))
 }
