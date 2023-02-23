@@ -206,7 +206,7 @@ const BatchReviewView: React.FunctionComponent<{
   })
   const invoiceCount = invoices.length
   const doCreate = () => {
-    console.log("would create invoices:", invoices)
+    console.log("will create invoices:", invoices)
     setIsCreating(true)
     createInvoiceBatch(invoices, defaultInvoiceValuation, defaultBookingValuation)
       .then(() => {

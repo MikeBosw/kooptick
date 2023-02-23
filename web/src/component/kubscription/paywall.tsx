@@ -26,7 +26,11 @@ import {
 } from "../../lib/data/kubscription-ops"
 import { useRealtyCount } from "../../lib/data/realty-ops"
 import { toSentenceCase } from "../../lib/text/text"
-import { KubscriptionPlan, KubscriptionTier } from "../../lib/data/transform/kubscription-transform"
+import {
+  KubscriptionPlan,
+  KubscriptionPlans,
+  KubscriptionTier,
+} from "../../lib/data/transform/kubscription-transform"
 import moment from "moment"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
@@ -37,6 +41,8 @@ import { useRouter } from "next/router"
 import { useAuth } from "../../lib/auth/auth-context"
 import { useInvoices } from "../../lib/data/invoice-ops"
 import { useRouteHash } from "../../lib/route/route"
+import { KooptianSubscription } from "../../generated/graphql"
+import { KooptianPrefs } from "../../entity/kooptian-prefs"
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -246,7 +252,7 @@ const NoDecisionYet: ComponentWithSituation = ({
     enabled: !loading && !!preference && !initiatingTour,
   }
   const tour: ButtonSpec = {
-    title: "Later",
+    title: "Not Now",
     action: () => goToTour(),
     enabled: !loading && !!preference && !initiatingTour,
     color: "secondary",
@@ -457,6 +463,59 @@ const PaywallHydrated: React.FunctionComponent<{
   return <Component {...{ situation, setSituation, planJustSelected, setPlanJustSelected }} />
 }
 
+const getInitialState = (
+  kubscription:
+    | (Omit<
+        KooptianSubscription,
+        "kooptian" | "kooptian_id" | "last_stripe_subscription_item_id" | "__typename"
+      > & { tier_preferred: KubscriptionTier })
+    | null
+    | undefined,
+  routeHash: string,
+  route: string,
+  plans: KubscriptionPlans,
+  prefs: KooptianPrefs
+) => {
+  console.log("paywall inputs:", { kubscription, routeHash, route, plans, prefs })
+  let initialSituation: Situation
+  let initialPlanSelected: KubscriptionPlan | undefined
+  if (!kubscription || routeHash.endsWith("new-subscription")) {
+    initialSituation = "noDecisionYet"
+  } else {
+    if (route.endsWith("?success=true")) {
+      initialSituation = "allegedSuccess"
+    } else {
+      initialPlanSelected = plans[kubscription.tier_preferred]
+      if (!kubscription.tier_active) {
+        if (prefs.subscription?.takeTheTour) {
+          if (isWithinTourPeriod(kubscription)) {
+            initialSituation = "touring"
+          } else {
+            initialSituation = "mustSubscribe"
+          }
+        } else if (kubscription.tier_last_activated !== null) {
+          // no subscription is currently active, yet they had an active one once upon a time.
+          // this either means their subscription lapsed or that they cancelled their subscription.
+          if (kubscription.cancelled_by_kooptian) {
+            // if they cancelled themselves, it's as though they're starting over from scratch
+            initialSituation = "noDecisionYet"
+          } else {
+            // otherwise, they need to update their payment method (I think --- need to test)
+            initialSituation = "subscriptionLapsed"
+          }
+        } else {
+          // they have not tried to take the tour, nor have they ever activated a subscription, yet
+          // they have specified which tier they prefer. they're trying to begin a subscription.
+          initialSituation = "mustSubscribe"
+        }
+      } else {
+        initialSituation = "inGoodStanding"
+      }
+    }
+  }
+  return { initialSituation, initialPlanSelected }
+}
+
 export const Paywall: React.FunctionComponent = () => {
   const { kooptian } = useAuth()
   const kubscriptionMaybe = useKubscription()
@@ -465,46 +524,20 @@ export const Paywall: React.FunctionComponent = () => {
   const { data: prefs } = useKooptianPrefs()
   const routeHash = useRouteHash()
   const router = useRouter()
+  const route = router.asPath
 
-  if (!kooptian) {
+  if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs || !kooptian) {
     return <span />
   }
-  let initialSituation: Situation
-  let initialPlanSelected: KubscriptionPlan | undefined
-  if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs) {
-    return <span />
-  } else if (!kubscription || routeHash.endsWith("new-subscription")) {
-    initialSituation = "noDecisionYet"
-  } else if (router.asPath.endsWith("?success=true")) {
-    initialSituation = "allegedSuccess"
-  } else {
-    initialPlanSelected = plans[kubscription.tier_preferred]
-    if (!kubscription.tier_active) {
-      if (prefs.subscription?.takeTheTour) {
-        if (isWithinTourPeriod(kubscription)) {
-          initialSituation = "touring"
-        } else {
-          initialSituation = "mustSubscribe"
-        }
-      } else if (kubscription.tier_last_activated !== null) {
-        // no subscription is currently active, yet they had an active one once upon a time.
-        // this either means their subscription lapsed or that they cancelled their subscription.
-        if (kubscription.cancelled_by_kooptian) {
-          // if they cancelled themselves, it's as though they're starting over from scratch
-          initialSituation = "noDecisionYet"
-        } else {
-          // otherwise, they need to update their payment method (I think --- need to test)
-          initialSituation = "subscriptionLapsed"
-        }
-      } else {
-        // they have not tried to take the tour, nor have they ever activated a subscription, yet
-        // they have specified which tier they prefer. they're trying to begin a subscription.
-        initialSituation = "mustSubscribe"
-      }
-    } else {
-      initialSituation = "inGoodStanding"
-    }
-  }
+
+  const { initialSituation, initialPlanSelected } = getInitialState(
+    kubscription,
+    routeHash,
+    route,
+    plans,
+    prefs
+  )
+  console.log("paywall initial state:", { initialSituation, initialPlanSelected })
 
   return <PaywallHydrated {...{ initialSituation, initialPlanSelected }} />
 }
