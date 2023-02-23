@@ -61,13 +61,15 @@ const getHorizontalScale = (theme: Theme): HorizontalScale => {
   if (!Env.browser) {
     return "medium"
   }
+  const fromPx = (width: string): number => {
+    return Number(width.replace("px", ""))
+  }
   const width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0)
-  console.log("theme.spacing(60)=", { spacing60: theme.spacing(60) })
-  if (width < Number.parseFloat(theme.spacing(60))) {
+  if (width < fromPx(theme.spacing(60))) {
     return "cramped"
-  } else if (width < Number.parseFloat(theme.spacing(90))) {
+  } else if (width < fromPx(theme.spacing(90))) {
     return "narrow"
-  } else if (width < Number.parseFloat(theme.spacing(120))) {
+  } else if (width < fromPx(theme.spacing(120))) {
     return "medium"
   } else {
     return "wide"

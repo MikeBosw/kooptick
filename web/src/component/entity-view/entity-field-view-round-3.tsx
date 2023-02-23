@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   textFieldImmutable: {
     left: theme.spacing(1.5),
-    width: `calc(100% + ${theme.spacing(1.5)}px)`,
+    width: `calc(100% + ${theme.spacing(1.5)})`,
   },
   textLabelEnabled: {
     color: "rgba(0, 0, 0, 0.54)",

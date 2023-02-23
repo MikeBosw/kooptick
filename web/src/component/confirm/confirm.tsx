@@ -25,10 +25,15 @@ const useStyles = makeStyles((theme: Theme) => ({
 }))
 
 const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & { children?: React.ReactElement },
+  props: TransitionProps & { children: React.ReactElement },
   ref: React.Ref<unknown>
 ) {
-  return <Slide direction="up" ref={ref} {...props} />
+  const { children, ...rest } = props
+  return (
+    <Slide direction="up" ref={ref} {...rest}>
+      {children}
+    </Slide>
+  )
 })
 
 const Confirm: React.FunctionComponent<{
