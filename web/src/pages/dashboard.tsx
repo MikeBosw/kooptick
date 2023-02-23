@@ -1,8 +1,8 @@
 import Layout from "../component/layout"
 import React from "react"
-import { IconButton } from "@material-ui/core"
-import { Assignment, Home, PeopleAlt } from "@material-ui/icons"
-import { makeStyles } from "@material-ui/core/styles"
+import { IconButton } from "@mui/material"
+import { Assignment, Home, PeopleAlt } from "@mui/icons-material"
+import makeStyles from "@mui/styles/makeStyles"
 import { MIDPOINT_COLOR } from "../lib/theme"
 import Gv from "../component/grid/gv"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
@@ -27,6 +27,7 @@ const DashboardPage: React.FunctionComponent = () => {
         <IconButton
           onClick={() => goToRoute("/invoices", "on-click")}
           className={classes.blackIconButton}
+          size="large"
         >
           <Assignment />
           &nbsp;Invoices
@@ -34,6 +35,7 @@ const DashboardPage: React.FunctionComponent = () => {
         <IconButton
           onClick={() => goToRoute("/clients", "on-click")}
           className={classes.blackIconButton}
+          size="large"
         >
           <PeopleAlt />
           &nbsp;Clients
@@ -41,6 +43,7 @@ const DashboardPage: React.FunctionComponent = () => {
         <IconButton
           onClick={() => goToRoute("/realties", "on-click")}
           className={classes.blackIconButton}
+          size="large"
         >
           <Home />
           &nbsp;Properties

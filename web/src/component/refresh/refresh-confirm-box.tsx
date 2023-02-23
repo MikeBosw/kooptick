@@ -2,7 +2,7 @@ import React, { FunctionComponent } from "react"
 import { useCreateImportRefreshRequest, useImportStream } from "../../lib/data/integration-ops"
 import moment from "moment"
 import Gv from "../grid/gv"
-import { Typography } from "@material-ui/core"
+import { Typography } from "@mui/material"
 import Confirm from "../confirm/confirm"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 

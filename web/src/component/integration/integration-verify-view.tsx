@@ -1,6 +1,6 @@
 import React from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
-import { Button, Card, CardContent, CardHeader, Typography } from "@material-ui/core"
+import { Button, Card, CardContent, CardHeader, Typography } from "@mui/material"
 import { KtLink } from "../kt-link"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"

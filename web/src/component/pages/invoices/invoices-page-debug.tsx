@@ -9,7 +9,7 @@ import {
   TableHead,
   TableRow,
   Typography,
-} from "@material-ui/core"
+} from "@mui/material"
 import React, { useEffect, useRef, useState } from "react"
 import Gh from "../../grid/gh"
 import { useInvoiceLazy, useInvoices } from "../../../lib/data/invoice-ops"

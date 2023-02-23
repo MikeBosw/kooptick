@@ -4,23 +4,23 @@ import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Booking, { isCancellation } from "../../../../entity/booking"
 import { be } from "../../../../lib/nulls"
 import { isReady } from "../../../../lib/ktg/ktg"
-import Accordion from "@material-ui/core/Accordion"
+import Accordion from "@mui/material/Accordion"
 import {
   AccordionDetails,
   AccordionSummary,
+  Autocomplete,
   FormControl,
   FormControlLabel,
   LinearProgress,
   Radio,
   RadioGroup,
   TextField,
-} from "@material-ui/core"
+} from "@mui/material"
 import EntitySelectByDate from "../../../entity-view/entity-select-by-date"
 import BookingRenderMeta from "../../../entity-render/booking-render"
 import stylez from "../../../../styles/Common.module.css"
 import Arrays from "../../../../lib/arrays"
 import Gv from "../../../grid/gv"
-import { Autocomplete } from "@material-ui/lab"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { toBooking, toBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
@@ -157,7 +157,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
                   )}
                   options={[...realtiesBelonging]}
                   getOptionLabel={(r) => r.realty.name}
-                  getOptionSelected={(r) => r.realty.id === realtySelection.realty.id}
+                  isOptionEqualToValue={(r) => r.realty.id === realtySelection.realty.id}
                   blurOnSelect
                   value={realtySelection}
                   onChange={(_, value) => setRealtyBookings(value)}

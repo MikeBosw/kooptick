@@ -1,30 +1,32 @@
 import React, { ReactElement, ReactNode, useEffect, useRef, useState } from "react"
 import clsx from "clsx"
-import { createStyles, lighten, makeStyles, Theme } from "@material-ui/core/styles"
-import Table from "@material-ui/core/Table"
-import TableBody from "@material-ui/core/TableBody"
-import TableCell from "@material-ui/core/TableCell"
-import TableContainer from "@material-ui/core/TableContainer"
-import TableHead from "@material-ui/core/TableHead"
-import TablePagination from "@material-ui/core/TablePagination"
-import TableRow from "@material-ui/core/TableRow"
-import TableSortLabel from "@material-ui/core/TableSortLabel"
-import Toolbar from "@material-ui/core/Toolbar"
-import Typography from "@material-ui/core/Typography"
-import Checkbox from "@material-ui/core/Checkbox"
-import IconButton from "@material-ui/core/IconButton"
-import Tooltip from "@material-ui/core/Tooltip"
-import DeleteIcon from "@material-ui/icons/Delete"
-import FilterListIcon from "@material-ui/icons/FilterList"
+import { lighten, Theme } from "@mui/material/styles"
+import createStyles from "@mui/styles/createStyles"
+import makeStyles from "@mui/styles/makeStyles"
+import Table from "@mui/material/Table"
+import TableBody from "@mui/material/TableBody"
+import TableCell from "@mui/material/TableCell"
+import TableContainer from "@mui/material/TableContainer"
+import TableHead from "@mui/material/TableHead"
+import TablePagination from "@mui/material/TablePagination"
+import TableRow from "@mui/material/TableRow"
+import TableSortLabel from "@mui/material/TableSortLabel"
+import Toolbar from "@mui/material/Toolbar"
+import Typography from "@mui/material/Typography"
+import Checkbox from "@mui/material/Checkbox"
+import IconButton from "@mui/material/IconButton"
+import Tooltip from "@mui/material/Tooltip"
+import DeleteIcon from "@mui/icons-material/Delete"
+import FilterListIcon from "@mui/icons-material/FilterList"
 import { centsToDollarString } from "../../lib/money/money"
 import { useIsCramped } from "../../lib/screen"
-import { Card, Grid } from "@material-ui/core"
+import { Card, Grid } from "@mui/material"
 import { be } from "../../lib/nulls"
 import { Entity, EntityComparators, EntityField, EntityMeta, FieldMeta } from "../../entity/entity"
 import Arrays from "../../lib/arrays"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
-import { EditOutlined, RemoveCircleOutlined } from "@material-ui/icons"
+import { EditOutlined, RemoveCircleOutlined } from "@mui/icons-material"
 import ContainedIconButton from "../contained-icon-button"
 
 Arrays.extend()
@@ -86,7 +88,7 @@ function TableSummary<T extends Entity<T>>(): ReactElement {
     <Grid
       direction={"column"}
       container
-      justify={"center"}
+      justifyContent={"center"}
       alignItems={"center"}
       alignContent={"center"}
       spacing={2}
@@ -247,7 +249,7 @@ const useToolbarStyles = makeStyles((theme: Theme) =>
       paddingRight: theme.spacing(1),
     },
     highlight:
-      theme.palette.type === "light"
+      theme.palette.mode === "light"
         ? {
           color: theme.palette.primary.main,
           backgroundColor: lighten(theme.palette.primary.light, 0.85),
@@ -309,7 +311,7 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
           ))
         ) : (
           <Tooltip title="Delete">
-            <IconButton aria-label="delete">
+            <IconButton aria-label="delete" size="large">
               <DeleteIcon />
             </IconButton>
           </Tooltip>

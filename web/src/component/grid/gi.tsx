@@ -1,5 +1,5 @@
 import React, { ReactNode } from "react"
-import { Grid } from "@material-ui/core"
+import { Grid } from "@mui/material"
 
 const Gi: React.FunctionComponent = ({ children }) => {
   return <Grid item>{children}</Grid>

@@ -1,6 +1,6 @@
 import React from "react"
 import Layout from "../../layout"
-import { Grid } from "@material-ui/core"
+import { Grid } from "@mui/material"
 import RealtiesView from "../../realties/realties-view"
 
 const RealtiesPage: React.FunctionComponent = () => {
@@ -9,7 +9,7 @@ const RealtiesPage: React.FunctionComponent = () => {
       <Grid
         container
         direction={"column"}
-        justify={"center"}
+        justifyContent={"center"}
         alignContent={"center"}
         alignItems={"center"}
         spacing={1}

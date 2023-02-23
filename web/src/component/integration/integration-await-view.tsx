@@ -9,10 +9,10 @@ import {
   LinearProgress,
   Theme,
   Typography,
-} from "@material-ui/core"
+} from "@mui/material"
 import { KtLink } from "../kt-link"
 import { HELP } from "../../lib/alerts/help"
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"

@@ -1,10 +1,10 @@
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
-import { Edit } from "@material-ui/icons"
+import { Edit } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
 
-import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
+import makeStyles from "@mui/styles/makeStyles"
+import { Theme } from "@mui/material"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import TextFieldAsLabel from "../../../text-field-as-label"
 import ContainedIconButton from "../../../contained-icon-button"

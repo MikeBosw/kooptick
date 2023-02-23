@@ -1,9 +1,9 @@
 import React, { CSSProperties } from "react"
 import ContainedIconButton from "./contained-icon-button"
-import { Delete, Done, Edit, Undo } from "@material-ui/icons"
+import { Delete, Done, Edit, Undo } from "@mui/icons-material"
 
-import { makeStyles } from "@material-ui/core/styles"
-import { Fade, Theme } from "@material-ui/core"
+import makeStyles from "@mui/styles/makeStyles"
+import { Fade, Theme } from "@mui/material"
 import Gh from "./grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({

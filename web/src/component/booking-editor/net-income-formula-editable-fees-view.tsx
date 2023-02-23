@@ -28,11 +28,11 @@ import {
   TextField,
   Theme,
   Typography,
-} from "@material-ui/core"
+} from "@mui/material"
 import Gv from "../grid/gv"
 import CardDescription from "../card-description"
 import Gh from "../grid/gh"
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import stylez from "../../styles/Common.module.css"
 import DatumActionWidget from "../datum-action-widget"
 import Focusable from "../focusable"
@@ -45,7 +45,7 @@ import TextFieldLikeLabel from "../text-field-like-label"
 import { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 import ContainedIconButton from "../contained-icon-button"
-import { ClearAll } from "@material-ui/icons"
+import { ClearAll } from "@mui/icons-material"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {

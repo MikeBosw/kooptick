@@ -3,7 +3,7 @@ import type { AppProps } from "next/app"
 import "../styles/globals.css"
 import { Alerter, AlertState, createAlerter } from "../lib/alerts/alerts"
 import { AlertsProvider } from "../lib/alerts/alerts-context"
-import { ThemeProvider } from "@material-ui/styles"
+import { ThemeProvider } from "@mui/styles"
 import theme from "../lib/theme"
 import { Auth, AuthState, createAuth } from "../lib/auth/auth"
 import { AuthProvider, useAuth } from "../lib/auth/auth-context"
@@ -25,6 +25,12 @@ import { Onboarded } from "../lib/onboard/onboarded"
 import { useKooptianPrefs } from "../lib/data/kooptian-ops"
 import { Routes } from "../lib/route/route"
 import { Env } from "../lib/env/env"
+import { StyledEngineProvider, Theme } from "@mui/material"
+
+declare module "@mui/styles/defaultTheme" {
+  // eslint-disable-next-line @typescript-eslint/no-empty-interface
+  interface DefaultTheme extends Theme {}
+}
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
@@ -135,25 +141,27 @@ class Kooptick extends React.Component<
         <Head>
           <title>Kooptick</title>
         </Head>
-        <ThemeProvider theme={theme}>
-          <AlertsProvider value={this.state.alertState}>
-            <AuthProvider value={this.state.authState}>
-              <LoadingProvider value={this.state.loadingState}>
-                <ValuationStoreProvider>
-                  {ktg ? (
-                    <ApolloProvider client={ktg}>
-                      <Preloader />
-                      <DataObservers />
+        <StyledEngineProvider injectFirst>
+          <ThemeProvider theme={theme}>
+            <AlertsProvider value={this.state.alertState}>
+              <AuthProvider value={this.state.authState}>
+                <LoadingProvider value={this.state.loadingState}>
+                  <ValuationStoreProvider>
+                    {ktg ? (
+                      <ApolloProvider client={ktg}>
+                        <Preloader />
+                        <DataObservers />
+                        <Component {...pageProps} />
+                      </ApolloProvider>
+                    ) : (
                       <Component {...pageProps} />
-                    </ApolloProvider>
-                  ) : (
-                    <Component {...pageProps} />
-                  )}
-                </ValuationStoreProvider>
-              </LoadingProvider>
-            </AuthProvider>
-          </AlertsProvider>
-        </ThemeProvider>
+                    )}
+                  </ValuationStoreProvider>
+                </LoadingProvider>
+              </AuthProvider>
+            </AlertsProvider>
+          </ThemeProvider>
+        </StyledEngineProvider>
       </React.Fragment>
     )
   }

@@ -1,6 +1,6 @@
 import React, { ErrorInfo, ReactNode, useEffect, useState } from "react"
 import Gv from "../grid/gv"
-import { Typography } from "@material-ui/core"
+import { Typography } from "@mui/material"
 import Gh from "../grid/gh"
 import { useSendError } from "../../lib/data/alert-ops"
 

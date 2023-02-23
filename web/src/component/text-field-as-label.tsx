@@ -1,6 +1,6 @@
 import React from "react"
-import { TextField, Theme } from "@material-ui/core"
-import { makeStyles } from "@material-ui/core/styles"
+import { TextField, Theme } from "@mui/material"
+import makeStyles from "@mui/styles/makeStyles"
 import styles from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
 

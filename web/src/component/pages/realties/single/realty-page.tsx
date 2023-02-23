@@ -11,7 +11,7 @@ import Gh from "../../../grid/gh"
 import RealtyComposite, { toRealty } from "../../../../entity/realty-composite"
 import WithEntity from "../../../entity-view/with-entity"
 import RealtyCompositeRenderMeta from "../../../entity-render/realty-render"
-import { Card, CardContent, CardHeader } from "@material-ui/core"
+import { Card, CardContent, CardHeader } from "@mui/material"
 import CleaningFeeEditorGotcha from "./cleaning-fee-editor-gotcha"
 import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
 

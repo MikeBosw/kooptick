@@ -1,7 +1,7 @@
 import React, { useEffect } from "react"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { HELP } from "../lib/alerts/help"
-import { Grid } from "@material-ui/core"
+import { Grid } from "@mui/material"
 
 const ErrorText: React.FunctionComponent<{ errorKey: string; error: Error; children: string }> = ({
   errorKey,

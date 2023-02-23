@@ -1,7 +1,7 @@
 import React, { CSSProperties, MouseEventHandler } from "react"
-import { Link as MuiLink, Theme } from "@material-ui/core"
+import { Link as MuiLink, Theme } from "@mui/material"
 import Link from "next/link"
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import { joinTheTruthy } from "../lib/text/text"
 
 const styles = (theme: Theme) => ({

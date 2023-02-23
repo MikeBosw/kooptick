@@ -1,15 +1,16 @@
 import React, { MutableRefObject, useEffect, useRef, useState } from "react"
-import Accordion from "@material-ui/core/Accordion"
+import Accordion from "@mui/material/Accordion"
 import {
   AccordionDetails,
   AccordionSummary,
+  Autocomplete,
   Card,
   CardContent,
   FormHelperText,
   LinearProgress,
   TextField,
   Typography,
-} from "@material-ui/core"
+} from "@mui/material"
 import stylez from "../../../../styles/Common.module.css"
 import Gv from "../../../grid/gv"
 import ActivityComposite, {
@@ -30,7 +31,6 @@ import { be } from "../../../../lib/nulls"
 import { useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import Arrays from "../../../../lib/arrays"
-import { Autocomplete } from "@material-ui/lab"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import moment from "moment"
 
@@ -190,7 +190,7 @@ const InvoiceSelectActivities: React.FunctionComponent<{
                       )}
                       options={[...clientRealties]}
                       getOptionLabel={(r) => r.name}
-                      getOptionSelected={(r) => r.id === realtySelection?.id}
+                      isOptionEqualToValue={(r) => r.id === realtySelection?.id}
                       blurOnSelect
                       value={realtySelection || clientRealties.first()}
                       onChange={(_, value) => setRealtySelection(value)}

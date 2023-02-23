@@ -3,7 +3,7 @@ import Layout from "../../component/layout"
 import Gv from "../../component/grid/gv"
 import ContainedTextButton from "../../component/contained-text-button"
 import Gh from "../../component/grid/gh"
-import { Collapse } from "@material-ui/core"
+import { Collapse } from "@mui/material"
 
 const mounts: Map<string, number> = new Map()
 

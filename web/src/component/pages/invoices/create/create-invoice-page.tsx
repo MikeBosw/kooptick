@@ -1,7 +1,7 @@
 import Client from "../../../../entity/client"
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
-import { Card, CardContent, CardHeader } from "@material-ui/core"
-import { makeStyles } from "@material-ui/core/styles"
+import { Card, CardContent, CardHeader } from "@mui/material"
+import makeStyles from "@mui/styles/makeStyles"
 import {
   KooptianInvoiceStubs,
   useCreateInvoice,

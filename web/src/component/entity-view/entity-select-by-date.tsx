@@ -1,14 +1,14 @@
 import React, { ReactElement, useEffect, useState } from "react"
 import { Moment, unix } from "moment"
-import { Typography } from "@material-ui/core"
-import { makeStyles } from "@material-ui/styles"
+import { Typography } from "@mui/material"
+import { makeStyles } from "@mui/styles"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { DateRangePicker } from "react-dates"
 import EntityView from "./entity-view"
 import ContainedTextButton from "../contained-text-button"
-import { Theme } from "@material-ui/core/styles"
+import { Theme } from "@mui/material/styles"
 
 const useStyles = makeStyles((theme: Theme) => ({
   zero: {

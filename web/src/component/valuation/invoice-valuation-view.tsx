@@ -1,10 +1,10 @@
 import CardDescription from "../card-description"
-import { Card, CardContent, Theme } from "@material-ui/core"
+import { Card, CardContent, Theme } from "@mui/material"
 import Gh from "../grid/gh"
 import React from "react"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import TextFieldLikeLabel from "../text-field-like-label"
 import Gv from "../grid/gv"
 

@@ -1,4 +1,4 @@
-import { Omit } from "@material-ui/core"
+import { Omit } from "@mui/material"
 import {
   LazyQueryResult,
   TypedDocumentNode,

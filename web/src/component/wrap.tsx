@@ -1,5 +1,5 @@
 import React from "react"
-import { Card, CardContent } from "@material-ui/core"
+import { Card, CardContent } from "@mui/material"
 
 export const EmptyShell: React.FunctionComponent = ({ children }) => <span>{children}</span>
 

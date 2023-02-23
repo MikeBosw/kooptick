@@ -9,7 +9,7 @@ import { Refreshes } from "../../entity/refresh"
 import moment from "moment"
 import Announce from "../announce/announce"
 import Gv from "../grid/gv"
-import { Typography } from "@material-ui/core"
+import { Typography } from "@mui/material"
 
 export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> = ({
   open,

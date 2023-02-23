@@ -3,9 +3,9 @@ import Gh from "../grid/gh"
 import TextFieldLikeLabel, { Adornable } from "../text-field-like-label"
 import DatumActionWidget from "../datum-action-widget"
 import Focusable from "../focusable"
-import { FormControl, FormHelperText, FormLabel, Theme } from "@material-ui/core"
+import { FormControl, FormHelperText, FormLabel, Theme } from "@mui/material"
 
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import Gv from "../grid/gv"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 

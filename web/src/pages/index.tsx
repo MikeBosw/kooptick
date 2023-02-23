@@ -5,14 +5,14 @@ import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import WhenReady from "../component/when-ready"
-import { Divider, Fade, Grid, Link, Theme } from "@material-ui/core"
+import { Divider, Fade, Grid, Link, Theme } from "@mui/material"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
 import { joinTheTruthy } from "../lib/text/text"
 import VisibilitySensor from "react-visibility-sensor"
 
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import { useIsCramped } from "../lib/screen"
 import { useRouter } from "next/router"
 import { Onboarded } from "../lib/onboard/onboarded"
@@ -190,7 +190,7 @@ const SignedOutElement: React.FunctionComponent = () => {
         direction={"column"}
         alignContent={"flex-start"}
         alignItems={"center"}
-        justify={"flex-start"}
+        justifyContent={"flex-start"}
         className={classes.backgroundDark}
         style={{}}
       >

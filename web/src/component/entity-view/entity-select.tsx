@@ -1,6 +1,6 @@
 import React, { ReactElement, useEffect, useState } from "react"
-import { Typography } from "@material-ui/core"
-import { makeStyles } from "@material-ui/styles"
+import { Typography } from "@mui/material"
+import { makeStyles } from "@mui/styles"
 import { Entity, EntityField, EntityMeta } from "../../entity/entity"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"

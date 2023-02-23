@@ -1,6 +1,6 @@
 import React, { ReactElement } from "react"
 import ErrorText from "./error-text"
-import { CircularProgress, Typography } from "@material-ui/core"
+import { CircularProgress, Typography } from "@mui/material"
 import Gv from "./grid/gv"
 import Gh from "./grid/gh"
 

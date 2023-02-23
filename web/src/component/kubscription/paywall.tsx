@@ -1,4 +1,4 @@
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import {
   Collapse,
   Fade,
@@ -8,16 +8,16 @@ import {
   RadioGroup,
   Theme,
   Typography,
-} from "@material-ui/core"
+} from "@mui/material"
 import React, { MouseEventHandler, useEffect, useState } from "react"
 import Gv from "../grid/gv"
-import { TransitionProps } from "@material-ui/core/transitions"
-import Slide from "@material-ui/core/Slide"
-import Dialog from "@material-ui/core/Dialog"
-import DialogTitle from "@material-ui/core/DialogTitle"
+import { TransitionProps } from "@mui/material/transitions"
+import Slide from "@mui/material/Slide"
+import Dialog from "@mui/material/Dialog"
+import DialogTitle from "@mui/material/DialogTitle"
 import Gh from "../grid/gh"
-import DialogContent from "@material-ui/core/DialogContent"
-import DialogContentText from "@material-ui/core/DialogContentText"
+import DialogContent from "@mui/material/DialogContent"
+import DialogContentText from "@mui/material/DialogContentText"
 import ContainedTextButton from "../contained-text-button"
 import {
   useKubscription,

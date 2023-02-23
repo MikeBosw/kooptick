@@ -3,7 +3,7 @@ import { useImportRefreshStream } from "../../lib/data/integration-ops"
 import { Refreshes, RefreshStatusName } from "../../entity/refresh"
 import { RefreshInfoBox } from "./refresh-info-box"
 import ContainedIconButton from "../contained-icon-button"
-import { Error, HourglassEmpty, Sync, ThumbUp, Warning } from "@material-ui/icons"
+import { Error, HourglassEmpty, Sync, ThumbUp, Warning } from "@mui/icons-material"
 import { RefreshConfirmBox } from "./refresh-confirm-box"
 
 export const RefreshButton: FunctionComponent = () => {

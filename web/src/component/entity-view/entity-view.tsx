@@ -1,7 +1,7 @@
 import React, { CSSProperties, ReactElement, ReactNode } from "react"
 import { BasicColumn, BasicTable, BasicTableProps } from "../basic-table/basic-table"
-import { Card, CardContent, Grid, Theme, Typography } from "@material-ui/core"
-import { makeStyles } from "@material-ui/core/styles"
+import { Card, CardContent, Grid, Theme, Typography } from "@mui/material"
+import makeStyles from "@mui/styles/makeStyles"
 import { getCreateRoute, Routes, useViewEntity } from "../../lib/route/route"
 import {
   asEntity,

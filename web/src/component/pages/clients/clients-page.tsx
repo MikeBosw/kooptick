@@ -1,6 +1,6 @@
 import React from "react"
 import Layout from "../../layout"
-import { Grid } from "@material-ui/core"
+import { Grid } from "@mui/material"
 import EntityView from "../../entity-view/entity-view"
 import Client from "../../../entity/client"
 import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
@@ -16,7 +16,7 @@ const ClientsPage: React.FunctionComponent = () => {
       <Grid
         container
         direction={"column"}
-        justify={"center"}
+        justifyContent={"center"}
         alignContent={"center"}
         alignItems={"center"}
         spacing={1}

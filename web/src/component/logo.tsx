@@ -1,8 +1,8 @@
 import React from "react"
 import stylez from "../styles/Home.module.css"
 
-import { makeStyles } from "@material-ui/core/styles"
-import { Theme } from "@material-ui/core"
+import makeStyles from "@mui/styles/makeStyles"
+import { Theme } from "@mui/material"
 import { joinTheTruthy } from "../lib/text/text"
 import { useIsCramped } from "../lib/screen"
 

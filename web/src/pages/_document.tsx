@@ -1,6 +1,6 @@
 import React from "react"
 import Document, { Head, Html, Main, NextScript } from "next/document"
-import { ServerStyleSheets } from "@material-ui/core/styles"
+import ServerStyleSheets from "@mui/styles/ServerStyleSheets"
 import theme from "../lib/theme"
 
 // the only reason this file exists is to make the material UI library work with SSR.

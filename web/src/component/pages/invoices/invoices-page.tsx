@@ -19,11 +19,11 @@ import {
   RestoreFromTrash,
   Send,
   Warning,
-} from "@material-ui/icons"
+} from "@mui/icons-material"
 import ContainedIconButton from "../../contained-icon-button"
 
-import { makeStyles } from "@material-ui/core/styles"
-import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@material-ui/core"
+import makeStyles from "@mui/styles/makeStyles"
+import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@mui/material"
 import InvoiceStub from "../../../entity/invoice-stub"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"

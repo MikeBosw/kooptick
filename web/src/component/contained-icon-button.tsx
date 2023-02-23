@@ -1,7 +1,7 @@
-import { Button, Theme, Typography } from "@material-ui/core"
+import { Button, Theme, Typography } from "@mui/material"
 import React, { CSSProperties, MouseEventHandler } from "react"
 
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({

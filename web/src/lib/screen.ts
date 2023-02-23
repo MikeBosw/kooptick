@@ -1,4 +1,4 @@
-import { Theme, useTheme } from "@material-ui/core"
+import { Theme, useTheme } from "@mui/material"
 import { useEffect, useState } from "react"
 import { Env } from "./env/env"
 

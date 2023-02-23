@@ -1,6 +1,6 @@
 import React, { FunctionComponent, MutableRefObject, useState } from "react"
-import { InputAdornment, TextField, Theme } from "@material-ui/core"
-import { makeStyles } from "@material-ui/core/styles"
+import { InputAdornment, TextField, Theme } from "@mui/material"
+import makeStyles from "@mui/styles/makeStyles"
 import CommonCss from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
 

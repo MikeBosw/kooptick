@@ -1,9 +1,9 @@
 import Layout from "../component/layout"
 import React from "react"
 import Gv from "../component/grid/gv"
-import { Card, CardContent, Typography } from "@material-ui/core"
+import { Card, CardContent, Typography } from "@mui/material"
 import { toTitleCase } from "../lib/text/text"
-import { makeStyles } from "@material-ui/core/styles"
+import makeStyles from "@mui/styles/makeStyles"
 import { POLICY_TEXT } from "../component/legal/pp"
 
 const useStyles = makeStyles((theme) => ({
