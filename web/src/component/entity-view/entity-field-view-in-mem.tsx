@@ -4,9 +4,9 @@ import { InputAdornment, TextField, Theme } from "@mui/material"
 import React, { MutableRefObject, ReactElement, useState } from "react"
 import makeStyles from "@mui/styles/makeStyles"
 import { DatePicker } from "@mui/x-date-pickers"
-import AdapterDateFns from "@mui/lab/AdapterDateFns"
-import LocalizationProvider from "@mui/lab/LocalizationProvider"
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -113,7 +113,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
   }
   if (meta.contentType === "timestamp") {
     return (
-      <LocalizationProvider utils={AdapterDateFns}>
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DatePicker
           className={classes.datePicker}
           showToolbar={false}

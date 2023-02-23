@@ -4,10 +4,10 @@ import { FormControl, FormLabel, InputAdornment, TextField, Theme } from "@mui/m
 import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import makeStyles from "@mui/styles/makeStyles"
 import { DatePicker } from "@mui/x-date-pickers"
-import AdapterDateFns from "@mui/lab/AdapterDateFns"
-import LocalizationProvider from "@mui/lab/LocalizationProvider"
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -240,7 +240,7 @@ export function DateEntityFieldView<
   const { meta, setValue, value, disabled } = props
   const classes = useStyles()
   return (
-    <LocalizationProvider utils={AdapterDateFns}>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
       <DatePicker
         className={classes.datePicker}
         showToolbar={false}
