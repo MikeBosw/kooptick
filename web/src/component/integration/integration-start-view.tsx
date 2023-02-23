@@ -227,6 +227,13 @@ export const IntegrationStartView: React.FunctionComponent<{
                 if (value.indexOf("-") >= 0 && hostfullyAccountType === "premium") {
                   setApiKeyError("This looks like a UID, not an API key.")
                   setApiKeyConfusion(true)
+                } else if (
+                  value.length >= 10 &&
+                  value.indexOf("-") == -1 &&
+                  hostfullyAccountType === "non-premium"
+                ) {
+                  setApiKeyError("This looks like a premium account API key, not a UID.")
+                  setApiKeyConfusion(true)
                 } else {
                   setApiKeyError("")
                 }
