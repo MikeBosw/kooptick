@@ -23,5 +23,13 @@
     "quotes": ["error", "double"],
     "semi": ["error", "never"],
     "react/prop-types": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["graphql.tsx"],
+      "rules": {
+        "@typescript-eslint/no-explicit-any": "off"
+      }
+    }
+  ]
 }
