@@ -5,8 +5,12 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Collapse,
   Grid,
   LinearProgress,
+  List,
+  ListItem,
+  ListItemIcon,
   Theme,
   Typography,
 } from "@mui/material"
@@ -19,6 +23,8 @@ import Gh from "../grid/gh"
 import { useCreateKooptianPrefsIfAbsent } from "../../lib/data/kooptian-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { Routes } from "../../lib/route/route"
+import { CheckCircleSharp, DoubleArrowSharp, RadioButtonUncheckedSharp } from "@mui/icons-material"
+import { useTheme } from "@mui/styles"
 
 const useStyles = makeStyles((theme: Theme) => ({
   errorMessage: {
@@ -32,6 +38,37 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
+const ImportPhaseListItem: React.FunctionComponent<{
+  beginsAt: number
+  current: number
+  children: string
+}> = ({ beginsAt, current, children }) => {
+  const theme = useTheme()
+  return (
+    <ListItem>
+      <ListItemIcon>
+        {current > beginsAt ? (
+          <CheckCircleSharp color={"primary"} />
+        ) : current == beginsAt ? (
+          <DoubleArrowSharp color={"secondary"} />
+        ) : (
+          <RadioButtonUncheckedSharp />
+        )}
+      </ListItemIcon>
+      <Typography
+        color={
+          current < beginsAt
+            ? theme.palette.grey.A700
+            : current > beginsAt
+              ? "primary"
+              : "secondary"
+        }
+      >
+        {children}
+      </Typography>
+    </ListItem>
+  )
+}
 export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolean }> = ({
   beganImport,
 }) => {
@@ -104,6 +141,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     return () => clearTimeout(timeout)
   }, [success])
 
+  let phase = 0
   let status: string
   if (loading) {
     status = "Checking import status..."
@@ -139,27 +177,35 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
         const realtiesWithOwner = summary.propertiesWithOwner || 0
         const realtiesWithBlob = summary.propertiesWithBlob || 0
         if (realtiesWithOwner < propertiesToFetch) {
+          phase = 1
           status = `Loaded owners for ${realtiesWithOwner} out of ${propertiesToFetch} properties...`
         } else if (realtiesWithBlob < propertiesToFetch) {
+          phase = 2
           status = `Loaded addresses for ${realtiesWithBlob} out of ${propertiesToFetch} properties...`
         } else {
           const realtiesWithLeads = summary.propertiesWithBookingDates || 0
           const realtiesWithOrders = summary.propertiesWithBookingDollars || 0
           if (propertiesFetched === 0 && realtiesWithLeads < propertiesToFetch) {
+            phase = 3
             status = `Loaded booking dates for ${realtiesWithLeads} out of ${propertiesToFetch} active properties...`
           } else if (propertiesFetched === 0 && realtiesWithOrders < propertiesToFetch) {
+            phase = 4
             status = `Loaded booking payments for ${realtiesWithOrders} out of ${propertiesToFetch} properties...`
           } else {
+            phase = 4
             status = `Loaded booking payments for ${propertiesFetched} out of ${propertiesToFetch} properties...`
           }
         }
       } else if (bookingsToCreate) {
         if (data?.import?.bookingCount) {
+          phase = 5
           status = `Created ${data?.import?.bookingCount} out of ${bookingsToCreate} bookings...`
         } else {
+          phase = 5
           status = `Preparing to create ${bookingsToCreate} bookings...`
         }
       } else {
+        phase = 5
         status = "Preparing to create bookings"
       }
     } else {
@@ -194,11 +240,32 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               Fear not: if you close this tab, the import will still progress.
             </Typography>
             <p />
-            <span className={failed ? "" : classes.hidden}>
+            <Collapse in={!failed && phase > 0}>
+              <Typography variant={"h6"}>Current Status</Typography>
+              {/* display a list of items with icons numbered from 1 to 5 using material UI*/}
+              <List component="nav" aria-label="main mailbox folders">
+                <ImportPhaseListItem beginsAt={1} current={phase}>
+                  Load owners
+                </ImportPhaseListItem>
+                <ImportPhaseListItem beginsAt={2} current={phase}>
+                  Load property addresses
+                </ImportPhaseListItem>
+                <ImportPhaseListItem beginsAt={3} current={phase}>
+                  Load dates of bookings for each property
+                </ImportPhaseListItem>
+                <ImportPhaseListItem beginsAt={4} current={phase}>
+                  Load financials of each booking
+                </ImportPhaseListItem>
+                <ImportPhaseListItem beginsAt={5} current={phase}>
+                  Create bookings in Kooptick
+                </ImportPhaseListItem>
+              </List>
+            </Collapse>
+            <Collapse in={failed}>
               <Typography>
                 Do you want to <KtLink href={"/onboard/start"}>try again</KtLink>?
               </Typography>
-            </span>
+            </Collapse>
           </div>
         )}
         <LinearProgress

@@ -57,7 +57,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 const ContainedIconButton: React.FunctionComponent<{
   onClick?: MouseEventHandler
   className?: string
-  color?: "primary" | "secondary" | "inherit"
+  color?: "primary" | "secondary" | "inherit" | "default"
   disabled?: boolean
   disableElevation?: boolean
   hidden?: boolean
@@ -92,7 +92,7 @@ const ContainedIconButton: React.FunctionComponent<{
       <Button
         size={"small"}
         variant={"contained"}
-        color={color || "primary"}
+        color={color === "default" ? undefined : color || "primary"}
         className={joinTheTruthy([buttonClass, className, backgroundClass])}
         disabled={disabled}
         disableElevation={disableElevation}

@@ -73,10 +73,15 @@ type ComponentWithSituation = React.FunctionComponent<{
 }>
 
 const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & { children?: React.ReactElement },
+  props: TransitionProps & { children: React.ReactElement },
   ref: React.Ref<unknown>
 ) {
-  return <Slide direction="left" ref={ref} {...props} />
+  const { children, ...rest } = props
+  return (
+    <Slide direction="left" ref={ref} {...rest}>
+      {children}
+    </Slide>
+  )
 })
 
 type ButtonSpec = {
@@ -265,7 +270,7 @@ const NoDecisionYet: ComponentWithSituation = ({
           </Fade>
           <Fade in={showTip2} timeout={2000}>
             <FormHelperText>
-              Fear not. You can cancel your plan for free before the trial ends.
+              You can cancel your plan for free before the trial ends.
             </FormHelperText>
           </Fade>
         </Gv>

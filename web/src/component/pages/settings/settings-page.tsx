@@ -18,7 +18,7 @@ const SettingsPage: React.FunctionComponent = () => {
         <span />
         <BrandingView />
         <span />
-        <IntegrationAccountingView firstTime={false} />
+        <IntegrationAccountingView onboarding={false} />
         <span />
         <IntegrationVerifyView asSettings />
       </Gv>

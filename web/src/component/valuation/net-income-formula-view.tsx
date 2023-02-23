@@ -82,9 +82,10 @@ const NetIncomeFormulaView: React.FunctionComponent<{
   closing: boolean
   highlight: boolean
   setHighlight: (highlight: boolean) => void
+  onboarding?: boolean
   onBeginEdit?: () => void
   advanced?: boolean
-}> = ({ valuation, closing, highlight, setHighlight, onBeginEdit, advanced }) => {
+}> = ({ valuation, closing, highlight, setHighlight, onBeginEdit, advanced, onboarding }) => {
   const classes = useStyles()
   const [everDidAnything, setEverDidAnything] = useState(false)
   const [editText, setEditText] = useState(valuation.netIncome.expression)
@@ -237,7 +238,15 @@ const NetIncomeFormulaView: React.FunctionComponent<{
           >
             <Gv>
               <CardDescription>
-                What does the <b>client</b> earn for a typical booking?
+                {onboarding ? (
+                  <span>
+                    Here is what the <b>client</b> earns for a typical booking.
+                  </span>
+                ) : (
+                  <span>
+                    What does the <b>client</b> earn for a typical booking?
+                  </span>
+                )}
               </CardDescription>
               <CardContent className={classes.valuationEditorCardContent}>
                 <Gv>

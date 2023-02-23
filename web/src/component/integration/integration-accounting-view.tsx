@@ -28,8 +28,8 @@ import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 
-export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boolean }> = ({
-  firstTime,
+export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: boolean }> = ({
+  onboarding,
 }) => {
   const { data, loading: loadingImport } = useImportStream()
   const { goToRoute } = useLoadingRouterWithLoadingKey(
@@ -61,7 +61,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           : undefined
   )
   console.log("default direction:", defaultDirection)
-  if (firstTime) {
+  if (onboarding) {
     useLoadingEffect("integration-accounting-view", {
       loadingImport,
       loadingDefaultBookingValuation,
@@ -126,11 +126,11 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
   return (
     <Card>
       <CardHeader
-        title={firstTime ? "Set Up Invoicing" : "Accounting Default Settings"}
-        subheader={firstTime ? "Step 3 out of 3" : ""}
+        title={onboarding ? "Set Up Invoicing" : "Accounting Default Settings"}
+        subheader={onboarding ? "Step 3 out of 3" : ""}
       />
       <CardContent>
-        {!firstTime && (
+        {!onboarding && (
           <Gv spacious>
             <Gh>
               <Typography>
@@ -214,6 +214,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
                     <BookingValuationView
                       valuation={defaultBookingValuation}
                       closing={!bookingsExpanded}
+                      onboarding={onboarding}
                     />
                   )}
                 </Gv>
@@ -222,7 +223,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           </Gv>
         )}
       </CardContent>
-      {!unstarted && firstTime && (
+      {!unstarted && onboarding && (
         <CardActions>
           <Gv>
             <Gh>

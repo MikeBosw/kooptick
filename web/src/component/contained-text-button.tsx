@@ -40,7 +40,7 @@ const ContainedTextButton: React.FunctionComponent<{
     <Button
       size={size || "small"}
       variant={"contained"}
-      color={color || "primary"}
+      color={color === "default" ? undefined : color || "primary"}
       className={joinTheTruthy([className, backgroundClass])}
       disabled={disabled}
       disableElevation={disableElevation}

@@ -20,7 +20,8 @@ const SHOW_NAMED_FEES_EDITOR = process.env.NEXT_PUBLIC_SHOW_NAMED_FEES === "true
 const BookingValuationView: React.FunctionComponent<{
   valuation: BookingValuation
   closing: boolean
-}> = ({ valuation, closing }) => {
+  onboarding: boolean
+}> = ({ valuation, closing, onboarding }) => {
   const [highlightNetIncome, setHighlightNetIncome] = useState(false)
   const [highlightCount, setHighlightCount] = useState(0)
   const [active, setActive] = useState<"named-fees" | "net-income-formula">()
@@ -66,6 +67,7 @@ const BookingValuationView: React.FunctionComponent<{
         highlight={highlightNetIncome}
         setHighlight={setHighlightNetIncome}
         onBeginEdit={() => setActive("net-income-formula")}
+        onboarding={onboarding}
       />
       <Gh>
         <ContainedTextButton onClick={reset}>Reset</ContainedTextButton>

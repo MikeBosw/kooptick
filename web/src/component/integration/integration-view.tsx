@@ -42,7 +42,7 @@ const IntegrationView: React.FunctionComponent = () => {
       )}
       {pid === "await" && <IntegrationAwaitView beganImport={startedImport} />}
       {pid === "verify" && <IntegrationVerifyView />}
-      {pid === "accounting" && <IntegrationAccountingView firstTime />}
+      {pid === "accounting" && <IntegrationAccountingView onboarding />}
     </Gv>
   )
 }
