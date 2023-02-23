@@ -152,6 +152,22 @@ export const IntegrationStartView: React.FunctionComponent<{
         setRequestInFlight(false)
       })
   }
+
+  function validateKeyOrUid(
+    value: string,
+    accountType: typeof hostfullyAccountType = hostfullyAccountType
+  ) {
+    if (value.indexOf("-") >= 0 && accountType === "premium") {
+      setApiKeyError("This looks like a UID, not an API key.")
+      setApiKeyConfusion(true)
+    } else if (value.length >= 10 && value.indexOf("-") == -1 && accountType === "non-premium") {
+      setApiKeyError("This looks like a premium account API key, not a UID.")
+      setApiKeyConfusion(true)
+    } else {
+      setApiKeyError("")
+    }
+  }
+
   return (
     <Card>
       <CardHeader title={"Start an Import"} subheader={"Step 1 out of 3"} />
@@ -170,6 +186,7 @@ export const IntegrationStartView: React.FunctionComponent<{
                     color={"primary"}
                     onClick={() => {
                       setHostfullyAccountType(p)
+                      validateKeyOrUid(apiKeyOrUuid, p)
                     }}
                     checked={hostfullyAccountType === p}
                   />
@@ -224,19 +241,7 @@ export const IntegrationStartView: React.FunctionComponent<{
               }
               onChange={(e) => {
                 const value = e.target.value
-                if (value.indexOf("-") >= 0 && hostfullyAccountType === "premium") {
-                  setApiKeyError("This looks like a UID, not an API key.")
-                  setApiKeyConfusion(true)
-                } else if (
-                  value.length >= 10 &&
-                  value.indexOf("-") == -1 &&
-                  hostfullyAccountType === "non-premium"
-                ) {
-                  setApiKeyError("This looks like a premium account API key, not a UID.")
-                  setApiKeyConfusion(true)
-                } else {
-                  setApiKeyError("")
-                }
+                validateKeyOrUid(value)
                 setApiKeyOrUuid(value.replaceAll(/[^a-zA-Z0-9\\-]/g, ""))
               }}
               autoFocus

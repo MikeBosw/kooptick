@@ -295,6 +295,12 @@ export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promis
         insert_import_request: {
           returning: [{ id }],
         },
+        delete_import_refresh_request: {
+          affected_rows: 0,
+        },
+        insert_import_refresh_request: {
+          returning: [{ id }],
+        },
       },
     })
     if (errors) {

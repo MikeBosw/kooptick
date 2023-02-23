@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     visibility: "hidden",
   },
   awaitContainer: {
-    width: theme.spacing() * 50,
+    width: theme.spacing() * 60,
   },
 }))
 
@@ -124,39 +124,34 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           bookingsToCreate?: number
           propertiesFetched: number
           propertiesToFetch?: number
+          propertiesWithOwner?: number
+          propertiesWithBlob?: number
+          propertiesWithBookingDates?: number
+          propertiesWithBookingDollars?: number
         }
       | undefined
       | null
 
     if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
       const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
-      const propertyStates = (blobFromHostfully?.properties || []).filter(
-        (p: { blob?: { isActive?: boolean } }) => !!p.blob?.isActive
-      )
       if (!propertiesToFetch) {
         status = "Looking up properties..."
-      } else if (propertiesFetched < propertyStates.length) {
-        const countWithOwner = propertyStates.filter(
-          (p: { owner?: { owner?: unknown } }) => !!p.owner?.owner
-        ).length
-        const countWithBlob = propertyStates.filter((p: { blob?: unknown }) => !!p.blob).length
-        if (countWithOwner < propertyStates.length) {
-          status = `Loaded owners for ${countWithOwner} out of ${propertyStates.length} properties...`
-        } else if (countWithBlob < propertyStates.length) {
-          status = `Loaded addresses for ${countWithBlob} out of ${propertyStates.length} properties...`
+      } else if (propertiesFetched < propertiesToFetch) {
+        const realtiesWithOwner = summary.propertiesWithOwner || 0
+        const realtiesWithBlob = summary.propertiesWithBlob || 0
+        if (realtiesWithOwner < propertiesToFetch) {
+          status = `Loaded owners for ${realtiesWithOwner} out of ${propertiesToFetch} properties...`
+        } else if (realtiesWithBlob < propertiesToFetch) {
+          status = `Loaded addresses for ${realtiesWithBlob} out of ${propertiesToFetch} properties...`
         } else {
-          const countWithLeads = propertyStates.filter(
-            (p: { leads?: unknown }) => p.leads !== undefined && p.leads !== null
-          ).length
-          const countWithOrders = propertyStates.filter(
-            (p: { orders?: unknown }) => p.orders !== undefined && p.orders !== null
-          ).length
-          if (propertiesFetched === 0 && countWithLeads < propertyStates.length) {
-            status = `Loaded booking dates for ${countWithLeads} out of ${propertyStates.length} properties...`
-          } else if (propertiesFetched === 0 && countWithOrders < propertyStates.length) {
-            status = `Loaded booking payments for ${countWithOrders} out of ${propertyStates.length} properties...`
+          const realtiesWithLeads = summary.propertiesWithBookingDates || 0
+          const realtiesWithOrders = summary.propertiesWithBookingDollars || 0
+          if (propertiesFetched === 0 && realtiesWithLeads < propertiesToFetch) {
+            status = `Loaded booking dates for ${realtiesWithLeads} out of ${propertiesToFetch} properties...`
+          } else if (propertiesFetched === 0 && realtiesWithOrders < propertiesToFetch) {
+            status = `Loaded booking payments for ${realtiesWithOrders} out of ${propertiesToFetch} properties...`
           } else {
-            status = `Loaded booking payments for ${propertiesFetched} out of ${propertyStates.length} properties...`
+            status = `Loaded booking payments for ${propertiesFetched} out of ${propertiesToFetch} properties...`
           }
         }
       } else if (bookingsToCreate) {
@@ -193,8 +188,10 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Typography>You requested a Hostfully import.</Typography>
             <p />
             <Typography className={failed ? classes.errorMessage : ""}>
-              {failed ? status : "This normally takes a few minutes."}
+              {failed ? status : "This can take a few minutes if you have many properties."}
             </Typography>
+            <p />
+            <Typography>Fear not: if you close this tab, the import will continue.</Typography>
             <p />
             <span className={failed ? "" : classes.hidden}>
               <Typography>
