@@ -18,7 +18,7 @@ const useStyles = makeStyles((theme) => ({
   },
   textPolicyHeader: {
     marginBottom: theme.spacing(),
-    marginTop: theme.spacing() * 2,
+    marginTop: theme.spacing(2),
     textTransform: "uppercase",
   },
 }))

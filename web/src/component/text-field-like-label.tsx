@@ -16,16 +16,16 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.text.primary,
   },
   numericTextField: {
-    width: theme.spacing() * 15,
+    width: theme.spacing(15),
   },
   numericTextFieldWee: {
-    width: theme.spacing() * 10,
+    width: theme.spacing(10),
   },
   numericTextFieldWeeAdorned: {
-    width: theme.spacing() * 12,
+    width: theme.spacing(12),
   },
   percentTextField: {
-    width: theme.spacing() * 12,
+    width: theme.spacing(12),
   },
   alignPercent: {},
 }))

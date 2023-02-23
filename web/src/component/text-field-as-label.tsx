@@ -33,8 +33,8 @@ const useStyles = makeStyles((theme: Theme) => ({
     fontSize: theme.typography.body2.fontSize,
   },
   textFieldImmutable: {
-    left: theme.spacing() * 1.5,
-    width: `calc(100% + ${theme.spacing() * 1.5}px)`,
+    left: theme.spacing(1.5),
+    width: `calc(100% + ${theme.spacing(1.5)}px)`,
   },
 }))
 

@@ -27,7 +27,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   selectEntitiesTable: {
     height: "30vh",
-    minWidth: theme.spacing() * 63,
+    minWidth: theme.spacing(63),
   },
   nothingLeftToAdd: {
     color: theme.palette.text.secondary,

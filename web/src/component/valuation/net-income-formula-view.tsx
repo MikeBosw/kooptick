@@ -38,12 +38,12 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
   },
   valuationTextField: {
-    width: theme.spacing() * 45,
+    width: theme.spacing(45),
     marginBottom: 0,
   },
   textField: {
     marginTop: theme.spacing(),
-    marginBottom: theme.spacing() * 2,
+    marginBottom: theme.spacing(2),
   },
   textInput: {
     fontSize: "0.925rem",
@@ -58,7 +58,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   netIncomeActions: {
     // for buttons to align with text field
-    marginBottom: theme.spacing() * 0.75,
+    marginBottom: theme.spacing(0.75),
     marginLeft: theme.spacing(),
   },
   largeHelperTextDefault: {

@@ -12,14 +12,14 @@ import { ifPlural } from "../../lib/text/text"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
-    minHeight: theme.spacing() * 35,
-    width: theme.spacing() * 60,
+    minHeight: theme.spacing(35),
+    width: theme.spacing(60),
   },
   dateRangePickerContainer: {
-    width: theme.spacing() * 60,
+    width: theme.spacing(60),
   },
   createInvoicesCardContent: {
-    minHeight: theme.spacing() * 20,
+    minHeight: theme.spacing(20),
   },
 })
 

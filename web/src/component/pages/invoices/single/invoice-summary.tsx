@@ -28,11 +28,11 @@ import { Routes } from "../../../../lib/route/route"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
-    maxWidth: theme.spacing() * 65,
+    maxWidth: theme.spacing(65),
   },
   summaryContainer: {
     border: "solid 1px rgba(0, 0, 0, 0.85)",
-    padding: theme.spacing() * 2,
+    padding: theme.spacing(2),
   },
   summaryTitle: {
     background: "rgb(0,0,0,0.06)",

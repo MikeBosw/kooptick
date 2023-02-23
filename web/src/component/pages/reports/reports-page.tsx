@@ -23,7 +23,7 @@ import BookingComposite from "../../../entity/booking-composite"
 
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
-    width: theme.spacing() * 60,
+    width: theme.spacing(60),
   },
   shortTableBody: {
     height: "30vh",

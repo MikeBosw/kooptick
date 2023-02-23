@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     visibility: "hidden",
   },
   awaitContainer: {
-    width: theme.spacing() * 60,
+    width: theme.spacing(60),
   },
 }))
 

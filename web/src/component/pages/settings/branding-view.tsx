@@ -21,12 +21,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   logoTextField: {},
   logoContainer: {
     textAlign: "center",
-    width: theme.spacing() * 25,
-    height: theme.spacing() * 20,
+    width: theme.spacing(25),
+    height: theme.spacing(20),
     border: "solid 1px",
   },
   logoSubContainer: {
-    marginTop: theme.spacing() * 7,
+    marginTop: theme.spacing(7),
   },
 }))
 

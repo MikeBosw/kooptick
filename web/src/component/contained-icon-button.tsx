@@ -6,14 +6,14 @@ import { joinTheTruthy } from "../lib/text/text"
 
 const useStyles = makeStyles((theme: Theme) => ({
   squareButton: {
-    width: theme.spacing() * 4,
+    width: theme.spacing(4),
     minWidth: 0,
     paddingLeft: 0,
     paddingRight: 0,
   },
   squareButtonWee: {
-    height: theme.spacing() * 3,
-    width: theme.spacing() * 3,
+    height: theme.spacing(3),
+    width: theme.spacing(3),
     minWidth: 0,
     paddingLeft: 0,
     paddingRight: 0,
@@ -23,7 +23,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     color: theme.palette.text.secondary,
   },
   caption: {
-    height: theme.spacing() * 2.625,
+    height: theme.spacing(2.625),
   },
   cursorEnabledPrimary: {
     cursor: "pointer",
@@ -57,7 +57,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 const ContainedIconButton: React.FunctionComponent<{
   onClick?: MouseEventHandler
   className?: string
-  color?: "primary" | "secondary" | "inherit" | "default"
+  color?: "primary" | "secondary" | "inherit"
   disabled?: boolean
   disableElevation?: boolean
   hidden?: boolean

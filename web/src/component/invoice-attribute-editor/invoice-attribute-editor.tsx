@@ -19,13 +19,13 @@ const styles = (theme: Theme) => ({
     fontSize: theme.typography.body2.fontSize,
   },
   textFieldDate: {
-    width: theme.spacing() * 10,
+    width: theme.spacing(10),
   },
   directionSelector: {
     fontSize: theme.typography.body2.fontSize,
   },
   directionFormControl: {
-    left: theme.spacing() * 2,
+    left: theme.spacing(2),
   },
   menuItem: {
     fontSize: theme.typography.body2.fontSize,

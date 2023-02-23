@@ -9,7 +9,7 @@ import Gh from "./grid/gh"
 
 const useStyles = makeStyles((theme) => ({
   alertBox: {
-    width: theme.spacing() * 50,
+    width: theme.spacing(50),
   },
   snackbar: {
     zIndex: 10000,

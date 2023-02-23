@@ -67,10 +67,10 @@ const useStyles = makeStyles((theme: Theme) => ({
     left: 0,
   },
   captionAdjusted: {
-    top: theme.spacing() * 2.625,
+    top: theme.spacing(2.625),
   },
   layout: {
-    margin: theme.spacing() * 4,
+    margin: theme.spacing(4),
   },
   layoutNoHeader: {},
   contentInsideLayout: {

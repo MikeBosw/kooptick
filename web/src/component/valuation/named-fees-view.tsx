@@ -46,13 +46,13 @@ const useStyles = makeStyles((theme: Theme) => ({
 
   textField: {
     marginTop: theme.spacing(),
-    marginBottom: theme.spacing() * 2,
+    marginBottom: theme.spacing(2),
   },
   textFieldShort: {
-    width: theme.spacing() * 9,
+    width: theme.spacing(9),
   },
   textFieldLong: {
-    width: theme.spacing() * 30,
+    width: theme.spacing(30),
   },
   textInput: {
     fontSize: "0.925rem",
@@ -64,14 +64,14 @@ const useStyles = makeStyles((theme: Theme) => ({
   textInputLikeTypography: {
     fontSize: "0.875rem",
     textAlign: "center",
-    marginTop: theme.spacing() * 0.5,
-    paddingTop: theme.spacing() * 0.625,
+    marginTop: theme.spacing(0.5),
+    paddingTop: theme.spacing(0.625),
     paddingBottom: theme.spacing(),
     color: theme.palette.text.primary,
   },
   textFieldShimToMakeSizeConsistent: {
-    marginLeft: theme.spacing() * 1.625,
-    marginRight: theme.spacing() * 1.625,
+    marginLeft: theme.spacing(1.625),
+    marginRight: theme.spacing(1.625),
     borderLeft: "1px solid transparent",
     borderRight: "1px solid transparent",
   },

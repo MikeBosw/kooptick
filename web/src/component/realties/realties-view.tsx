@@ -21,10 +21,10 @@ type HideShowState = {
 
 const useStyles = makeStyles((theme: Theme) => ({
   clientSelectBox: {
-    width: theme.spacing() * 40,
+    width: theme.spacing(40),
   },
   clientSelectBoxCramped: {
-    width: theme.spacing() * 30,
+    width: theme.spacing(30),
   },
   clientSelectFont: {
     fontSize: theme.typography.caption.fontSize,
@@ -37,7 +37,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     pointerEvents: "none",
   },
   slightlyWideButton: {
-    width: theme.spacing() * 6,
+    width: theme.spacing(6),
   },
   warningText: {
     color: theme.palette.warning.main,

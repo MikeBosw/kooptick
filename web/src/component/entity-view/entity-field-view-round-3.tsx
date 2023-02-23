@@ -3,28 +3,32 @@ import { joinTheTruthy, NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib
 import { FormControl, FormLabel, InputAdornment, TextField, Theme } from "@mui/material"
 import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import makeStyles from "@mui/styles/makeStyles"
-import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
-import DateFnsUtils from "@date-io/date-fns"
+import { DatePicker } from "@mui/x-date-pickers"
+import AdapterDateFns from "@mui/lab/AdapterDateFns"
+import LocalizationProvider from "@mui/lab/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  datePicker: {
+    margin: 0,
+  },
   textFieldReadOnly: {
     color: theme.palette.text.primary,
   },
   textFieldMutable: {},
   textFieldCents: {
-    width: theme.spacing() * 7,
+    width: theme.spacing(7),
   },
   textFieldDate: {
-    width: theme.spacing() * 10,
+    width: theme.spacing(10),
   },
   textFieldSmallerText: {
     fontSize: theme.typography.body2.fontSize,
   },
   textFieldImmutable: {
-    left: theme.spacing() * 1.5,
-    width: `calc(100% + ${theme.spacing() * 1.5}px)`,
+    left: theme.spacing(1.5),
+    width: `calc(100% + ${theme.spacing(1.5)}px)`,
   },
   textLabelEnabled: {
     color: "rgba(0, 0, 0, 0.54)",
@@ -236,23 +240,24 @@ export function DateEntityFieldView<
   const { meta, setValue, value, disabled } = props
   const classes = useStyles()
   return (
-    <MuiPickersUtilsProvider utils={DateFnsUtils}>
-      <KeyboardDatePicker
-        style={{ margin: 0 }}
-        disableToolbar
-        size={"small"}
-        inputVariant={"outlined"}
-        inputProps={{
-          className: joinTheTruthy([
-            classes.textFieldMutable,
-            classes.textFieldSmallerText,
-            classes.textFieldDate,
-          ]),
-        }}
-        variant={"inline"}
-        format="MM/dd/yyyy"
-        margin="normal"
-        label={meta.name}
+    <LocalizationProvider utils={AdapterDateFns}>
+      <DatePicker
+        className={classes.datePicker}
+        showToolbar={false}
+        inputFormat="MM/dd/yyyy"
+        renderInput={() => (
+          <TextField
+            variant={"outlined"}
+            size={"small"}
+            label={meta.name}
+            margin={"normal"}
+            className={joinTheTruthy([
+              classes.textFieldMutable,
+              classes.textFieldSmallerText,
+              classes.textFieldDate,
+            ])}
+          />
+        )}
         value={new Date(value)}
         onChange={(d) => {
           if (!d) {
@@ -262,7 +267,7 @@ export function DateEntityFieldView<
         }}
         disabled={disabled}
       />
-    </MuiPickersUtilsProvider>
+    </LocalizationProvider>
   )
 }
 

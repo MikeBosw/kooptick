@@ -8,15 +8,15 @@ import { joinTheTruthy } from "../lib/text/text"
 const useStyles = makeStyles((theme: Theme) => ({
   cardHeaderContrasting: {
     paddingTop: theme.spacing(),
-    paddingLeft: theme.spacing() * 1.5,
-    paddingRight: theme.spacing() * 1.5,
+    paddingLeft: theme.spacing(1.5),
+    paddingRight: theme.spacing(1.5),
     paddingBottom: theme.spacing(),
     borderBottom: "solid 1px rgba(0, 0, 0, 0.06)",
   },
   cardHeaderBorderless: {
     paddingTop: theme.spacing(),
-    paddingLeft: theme.spacing() * 1.5,
-    paddingRight: theme.spacing() * 1.5,
+    paddingLeft: theme.spacing(1.5),
+    paddingRight: theme.spacing(1.5),
     paddingBottom: theme.spacing(),
     borderBottom: "solid 1px rgba(0, 0, 0, 0)",
   },

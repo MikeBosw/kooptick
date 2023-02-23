@@ -36,7 +36,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     textAlign: "left",
   },
   createEntityContainer: {
-    marginLeft: theme.spacing() * 2,
+    marginLeft: theme.spacing(2),
   },
   shortTableBody: {
     height: "50vh",

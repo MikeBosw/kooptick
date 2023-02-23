@@ -51,13 +51,13 @@ Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
   slightlyWideButton: {
-    width: theme.spacing() * 6,
+    width: theme.spacing(6),
   },
   danger: {
     backgroundColor: "black",
   },
   invoiceActionBox: {
-    width: theme.spacing() * 45,
+    width: theme.spacing(45),
   },
   archiveButton: {
     background: theme.palette.primary.dark,

@@ -10,18 +10,18 @@ import Gv from "../grid/gv"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationTextField: {
-    width: theme.spacing() * 40,
+    width: theme.spacing(40),
     marginBottom: 0,
   },
   noMarginBottom: {
     marginBottom: 0,
   },
   invoiceFormulaLabel: {
-    width: theme.spacing() * 40,
+    width: theme.spacing(40),
   },
   textField: {
     marginTop: theme.spacing(),
-    marginBottom: theme.spacing() * 2,
+    marginBottom: theme.spacing(2),
   },
   textInput: {
     fontSize: "0.875rem",
@@ -32,7 +32,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   actions: {
     // for buttons to align with text field
-    marginBottom: theme.spacing() * 2,
+    marginBottom: theme.spacing(2),
   },
 }))
 

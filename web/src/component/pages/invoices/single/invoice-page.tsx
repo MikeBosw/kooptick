@@ -35,11 +35,11 @@ Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
   roomForDateSelection: {
-    minHeight: theme.spacing() * 10,
+    minHeight: theme.spacing(10),
   },
   noHeight: {},
   invoicePageContentContainer: {
-    maxWidth: theme.spacing() * 80,
+    maxWidth: theme.spacing(80),
   },
   bookingEditorView: {
     maxHeight: "85vh",

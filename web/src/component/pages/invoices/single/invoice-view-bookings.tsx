@@ -18,9 +18,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
   bookingTableContainer: {
     width: "100%",
-    maxWidth: theme.spacing() * 70,
+    maxWidth: theme.spacing(70),
   },
-  cancelWarningIcon: { paddingTop: theme.spacing() * 0.5, color: theme.palette.warning.dark },
+  cancelWarningIcon: { paddingTop: theme.spacing(0.5), color: theme.palette.warning.dark },
 }))
 
 const InvoiceViewBookings: React.FunctionComponent<{

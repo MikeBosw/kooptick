@@ -3,20 +3,24 @@ import { toSentenceCase } from "../../lib/text/text"
 import { InputAdornment, TextField, Theme } from "@mui/material"
 import React, { MutableRefObject, ReactElement, useState } from "react"
 import makeStyles from "@mui/styles/makeStyles"
-import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers"
-import DateFnsUtils from "@date-io/date-fns"
+import { DatePicker } from "@mui/x-date-pickers"
+import AdapterDateFns from "@mui/lab/AdapterDateFns"
+import LocalizationProvider from "@mui/lab/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  datePicker: {
+    margin: 0,
+  },
   textFieldReadOnly: {
     color: theme.palette.text.primary,
   },
   textFieldMutable: {},
   textFieldCents: {
-    width: theme.spacing() * 7,
+    width: theme.spacing(7),
   },
   textFieldDate: {
-    width: theme.spacing() * 10,
+    width: theme.spacing(10),
   },
   textFieldSmallerText: {
     fontSize: theme.typography.body2.fontSize,
@@ -109,26 +113,32 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
   }
   if (meta.contentType === "timestamp") {
     return (
-      <MuiPickersUtilsProvider utils={DateFnsUtils}>
-        <KeyboardDatePicker
-          style={{ margin: 0 }}
-          disableToolbar
-          size={"small"}
-          inputVariant={"outlined"}
-          inputProps={{ className: `${classes.textFieldMutable}${textSizeClass}${textDateClass}` }}
-          variant={"inline"}
-          format="MM/dd/yyyy"
-          margin="normal"
-          label={meta.name}
+      <LocalizationProvider utils={AdapterDateFns}>
+        <DatePicker
+          className={classes.datePicker}
+          showToolbar={false}
+          InputProps={{
+            size: "small",
+            className: `${classes.textFieldMutable}${textSizeClass}${textDateClass}`,
+          }}
+          renderInput={(props) => (
+            <TextField
+              variant={"outlined"}
+              label={meta.name}
+              margin={"normal"}
+              onBlur={onBlur}
+              onFocus={onFocus}
+              {...props}
+            />
+          )}
+          inputFormat="MM/dd/yyyy"
           value={valueAsDate}
           onChange={(d) => {
             setValueAsDate(d)
             emitNewValue(d)
           }}
-          onBlur={onBlur}
-          onFocus={onFocus}
         />
-      </MuiPickersUtilsProvider>
+      </LocalizationProvider>
     )
   }
 
