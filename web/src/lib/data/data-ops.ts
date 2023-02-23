@@ -1,6 +1,6 @@
-import { Omit } from "@mui/material"
 import {
   LazyQueryResult,
+  OperationVariables,
   TypedDocumentNode,
   useLazyQuery,
   useMutation,
@@ -29,7 +29,7 @@ type SubscriptionFor<InitQuery extends { readonly __typename?: "query_root" }> =
 export const useStreamLazy = <
   InitQuery extends { readonly __typename?: "query_root" },
   T,
-  V = Record<string, never>
+  V extends OperationVariables = Record<string, never>
 >(
     name: string,
     init: TypedDocumentNode<InitQuery, V>,
@@ -50,7 +50,7 @@ export const useStreamLazy = <
 export const useStream = <
   InitQuery extends { readonly __typename?: "query_root" },
   T,
-  V = Record<string, never>
+  V extends OperationVariables = Record<string, never>
 >(
     name: string,
     init: TypedDocumentNode<InitQuery, V>,
@@ -72,7 +72,7 @@ export const useStream = <
 const useStreamImpl = <
   InitQuery extends { readonly __typename?: "query_root" },
   T,
-  V = Record<string, never>
+  V extends OperationVariables = Record<string, never>
 >(
     name: string,
     init: TypedDocumentNode<InitQuery, V>,

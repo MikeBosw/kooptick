@@ -45,10 +45,12 @@ const AUTH0_BYPASS_FROM_STORAGE = getAuth0BypassFromStorage()
 
 export const AUTH0_BYPASS = AUTH0_BYPASS_FROM_ENV || AUTH0_BYPASS_FROM_STORAGE
 
-export const ktgHeaders = <T>(headers: T): T | unknown =>
-  (AUTH0_BYPASS && {
-    "x-hasura-user-id": AUTH0_BYPASS.username,
-    "x-hasura-admin-secret": AUTH0_BYPASS.secret,
-    "x-hasura-role": AUTH0_BYPASS.role,
-  }) ||
+export const ktgHeaders = <T extends Record<string, unknown>>(
+  headers: T
+): T | Record<string, string> =>
+    (AUTH0_BYPASS && {
+      "x-hasura-user-id": AUTH0_BYPASS.username,
+      "x-hasura-admin-secret": AUTH0_BYPASS.secret,
+      "x-hasura-role": AUTH0_BYPASS.role,
+    }) ||
   headers

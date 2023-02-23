@@ -84,7 +84,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string | ReactElement>>([])
   const { data: kubscription } = useKubscription()
   const { data: plans } = useKubscriptionPlans()
-  const { goToCheckout, initiatingCheckout } = useGoToCheckout(
+  const { initiatingCheckout } = useGoToCheckout(
     plans && kubscription && plans[kubscription?.tier_preferred]
   )
   const { data: prefs } = useKooptianPrefs()

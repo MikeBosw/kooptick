@@ -24,7 +24,12 @@ const Transition = React.forwardRef(function Transition(
   props: TransitionProps & { children?: React.ReactElement },
   ref: React.Ref<unknown>
 ) {
-  return <Slide direction="up" ref={ref} {...props} />
+  const { children, ...rest } = props
+  return (
+    <Slide direction="up" ref={ref} {...rest}>
+      <div>{children}</div>
+    </Slide>
+  )
 })
 
 const Announce: React.FunctionComponent<{
