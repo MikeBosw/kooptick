@@ -190,7 +190,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Typography>You requested a Hostfully import.</Typography>
             <p />
             <Typography className={failed ? classes.errorMessage : ""}>
-              {failed ? status : "This should take about 1 to 2 minutes."}
+              {failed ? status : "Gathering info from Hostfully."}
             </Typography>
             <p />
             <span className={failed ? "" : classes.hidden}>
