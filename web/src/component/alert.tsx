@@ -16,7 +16,14 @@ const useStyles = makeStyles((theme) => ({
   },
 }))
 
-const AlertBox = (props: AlertProps) => <MuiAlert elevation={6} variant="filled" {...props} />
+const AlertBox: React.FunctionComponent<AlertProps> = (props) => {
+  const { children, ...rest } = props
+  return (
+    <MuiAlert elevation={6} variant="filled" {...rest}>
+      {children}
+    </MuiAlert>
+  )
+}
 
 const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
   const [open, setOpen] = React.useState(true)
@@ -35,13 +42,17 @@ const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
       autoHideDuration={10000}
       onClose={handleClose}
     >
-      <AlertBox className={classes.alertBox} onClose={handleClose} severity={alert.severity}>
-        <Gv>
-          {alert.message.split("\n").map((s, i) => (
-            <Gh key={i}>{s}</Gh>
-          ))}
-        </Gv>
-      </AlertBox>
+      <div>
+        <AlertBox color={alert.severity === "info" ? "info" : "error"}>
+          <Gv>
+            {alert.message.split("\n").map((s, i) => (
+              <Gh key={i}>
+                <div>{s}</div>
+              </Gh>
+            ))}
+          </Gv>
+        </AlertBox>
+      </div>
     </Snackbar>
   )
 }
