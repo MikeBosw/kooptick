@@ -45,7 +45,7 @@ import TextFieldLikeLabel from "../text-field-like-label"
 import { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 import ContainedIconButton from "../contained-icon-button"
-import { Clear, ClearAll } from "@material-ui/icons"
+import { ClearAll } from "@material-ui/icons"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {

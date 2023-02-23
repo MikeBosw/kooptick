@@ -3,7 +3,7 @@ import { entityMetaFactory } from "../../entity/entity"
 
 const ClientRenderMeta = entityMetaFactory(() =>
   ClientMeta.builder()
-    .withRender("vendorManagementRate", (value) => {
+    .withRender("vendorManagementRate", () => {
       throw new Error("non-renderable")
     })
     .build()

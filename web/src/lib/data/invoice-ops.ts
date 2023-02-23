@@ -1000,7 +1000,7 @@ export const useArchiveInvoices = (): ((invoices: readonly InvoiceStub[]) => Pro
     const update = await ktg.mutate<ArchiveInvoicesMutation, ArchiveInvoicesMutationVariables>({
       mutation: ARCHIVE_BATCH,
       variables: { _in: invoices.map((i) => i.id) },
-      optimisticResponse: (vars) => {
+      optimisticResponse: () => {
         return {
           update_invoice: {
             affected_rows: invoices.length,
@@ -1024,7 +1024,7 @@ export const useDeleteInvoices = (): ((invoices: readonly InvoiceStub[]) => Prom
     const update = await ktg.mutate<DeleteInvoicesMutation, DeleteInvoicesMutationVariables>({
       mutation: DELETE_BATCH,
       variables: { _in: invoices.map((i) => i.id) },
-      optimisticResponse: (vars) => {
+      optimisticResponse: () => {
         return {
           update_invoice: {
             affected_rows: invoices.length,
