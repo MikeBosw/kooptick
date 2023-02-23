@@ -42,7 +42,7 @@ final class HostfullySingleImpTool {
     HostfullyCredentials credentials = HostfullyCredentials.forTest(ToolFlagz.API_KEY.get());
     Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     Ktdb ktdb = injector.getInstance(Ktdb.class);
-    Kooptian kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();
+    Kooptian kooptian = ktdb.findKooptian("mb@kooptick.com").orElseThrow();
     ImpAttempt.RequestId requestId = new ImpAttempt.RequestId(UUID.randomUUID());
     ImpAttempt.Request attempt =
         new ImpAttempt.Request(

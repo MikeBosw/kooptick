@@ -11,21 +11,12 @@ public record HostfullySummary(
     @Deprecated int propertiesFetched,
     @Nullable Integer bookingsToCreate,
     @Nullable Integer propertiesWithFailedBookings,
-    @Nullable Integer propertiesFullyImported) {
-
-  /** Poorly named. Use {@link #propertiesFullyImported()} instead. */
-  @Override
-  @Deprecated
-  public int propertiesFetched() {
-    return propertiesFetched;
-  }
-
-  @Override
-  @Nonnull
-  @SuppressWarnings("unused")
-  public Integer propertiesFullyImported() {
-    return propertiesFullyImported == null ? propertiesFetched : propertiesFullyImported;
-  }
+    @Nullable Integer propertiesFullyImported,
+    @Nullable Integer propertiesWithBlob,
+    @Nullable Integer propertiesWithOwner,
+    @Nullable Integer propertiesWithBookingDates,
+    @Nullable Integer propertiesWithBookingDollars,
+    @Nullable Boolean gotAgency) {
 
   public HostfullySummary(Optional<HostfullyImpBlob> blob) {
     this(
@@ -34,7 +25,49 @@ public record HostfullySummary(
         countPropertiesFullyImported(blob),
         countBookingsToCreate(blob),
         countPropertiesWithFailedBookings(blob),
-        countPropertiesFullyImported(blob));
+        countPropertiesFullyImported(blob),
+        countPropertiesWithBlob(blob),
+        countPropertiesWithOwner(blob),
+        countPropertiesWithBookingDates(blob),
+        countPropertiesWithBookingDollars(blob),
+        blob.flatMap(HostfullyImpBlob::agency).isPresent());
+  }
+
+  private static Integer countPropertiesWithBookingDollars(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(
+            b ->
+                b.properties()
+                    .map(
+                        p -> p.stream().filter(r -> r.isActive() && r.orders().isPresent()).count())
+                    .map(Long::intValue))
+        .orElse(null);
+  }
+
+  private static Integer countPropertiesWithBookingDates(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(
+            b ->
+                b.properties()
+                    .map(p -> p.stream().filter(r -> r.isActive() && r.leads().isPresent()).count())
+                    .map(Long::intValue))
+        .orElse(null);
+  }
+
+  private static Integer countPropertiesWithOwner(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(
+            b ->
+                b.properties()
+                    .map(p -> p.stream().filter(r -> r.isActive() && r.owner().isPresent()).count())
+                    .map(Long::intValue))
+        .orElse(null);
+  }
+
+  private static Integer countPropertiesWithBlob(Optional<HostfullyImpBlob> blob) {
+    return blob.flatMap(
+            b ->
+                b.properties()
+                    .map(p -> p.stream().filter(r -> r.blob().isPresent()).count())
+                    .map(Long::intValue))
+        .orElse(null);
   }
 
   @Nullable
@@ -81,5 +114,19 @@ public record HostfullySummary(
     return blob.flatMap(HostfullyImpBlob::properties)
         .map(properties -> (int) properties.stream().filter(p -> p.leads().didFail()).count())
         .orElse(null);
+  }
+
+  /** Poorly named. Use {@link #propertiesFullyImported()} instead. */
+  @Override
+  @Deprecated
+  public int propertiesFetched() {
+    return propertiesFetched;
+  }
+
+  @Override
+  @Nonnull
+  @SuppressWarnings("unused")
+  public Integer propertiesFullyImported() {
+    return propertiesFullyImported == null ? propertiesFetched : propertiesFullyImported;
   }
 }
