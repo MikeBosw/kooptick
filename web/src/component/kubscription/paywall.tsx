@@ -265,9 +265,11 @@ const NoDecisionYet: ComponentWithSituation = ({
             ? "Do you want to start your trial period now?"
             : "Compare the plans to see which one would be the more cost-effective."}
         </Typography>
-        <span>
-          <Typography className={classes.note}>Cancel anytime. Free to try out.</Typography>
-        </span>{" "}
+        {!notTooLateForTour && (
+          <span>
+            <Typography className={classes.note}>Cancel anytime. Free to try out.</Typography>
+          </span>
+        )}{" "}
         <div>
           <RadioGroup>
             {(["starter", "pro"] as ReadonlyArray<KubscriptionTier>).map((p) => (
@@ -479,7 +481,12 @@ const getInitialState = (
   console.log("paywall inputs:", { kubscription, routeHash, route, plans, prefs })
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
-  if (!kubscription || routeHash.endsWith("new-subscription")) {
+  if (route.startsWith("/invoices/create-batch")) {
+    // there is some bug where the paywall pops up right when they first create a batch
+    // this is a hack to prevent that
+    initialSituation = "touring"
+    initialPlanSelected = undefined
+  } else if (!kubscription || routeHash.endsWith("new-subscription")) {
     initialSituation = "noDecisionYet"
   } else {
     if (route.endsWith("?success=true")) {
