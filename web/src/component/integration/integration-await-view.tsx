@@ -133,23 +133,23 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       if (!propertiesToFetch) {
         status = "Looking up properties..."
       } else if (propertiesToFetch !== propertiesFetched) {
-        const propertyStates = blobFromHostfully?.properties?.value || []
+        const propertyStates = (blobFromHostfully?.properties || []).filter(
+          (p: { blob?: { isActive?: boolean } }) => !!p.blob?.isActive
+        )
         const countWithOwner = propertyStates.filter(
-          (p: { owner?: { value?: unknown } }) => !!p.owner?.value
+          (p: { owner?: { owner?: unknown } }) => !!p.owner?.owner
         ).length
-        const countWithBlob = propertyStates.filter(
-          (p: { blob?: { value?: unknown } }) => !!p.blob?.value
-        ).length
+        const countWithBlob = propertyStates.filter((p: { blob?: unknown }) => !!p.blob).length
         if (countWithOwner < propertyStates.length) {
           status = `Loaded owners for ${countWithOwner} out of ${propertiesToFetch} properties...`
         } else if (countWithBlob < propertyStates.length) {
           status = `Loaded addresses for ${countWithBlob} out of ${propertiesToFetch} properties...`
         } else {
           const countWithLeads = propertyStates.filter(
-            (p: { leads?: { value?: unknown } }) => !!p.leads?.value
+            (p: { leads?: unknown }) => p.leads !== undefined && p.leads !== null
           ).length
           const countWithOrders = propertyStates.filter(
-            (p: { orders?: { value?: unknown } }) => !!p.orders?.value
+            (p: { orders?: unknown }) => p.orders !== undefined && p.orders !== null
           ).length
           if (propertiesFetched === 0 && countWithLeads < propertyStates.length) {
             status = `Loaded booking dates for ${countWithLeads} out of ${propertiesToFetch} properties...`
@@ -171,6 +171,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     } else {
       status = "Beginning import..."
     }
+  }
+  if (typeof window !== "undefined") {
+    (window as unknown as { blobFromHostfully: unknown }).blobFromHostfully = blobFromHostfully
   }
   return (
     <Card>
