@@ -7,7 +7,8 @@ import { DatePicker } from "@mui/x-date-pickers"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
+import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment"
+import { Moment } from "moment"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -21,7 +22,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: theme.spacing(7),
   },
   textFieldDate: {
-    width: theme.spacing(10),
+    width: theme.spacing(20),
   },
   textFieldSmallerText: {
     fontSize: theme.typography.body2.fontSize,
@@ -32,6 +33,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   textLabelEnabled: {
     color: "rgba(0, 0, 0, 0.54)",
+  },
+  textLabelShrink: {
+    transform: "translate(0, 1.5px) scale(0.75)",
   },
   root: {
     background: "pink",
@@ -240,30 +244,34 @@ export function DateEntityFieldView<
   const { meta, setValue, value, disabled } = props
   const classes = useStyles()
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
+    <LocalizationProvider dateAdapter={AdapterMoment}>
       <DatePicker
         className={classes.datePicker}
+        label={meta.name}
         showToolbar={false}
-        inputFormat="MM/dd/yyyy"
-        renderInput={() => (
-          <TextField
-            variant={"outlined"}
-            size={"small"}
-            label={meta.name}
-            margin={"normal"}
-            className={joinTheTruthy([
-              classes.textFieldMutable,
-              classes.textFieldSmallerText,
-              classes.textFieldDate,
-            ])}
-          />
-        )}
+        inputFormat="MM/DD/YYYY"
+        InputProps={{
+          className: joinTheTruthy([classes.textFieldMutable, classes.textFieldSmallerText]),
+        }}
+        renderInput={(props) => {
+          const { className, ...rest } = props
+          return (
+            <TextField
+              variant={"outlined"}
+              size={"small"}
+              margin={"normal"}
+              style={{ color: "red" }}
+              className={joinTheTruthy([classes.textFieldDate, className])}
+              {...rest}
+            />
+          )
+        }}
         value={new Date(value)}
-        onChange={(d) => {
+        onChange={(d: Moment | null) => {
           if (!d) {
             return
           }
-          setValue(d.getTime())
+          setValue(d.toDate().getTime())
         }}
         disabled={disabled}
       />
@@ -300,7 +308,7 @@ export function ImmutableEntityFieldView<T extends Entity<T>, K extends keyof T 
   } else {
     return (
       <FormControl className={classes.textFieldImmutable}>
-        <FormLabel className={joinTheTruthy([classes.textLabelEnabled, "MuiInputLabel-shrink"])}>
+        <FormLabel className={joinTheTruthy([classes.textLabelEnabled, classes.textLabelShrink])}>
           {meta.name}
         </FormLabel>
         {value}

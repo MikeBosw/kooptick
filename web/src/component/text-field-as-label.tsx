@@ -27,7 +27,8 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
   },
   textFieldReadOnly: {
-    color: theme.palette.text.primary,
+    color: `${theme.palette.text.primary}`,
+    "-webkit-text-fill-color": `${theme.palette.text.primary} !important`,
   },
   textFieldSmallerText: {
     fontSize: theme.typography.body2.fontSize,

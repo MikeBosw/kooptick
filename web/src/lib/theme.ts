@@ -19,6 +19,16 @@ const theme = createTheme({
       default: "rgb(254, 253, 252)",
     },
   },
+  components: {
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          marginLeft: 0,
+          marginRight: 0,
+        },
+      },
+    },
+  },
 })
 
 export default theme

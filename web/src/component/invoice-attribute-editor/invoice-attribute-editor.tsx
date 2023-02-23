@@ -25,7 +25,7 @@ const styles = (theme: Theme) => ({
     fontSize: theme.typography.body2.fontSize,
   },
   directionFormControl: {
-    left: theme.spacing(2),
+    left: theme.spacing(2.5),
   },
   menuItem: {
     fontSize: theme.typography.body2.fontSize,
@@ -162,13 +162,18 @@ const InvoiceAttributeEditor: React.FunctionComponent<{
         <span />
         <span />
         <FormControl className={classes.directionFormControl}>
-          <InputLabel>Direction</InputLabel>
+          <InputLabel
+            style={{ color: "rgba(0, 0, 0, 0.54)", transform: "translate(0, 1.5px) scale(0.75)" }}
+          >
+            Direction
+          </InputLabel>
           <Select
             disabled={isUpdatingDirection}
             value={valuation.formula.direction}
             onChange={(e) => handleDirectionChange(`${e.target.value}`)}
             onBlur={updateInvoiceIfNecessary}
             className={classes.directionSelector}
+            variant={"standard"}
             fullWidth
           >
             <MenuItem className={classes.menuItem} value={"disbursement"}>

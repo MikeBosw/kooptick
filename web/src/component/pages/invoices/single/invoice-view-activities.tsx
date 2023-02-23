@@ -99,69 +99,71 @@ export const InvoiceViewActivities: React.FunctionComponent<{
     }
   }
   return (
-    <Gv>
-      {invoice.activities.length === 0 ? (
-        <Typography>No other items.</Typography>
-      ) : (
-        <Gh>
-          <div
-            className={classes.activityTableContainer}
-            style={
-              disabled && invoice.activities.length
-                ? {
-                  opacity: 0.5,
-                  pointerEvents: "none",
-                }
-                : {}
-            }
-          >
-            <EntityView
-              className={classes.fullWidth}
-              embed
-              untitled
-              fields={["name", "costCents", "happenedTs"]}
-              meta={ActivityCompositeRenderMeta.builder()
-                .withKey((a) => `${a.invoiceActivityId}`)
-                .withHeader("costCents", () => ({
-                  value: <span>Client Owes</span>,
-                  display: { align: "left" },
-                }))
-                .withRender("costCents", (value, entity) => (
-                  <TextFieldWithActions
-                    context={entity}
-                    defaultValue={value.toString()}
-                    render={{
-                      allowInput: (s) => !Number.isNaN(s),
-                      renderingToValue: (s) => dollarStringToCents(s).toString(),
-                      valueToRendering: (s) => centsToDollarStringUnadorned(Number.parseFloat(s)),
-                    }}
-                    disabled={isUpdating || loading}
-                    onSave={async (valueUnrendered, context) =>
-                      onSaveFee(Number.parseInt(valueUnrendered), context)
-                    }
-                    textFieldProps={{ numeric: true, adornWithDollar: true }}
-                    weeButtons
-                    className={classes.editableCentsField}
-                    showErrorsAsPopUp
-                  />
-                ))
-                .build()}
-              useStream={() => ({ data: { invoice }, loading: false })}
-              getEntities={(data) => data.invoice.activities}
-              tableProps={{
-                tableBodyClass: classes.heightOmitted,
-                dense: true,
-                onDeleteClick,
-                actionsDisabled: isUpdating,
-                onRowClick: () => undefined,
-              }}
-            />
-          </div>
-        </Gh>
-      )}
-      <Typography variant={"caption"}>
-        This is where you can add one-off adjustments like laundry, repairs, etc.
-      </Typography>
-    </Gv>
+    <div style={{ marginLeft: "12px", marginRight: "12px" }}>
+      <Gv>
+        {invoice.activities.length === 0 ? (
+          <Typography>No other items.</Typography>
+        ) : (
+          <Gh>
+            <div
+              className={classes.activityTableContainer}
+              style={
+                disabled && invoice.activities.length
+                  ? {
+                    opacity: 0.5,
+                    pointerEvents: "none",
+                  }
+                  : {}
+              }
+            >
+              <EntityView
+                className={classes.fullWidth}
+                embed
+                untitled
+                fields={["name", "costCents", "happenedTs"]}
+                meta={ActivityCompositeRenderMeta.builder()
+                  .withKey((a) => `${a.invoiceActivityId}`)
+                  .withHeader("costCents", () => ({
+                    value: <span>Client Owes</span>,
+                    display: { align: "left" },
+                  }))
+                  .withRender("costCents", (value, entity) => (
+                    <TextFieldWithActions
+                      context={entity}
+                      defaultValue={value.toString()}
+                      render={{
+                        allowInput: (s) => !Number.isNaN(s),
+                        renderingToValue: (s) => dollarStringToCents(s).toString(),
+                        valueToRendering: (s) => centsToDollarStringUnadorned(Number.parseFloat(s)),
+                      }}
+                      disabled={isUpdating || loading}
+                      onSave={async (valueUnrendered, context) =>
+                        onSaveFee(Number.parseInt(valueUnrendered), context)
+                      }
+                      textFieldProps={{ numeric: true, adornWithDollar: true }}
+                      weeButtons
+                      className={classes.editableCentsField}
+                      showErrorsAsPopUp
+                    />
+                  ))
+                  .build()}
+                useStream={() => ({ data: { invoice }, loading: false })}
+                getEntities={(data) => data.invoice.activities}
+                tableProps={{
+                  tableBodyClass: classes.heightOmitted,
+                  dense: true,
+                  onDeleteClick,
+                  actionsDisabled: isUpdating,
+                  onRowClick: () => undefined,
+                }}
+              />
+            </div>
+          </Gh>
+        )}
+        <Typography variant={"caption"}>
+          This is where you can add one-off adjustments like laundry, repairs, etc.
+        </Typography>
+      </Gv>
+    </div>
   )
 }

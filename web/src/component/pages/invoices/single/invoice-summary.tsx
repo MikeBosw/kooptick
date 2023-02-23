@@ -33,6 +33,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   summaryContainer: {
     border: "solid 1px rgba(0, 0, 0, 0.85)",
     padding: theme.spacing(2),
+    paddingRight: theme.spacing(1),
   },
   summaryTitle: {
     background: "rgb(0,0,0,0.06)",
@@ -111,7 +112,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                 <span>
                   <Gh>
                     <CardDescription className={classes.summaryTitle} underBorder={false}>
-                      Summary
+                      <div style={{ marginTop: "8px" }}>Summary</div>
                     </CardDescription>
                   </Gh>
                 </span>
