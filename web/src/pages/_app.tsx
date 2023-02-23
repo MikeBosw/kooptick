@@ -24,11 +24,12 @@ import router from "next/router"
 import { Onboarded } from "../lib/onboard/onboarded"
 import { useKooptianPrefs } from "../lib/data/kooptian-ops"
 import { Routes } from "../lib/route/route"
+import { Env } from "../lib/env/env"
 
 // for NextJS to build pages server-side.
 const FAKE_APOLLO: KtgClient = {} as KtgClient
 
-if (process.browser) {
+if (Env.browser) {
   console.log("build id:", process.env.NEXT_PUBLIC_BUILD_ID)
 }
 
@@ -113,8 +114,8 @@ class Kooptick extends React.Component<
 
   render(): JSX.Element {
     const { Component, pageProps } = this.props
-    const ktg: KtgClient | undefined = process.browser ? this.state.authState.ktg : FAKE_APOLLO
-    if (process.browser) {
+    const ktg: KtgClient | undefined = Env.browser ? this.state.authState.ktg : FAKE_APOLLO
+    if (Env.browser) {
       const justLanded = ["", "/"].includes(router.asPath) || ["", "/"].includes(router.pathname)
       const hintedSignIn = this.state.authState.auth.getHint() === "signed-in"
       const hintedOnboarding = Onboarded.getHint() === "onboarded"

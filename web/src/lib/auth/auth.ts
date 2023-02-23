@@ -9,6 +9,7 @@ import { AUTH0_BYPASS } from "./auth-dev"
 import { createEmptyKooptianPrefs } from "../../entity/kooptian-prefs"
 import { Cookies } from "../cookies"
 import { Routes } from "../route/route"
+import { Env } from "../env/env"
 
 const AUTH0_AUDIENCE = `${process.env.NEXT_PUBLIC_AUTH0_AUDIENCE}`
 
@@ -50,14 +51,14 @@ const HINT_COOKIE = "auth-hint"
 const HINT_SIGNED_IN = "signed-in"
 
 function isLoading() {
-  if (!process.browser) {
+  if (!Env.browser) {
     return true
   }
   return window.location.hash === `#${AUTH_HASH}` || Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN
 }
 
 function isSigningIn() {
-  if (!process.browser) {
+  if (!Env.browser) {
     return false
   }
   return window.location.hash === `#${AUTH_HASH}` || Cookies.get(HINT_COOKIE) === HINT_SIGNED_IN
@@ -93,7 +94,7 @@ class AuthImpl implements Auth {
   private _state: AuthState
 
   getHint(): "signed-in" | undefined {
-    if (!process.browser) {
+    if (!Env.browser) {
       return undefined
     }
     if (this._state.kooptian) {
@@ -159,7 +160,7 @@ class AuthImpl implements Auth {
       console.log("no auth0, nothing will be done")
     }
     this.setState({ loading: false, auth: this, signingIn: false })
-    if (process.browser) {
+    if (Env.browser) {
       const signOutAuth0 = () => {
         // this makes the change immediately but doesn't clear the cache
         this.auth0?.logout({ localOnly: true })
@@ -175,7 +176,7 @@ class AuthImpl implements Auth {
   }
 
   async init(): Promise<Auth0Client | undefined> {
-    if (!process.browser) {
+    if (!Env.browser) {
       return undefined
     }
     if (this.auth0) {
@@ -220,11 +221,11 @@ class AuthImpl implements Auth {
       if (!auth0) {
         return
       }
-      if (process.browser && window.location.hash === `#${AUTH_HASH}`) {
+      if (Env.browser && window.location.hash === `#${AUTH_HASH}`) {
         this.setState({ ...this._state, loading: true })
         try {
           await auth0.handleRedirectCallback()
-          if (process.browser) {
+          if (Env.browser) {
             console.info(
               `auth callback handled; dropping query params, going to ${Router.pathname}`
             )
@@ -299,7 +300,7 @@ class AuthImpl implements Auth {
 }
 
 const getLoginHandlerUrl = (hash = AUTH_HASH): string => {
-  return process.browser
+  return Env.browser
     ? `${window.location.protocol}//${window.location.hostname}${
       window.location.port ? ":" + window.location.port : ""
     }/#${hash}`

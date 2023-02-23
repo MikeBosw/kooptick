@@ -22,6 +22,7 @@ import { useAuth } from "../auth/auth-context"
 import { NOT_SIGNED_IN } from "../error/error"
 import { useStream } from "./data-ops"
 import { Refresh } from "../../entity/refresh"
+import { Env } from "../env/env"
 
 Arrays.extend()
 
@@ -222,7 +223,7 @@ export const useImportStream = (): KtgResult<ImportOrNot> => {
 }
 
 export const useHeavyImportStream = (): KtgResult<HeavyImportOrNot> => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return { loading: true }
   }
   const { kooptian } = useAuth()

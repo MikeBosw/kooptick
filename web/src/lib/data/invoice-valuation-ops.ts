@@ -18,6 +18,7 @@ import { invoiceValuationFromKtg } from "./transform/invoice-valuation-transform
 import JsonSafe from "../../lib/json-safe"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
 import uuid4 from "../uuid4"
+import { Env } from "../env/env"
 
 interface InvoiceValuations {
   readonly valuations: readonly InvoiceValuation[]
@@ -94,7 +95,7 @@ export const useCreateInvoiceValuation = (): ((
 }
 
 export const useInvoiceValuationStream = (): KtgResult<InvoiceValuations> => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return { loading: true }
   }
   const { kooptian } = useAuth()

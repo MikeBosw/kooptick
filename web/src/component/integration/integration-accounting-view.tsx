@@ -178,11 +178,11 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
                     >
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"disbursement"} />}
-                        label="Disbursement: I send a portion of income to the client"
+                        label="Disbursement: I send a portion of rental revenue to the client"
                       />
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"chargeback"} />}
-                        label="Chargeback: the client owes me a portion of income"
+                        label="Chargeback: the client owes me a portion of the revenue"
                       />
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"both"} />}
@@ -227,7 +227,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ firstTime: boo
           <Gv>
             <Gh>
               <Button
-                onClick={() => goToRoute("/dashboard", "on-click")}
+                onClick={() => goToRoute("/invoices/create-batch", "on-click")}
                 color={"secondary"}
                 variant={"contained"}
                 disabled={!(viewsEverExpanded.invoice && viewsEverExpanded.bookings)}

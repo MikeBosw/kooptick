@@ -21,6 +21,7 @@ import { InitLandingImportStateQuery } from "../generated/graphql"
 import { useStream } from "../lib/data/data-ops"
 import { KtgResult } from "../lib/ktg/ktg"
 import { Routes } from "../lib/route/route"
+import { Env } from "../lib/env/env"
 
 const useStyles = makeStyles((theme: Theme) => ({
   ribbon: {
@@ -95,7 +96,7 @@ const HomeElement = (): JSX.Element => {
     if (didUpdateBody) {
       return
     }
-    if (!process.browser) {
+    if (!Env.browser) {
       return
     }
     setDidUpdateBody(true)

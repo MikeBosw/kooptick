@@ -16,7 +16,7 @@ const handleResizeGlobal = () => {
   Array.from(callbacks.values()).forEach((callback) => callback())
 }
 
-if (process.browser) {
+if (Env.browser) {
   window.addEventListener("resize", handleResizeGlobal)
 }
 

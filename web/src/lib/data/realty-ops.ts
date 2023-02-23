@@ -15,6 +15,7 @@ import { clientFromKtg } from "./transform/client-transform"
 import { bookingFromKtg } from "./transform/booking-transform"
 import { realtyFromKtg } from "./transform/realty-transform"
 import { useStream } from "./data-ops"
+import { Env } from "../env/env"
 
 const INIT_REALTIES = gql`
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
@@ -346,7 +347,7 @@ export const useRealtyStream = (
   where: RealtyBoolExp = {}
 ): KtgResult<KooptianRealties> => {
   if (iUnderstandThisIs === "NOT_FOR_INVOICES") {
-    if (process.browser && window.location.pathname.indexOf("invoice") >= 0) {
+    if (Env.browser && window.location.pathname.indexOf("invoice") >= 0) {
       console.warn("using realty stream on an invoice page;", iUnderstandThisIs)
     }
   }

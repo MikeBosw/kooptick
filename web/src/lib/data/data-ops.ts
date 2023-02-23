@@ -12,7 +12,7 @@ import { NOT_SIGNED_IN } from "../error/error"
 import { useEffect, useState } from "react"
 import JsonSafe from "../json-safe"
 import Kooptian from "../../entity/kooptian"
-import { IS_DEV } from "../env/env"
+import { Env, IS_DEV } from "../env/env"
 import { Cookies } from "../cookies"
 import { QueryLazyOptions } from "@apollo/client/react/types/types"
 
@@ -81,7 +81,7 @@ const useStreamImpl = <
     options: { lazy: boolean; omitUsername: boolean },
     variables?: Omit<V, "username">
   ): LazyResult<T> => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return {
       result: { name, loading: true },
       fetch: () => console.log("fetch called imperatively outside browser, no-op"),

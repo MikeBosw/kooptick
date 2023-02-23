@@ -20,7 +20,7 @@ import JsonSafe from "../json-safe"
 import { ktgHeaders } from "../auth/auth-dev"
 import { LocalStorageWrapper, persistCacheSync } from "apollo3-cache-persist"
 import { Cookies } from "../cookies"
-import { IS_DEV } from "../env/env"
+import { Env, IS_DEV } from "../env/env"
 import { NetworkError } from "@apollo/client/errors"
 
 export type KtgState = { ktg: KtgClient }
@@ -35,7 +35,7 @@ const getHasuraUrl = (protocol: "http" | "ws"): string => {
   if (!process.env.NEXT_PUBLIC_HASURA_URL && !IS_DEV) {
     throw new Error("Hasura URL must be specified in Production")
   }
-  const hostname = (process.browser && window.location.hostname) || "localhost"
+  const hostname = (Env.browser && window.location.hostname) || "localhost"
   const uri = process.env.NEXT_PUBLIC_HASURA_URL || `${hostname}:${port}`
   return `${protocol}${tls}://${uri}/v1/graphql`
 }
@@ -127,7 +127,7 @@ export const getOrCreateKtgClient = (
   if (accessToken === globalAccessToken && !!globalApolloClient) {
     return { ktg: globalApolloClient }
   }
-  const ssrMode = !process.browser
+  const ssrMode = !Env.browser
   if (ssrMode) {
     throw new Error("should not be trying to execute this on the server")
   }
@@ -198,7 +198,7 @@ export const getOrCreateKtgClient = (
       },
     },
   })
-  if (process.browser && Cookies.get(USE_LOCAL_STORAGE_CACHE) === "yes") {
+  if (Env.browser && Cookies.get(USE_LOCAL_STORAGE_CACHE) === "yes") {
     persistCacheSync({
       cache,
       storage: new LocalStorageWrapper(window.localStorage),

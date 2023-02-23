@@ -6,6 +6,7 @@ import { RoutingCause } from "./routing-cause"
 import { NextRouter } from "next/router"
 import moment from "moment"
 import Arrays from "../arrays"
+import { Env } from "../env/env"
 
 Arrays.extend()
 
@@ -44,7 +45,7 @@ class KtRouter {
   }
 
   private static loadMovesNonClick() {
-    if (!process.browser) {
+    if (!Env.browser) {
       return
     }
     try {
@@ -119,7 +120,7 @@ export const useViewEntity = (cause: RoutingCause): (<T extends Entity<T>>(entit
 }
 
 export const useRouteHash = (): string => {
-  if (!process.browser) {
+  if (!Env.browser) {
     return ""
   }
   if (!window.location.hash) {
