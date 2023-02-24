@@ -66,7 +66,7 @@ const getStatus = (refresh: Refresh): RefreshStatus => {
     if (whenRequested.isBefore(moment().subtract(10, "seconds"))) {
       return {
         name: "ackOverdue",
-        readyToDelete: whenRequested.isBefore(moment().subtract(2, "minutes")),
+        readyToDelete: whenRequested.isBefore(moment().subtract(5, "minutes")),
       }
     } else {
       return { name: "underway" }
@@ -74,8 +74,8 @@ const getStatus = (refresh: Refresh): RefreshStatus => {
   }
   // we got an ack with a deadline
   if (!whenTerminated || needsResurrection) {
-    if (moment().isAfter(deadline.add(10, "seconds"))) {
-      // we terminated and failed to resurrect within 10 seconds, or we failed to terminate
+    if (moment().isAfter(deadline.add(30, "seconds"))) {
+      // we terminated and failed to resurrect within 30 seconds, or we failed to terminate
       return { name: "stuck" }
     }
     // we're still approximately under the deadline...
