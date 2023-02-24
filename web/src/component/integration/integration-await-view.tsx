@@ -141,7 +141,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     return () => clearTimeout(timeout)
   }, [success])
 
-  let phase = 0
+  let phase = -1
   let status: string
   if (loading) {
     status = "Checking import status..."
@@ -185,7 +185,10 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
         } else {
           const realtiesWithLeads = summary.propertiesWithBookingDates || 0
           const realtiesWithOrders = summary.propertiesWithBookingDollars || 0
-          if (propertiesFetched === 0 && realtiesWithLeads < propertiesToFetch) {
+          if (propertiesFetched === 0 && realtiesWithLeads === 0) {
+            phase = 2
+            status = `Found ${propertiesToFetch} active properties...`
+          } else if (propertiesFetched === 0 && realtiesWithLeads < propertiesToFetch) {
             phase = 3
             status = `Loaded booking dates for ${realtiesWithLeads} out of ${propertiesToFetch} active properties...`
           } else if (propertiesFetched === 0 && realtiesWithOrders < propertiesToFetch) {
@@ -210,6 +213,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       }
     } else {
       status = "Beginning import..."
+      phase = 0
     }
   }
   if (typeof window !== "undefined") {
@@ -240,7 +244,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               Fear not: if you close this tab, the import will still progress.
             </Typography>
             <p />
-            <Collapse in={!failed && phase > 0}>
+            <Collapse in={!failed && phase >= 0}>
               <Typography variant={"h6"}>Current Status</Typography>
               {/* display a list of items with icons numbered from 1 to 5 using material UI*/}
               <List component="nav" aria-label="main mailbox folders">
@@ -248,7 +252,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
                   Import of owners
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={2} current={phase}>
-                  Import of property addresses
+                  Import of property listings
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={3} current={phase}>
                   Import of booking dates for each property
@@ -257,7 +261,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
                   Import of revenue and expenses for each booking
                 </ImportPhaseListItem>
                 <ImportPhaseListItem beginsAt={5} current={phase}>
-                  Create bookings in Kooptick
+                  Creation of bookings in Kooptick
                 </ImportPhaseListItem>
               </List>
             </Collapse>
