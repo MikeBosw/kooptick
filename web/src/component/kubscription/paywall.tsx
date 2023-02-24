@@ -39,7 +39,7 @@ import { useGoToCheckout } from "./go-to-checkout"
 import { LoadingBar } from "../loading/loading-bar"
 import { useRouter } from "next/router"
 import { useAuth } from "../../lib/auth/auth-context"
-import { useInvoices } from "../../lib/data/invoice-ops"
+import { useInvoices, useInvoiceViewCount } from "../../lib/data/invoice-ops"
 import { useRouteHash } from "../../lib/route/route"
 import { KooptianSubscription } from "../../generated/graphql"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
@@ -262,7 +262,7 @@ const NoDecisionYet: ComponentWithSituation = ({
       <Gv spacious>
         <Typography>
           {notTooLateForTour && !routeHash.endsWith("new-subscription")
-            ? "Do you want to start your trial period now?"
+            ? "Do you want to start the trial period now?"
             : "Compare the plans to see which one would be the more cost-effective."}
         </Typography>
         {!notTooLateForTour && (
@@ -476,24 +476,18 @@ const getInitialState = (
   routeHash: string,
   route: string,
   plans: KubscriptionPlans,
-  prefs: KooptianPrefs
+  prefs: KooptianPrefs,
+  invoiceViewCount: number | undefined
 ) => {
-  console.log("paywall inputs:", { kubscription, routeHash, route, plans, prefs })
+  console.log("paywall inputs:", { kubscription, routeHash, route, plans, prefs, invoiceViewCount })
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
-  const hasExploredLittle = (prefs.invoices.viewCount || 0) < 3
+  const hasExploredLittle = (invoiceViewCount || 0) < 3
   if (route.startsWith("/onboard")) {
     initialSituation = "touring"
     initialPlanSelected = undefined
   } else if (routeHash.endsWith("new-subscription")) {
     initialSituation = "noDecisionYet"
-    initialPlanSelected = undefined
-  } else if (!kubscription) {
-    if (hasExploredLittle) {
-      initialSituation = "touring"
-    } else {
-      initialSituation = "noDecisionYet"
-    }
     initialPlanSelected = undefined
   } else if (
     (!kubscription || isWithinTourPeriod(kubscription)) &&
@@ -502,6 +496,13 @@ const getInitialState = (
     // there is some bug where the paywall pops up right when they first create a batch
     // this is a hack to prevent that
     initialSituation = "touring"
+    initialPlanSelected = undefined
+  } else if (!kubscription) {
+    if (hasExploredLittle) {
+      initialSituation = "touring"
+    } else {
+      initialSituation = "noDecisionYet"
+    }
     initialPlanSelected = undefined
   } else {
     if (route.endsWith("?success=true")) {
@@ -546,6 +547,7 @@ export const Paywall: React.FunctionComponent = () => {
   const { data: prefs } = useKooptianPrefs()
   const routeHash = useRouteHash()
   const router = useRouter()
+  const { data: views } = useInvoiceViewCount()
   const route = router.asPath
 
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs || !kooptian) {
@@ -557,7 +559,8 @@ export const Paywall: React.FunctionComponent = () => {
     routeHash,
     route,
     plans,
-    prefs
+    prefs,
+    views
   )
   console.log("paywall initial state:", { initialSituation, initialPlanSelected })
 

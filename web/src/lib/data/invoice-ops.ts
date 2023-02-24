@@ -12,6 +12,8 @@ import {
   DeleteInvoicesMutationVariables,
   GetInvoiceQuery,
   GetInvoiceQueryVariables,
+  InitInvoiceCountQuery,
+  InitInvoiceCountQueryVariables,
   InitInvoicesHeavyQuery,
   InitInvoicesQuery,
   InvoiceBoolExp,
@@ -19,6 +21,8 @@ import {
   UpdateInvoiceFieldsMutationVariables,
   UpdateInvoiceMutation,
   UpdateInvoiceMutationVariables,
+  UpdateInvoiceNonVersionedFieldsMutation,
+  UpdateInvoiceNonVersionedFieldsMutationVariables,
 } from "../../generated/graphql"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
@@ -41,6 +45,39 @@ import { Moment } from "moment"
 
 Arrays.extend()
 
+const INIT_INVOICE_COUNT = gql`
+  query InitInvoiceCount($username: String!, $where: invoice_bool_exp = {}) {
+    invoice_aggregate(
+      where: {
+        _and: [
+          { default_booking_valuation_version: { kooptian: { username: { _eq: $username } } } }
+          $where
+        ]
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+const STREAM_INVOICE_COUNT = gql`
+  subscription StreamInvoiceCount($username: String!, $where: invoice_bool_exp = {}) {
+    invoice_aggregate(
+      where: {
+        _and: [
+          { default_booking_valuation_version: { kooptian: { username: { _eq: $username } } } }
+          $where
+        ]
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
 const INIT_INVOICES = gql`
   query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
@@ -53,6 +90,9 @@ const INIT_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -114,6 +154,9 @@ const STREAM_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -173,6 +216,9 @@ const INIT_INVOICES_HEAVY = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -300,6 +346,9 @@ const STREAM_INVOICES_HEAVY = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -429,6 +478,9 @@ const QUERY_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -558,6 +610,9 @@ const SUBSCRIBE_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -844,6 +899,17 @@ const UPDATE_INVOICE_FIELDS = gql`
   }
 `
 
+const UPDATE_INVOICE_NON_VERSIONED_FIELDS = gql`
+  mutation UpdateInvoiceNonVersionedFields($invoiceId: uuid!, $whenLastViewed: timestamptz!) {
+    insert_invoice_no_revision_one(
+      object: { invoice_id: $invoiceId, when_last_viewed: $whenLastViewed }
+      on_conflict: { constraint: invoice_no_revision_pkey, update_columns: when_last_viewed }
+    ) {
+      when_last_viewed
+    }
+  }
+`
+
 const UPDATE_INVOICE = gql`
   mutation UpdateInvoice(
     $bookings: [invoice_booking_insert_input!]!
@@ -1116,6 +1182,7 @@ export const useUpdateInvoice = (): ((
   invoiceNew: InvoiceComposite
 ) => Promise<InvoiceComposite>) => {
   const { ktg, kooptian } = useAuth()
+  const { alerter } = useAlerts()
   return async (old, updated) => {
     if (!ktg || !kooptian) {
       throw new Error("Kooptian was not logged in but somehow was able to try to upsert bookings")
@@ -1126,6 +1193,42 @@ export const useUpdateInvoice = (): ((
     if (old.client !== updated.client) {
       throw new Error(`attempted to change invoice ${old.id}'s client`)
     }
+    const { whenLastViewed: oldWhenLastViewed, ...oldFields } = old
+    const { whenLastViewed: newWhenLastViewed, ...newFields } = updated
+    if (oldWhenLastViewed !== newWhenLastViewed) {
+      try {
+        const updateNonVersioned = await ktg.mutate<
+          UpdateInvoiceNonVersionedFieldsMutation,
+          UpdateInvoiceNonVersionedFieldsMutationVariables
+        >({
+          mutation: UPDATE_INVOICE_NON_VERSIONED_FIELDS,
+          variables: {
+            invoiceId: updated.id,
+            whenLastViewed: updated.whenLastViewed?.toDate(),
+          },
+        })
+        const { errors } = updateNonVersioned
+        if (updateNonVersioned.errors) {
+          // as of this writing, the non-versioned fields are non-critical; if they fail to update,
+          // we'll just log the error and continue
+          console.error("error updating invoice non-versioned fields:", { errors, old, updated })
+          alerter.alertAdmin("error updating invoice non-versioned fields", "", {
+            errors,
+            old,
+            updated,
+          })
+        }
+      } catch (e) {
+        console.error("from useUpdateInvoice: error updating non-versioned fields:", { e })
+      }
+    }
+    const oldJson = JsonSafe.stringify(oldFields)
+    const newJson = JsonSafe.stringify(newFields)
+    if (oldJson !== undefined && newJson !== undefined && oldJson === newJson) {
+      console.log("not updating invoice's versioned fields because nothing changed whatsoever")
+      return updated
+    }
+
     const {
       archived: invoiceArchived,
       name: invoiceName,
@@ -1145,7 +1248,7 @@ export const useUpdateInvoice = (): ((
       bookings.length === 0 &&
       activities.length === 0
     ) {
-      console.log("not updating invoice because nothing substantively changed")
+      console.log("not updating invoice's versioned fields because nothing substantively changed")
       return updated
     }
     let update: FetchResult<UpdateInvoiceMutation>
@@ -1376,6 +1479,33 @@ export const useInvoiceLazy = (invoiceId: string): LazyResult<InvoiceComposite> 
     SUBSCRIBE_ONE,
     (info: GetInvoiceQuery) => mapToInvoice(info, alerter),
     { id: invoiceId }
+  )
+}
+
+/** Returns the number of invoices that have been viewed at least once. */
+export const useInvoiceViewCount = () => {
+  return useInvoiceCount({
+    where: {
+      invoice_no_revision: {
+        when_last_viewed: {
+          _is_null: false,
+        },
+      },
+    },
+  })
+}
+
+export const useInvoiceCount = ({
+  where,
+}: {
+  where: InitInvoiceCountQueryVariables["where"]
+}): KtgResult<number> => {
+  return useStream<InitInvoiceCountQuery, number, InitInvoiceCountQueryVariables>(
+    "invoice-count",
+    INIT_INVOICE_COUNT,
+    STREAM_INVOICE_COUNT,
+    (info: InitInvoiceCountQuery) => info.invoice_aggregate.aggregate?.count || 0,
+    { where }
   )
 }
 

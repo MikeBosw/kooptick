@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, Dialog, Theme, Typography } from "@mui/material"
 import InvoiceComposite from "../../../../entity/invoice-composite"
-import { useInvoice, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+import { useInvoice, useInvoiceViewCount, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material"
@@ -30,8 +30,9 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
-import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { KtLink } from "../../../kt-link"
+import moment from "moment"
 
 Arrays.extend()
 
@@ -53,7 +54,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 }))
 
 const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({ invoice }) => {
-  const { data: prefs } = useKooptianPrefs()
+  const { data: views } = useInvoiceViewCount()
 
   if (!invoice) {
     return null
@@ -61,7 +62,7 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
   if (invoice.bookings.length === 0) {
     return null
   }
-  if ((prefs?.invoices.viewCount || 0) > 10) {
+  if ((views || 0) > 10) {
     return null
   }
 
@@ -80,8 +81,8 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
       </Gh>
       <Gh>
         <Typography>
-          Email <KtLink href={"mailto:help@kooptick.com"}>help@kooptick.com</KtLink> if you&apos;d
-          like to do that.
+          Please email <KtLink href={"mailto:help@kooptick.com"}>help@kooptick.com</KtLink> if
+          you&apos;d like to do that.
         </Typography>
       </Gh>
       <div />
@@ -380,30 +381,25 @@ const InvoicePage: React.FunctionComponent = () => {
   const { query, isReady } = useRouter()
   const { id } = query
   const { data: prefs } = useKooptianPrefs()
-  const updatePrefs = useUpdateKooptianPrefs()
-  const [incremented, setIncremented] = React.useState<string>()
+  const updateInvoice = useUpdateInvoice()
+  const { data: invoice } = useInvoice(`${id}`)
+  const [didUpdateViewTs, setDidUpdateViewTs] = React.useState<string>()
   useEffect(() => {
     // we want to track the number of times they have viewed an invoice for various reasons.
     // for one thing, we shouldn't show them the paywall if they have never viewed an invoice.
     // for another, we should show them helpful information when they're first getting started.
-    if (!prefs || !isReady || typeof id !== "string" || incremented === id) {
+    if (!prefs || !isReady || typeof id !== "string" || didUpdateViewTs === id || !invoice) {
       return
     }
-    const { invoices, ...rest } = prefs
-    const newPrefs = {
-      invoices: { ...invoices, viewCount: (invoices.viewCount || 0) + 1 },
-      ...rest,
+    if (invoice?.whenLastViewed && moment().unix() - invoice.whenLastViewed.unix() < 60) {
+      // no updates within the same minute duh
+      return
     }
-    console.log(
-      `change # of invoice views from ${prefs.invoices.viewCount} to ${newPrefs.invoices.viewCount}`
-    )
-    updatePrefs(newPrefs)
-      .then((r) => {
-        console.log("prefs update:", { from: prefs, to: r })
-        setIncremented(id)
-      })
-      .catch((e) => console.error("failed to increment number of invoice views", { error: e }))
-  }, [prefs, id, isReady, incremented])
+    setDidUpdateViewTs(id)
+    updateInvoice(invoice, { ...invoice, whenLastViewed: moment() }).catch((e) => {
+      console.error("failed to update last-view timestamp for this invoice", { e })
+    })
+  }, [prefs, id, isReady, didUpdateViewTs, invoice])
 
   return (
     <Layout restricted={true}>{typeof id === "string" && <InvoiceView invoiceId={id} />}</Layout>

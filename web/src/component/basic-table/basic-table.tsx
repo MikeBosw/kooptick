@@ -541,12 +541,6 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
     }
     setScrollBarState({ show: false, showed: true })
   }, [scrollBarState])
-  useEffect(() => {
-    console.log("mounting table")
-    return () => {
-      console.log("unmounting table")
-    }
-  })
 
   const rowById = new Map<string | number, { row: RowData; index: number }>()
   rows.forEach((row, index) => rowById.set(getKey(row, meta), { row, index }))
