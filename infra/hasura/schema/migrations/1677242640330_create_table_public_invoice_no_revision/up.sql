@@ -1,0 +1,1 @@
+CREATE TABLE "public"."invoice_no_revision" ("invoice_id" uuid NOT NULL, "when_last_viewed" timestamptz, PRIMARY KEY ("invoice_id") , FOREIGN KEY ("invoice_id") REFERENCES "public"."invoice"("id") ON UPDATE restrict ON DELETE restrict);COMMENT ON TABLE "public"."invoice_no_revision" IS E'Info about an invoice that is not versioned. For these details we track only the latest.';

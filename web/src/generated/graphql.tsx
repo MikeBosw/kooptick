@@ -7832,6 +7832,8 @@ export type Invoice = {
   readonly invoice_emails: ReadonlyArray<InvoiceEmail>
   /** An aggregate relationship */
   readonly invoice_emails_aggregate: InvoiceEmailAggregate
+  /** An object relationship */
+  readonly invoice_no_revision?: Maybe<InvoiceNoRevision>
   /** An array relationship */
   readonly invoice_revisions: ReadonlyArray<InvoiceRevision>
   /** An aggregate relationship */
@@ -9795,6 +9797,7 @@ export type InvoiceBoolExp = {
   readonly invoice_activities?: InputMaybe<InvoiceActivityBoolExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
+  readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionBoolExp>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionBoolExp>
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
@@ -10306,6 +10309,7 @@ export type InvoiceInsertInput = {
   readonly invoice_activities?: InputMaybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
+  readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionObjRelInsertInput>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionArrRelInsertInput>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
@@ -10396,6 +10400,150 @@ export type InvoiceMutationResponse = {
   readonly returning: ReadonlyArray<Invoice>
 }
 
+/** Info about an invoice that is not versioned. For these details we track only the latest. */
+export type InvoiceNoRevision = {
+  readonly __typename?: "invoice_no_revision"
+  /** An object relationship */
+  readonly invoice: Invoice
+  readonly invoice_id: Scalars["uuid"]
+  readonly when_last_viewed: Scalars["timestamptz"]
+}
+
+/** aggregated selection of "invoice_no_revision" */
+export type InvoiceNoRevisionAggregate = {
+  readonly __typename?: "invoice_no_revision_aggregate"
+  readonly aggregate?: Maybe<InvoiceNoRevisionAggregateFields>
+  readonly nodes: ReadonlyArray<InvoiceNoRevision>
+}
+
+/** aggregate fields of "invoice_no_revision" */
+export type InvoiceNoRevisionAggregateFields = {
+  readonly __typename?: "invoice_no_revision_aggregate_fields"
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<InvoiceNoRevisionMaxFields>
+  readonly min?: Maybe<InvoiceNoRevisionMinFields>
+}
+
+/** aggregate fields of "invoice_no_revision" */
+export type InvoiceNoRevisionAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<InvoiceNoRevisionSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** Boolean expression to filter rows from the table "invoice_no_revision". All fields are combined with a logical 'AND'. */
+export type InvoiceNoRevisionBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<InvoiceNoRevisionBoolExp>>
+  readonly _not?: InputMaybe<InvoiceNoRevisionBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<InvoiceNoRevisionBoolExp>>
+  readonly invoice?: InputMaybe<InvoiceBoolExp>
+  readonly invoice_id?: InputMaybe<UuidComparisonExp>
+  readonly when_last_viewed?: InputMaybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "invoice_no_revision" */
+export enum InvoiceNoRevisionConstraint {
+  /** unique or primary key constraint on columns "invoice_id" */
+  InvoiceNoRevisionPkey = "invoice_no_revision_pkey",
+}
+
+/** input type for inserting data into table "invoice_no_revision" */
+export type InvoiceNoRevisionInsertInput = {
+  readonly invoice?: InputMaybe<InvoiceObjRelInsertInput>
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly when_last_viewed?: InputMaybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type InvoiceNoRevisionMaxFields = {
+  readonly __typename?: "invoice_no_revision_max_fields"
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly when_last_viewed?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type InvoiceNoRevisionMinFields = {
+  readonly __typename?: "invoice_no_revision_min_fields"
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly when_last_viewed?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "invoice_no_revision" */
+export type InvoiceNoRevisionMutationResponse = {
+  readonly __typename?: "invoice_no_revision_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<InvoiceNoRevision>
+}
+
+/** input type for inserting object relation for remote table "invoice_no_revision" */
+export type InvoiceNoRevisionObjRelInsertInput = {
+  readonly data: InvoiceNoRevisionInsertInput
+  /** upsert condition */
+  readonly on_conflict?: InputMaybe<InvoiceNoRevisionOnConflict>
+}
+
+/** on_conflict condition type for table "invoice_no_revision" */
+export type InvoiceNoRevisionOnConflict = {
+  readonly constraint: InvoiceNoRevisionConstraint
+  readonly update_columns?: ReadonlyArray<InvoiceNoRevisionUpdateColumn>
+  readonly where?: InputMaybe<InvoiceNoRevisionBoolExp>
+}
+
+/** Ordering options when selecting data from "invoice_no_revision". */
+export type InvoiceNoRevisionOrderBy = {
+  readonly invoice?: InputMaybe<InvoiceOrderBy>
+  readonly invoice_id?: InputMaybe<OrderBy>
+  readonly when_last_viewed?: InputMaybe<OrderBy>
+}
+
+/** primary key columns input for table: invoice_no_revision */
+export type InvoiceNoRevisionPkColumnsInput = {
+  readonly invoice_id: Scalars["uuid"]
+}
+
+/** select columns of table "invoice_no_revision" */
+export enum InvoiceNoRevisionSelectColumn {
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  WhenLastViewed = "when_last_viewed",
+}
+
+/** input type for updating data in table "invoice_no_revision" */
+export type InvoiceNoRevisionSetInput = {
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly when_last_viewed?: InputMaybe<Scalars["timestamptz"]>
+}
+
+/** Streaming cursor of the table "invoice_no_revision" */
+export type InvoiceNoRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceNoRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceNoRevisionStreamCursorValueInput = {
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly when_last_viewed?: InputMaybe<Scalars["timestamptz"]>
+}
+
+/** update columns of table "invoice_no_revision" */
+export enum InvoiceNoRevisionUpdateColumn {
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  WhenLastViewed = "when_last_viewed",
+}
+
+export type InvoiceNoRevisionUpdates = {
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: InputMaybe<InvoiceNoRevisionSetInput>
+  readonly where: InvoiceNoRevisionBoolExp
+}
+
 /** input type for inserting object relation for remote table "invoice" */
 export type InvoiceObjRelInsertInput = {
   readonly data: InvoiceInsertInput
@@ -10428,6 +10576,7 @@ export type InvoiceOrderBy = {
   readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateOrderBy>
+  readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionOrderBy>
   readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateOrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
@@ -13816,6 +13965,10 @@ export type MutationRoot = {
   readonly delete_invoice_email?: Maybe<InvoiceEmailMutationResponse>
   /** delete single row from the table: "invoice_email" */
   readonly delete_invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** delete data from the table: "invoice_no_revision" */
+  readonly delete_invoice_no_revision?: Maybe<InvoiceNoRevisionMutationResponse>
+  /** delete single row from the table: "invoice_no_revision" */
+  readonly delete_invoice_no_revision_by_pk?: Maybe<InvoiceNoRevision>
   /** delete data from the table: "invoice_revision" */
   readonly delete_invoice_revision?: Maybe<InvoiceRevisionMutationResponse>
   /** delete single row from the table: "invoice_revision" */
@@ -14000,6 +14153,10 @@ export type MutationRoot = {
   readonly insert_invoice_email?: Maybe<InvoiceEmailMutationResponse>
   /** insert a single row into the table: "invoice_email" */
   readonly insert_invoice_email_one?: Maybe<InvoiceEmail>
+  /** insert data into the table: "invoice_no_revision" */
+  readonly insert_invoice_no_revision?: Maybe<InvoiceNoRevisionMutationResponse>
+  /** insert a single row into the table: "invoice_no_revision" */
+  readonly insert_invoice_no_revision_one?: Maybe<InvoiceNoRevision>
   /** insert a single row into the table: "invoice" */
   readonly insert_invoice_one?: Maybe<Invoice>
   /** insert data into the table: "invoice_revision" */
@@ -14280,6 +14437,14 @@ export type MutationRoot = {
   readonly update_invoice_email_many?: Maybe<ReadonlyArray<Maybe<InvoiceEmailMutationResponse>>>
   /** update multiples rows of table: "invoice" */
   readonly update_invoice_many?: Maybe<ReadonlyArray<Maybe<InvoiceMutationResponse>>>
+  /** update data of the table: "invoice_no_revision" */
+  readonly update_invoice_no_revision?: Maybe<InvoiceNoRevisionMutationResponse>
+  /** update single row of the table: "invoice_no_revision" */
+  readonly update_invoice_no_revision_by_pk?: Maybe<InvoiceNoRevision>
+  /** update multiples rows of table: "invoice_no_revision" */
+  readonly update_invoice_no_revision_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceNoRevisionMutationResponse>>
+  >
   /** update data of the table: "invoice_revision" */
   readonly update_invoice_revision?: Maybe<InvoiceRevisionMutationResponse>
   /** update single row of the table: "invoice_revision" */
@@ -14706,6 +14871,16 @@ export type MutationRootDeleteInvoiceEmailArgs = {
 /** mutation root */
 export type MutationRootDeleteInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteInvoiceNoRevisionArgs = {
+  where: InvoiceNoRevisionBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteInvoiceNoRevisionByPkArgs = {
+  invoice_id: Scalars["uuid"]
 }
 
 /** mutation root */
@@ -15227,6 +15402,18 @@ export type MutationRootInsertInvoiceEmailArgs = {
 export type MutationRootInsertInvoiceEmailOneArgs = {
   object: InvoiceEmailInsertInput
   on_conflict?: InputMaybe<InvoiceEmailOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertInvoiceNoRevisionArgs = {
+  objects: ReadonlyArray<InvoiceNoRevisionInsertInput>
+  on_conflict?: InputMaybe<InvoiceNoRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertInvoiceNoRevisionOneArgs = {
+  object: InvoiceNoRevisionInsertInput
+  on_conflict?: InputMaybe<InvoiceNoRevisionOnConflict>
 }
 
 /** mutation root */
@@ -16121,6 +16308,23 @@ export type MutationRootUpdateInvoiceManyArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceNoRevisionArgs = {
+  _set?: InputMaybe<InvoiceNoRevisionSetInput>
+  where: InvoiceNoRevisionBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceNoRevisionByPkArgs = {
+  _set?: InputMaybe<InvoiceNoRevisionSetInput>
+  pk_columns: InvoiceNoRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceNoRevisionManyArgs = {
+  updates: ReadonlyArray<InvoiceNoRevisionUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceRevisionArgs = {
   _inc?: InputMaybe<InvoiceRevisionIncInput>
   _set?: InputMaybe<InvoiceRevisionSetInput>
@@ -16907,6 +17111,12 @@ export type QueryRoot = {
   readonly invoice_email_aggregate: InvoiceEmailAggregate
   /** fetch data from the table: "invoice_email" using primary key columns */
   readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** fetch data from the table: "invoice_no_revision" */
+  readonly invoice_no_revision: ReadonlyArray<InvoiceNoRevision>
+  /** fetch aggregated fields from the table: "invoice_no_revision" */
+  readonly invoice_no_revision_aggregate: InvoiceNoRevisionAggregate
+  /** fetch data from the table: "invoice_no_revision" using primary key columns */
+  readonly invoice_no_revision_by_pk?: Maybe<InvoiceNoRevision>
   /** fetch data from the table: "invoice_revision" */
   readonly invoice_revision: ReadonlyArray<InvoiceRevision>
   /** fetch aggregated fields from the table: "invoice_revision" */
@@ -17577,6 +17787,26 @@ export type QueryRootInvoiceEmailAggregateArgs = {
 
 export type QueryRootInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type QueryRootInvoiceNoRevisionArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceNoRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceNoRevisionOrderBy>>
+  where?: InputMaybe<InvoiceNoRevisionBoolExp>
+}
+
+export type QueryRootInvoiceNoRevisionAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceNoRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceNoRevisionOrderBy>>
+  where?: InputMaybe<InvoiceNoRevisionBoolExp>
+}
+
+export type QueryRootInvoiceNoRevisionByPkArgs = {
+  invoice_id: Scalars["uuid"]
 }
 
 export type QueryRootInvoiceRevisionArgs = {
@@ -20218,6 +20448,14 @@ export type SubscriptionRoot = {
   readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
   /** fetch data from the table in a streaming manner : "invoice_email" */
   readonly invoice_email_stream: ReadonlyArray<InvoiceEmail>
+  /** fetch data from the table: "invoice_no_revision" */
+  readonly invoice_no_revision: ReadonlyArray<InvoiceNoRevision>
+  /** fetch aggregated fields from the table: "invoice_no_revision" */
+  readonly invoice_no_revision_aggregate: InvoiceNoRevisionAggregate
+  /** fetch data from the table: "invoice_no_revision" using primary key columns */
+  readonly invoice_no_revision_by_pk?: Maybe<InvoiceNoRevision>
+  /** fetch data from the table in a streaming manner : "invoice_no_revision" */
+  readonly invoice_no_revision_stream: ReadonlyArray<InvoiceNoRevision>
   /** fetch data from the table: "invoice_revision" */
   readonly invoice_revision: ReadonlyArray<InvoiceRevision>
   /** fetch aggregated fields from the table: "invoice_revision" */
@@ -21086,6 +21324,32 @@ export type SubscriptionRootInvoiceEmailStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<InputMaybe<InvoiceEmailStreamCursorInput>>
   where?: InputMaybe<InvoiceEmailBoolExp>
+}
+
+export type SubscriptionRootInvoiceNoRevisionArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceNoRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceNoRevisionOrderBy>>
+  where?: InputMaybe<InvoiceNoRevisionBoolExp>
+}
+
+export type SubscriptionRootInvoiceNoRevisionAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceNoRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceNoRevisionOrderBy>>
+  where?: InputMaybe<InvoiceNoRevisionBoolExp>
+}
+
+export type SubscriptionRootInvoiceNoRevisionByPkArgs = {
+  invoice_id: Scalars["uuid"]
+}
+
+export type SubscriptionRootInvoiceNoRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<InvoiceNoRevisionStreamCursorInput>>
+  where?: InputMaybe<InvoiceNoRevisionBoolExp>
 }
 
 export type SubscriptionRootInvoiceRevisionArgs = {
@@ -23585,6 +23849,38 @@ export type InsertInvoiceEmailMutation = {
   } | null
 }
 
+export type InitInvoiceCountQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: InputMaybe<InvoiceBoolExp>
+}>
+
+export type InitInvoiceCountQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice_aggregate: {
+    readonly __typename?: "invoice_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_aggregate_fields"
+      readonly count: number
+    } | null
+  }
+}
+
+export type StreamInvoiceCountSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  where?: InputMaybe<InvoiceBoolExp>
+}>
+
+export type StreamInvoiceCountSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly invoice_aggregate: {
+    readonly __typename?: "invoice_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_aggregate_fields"
+      readonly count: number
+    } | null
+  }
+}
+
 export type InitInvoicesQueryVariables = Exact<{
   username: Scalars["String"]
   where?: InputMaybe<InvoiceBoolExp>
@@ -23601,6 +23897,10 @@ export type InitInvoicesQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly invoice_no_revision?: {
+      readonly __typename?: "invoice_no_revision"
+      readonly when_last_viewed: any
+    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -23670,6 +23970,10 @@ export type StreamInvoicesSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly invoice_no_revision?: {
+      readonly __typename?: "invoice_no_revision"
+      readonly when_last_viewed: any
+    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -23738,6 +24042,10 @@ export type InitInvoicesHeavyQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly invoice_no_revision?: {
+      readonly __typename?: "invoice_no_revision"
+      readonly when_last_viewed: any
+    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -23881,6 +24189,10 @@ export type StreamInvoicesHeavySubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly invoice_no_revision?: {
+      readonly __typename?: "invoice_no_revision"
+      readonly when_last_viewed: any
+    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24025,6 +24337,10 @@ export type GetInvoiceQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly invoice_no_revision?: {
+      readonly __typename?: "invoice_no_revision"
+      readonly when_last_viewed: any
+    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24169,6 +24485,10 @@ export type StreamInvoiceSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly invoice_no_revision?: {
+      readonly __typename?: "invoice_no_revision"
+      readonly when_last_viewed: any
+    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24462,6 +24782,19 @@ export type UpdateInvoiceFieldsMutation = {
   readonly update_invoice?: {
     readonly __typename?: "invoice_mutation_response"
     readonly affected_rows: number
+  } | null
+}
+
+export type UpdateInvoiceNonVersionedFieldsMutationVariables = Exact<{
+  invoiceId: Scalars["uuid"]
+  whenLastViewed: Scalars["timestamptz"]
+}>
+
+export type UpdateInvoiceNonVersionedFieldsMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_invoice_no_revision_one?: {
+    readonly __typename?: "invoice_no_revision"
+    readonly when_last_viewed: any
   } | null
 }
 
@@ -26800,6 +27133,115 @@ export type InsertInvoiceEmailMutationOptions = Apollo.BaseMutationOptions<
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables
 >
+export const InitInvoiceCountDocument = gql`
+  query InitInvoiceCount($username: String!, $where: invoice_bool_exp = {}) {
+    invoice_aggregate(
+      where: {
+        _and: [
+          { default_booking_valuation_version: { kooptian: { username: { _eq: $username } } } }
+          $where
+        ]
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useInitInvoiceCountQuery__
+ *
+ * To run a query within a React component, call `useInitInvoiceCountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitInvoiceCountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitInvoiceCountQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitInvoiceCountQuery(
+  baseOptions: Apollo.QueryHookOptions<InitInvoiceCountQuery, InitInvoiceCountQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitInvoiceCountQuery, InitInvoiceCountQueryVariables>(
+    InitInvoiceCountDocument,
+    options
+  )
+}
+export function useInitInvoiceCountLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitInvoiceCountQuery, InitInvoiceCountQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitInvoiceCountQuery, InitInvoiceCountQueryVariables>(
+    InitInvoiceCountDocument,
+    options
+  )
+}
+export type InitInvoiceCountQueryHookResult = ReturnType<typeof useInitInvoiceCountQuery>
+export type InitInvoiceCountLazyQueryHookResult = ReturnType<typeof useInitInvoiceCountLazyQuery>
+export type InitInvoiceCountQueryResult = Apollo.QueryResult<
+  InitInvoiceCountQuery,
+  InitInvoiceCountQueryVariables
+>
+export const StreamInvoiceCountDocument = gql`
+  subscription StreamInvoiceCount($username: String!, $where: invoice_bool_exp = {}) {
+    invoice_aggregate(
+      where: {
+        _and: [
+          { default_booking_valuation_version: { kooptian: { username: { _eq: $username } } } }
+          $where
+        ]
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamInvoiceCountSubscription__
+ *
+ * To run a query within a React component, call `useStreamInvoiceCountSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamInvoiceCountSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamInvoiceCountSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useStreamInvoiceCountSubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamInvoiceCountSubscription,
+    StreamInvoiceCountSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamInvoiceCountSubscription,
+    StreamInvoiceCountSubscriptionVariables
+  >(StreamInvoiceCountDocument, options)
+}
+export type StreamInvoiceCountSubscriptionHookResult = ReturnType<
+  typeof useStreamInvoiceCountSubscription
+>
+export type StreamInvoiceCountSubscriptionResult =
+  Apollo.SubscriptionResult<StreamInvoiceCountSubscription>
 export const InitInvoicesDocument = gql`
   query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
@@ -26812,6 +27254,9 @@ export const InitInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -26914,6 +27359,9 @@ export const StreamInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27004,6 +27452,9 @@ export const InitInvoicesHeavyDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27171,6 +27622,9 @@ export const StreamInvoicesHeavyDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27333,6 +27787,9 @@ export const GetInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27494,6 +27951,9 @@ export const StreamInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      invoice_no_revision {
+        when_last_viewed
+      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27897,6 +28357,60 @@ export type UpdateInvoiceFieldsMutationResult = Apollo.MutationResult<UpdateInvo
 export type UpdateInvoiceFieldsMutationOptions = Apollo.BaseMutationOptions<
   UpdateInvoiceFieldsMutation,
   UpdateInvoiceFieldsMutationVariables
+>
+export const UpdateInvoiceNonVersionedFieldsDocument = gql`
+  mutation UpdateInvoiceNonVersionedFields($invoiceId: uuid!, $whenLastViewed: timestamptz!) {
+    insert_invoice_no_revision_one(
+      object: { invoice_id: $invoiceId, when_last_viewed: $whenLastViewed }
+      on_conflict: { constraint: invoice_no_revision_pkey, update_columns: when_last_viewed }
+    ) {
+      when_last_viewed
+    }
+  }
+`
+export type UpdateInvoiceNonVersionedFieldsMutationFn = Apollo.MutationFunction<
+  UpdateInvoiceNonVersionedFieldsMutation,
+  UpdateInvoiceNonVersionedFieldsMutationVariables
+>
+
+/**
+ * __useUpdateInvoiceNonVersionedFieldsMutation__
+ *
+ * To run a mutation, you first call `useUpdateInvoiceNonVersionedFieldsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateInvoiceNonVersionedFieldsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateInvoiceNonVersionedFieldsMutation, { data, loading, error }] = useUpdateInvoiceNonVersionedFieldsMutation({
+ *   variables: {
+ *      invoiceId: // value for 'invoiceId'
+ *      whenLastViewed: // value for 'whenLastViewed'
+ *   },
+ * });
+ */
+export function useUpdateInvoiceNonVersionedFieldsMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateInvoiceNonVersionedFieldsMutation,
+    UpdateInvoiceNonVersionedFieldsMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    UpdateInvoiceNonVersionedFieldsMutation,
+    UpdateInvoiceNonVersionedFieldsMutationVariables
+  >(UpdateInvoiceNonVersionedFieldsDocument, options)
+}
+export type UpdateInvoiceNonVersionedFieldsMutationHookResult = ReturnType<
+  typeof useUpdateInvoiceNonVersionedFieldsMutation
+>
+export type UpdateInvoiceNonVersionedFieldsMutationResult =
+  Apollo.MutationResult<UpdateInvoiceNonVersionedFieldsMutation>
+export type UpdateInvoiceNonVersionedFieldsMutationOptions = Apollo.BaseMutationOptions<
+  UpdateInvoiceNonVersionedFieldsMutation,
+  UpdateInvoiceNonVersionedFieldsMutationVariables
 >
 export const UpdateInvoiceDocument = gql`
   mutation UpdateInvoice(
