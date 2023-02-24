@@ -23,6 +23,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   activityTableContainer: {
     width: "100%",
     maxWidth: theme.spacing(70),
+    marginLeft: theme.spacing(0.375),
   },
   editableCentsField: { width: "15em", maxHeight: "4em" },
 }))

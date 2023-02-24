@@ -31,6 +31,7 @@ import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import { KtLink } from "../../../kt-link"
 
 Arrays.extend()
 
@@ -50,6 +51,43 @@ const useStyles = makeStyles((theme: Theme) => ({
     maxWidth: "85vw",
   },
 }))
+
+const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({ invoice }) => {
+  const { data: prefs } = useKooptianPrefs()
+
+  if (!invoice) {
+    return null
+  }
+  if (invoice.bookings.length === 0) {
+    return null
+  }
+  if ((prefs?.invoices.viewCount || 0) > 10) {
+    return null
+  }
+
+  return (
+    <Gv>
+      <Gh>
+        <Typography>
+          Not everyone uses the same formulas. To update yours, visit{" "}
+          <KtLink href={"/settings#booking-income"}>Settings</KtLink>.
+        </Typography>
+      </Gh>
+      <Gh>
+        <Typography>
+          Alternately, don&apos;t hesitate to contact us directly or schedule a call.
+        </Typography>
+      </Gh>
+      <Gh>
+        <Typography>
+          Email <KtLink href={"mailto:help@kooptick.com"}>help@kooptick.com</KtLink> if you&apos;d
+          like to do that.
+        </Typography>
+      </Gh>
+      <div />
+    </Gv>
+  )
+}
 
 const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId: id }) => {
   const classes = useStyles()
@@ -149,6 +187,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
         <CardContent>
           <div className={classes.invoicePageContentContainer}>
             <Gv>
+              <NoobieHelper invoice={invoice} />
               <Gh>
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}

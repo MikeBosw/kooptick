@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { useImportStream } from "../../lib/data/integration-ops"
 import {
   Accordion,
@@ -27,10 +27,13 @@ import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { useValuationStore } from "../../lib/data/store/valuation-store-context"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
+import { useRouteHash } from "../../lib/route/route"
 
 export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: boolean }> = ({
   onboarding,
 }) => {
+  const routeHash = useRouteHash()
+  const bottomRef = useRef<HTMLDivElement>(null)
   const { data, loading: loadingImport } = useImportStream()
   const { goToRoute } = useLoadingRouterWithLoadingKey(
     "integration-accounting-page-to-dashboard-page"
@@ -42,7 +45,9 @@ export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: bo
     valuationStore.getOrCreateDisbursementDefault()
   const { loading: loadingDefaultChargebackValuation } =
     valuationStore.getOrCreateChargebackDefault()
-  const [bookingsExpanded, setBookingsExpanded] = useState(false)
+  const [bookingsExpanded, setBookingsExpanded] = useState(
+    routeHash.replaceAll("#", "") === "booking-income"
+  )
   const [invoiceExpanded, setInvoiceExpanded] = useState(false)
   const [viewsEverExpanded, setViewsEverExpanded] = useState({ bookings: false, invoice: false })
   const [isUpdatingPrefs, setIsUpdatingPrefs] = useState(false)
@@ -50,7 +55,6 @@ export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: bo
   const updateKooptianPrefs = useUpdateKooptianPrefs()
   const hasChargeback = !!prefs?.invoices.directions.chargeback
   const hasDisbursement = !!prefs?.invoices.directions.disbursement
-  const [loadedDefaultDirection, setLoadedDirection] = useState(false)
   const [defaultDirection, setDirection] = useState(
     hasChargeback && hasDisbursement
       ? "both"
@@ -83,12 +87,18 @@ export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: bo
     if (!prefs) {
       return
     }
-    if (loadedDefaultDirection) {
+    setDirection(computeDirection(hasChargeback, hasDisbursement))
+  }, [prefs])
+  useEffect(() => {
+    if (routeHash.replaceAll("#", "") !== "booking-income") {
       return
     }
-    setDirection(computeDirection(hasChargeback, hasDisbursement))
-    setLoadedDirection(true)
-  }, [prefs])
+    if (!bottomRef) {
+      return
+    }
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+    setBookingsExpanded(true)
+  }, [routeHash, bottomRef])
 
   if (!prefs) {
     return <span />
@@ -246,6 +256,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: bo
           </Gv>
         </CardActions>
       )}
+      <div ref={bottomRef} />
     </Card>
   )
 }

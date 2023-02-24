@@ -238,10 +238,10 @@ const NetIncomeFormulaView: React.FunctionComponent<{
         const largeHelperText = !isEditing
           ? ""
           : onboarding
-            ? "You can always undo. If you would like guidance, please contact help@kooptick.com."
+            ? "If you would like guidance or a demo, please contact help@kooptick.com."
             : everDidAnything
               ? ""
-              : "If you would like guidance, please contact help@kooptick.com."
+              : "If you would like guidance or a walkthrough, please contact help@kooptick.com."
         const largeHelperTextClass = classes.largeHelperTextInfo
         return (
           <Card
