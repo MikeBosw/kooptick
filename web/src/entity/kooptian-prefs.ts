@@ -1,6 +1,7 @@
 export type InvoiceEditorViewPrefs = {
   hasEverEditedManagementFee: boolean
   hasEverEditedLogo: boolean
+  hasEverSeenWelcomePopUp?: boolean
 }
 
 export type ViewPrefs = {

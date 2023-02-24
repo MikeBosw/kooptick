@@ -38,6 +38,5 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     emails: { name: "Emails", contentType: "complex" },
     revision: { name: "Revision", contentType: "numeric" },
     deleted: { name: "Deleted" },
-    whenLastViewed: { name: "Last Viewed", modifiable: true },
   },
 }))

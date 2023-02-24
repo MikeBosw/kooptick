@@ -90,9 +90,6 @@ const INIT_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -154,9 +151,6 @@ const STREAM_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -216,9 +210,6 @@ const INIT_INVOICES_HEAVY = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -346,9 +337,6 @@ const STREAM_INVOICES_HEAVY = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -478,9 +466,6 @@ const QUERY_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -610,9 +595,6 @@ const SUBSCRIBE_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -1177,12 +1159,54 @@ export const useUpdateInvoiceFields = (): ((
   }
 }
 
+export const useUpdateInvoiceNonVersioned = (): ((
+  invoice: InvoiceComposite,
+  fields: { whenLastViewed: Moment }
+) => Promise<void>) => {
+  const { ktg, kooptian } = useAuth()
+  const { alerter } = useAlerts()
+  return async (invoice, fields) => {
+    if (!ktg || !kooptian) {
+      throw new Error("Kooptian was not logged in but somehow was able to try to upsert bookings")
+    }
+    const { whenLastViewed } = fields
+    try {
+      const updateNonVersioned = await ktg.mutate<
+        UpdateInvoiceNonVersionedFieldsMutation,
+        UpdateInvoiceNonVersionedFieldsMutationVariables
+      >({
+        mutation: UPDATE_INVOICE_NON_VERSIONED_FIELDS,
+        variables: {
+          invoiceId: invoice.id,
+          whenLastViewed: whenLastViewed.toDate(),
+        },
+      })
+      const { errors } = updateNonVersioned
+      if (updateNonVersioned.errors) {
+        // as of this writing, the non-versioned fields are non-critical; if they fail to update,
+        // we'll just log the error and continue
+        console.error("error updating invoice non-versioned fields:", { errors, invoice, fields })
+        alerter.alertAdmin(
+          "error updating invoice non-versioned fields",
+          `invoice id was ${invoice.id}`,
+          {
+            errors,
+            fields,
+            invoice,
+          }
+        )
+      }
+    } catch (e) {
+      console.error("from useUpdateInvoice: error updating non-versioned fields:", { e })
+    }
+  }
+}
+
 export const useUpdateInvoice = (): ((
   invoiceOld: InvoiceComposite,
   invoiceNew: InvoiceComposite
 ) => Promise<InvoiceComposite>) => {
   const { ktg, kooptian } = useAuth()
-  const { alerter } = useAlerts()
   return async (old, updated) => {
     if (!ktg || !kooptian) {
       throw new Error("Kooptian was not logged in but somehow was able to try to upsert bookings")
@@ -1193,37 +1217,8 @@ export const useUpdateInvoice = (): ((
     if (old.client !== updated.client) {
       throw new Error(`attempted to change invoice ${old.id}'s client`)
     }
-    const { whenLastViewed: oldWhenLastViewed, ...oldFields } = old
-    const { whenLastViewed: newWhenLastViewed, ...newFields } = updated
-    if (oldWhenLastViewed !== newWhenLastViewed) {
-      try {
-        const updateNonVersioned = await ktg.mutate<
-          UpdateInvoiceNonVersionedFieldsMutation,
-          UpdateInvoiceNonVersionedFieldsMutationVariables
-        >({
-          mutation: UPDATE_INVOICE_NON_VERSIONED_FIELDS,
-          variables: {
-            invoiceId: updated.id,
-            whenLastViewed: updated.whenLastViewed?.toDate(),
-          },
-        })
-        const { errors } = updateNonVersioned
-        if (updateNonVersioned.errors) {
-          // as of this writing, the non-versioned fields are non-critical; if they fail to update,
-          // we'll just log the error and continue
-          console.error("error updating invoice non-versioned fields:", { errors, old, updated })
-          alerter.alertAdmin("error updating invoice non-versioned fields", "", {
-            errors,
-            old,
-            updated,
-          })
-        }
-      } catch (e) {
-        console.error("from useUpdateInvoice: error updating non-versioned fields:", { e })
-      }
-    }
-    const oldJson = JsonSafe.stringify(oldFields)
-    const newJson = JsonSafe.stringify(newFields)
+    const oldJson = JsonSafe.stringify(old)
+    const newJson = JsonSafe.stringify(updated)
     if (oldJson !== undefined && newJson !== undefined && oldJson === newJson) {
       console.log("not updating invoice's versioned fields because nothing changed whatsoever")
       return updated

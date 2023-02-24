@@ -43,7 +43,8 @@ const Confirm: React.FunctionComponent<{
   title: string
   canConfirm?: boolean
   warning?: boolean
-}> = ({ title, children, open, onConfirm, onCancel, warning, canConfirm }) => {
+  hideCancelButton?: boolean
+}> = ({ title, children, open, onConfirm, onCancel, warning, canConfirm, hideCancelButton }) => {
   const classes = useStyles()
   return (
     <div>
@@ -74,9 +75,11 @@ const Confirm: React.FunctionComponent<{
           </div>
         </DialogContent>
         <DialogActions>
-          <ContainedTextButton onClick={onCancel} color="primary">
-            Cancel
-          </ContainedTextButton>
+          {!hideCancelButton && (
+            <ContainedTextButton onClick={onCancel} color="primary">
+              Cancel
+            </ContainedTextButton>
+          )}
           <ContainedTextButton
             onClick={onConfirm}
             color="secondary"

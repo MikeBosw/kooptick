@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, Dialog, Theme, Typography } from "@mui/material"
+import { Card, CardContent, CardHeader, Collapse, Dialog, Theme, Typography } from "@mui/material"
 import InvoiceComposite from "../../../../entity/invoice-composite"
-import { useInvoice, useInvoiceViewCount, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
+import {
+  useInvoice,
+  useInvoiceViewCount,
+  useUpdateInvoice,
+  useUpdateInvoiceNonVersioned,
+} from "../../../../lib/data/invoice-ops"
 import InvoiceCompositeRenderMeta from "../../../entity-render/invoice-composite-render"
 import Layout from "../../../layout"
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material"
@@ -30,13 +35,24 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
-import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { KtLink } from "../../../kt-link"
 import moment from "moment"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import Confirm from "../../../confirm/confirm"
 
 Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
+  noobieCard: {
+    marginBottom: theme.spacing(2),
+  },
+  noobieCardContent: {
+    backgroundColor: "rgb(237, 247, 237)",
+    "&:last-child": {
+      paddingBottom: theme.spacing(),
+    },
+  },
   roomForDateSelection: {
     minHeight: theme.spacing(10),
   },
@@ -55,38 +71,126 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({ invoice }) => {
   const { data: views } = useInvoiceViewCount()
+  const [showBumper, setShowBumper] = useState(false)
+  const [showDialog, setShowDialog] = useState(false)
+  const { data: prefs } = useKooptianPrefs()
+  const updatePrefs = useUpdateKooptianPrefs()
+  const { alerter } = useAlerts()
 
-  if (!invoice) {
-    return null
+  useEffect(() => {
+    if (!invoice || invoice.bookings.length === 0) {
+      // if their invoice shows no bookings, there's no point explaining how formulas work
+      return
+    }
+    if (prefs === undefined) {
+      // if we don't know how many times they've viewed their invoice, we can't make a decision
+      return
+    }
+    if (prefs.views?.invoiceEditor.hasEverSeenWelcomePopUp) {
+      // they have already seen this message, so no need to show them the welcome prompt
+      return
+    }
+    const timer = setTimeout(() => {
+      setShowDialog(true)
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [invoice, prefs])
+  const classes = useStyles()
+
+  const closeDialog = () => {
+    setShowDialog(false)
+    if (!prefs) {
+      // this is a bug, we should not have been showing the dialog in the first place in this case
+      return
+    }
+    const { views, ...oldPrefs } = prefs
+    const { invoiceEditor: oldInvoiceEditor, ...oldViews } = views || {
+      invoiceEditor: { hasEverEditedLogo: false, hasEverEditedManagementFee: false },
+    }
+    updatePrefs({
+      ...oldPrefs,
+      views: { ...oldViews, invoiceEditor: { ...oldInvoiceEditor, hasEverSeenWelcomePopUp: true } },
+    }).catch((e) => {
+      console.error("failed to mark invoice editor welcome popup as seen", { error: e })
+      alerter.alertAdmin(
+        "failed to mark invoice editor welcome popup as seen",
+        "kooptian will see the pop-up multiple times and get annoyed",
+        { error: e }
+      )
+    })
   }
-  if (invoice.bookings.length === 0) {
-    return null
-  }
-  if ((views || 0) > 10) {
-    return null
-  }
+
+  useEffect(() => {
+    if (showDialog) {
+      // if the dialog is open, we don't want to show the bumper yet
+      return
+    }
+    if (!invoice || invoice.bookings.length === 0) {
+      // if their invoice shows no bookings, there's no point explaining how formulas work
+      return
+    }
+    if (views === undefined) {
+      // if we don't know how many times they've viewed their invoice, we can't make a decision
+      return
+    }
+    if (views > 3) {
+      // they have already seen a few different invoices, let's give it a rest
+      return
+    }
+    const timer = setTimeout(() => {
+      setShowBumper(true)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [invoice, views, showDialog])
 
   return (
-    <Gv>
-      <Gh>
-        <Typography>
-          Not everyone uses the same formulas. To update yours, visit{" "}
-          <KtLink href={"/settings#booking-income"}>Settings</KtLink>.
-        </Typography>
-      </Gh>
-      <Gh>
-        <Typography>
-          Alternately, don&apos;t hesitate to contact us directly or schedule a call.
-        </Typography>
-      </Gh>
-      <Gh>
-        <Typography>
-          Please email <KtLink href={"mailto:help@kooptick.com"}>help@kooptick.com</KtLink> if
-          you&apos;d like to do that.
-        </Typography>
-      </Gh>
-      <div />
-    </Gv>
+    <span>
+      <Confirm
+        title={"Customizing Your Invoice Formula"}
+        open={showDialog}
+        onCancel={closeDialog}
+        onConfirm={closeDialog}
+        hideCancelButton={true}
+      >
+        <Gv>
+          <Typography variant="h6">Welcome!</Typography>
+          <Typography variant="body1" color={"black"}>
+            Take a look at the bookings on this invoice. Are they correct?
+          </Typography>
+          <Typography variant="body1" color={"black"}>
+            If so, the current formula probably works for you. If not, try modifying it.
+          </Typography>
+          <Typography variant="body1" color={"black"}>
+            For assistance, don&apos;t hesitate to reach out or book an onboarding session.
+          </Typography>
+        </Gv>
+      </Confirm>
+
+      <Collapse in={showBumper}>
+        {
+          <Card elevation={1} className={classes.noobieCard}>
+            <CardContent className={classes.noobieCardContent}>
+              <Gv>
+                <Gh>
+                  <Typography>
+                    Your invoice formula can be modified on the{" "}
+                    <KtLink href={"/settings#booking-income"}>Settings</KtLink> page.
+                  </Typography>
+                </Gh>
+                <div />
+                <Gh>
+                  <Typography>
+                    For more info or to schedule an onboarding session, email{" "}
+                    <KtLink href={"mailto:help@kooptick.com"}>help@kooptick.com</KtLink>.
+                  </Typography>
+                </Gh>
+                <div />
+              </Gv>
+            </CardContent>
+          </Card>
+        }
+      </Collapse>
+    </span>
   )
 }
 
@@ -381,7 +485,7 @@ const InvoicePage: React.FunctionComponent = () => {
   const { query, isReady } = useRouter()
   const { id } = query
   const { data: prefs } = useKooptianPrefs()
-  const updateInvoice = useUpdateInvoice()
+  const updateInvoice = useUpdateInvoiceNonVersioned()
   const { data: invoice } = useInvoice(`${id}`)
   const [didUpdateViewTs, setDidUpdateViewTs] = React.useState<string>()
   useEffect(() => {
@@ -391,12 +495,8 @@ const InvoicePage: React.FunctionComponent = () => {
     if (!prefs || !isReady || typeof id !== "string" || didUpdateViewTs === id || !invoice) {
       return
     }
-    if (invoice?.whenLastViewed && moment().unix() - invoice.whenLastViewed.unix() < 60) {
-      // no updates within the same minute duh
-      return
-    }
     setDidUpdateViewTs(id)
-    updateInvoice(invoice, { ...invoice, whenLastViewed: moment() }).catch((e) => {
+    updateInvoice(invoice, { whenLastViewed: moment() }).catch((e) => {
       console.error("failed to update last-view timestamp for this invoice", { e })
     })
   }, [prefs, id, isReady, didUpdateViewTs, invoice])
