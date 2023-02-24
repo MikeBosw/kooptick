@@ -29,6 +29,7 @@ import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.vendor.VendorApiReference;
 import com.stripe.Stripe;
 import com.stripe.model.*;
 import java.time.Duration;
@@ -173,6 +174,7 @@ public final class StripeHttpApi {
   }
 
   /** Not needed because the customer portal appears to be sufficient. WOO. */
+  @VendorApiReference(url = "https://stripe.com/docs/api/subscriptions/update")
   public void updateTier(Kubscription kubscription, KubscriptionTier tier) {
     String priceId = getPriceId(tier);
     SubscriptionItem item = http.getSubscriptionItem(kubscription);

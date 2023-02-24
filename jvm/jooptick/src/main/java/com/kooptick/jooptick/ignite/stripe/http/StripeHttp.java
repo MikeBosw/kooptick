@@ -23,6 +23,7 @@ import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.thread.*;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.loopathena.scaffold.vendor.VendorApiReference;
 import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.*;
@@ -126,6 +127,7 @@ class StripeHttp {
   }
 
   /** Returns a customer with his/her subscriptions expanded, excluding cancelled subscriptions. */
+  @VendorApiReference(url = "https://stripe.com/docs/api/customers/retrieve")
   Optional<Customer> getCustomer(StripeCustomer fromDb) {
     return runQueryOptional(
         fromDb.id(),
