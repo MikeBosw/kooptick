@@ -108,7 +108,7 @@ class StripeUsageTattlerStateMachine implements StateMachine<Kooptian> {
       return;
     }
     limit.acquireThrowing();
-    Optional<Subscription> fromStripe = stripe.getKnownSubscription(kooptian);
+    Optional<Subscription> fromStripe = stripe.getCurrentSubscription(kooptian);
     if (fromStripe.isEmpty()) {
       logger.atWarning().log("out of sync: we say %s is subscribed, but Stripe says not", kooptian);
       // strictly speaking, a change in subscription activeness may not be the business of the

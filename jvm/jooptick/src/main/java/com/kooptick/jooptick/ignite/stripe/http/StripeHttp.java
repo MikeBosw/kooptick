@@ -6,10 +6,8 @@ import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.flogger.FluentLogger;
-import com.google.inject.Injector;
 import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.KooptianBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeSignUp;
 import com.kooptick.jooptick.entity.stripe.StripeSignUpBuilder;
@@ -18,16 +16,11 @@ import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.StripeConstants;
 import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
-import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.auth.key.Keychain;
-import com.loopathena.scaffold.bootstrap.Modules;
-import com.loopathena.scaffold.common.App;
-import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.flags.Var;
-import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.thread.*;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.stripe.exception.InvalidRequestException;
@@ -40,9 +33,7 @@ import com.stripe.param.checkout.SessionCreateParams;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -134,12 +125,26 @@ class StripeHttp {
         idempotencyForUsageReporting);
   }
 
+  /** Returns a customer with his/her subscriptions expanded, excluding cancelled subscriptions. */
   Optional<Customer> getCustomer(StripeCustomer fromDb) {
     return runQueryOptional(
         fromDb.id(),
         (id, auth) ->
             Customer.retrieve(
                 id, CustomerRetrieveParams.builder().addExpand("subscriptions").build(), auth),
+        "retrieve Stripe customer by id");
+  }
+
+  /** Returns all subscriptions, including cancelled ones. */
+  Optional<SubscriptionCollection> getAllSubscriptions(StripeCustomer fromDb) {
+    return runQueryOptional(
+        fromDb.id(),
+        (id, auth) ->
+            Subscription.list(
+                SubscriptionListParams.builder()
+                    .setCustomer(id)
+                    .setStatus(SubscriptionListParams.Status.ALL)
+                    .build()),
         "retrieve Stripe customer by id");
   }
 
@@ -223,7 +228,8 @@ class StripeHttp {
    *
    * @throws IllegalArgumentException if the Kooptian has no Stripe customer id.
    */
-  StripeSignUp createCheckout(Kooptian kooptian, PriceSpec tier, int realties, String priceId) {
+  StripeSignUp createCheckout(
+      Kooptian kooptian, PriceSpec tier, int realties, String priceId, TrialOrNot trialOrNot) {
     checkArgument(kooptian.stripeCustomer().isPresent(), "%s has no customer id", kooptian);
     logger.atInfo().log("requesting Stripe checkout session for %s at %s", kooptian, tier);
     String requestKey = "create Checkout session %s for %s".formatted(tier, kooptian);
@@ -239,7 +245,13 @@ class StripeHttp {
                 .setCustomer(kooptian.stripeCustomer().orElseThrow().id())
                 .setClientReferenceId(kooptian.username())
                 .setSubscriptionData(
-                    SessionCreateParams.SubscriptionData.builder().setTrialPeriodDays(14L).build())
+                    SessionCreateParams.SubscriptionData.builder()
+                        .setTrialPeriodDays(
+                            switch (trialOrNot) {
+                              case WITH_TRIAL -> 14L;
+                              case SANS_TRIAL -> 0L;
+                            })
+                        .build())
                 .setAutomaticTax(
                     SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
                 .addLineItem(
@@ -461,34 +473,6 @@ class StripeHttp {
             "aborted Stripe query %s because process is terminal".formatted(params));
       }
       return response;
-    }
-  }
-
-  static class StripeHttpManualTest {
-
-    public static void main(String[] args) {
-      Init.init(args);
-      Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
-      var stripeApi = injector.getInstance(StripeHttpApi.class);
-      var ktdb = injector.getInstance(Ktdb.class);
-      Kooptian kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();
-      StripeCustomer prod = new StripeCustomer("cus_MdVOjMpNaBdokg");
-      Kooptian prodified = KooptianBuilder.from(kooptian).withStripeCustomer(Optional.of(prod));
-      Optional<Subscription> subscription = stripeApi.getKnownSubscription(prodified);
-      System.out.println(subscription);
-    }
-
-    @VisibleForTesting
-    private static Kooptian fakeKooptian(StripeHttp stripe, String username) {
-      Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), username, "admin");
-      List<Customer> customers = stripe.searchCustomer(testGuySansCustomer).getData();
-      StripeCustomer customer;
-      if (customers.isEmpty()) {
-        customer = stripe.createCustomer(testGuySansCustomer);
-      } else {
-        customer = new StripeCustomer(customers.get(0).getId());
-      }
-      return KooptianBuilder.from(testGuySansCustomer).withStripeCustomer(Optional.of(customer));
     }
   }
 }

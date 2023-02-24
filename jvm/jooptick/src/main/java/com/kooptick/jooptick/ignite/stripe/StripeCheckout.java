@@ -2,18 +2,21 @@ package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeSignUp;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
 import com.kooptick.jooptick.ignite.stripe.http.StripeHttpApi;
+import com.kooptick.jooptick.ignite.stripe.http.TrialOrNot;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
 import com.loopathena.scaffold.common.thread.Backoffs;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.stripe.model.Subscription;
 import java.time.Instant;
 import java.util.concurrent.*;
 import javax.inject.Inject;
@@ -90,7 +93,10 @@ final class StripeCheckout {
 
   private void createSession(Kooptian kooptian, KubscriptionTier tier) {
     int realties = ktdb.of(kooptian).getRealtiesActiveBetween(clock.rightNow(), Instant.MAX).size();
-    StripeSignUp session = stripe.createCheckout(kooptian, tier, realties);
+    ImmutableList<Subscription> subscriptions = stripe.getKnownSubscriptions(kooptian);
+    TrialOrNot trialOrNot =
+        subscriptions.size() == 0 ? TrialOrNot.WITH_TRIAL : TrialOrNot.SANS_TRIAL;
+    StripeSignUp session = stripe.createCheckout(kooptian, tier, realties, trialOrNot);
     ktdb.of(kooptian).upsertCheckoutSession(session);
     logger.atInfo().log("made Stripe checkout session for %s at %s: %s", kooptian, tier, session);
   }

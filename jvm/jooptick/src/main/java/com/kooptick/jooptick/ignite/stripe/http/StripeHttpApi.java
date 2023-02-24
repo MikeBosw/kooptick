@@ -4,10 +4,13 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 import static com.loopathena.scaffold.common.assertion.Asserts.checkPresent;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Ordering;
 import com.google.common.flogger.FluentLogger;
+import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.KooptianBuilder;
 import com.kooptick.jooptick.entity.stripe.StripeCustomer;
 import com.kooptick.jooptick.entity.stripe.StripeSignUp;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
@@ -18,16 +21,19 @@ import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbEntities;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
+import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
+import com.stripe.Stripe;
 import com.stripe.model.*;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Comparator;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -62,9 +68,10 @@ public final class StripeHttpApi {
     this.clock = clock;
   }
 
-  public StripeSignUp createCheckout(Kooptian kooptian, KubscriptionTier tier, int realties) {
+  public StripeSignUp createCheckout(
+      Kooptian kooptian, KubscriptionTier tier, int realties, TrialOrNot trialOrNot) {
     PriceSpec price = StripeEntities.from(ktdb.getKubscriptionTier(tier));
-    return http.createCheckout(kooptian, price, realties, getPriceId(tier));
+    return http.createCheckout(kooptian, price, realties, getPriceId(tier), trialOrNot);
   }
 
   private String getPriceId(KubscriptionTier tier) {
@@ -115,23 +122,27 @@ public final class StripeHttpApi {
     return found.map(customer -> new StripeCustomer(customer.getId()));
   }
 
-  /** Returns the current subscription, be it active or not, for this Kooptian. Zero caching. */
-  public Optional<Subscription> getKnownSubscription(Kooptian kooptian) {
+  /** Returns the current subscriptions, be they active or not, for this Kooptian. Zero caching. */
+  public ImmutableList<Subscription> getKnownSubscriptions(Kooptian kooptian) {
+    if (kooptian.stripeCustomer().isEmpty()) {
+      return ImmutableList.of();
+    }
+    StripeCustomer customer = kooptian.stripeCustomer().get();
+    Optional<SubscriptionCollection> subscriptions = http.getAllSubscriptions(customer);
+    if (subscriptions.isEmpty()) {
+      return ImmutableList.of();
+    }
+    return subscriptions.get().getData().stream().collect(toImmutableList());
+  }
+
+  /** Returns the latest subscription, be it active or not, for this Kooptian. Zero caching. */
+  public Optional<Subscription> getCurrentSubscription(Kooptian kooptian) {
     checkPresent(kooptian.stripeCustomer(), "no Stripe customer id: %s", kooptian);
-    Optional<Customer> customer = http.getCustomer(kooptian.stripeCustomer().orElseThrow());
-    if (customer.isEmpty()) {
-      return Optional.empty();
-    }
-    SubscriptionCollection subscriptionsMaybe = customer.get().getSubscriptions();
-    if (subscriptionsMaybe == null) {
-      return Optional.empty();
-    }
-    ImmutableList<Subscription> subscriptions =
-        subscriptionsMaybe.getData().stream().collect(toImmutableList());
+    ImmutableList<Subscription> subscriptions = getKnownSubscriptions(kooptian);
     ImmutableList<Subscription> actives =
         subscriptions.stream().filter(StripeSubscriptions::isLive).collect(toImmutableList());
     if (actives.size() == 0) {
-      return subscriptions.stream().min(Comparator.comparing(Subscription::getId));
+      return subscriptions.stream().max(Comparator.comparing(Subscription::getStartDate));
     }
     if (actives.size() > 1) {
       Alert.builder()
@@ -148,7 +159,7 @@ public final class StripeHttpApi {
           .send(alerts);
     }
     Subscription active =
-        actives.stream().min(Comparator.comparing(Subscription::getId)).orElseThrow();
+        actives.stream().max(Comparator.comparing(Subscription::getStartDate)).orElseThrow();
     return Optional.of(active);
   }
 
@@ -256,5 +267,37 @@ Ktdb:
         };
     priceId.compareAndSet(Optional.empty(), Optional.of(price.getId()));
     return price;
+  }
+
+  static class StripeHttpManualTest {
+
+    @VisibleForTesting
+    private static Kooptian fakeKooptian(StripeHttp stripe, String username) {
+      Kooptian testGuySansCustomer = new Kooptian(new UUID(0, 0), username, "admin");
+      List<Customer> customers = stripe.searchCustomer(testGuySansCustomer).getData();
+      StripeCustomer customer;
+      if (customers.isEmpty()) {
+        customer = stripe.createCustomer(testGuySansCustomer);
+      } else {
+        customer = new StripeCustomer(customers.get(0).getId());
+      }
+      return KooptianBuilder.from(testGuySansCustomer).withStripeCustomer(Optional.of(customer));
+    }
+
+    public static void main(String[] args) {
+      Stripe.apiKey = System.getenv("STRIPE_API_KEY");
+      Init.init(args);
+      Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
+      var stripeApi = injector.getInstance(StripeHttpApi.class);
+      StripeCustomer prod = new StripeCustomer("cus_MdVOjMpNaBdokg");
+      Kooptian kooptian =
+          KooptianBuilder.builder()
+              .username("info@booknola.com")
+              .role("kooptian")
+              .stripeCustomer(Optional.of(prod))
+              .build();
+      ImmutableList<Subscription> subscriptions = stripeApi.getKnownSubscriptions(kooptian);
+      System.out.println(subscriptions);
+    }
   }
 }

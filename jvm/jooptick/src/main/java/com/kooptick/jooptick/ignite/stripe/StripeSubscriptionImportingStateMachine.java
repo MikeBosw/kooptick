@@ -1,10 +1,8 @@
 package com.kooptick.jooptick.ignite.stripe;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
-import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.stripe.StripeSubscriptionFromPoll;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
@@ -27,7 +25,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 class StripeSubscriptionImportingStateMachine implements StateMachine<Kooptian> {
-  private static final FluentLogger logger = forEnclosingClass();
   private final ExecutorService httpExecutor;
   private final Ktdb ktdb;
   private final StripeHttpApi stripe;
@@ -61,7 +58,7 @@ class StripeSubscriptionImportingStateMachine implements StateMachine<Kooptian> 
 
   private void syncSubscription(Kubscription kubscription) {
     Kooptian kooptian = kubscription.kooptian();
-    Optional<Subscription> subscription = stripe.getKnownSubscription(kooptian);
+    Optional<Subscription> subscription = stripe.getCurrentSubscription(kooptian);
     etl.onSubscriptionStateChange(StripeSubscriptionFromPoll.from(kooptian, subscription));
   }
 
