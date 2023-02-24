@@ -18,6 +18,7 @@ export type KooptianPrefs = {
     batchCreation?: {
       per: "client" | "realty"
     }
+    viewCount?: number
   }
   realties: {
     cleaningFeeCents: number

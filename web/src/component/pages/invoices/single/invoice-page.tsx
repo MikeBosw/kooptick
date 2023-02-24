@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, Dialog, Theme, Typography } from "@mui/material"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { useInvoice, useUpdateInvoice } from "../../../../lib/data/invoice-ops"
@@ -30,6 +30,7 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import BookingResetButton from "../../../booking-editor/booking-reset-button"
 import uuid4 from "../../../../lib/uuid4"
 import { useRouter } from "next/router"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 
 Arrays.extend()
 
@@ -337,8 +338,34 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
 }
 
 const InvoicePage: React.FunctionComponent = () => {
-  const { query } = useRouter()
+  const { query, isReady } = useRouter()
   const { id } = query
+  const { data: prefs } = useKooptianPrefs()
+  const updatePrefs = useUpdateKooptianPrefs()
+  const [incremented, setIncremented] = React.useState<string>()
+  useEffect(() => {
+    // we want to track the number of times they have viewed an invoice for various reasons.
+    // for one thing, we shouldn't show them the paywall if they have never viewed an invoice.
+    // for another, we should show them helpful information when they're first getting started.
+    if (!prefs || !isReady || typeof id !== "string" || incremented === id) {
+      return
+    }
+    const { invoices, ...rest } = prefs
+    const newPrefs = {
+      invoices: { ...invoices, viewCount: (invoices.viewCount || 0) + 1 },
+      ...rest,
+    }
+    console.log(
+      `change # of invoice views from ${prefs.invoices.viewCount} to ${newPrefs.invoices.viewCount}`
+    )
+    updatePrefs(newPrefs)
+      .then((r) => {
+        console.log("prefs update:", { from: prefs, to: r })
+        setIncremented(id)
+      })
+      .catch((e) => console.error("failed to increment number of invoice views", { error: e }))
+  }, [prefs, id, isReady, incremented])
+
   return (
     <Layout restricted={true}>{typeof id === "string" && <InvoiceView invoiceId={id} />}</Layout>
   )

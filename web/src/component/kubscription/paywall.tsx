@@ -481,20 +481,35 @@ const getInitialState = (
   console.log("paywall inputs:", { kubscription, routeHash, route, plans, prefs })
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
-  if (route.startsWith("/invoices/create-batch")) {
+  const hasExploredLittle = (prefs.invoices.viewCount || 0) < 3
+  if (route.startsWith("/onboard")) {
+    initialSituation = "touring"
+    initialPlanSelected = undefined
+  } else if (routeHash.endsWith("new-subscription")) {
+    initialSituation = "noDecisionYet"
+    initialPlanSelected = undefined
+  } else if (!kubscription) {
+    if (hasExploredLittle) {
+      initialSituation = "touring"
+    } else {
+      initialSituation = "noDecisionYet"
+    }
+    initialPlanSelected = undefined
+  } else if (
+    (!kubscription || isWithinTourPeriod(kubscription)) &&
+    route.startsWith("/invoices/create-batch")
+  ) {
     // there is some bug where the paywall pops up right when they first create a batch
     // this is a hack to prevent that
     initialSituation = "touring"
     initialPlanSelected = undefined
-  } else if (!kubscription || routeHash.endsWith("new-subscription")) {
-    initialSituation = "noDecisionYet"
   } else {
     if (route.endsWith("?success=true")) {
       initialSituation = "allegedSuccess"
     } else {
       initialPlanSelected = plans[kubscription.tier_preferred]
       if (!kubscription.tier_active) {
-        if (prefs.subscription?.takeTheTour) {
+        if (prefs.subscription?.takeTheTour || hasExploredLittle) {
           if (isWithinTourPeriod(kubscription)) {
             initialSituation = "touring"
           } else {
