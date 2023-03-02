@@ -172,7 +172,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
       const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
       if (!propertiesToFetch) {
-        status = "Looking up properties..."
+        phase = 1
+        status = "Looking up properties and owners..."
       } else if (propertiesFetched < propertiesToFetch) {
         const realtiesWithOwner = summary.propertiesWithOwner || 0
         const realtiesWithBlob = summary.propertiesWithBlob || 0
@@ -213,7 +214,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       }
     } else {
       status = "Beginning import..."
-      phase = 0
+      phase = 1
     }
   }
   if (typeof window !== "undefined") {
