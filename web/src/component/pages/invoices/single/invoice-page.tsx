@@ -158,10 +158,7 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
             Take a look at the bookings on this invoice. Are they correct?
           </Typography>
           <Typography variant="body1" color={"black"}>
-            If so, the current formula probably works for you. If not, try modifying it.
-          </Typography>
-          <Typography variant="body1" color={"black"}>
-            For assistance, don&apos;t hesitate to reach out or book an onboarding session.
+            If so, the default formula probably works for you.
           </Typography>
         </Gv>
       </Confirm>

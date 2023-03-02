@@ -232,6 +232,7 @@ export const IntegrationStartView: React.FunctionComponent<{
         <Grid direction={"column"} container alignContent={"stretch"} alignItems={"stretch"}>
           <Grid item>
             <TextField
+              InputProps={Env.demo ? { type: "password" } : {}}
               value={apiKeyOrUuid}
               disabled={!hostfullyAccountType}
               label={
