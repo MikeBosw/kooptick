@@ -132,7 +132,7 @@ const BatchReviewView: React.FunctionComponent<{
     return <span />
   }
   const { valuations: invoiceValuations } = valuationsData
-  const nextInvoiceNum = invoiceData.invoices.length + 1
+  const nextInvoiceNum = invoiceData.invoices.length
   const pastInvoiceNames = new Set(invoiceData.invoices.map((i) => i.name))
   const setCreationMode = (mode: "client" | "realty") => {
     if (invoicePer === mode) {
