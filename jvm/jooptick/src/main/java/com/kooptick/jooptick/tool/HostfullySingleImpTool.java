@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
+import org.jdbi.v3.core.Jdbi;
 
 /**
  * Example params:
@@ -35,13 +36,38 @@ import java.util.logging.Level;
 final class HostfullySingleImpTool {
   private static final FluentLogger logger = forEnclosingClass();
 
-  public static void main(String[] args) {
+  private ImpAttempt.Result runMultiThreaded(ImpAttempt.RequestId requestId, Instant deadline) {
+    Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
+    EventBus bus = injector.getInstance(EventBus.class);
+    bus.register(this);
+    JooptickImpExecutor scheduler = injector.getInstance(JooptickImpExecutor.class);
+    scheduler.start();
+    ImpAttempt.Result result = scheduler.runRequest(requestId, deadline);
+    scheduler.stop();
+    return result;
+  }
+
+  public static void main(String[] args) throws InterruptedException {
     Logging.setFormat();
     Logging.setLevel(Level.FINE);
     Flags.initFlagz(args);
     HostfullyCredentials credentials = HostfullyCredentials.forTest(ToolFlagz.API_KEY.get());
     Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     Ktdb ktdb = injector.getInstance(Ktdb.class);
+    Jdbi jdbi = injector.getInstance(Jdbi.class);
+    while (true) {
+      long requests =
+          jdbi.withHandle(
+              h ->
+                  h.createQuery("SELECT COUNT(*) FROM import_request")
+                      .map(r -> r.getColumn(1, Long.class))
+                      .findOne()
+                      .orElseThrow());
+      if (requests != 0) {
+        break;
+      }
+      Thread.sleep(250);
+    }
     Kooptian kooptian = ktdb.findKooptian("mb@kooptick.com").orElseThrow();
     ImpAttempt.RequestId requestId = new ImpAttempt.RequestId(UUID.randomUUID());
     ImpAttempt.Request attempt =
@@ -80,16 +106,5 @@ final class HostfullySingleImpTool {
     } finally {
       ktdb.of(kooptian).deleteAttemptIfPresent(attempt);
     }
-  }
-
-  private ImpAttempt.Result runMultiThreaded(ImpAttempt.RequestId requestId, Instant deadline) {
-    Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
-    EventBus bus = injector.getInstance(EventBus.class);
-    bus.register(this);
-    JooptickImpExecutor scheduler = injector.getInstance(JooptickImpExecutor.class);
-    scheduler.start();
-    ImpAttempt.Result result = scheduler.runRequest(requestId, deadline);
-    scheduler.stop();
-    return result;
   }
 }
