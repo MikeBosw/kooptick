@@ -179,6 +179,7 @@ const Layout: React.FunctionComponent<{
       footerText={authIsMissing && loadingAuth ? "Loading..." : undefined}
       noControls={noControls}
       showLoadingOverlay={!showFullScreenLoading && showOverlayLoading}
+      restricted={restricted}
     >
       <WhenReady loading={showFullScreenLoading}>
         <span className={showLoggedInFrame ? classes.layout : classes.layoutNoHeader}>
@@ -196,16 +197,27 @@ const Main: React.FunctionComponent<{
   footerText?: string
   noControls?: boolean
   showLoadingOverlay: boolean
-}> = ({ header, signOutButton, footerText, noControls, showLoadingOverlay, children }) => {
+  restricted: boolean
+}> = ({
+  header,
+  signOutButton,
+  footerText,
+  noControls,
+  showLoadingOverlay,
+  restricted,
+  children,
+}) => {
   const classes = useStyles()
   const [showTos, setShowTos] = useState(false)
   const [showPrivacy, setShowPrivacy] = useState(false)
   return (
     <div className={stylez.container}>
-      <span>
-        <Paywall />
-        <DevTools />
-      </span>
+      {restricted && (
+        <span>
+          <Paywall />
+          <DevTools />
+        </span>
+      )}
       <span>
         <Announce
           open={showTos}

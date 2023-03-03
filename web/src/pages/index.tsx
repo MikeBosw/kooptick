@@ -239,16 +239,19 @@ const SignedOutElement: React.FunctionComponent = () => {
                 </div>
 
                 <Fade in={!loading && !auth.kooptian}>
-                  <Gh>
-                    <div
-                      style={{ marginBlockStart: "1em", marginBlockEnd: "1em" }}
-                      className={descriptionClass}
-                    >
-                      <Gh>
-                        <SignInUpLink up /> or <SignInUpLink in />
-                      </Gh>
-                    </div>
-                  </Gh>
+                  {/* add this span tag as it may fix the Material UI 5.x bug, scrollTop undefined */}
+                  <span>
+                    <Gh>
+                      <div
+                        style={{ marginBlockStart: "1em", marginBlockEnd: "1em" }}
+                        className={descriptionClass}
+                      >
+                        <Gh>
+                          <SignInUpLink up /> or <SignInUpLink in />
+                        </Gh>
+                      </div>
+                    </Gh>
+                  </span>
                 </Fade>
               </Gv>
             </div>
