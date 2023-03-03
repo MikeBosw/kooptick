@@ -535,7 +535,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
       return
     }
     // wiggle the scrollable element so that OS X users can see the scroll bar
-    if (target.scrollTo) {
+    if (target.scrollTo && target.scrollTop) {
       target.scrollTo(0, target.scrollTop + 1)
       target.scrollTo(0, target.scrollTop - 1)
     }
