@@ -12,10 +12,8 @@ import Gh from "./grid/gh"
 import Announce from "./announce/announce"
 import { TermsOfService } from "../pages/terms_of_service"
 import { PrivacyPolicy } from "../pages/privacy"
-import { useRouter } from "next/router"
 import { Cookies } from "../lib/cookies"
 import { LAST_PP_OR_TOS_CHANGE } from "./legal/legal"
-import { Routes } from "../lib/route/route"
 
 const ACCEPTED_TOS_AND_PP = "ACCEPTED_TOS_AND_PP"
 const ENABLE_CLICK_WRAP = true
@@ -34,7 +32,6 @@ export const SignInUpLink: FunctionComponent<
 > = ({ up }) => {
   const { alerter } = useAlerts()
   const { auth, kooptian } = useAuth()
-  const router = useRouter()
   const [showClickWrap, setShowClickWrap] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [showTos, setShowTos] = useState(false)
@@ -42,9 +39,7 @@ export const SignInUpLink: FunctionComponent<
   if (kooptian) {
     return <span />
   }
-  const goToSignUp = async () => {
-    await Routes.go(router, "https://api.kooptick.com/beta", "on-click")
-  }
+  const goToSignUp = auth.signUp.bind(auth)
   const goToSignIn = auth.signIn.bind(auth)
   const { execute, status } = useAsyncFn(up ? goToSignUp : goToSignIn, {
     onError: (e) => {
