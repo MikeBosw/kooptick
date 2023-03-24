@@ -22,7 +22,8 @@ public final class HostfullyCredentialsManager {
       return new HostfullyCredentials(vendorKey);
     } else {
       return new HostfullyCredentials(
-          keychain.getKeyString(KeyUsage.HOSTFULLY_API), Optional.of(UUID.fromString(vendorKey)));
+          keychain.getKeyString(KeyUsage.HOSTFULLY_PARTNER),
+          Optional.of(UUID.fromString(vendorKey)));
     }
   }
 }
