@@ -67,6 +67,7 @@ rungjf() {
   javafiles=$(git diff --cached --name-only --diff-filter=ACM | grep '.java$' || true)
   [ -z "$javafiles" ] && return
   unformatted=$(google-java-format -n $javafiles | tr "\n" " ")
+  [ -z "$unformatted" ] && echo "Java files are all already formatted"
   [ -z "$unformatted" ] && return
   
   unstagedjavafiles=$(git diff --name-only --diff-filter=ACM | grep '.java$' || true)
