@@ -175,6 +175,17 @@ export type ActivityAggregate = {
   readonly nodes: ReadonlyArray<Activity>
 }
 
+export type ActivityAggregateBoolExp = {
+  readonly count?: InputMaybe<ActivityAggregateBoolExpCount>
+}
+
+export type ActivityAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<ActivitySelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ActivityBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "activity" */
 export type ActivityAggregateFields = {
   readonly __typename?: "activity_aggregate_fields"
@@ -236,12 +247,14 @@ export type ActivityBoolExp = {
   readonly _not?: InputMaybe<ActivityBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<ActivityBoolExp>>
   readonly activity_revisions?: InputMaybe<ActivityRevisionBoolExp>
+  readonly activity_revisions_aggregate?: InputMaybe<ActivityRevisionAggregateBoolExp>
   readonly client?: InputMaybe<ClientBoolExp>
   readonly client_id?: InputMaybe<UuidComparisonExp>
   readonly cost_cents?: InputMaybe<IntComparisonExp>
   readonly details?: InputMaybe<StringComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_activities?: InputMaybe<InvoiceActivityBoolExp>
+  readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateBoolExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
@@ -391,6 +404,17 @@ export type ActivityRevisionAggregate = {
   readonly __typename?: "activity_revision_aggregate"
   readonly aggregate?: Maybe<ActivityRevisionAggregateFields>
   readonly nodes: ReadonlyArray<ActivityRevision>
+}
+
+export type ActivityRevisionAggregateBoolExp = {
+  readonly count?: InputMaybe<ActivityRevisionAggregateBoolExpCount>
+}
+
+export type ActivityRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<ActivityRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ActivityRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "activity_revision" */
@@ -731,6 +755,7 @@ export type ActivityRevisionUpdates = {
   readonly _inc?: InputMaybe<ActivityRevisionIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ActivityRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: ActivityRevisionBoolExp
 }
 
@@ -888,6 +913,7 @@ export type ActivityUpdates = {
   readonly _inc?: InputMaybe<ActivityIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ActivitySetInput>
+  /** filter the rows which have to be updated */
   readonly where: ActivityBoolExp
 }
 
@@ -1175,6 +1201,7 @@ export enum BlobUploadDownloadUrlUpdateColumn {
 export type BlobUploadDownloadUrlUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BlobUploadDownloadUrlSetInput>
+  /** filter the rows which have to be updated */
   readonly where: BlobUploadDownloadUrlBoolExp
 }
 
@@ -1256,6 +1283,17 @@ export type BookingAggregate = {
   readonly nodes: ReadonlyArray<Booking>
 }
 
+export type BookingAggregateBoolExp = {
+  readonly count?: InputMaybe<BookingAggregateBoolExpCount>
+}
+
+export type BookingAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<BookingSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "booking" */
 export type BookingAggregateFields = {
   readonly __typename?: "booking_aggregate_fields"
@@ -1323,6 +1361,7 @@ export type BookingBoolExp = {
   readonly _not?: InputMaybe<BookingBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<BookingBoolExp>>
   readonly booking_revisions?: InputMaybe<BookingRevisionBoolExp>
+  readonly booking_revisions_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
@@ -1334,6 +1373,7 @@ export type BookingBoolExp = {
   readonly hostfully_order_revision?: InputMaybe<IntComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
+  readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly named_fees_blob?: InputMaybe<RawJsonBoolExp>
   readonly named_fees_blob_id?: InputMaybe<StringComparisonExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
@@ -1546,6 +1586,17 @@ export type BookingRevisionAggregate = {
   readonly __typename?: "booking_revision_aggregate"
   readonly aggregate?: Maybe<BookingRevisionAggregateFields>
   readonly nodes: ReadonlyArray<BookingRevision>
+}
+
+export type BookingRevisionAggregateBoolExp = {
+  readonly count?: InputMaybe<BookingRevisionAggregateBoolExpCount>
+}
+
+export type BookingRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<BookingRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "booking_revision" */
@@ -2016,6 +2067,7 @@ export type BookingRevisionUpdates = {
   readonly _inc?: InputMaybe<BookingRevisionIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BookingRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: BookingRevisionBoolExp
 }
 
@@ -2257,6 +2309,7 @@ export type BookingUpdates = {
   readonly _inc?: InputMaybe<BookingIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BookingSetInput>
+  /** filter the rows which have to be updated */
   readonly where: BookingBoolExp
 }
 
@@ -2340,6 +2393,33 @@ export type BookingValuationAggregate = {
   readonly nodes: ReadonlyArray<BookingValuation>
 }
 
+export type BookingValuationAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<BookingValuationAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<BookingValuationAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<BookingValuationAggregateBoolExpCount>
+}
+
+export type BookingValuationAggregateBoolExpBoolAnd = {
+  readonly arguments: BookingValuationSelectColumnBookingValuationAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingValuationBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type BookingValuationAggregateBoolExpBoolOr = {
+  readonly arguments: BookingValuationSelectColumnBookingValuationAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingValuationBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type BookingValuationAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<BookingValuationSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingValuationBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "booking_valuation" */
 export type BookingValuationAggregateFields = {
   readonly __typename?: "booking_valuation_aggregate_fields"
@@ -2382,9 +2462,11 @@ export type BookingValuationBoolExp = {
   readonly _not?: InputMaybe<BookingValuationBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<BookingValuationBoolExp>>
   readonly booking_valuation_revisions?: InputMaybe<BookingValuationRevisionBoolExp>
+  readonly booking_valuation_revisions_aggregate?: InputMaybe<BookingValuationRevisionAggregateBoolExp>
   readonly field_names?: InputMaybe<TextComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
+  readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly isPlaceholder?: InputMaybe<BooleanComparisonExp>
   readonly is_default?: InputMaybe<BooleanComparisonExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
@@ -2560,6 +2642,33 @@ export type BookingValuationRevisionAggregate = {
   readonly __typename?: "booking_valuation_revision_aggregate"
   readonly aggregate?: Maybe<BookingValuationRevisionAggregateFields>
   readonly nodes: ReadonlyArray<BookingValuationRevision>
+}
+
+export type BookingValuationRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<BookingValuationRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<BookingValuationRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<BookingValuationRevisionAggregateBoolExpCount>
+}
+
+export type BookingValuationRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: BookingValuationRevisionSelectColumnBookingValuationRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingValuationRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type BookingValuationRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: BookingValuationRevisionSelectColumnBookingValuationRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingValuationRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type BookingValuationRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<BookingValuationRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<BookingValuationRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "booking_valuation_revision" */
@@ -2800,6 +2909,22 @@ export enum BookingValuationRevisionSelectColumn {
   Vendor = "vendor",
 }
 
+/** select "booking_valuation_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "booking_valuation_revision" */
+export enum BookingValuationRevisionSelectColumnBookingValuationRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  IsPlaceholder = "isPlaceholder",
+  /** column name */
+  IsDefault = "is_default",
+}
+
+/** select "booking_valuation_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "booking_valuation_revision" */
+export enum BookingValuationRevisionSelectColumnBookingValuationRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  IsPlaceholder = "isPlaceholder",
+  /** column name */
+  IsDefault = "is_default",
+}
+
 /** input type for updating data in table "booking_valuation_revision" */
 export type BookingValuationRevisionSetInput = {
   readonly field_names?: InputMaybe<Scalars["_text"]>
@@ -2919,6 +3044,7 @@ export type BookingValuationRevisionUpdates = {
   readonly _prepend?: InputMaybe<BookingValuationRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BookingValuationRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: BookingValuationRevisionBoolExp
 }
 
@@ -2973,6 +3099,22 @@ export enum BookingValuationSelectColumn {
   NetIncomeFormula = "net_income_formula",
   /** column name */
   Vendor = "vendor",
+}
+
+/** select "booking_valuation_aggregate_bool_exp_bool_and_arguments_columns" columns of table "booking_valuation" */
+export enum BookingValuationSelectColumnBookingValuationAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  IsPlaceholder = "isPlaceholder",
+  /** column name */
+  IsDefault = "is_default",
+}
+
+/** select "booking_valuation_aggregate_bool_exp_bool_or_arguments_columns" columns of table "booking_valuation" */
+export enum BookingValuationSelectColumnBookingValuationAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  IsPlaceholder = "isPlaceholder",
+  /** column name */
+  IsDefault = "is_default",
 }
 
 /** input type for updating data in table "booking_valuation" */
@@ -3048,6 +3190,7 @@ export type BookingValuationUpdates = {
   readonly _prepend?: InputMaybe<BookingValuationPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<BookingValuationSetInput>
+  /** filter the rows which have to be updated */
   readonly where: BookingValuationBoolExp
 }
 
@@ -3248,6 +3391,17 @@ export type ClientAggregate = {
   readonly nodes: ReadonlyArray<Client>
 }
 
+export type ClientAggregateBoolExp = {
+  readonly count?: InputMaybe<ClientAggregateBoolExpCount>
+}
+
+export type ClientAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<ClientSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ClientBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "client" */
 export type ClientAggregateFields = {
   readonly __typename?: "client_aggregate_fields"
@@ -3316,8 +3470,10 @@ export type ClientBoolExp = {
   readonly _not?: InputMaybe<ClientBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<ClientBoolExp>>
   readonly activities?: InputMaybe<ActivityBoolExp>
+  readonly activities_aggregate?: InputMaybe<ActivityAggregateBoolExp>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionBoolExp>
   readonly client_revisions?: InputMaybe<ClientRevisionBoolExp>
+  readonly client_revisions_aggregate?: InputMaybe<ClientRevisionAggregateBoolExp>
   readonly default_booking_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly default_booking_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly email?: InputMaybe<StringComparisonExp>
@@ -3326,6 +3482,7 @@ export type ClientBoolExp = {
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoices?: InputMaybe<InvoiceBoolExp>
+  readonly invoices_aggregate?: InputMaybe<InvoiceAggregateBoolExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly last_name?: InputMaybe<StringComparisonExp>
@@ -3335,6 +3492,8 @@ export type ClientBoolExp = {
   readonly prefs?: InputMaybe<JsonbComparisonExp>
   readonly realties?: InputMaybe<RealtyBoolExp>
   readonly realtiesByCustomClientId?: InputMaybe<RealtyBoolExp>
+  readonly realtiesByCustomClientId_aggregate?: InputMaybe<RealtyAggregateBoolExp>
+  readonly realties_aggregate?: InputMaybe<RealtyAggregateBoolExp>
 }
 
 /** unique or primary key constraints on table "client" */
@@ -3595,6 +3754,17 @@ export type ClientRevisionAggregate = {
   readonly nodes: ReadonlyArray<ClientRevision>
 }
 
+export type ClientRevisionAggregateBoolExp = {
+  readonly count?: InputMaybe<ClientRevisionAggregateBoolExpCount>
+}
+
+export type ClientRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<ClientRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ClientRevisionBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "client_revision" */
 export type ClientRevisionAggregateFields = {
   readonly __typename?: "client_revision_aggregate_fields"
@@ -3674,6 +3844,7 @@ export type ClientRevisionBoolExp = {
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_versions?: InputMaybe<InvoiceBoolExp>
+  readonly invoice_versions_aggregate?: InputMaybe<InvoiceAggregateBoolExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly last_name?: InputMaybe<StringComparisonExp>
@@ -3682,6 +3853,7 @@ export type ClientRevisionBoolExp = {
   readonly phone_number?: InputMaybe<StringComparisonExp>
   readonly prefs?: InputMaybe<JsonbComparisonExp>
   readonly realty_versions?: InputMaybe<RealtyRevisionBoolExp>
+  readonly realty_versions_aggregate?: InputMaybe<RealtyRevisionAggregateBoolExp>
   readonly revision?: InputMaybe<IntComparisonExp>
   readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
 }
@@ -4049,6 +4221,7 @@ export type ClientRevisionUpdates = {
   readonly _prepend?: InputMaybe<ClientRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ClientRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: ClientRevisionBoolExp
 }
 
@@ -4262,6 +4435,7 @@ export type ClientUpdates = {
   readonly _prepend?: InputMaybe<ClientPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ClientSetInput>
+  /** filter the rows which have to be updated */
   readonly where: ClientBoolExp
 }
 
@@ -4341,6 +4515,33 @@ export type EventAggregate = {
   readonly __typename?: "event_aggregate"
   readonly aggregate?: Maybe<EventAggregateFields>
   readonly nodes: ReadonlyArray<Event>
+}
+
+export type EventAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<EventAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<EventAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<EventAggregateBoolExpCount>
+}
+
+export type EventAggregateBoolExpBoolAnd = {
+  readonly arguments: EventSelectColumnEventAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<EventBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type EventAggregateBoolExpBoolOr = {
+  readonly arguments: EventSelectColumnEventAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<EventBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type EventAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<EventSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<EventBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "event" */
@@ -4590,6 +4791,18 @@ export enum EventSelectColumn {
   WorthMentioningEvenIfBenign = "worth_mentioning_even_if_benign",
 }
 
+/** select "event_aggregate_bool_exp_bool_and_arguments_columns" columns of table "event" */
+export enum EventSelectColumnEventAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  WorthMentioningEvenIfBenign = "worth_mentioning_even_if_benign",
+}
+
+/** select "event_aggregate_bool_exp_bool_or_arguments_columns" columns of table "event" */
+export enum EventSelectColumnEventAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  WorthMentioningEvenIfBenign = "worth_mentioning_even_if_benign",
+}
+
 /** input type for updating data in table "event" */
 export type EventSetInput = {
   readonly detail?: InputMaybe<Scalars["jsonb"]>
@@ -4721,6 +4934,7 @@ export type EventUpdates = {
   readonly _prepend?: InputMaybe<EventPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<EventSetInput>
+  /** filter the rows which have to be updated */
   readonly where: EventBoolExp
 }
 
@@ -4836,6 +5050,7 @@ export type HostfullyBookingLeadBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<HostfullyBookingLeadBoolExp>>
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly bookings?: InputMaybe<BookingBoolExp>
+  readonly bookings_aggregate?: InputMaybe<BookingAggregateBoolExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderBoolExp>
@@ -5031,6 +5246,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<HostfullyBookingLeadRevisionBoolExp>>
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly booking_versions?: InputMaybe<BookingRevisionBoolExp>
+  readonly booking_versions_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
@@ -5261,6 +5477,7 @@ export type HostfullyBookingLeadRevisionUpdates = {
   readonly _prepend?: InputMaybe<HostfullyBookingLeadRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyBookingLeadRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyBookingLeadRevisionBoolExp
 }
 
@@ -5355,6 +5572,7 @@ export type HostfullyBookingLeadUpdates = {
   readonly _prepend?: InputMaybe<HostfullyBookingLeadPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyBookingLeadSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyBookingLeadBoolExp
 }
 
@@ -5431,6 +5649,7 @@ export type HostfullyBookingOrderBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<HostfullyBookingOrderBoolExp>>
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly bookings?: InputMaybe<BookingBoolExp>
+  readonly bookings_aggregate?: InputMaybe<BookingAggregateBoolExp>
   readonly hostfully_booking_lead?: InputMaybe<HostfullyBookingLeadBoolExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly hostfully_lead_id?: InputMaybe<UuidComparisonExp>
@@ -5623,6 +5842,7 @@ export type HostfullyBookingOrderRevisionBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<HostfullyBookingOrderRevisionBoolExp>>
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly booking_versions?: InputMaybe<BookingRevisionBoolExp>
+  readonly booking_versions_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly hostfully_lead_id?: InputMaybe<UuidComparisonExp>
   readonly import_ts?: InputMaybe<TimestamptzComparisonExp>
@@ -5831,6 +6051,7 @@ export type HostfullyBookingOrderRevisionUpdates = {
   readonly _prepend?: InputMaybe<HostfullyBookingOrderRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyBookingOrderRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyBookingOrderRevisionBoolExp
 }
 
@@ -5917,6 +6138,7 @@ export type HostfullyBookingOrderUpdates = {
   readonly _prepend?: InputMaybe<HostfullyBookingOrderPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyBookingOrderSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyBookingOrderBoolExp
 }
 
@@ -5988,6 +6210,7 @@ export type HostfullyClientBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<HostfullyClientBoolExp>>
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly clients?: InputMaybe<ClientBoolExp>
+  readonly clients_aggregate?: InputMaybe<ClientAggregateBoolExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly import_ts?: InputMaybe<TimestamptzComparisonExp>
 }
@@ -6325,6 +6548,7 @@ export type HostfullyClientRevisionUpdates = {
   readonly _prepend?: InputMaybe<HostfullyClientRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyClientRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyClientRevisionBoolExp
 }
 
@@ -6401,6 +6625,7 @@ export type HostfullyClientUpdates = {
   readonly _prepend?: InputMaybe<HostfullyClientPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyClientSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyClientBoolExp
 }
 
@@ -6474,6 +6699,7 @@ export type HostfullyRealtyBoolExp = {
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly import_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly realties?: InputMaybe<RealtyBoolExp>
+  readonly realties_aggregate?: InputMaybe<RealtyAggregateBoolExp>
 }
 
 /** unique or primary key constraints on table "hostfully_realty" */
@@ -6804,6 +7030,7 @@ export type HostfullyRealtyRevisionUpdates = {
   readonly _prepend?: InputMaybe<HostfullyRealtyRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyRealtyRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyRealtyRevisionBoolExp
 }
 
@@ -6880,6 +7107,7 @@ export type HostfullyRealtyUpdates = {
   readonly _prepend?: InputMaybe<HostfullyRealtyPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<HostfullyRealtySetInput>
+  /** filter the rows which have to be updated */
   readonly where: HostfullyRealtyBoolExp
 }
 
@@ -7041,6 +7269,7 @@ export enum ImportRefreshHistoryUpdateColumn {
 export type ImportRefreshHistoryUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ImportRefreshHistorySetInput>
+  /** filter the rows which have to be updated */
   readonly where: ImportRefreshHistoryBoolExp
 }
 
@@ -7301,6 +7530,7 @@ export enum ImportRefreshRequestUpdateColumn {
 export type ImportRefreshRequestUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ImportRefreshRequestSetInput>
+  /** filter the rows which have to be updated */
   readonly where: ImportRefreshRequestBoolExp
 }
 
@@ -7343,6 +7573,33 @@ export type ImportRequestAggregate = {
   readonly __typename?: "import_request_aggregate"
   readonly aggregate?: Maybe<ImportRequestAggregateFields>
   readonly nodes: ReadonlyArray<ImportRequest>
+}
+
+export type ImportRequestAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<ImportRequestAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<ImportRequestAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<ImportRequestAggregateBoolExpCount>
+}
+
+export type ImportRequestAggregateBoolExpBoolAnd = {
+  readonly arguments: ImportRequestSelectColumnImportRequestAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ImportRequestBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type ImportRequestAggregateBoolExpBoolOr = {
+  readonly arguments: ImportRequestSelectColumnImportRequestAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ImportRequestBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type ImportRequestAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<ImportRequestSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ImportRequestBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "import_request" */
@@ -7625,6 +7882,26 @@ export enum ImportRequestSelectColumn {
   Version = "version",
 }
 
+/** select "import_request_aggregate_bool_exp_bool_and_arguments_columns" columns of table "import_request" */
+export enum ImportRequestSelectColumnImportRequestAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  EverSucceeded = "ever_succeeded",
+  /** column name */
+  MostRecentSucceeded = "most_recent_succeeded",
+  /** column name */
+  MostRecentTerminated = "most_recent_terminated",
+}
+
+/** select "import_request_aggregate_bool_exp_bool_or_arguments_columns" columns of table "import_request" */
+export enum ImportRequestSelectColumnImportRequestAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  EverSucceeded = "ever_succeeded",
+  /** column name */
+  MostRecentSucceeded = "most_recent_succeeded",
+  /** column name */
+  MostRecentTerminated = "most_recent_terminated",
+}
+
 /** input type for updating data in table "import_request" */
 export type ImportRequestSetInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -7762,6 +8039,7 @@ export type ImportRequestUpdates = {
   readonly _prepend?: InputMaybe<ImportRequestPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ImportRequestSetInput>
+  /** filter the rows which have to be updated */
   readonly where: ImportRequestBoolExp
 }
 
@@ -7970,6 +8248,33 @@ export type InvoiceActivityAggregate = {
   readonly nodes: ReadonlyArray<InvoiceActivity>
 }
 
+export type InvoiceActivityAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceActivityAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceActivityAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceActivityAggregateBoolExpCount>
+}
+
+export type InvoiceActivityAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceActivityBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceActivityAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceActivityBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceActivityAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceActivitySelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceActivityBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "invoice_activity" */
 export type InvoiceActivityAggregateFields = {
   readonly __typename?: "invoice_activity_aggregate_fields"
@@ -8043,6 +8348,7 @@ export type InvoiceActivityBoolExp = {
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
   readonly invoice_activity_revisions?: InputMaybe<InvoiceActivityRevisionBoolExp>
+  readonly invoice_activity_revisions_aggregate?: InputMaybe<InvoiceActivityRevisionAggregateBoolExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_revision?: InputMaybe<InvoiceRevisionBoolExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
@@ -8207,6 +8513,33 @@ export type InvoiceActivityRevisionAggregate = {
   readonly __typename?: "invoice_activity_revision_aggregate"
   readonly aggregate?: Maybe<InvoiceActivityRevisionAggregateFields>
   readonly nodes: ReadonlyArray<InvoiceActivityRevision>
+}
+
+export type InvoiceActivityRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceActivityRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceActivityRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceActivityRevisionAggregateBoolExpCount>
+}
+
+export type InvoiceActivityRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceActivityRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceActivityRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceActivityRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceActivityRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceActivityRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceActivityRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "invoice_activity_revision" */
@@ -8447,6 +8780,18 @@ export enum InvoiceActivityRevisionSelectColumn {
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
 }
 
+/** select "invoice_activity_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_activity_revision" */
+export enum InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
+}
+
+/** select "invoice_activity_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_activity_revision" */
+export enum InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
+}
+
 /** input type for updating data in table "invoice_activity_revision" */
 export type InvoiceActivityRevisionSetInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
@@ -8584,6 +8929,7 @@ export type InvoiceActivityRevisionUpdates = {
   readonly _inc?: InputMaybe<InvoiceActivityRevisionIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceActivityRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceActivityRevisionBoolExp
 }
 
@@ -8658,6 +9004,18 @@ export enum InvoiceActivitySelectColumn {
   RealtyRevision = "realty_revision",
   /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
+}
+
+/** select "invoice_activity_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_activity" */
+export enum InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
+}
+
+/** select "invoice_activity_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_activity" */
+export enum InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
 }
 
 /** input type for updating data in table "invoice_activity" */
@@ -8781,6 +9139,7 @@ export type InvoiceActivityUpdates = {
   readonly _inc?: InputMaybe<InvoiceActivityIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceActivitySetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceActivityBoolExp
 }
 
@@ -8834,6 +9193,33 @@ export type InvoiceAggregate = {
   readonly __typename?: "invoice_aggregate"
   readonly aggregate?: Maybe<InvoiceAggregateFields>
   readonly nodes: ReadonlyArray<Invoice>
+}
+
+export type InvoiceAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceAggregateBoolExpCount>
+}
+
+export type InvoiceAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceSelectColumnInvoiceAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceSelectColumnInvoiceAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "invoice" */
@@ -8943,6 +9329,33 @@ export type InvoiceBookingAggregate = {
   readonly nodes: ReadonlyArray<InvoiceBooking>
 }
 
+export type InvoiceBookingAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceBookingAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceBookingAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceBookingAggregateBoolExpCount>
+}
+
+export type InvoiceBookingAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceBookingSelectColumnInvoiceBookingAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBookingBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceBookingAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceBookingSelectColumnInvoiceBookingAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBookingBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceBookingAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceBookingSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBookingBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "invoice_booking" */
 export type InvoiceBookingAggregateFields = {
   readonly __typename?: "invoice_booking_aggregate_fields"
@@ -9016,6 +9429,7 @@ export type InvoiceBookingBoolExp = {
   readonly deleted_from_invoice?: InputMaybe<BooleanComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_booking_revisions?: InputMaybe<InvoiceBookingRevisionBoolExp>
+  readonly invoice_booking_revisions_aggregate?: InputMaybe<InvoiceBookingRevisionAggregateBoolExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
   readonly starting_at_invoice_revision?: InputMaybe<IntComparisonExp>
@@ -9170,6 +9584,33 @@ export type InvoiceBookingRevisionAggregate = {
   readonly __typename?: "invoice_booking_revision_aggregate"
   readonly aggregate?: Maybe<InvoiceBookingRevisionAggregateFields>
   readonly nodes: ReadonlyArray<InvoiceBookingRevision>
+}
+
+export type InvoiceBookingRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceBookingRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceBookingRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceBookingRevisionAggregateBoolExpCount>
+}
+
+export type InvoiceBookingRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceBookingRevisionSelectColumnInvoiceBookingRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBookingRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceBookingRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceBookingRevisionSelectColumnInvoiceBookingRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBookingRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceBookingRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceBookingRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceBookingRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "invoice_booking_revision" */
@@ -9404,6 +9845,18 @@ export enum InvoiceBookingRevisionSelectColumn {
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
 }
 
+/** select "invoice_booking_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_booking_revision" */
+export enum InvoiceBookingRevisionSelectColumnInvoiceBookingRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
+}
+
+/** select "invoice_booking_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_booking_revision" */
+export enum InvoiceBookingRevisionSelectColumnInvoiceBookingRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
+}
+
 /** input type for updating data in table "invoice_booking_revision" */
 export type InvoiceBookingRevisionSetInput = {
   readonly booking_id?: InputMaybe<Scalars["uuid"]>
@@ -9537,6 +9990,7 @@ export type InvoiceBookingRevisionUpdates = {
   readonly _inc?: InputMaybe<InvoiceBookingRevisionIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceBookingRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceBookingRevisionBoolExp
 }
 
@@ -9609,6 +10063,18 @@ export enum InvoiceBookingSelectColumn {
   InvoiceId = "invoice_id",
   /** column name */
   StartingAtInvoiceRevision = "starting_at_invoice_revision",
+}
+
+/** select "invoice_booking_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_booking" */
+export enum InvoiceBookingSelectColumnInvoiceBookingAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
+}
+
+/** select "invoice_booking_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_booking" */
+export enum InvoiceBookingSelectColumnInvoiceBookingAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  DeletedFromInvoice = "deleted_from_invoice",
 }
 
 /** input type for updating data in table "invoice_booking" */
@@ -9728,6 +10194,7 @@ export type InvoiceBookingUpdates = {
   readonly _inc?: InputMaybe<InvoiceBookingIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceBookingSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceBookingBoolExp
 }
 
@@ -9795,10 +10262,14 @@ export type InvoiceBoolExp = {
   readonly intended_end_of_bookings?: InputMaybe<TimestamptzComparisonExp>
   readonly intended_start_of_bookings?: InputMaybe<TimestamptzComparisonExp>
   readonly invoice_activities?: InputMaybe<InvoiceActivityBoolExp>
+  readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateBoolExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
+  readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
+  readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateBoolExp>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionBoolExp>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionBoolExp>
+  readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateBoolExp>
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionBoolExp>
@@ -9846,6 +10317,33 @@ export type InvoiceEmailAggregate = {
   readonly __typename?: "invoice_email_aggregate"
   readonly aggregate?: Maybe<InvoiceEmailAggregateFields>
   readonly nodes: ReadonlyArray<InvoiceEmail>
+}
+
+export type InvoiceEmailAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceEmailAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceEmailAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceEmailAggregateBoolExpCount>
+}
+
+export type InvoiceEmailAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceEmailSelectColumnInvoiceEmailAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceEmailBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceEmailAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceEmailSelectColumnInvoiceEmailAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceEmailBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceEmailAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceEmailSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceEmailBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "invoice_email" */
@@ -10114,6 +10612,18 @@ export enum InvoiceEmailSelectColumn {
   WhenSucceeded = "when_succeeded",
 }
 
+/** select "invoice_email_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_email" */
+export enum InvoiceEmailSelectColumnInvoiceEmailAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Terminated = "terminated",
+}
+
+/** select "invoice_email_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_email" */
+export enum InvoiceEmailSelectColumnInvoiceEmailAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Terminated = "terminated",
+}
+
 /** input type for updating data in table "invoice_email" */
 export type InvoiceEmailSetInput = {
   readonly batch_id?: InputMaybe<Scalars["uuid"]>
@@ -10245,6 +10755,7 @@ export type InvoiceEmailUpdates = {
   readonly _prepend?: InputMaybe<InvoiceEmailPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceEmailSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceEmailBoolExp
 }
 
@@ -10541,6 +11052,7 @@ export enum InvoiceNoRevisionUpdateColumn {
 export type InvoiceNoRevisionUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceNoRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceNoRevisionBoolExp
 }
 
@@ -10686,6 +11198,33 @@ export type InvoiceRevisionAggregate = {
   readonly nodes: ReadonlyArray<InvoiceRevision>
 }
 
+export type InvoiceRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceRevisionAggregateBoolExpCount>
+}
+
+export type InvoiceRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceRevisionSelectColumnInvoiceRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceRevisionSelectColumnInvoiceRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceRevisionBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "invoice_revision" */
 export type InvoiceRevisionAggregateFields = {
   readonly __typename?: "invoice_revision_aggregate_fields"
@@ -10765,8 +11304,11 @@ export type InvoiceRevisionBoolExp = {
   readonly intended_start_of_bookings?: InputMaybe<TimestamptzComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
   readonly invoice_activities?: InputMaybe<InvoiceActivityBoolExp>
+  readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateBoolExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
+  readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
+  readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateBoolExp>
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
@@ -10969,6 +11511,22 @@ export enum InvoiceRevisionSelectColumn {
   RevisionTs = "revision_ts",
 }
 
+/** select "invoice_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_revision" */
+export enum InvoiceRevisionSelectColumnInvoiceRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  Deleted = "deleted",
+}
+
+/** select "invoice_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_revision" */
+export enum InvoiceRevisionSelectColumnInvoiceRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  Deleted = "deleted",
+}
+
 /** input type for updating data in table "invoice_revision" */
 export type InvoiceRevisionSetInput = {
   readonly archived?: InputMaybe<Scalars["Boolean"]>
@@ -11122,6 +11680,7 @@ export type InvoiceRevisionUpdates = {
   readonly _inc?: InputMaybe<InvoiceRevisionIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceRevisionBoolExp
 }
 
@@ -11204,6 +11763,22 @@ export enum InvoiceSelectColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+}
+
+/** select "invoice_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice" */
+export enum InvoiceSelectColumnInvoiceAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  Deleted = "deleted",
+}
+
+/** select "invoice_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice" */
+export enum InvoiceSelectColumnInvoiceAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  Deleted = "deleted",
 }
 
 /** input type for updating data in table "invoice" */
@@ -11349,6 +11924,7 @@ export type InvoiceUpdates = {
   readonly _inc?: InputMaybe<InvoiceIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceBoolExp
 }
 
@@ -11419,6 +11995,33 @@ export type InvoiceValuationAggregate = {
   readonly nodes: ReadonlyArray<InvoiceValuation>
 }
 
+export type InvoiceValuationAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceValuationAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceValuationAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceValuationAggregateBoolExpCount>
+}
+
+export type InvoiceValuationAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceValuationSelectColumnInvoiceValuationAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceValuationBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceValuationAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceValuationSelectColumnInvoiceValuationAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceValuationBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceValuationAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceValuationSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceValuationBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "invoice_valuation" */
 export type InvoiceValuationAggregateFields = {
   readonly __typename?: "invoice_valuation_aggregate_fields"
@@ -11460,7 +12063,9 @@ export type InvoiceValuationBoolExp = {
   readonly formula?: InputMaybe<JsonbComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revisions?: InputMaybe<InvoiceValuationRevisionBoolExp>
+  readonly invoice_valuation_revisions_aggregate?: InputMaybe<InvoiceValuationRevisionAggregateBoolExp>
   readonly invoices?: InputMaybe<InvoiceBoolExp>
+  readonly invoices_aggregate?: InputMaybe<InvoiceAggregateBoolExp>
   readonly isDefault?: InputMaybe<BooleanComparisonExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly kooptianId?: InputMaybe<UuidComparisonExp>
@@ -11595,6 +12200,33 @@ export type InvoiceValuationRevisionAggregate = {
   readonly __typename?: "invoice_valuation_revision_aggregate"
   readonly aggregate?: Maybe<InvoiceValuationRevisionAggregateFields>
   readonly nodes: ReadonlyArray<InvoiceValuationRevision>
+}
+
+export type InvoiceValuationRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<InvoiceValuationRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<InvoiceValuationRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<InvoiceValuationRevisionAggregateBoolExpCount>
+}
+
+export type InvoiceValuationRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: InvoiceValuationRevisionSelectColumnInvoiceValuationRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceValuationRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceValuationRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: InvoiceValuationRevisionSelectColumnInvoiceValuationRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceValuationRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type InvoiceValuationRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<InvoiceValuationRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<InvoiceValuationRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "invoice_valuation_revision" */
@@ -11806,6 +12438,18 @@ export enum InvoiceValuationRevisionSelectColumn {
   RevisionTs = "revision_ts",
 }
 
+/** select "invoice_valuation_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_valuation_revision" */
+export enum InvoiceValuationRevisionSelectColumnInvoiceValuationRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  IsDefault = "isDefault",
+}
+
+/** select "invoice_valuation_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_valuation_revision" */
+export enum InvoiceValuationRevisionSelectColumnInvoiceValuationRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  IsDefault = "isDefault",
+}
+
 /** input type for updating data in table "invoice_valuation_revision" */
 export type InvoiceValuationRevisionSetInput = {
   readonly formula?: InputMaybe<Scalars["jsonb"]>
@@ -11909,6 +12553,7 @@ export type InvoiceValuationRevisionUpdates = {
   readonly _prepend?: InputMaybe<InvoiceValuationRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceValuationRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceValuationRevisionBoolExp
 }
 
@@ -11955,6 +12600,18 @@ export enum InvoiceValuationSelectColumn {
   IsDefault = "isDefault",
   /** column name */
   KooptianId = "kooptianId",
+}
+
+/** select "invoice_valuation_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice_valuation" */
+export enum InvoiceValuationSelectColumnInvoiceValuationAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  IsDefault = "isDefault",
+}
+
+/** select "invoice_valuation_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_valuation" */
+export enum InvoiceValuationSelectColumnInvoiceValuationAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  IsDefault = "isDefault",
 }
 
 /** input type for updating data in table "invoice_valuation" */
@@ -12006,6 +12663,7 @@ export type InvoiceValuationUpdates = {
   readonly _prepend?: InputMaybe<InvoiceValuationPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<InvoiceValuationSetInput>
+  /** filter the rows which have to be updated */
   readonly where: InvoiceValuationBoolExp
 }
 
@@ -12334,19 +12992,28 @@ export type KooptianBoolExp = {
   readonly _not?: InputMaybe<KooptianBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<KooptianBoolExp>>
   readonly activities?: InputMaybe<ActivityBoolExp>
+  readonly activities_aggregate?: InputMaybe<ActivityAggregateBoolExp>
   readonly booking_valuations?: InputMaybe<BookingValuationBoolExp>
+  readonly booking_valuations_aggregate?: InputMaybe<BookingValuationAggregateBoolExp>
   readonly clients?: InputMaybe<ClientBoolExp>
+  readonly clients_aggregate?: InputMaybe<ClientAggregateBoolExp>
   readonly created_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly enabled?: InputMaybe<BooleanComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly import_requests?: InputMaybe<ImportRequestBoolExp>
+  readonly import_requests_aggregate?: InputMaybe<ImportRequestAggregateBoolExp>
   readonly invoice_valuation_revisions?: InputMaybe<InvoiceValuationRevisionBoolExp>
+  readonly invoice_valuation_revisions_aggregate?: InputMaybe<InvoiceValuationRevisionAggregateBoolExp>
   readonly invoice_valuations?: InputMaybe<InvoiceValuationBoolExp>
+  readonly invoice_valuations_aggregate?: InputMaybe<InvoiceValuationAggregateBoolExp>
   readonly kooptian_events?: InputMaybe<EventBoolExp>
+  readonly kooptian_events_aggregate?: InputMaybe<EventAggregateBoolExp>
   readonly kooptian_revisions?: InputMaybe<KooptianRevisionBoolExp>
+  readonly kooptian_revisions_aggregate?: InputMaybe<KooptianRevisionAggregateBoolExp>
   readonly kooptian_subscription?: InputMaybe<KooptianSubscriptionBoolExp>
   readonly prefs?: InputMaybe<JsonbComparisonExp>
   readonly realties?: InputMaybe<RealtyBoolExp>
+  readonly realties_aggregate?: InputMaybe<RealtyAggregateBoolExp>
   readonly role?: InputMaybe<StringComparisonExp>
   readonly stripe_customer_id?: InputMaybe<StringComparisonExp>
   readonly test?: InputMaybe<BooleanComparisonExp>
@@ -12511,6 +13178,33 @@ export type KooptianRevisionAggregate = {
   readonly __typename?: "kooptian_revision_aggregate"
   readonly aggregate?: Maybe<KooptianRevisionAggregateFields>
   readonly nodes: ReadonlyArray<KooptianRevision>
+}
+
+export type KooptianRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<KooptianRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<KooptianRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<KooptianRevisionAggregateBoolExpCount>
+}
+
+export type KooptianRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<KooptianRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type KooptianRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<KooptianRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type KooptianRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<KooptianRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<KooptianRevisionBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "kooptian_revision" */
@@ -12753,6 +13447,22 @@ export enum KooptianRevisionSelectColumn {
   Username = "username",
 }
 
+/** select "kooptian_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "kooptian_revision" */
+export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Enabled = "enabled",
+  /** column name */
+  Test = "test",
+}
+
+/** select "kooptian_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "kooptian_revision" */
+export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Enabled = "enabled",
+  /** column name */
+  Test = "test",
+}
+
 /** input type for updating data in table "kooptian_revision" */
 export type KooptianRevisionSetInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -12876,6 +13586,7 @@ export type KooptianRevisionUpdates = {
   readonly _prepend?: InputMaybe<KooptianRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<KooptianRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: KooptianRevisionBoolExp
 }
 
@@ -13417,6 +14128,7 @@ export type KooptianSubscriptionRevisionUpdates = {
   readonly _inc?: InputMaybe<KooptianSubscriptionRevisionIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<KooptianSubscriptionRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: KooptianSubscriptionRevisionBoolExp
 }
 
@@ -13531,6 +14243,7 @@ export enum KooptianSubscriptionUpdateColumn {
 export type KooptianSubscriptionUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<KooptianSubscriptionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: KooptianSubscriptionBoolExp
 }
 
@@ -13569,6 +14282,7 @@ export type KooptianUpdates = {
   readonly _prepend?: InputMaybe<KooptianPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<KooptianSetInput>
+  /** filter the rows which have to be updated */
   readonly where: KooptianBoolExp
 }
 
@@ -13818,6 +14532,7 @@ export type KubscriptionTierUpdates = {
   readonly _inc?: InputMaybe<KubscriptionTierIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<KubscriptionTierSetInput>
+  /** filter the rows which have to be updated */
   readonly where: KubscriptionTierBoolExp
 }
 
@@ -16928,6 +17643,7 @@ export enum OneTimeMigrationUpdateColumn {
 export type OneTimeMigrationUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<OneTimeMigrationSetInput>
+  /** filter the rows which have to be updated */
   readonly where: OneTimeMigrationBoolExp
 }
 
@@ -18324,9 +19040,12 @@ export type RawJsonBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<RawJsonBoolExp>>
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly booking_named_fees_blobs?: InputMaybe<BookingBoolExp>
+  readonly booking_named_fees_blobs_aggregate?: InputMaybe<BookingAggregateBoolExp>
   readonly booking_version_named_fees_blobs?: InputMaybe<BookingRevisionBoolExp>
+  readonly booking_version_named_fees_blobs_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
   readonly id?: InputMaybe<StringComparisonExp>
   readonly raw_json_kooptians?: InputMaybe<RawJsonKooptianBoolExp>
+  readonly raw_json_kooptians_aggregate?: InputMaybe<RawJsonKooptianAggregateBoolExp>
 }
 
 /** unique or primary key constraints on table "raw_json" */
@@ -18376,6 +19095,17 @@ export type RawJsonKooptianAggregate = {
   readonly __typename?: "raw_json_kooptian_aggregate"
   readonly aggregate?: Maybe<RawJsonKooptianAggregateFields>
   readonly nodes: ReadonlyArray<RawJsonKooptian>
+}
+
+export type RawJsonKooptianAggregateBoolExp = {
+  readonly count?: InputMaybe<RawJsonKooptianAggregateBoolExpCount>
+}
+
+export type RawJsonKooptianAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<RawJsonKooptianSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RawJsonKooptianBoolExp>
+  readonly predicate: IntComparisonExp
 }
 
 /** aggregate fields of "raw_json_kooptian" */
@@ -18526,6 +19256,7 @@ export enum RawJsonKooptianUpdateColumn {
 export type RawJsonKooptianUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<RawJsonKooptianSetInput>
+  /** filter the rows which have to be updated */
   readonly where: RawJsonKooptianBoolExp
 }
 
@@ -18629,6 +19360,7 @@ export type RawJsonUpdates = {
   readonly _prepend?: InputMaybe<RawJsonPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<RawJsonSetInput>
+  /** filter the rows which have to be updated */
   readonly where: RawJsonBoolExp
 }
 
@@ -18735,6 +19467,33 @@ export type RealtyAggregate = {
   readonly nodes: ReadonlyArray<Realty>
 }
 
+export type RealtyAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<RealtyAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<RealtyAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<RealtyAggregateBoolExpCount>
+}
+
+export type RealtyAggregateBoolExpBoolAnd = {
+  readonly arguments: RealtySelectColumnRealtyAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RealtyBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type RealtyAggregateBoolExpBoolOr = {
+  readonly arguments: RealtySelectColumnRealtyAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RealtyBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type RealtyAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<RealtySelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RealtyBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "realty" */
 export type RealtyAggregateFields = {
   readonly __typename?: "realty_aggregate_fields"
@@ -18811,9 +19570,11 @@ export type RealtyBoolExp = {
   readonly _not?: InputMaybe<RealtyBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<RealtyBoolExp>>
   readonly activities?: InputMaybe<ActivityBoolExp>
+  readonly activities_aggregate?: InputMaybe<ActivityAggregateBoolExp>
   readonly address?: InputMaybe<JsonbComparisonExp>
   readonly archived?: InputMaybe<BooleanComparisonExp>
   readonly bookings?: InputMaybe<BookingBoolExp>
+  readonly bookings_aggregate?: InputMaybe<BookingAggregateBoolExp>
   readonly cleaningFeeCents?: InputMaybe<IntComparisonExp>
   readonly client_id?: InputMaybe<UuidComparisonExp>
   readonly client_revision?: InputMaybe<IntComparisonExp>
@@ -18828,6 +19589,7 @@ export type RealtyBoolExp = {
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
   readonly realty_revisions?: InputMaybe<RealtyRevisionBoolExp>
+  readonly realty_revisions_aggregate?: InputMaybe<RealtyRevisionAggregateBoolExp>
   readonly time_zone_id?: InputMaybe<StringComparisonExp>
 }
 
@@ -19074,6 +19836,33 @@ export type RealtyRevisionAggregate = {
   readonly nodes: ReadonlyArray<RealtyRevision>
 }
 
+export type RealtyRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<RealtyRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<RealtyRevisionAggregateBoolExpBoolOr>
+  readonly count?: InputMaybe<RealtyRevisionAggregateBoolExpCount>
+}
+
+export type RealtyRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: RealtyRevisionSelectColumnRealtyRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RealtyRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type RealtyRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: RealtyRevisionSelectColumnRealtyRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RealtyRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type RealtyRevisionAggregateBoolExpCount = {
+  readonly arguments?: InputMaybe<ReadonlyArray<RealtyRevisionSelectColumn>>
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<RealtyRevisionBoolExp>
+  readonly predicate: IntComparisonExp
+}
+
 /** aggregate fields of "realty_revision" */
 export type RealtyRevisionAggregateFields = {
   readonly __typename?: "realty_revision_aggregate_fields"
@@ -19150,6 +19939,7 @@ export type RealtyRevisionBoolExp = {
   readonly address?: InputMaybe<JsonbComparisonExp>
   readonly archived?: InputMaybe<BooleanComparisonExp>
   readonly bookings?: InputMaybe<BookingBoolExp>
+  readonly bookings_aggregate?: InputMaybe<BookingAggregateBoolExp>
   readonly cleaningFeeCents?: InputMaybe<IntComparisonExp>
   readonly client?: InputMaybe<ClientRevisionBoolExp>
   readonly client_id?: InputMaybe<UuidComparisonExp>
@@ -19387,6 +20177,22 @@ export enum RealtyRevisionSelectColumn {
   TimeZoneId = "time_zone_id",
 }
 
+/** select "realty_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "realty_revision" */
+export enum RealtyRevisionSelectColumnRealtyRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  DisabledByVendor = "disabled_by_vendor",
+}
+
+/** select "realty_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "realty_revision" */
+export enum RealtyRevisionSelectColumnRealtyRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  DisabledByVendor = "disabled_by_vendor",
+}
+
 /** input type for updating data in table "realty_revision" */
 export type RealtyRevisionSetInput = {
   readonly address?: InputMaybe<Scalars["jsonb"]>
@@ -19562,6 +20368,7 @@ export type RealtyRevisionUpdates = {
   readonly _prepend?: InputMaybe<RealtyRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<RealtyRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: RealtyRevisionBoolExp
 }
 
@@ -19652,6 +20459,22 @@ export enum RealtySelectColumn {
   Name = "name",
   /** column name */
   TimeZoneId = "time_zone_id",
+}
+
+/** select "realty_aggregate_bool_exp_bool_and_arguments_columns" columns of table "realty" */
+export enum RealtySelectColumnRealtyAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  DisabledByVendor = "disabled_by_vendor",
+}
+
+/** select "realty_aggregate_bool_exp_bool_or_arguments_columns" columns of table "realty" */
+export enum RealtySelectColumnRealtyAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+  /** column name */
+  DisabledByVendor = "disabled_by_vendor",
 }
 
 /** input type for updating data in table "realty" */
@@ -19833,6 +20656,7 @@ export type RealtyUpdates = {
   readonly _prepend?: InputMaybe<RealtyPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<RealtySetInput>
+  /** filter the rows which have to be updated */
   readonly where: RealtyBoolExp
 }
 
@@ -20054,6 +20878,7 @@ export enum ReqRepHistoryUpdateColumn {
 export type ReqRepHistoryUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<ReqRepHistorySetInput>
+  /** filter the rows which have to be updated */
   readonly where: ReqRepHistoryBoolExp
 }
 
@@ -20229,6 +21054,7 @@ export enum StripeCheckoutSessionUpdateColumn {
 export type StripeCheckoutSessionUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<StripeCheckoutSessionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: StripeCheckoutSessionBoolExp
 }
 
@@ -20246,9 +21072,9 @@ export type SubscriptionRoot = {
   readonly activity_revision_aggregate: ActivityRevisionAggregate
   /** fetch data from the table: "activity_revision" using primary key columns */
   readonly activity_revision_by_pk?: Maybe<ActivityRevision>
-  /** fetch data from the table in a streaming manner : "activity_revision" */
+  /** fetch data from the table in a streaming manner: "activity_revision" */
   readonly activity_revision_stream: ReadonlyArray<ActivityRevision>
-  /** fetch data from the table in a streaming manner : "activity" */
+  /** fetch data from the table in a streaming manner: "activity" */
   readonly activity_stream: ReadonlyArray<Activity>
   /** fetch data from the table: "blob_upload_download_url" */
   readonly blob_upload_download_url: ReadonlyArray<BlobUploadDownloadUrl>
@@ -20256,7 +21082,7 @@ export type SubscriptionRoot = {
   readonly blob_upload_download_url_aggregate: BlobUploadDownloadUrlAggregate
   /** fetch data from the table: "blob_upload_download_url" using primary key columns */
   readonly blob_upload_download_url_by_pk?: Maybe<BlobUploadDownloadUrl>
-  /** fetch data from the table in a streaming manner : "blob_upload_download_url" */
+  /** fetch data from the table in a streaming manner: "blob_upload_download_url" */
   readonly blob_upload_download_url_stream: ReadonlyArray<BlobUploadDownloadUrl>
   /** fetch data from the table: "booking" */
   readonly booking: ReadonlyArray<Booking>
@@ -20270,9 +21096,9 @@ export type SubscriptionRoot = {
   readonly booking_revision_aggregate: BookingRevisionAggregate
   /** fetch data from the table: "booking_revision" using primary key columns */
   readonly booking_revision_by_pk?: Maybe<BookingRevision>
-  /** fetch data from the table in a streaming manner : "booking_revision" */
+  /** fetch data from the table in a streaming manner: "booking_revision" */
   readonly booking_revision_stream: ReadonlyArray<BookingRevision>
-  /** fetch data from the table in a streaming manner : "booking" */
+  /** fetch data from the table in a streaming manner: "booking" */
   readonly booking_stream: ReadonlyArray<Booking>
   /** fetch data from the table: "booking_valuation" */
   readonly booking_valuation: ReadonlyArray<BookingValuation>
@@ -20286,9 +21112,9 @@ export type SubscriptionRoot = {
   readonly booking_valuation_revision_aggregate: BookingValuationRevisionAggregate
   /** fetch data from the table: "booking_valuation_revision" using primary key columns */
   readonly booking_valuation_revision_by_pk?: Maybe<BookingValuationRevision>
-  /** fetch data from the table in a streaming manner : "booking_valuation_revision" */
+  /** fetch data from the table in a streaming manner: "booking_valuation_revision" */
   readonly booking_valuation_revision_stream: ReadonlyArray<BookingValuationRevision>
-  /** fetch data from the table in a streaming manner : "booking_valuation" */
+  /** fetch data from the table in a streaming manner: "booking_valuation" */
   readonly booking_valuation_stream: ReadonlyArray<BookingValuation>
   /** fetch data from the table: "client" */
   readonly client: ReadonlyArray<Client>
@@ -20302,9 +21128,9 @@ export type SubscriptionRoot = {
   readonly client_revision_aggregate: ClientRevisionAggregate
   /** fetch data from the table: "client_revision" using primary key columns */
   readonly client_revision_by_pk?: Maybe<ClientRevision>
-  /** fetch data from the table in a streaming manner : "client_revision" */
+  /** fetch data from the table in a streaming manner: "client_revision" */
   readonly client_revision_stream: ReadonlyArray<ClientRevision>
-  /** fetch data from the table in a streaming manner : "client" */
+  /** fetch data from the table in a streaming manner: "client" */
   readonly client_stream: ReadonlyArray<Client>
   /** fetch data from the table: "event" */
   readonly event: ReadonlyArray<Event>
@@ -20312,7 +21138,7 @@ export type SubscriptionRoot = {
   readonly event_aggregate: EventAggregate
   /** fetch data from the table: "event" using primary key columns */
   readonly event_by_pk?: Maybe<Event>
-  /** fetch data from the table in a streaming manner : "event" */
+  /** fetch data from the table in a streaming manner: "event" */
   readonly event_stream: ReadonlyArray<Event>
   /** fetch data from the table: "hostfully_booking_lead" */
   readonly hostfully_booking_lead: ReadonlyArray<HostfullyBookingLead>
@@ -20326,9 +21152,9 @@ export type SubscriptionRoot = {
   readonly hostfully_booking_lead_revision_aggregate: HostfullyBookingLeadRevisionAggregate
   /** fetch data from the table: "hostfully_booking_lead_revision" using primary key columns */
   readonly hostfully_booking_lead_revision_by_pk?: Maybe<HostfullyBookingLeadRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_booking_lead_revision" */
+  /** fetch data from the table in a streaming manner: "hostfully_booking_lead_revision" */
   readonly hostfully_booking_lead_revision_stream: ReadonlyArray<HostfullyBookingLeadRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_booking_lead" */
+  /** fetch data from the table in a streaming manner: "hostfully_booking_lead" */
   readonly hostfully_booking_lead_stream: ReadonlyArray<HostfullyBookingLead>
   /** fetch data from the table: "hostfully_booking_order" */
   readonly hostfully_booking_order: ReadonlyArray<HostfullyBookingOrder>
@@ -20342,9 +21168,9 @@ export type SubscriptionRoot = {
   readonly hostfully_booking_order_revision_aggregate: HostfullyBookingOrderRevisionAggregate
   /** fetch data from the table: "hostfully_booking_order_revision" using primary key columns */
   readonly hostfully_booking_order_revision_by_pk?: Maybe<HostfullyBookingOrderRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_booking_order_revision" */
+  /** fetch data from the table in a streaming manner: "hostfully_booking_order_revision" */
   readonly hostfully_booking_order_revision_stream: ReadonlyArray<HostfullyBookingOrderRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_booking_order" */
+  /** fetch data from the table in a streaming manner: "hostfully_booking_order" */
   readonly hostfully_booking_order_stream: ReadonlyArray<HostfullyBookingOrder>
   /** fetch data from the table: "hostfully_client" */
   readonly hostfully_client: ReadonlyArray<HostfullyClient>
@@ -20358,9 +21184,9 @@ export type SubscriptionRoot = {
   readonly hostfully_client_revision_aggregate: HostfullyClientRevisionAggregate
   /** fetch data from the table: "hostfully_client_revision" using primary key columns */
   readonly hostfully_client_revision_by_pk?: Maybe<HostfullyClientRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_client_revision" */
+  /** fetch data from the table in a streaming manner: "hostfully_client_revision" */
   readonly hostfully_client_revision_stream: ReadonlyArray<HostfullyClientRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_client" */
+  /** fetch data from the table in a streaming manner: "hostfully_client" */
   readonly hostfully_client_stream: ReadonlyArray<HostfullyClient>
   /** fetch data from the table: "hostfully_realty" */
   readonly hostfully_realty: ReadonlyArray<HostfullyRealty>
@@ -20374,9 +21200,9 @@ export type SubscriptionRoot = {
   readonly hostfully_realty_revision_aggregate: HostfullyRealtyRevisionAggregate
   /** fetch data from the table: "hostfully_realty_revision" using primary key columns */
   readonly hostfully_realty_revision_by_pk?: Maybe<HostfullyRealtyRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_realty_revision" */
+  /** fetch data from the table in a streaming manner: "hostfully_realty_revision" */
   readonly hostfully_realty_revision_stream: ReadonlyArray<HostfullyRealtyRevision>
-  /** fetch data from the table in a streaming manner : "hostfully_realty" */
+  /** fetch data from the table in a streaming manner: "hostfully_realty" */
   readonly hostfully_realty_stream: ReadonlyArray<HostfullyRealty>
   /** fetch data from the table: "import_refresh_history" */
   readonly import_refresh_history: ReadonlyArray<ImportRefreshHistory>
@@ -20384,7 +21210,7 @@ export type SubscriptionRoot = {
   readonly import_refresh_history_aggregate: ImportRefreshHistoryAggregate
   /** fetch data from the table: "import_refresh_history" using primary key columns */
   readonly import_refresh_history_by_pk?: Maybe<ImportRefreshHistory>
-  /** fetch data from the table in a streaming manner : "import_refresh_history" */
+  /** fetch data from the table in a streaming manner: "import_refresh_history" */
   readonly import_refresh_history_stream: ReadonlyArray<ImportRefreshHistory>
   /** fetch data from the table: "import_refresh_request" */
   readonly import_refresh_request: ReadonlyArray<ImportRefreshRequest>
@@ -20392,7 +21218,7 @@ export type SubscriptionRoot = {
   readonly import_refresh_request_aggregate: ImportRefreshRequestAggregate
   /** fetch data from the table: "import_refresh_request" using primary key columns */
   readonly import_refresh_request_by_pk?: Maybe<ImportRefreshRequest>
-  /** fetch data from the table in a streaming manner : "import_refresh_request" */
+  /** fetch data from the table in a streaming manner: "import_refresh_request" */
   readonly import_refresh_request_stream: ReadonlyArray<ImportRefreshRequest>
   /** fetch data from the table: "import_request" */
   readonly import_request: ReadonlyArray<ImportRequest>
@@ -20400,7 +21226,7 @@ export type SubscriptionRoot = {
   readonly import_request_aggregate: ImportRequestAggregate
   /** fetch data from the table: "import_request" using primary key columns */
   readonly import_request_by_pk?: Maybe<ImportRequest>
-  /** fetch data from the table in a streaming manner : "import_request" */
+  /** fetch data from the table in a streaming manner: "import_request" */
   readonly import_request_stream: ReadonlyArray<ImportRequest>
   /** fetch data from the table: "invoice" */
   readonly invoice: ReadonlyArray<Invoice>
@@ -20416,9 +21242,9 @@ export type SubscriptionRoot = {
   readonly invoice_activity_revision_aggregate: InvoiceActivityRevisionAggregate
   /** fetch data from the table: "invoice_activity_revision" using primary key columns */
   readonly invoice_activity_revision_by_pk?: Maybe<InvoiceActivityRevision>
-  /** fetch data from the table in a streaming manner : "invoice_activity_revision" */
+  /** fetch data from the table in a streaming manner: "invoice_activity_revision" */
   readonly invoice_activity_revision_stream: ReadonlyArray<InvoiceActivityRevision>
-  /** fetch data from the table in a streaming manner : "invoice_activity" */
+  /** fetch data from the table in a streaming manner: "invoice_activity" */
   readonly invoice_activity_stream: ReadonlyArray<InvoiceActivity>
   /** fetch aggregated fields from the table: "invoice" */
   readonly invoice_aggregate: InvoiceAggregate
@@ -20434,9 +21260,9 @@ export type SubscriptionRoot = {
   readonly invoice_booking_revision_aggregate: InvoiceBookingRevisionAggregate
   /** fetch data from the table: "invoice_booking_revision" using primary key columns */
   readonly invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
-  /** fetch data from the table in a streaming manner : "invoice_booking_revision" */
+  /** fetch data from the table in a streaming manner: "invoice_booking_revision" */
   readonly invoice_booking_revision_stream: ReadonlyArray<InvoiceBookingRevision>
-  /** fetch data from the table in a streaming manner : "invoice_booking" */
+  /** fetch data from the table in a streaming manner: "invoice_booking" */
   readonly invoice_booking_stream: ReadonlyArray<InvoiceBooking>
   /** fetch data from the table: "invoice" using primary key columns */
   readonly invoice_by_pk?: Maybe<Invoice>
@@ -20446,7 +21272,7 @@ export type SubscriptionRoot = {
   readonly invoice_email_aggregate: InvoiceEmailAggregate
   /** fetch data from the table: "invoice_email" using primary key columns */
   readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
-  /** fetch data from the table in a streaming manner : "invoice_email" */
+  /** fetch data from the table in a streaming manner: "invoice_email" */
   readonly invoice_email_stream: ReadonlyArray<InvoiceEmail>
   /** fetch data from the table: "invoice_no_revision" */
   readonly invoice_no_revision: ReadonlyArray<InvoiceNoRevision>
@@ -20454,7 +21280,7 @@ export type SubscriptionRoot = {
   readonly invoice_no_revision_aggregate: InvoiceNoRevisionAggregate
   /** fetch data from the table: "invoice_no_revision" using primary key columns */
   readonly invoice_no_revision_by_pk?: Maybe<InvoiceNoRevision>
-  /** fetch data from the table in a streaming manner : "invoice_no_revision" */
+  /** fetch data from the table in a streaming manner: "invoice_no_revision" */
   readonly invoice_no_revision_stream: ReadonlyArray<InvoiceNoRevision>
   /** fetch data from the table: "invoice_revision" */
   readonly invoice_revision: ReadonlyArray<InvoiceRevision>
@@ -20462,9 +21288,9 @@ export type SubscriptionRoot = {
   readonly invoice_revision_aggregate: InvoiceRevisionAggregate
   /** fetch data from the table: "invoice_revision" using primary key columns */
   readonly invoice_revision_by_pk?: Maybe<InvoiceRevision>
-  /** fetch data from the table in a streaming manner : "invoice_revision" */
+  /** fetch data from the table in a streaming manner: "invoice_revision" */
   readonly invoice_revision_stream: ReadonlyArray<InvoiceRevision>
-  /** fetch data from the table in a streaming manner : "invoice" */
+  /** fetch data from the table in a streaming manner: "invoice" */
   readonly invoice_stream: ReadonlyArray<Invoice>
   /** fetch data from the table: "invoice_valuation" */
   readonly invoice_valuation: ReadonlyArray<InvoiceValuation>
@@ -20478,9 +21304,9 @@ export type SubscriptionRoot = {
   readonly invoice_valuation_revision_aggregate: InvoiceValuationRevisionAggregate
   /** fetch data from the table: "invoice_valuation_revision" using primary key columns */
   readonly invoice_valuation_revision_by_pk?: Maybe<InvoiceValuationRevision>
-  /** fetch data from the table in a streaming manner : "invoice_valuation_revision" */
+  /** fetch data from the table in a streaming manner: "invoice_valuation_revision" */
   readonly invoice_valuation_revision_stream: ReadonlyArray<InvoiceValuationRevision>
-  /** fetch data from the table in a streaming manner : "invoice_valuation" */
+  /** fetch data from the table in a streaming manner: "invoice_valuation" */
   readonly invoice_valuation_stream: ReadonlyArray<InvoiceValuation>
   /** fetch data from the table: "kooptian" */
   readonly kooptian: ReadonlyArray<Kooptian>
@@ -20494,9 +21320,9 @@ export type SubscriptionRoot = {
   readonly kooptian_revision_aggregate: KooptianRevisionAggregate
   /** fetch data from the table: "kooptian_revision" using primary key columns */
   readonly kooptian_revision_by_pk?: Maybe<KooptianRevision>
-  /** fetch data from the table in a streaming manner : "kooptian_revision" */
+  /** fetch data from the table in a streaming manner: "kooptian_revision" */
   readonly kooptian_revision_stream: ReadonlyArray<KooptianRevision>
-  /** fetch data from the table in a streaming manner : "kooptian" */
+  /** fetch data from the table in a streaming manner: "kooptian" */
   readonly kooptian_stream: ReadonlyArray<Kooptian>
   /** fetch data from the table: "kooptian_subscription" */
   readonly kooptian_subscription: ReadonlyArray<KooptianSubscription>
@@ -20510,9 +21336,9 @@ export type SubscriptionRoot = {
   readonly kooptian_subscription_revision_aggregate: KooptianSubscriptionRevisionAggregate
   /** fetch data from the table: "kooptian_subscription_revision" using primary key columns */
   readonly kooptian_subscription_revision_by_pk?: Maybe<KooptianSubscriptionRevision>
-  /** fetch data from the table in a streaming manner : "kooptian_subscription_revision" */
+  /** fetch data from the table in a streaming manner: "kooptian_subscription_revision" */
   readonly kooptian_subscription_revision_stream: ReadonlyArray<KooptianSubscriptionRevision>
-  /** fetch data from the table in a streaming manner : "kooptian_subscription" */
+  /** fetch data from the table in a streaming manner: "kooptian_subscription" */
   readonly kooptian_subscription_stream: ReadonlyArray<KooptianSubscription>
   /** fetch data from the table: "kubscription_tier" */
   readonly kubscription_tier: ReadonlyArray<KubscriptionTier>
@@ -20520,7 +21346,7 @@ export type SubscriptionRoot = {
   readonly kubscription_tier_aggregate: KubscriptionTierAggregate
   /** fetch data from the table: "kubscription_tier" using primary key columns */
   readonly kubscription_tier_by_pk?: Maybe<KubscriptionTier>
-  /** fetch data from the table in a streaming manner : "kubscription_tier" */
+  /** fetch data from the table in a streaming manner: "kubscription_tier" */
   readonly kubscription_tier_stream: ReadonlyArray<KubscriptionTier>
   /** fetch data from the table: "one_time_migration" */
   readonly one_time_migration: ReadonlyArray<OneTimeMigration>
@@ -20528,7 +21354,7 @@ export type SubscriptionRoot = {
   readonly one_time_migration_aggregate: OneTimeMigrationAggregate
   /** fetch data from the table: "one_time_migration" using primary key columns */
   readonly one_time_migration_by_pk?: Maybe<OneTimeMigration>
-  /** fetch data from the table in a streaming manner : "one_time_migration" */
+  /** fetch data from the table in a streaming manner: "one_time_migration" */
   readonly one_time_migration_stream: ReadonlyArray<OneTimeMigration>
   /** fetch data from the table: "raw_json" */
   readonly raw_json: ReadonlyArray<RawJson>
@@ -20542,9 +21368,9 @@ export type SubscriptionRoot = {
   readonly raw_json_kooptian_aggregate: RawJsonKooptianAggregate
   /** fetch data from the table: "raw_json_kooptian" using primary key columns */
   readonly raw_json_kooptian_by_pk?: Maybe<RawJsonKooptian>
-  /** fetch data from the table in a streaming manner : "raw_json_kooptian" */
+  /** fetch data from the table in a streaming manner: "raw_json_kooptian" */
   readonly raw_json_kooptian_stream: ReadonlyArray<RawJsonKooptian>
-  /** fetch data from the table in a streaming manner : "raw_json" */
+  /** fetch data from the table in a streaming manner: "raw_json" */
   readonly raw_json_stream: ReadonlyArray<RawJson>
   /** fetch data from the table: "realty" */
   readonly realty: ReadonlyArray<Realty>
@@ -20558,9 +21384,9 @@ export type SubscriptionRoot = {
   readonly realty_revision_aggregate: RealtyRevisionAggregate
   /** fetch data from the table: "realty_revision" using primary key columns */
   readonly realty_revision_by_pk?: Maybe<RealtyRevision>
-  /** fetch data from the table in a streaming manner : "realty_revision" */
+  /** fetch data from the table in a streaming manner: "realty_revision" */
   readonly realty_revision_stream: ReadonlyArray<RealtyRevision>
-  /** fetch data from the table in a streaming manner : "realty" */
+  /** fetch data from the table in a streaming manner: "realty" */
   readonly realty_stream: ReadonlyArray<Realty>
   /** fetch data from the table: "req_rep_history" */
   readonly req_rep_history: ReadonlyArray<ReqRepHistory>
@@ -20568,7 +21394,7 @@ export type SubscriptionRoot = {
   readonly req_rep_history_aggregate: ReqRepHistoryAggregate
   /** fetch data from the table: "req_rep_history" using primary key columns */
   readonly req_rep_history_by_pk?: Maybe<ReqRepHistory>
-  /** fetch data from the table in a streaming manner : "req_rep_history" */
+  /** fetch data from the table in a streaming manner: "req_rep_history" */
   readonly req_rep_history_stream: ReadonlyArray<ReqRepHistory>
   /** fetch data from the table: "stripe_checkout_session" */
   readonly stripe_checkout_session: ReadonlyArray<StripeCheckoutSession>
@@ -20576,7 +21402,7 @@ export type SubscriptionRoot = {
   readonly stripe_checkout_session_aggregate: StripeCheckoutSessionAggregate
   /** fetch data from the table: "stripe_checkout_session" using primary key columns */
   readonly stripe_checkout_session_by_pk?: Maybe<StripeCheckoutSession>
-  /** fetch data from the table in a streaming manner : "stripe_checkout_session" */
+  /** fetch data from the table in a streaming manner: "stripe_checkout_session" */
   readonly stripe_checkout_session_stream: ReadonlyArray<StripeCheckoutSession>
   /** fetch data from the table: "time_zone" */
   readonly time_zone: ReadonlyArray<TimeZone>
@@ -20584,7 +21410,7 @@ export type SubscriptionRoot = {
   readonly time_zone_aggregate: TimeZoneAggregate
   /** fetch data from the table: "time_zone" using primary key columns */
   readonly time_zone_by_pk?: Maybe<TimeZone>
-  /** fetch data from the table in a streaming manner : "time_zone" */
+  /** fetch data from the table in a streaming manner: "time_zone" */
   readonly time_zone_stream: ReadonlyArray<TimeZone>
   /** fetch data from the table: "vendor_import_state" */
   readonly vendor_import_state: ReadonlyArray<VendorImportState>
@@ -20594,11 +21420,11 @@ export type SubscriptionRoot = {
   readonly vendor_import_state_blob_revision: ReadonlyArray<VendorImportStateBlobRevision>
   /** fetch aggregated fields from the table: "vendor_import_state_blob_revision" */
   readonly vendor_import_state_blob_revision_aggregate: VendorImportStateBlobRevisionAggregate
-  /** fetch data from the table in a streaming manner : "vendor_import_state_blob_revision" */
+  /** fetch data from the table in a streaming manner: "vendor_import_state_blob_revision" */
   readonly vendor_import_state_blob_revision_stream: ReadonlyArray<VendorImportStateBlobRevision>
   /** fetch data from the table: "vendor_import_state" using primary key columns */
   readonly vendor_import_state_by_pk?: Maybe<VendorImportState>
-  /** fetch data from the table in a streaming manner : "vendor_import_state" */
+  /** fetch data from the table in a streaming manner: "vendor_import_state" */
   readonly vendor_import_state_stream: ReadonlyArray<VendorImportState>
   /** fetch data from the table: "webhook_stripe" */
   readonly webhook_stripe: ReadonlyArray<WebhookStripe>
@@ -20612,9 +21438,9 @@ export type SubscriptionRoot = {
   readonly webhook_stripe_customer_aggregate: WebhookStripeCustomerAggregate
   /** fetch data from the table: "webhook_stripe_customer" using primary key columns */
   readonly webhook_stripe_customer_by_pk?: Maybe<WebhookStripeCustomer>
-  /** fetch data from the table in a streaming manner : "webhook_stripe_customer" */
+  /** fetch data from the table in a streaming manner: "webhook_stripe_customer" */
   readonly webhook_stripe_customer_stream: ReadonlyArray<WebhookStripeCustomer>
-  /** fetch data from the table in a streaming manner : "webhook_stripe" */
+  /** fetch data from the table in a streaming manner: "webhook_stripe" */
   readonly webhook_stripe_stream: ReadonlyArray<WebhookStripe>
 }
 
@@ -22077,6 +22903,7 @@ export type TimeZoneUpdates = {
   readonly _inc?: InputMaybe<TimeZoneIncInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<TimeZoneSetInput>
+  /** filter the rows which have to be updated */
   readonly where: TimeZoneBoolExp
 }
 
@@ -22424,6 +23251,7 @@ export type VendorImportStateBlobRevisionUpdates = {
   readonly _prepend?: InputMaybe<VendorImportStateBlobRevisionPrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<VendorImportStateBlobRevisionSetInput>
+  /** filter the rows which have to be updated */
   readonly where: VendorImportStateBlobRevisionBoolExp
 }
 
@@ -22453,6 +23281,7 @@ export type VendorImportStateBoolExp = {
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly ever_succeeded?: InputMaybe<BooleanComparisonExp>
   readonly import_requests?: InputMaybe<ImportRequestBoolExp>
+  readonly import_requests_aggregate?: InputMaybe<ImportRequestAggregateBoolExp>
   readonly most_recent_attempt_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly most_recent_succeeded?: InputMaybe<BooleanComparisonExp>
   readonly most_recent_terminated?: InputMaybe<BooleanComparisonExp>
@@ -22687,6 +23516,7 @@ export type VendorImportStateUpdates = {
   readonly _prepend?: InputMaybe<VendorImportStatePrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<VendorImportStateSetInput>
+  /** filter the rows which have to be updated */
   readonly where: VendorImportStateBoolExp
 }
 
@@ -22915,6 +23745,7 @@ export enum WebhookStripeCustomerUpdateColumn {
 export type WebhookStripeCustomerUpdates = {
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<WebhookStripeCustomerSetInput>
+  /** filter the rows which have to be updated */
   readonly where: WebhookStripeCustomerBoolExp
 }
 
@@ -23165,6 +23996,7 @@ export type WebhookStripeUpdates = {
   readonly _prepend?: InputMaybe<WebhookStripePrependInput>
   /** sets the columns of the filtered rows to the given values */
   readonly _set?: InputMaybe<WebhookStripeSetInput>
+  /** filter the rows which have to be updated */
   readonly where: WebhookStripeBoolExp
 }
 
@@ -23678,6 +24510,7 @@ export type StreamImportStateSummarySubscription = {
       readonly most_recent_terminated: boolean
       readonly most_recent_succeeded: boolean
       readonly most_recent_summary?: any | null
+      readonly past_failures: any
     }>
     readonly booking_valuations: ReadonlyArray<{
       readonly __typename?: "booking_valuation"
@@ -23897,10 +24730,6 @@ export type InitInvoicesQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
-    readonly invoice_no_revision?: {
-      readonly __typename?: "invoice_no_revision"
-      readonly when_last_viewed: any
-    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -23970,10 +24799,6 @@ export type StreamInvoicesSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
-    readonly invoice_no_revision?: {
-      readonly __typename?: "invoice_no_revision"
-      readonly when_last_viewed: any
-    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24042,10 +24867,6 @@ export type InitInvoicesHeavyQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
-    readonly invoice_no_revision?: {
-      readonly __typename?: "invoice_no_revision"
-      readonly when_last_viewed: any
-    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24189,10 +25010,6 @@ export type StreamInvoicesHeavySubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
-    readonly invoice_no_revision?: {
-      readonly __typename?: "invoice_no_revision"
-      readonly when_last_viewed: any
-    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24337,10 +25154,6 @@ export type GetInvoiceQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
-    readonly invoice_no_revision?: {
-      readonly __typename?: "invoice_no_revision"
-      readonly when_last_viewed: any
-    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -24485,10 +25298,6 @@ export type StreamInvoiceSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
-    readonly invoice_no_revision?: {
-      readonly __typename?: "invoice_no_revision"
-      readonly when_last_viewed: any
-    } | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -26623,6 +27432,7 @@ export const StreamImportStateSummaryDocument = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
+        past_failures
       }
       booking_valuations {
         is_default
@@ -27254,9 +28064,6 @@ export const InitInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27359,9 +28166,6 @@ export const StreamInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27452,9 +28256,6 @@ export const InitInvoicesHeavyDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27622,9 +28423,6 @@ export const StreamInvoicesHeavyDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27787,9 +28585,6 @@ export const GetInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -27951,9 +28746,6 @@ export const StreamInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
-      invoice_no_revision {
-        when_last_viewed
-      }
       invoice_revisions_aggregate {
         aggregate {
           max {

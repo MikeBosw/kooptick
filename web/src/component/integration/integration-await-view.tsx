@@ -125,9 +125,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     console.log("failed to create disbursement valuation:", chargebackError)
   }
   const unstarted = !loading && !data?.import && !beganImport
-  const terminated = !!data?.import && !!data?.import.state.most_recent_terminated
+  const terminated = !!data?.import?.state.most_recent_terminated
   const apiKeyDenied = terminated && !data?.import?.state.most_recent_summary?.gotAgency
-  const failed = apiKeyDenied
+  const failed = apiKeyDenied || !data?.import?.state.most_recent_succeeded
   const success =
     data?.import?.state.ever_succeeded &&
     !!defaultValuationBooking &&
@@ -213,7 +213,16 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
         status = "Preparing to create bookings"
       }
     } else {
-      status = "Beginning import..."
+      if (failed) {
+        const failures = data?.import?.state.past_failures?.failures
+        if (failures?.length) {
+          status = `${failures[failures.length - 1]}`
+        } else {
+          status = "Import failed."
+        }
+      } else {
+        status = "Beginning import..."
+      }
       phase = 1
     }
   }
@@ -241,9 +250,11 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               {failed ? status : "This can take several minutes if you have many properties."}
             </Typography>
             <p />
-            <Typography>
-              Fear not: if you close this tab, the import will still progress.
-            </Typography>
+            <Collapse in={!failed}>
+              <Typography>
+                Fear not: if you close this tab, the import will still progress.
+              </Typography>
+            </Collapse>
             <p />
             <Collapse in={!failed && phase >= 0}>
               <Typography variant={"h6"}>Current Status</Typography>

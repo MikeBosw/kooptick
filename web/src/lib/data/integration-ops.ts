@@ -81,6 +81,7 @@ const STREAM_IMPORT_STATE_SUMMARY = gql`
         most_recent_terminated
         most_recent_succeeded
         most_recent_summary
+        past_failures
       }
       booking_valuations {
         is_default
@@ -192,7 +193,12 @@ export type SummarizedImportOrNot = {
   import?: {
     state: Pick<
       ImportRequest,
-      "created_ts" | "id" | "ever_succeeded" | "most_recent_terminated" | "most_recent_succeeded"
+      | "created_ts"
+      | "id"
+      | "ever_succeeded"
+      | "most_recent_terminated"
+      | "most_recent_succeeded"
+      | "past_failures"
     > & {
       most_recent_summary?: ImportSummary
     }
