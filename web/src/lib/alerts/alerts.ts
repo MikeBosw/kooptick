@@ -61,6 +61,9 @@ export class Alerter {
     severity: Severity,
     errorDetails?: unknown | undefined
   ) {
+    if (severity === "error") {
+      console.error(key, { message, errorDetails })
+    }
     if (this.adminAlertById.has(key)) {
       return
     }

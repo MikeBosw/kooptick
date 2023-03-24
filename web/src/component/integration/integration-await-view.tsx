@@ -127,7 +127,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const unstarted = !loading && !data?.import && !beganImport
   const terminated = !!data?.import?.state.most_recent_terminated
   const apiKeyDenied = terminated && !data?.import?.state.most_recent_summary?.gotAgency
-  const failed = apiKeyDenied || !data?.import?.state.most_recent_succeeded
+  const failed = apiKeyDenied || (terminated && !data?.import?.state.most_recent_succeeded)
   const success =
     data?.import?.state.ever_succeeded &&
     !!defaultValuationBooking &&

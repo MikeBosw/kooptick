@@ -8,6 +8,7 @@ import { useAuth } from "../auth/auth-context"
 import { Alert } from "../alerts/alerts"
 import { KtgClient } from "../ktg/ktg"
 import Kooptian from "../../entity/kooptian"
+import { toJsonizableError } from "../error/error"
 
 export const INSERT_KOOPTIAN_ALERT = gql`
   mutation InsertKooptianAlert($alert: event_insert_input!) {
@@ -48,7 +49,8 @@ export const useSendToAdmin = (
   kooptian: Kooptian,
   ktg: KtgClient
 ): ((alert: Alert, errorDetails?: unknown) => Promise<void>) => {
-  return async (alert: Alert, error?: unknown): Promise<void> => {
+  return async (alert: Alert, errorMaybe?: unknown): Promise<void> => {
+    const error = errorMaybe && toJsonizableError(errorMaybe)
     let detail
     if (alert.topic && !alert.message && !error) {
       detail = ""

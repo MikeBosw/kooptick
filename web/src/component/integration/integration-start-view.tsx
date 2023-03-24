@@ -25,6 +25,7 @@ import Announce from "../announce/announce"
 import Gv from "../grid/gv"
 import makeStyles from "@mui/styles/makeStyles"
 import { Env } from "../../lib/env/env"
+import { toJsonizableError } from "../../lib/error/error"
 
 const useStyles = makeStyles((theme: Theme) => ({
   howDoILookUp: {
@@ -145,8 +146,8 @@ export const IntegrationStartView: React.FunctionComponent<{
         router.goToRoute("/onboard/await", "on-click")
       })
       .catch((e) => {
-        alerter.tellKooptian("Oh no! An error just occurred.\nPlease wait a minute and try again.")
-        alerter.alertAdmin("failure to request new import", JsonSafe.stringify(e), e)
+        alerter.tellKooptian("Sorry, an error just occurred.\nPlease wait a minute and try again.")
+        alerter.alertAdmin("failure to request new import", "", toJsonizableError(e))
       })
       .finally(() => {
         setRequestInFlight(false)

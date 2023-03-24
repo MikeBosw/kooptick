@@ -344,7 +344,7 @@ export const deleteImportRefreshRequest = (
   })
 }
 
-export const useDeleteImportRefreshRequest = (): ((refresh: Refresh) => Promise<void>) => {
+export const useDeleteImportRefreshRequest = (): ((refresh: { id: string }) => Promise<void>) => {
   const { kooptian } = useAuth()
   if (!kooptian) {
     return () => {
@@ -358,12 +358,6 @@ export const useDeleteImportRefreshRequest = (): ((refresh: Refresh) => Promise<
   return async ({ id }) => {
     const { errors } = await update({
       variables: { id },
-      optimisticResponse: {
-        __typename: "mutation_root",
-        delete_import_refresh_request: {
-          affected_rows: 1,
-        },
-      },
     })
     if (errors) {
       throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
