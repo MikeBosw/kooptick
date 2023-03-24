@@ -116,7 +116,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
           http.send(
               HttpRequest.newBuilder(url)
                   .timeout(Duration.ofMinutes(5))
-                  .header(HOSTFULLY_API_KEY_HTTP_HEADER, credentials.apiKey())
+                  .header(HOSTFULLY_API_KEY_HTTP_HEADER, credentials.partnerOrApiKey())
                   .GET()
                   .build(),
               HttpResponse.BodyHandlers.ofString());
@@ -138,7 +138,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     }
     logger.atInfo().log(
         "hostfully rate limit remaining for credentials with hash %s: %s",
-        credentials.apiKey().hashCode(),
+        credentials.partnerOrApiKey().hashCode(),
         response.headers().allValues(HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER));
     try {
       var remainingRequestsStr =

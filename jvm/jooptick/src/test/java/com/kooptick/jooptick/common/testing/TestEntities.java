@@ -183,7 +183,7 @@ public final class TestEntities {
           false);
 
   public static ImpState createInProgressImportState(UUID requestId) {
-    String key = HOSTFULLY_API_KEY.apiKey();
+    String key = HOSTFULLY_API_KEY.uuidOrApiKey();
     return createInProgressImportState(requestId, key);
   }
 

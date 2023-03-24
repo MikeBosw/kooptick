@@ -8,7 +8,7 @@ import java.util.UUID;
  * {@link #agencyUuid} is present, represents the API key of our Hostfully integration alongside the
  * UUID of the agency of a Hostfully user who has enabled integration with Kooptick.
  */
-public record HostfullyCredentials(String apiKey, Optional<UUID> agencyUuid) {
+public record HostfullyCredentials(String partnerOrApiKey, Optional<UUID> agencyUuid) {
   HostfullyCredentials(String apiKey) {
     this(apiKey, Optional.empty());
   }
@@ -17,8 +17,21 @@ public record HostfullyCredentials(String apiKey, Optional<UUID> agencyUuid) {
     return new HostfullyCredentials(apiKey);
   }
 
+  /**
+   * When a UUID is provided, the API key is just our (Kooptick's) Hostfully partner key. When a
+   * UUID is not provided, the API key is the Kooptian's own Hostfully API key. See the class
+   * comment, {@link HostfullyCredentials}, for more detail on this distinction.
+   */
+  public String uuidOrApiKey() {
+    return agencyUuid.map(UUID::toString).orElse(partnerOrApiKey);
+  }
+
   @Override
   public String toString() {
-    return "HostfullyCredentials[hash(apiKey)=%s]".formatted(apiKey.hashCode());
+    if (agencyUuid.isPresent()) {
+      return "HostfullyCredentials[%s, hash(partnerKey)=%s]"
+          .formatted(agencyUuid.get(), partnerOrApiKey.hashCode());
+    }
+    return "HostfullyCredentials[hash(apiKey)=%s]".formatted(partnerOrApiKey.hashCode());
   }
 }

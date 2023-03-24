@@ -60,7 +60,7 @@ class HostfullyBlobNormalizerTest {
                           """
 INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :kooptian_id::uuid)
 """)
-                      .bind("vendor_key", REQUEST_DETAILS.apiKey())
+                      .bind("vendor_key", REQUEST_DETAILS.uuidOrApiKey())
                       .bind("kooptian_id", SOMEBODY.id())
                       .executeAndReturnGeneratedKeys("id")
                       .mapTo(UUID.class)

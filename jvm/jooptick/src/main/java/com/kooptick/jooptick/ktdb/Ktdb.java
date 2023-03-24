@@ -526,7 +526,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         row.kooptian,
                         Vendor.HOSTFULLY,
-                        Optional.of(hostfullyCredentials.create(row.credentials().apiKey()))),
+                        Optional.of(hostfullyCredentials.create(row.credentials().uuidOrApiKey()))),
                     row.state.withRerunReadiness(),
                     row.succeededEver))
         .collect(toImmutableList());
@@ -581,7 +581,7 @@ WHERE when_acked IS NULL OR (
             new ImpSpecId(requestId),
             version,
             Vendor.HOSTFULLY,
-            credentials.apiKey(),
+            credentials.uuidOrApiKey(),
             status,
             history,
             lastImpSucceeded ? ImpSuccess.SUCCESS : ImpSuccess.NON_SUCCESS,
@@ -641,7 +641,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         row.kooptian,
                         Vendor.HOSTFULLY,
-                        Optional.of(hostfullyCredentials.create(row.credentials().apiKey()))),
+                        Optional.of(hostfullyCredentials.create(row.credentials().uuidOrApiKey()))),
                     row.state,
                     row.succeededEver))
         .collect(toImmutableList());
@@ -696,7 +696,7 @@ WHERE when_acked IS NULL OR (
                         row.created,
                         row.kooptian,
                         Vendor.HOSTFULLY,
-                        Optional.of(hostfullyCredentials.create(row.credentials().apiKey()))),
+                        Optional.of(hostfullyCredentials.create(row.credentials().uuidOrApiKey()))),
                     row.state,
                     row.succeededEver))
         .collect(toImmutableList());
@@ -1074,14 +1074,18 @@ SELECT vendor_key FROM import_request WHERE kooptian_id = :kooptian_id ORDER BY 
 DELETE FROM vendor_import_state_blob_revision WHERE vendor = :vendor AND vendor_key = :vendor_key
 """)
                         .bind("vendor", request.vendor())
-                        .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
+                        .bind(
+                            "vendor_key",
+                            request.credentialsHostfully().orElseThrow().uuidOrApiKey())
                         .execute();
                     ht.createUpdate(
                             """
 DELETE FROM vendor_import_state WHERE vendor = :vendor AND vendor_key = :vendor_key
 """)
                         .bind("vendor", request.vendor())
-                        .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
+                        .bind(
+                            "vendor_key",
+                            request.credentialsHostfully().orElseThrow().uuidOrApiKey())
                         .execute();
                     ht.createUpdate("DELETE FROM import_request WHERE id = :id")
                         .bind("id", request.id().value())
@@ -1099,7 +1103,7 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
 """)
                   .bind("id", request.id().value())
                   .bind("vendor", request.vendor().toString().toLowerCase())
-                  .bind("vendor_key", request.credentialsHostfully().orElseThrow().apiKey())
+                  .bind("vendor_key", request.credentialsHostfully().orElseThrow().uuidOrApiKey())
                   .bind("kooptian_id", request.kooptian().id())
                   .execute());
     }
@@ -1273,7 +1277,7 @@ WHERE id = :id
                                     .request()
                                     .credentialsHostfully()
                                     .orElseThrow()
-                                    .apiKey();
+                                    .uuidOrApiKey();
                             if (update.to().didSucceed()
                                 || update.to().rejectionRemark().isPresent()) {
                               ImpState oldState =
@@ -1428,7 +1432,7 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                               """
 SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_key=:vendor_key
 """)
-                          .bind("vendor_key", credentials.apiKey())
+                          .bind("vendor_key", credentials.uuidOrApiKey())
                           .map(
                               r ->
                                   new ImpSpec(
@@ -2306,7 +2310,7 @@ WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
                                     .bind("vendor", req.vendor().toString().toLowerCase())
                                     .bind(
                                         "vendor_key",
-                                        req.credentialsHostfully().orElseThrow().apiKey())
+                                        req.credentialsHostfully().orElseThrow().uuidOrApiKey())
                                     .bind("kooptian_id", req.kooptian().id())
                                     .bind(
                                         "requested_by_ignite",

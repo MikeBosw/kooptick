@@ -280,7 +280,7 @@ class JooptickImpExecutorTest {
                   task.request().id(),
                   s.version() + 1,
                   Vendor.HOSTFULLY,
-                  task.request().credentialsHostfully().orElseThrow().apiKey(),
+                  task.request().credentialsHostfully().orElseThrow().uuidOrApiKey(),
                   s.status(),
                   s.history(),
                   s.successness(),

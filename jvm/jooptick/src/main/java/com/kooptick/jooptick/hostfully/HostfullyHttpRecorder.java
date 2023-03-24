@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -62,7 +63,12 @@ final class HostfullyHttpRecorder {
             .get()
             .resolve(
                 Base64.getUrlEncoder()
-                    .encodeToString(credentials.apiKey().getBytes(Charsets.UTF_8)));
+                    .encodeToString(
+                        credentials
+                            .agencyUuid()
+                            .map(UUID::toString)
+                            .orElse(credentials.partnerOrApiKey())
+                            .getBytes(Charsets.UTF_8)));
     String name = Base64.getUrlEncoder().encodeToString(sha256(url));
     logger.atFine().log("%s => %s/%s.json", url, dirForApiKey.getFileName(), name);
     return Optional.of(dirForApiKey.resolve("%s.json".formatted(name)));
@@ -166,7 +172,7 @@ final class HostfullyHttpRecorder {
         Files.createFile(file);
       }
       var jsonWithUrl = new JsonObject();
-      jsonWithUrl.add(Keys.API_KEY, new JsonPrimitive(credentials.apiKey()));
+      jsonWithUrl.add(Keys.API_KEY, new JsonPrimitive(credentials.uuidOrApiKey()));
       jsonWithUrl.add(Keys.URI, new JsonPrimitive(url));
       jsonWithUrl.add(Keys.RESPONSE, content);
       jsonWithUrl.add(Keys.ELAPSED, new JsonPrimitive(elapsed.toMillis()));
