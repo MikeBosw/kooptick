@@ -321,16 +321,16 @@ public final class HostfullyImpStepper implements ImpStepper {
     if (properties.isEmpty()) {
       String error;
       try {
-        String agencyEmail =
+        String agency =
             init.impState()
                 .blobFromHostfully()
                 .get()
                 .agency()
                 .get()
                 .blob()
-                .get("agencyEmailAddress")
+                .get("name")
                 .getAsString();
-        error = "This agency, %s, has no properties associated with it.".formatted(agencyEmail);
+        error = "The agency %s has no properties.".formatted(agency);
       } catch (RuntimeException e) {
         error = "This agency has no properties associated with it.";
       }
