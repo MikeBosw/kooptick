@@ -319,7 +319,22 @@ public final class HostfullyImpStepper implements ImpStepper {
                     .flatMap(HostfullyImpBlob::agency)
                     .orElseThrow());
     if (properties.isEmpty()) {
-      throw new ReadableException("This account does not have any properties.", init.toString());
+      String error;
+      try {
+        String agencyEmail =
+            init.impState()
+                .blobFromHostfully()
+                .get()
+                .agency()
+                .get()
+                .blob()
+                .get("agencyEmailAddress")
+                .getAsString();
+        error = "This agency, %s, has no properties associated with it.".formatted(agencyEmail);
+      } catch (RuntimeException e) {
+        error = "This agency has no properties associated with it.";
+      }
+      throw new ReadableException(error, init.toString());
     }
     return t ->
         t.impState()
