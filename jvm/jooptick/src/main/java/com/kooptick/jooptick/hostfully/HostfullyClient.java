@@ -9,6 +9,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Streams;
 import com.google.common.flogger.FluentLogger;
+import com.google.gson.JsonElement;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.hostfully.HostfullyAgency;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
@@ -56,7 +57,11 @@ final class HostfullyClient {
 
     public HostfullyAgency getAgency() throws InterruptedException {
       String uri = credentials.agencyUuid().map(uuid -> "/agencies/" + uuid).orElse("/agencies");
-      var agencies = http.get(uri, credentials).getAsJsonArray();
+      JsonElement response = http.get(uri, credentials);
+      if (credentials.agencyUuid().isPresent()) {
+        return new HostfullyAgency(response.getAsJsonObject());
+      }
+      var agencies = response.getAsJsonArray();
       if (agencies.size() > 1) {
         throw new ReadableException(
             "This Hostfully account has more than one agency. Multi-agency accounts are not yet"

@@ -27,7 +27,10 @@ import org.eclipse.jetty.http.HttpStatus;
 @Singleton
 final class HostfullyHttpImpl implements HostfullyHttp {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private static final URI HOSTFULLY_URI = URI.create("https://api.hostfully.com/v2/");
+  private static final String REAL_DOMAIN = "api.hostfully.com";
+  private static final String TEST_DOMAIN = "sandbox-api.hostfully.com";
+  private static final URI HOSTFULLY_REAL_URI = URI.create("https://" + REAL_DOMAIN + "/v2/");
+  private static final URI HOSTFULLY_TEST_URI = URI.create("https://" + TEST_DOMAIN + "/v2/");
   private static final String HOSTFULLY_API_KEY_HTTP_HEADER = "X-HOSTFULLY-APIKEY";
   private static final String HOSTFULLY_REQUESTS_REMAINING_HTTP_HEADER = "x-ratelimit-remaining";
 
@@ -40,6 +43,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   private final Semaphore connections = new Semaphore(6);
   private final HostfullyHttpRecorder recorder;
   private final WallClock clock;
+  private final URI baseUrl;
 
   @Inject
   HostfullyHttpImpl(
@@ -57,6 +61,10 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     this.rateLimitByCredentials = Maps.newConcurrentMap();
     this.backoffByCredentials = Maps.newConcurrentMap();
     this.recorder = recorder;
+    this.baseUrl =
+        (env == Env.DEV && HostfullyFlagz.SANDBOX_HOSTFULLY.get())
+            ? HOSTFULLY_TEST_URI
+            : HOSTFULLY_REAL_URI;
   }
 
   @Override
@@ -108,7 +116,7 @@ final class HostfullyHttpImpl implements HostfullyHttp {
 
   private JsonElement get(String uri, HostfullyCredentials credentials, RateLimit rateLimit)
       throws InterruptedException {
-    var url = HOSTFULLY_URI.resolve(uri.substring(1));
+    var url = baseUrl.resolve(uri.substring(1));
     logger.atInfo().log("Hostfully HTTP GET: %s", url);
     HttpResponse<String> response;
     try {
