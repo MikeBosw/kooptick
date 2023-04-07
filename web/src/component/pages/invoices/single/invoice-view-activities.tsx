@@ -22,10 +22,11 @@ const useStyles = makeStyles((theme: Theme) => ({
   fullWidth: { width: "100%" },
   activityTableContainer: {
     width: "100%",
-    maxWidth: theme.spacing(70),
+    maxWidth: theme.spacing(90),
     marginLeft: theme.spacing(0.375),
   },
   editableCentsField: { width: "15em", maxHeight: "4em" },
+  editableNameField: { width: "20em", maxHeight: "4em" },
 }))
 
 export const InvoiceViewActivities: React.FunctionComponent<{
@@ -55,26 +56,36 @@ export const InvoiceViewActivities: React.FunctionComponent<{
       setIsUpdating(false)
     })
   }
-  const onSaveFee = async (fee: number, activity: ActivityComposite) => {
+  async function onSaveField<T extends keyof ActivityBase>(
+    value: ActivityBase[T],
+    fieldName: T,
+    activity: ActivityComposite
+  ) {
     setIsUpdatingLocal(true)
     setIsUpdating(true)
     const getUpdatedActivityBase = async (): Promise<ActivityBase> => {
-      const identicalActivity = activityBasesUnfiltered?.find(
-        (a: ActivityBase) =>
-          a.costCents === fee && a.name === activity.name && a.details === activity.details
+      const desiredActivityData = { ...activity, [fieldName]: value }
+      const identicalActivity = activityBasesUnfiltered?.find((someActivity: ActivityBase) =>
+        Object.entries(desiredActivityData)
+          .filter(
+            ([key]) => key === "costCents" || key === "id" || key === "name" || key === fieldName
+          )
+          .every(([key, val]) => {
+            return someActivity[key as keyof ActivityBase] === val
+          })
       )
       if (identicalActivity) {
         return identicalActivity
       }
       return await createActivityBase({
-        ...toBase({ ...activity, costCents: fee }, ActivityBaseMeta.create()),
+        ...toBase({ ...activity, [fieldName]: value }, ActivityBaseMeta.create()),
         id: uuid4(),
       })
     }
     const updatedActivityBase = await getUpdatedActivityBase()
     const updatedActivity: ActivityComposite = {
       ...activity,
-      costCents: updatedActivityBase.costCents,
+      [fieldName]: value,
       id: updatedActivityBase.id,
     }
     console.log("will update an activity of this invoice from", activity, "to", updatedActivity)
@@ -99,6 +110,13 @@ export const InvoiceViewActivities: React.FunctionComponent<{
       setIsUpdating(false)
     }
   }
+  const onSaveName = async (name: string, activity: ActivityComposite) => {
+    return await onSaveField(name, "name", activity)
+  }
+  const onSaveFee = async (fee: number, activity: ActivityComposite) => {
+    return await onSaveField(fee, "costCents", activity)
+  }
+
   return (
     <div style={{ marginLeft: "12px", marginRight: "12px" }}>
       <Gv>
@@ -128,6 +146,19 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                     value: <span>Client Owes</span>,
                     display: { align: "left" },
                   }))
+                  .withRender("name", (value, entity) => (
+                    <TextFieldWithActions
+                      context={entity}
+                      defaultValue={value}
+                      disabled={isUpdating || loading}
+                      onSave={async (valueUnrendered, context) =>
+                        onSaveName(valueUnrendered, context)
+                      }
+                      weeButtons
+                      className={classes.editableNameField}
+                      showErrorsAsPopUp
+                    />
+                  ))
                   .withRender("costCents", (value, entity) => (
                     <TextFieldWithActions
                       context={entity}
