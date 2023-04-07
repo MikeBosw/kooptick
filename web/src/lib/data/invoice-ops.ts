@@ -984,7 +984,6 @@ const computeActivityState = (
   }
   const getUniquenessKey = (a: ActivityComposite) => `${a.invoiceActivityId}`
   const nextIds = new Set<string>(next.activities.map(getUniquenessKey))
-  console.log("activities prev:", prev, "next:", next)
   const nuked = prev.activities
     .filter((a) => !nextIds.has(getUniquenessKey(a)))
     .map((a) => ({
@@ -1003,7 +1002,7 @@ const computeActivityState = (
     happened_ts: b.happenedTs,
     realty_id: b.realty.id,
   }))
-  console.log("activities deleted:", nuked, "added or updated:", addedOrUpdated)
+  console.log("activities update:", { prev, next, nuked, addedOrUpdated })
   return nuked.concat(addedOrUpdated)
 }
 

@@ -75,6 +75,10 @@ export const InvoiceViewActivities: React.FunctionComponent<{
           })
       )
       if (identicalActivity) {
+        console.log(
+          "found existing activity with the appropriate fields, will reuse it instead of brand new",
+          { identicalActivity }
+        )
         return identicalActivity
       }
       return await createActivityBase({
@@ -186,7 +190,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                   dense: true,
                   onDeleteClick,
                   actionsDisabled: isUpdating,
-                  onRowClick: () => undefined,
+                  onRowClick: (a) => console.log(a),
                 }}
               />
             </div>
