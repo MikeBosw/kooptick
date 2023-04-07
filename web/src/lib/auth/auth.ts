@@ -143,6 +143,7 @@ class AuthImpl implements Auth {
       console.info("logging in with redirect URI", getLoginHandlerUrl())
       await auth0.loginWithRedirect({
         mode,
+        screen_hint: mode === "signUp" ? "signup" : "login",
         redirect_uri: getLoginHandlerUrl(),
       })
     }
