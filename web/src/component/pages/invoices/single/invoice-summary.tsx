@@ -144,7 +144,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                     {getActivitiesMergedById(invoice).map((a) => {
                       return (
                         <TableRow key={a.id}>
-                          <TableCell>{a.name}</TableCell>
+                          <TableCell style={{ maxWidth: "20em" }}>{a.name}</TableCell>
                           <TableCell>
                             {(a.costCents > 0 ? kooptianGets : clientGets)(a.costCents)}
                           </TableCell>
