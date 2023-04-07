@@ -182,7 +182,7 @@ const SignedOutElement: React.FunctionComponent = () => {
     <div>
       {!cramped && (
         <span className={joinTheTruthy([styles.ribbon, classes.ribbon])}>
-          <span style={{ width: "200px" }}>Now in Beta</span>
+          <span style={{ width: "200px" }}>Now Available</span>
         </span>
       )}
       <Grid
