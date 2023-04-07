@@ -60,27 +60,36 @@ const ApiKeyHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) =
 
 const UuidHelper: React.FunctionComponent<{ hide: () => void }> = ({ hide }) => {
   return (
-    <Gv>
-      <Typography>
-        Your agency UID appears at the very bottom of the Agency Settings page.
-      </Typography>
-      <Typography>To go there now, first sign in to Hostfully in another tab.</Typography>
-      <Typography>
-        Then{" "}
-        <KtLink
-          doNotPreventDefault
-          onClick={hide}
-          newTab
-          href={"https://platform.hostfully.com/agency.jsp"}
-        >
-          click here
-        </KtLink>
-        .
-      </Typography>
-      <FormHelperText>
-        If the page fails to open, try visiting: https://platform.hostfully.com/agency.jsp
-      </FormHelperText>
-    </Gv>
+    <div style={{ overflow: "hidden" }}>
+      <Gv>
+        <Typography>
+          In Hostfully, the UID appears under Agency Settings at the <b>very bottom</b>.
+        </Typography>
+        <Typography>It looks something like this:</Typography>
+        <p>
+          <div style={{ textAlign: "center" }}>
+            <img src={"/example_agency_uid.png"} alt={"example agency UID"} width={"300px"} />
+          </div>
+        </p>
+        <Typography>1. In another tab, make sure you&apos;re signed in to Hostfully.</Typography>
+        <Typography>
+          2. To go to the Agency Settings in Hostfully,{" "}
+          <KtLink
+            doNotPreventDefault
+            onClick={hide}
+            newTab
+            href={"https://platform.hostfully.com/agency.jsp"}
+          >
+            click here
+          </KtLink>
+          .
+        </Typography>
+        <Typography>3. Scroll all the way down and copy the UID that appears there.</Typography>
+        <FormHelperText>
+          If the page fails to open, try visiting: https://platform.hostfully.com/agency.jsp
+        </FormHelperText>
+      </Gv>
+    </div>
   )
 }
 
