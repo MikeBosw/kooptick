@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { useCreateImportRequest } from "../../lib/data/integration-ops"
-import JsonSafe from "../../lib/json-safe"
 import {
   Button,
   Card,
@@ -26,6 +25,8 @@ import Gv from "../grid/gv"
 import makeStyles from "@mui/styles/makeStyles"
 import { Env } from "../../lib/env/env"
 import { toJsonizableError } from "../../lib/error/error"
+
+const DISABLE_API_KEY_OPTION_PER_SEEMINGLY_IDIOTIC_HOSTFULLY_REQUEST = true
 
 const useStyles = makeStyles((theme: Theme) => ({
   howDoILookUp: {
@@ -102,7 +103,9 @@ export const IntegrationStartView: React.FunctionComponent<{
   const createImportRequest = useCreateImportRequest()
   const [apiKeyOrUuid, setApiKeyOrUuid] = useState("")
   const [showApiKeyOrUuidHelper, setShowApiKeyOrUuidHelper] = useState(false)
-  const [hostfullyAccountType, setHostfullyAccountType] = useState<"premium" | "non-premium">()
+  const [hostfullyAccountType, setHostfullyAccountType] = useState<
+    "premium" | "non-premium" | undefined
+  >(DISABLE_API_KEY_OPTION_PER_SEEMINGLY_IDIOTIC_HOSTFULLY_REQUEST ? "non-premium" : undefined)
   // indicates that we should offer the API key helper pop-up
   const [apiKeyConfusion, setApiKeyConfusion] = useState(false)
   // helper text to display to the user
@@ -176,30 +179,36 @@ export const IntegrationStartView: React.FunctionComponent<{
         <div>
           <Typography>{"Let's"} import your bookings and clients from Hostfully.</Typography>
           <p />
-          <Typography>To get started, what kind of Hostfully account do you have?</Typography>
-          <p />
-          <RadioGroup>
-            {(["premium", "non-premium"] as ReadonlyArray<"premium" | "non-premium">).map((p) => (
-              <FormControlLabel
-                key={p}
-                control={
-                  <Radio
-                    color={"primary"}
-                    onClick={() => {
-                      setHostfullyAccountType(p)
-                      validateKeyOrUid(apiKeyOrUuid, p)
-                    }}
-                    checked={hostfullyAccountType === p}
-                  />
-                }
-                label={
-                  p === "premium"
-                    ? "I have a Premium or Gold account with Hostfully."
-                    : "My Hostfully account is neither Premium nor Gold."
-                }
-              />
-            ))}
-          </RadioGroup>
+          {!DISABLE_API_KEY_OPTION_PER_SEEMINGLY_IDIOTIC_HOSTFULLY_REQUEST && (
+            <span>
+              <Typography>To get started, what kind of Hostfully account do you have?</Typography>
+              <p />
+            </span>
+          )}
+          {!DISABLE_API_KEY_OPTION_PER_SEEMINGLY_IDIOTIC_HOSTFULLY_REQUEST && (
+            <RadioGroup>
+              {(["premium", "non-premium"] as ReadonlyArray<"premium" | "non-premium">).map((p) => (
+                <FormControlLabel
+                  key={p}
+                  control={
+                    <Radio
+                      color={"primary"}
+                      onClick={() => {
+                        setHostfullyAccountType(p)
+                        validateKeyOrUid(apiKeyOrUuid, p)
+                      }}
+                      checked={hostfullyAccountType === p}
+                    />
+                  }
+                  label={
+                    p === "premium"
+                      ? "I have a Premium or Gold account with Hostfully."
+                      : "My Hostfully account is neither Premium nor Gold."
+                  }
+                />
+              ))}
+            </RadioGroup>
+          )}
           <p />
           <Collapse in={apiKeyConfusion}>
             <div style={{ textAlign: "center" }}>
