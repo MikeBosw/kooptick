@@ -849,7 +849,6 @@
   delete_permissions:
     - role: kooptian
       permission:
-        backend_only: false
         filter:
           _and:
             - kooptian:
@@ -939,9 +938,11 @@
             schema: public
     - name: invoice_no_revision
       using:
-        foreign_key_constraint_on:
-          column: invoice_id
-          table:
+        manual_configuration:
+          column_mapping:
+            id: invoice_id
+          insertion_order: null
+          remote_table:
             name: invoice_no_revision
             schema: public
     - name: invoice_valuation_version
@@ -1391,7 +1392,6 @@
   delete_permissions:
     - role: kooptian
       permission:
-        backend_only: false
         filter:
           _and:
             - invoice_version:
