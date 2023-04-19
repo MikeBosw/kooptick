@@ -24,6 +24,7 @@ import com.loopathena.scaffold.common.flags.Var;
 import com.loopathena.scaffold.common.thread.*;
 import com.loopathena.scaffold.common.time.WallClock;
 import com.loopathena.scaffold.vendor.VendorApiReference;
+import com.stripe.Stripe;
 import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.*;
@@ -466,6 +467,9 @@ class StripeHttp {
       try {
         limit.acquireThrowing();
         String apiKey = keychain.getKey(KeyUsage.STRIPE_API).toString();
+        // I saw in the logs that we were somehow missing an API key despite the fact that we
+        // include it in the request options. This is a fix until I figure out why that happens:
+        Stripe.apiKey = apiKey;
         RequestOptions.RequestOptionsBuilder auth = RequestOptions.builder().setApiKey(apiKey);
         idempotency.ifPresent(i -> auth.setIdempotencyKey(i.getCurrentKey(semanticRequestKey)));
         response = cmd.run(params, auth.build());
