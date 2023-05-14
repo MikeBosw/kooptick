@@ -130,7 +130,7 @@ public final class HostfullyImpStepper implements ImpStepper {
         && task.impState().lastImpTermination().isPresent()
         && task.impState().lastVendorFetch().isPresent()) {
       // skipping a Hostfully fetch may - or may not - mean we should skip the ETL part. that is,
-      // the part where we take the Hostfully data and turn it into Kooptick data.
+      // the part where we take the Hostfully data and normalize it into Kooptick data.
       Instant lastImp = task.impState().lastImpTermination().get();
       Instant lastFetch = task.impState().lastVendorFetch().get();
       if (lastFetch.isBefore(lastImp)) {
