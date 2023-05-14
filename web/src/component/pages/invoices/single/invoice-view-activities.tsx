@@ -122,7 +122,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
   }
 
   return (
-    <div style={{ marginLeft: "12px", marginRight: "12px" }}>
+    <div>
       <Gv>
         {invoice.activities.length === 0 ? (
           <Typography>No other items.</Typography>

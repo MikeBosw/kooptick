@@ -13,12 +13,13 @@ import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
 import { Warning } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
 import { isCancellation } from "../../../../entity/booking"
+import { EntityField } from "../../../../entity/entity"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
   bookingTableContainer: {
     width: "100%",
-    maxWidth: theme.spacing(70),
+    maxWidth: theme.spacing(85),
     marginLeft: theme.spacing(0.375),
   },
   cancelWarningIcon: { paddingTop: theme.spacing(0.5), color: theme.palette.warning.dark },
@@ -47,6 +48,14 @@ const InvoiceViewBookings: React.FunctionComponent<{
     updateInvoice(invoice, next).finally(() => setWaiting(false))
   }
 
+  const fields: readonly EntityField<BookingComposite>[] = (
+    [
+      "range",
+      "guestPaymentCentsImaginary",
+      "feeCentsByName",
+      "status",
+    ] as readonly EntityField<BookingComposite>[]
+  ).concat(new Set(invoice.bookings.map((b) => b.realty.id)).size > 1 ? ["realty"] : [])
   const meta = BookingCompositeRenderMeta.builder()
     .withHeader("status", () => ({ value: "Status", display: { align: "right" } }))
     .withRender("status", (s, booking) => {
@@ -88,7 +97,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
             useStream={() => {
               return { data: invoice, loading: false }
             }}
-            fields={["range", "guestPaymentCentsImaginary", "feeCentsByName", "status"]}
+            fields={fields}
             meta={meta}
             getEntities={() => invoice.bookings}
             embed

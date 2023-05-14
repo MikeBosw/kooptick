@@ -369,36 +369,38 @@ const ActionButtons: React.FunctionComponent<{
     return <span />
   }
   return (
-    <Gh right>
-      {onEditClick && (
-        <IconButton
-          title={"Edit"}
-          size={"small"}
-          color={"secondary"}
-          disabled={disabled}
-          onClick={(evt) => {
-            evt.stopPropagation()
-            onEditClick(row)
-          }}
-        >
-          <EditOutlined />
-        </IconButton>
-      )}
-      {onDeleteClick && (
-        <IconButton
-          title={"Remove"}
-          size={"small"}
-          color={"primary"}
-          disabled={disabled}
-          onClick={(evt) => {
-            evt.stopPropagation()
-            onDeleteClick(row)
-          }}
-        >
-          <RemoveCircleOutlined />
-        </IconButton>
-      )}
-    </Gh>
+    <div style={onEditClick && onDeleteClick ? { minWidth: "80px" } : {}}>
+      <Gh right>
+        {onEditClick && (
+          <IconButton
+            title={"Edit"}
+            size={"small"}
+            color={"secondary"}
+            disabled={disabled}
+            onClick={(evt) => {
+              evt.stopPropagation()
+              onEditClick(row)
+            }}
+          >
+            <EditOutlined />
+          </IconButton>
+        )}
+        {onDeleteClick && (
+          <IconButton
+            title={"Remove"}
+            size={"small"}
+            color={"primary"}
+            disabled={disabled}
+            onClick={(evt) => {
+              evt.stopPropagation()
+              onDeleteClick(row)
+            }}
+          >
+            <RemoveCircleOutlined />
+          </IconButton>
+        )}
+      </Gh>
+    </div>
   )
 }
 
