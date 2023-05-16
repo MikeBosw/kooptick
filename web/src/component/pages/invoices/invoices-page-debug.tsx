@@ -26,6 +26,8 @@ import { KtLink } from "../../kt-link"
 import { HasBookingFields } from "../../../entity/booking"
 import BookingComposite from "../../../entity/booking-composite"
 import Kooptian from "../../../entity/kooptian"
+import { Alerter } from "../../../lib/alerts/alerts"
+import { useAlerts } from "../../../lib/alerts/alerts-context"
 
 Arrays.extend()
 
@@ -57,8 +59,8 @@ type Result = {
   mutants: readonly HasBookingFields[]
 }
 
-function computeTotals(kooptian: Kooptian, invoice: InvoiceComposite) {
-  const pdf = toInvoicePdf(kooptian, invoice)
+function computeTotals(kooptian: Kooptian, invoice: InvoiceComposite, alerter: Alerter) {
+  const pdf = toInvoicePdf(kooptian, invoice, alerter)
   const pdfNet = Math.abs(
     pdf.items.map((item) => item.quantity * item.unitCostCents).reduce((a, b) => a + b, 0)
   )
@@ -97,6 +99,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
   const [badBookingsInvoiceId, setBadBookingsInvoiceId] = useState<string>()
   const [diffCount, setDiffCount] = useState(0)
   const [aborted, setAborted] = useState(false)
+  const { alerter } = useAlerts()
   const invoices =
     invoicesMaybe?.invoices
       .sortStable((a, b) => {
@@ -120,7 +123,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
     if (!kooptian) {
       return
     }
-    const result = computeTotals(kooptian, invoice)
+    const result = computeTotals(kooptian, invoice, alerter)
     if (Math.abs(diff(result)) > 1) {
       setDiffCount(diffCount + 1)
     }
@@ -156,9 +159,9 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
     }
     const invoiceEmpty = { ...invoice, bookings: [], activities: [] }
     const badBookings = new Set<BookingComposite>()
-    const totalsNormal = computeTotals(kooptian, invoice)
+    const totalsNormal = computeTotals(kooptian, invoice, alerter)
     console.log("totals:", { totalsNormal })
-    const totalsClean = computeTotals(kooptian, invoiceEmpty)
+    const totalsClean = computeTotals(kooptian, invoiceEmpty, alerter)
     if (Math.abs(diff(totalsClean)) > 1) {
       throw new Error("invoice without bookings should have no diff, problem is with activities")
     }
@@ -166,7 +169,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
       .sortStable((a, b) => a.startTs - b.startTs)
       .forEach((b) => {
         const invoiceWithBooking = { ...invoice, bookings: [b] }
-        const totalsWithBooking = computeTotals(kooptian, invoiceWithBooking)
+        const totalsWithBooking = computeTotals(kooptian, invoiceWithBooking, alerter)
         if (Math.abs(diff(totalsWithBooking)) > 1) {
           console.log(`DIFF: ${moment(b.startTs).toDate().toLocaleDateString()}`, {
             totals: totalsWithBooking,

@@ -25,6 +25,7 @@ import { be } from "../../../../lib/nulls"
 import { toBase } from "../../../../entity/activity-composite"
 import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
 import { Routes } from "../../../../lib/route/route"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -62,6 +63,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
 }) => {
   const classes = useStyles()
   const kooptian = useKooptian()
+  const { alerter } = useAlerts()
   const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
   const { data: prefs } = useKooptianPrefs()
   const router = useRouter()
@@ -160,7 +162,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                 <Gh>
                   <ContainedTextButton
                     hidden={!invoiceAmountCents}
-                    onClick={() => downloadPdf(kooptian, invoice, logo)}
+                    onClick={() => downloadPdf(kooptian, invoice, alerter, logo)}
                     color={"secondary"}
                   >
                     Download &nbsp; <PictureAsPdf />

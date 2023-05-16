@@ -13,6 +13,7 @@ import { toInvoicePdf } from "../pdf/pdf"
 import { NamedKtgResult } from "../ktg/ktg"
 import { useStream } from "./data-ops"
 import { BlobStorage } from "./blob-storage-ops"
+import { useAlerts } from "../alerts/alerts-context"
 
 const INIT_EMAIL_REQUEST_COUNT = gql`
   query InitInvoiceEmailRequestCount($username: String!) {
@@ -88,6 +89,7 @@ export const useCreateInvoiceEmail = (): ((
   const [update] = useMutation<InsertInvoiceEmailMutation, InsertInvoiceEmailMutationVariables>(
     INSERT_INVOICE_EMAIL_REQUEST
   )
+  const { alerter } = useAlerts()
   const kooptianId = kooptian.id
   return async (invoice, blobs) => {
     if (!invoice.revision) {
@@ -98,7 +100,7 @@ export const useCreateInvoiceEmail = (): ((
       kooptianId,
       id,
       batchId,
-      pdfSpec: toInvoicePdf(kooptian, invoice, logo),
+      pdfSpec: toInvoicePdf(kooptian, invoice, alerter, logo),
       invoiceId: invoice.id,
       invoiceRevision: invoice.revision,
     }

@@ -9,6 +9,8 @@ import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
 import { Env } from "../env/env"
 import { centsToDollarString } from "../money/money"
+import { computeInvoiceAmountCentsNoCache } from "../invoice/invoice-computation"
+import { Alerter } from "../alerts/alerts"
 
 type InvoiceLineItem = {
   readonly name: string
@@ -36,6 +38,7 @@ Arrays.extend()
 export const toInvoicePdf = (
   kooptian: Kooptian,
   invoice: InvoiceComposite,
+  alerter: Alerter,
   logo?: string
 ): InvoicePdf => {
   const clientGets = (n: number): number => {
@@ -44,7 +47,6 @@ export const toInvoicePdf = (
   const kooptianGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1) * n
   }
-  // let lastRealty: string | undefined
   const lineItemsNameCents: InvoiceLineItem[] = (
     [] as ReadonlyArray<BookingComposite | ActivityComposite>
   )
@@ -132,6 +134,21 @@ export const toInvoicePdf = (
     })
     .reduce((a, b) => a.concat(b), [])
 
+  // sanity check: compare to what the UX displays and alert if there's a big difference
+  const totalCentsPdf = lineItemsNameCents.map((item) => item.cents).reduce((a, b) => a + b, 0)
+  const totalCentsExpected = computeInvoiceAmountCentsNoCache(invoice)
+  const totalCentsDiff = Math.abs(Math.abs(totalCentsExpected) - Math.abs(totalCentsPdf))
+  if (
+    totalCentsDiff > 100 ||
+    (totalCentsDiff > 5 && totalCentsDiff / (Math.abs(totalCentsExpected) || 1) > 0.0001)
+  ) {
+    alerter.alertAdmin(
+      "Invoice PDF total differs from the UX total beyond reasonable threshold",
+      `invoice ${invoice.id} v${invoice.revision}`,
+      { totalCents: totalCentsPdf, totalCentsExpected, totalCentsDiff }
+    )
+  }
+
   const pdf = {
     from: joinTheTruthy([kooptian.given_name, kooptian.family_name]),
     to: joinTheTruthy([invoice.client.firstName, invoice.client.lastName]),
@@ -154,9 +171,10 @@ export const toInvoicePdf = (
 export const downloadPdf = async (
   kooptian: Kooptian,
   invoice: InvoiceComposite,
+  alerter: Alerter,
   logo: string | undefined
 ): Promise<void> => {
-  const body = JSON.stringify(toInvoicePdf(kooptian, invoice, logo))
+  const body = JSON.stringify(toInvoicePdf(kooptian, invoice, alerter, logo))
   const params = {
     method: "POST",
     body,
