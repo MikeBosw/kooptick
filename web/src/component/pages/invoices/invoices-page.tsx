@@ -616,7 +616,23 @@ const InvoicesPage: React.FunctionComponent = () => {
           useStream={useInvoices}
           getEntities={getInvoices}
           fields={fields}
-          meta={InvoiceStubRenderMeta.create()}
+          meta={InvoiceStubRenderMeta.builder()
+            .withHeader("intendedStartOfBookings", () => ({
+              value: "Period",
+              display: { align: "left" },
+            }))
+            .withRender("intendedStartOfBookings", (value, entity) => {
+              if (!value) {
+                return ""
+              }
+              if (!entity.intendedEndOfBookings) {
+                return value.toDate().toLocaleDateString()
+              }
+              return `${value.toDate().toLocaleDateString()} - ${entity.intendedEndOfBookings
+                .toDate()
+                .toLocaleDateString()}`
+            })
+            .build()}
           title={"Existing Invoices"}
           onRowClick={(invoice) => {
             console.log({ invoice })
