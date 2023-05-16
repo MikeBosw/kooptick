@@ -18,7 +18,7 @@ public final class CorsFilter implements Filter {
 
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private static final ImmutableSet<String> ACCEPTABLE_DEV_ORIGINS =
-      ImmutableSet.of("http://localhost:8000", "http://127.0.0.1:8000");
+      ImmutableSet.of("http://localhost:3000", "http://127.0.0.1:3000");
   private static final ImmutableSet<String> ACCEPTABLE_PROD_ORIGINS =
       ImmutableSet.of("https://www.kooptick.com", "https://kooptick.com");
   private final Env env;
