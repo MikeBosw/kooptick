@@ -9,7 +9,7 @@ export default interface InvoiceStub
 }
 
 export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
-  sort: ["name"],
+  sort: ["name", "client"],
   kind: "invoiceStub",
   words: {
     singular: "invoice",
@@ -21,7 +21,11 @@ export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
     intendedEndOfBookings: { name: "Period End", modifiable: true },
     name: { name: "Title", order: "desc", modifiable: true },
     archived: { name: "Archived", modifiable: true },
-    client: { name: "Client", contentType: "complex" },
+    client: {
+      name: "Client",
+      contentType: "complex",
+      comparator: (a, b) => a.name.localeCompare(b.name),
+    },
     valuation: { name: "Invoice Valuation (unused)", contentType: "complex" },
     emails: { name: "Emails", contentType: "complex" },
     revision: { name: "Revision", contentType: "numeric" },
