@@ -143,10 +143,12 @@ export const toInvoicePdf = (
   const totalCentsExpected = computeInvoiceAmountCentsNoCache(invoice)
   if (totalCentsPdf !== totalCentsPdfRounded) {
     const roundingAdjustment = totalCentsPdf - totalCentsPdfRounded
-    lineItemsNameCents.push({
-      name: "Adjustment due to rounding",
-      cents: roundingAdjustment,
-    })
+    if (Math.round(roundingAdjustment)) {
+      lineItemsNameCents.push({
+        name: "Adjustment due to rounding",
+        cents: roundingAdjustment,
+      })
+    }
     if (roundingAdjustment > 25) {
       alerter.alertAdmin(
         "Invoice PDF rounding error is greater than 25 cents",
