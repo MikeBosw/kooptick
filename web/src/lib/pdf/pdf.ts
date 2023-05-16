@@ -8,6 +8,7 @@ import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
 import { Env } from "../env/env"
+import { centsToDollarString } from "../money/money"
 
 type InvoiceLineItem = {
   readonly name: string
@@ -64,7 +65,6 @@ export const toInvoicePdf = (
       return aTs < bTs ? -1 : aTs > bTs ? 1 : 0
     })
     .map((activityOrBooking) => {
-      const description = activityOrBooking.realty.name
       // lastRealty = activityOrBooking.realty.name
       if (activityOrBooking.kind === "activityComposite") {
         const { costCents, name: activityName } = activityOrBooking
@@ -75,7 +75,7 @@ export const toInvoicePdf = (
           {
             name,
             cents,
-            description,
+            description: activityOrBooking.realty.name,
           },
         ]
       }
@@ -84,13 +84,6 @@ export const toInvoicePdf = (
       const start = new Date(booking.startTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
       const payoutCents = computePayoutCents(booking, valuation, context)
-      const result: InvoiceLineItem[] = [
-        {
-          name: `${checkInDate} Check-In`,
-          cents: clientGets(payoutCents),
-          description,
-        },
-      ]
       const incomeCents = valuation.computeIncomeCents(booking, context)
       const feesDefault: readonly InvoiceLineItem[] = valuation.namedFees
         .filter(
@@ -109,23 +102,31 @@ export const toInvoicePdf = (
         })
         .map((fee) => {
           const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
-          const name = `${checkInDate} ${fee.displayName}`
-          return { name, cents, description }
+          const name = `${fee.displayName}`
+          return { name, cents }
         })
-
       const feesDefaultSumCents = Math.round(
         feesDefault.map((fee) => fee.cents).reduce((a, b) => a + b, 0)
       )
       const expectedFeesSumCents = Math.round(payoutCents - incomeCents)
+      const fees: string[] = []
       if (feesDefaultSumCents !== expectedFeesSumCents) {
-        result.push({
-          name: `${checkInDate} Fees (Cleaning, Management, etc.)`,
-          cents: kooptianGets(Math.round(expectedFeesSumCents)),
-        })
+        fees.push(
+          `Fees (cleaning, management, etc.) of ${centsToDollarString(
+            kooptianGets(Math.round(expectedFeesSumCents))
+          )}`
+        )
       } else {
-        result.push(...feesDefault)
+        fees.push(...feesDefault.map((fee) => `${fee.name}: ${centsToDollarString(fee.cents)}`))
       }
-
+      const description = `Payment: ${centsToDollarString(payoutCents)}\n${fees.join("\n")}`
+      const result: InvoiceLineItem[] = [
+        {
+          name: `${checkInDate} Check-In at ${booking.realty.name}`,
+          cents: clientGets(incomeCents),
+          description,
+        },
+      ]
       return result
     })
     .reduce((a, b) => a.concat(b), [])
