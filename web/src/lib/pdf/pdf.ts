@@ -134,9 +134,44 @@ export const toInvoicePdf = (
     })
     .reduce((a, b) => a.concat(b), [])
 
-  // sanity check: compare to what the UX displays and alert if there's a big difference
+  // rounding can cause the total to be off. the more line items we have the more likely this is.
+  // compute the rounding error and adjust accordingly.
   const totalCentsPdf = lineItemsNameCents.map((item) => item.cents).reduce((a, b) => a + b, 0)
+  const totalCentsPdfRounded = lineItemsNameCents
+    .map((item) => Math.round(item.cents))
+    .reduce((a, b) => a + b, 0)
   const totalCentsExpected = computeInvoiceAmountCentsNoCache(invoice)
+  if (totalCentsPdf !== totalCentsPdfRounded) {
+    const roundingAdjustment = totalCentsPdf - totalCentsPdfRounded
+    lineItemsNameCents.push({
+      name: "Adjustment due to rounding",
+      cents: roundingAdjustment,
+    })
+    if (roundingAdjustment > 25) {
+      alerter.alertAdmin(
+        "Invoice PDF rounding error is greater than 25 cents",
+        `invoice ${invoice.id} v${invoice.revision}`,
+        { totalCents: totalCentsPdf, totalCentsExpected }
+      )
+    } else if (
+      Math.abs(totalCentsExpected) > 1000 &&
+      roundingAdjustment / Math.abs(totalCentsExpected) > 0.001
+    ) {
+      alerter.alertAdmin(
+        "Invoice PDF rounding error is greater than 0.1%",
+        `invoice ${invoice.id} v${invoice.revision}`,
+        { totalCents: totalCentsPdf, totalCentsExpected }
+      )
+      if (roundingAdjustment / Math.abs(totalCentsExpected)) {
+        alerter.tellKooptian(
+          `There may be a problem with the PDF for ${invoice.name}.` +
+            "Please check the PDF and contact help@kooptick.com if so."
+        )
+      }
+    }
+  }
+
+  // sanity check: compare to what the UX displays and alert if there's a big difference
   const totalCentsDiff = Math.abs(Math.abs(totalCentsExpected) - Math.abs(totalCentsPdf))
   if (
     totalCentsDiff > 100 ||

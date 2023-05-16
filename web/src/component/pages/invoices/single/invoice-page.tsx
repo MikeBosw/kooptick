@@ -207,6 +207,12 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
+  useEffect(() => {
+    if (!invoice) {
+      return
+    }
+    (window as unknown as { invoice: unknown }).invoice = invoice
+  }, [invoice])
 
   const setBookingToEditSoon = (bookingToEditSoon: string | undefined) => {
     setBookingToEdit(bookingToEditSoon)

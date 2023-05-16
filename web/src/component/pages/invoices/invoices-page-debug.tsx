@@ -62,10 +62,12 @@ type Result = {
 function computeTotals(kooptian: Kooptian, invoice: InvoiceComposite, alerter: Alerter) {
   const pdf = toInvoicePdf(kooptian, invoice, alerter)
   const pdfNet = Math.abs(
-    pdf.items.map((item) => item.quantity * item.unitCostCents).reduce((a, b) => a + b, 0)
+    pdf.items
+      .map((item) => Math.round(item.quantity * item.unitCostCents))
+      .reduce((a, b) => a + b, 0)
   )
   const pdfAbs = pdf.items
-    .map((item) => Math.abs(item.quantity * item.unitCostCents))
+    .map((item) => Math.round(Math.abs(item.quantity * item.unitCostCents)))
     .reduce((a, b) => a + b, 0)
   const uxNet = Math.abs(computeInvoiceAmountCentsNoCache(invoice))
   const uxAbs =
@@ -180,6 +182,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
       })
     setBadBookings(Array.from(badBookings).sortStable((a, b) => a.startTs - b.startTs))
     setBadBookingsInvoiceId(invoice.id)
+    console.log("pdf:", { pdf: toInvoicePdf(kooptian, invoice, alerter) })
   }
   return (
     <Layout restricted={true}>
