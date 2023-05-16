@@ -65,7 +65,6 @@ export const toInvoicePdf = (
       return aTs < bTs ? -1 : aTs > bTs ? 1 : 0
     })
     .map((activityOrBooking) => {
-      // lastRealty = activityOrBooking.realty.name
       if (activityOrBooking.kind === "activityComposite") {
         const { costCents, name: activityName } = activityOrBooking
         const happened = new Date(activityOrBooking.happenedTs)
@@ -119,10 +118,12 @@ export const toInvoicePdf = (
       } else {
         fees.push(...feesDefault.map((fee) => `${fee.name}: ${centsToDollarString(fee.cents)}`))
       }
-      const description = `Payment: ${centsToDollarString(payoutCents)}\n${fees.join("\n")}`
+      const description = `${activityOrBooking.realty.name}, payout of ${centsToDollarString(
+        payoutCents
+      )}\n${fees.join(", ")}`
       const result: InvoiceLineItem[] = [
         {
-          name: `${checkInDate} Check-In at ${booking.realty.name}`,
+          name: `${checkInDate} Check-In`,
           cents: clientGets(incomeCents),
           description,
         },
