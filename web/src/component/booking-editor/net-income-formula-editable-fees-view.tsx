@@ -173,7 +173,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           `Fee was: ${fee.getId()}, value was: ${overrideValue}`
         )
       }
-      const matchingFeeScale = Math.round(dollarsOrPct * (fee.valueFormat === "dollar" ? 100 : 1))
+      const matchingFeeScale = dollarsOrPct * (fee.valueFormat === "dollar" ? 100 : 1)
       if (valuation.computeFeeCents(fee.getId(), booking, context) === matchingFeeScale) {
         setFeeBeingEdited(undefined)
         return

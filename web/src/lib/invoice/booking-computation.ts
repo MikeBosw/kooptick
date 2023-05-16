@@ -31,7 +31,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 2
+export const CURRENT_CODE_VERSION = 3
 
 export const VRBO_PROCESSING_FEE_RATE = 0.03
 export const VRBO_PLATFORM_FEE_RATE = 0.05
@@ -468,7 +468,11 @@ class BookingValuationImpl implements BookingValuation {
         if (scope[name] !== undefined) {
           return
         }
-        scope[name] = roundToTwoDecimals(amount / 100.0)
+        if (this.netIncome.codeVersion >= 3) {
+          scope[name] = amount / 100.0
+        } else {
+          scope[name] = roundToTwoDecimals(amount / 100.0)
+        }
       })
     }
     function compute(formula: BookingValuationFormula): number {
