@@ -26,6 +26,7 @@ import { toBase } from "../../../../entity/activity-composite"
 import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
 import { Routes } from "../../../../lib/route/route"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import { useBlobStorage } from "../../../../lib/data/blob-storage-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -66,13 +67,15 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const { alerter } = useAlerts()
   const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
   const { data: prefs } = useKooptianPrefs()
+  const { data: blobStorage } = useBlobStorage()
   const router = useRouter()
   const updatePrefs = useUpdateKooptianPrefs()
 
   if (!prefs || !kooptian) {
     return <span />
   }
-  const logo = prefs.invoices.logo
+
+  const logo = blobStorage?.download_url
   const clientGets = (n: number) => {
     const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1
     return `${centsToDollarString(sign * n)}`
@@ -163,6 +166,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                   <ContainedTextButton
                     hidden={!invoiceAmountCents}
                     onClick={() => downloadPdf(kooptian, invoice, alerter, logo)}
+                    disabled={!blobStorage}
                     color={"secondary"}
                   >
                     Download &nbsp; <PictureAsPdf />
