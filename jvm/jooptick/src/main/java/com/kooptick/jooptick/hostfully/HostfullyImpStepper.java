@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.kooptick.jooptick.hostfully.HostfullyFlagz.MAX_REALTIES;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -15,6 +16,7 @@ import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.entity.imp.ImpTasklet.ImpStateTransformer;
 import com.kooptick.jooptick.geo.TimeZoneService;
 import com.kooptick.jooptick.imp.ImpStepper;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.alert.entity.AlertKey;
@@ -37,17 +39,20 @@ public final class HostfullyImpStepper implements ImpStepper {
   private final HostfullyBlobNormalizer normalizer;
   private final AlertSender adminNotifier;
   private final TimeZoneService timeZoneService;
+  private final Env env;
 
   @Inject
   HostfullyImpStepper(
       HostfullyClient hostfully,
       HostfullyBlobNormalizer normalizer,
       AlertSender adminAlerter,
-      TimeZoneService timeZoneService) {
+      TimeZoneService timeZoneService,
+      Env env) {
     this.hostfully = hostfully;
     this.normalizer = normalizer;
     this.adminNotifier = adminAlerter;
     this.timeZoneService = timeZoneService;
+    this.env = env;
   }
 
   private static ImmutableList<HostfullyProperty> propertiesWithUpdate(
@@ -310,7 +315,7 @@ public final class HostfullyImpStepper implements ImpStepper {
             && init.impState().blobFromHostfully().get().agency().isPresent()
             && init.impState().blobFromHostfully().get().properties().isEmpty());
     logger.atFine().log("initializing property UIDs for %s", init.request());
-    var properties =
+    ImmutableList<HostfullyProperty> properties =
         hostfully
             .withCredentials(init)
             .getProperties(
@@ -339,7 +344,15 @@ public final class HostfullyImpStepper implements ImpStepper {
     return t ->
         t.impState()
             .withBlobFromHostfully(
-                t.impState().blobFromHostfully().orElseThrow().withProperties(properties));
+                t.impState()
+                    .blobFromHostfully()
+                    .orElseThrow()
+                    .withProperties(
+                        env != Env.PROD
+                            ? properties.stream()
+                                .limit(MAX_REALTIES.get())
+                                .collect(toImmutableList())
+                            : properties));
   }
 
   ImpStateTransformer initHostfullyAgency(ImpTask init) throws InterruptedException {

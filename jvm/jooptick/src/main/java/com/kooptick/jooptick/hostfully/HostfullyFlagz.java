@@ -22,5 +22,8 @@ final class HostfullyFlagz {
       help = "whether Hostfully's sandbox service should be used instead of the real one")
   static final Flag<Boolean> SANDBOX_HOSTFULLY = Flagz.valueOf(false);
 
+  @FlagInfo(name = "max_realties", help = "The maximum number of realties to import. Dev only.")
+  static final Flag<Long> MAX_REALTIES = Flagz.valueOf(Long.MAX_VALUE);
+
   private HostfullyFlagz() {}
 }
