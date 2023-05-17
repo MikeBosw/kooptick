@@ -6,6 +6,7 @@ import {
   CardContent,
   CardHeader,
   Collapse,
+  Divider,
   Grid,
   LinearProgress,
   List,
@@ -272,17 +273,21 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             </Typography>
             <p />
             <Collapse in={noProperties}>
-              <Gv>
+              <Gv spacious>
+                <Divider />
                 <Typography variant={"h6"}>Hostfully Integration Instructions</Typography>
-                <Typography>{"First, click the \"Toggle All\" button at the link below:"}</Typography>
-                <KtLink
-                  href={
-                    "https://platform.hostfully.com/app/#/l/integrations%2Fdefault%2Fintegration.jsp?enumId=kooptick"
-                  }
-                  newTab={true}
-                >
-                  Kooptick settings page in Hostfully
-                </KtLink>
+                <Typography>1. {"Click the \"Toggle All\" button at the following link:"}</Typography>
+                <span>
+                  &nbsp; &nbsp; &nbsp;
+                  <KtLink
+                    href={
+                      "https://platform.hostfully.com/app/#/l/integrations%2Fdefault%2Fintegration.jsp?enumId=kooptick"
+                    }
+                    newTab={true}
+                  >
+                    Kooptick settings page in Hostfully
+                  </KtLink>
+                </span>
               </Gv>
             </Collapse>
             <Collapse in={!failed}>
@@ -315,12 +320,18 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Collapse in={failed}>
               {noProperties ? (
                 <Typography>
-                  Next, <KtLink href={"/onboard/start"}>click here</KtLink> to try the import again.
+                  2. Then <KtLink href={"/onboard/start"}>go back</KtLink> to try the import again.
                 </Typography>
               ) : (
                 <Typography>
                   Would you like to <KtLink href={"/onboard/start"}>try again</KtLink>?
                 </Typography>
+              )}
+              {noProperties && (
+                <Gv spacious>
+                  <span />
+                  <Divider />
+                </Gv>
               )}
             </Collapse>
           </div>

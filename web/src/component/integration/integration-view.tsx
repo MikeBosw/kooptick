@@ -7,6 +7,8 @@ import { IntegrationVerifyView } from "./integration-verify-view"
 import { IntegrationAccountingView } from "./integration-accounting-view"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import Gv from "../grid/gv"
+import { useKooptian } from "../../lib/auth/auth-context"
+import { IntegrationWaitlistView } from "./integration-waitlist-view"
 
 const makeFakeKey = (length: number): string => {
   let result = ""
@@ -28,7 +30,15 @@ const IntegrationView: React.FunctionComponent = () => {
   const { loading } = useImportSummaryStream()
   const router = useRouter()
   const { pid } = router.query
+  const kooptian = useKooptian()
   useLoadingEffect("integration-view", { loading, loadingPid: !pid })
+  if (kooptian.waitlisted) {
+    return (
+      <Gv>
+        <IntegrationWaitlistView />
+      </Gv>
+    )
+  }
   return (
     <Gv>
       {pid === "start" && (

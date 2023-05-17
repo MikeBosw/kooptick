@@ -28,6 +28,7 @@ import DevTools from "./dev-tools/dev-tools"
 import { useValuationStore } from "../lib/data/store/valuation-store-context"
 import { DefaultBookingValuationProvider } from "../lib/data/store/booking-valuation-context"
 import { useDefaultBookingValuationStream } from "../lib/data/booking-valuation-ops"
+import { Waitlist } from "./waitlist/waitlist"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -215,6 +216,7 @@ const Main: React.FunctionComponent<{
       {restricted && (
         <span>
           <Paywall />
+          <Waitlist />
           <DevTools />
         </span>
       )}

@@ -11,13 +11,7 @@ import {
 } from "@mui/material"
 import React, { MouseEventHandler, useEffect, useState } from "react"
 import Gv from "../grid/gv"
-import { TransitionProps } from "@mui/material/transitions"
-import Slide from "@mui/material/Slide"
-import Dialog from "@mui/material/Dialog"
-import DialogTitle from "@mui/material/DialogTitle"
 import Gh from "../grid/gh"
-import DialogContent from "@mui/material/DialogContent"
-import DialogContentText from "@mui/material/DialogContentText"
 import ContainedTextButton from "../contained-text-button"
 import {
   useKubscription,
@@ -43,6 +37,10 @@ import { useInvoices, useInvoiceViewCount } from "../../lib/data/invoice-ops"
 import { useRouteHash } from "../../lib/route/route"
 import { KooptianSubscription } from "../../generated/graphql"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
+import { Insist } from "../insist/insist"
+import { Env } from "../../lib/env/env"
+
+const DEBUG_PAYWALL = Env.getStoredBoolean("DEBUG_PAYWALL")
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -79,54 +77,11 @@ type ComponentWithSituation = React.FunctionComponent<{
   setPlanJustSelected: (s: KubscriptionPlan) => void
 }>
 
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & { children: React.ReactElement },
-  ref: React.Ref<unknown>
-) {
-  const { children, ...rest } = props
-  return (
-    <Slide direction="left" ref={ref} {...rest}>
-      {children}
-    </Slide>
-  )
-})
-
 type ButtonSpec = {
   readonly title: string
   readonly action: MouseEventHandler
   readonly enabled?: boolean
   readonly color?: "primary" | "secondary"
-}
-
-const Insist: React.FunctionComponent<{
-  open: boolean
-  title: string
-}> = ({ title, children, open }) => {
-  return (
-    <div>
-      <Dialog
-        open={open}
-        TransitionComponent={Transition}
-        style={{ maxHeight: "calc(100vh - 50px)" }}
-        keepMounted
-      >
-        <DialogTitle>
-          <Gh left>
-            <div style={{ paddingBottom: "8px" }}>{title}</div>
-          </Gh>
-        </DialogTitle>
-        <DialogContent>
-          {(Array.isArray(children) ? children : [children]).map((c, i) => {
-            if (typeof c === "string") {
-              return <DialogContentText key={i}>{c}</DialogContentText>
-            } else {
-              return <span key={i}>{c}</span>
-            }
-          })}
-        </DialogContent>
-      </Dialog>
-    </div>
-  )
 }
 
 const description = (selection: KubscriptionPlan | "explore"): string => {
@@ -479,7 +434,16 @@ const getInitialState = (
   prefs: KooptianPrefs,
   invoiceViewCount: number | undefined
 ) => {
-  console.log("paywall inputs:", { kubscription, routeHash, route, plans, prefs, invoiceViewCount })
+  if (DEBUG_PAYWALL) {
+    console.log("paywall inputs:", {
+      kubscription,
+      routeHash,
+      route,
+      plans,
+      prefs,
+      invoiceViewCount,
+    })
+  }
   let initialSituation: Situation
   let initialPlanSelected: KubscriptionPlan | undefined
   const hasExploredLittle = (invoiceViewCount || 0) < 3
@@ -562,7 +526,9 @@ export const Paywall: React.FunctionComponent = () => {
     prefs,
     views
   )
-  console.log("paywall initial state:", { initialSituation, initialPlanSelected })
+  if (DEBUG_PAYWALL) {
+    console.log("paywall initial state:", { initialSituation, initialPlanSelected })
+  }
 
   return <PaywallHydrated {...{ initialSituation, initialPlanSelected }} />
 }

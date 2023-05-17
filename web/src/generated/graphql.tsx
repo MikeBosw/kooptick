@@ -24066,7 +24066,11 @@ export type InsertOrGetKooptianMutation = {
   readonly __typename?: "mutation_root"
   readonly insert_kooptian?: {
     readonly __typename?: "kooptian_mutation_response"
-    readonly returning: ReadonlyArray<{ readonly __typename?: "kooptian"; readonly id: any }>
+    readonly returning: ReadonlyArray<{
+      readonly __typename?: "kooptian"
+      readonly id: any
+      readonly waitlisted: boolean
+    }>
   } | null
 }
 
@@ -26217,6 +26221,7 @@ export const InsertOrGetKooptianDocument = gql`
     ) {
       returning {
         id
+        waitlisted
       }
     }
   }

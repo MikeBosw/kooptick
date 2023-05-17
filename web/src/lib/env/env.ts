@@ -11,9 +11,21 @@ export const Env: {
   readonly demo: boolean
   readonly mobile: boolean
   readonly dev: boolean
+  readonly getStoredString: (key: string) => string | null
+  readonly getStoredBoolean: (key: string) => boolean
 } = {
   browser: IS_BROWSER,
   demo: IS_DEMO,
   mobile: !IS_MOBILE,
   dev: IS_DEV,
+  getStoredString: (key: string) => {
+    if (!Env.browser) {
+      return null
+    }
+    return window.localStorage.getItem(key)
+  },
+  getStoredBoolean: (key: string) => {
+    const value = (Env.getStoredString(key) || "false").trim().toLowerCase()
+    return value === "true" || value === "t" || value === "1" || value === "yes" || value === "y"
+  },
 }
