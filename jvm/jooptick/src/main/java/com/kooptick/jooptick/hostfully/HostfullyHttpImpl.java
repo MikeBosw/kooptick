@@ -92,7 +92,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
           backoff
               .ifFailsDoThrow()
               .throwingInterrupt()
-              .awaitAndTry(Retries.of(5), () -> get(uri, credentials, rateLimit))
+              .awaitAndTry(
+                  Retries.of(options.failFast() ? 0 : 5), () -> get(uri, credentials, rateLimit))
               .result()
               .orElseThrow(
                   () ->
