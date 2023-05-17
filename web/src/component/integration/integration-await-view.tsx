@@ -278,7 +278,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
                 <Typography variant={"h6"}>
                   Enabling Kooptick for Properties in Hostfully
                 </Typography>
-                <Typography>1. {"Use the \"Toggle All\" button at the following link:"}</Typography>
+                <Typography>
+                  1. {"First, use the \"Toggle All\" button at the following link:"}
+                </Typography>
                 <span>
                   &nbsp; &nbsp; &nbsp;
                   <KtLink
