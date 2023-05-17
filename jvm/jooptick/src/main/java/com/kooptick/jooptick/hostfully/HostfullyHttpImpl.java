@@ -8,7 +8,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.loopathena.scaffold.common.Env;
-import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.thread.*;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
@@ -136,7 +135,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
     if (response.statusCode() == HttpStatus.FORBIDDEN_403
         || response.statusCode() == HttpStatus.UNAUTHORIZED_401) {
       rateLimit.consumeMax();
-      throw new ReadableException("This API key does not appear to be valid.", response.body());
+      throw new HostfullyHttpReadableException(
+          "This API key does not appear to be valid.", response.body(), response.statusCode());
     }
     if (response.statusCode() >= 400) {
       logger.atSevere().log("failed GET of %s; body: %s", url, response.body());

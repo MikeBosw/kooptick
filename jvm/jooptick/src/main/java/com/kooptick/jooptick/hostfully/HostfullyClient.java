@@ -25,6 +25,7 @@ import com.loopathena.scaffold.common.json.Json;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.eclipse.jetty.http.HttpStatus;
 
 @Singleton
 final class HostfullyClient {
@@ -57,7 +58,20 @@ final class HostfullyClient {
 
     public HostfullyAgency getAgency() throws InterruptedException {
       String uri = credentials.agencyUuid().map(uuid -> "/agencies/" + uuid).orElse("/agencies");
-      JsonElement response = http.get(uri, credentials, HostfullyHttp.Options.DEFAULT);
+      JsonElement response;
+      try {
+        response = http.get(uri, credentials, OptionsBuilder.builder().failFast(true).build());
+      } catch (HostfullyHttpReadableException e) {
+        if (e.statusCode() == HttpStatus.UNAUTHORIZED_401
+            || e.statusCode() == HttpStatus.FORBIDDEN_403) {
+          if (credentials.isUuidIntegration()) {
+            throw new ReadableException(
+                "This Hostfully account has no properties enabled yet.",
+                "Could not get agency for %s: %s".formatted(kooptian, e));
+          }
+        }
+        throw e;
+      }
       if (credentials.agencyUuid().isPresent()) {
         return new HostfullyAgency(response.getAsJsonObject());
       }
@@ -65,7 +79,8 @@ final class HostfullyClient {
       if (agencies.size() > 1) {
         throw new ReadableException(
             "This Hostfully account has more than one agency. Multi-agency accounts are not yet"
-                + " supported.",
+                + " supported. Please enable Kooptick integration in Hostfully and use your "
+                + "agency UUID instead of your API key.",
             "user %s has %s agencies: %s".formatted(kooptian, agencies.size(), agencies));
       }
       if (agencies.size() == 0) {

@@ -26,6 +26,15 @@ public record HostfullyCredentials(String partnerOrApiKey, Optional<UUID> agency
     return agencyUuid.map(UUID::toString).orElse(partnerOrApiKey);
   }
 
+  /**
+   * Returns true if this represents the API key of our Hostfully integration alongside the UUID of
+   * the agency of a Hostfully user who has enabled (or thinks they've enabled, or needs to enable,
+   * or wants to enable) integration with Kooptick.
+   */
+  public boolean isUuidIntegration() {
+    return agencyUuid.isPresent();
+  }
+
   @Override
   public String toString() {
     if (agencyUuid.isPresent()) {
