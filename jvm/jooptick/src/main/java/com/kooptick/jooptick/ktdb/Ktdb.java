@@ -1040,6 +1040,41 @@ WHERE id = :id
                 .orElseThrow());
   }
 
+  /** The number of Kooptians whose accounts are not disabled and whose vendor keys work. */
+  public long countActiveImportKeys() {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery(
+                    """
+SELECT COUNT(*) FROM import_request
+INNER JOIN kooptian ON kooptian.id = import_request.kooptian_id
+WHERE ever_succeeded AND kooptian.enabled
+AND kooptian.username NOT LIKE '%@hostfully.com'
+AND kooptian.username NOT LIKE '%@kooptick.com'
+AND kooptian.username NOT LIKE '%@booknola.com'
+""")
+                .mapTo(Long.class)
+                .one());
+  }
+
+  /** The number of Kooptians whose accounts are not disabled and whose vendor keys work. */
+  public long countEngagedKooptians() {
+    return jdbi.withHandle(
+        h ->
+            h.createQuery(
+                    """
+SELECT COUNT(DISTINCT username) FROM invoice
+INNER JOIN client ON client.id = client_id
+INNER JOIN kooptian ON kooptian.id = kooptian_id
+WHERE kooptian.enabled
+AND kooptian.username NOT LIKE '%@hostfully.com'
+AND kooptian.username NOT LIKE '%@kooptick.com'
+AND kooptian.username NOT LIKE '%@booknola.com'
+""")
+                .mapTo(Long.class)
+                .one());
+  }
+
   private record ClientWithHostfullyOwner(Client client, HostfullyOwner owner) {}
 
   private record ImpStateRow(

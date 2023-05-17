@@ -281,9 +281,7 @@ id, invoice_id, batch_id, pdf_spec, terminated
     k1db.updateEmailState(update);
     Optional<InvoiceEmailKooptianHistory> result = k1db.getInvoiceEmail(id);
 
-    assertThat(result).isPresent();
-    assertThat(result.get().history().acks())
-        .containsExactlyElementsIn(ImmutableList.of(Instant.EPOCH));
+    assertThat(result.map(r -> r.history().acks())).hasValue(ImmutableList.of(Instant.EPOCH));
   }
 
   @Test
@@ -1729,5 +1727,15 @@ UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
     Kooptian after = ktdbAll.getKooptian(SOMEBODY.id());
     Kooptian expected = KooptianBuilder.from(before).withWaitlisted(false);
     assertThat(after).isEqualTo(expected);
+  }
+
+  @Test
+  public void countActiveImportKeys_doesNotCrash() {
+    logger.atInfo().log("engaged kooptians: %s", ktdbAll.countActiveImportKeys());
+  }
+
+  @Test
+  public void countEngagedKooptians_doesNotCrash() {
+    logger.atInfo().log("engaged kooptians: %s", ktdbAll.countEngagedKooptians());
   }
 }
