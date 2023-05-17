@@ -135,11 +135,15 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     !!data?.import?.state.most_recent_terminated &&
     (!data?.import?.state?.import_refresh_request ||
       !!data?.import?.state?.import_refresh_request?.when_acknowledged)
-  const apiKeyDenied = terminated && !data?.import?.state.most_recent_summary?.gotAgency
-  const failed = apiKeyDenied || (terminated && !data?.import?.state.most_recent_succeeded)
+  const failed =
+    terminated &&
+    (!data?.import?.state.most_recent_succeeded ||
+      !data?.import?.state.most_recent_summary?.gotAgency)
   const failures = data?.import?.state.past_failures?.failures
   const noProperties =
     failed && failures && `${failures[failures.length - 1]}`.indexOf("no properties") >= 0
+  const apiKeyDenied =
+    terminated && !data?.import?.state.most_recent_summary?.gotAgency && !noProperties
   const success =
     data?.import?.state.ever_succeeded &&
     !!defaultValuationBooking &&
@@ -269,7 +273,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <p />
             <Collapse in={noProperties}>
               <Gv>
-                <Typography variant={"h6"}>Instructions</Typography>
+                <Typography variant={"h6"}>Hostfully Integration Instructions</Typography>
                 <Typography>{"First, click the \"Toggle All\" button at the link below:"}</Typography>
                 <KtLink
                   href={
