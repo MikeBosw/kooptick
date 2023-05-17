@@ -22,6 +22,7 @@ import { NOT_SIGNED_IN } from "../error/error"
 import { useStream } from "./data-ops"
 import { Refresh } from "../../entity/refresh"
 import { Env } from "../env/env"
+import { Maybe } from "graphql/jsutils/Maybe"
 
 Arrays.extend()
 
@@ -82,6 +83,9 @@ const STREAM_IMPORT_STATE_SUMMARY = gql`
         most_recent_succeeded
         most_recent_summary
         past_failures
+        import_refresh_request {
+          when_acknowledged
+        }
       }
       booking_valuations {
         is_default
@@ -102,6 +106,9 @@ const INIT_IMPORT_STATE = gql`
         most_recent_succeeded
         most_recent_summary
         most_recent_success_ts
+        import_refresh_request {
+          when_acknowledged
+        }
       }
       booking_valuations {
         is_default
@@ -122,6 +129,9 @@ const STREAM_IMPORT_STATE = gql`
         most_recent_succeeded
         most_recent_summary
         most_recent_success_ts
+        import_refresh_request {
+          when_acknowledged
+        }
       }
       booking_valuations {
         is_default
@@ -132,7 +142,13 @@ const STREAM_IMPORT_STATE = gql`
 
 const INSERT_IMPORT_REQUEST = gql`
   mutation InsertImportRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
-    insert_import_request(objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
+    insert_import_request(
+      objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }
+      on_conflict: {
+        constraint: import_request_kooptian_id_vendor_vendor_key_key
+        update_columns: []
+      }
+    ) {
       returning {
         id
       }
@@ -201,6 +217,9 @@ export type SummarizedImportOrNot = {
       | "past_failures"
     > & {
       most_recent_summary?: ImportSummary
+      import_refresh_request?: Maybe<{
+        readonly when_acknowledged?: boolean
+      }>
     }
     bookingValuations?: Pick<BookingValuation, "is_default">[]
     bookingCount?: number

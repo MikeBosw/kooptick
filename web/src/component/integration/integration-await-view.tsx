@@ -27,6 +27,9 @@ import { CheckCircleSharp, DoubleArrowSharp, RadioButtonUncheckedSharp } from "@
 import { useTheme } from "@mui/styles"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  warning: {
+    color: theme.palette.warning.dark,
+  },
   errorMessage: {
     color: theme.palette.error.main,
   },
@@ -125,9 +128,18 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     console.log("failed to create disbursement valuation:", chargebackError)
   }
   const unstarted = !loading && !data?.import && !beganImport
-  const terminated = !!data?.import?.state.most_recent_terminated
+  const importState = data?.import?.state
+  const global = window as unknown as { importState: typeof importState }
+  global.importState = importState
+  const terminated =
+    !!data?.import?.state.most_recent_terminated &&
+    (!data?.import?.state?.import_refresh_request ||
+      !!data?.import?.state?.import_refresh_request?.when_acknowledged)
   const apiKeyDenied = terminated && !data?.import?.state.most_recent_summary?.gotAgency
   const failed = apiKeyDenied || (terminated && !data?.import?.state.most_recent_succeeded)
+  const failures = data?.import?.state.past_failures?.failures
+  const noProperties =
+    failed && failures && `${failures[failures.length - 1]}`.indexOf("no properties") >= 0
   const success =
     data?.import?.state.ever_succeeded &&
     !!defaultValuationBooking &&
@@ -214,9 +226,12 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       }
     } else {
       if (failed) {
-        const failures = data?.import?.state.past_failures?.failures
         if (failures?.length) {
-          status = `${failures[failures.length - 1]}`
+          if (noProperties) {
+            status = "However, you need to enable at least one property in Hostfully."
+          } else {
+            status = `${failures[failures.length - 1]}`
+          }
         } else {
           status = "Import failed."
         }
@@ -246,10 +261,26 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           <div className={classes.awaitContainer}>
             <Typography>You requested a Hostfully import.</Typography>
             <p />
-            <Typography className={failed ? classes.errorMessage : ""}>
+            <Typography
+              className={failed ? (noProperties ? classes.warning : classes.errorMessage) : ""}
+            >
               {failed ? status : "This can take several minutes if you have many properties."}
             </Typography>
             <p />
+            <Collapse in={noProperties}>
+              <Gv>
+                <Typography variant={"h6"}>Instructions</Typography>
+                <Typography>{"First, click the \"Toggle All\" button at the link below:"}</Typography>
+                <KtLink
+                  href={
+                    "https://platform.hostfully.com/app/#/l/integrations%2Fdefault%2Fintegration.jsp?enumId=kooptick"
+                  }
+                  newTab={true}
+                >
+                  Kooptick settings page in Hostfully
+                </KtLink>
+              </Gv>
+            </Collapse>
             <Collapse in={!failed}>
               <Typography>
                 Fear not: if you close this tab, the import will still progress.
@@ -278,9 +309,15 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               </List>
             </Collapse>
             <Collapse in={failed}>
-              <Typography>
-                Do you want to <KtLink href={"/onboard/start"}>try again</KtLink>?
-              </Typography>
+              {noProperties ? (
+                <Typography>
+                  Next, <KtLink href={"/onboard/start"}>click here</KtLink> to try the import again.
+                </Typography>
+              ) : (
+                <Typography>
+                  Would you like to <KtLink href={"/onboard/start"}>try again</KtLink>?
+                </Typography>
+              )}
             </Collapse>
           </div>
         )}
