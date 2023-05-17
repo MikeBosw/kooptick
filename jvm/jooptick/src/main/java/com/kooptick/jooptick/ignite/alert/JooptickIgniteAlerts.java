@@ -36,7 +36,7 @@ public final class JooptickIgniteAlerts {
     Alert.builder()
         .severity(Alert.Severity.BENIGN)
         .affectingSomeone()
-        .about("started up at %s".formatted(clock.rightNow().toEpochMilli()))
+        .about("started up")
         .saying("")
         .send(alerts);
   }
