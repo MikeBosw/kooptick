@@ -14,6 +14,8 @@ import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.Ktdb.DbOfKooptian;
+import com.loopathena.scaffold.common.alert.AlertSender;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
@@ -33,6 +35,7 @@ final class ImportStateMachine {
   private final ImportIgnition ignition;
   private final EventBus bus;
   private final ImportLimits limits;
+  private final AlertSender alertSender;
   private final ConcurrentMap<Request, Outcome> outcomeByRequest = Maps.newConcurrentMap();
   private final AtomicReference<Thread> ownerThread = new AtomicReference<>();
   private final AtomicBoolean initStarted = new AtomicBoolean();
@@ -40,12 +43,18 @@ final class ImportStateMachine {
 
   @Inject
   ImportStateMachine(
-      Ktdb ktdb, WallClock clock, ImportIgnition ignition, EventBus bus, ImportLimits limits) {
+      Ktdb ktdb,
+      WallClock clock,
+      ImportIgnition ignition,
+      EventBus bus,
+      ImportLimits limits,
+      AlertSender alertSender) {
     this.ktdb = ktdb;
     this.clock = clock;
     this.ignition = ignition;
     this.bus = bus;
     this.limits = limits;
+    this.alertSender = alertSender;
   }
 
   private static ImpState getImpState(DbOfKooptian db, Request request) {
@@ -129,6 +138,7 @@ final class ImportStateMachine {
     Optional<ImpAttempt> attempt = needAndAttempt.attempt();
     return switch (need) {
           case NONE -> Work.NO_WORK_RIGHT_NOW;
+          case WAITLISTIFICATION -> putOnWaitlist(db, request);
           case INSERTION -> create(db, request);
           case REMOVAL -> remove(db, attempt.orElseThrow());
           case INITIATION, RESURRECTION -> igniteOrReject(db, attempt.orElseThrow());
@@ -139,7 +149,40 @@ final class ImportStateMachine {
         == Work.DO_MORE_WORK_ASAP;
   }
 
+  private Work putOnWaitlist(DbOfKooptian db, Request request) {
+    db.setWaitlisted(request.kooptian(), true);
+    return Work.NO_WORK_RIGHT_NOW;
+  }
+
   private NeedAndAttempt getNeed(Request request, ImpState impState) {
+    long activeImportKeys = ktdb.countActiveImportKeys();
+    if (activeImportKeys > limits.maxActiveImportKeys()) {
+      logger.atInfo().log(
+          "waitlisting Kooptian, too many active import keys (%s/%s): %s",
+          activeImportKeys, limits.maxActiveImportKeys(), request);
+      Alert.builder()
+          .severity(Alert.Severity.WARNING)
+          .affecting(request.kooptian())
+          .about("Waitlisting someone due to too many live import keys")
+          .saying(
+              "Waitlisting %s, active keys=%s, max=%s"
+                  .formatted(request.kooptian(), activeImportKeys, limits.maxActiveImportKeys()))
+          .send(alertSender);
+      return new NeedAndAttempt(Need.WAITLISTIFICATION, Optional.empty());
+    }
+    long engagedKooptians = ktdb.countEngagedKooptians();
+    if (engagedKooptians > limits.maxEngagedKooptians()) {
+      logger.atInfo().log("waitlisting Kooptian, too many engaged kooptians: %s", request);
+      Alert.builder()
+          .severity(Alert.Severity.WARNING)
+          .affecting(request.kooptian())
+          .about("Waitlisting someone due to too many actively engaged kooptians")
+          .saying(
+              "Waitlisting %s, engaged kooptians=%s, max=%s"
+                  .formatted(request.kooptian(), engagedKooptians, limits.maxEngagedKooptians()))
+          .send(alertSender);
+      return new NeedAndAttempt(Need.WAITLISTIFICATION, Optional.empty());
+    }
     Optional<ImpAttempt> attemptMaybe = ktdb.getImpAttempt(request);
     if (attemptMaybe.isEmpty()) {
       if (request.origin().isKooptian()) {
@@ -342,6 +385,7 @@ final class ImportStateMachine {
 
   private enum Need {
     NONE,
+    WAITLISTIFICATION,
     INSERTION,
     REMOVAL,
     RESURRECTION,

@@ -14,6 +14,16 @@ import org.flagz.Flagz;
 
 @Singleton
 class ImportLimits {
+  /** The max number of Kooptians at a time with vendor keys that work. */
+  public long maxActiveImportKeys() {
+    return 50;
+  }
+
+  /** The max number of non-waitlisted Kooptians who can create invoices (i.e., use Kooptick). */
+  public long maxEngagedKooptians() {
+    return 10;
+  }
+
   enum Rejection {
     NONE(),
     TOO_MANY_IN_24H("Too many refreshes in the past day."),

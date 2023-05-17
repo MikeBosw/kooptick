@@ -184,6 +184,7 @@ public final class JooptickIgniteImports {
     ktdb.getImpAttempts().stream()
         .filter(a -> a.request().origin().isKooptian())
         .filter(a -> a.request().kooptian().enabled())
+        .filter(a -> !a.request().kooptian().waitlisted())
         .filter(
             a ->
                 a.state().whenAckedByIgnite().isEmpty()
@@ -226,6 +227,7 @@ public final class JooptickIgniteImports {
     imps.stream()
         .map(ImpSpecAndState::request)
         .filter(request -> request.kooptian().enabled())
+        .filter(request -> !request.kooptian().waitlisted())
         .filter(request -> !kooptiansWithAttempts.contains(request.kooptian()))
         .map(
             request ->
