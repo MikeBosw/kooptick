@@ -24066,11 +24066,7 @@ export type InsertOrGetKooptianMutation = {
   readonly __typename?: "mutation_root"
   readonly insert_kooptian?: {
     readonly __typename?: "kooptian_mutation_response"
-    readonly returning: ReadonlyArray<{
-      readonly __typename?: "kooptian"
-      readonly id: any
-      readonly waitlisted: boolean
-    }>
+    readonly returning: ReadonlyArray<{ readonly __typename?: "kooptian"; readonly id: any }>
   } | null
 }
 
@@ -25788,6 +25784,30 @@ export type StreamPrefsSubscription = {
   }>
 }
 
+export type InitAttributesQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitAttributesQuery = {
+  readonly __typename?: "query_root"
+  readonly kooptian: ReadonlyArray<{
+    readonly __typename?: "kooptian"
+    readonly waitlisted: boolean
+  }>
+}
+
+export type StreamAttributesSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamAttributesSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly kooptian: ReadonlyArray<{
+    readonly __typename?: "kooptian"
+    readonly waitlisted: boolean
+  }>
+}
+
 export type UpdatePrefsMutationVariables = Exact<{
   username: Scalars["String"]
   value: Scalars["jsonb"]
@@ -26221,7 +26241,6 @@ export const InsertOrGetKooptianDocument = gql`
     ) {
       returning {
         id
-        waitlisted
       }
     }
   }
@@ -29732,6 +29751,95 @@ export function useStreamPrefsSubscription(
 }
 export type StreamPrefsSubscriptionHookResult = ReturnType<typeof useStreamPrefsSubscription>
 export type StreamPrefsSubscriptionResult = Apollo.SubscriptionResult<StreamPrefsSubscription>
+export const InitAttributesDocument = gql`
+  query InitAttributes($username: String!) {
+    kooptian(where: { username: { _eq: $username } }) {
+      waitlisted
+    }
+  }
+`
+
+/**
+ * __useInitAttributesQuery__
+ *
+ * To run a query within a React component, call `useInitAttributesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitAttributesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitAttributesQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitAttributesQuery(
+  baseOptions: Apollo.QueryHookOptions<InitAttributesQuery, InitAttributesQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitAttributesQuery, InitAttributesQueryVariables>(
+    InitAttributesDocument,
+    options
+  )
+}
+export function useInitAttributesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitAttributesQuery, InitAttributesQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitAttributesQuery, InitAttributesQueryVariables>(
+    InitAttributesDocument,
+    options
+  )
+}
+export type InitAttributesQueryHookResult = ReturnType<typeof useInitAttributesQuery>
+export type InitAttributesLazyQueryHookResult = ReturnType<typeof useInitAttributesLazyQuery>
+export type InitAttributesQueryResult = Apollo.QueryResult<
+  InitAttributesQuery,
+  InitAttributesQueryVariables
+>
+export const StreamAttributesDocument = gql`
+  subscription StreamAttributes($username: String!) {
+    kooptian(where: { username: { _eq: $username } }) {
+      waitlisted
+    }
+  }
+`
+
+/**
+ * __useStreamAttributesSubscription__
+ *
+ * To run a query within a React component, call `useStreamAttributesSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamAttributesSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamAttributesSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamAttributesSubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamAttributesSubscription,
+    StreamAttributesSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamAttributesSubscription,
+    StreamAttributesSubscriptionVariables
+  >(StreamAttributesDocument, options)
+}
+export type StreamAttributesSubscriptionHookResult = ReturnType<
+  typeof useStreamAttributesSubscription
+>
+export type StreamAttributesSubscriptionResult =
+  Apollo.SubscriptionResult<StreamAttributesSubscription>
 export const UpdatePrefsDocument = gql`
   mutation UpdatePrefs($username: String!, $value: jsonb!) {
     update_kooptian(where: { username: { _eq: $username } }, _set: { prefs: $value }) {

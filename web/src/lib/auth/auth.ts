@@ -23,7 +23,6 @@ const CREATE_OR_GET_KOOPTIAN = gql`
     ) {
       returning {
         id
-        waitlisted
       }
     }
   }
@@ -211,18 +210,17 @@ class AuthImpl implements Auth {
   }
 
   private async loadExistingKooptian() {
-    let toKooptian: (id: string, username: string, waitlisted: boolean) => Kooptian
+    let toKooptian: (id: string, username: string) => Kooptian
     let username: string
     let token: string
     if (AUTH0_BYPASS) {
       username = AUTH0_BYPASS.username
       token = ""
-      toKooptian = (id, username, waitlisted) => ({
+      toKooptian = (id, username) => ({
         id,
         username,
         email: username,
         email_verified: true,
-        waitlisted,
       })
     } else {
       const auth0 = await this.init()
@@ -270,13 +268,12 @@ class AuthImpl implements Auth {
         return
       }
       username = email
-      toKooptian = (id, username, waitlisted) => ({
+      toKooptian = (id, username) => ({
         ...kooptianFromAuth0,
         email_verified: !!kooptianFromAuth0.email_verified,
         email,
         id,
         username,
-        waitlisted,
       })
     }
     const { ktg } = getOrCreateKtgClient(token, (e) => {
@@ -295,7 +292,7 @@ class AuthImpl implements Auth {
       throw new Error(`could not find or create id for Kooptian ${username}`)
     }
     const id: string = data.insert_kooptian.returning[0].id
-    const kooptian = toKooptian(id, username, !!data.insert_kooptian.returning[0].waitlisted)
+    const kooptian = toKooptian(id, username)
     if (JSON.stringify(kooptian) === JSON.stringify(this._state.kooptian)) {
       // already logged in, do nothing
       return

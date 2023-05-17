@@ -2,6 +2,7 @@ import { gql } from "@apollo/client"
 import { NamedKtgResult } from "../ktg/ktg"
 import {
   CreatePrefsIfAbsentMutation,
+  InitAttributesQuery,
   InitPrefsQuery,
   UpdatePrefsMutation,
 } from "../../generated/graphql"
@@ -20,6 +21,22 @@ const STREAM_PREFS = gql`
   subscription StreamPrefs($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       prefs
+    }
+  }
+`
+
+const INIT_ATTRIBUTES = gql`
+  query InitAttributes($username: String!) {
+    kooptian(where: { username: { _eq: $username } }) {
+      waitlisted
+    }
+  }
+`
+
+const STREAM_ATTRIBUTES = gql`
+  subscription StreamAttributes($username: String!) {
+    kooptian(where: { username: { _eq: $username } }) {
+      waitlisted
     }
   }
 `
@@ -91,5 +108,18 @@ export const useUpdateKooptianPrefs = (): ((
       }
     },
     { kooptian_id: false, username: true }
+  )
+}
+
+export const useKooptianAttributes = (): NamedKtgResult<{ waitlisted: boolean }> => {
+  return useStream<InitAttributesQuery, { waitlisted: boolean }>(
+    "attributes",
+    INIT_ATTRIBUTES,
+    STREAM_ATTRIBUTES,
+    (data) => {
+      return (
+        data.kooptian.map((k) => ({ waitlisted: k.waitlisted })).first() || { waitlisted: false }
+      )
+    }
   )
 }

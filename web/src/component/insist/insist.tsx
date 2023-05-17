@@ -22,7 +22,8 @@ const Transition = React.forwardRef(function Transition(
 export const Insist: React.FunctionComponent<{
   open: boolean
   title: string
-}> = ({ title, children, open }) => {
+  noScroll?: boolean
+}> = ({ title, children, open, noScroll }) => {
   return (
     <div>
       <Dialog
@@ -36,7 +37,7 @@ export const Insist: React.FunctionComponent<{
             <div style={{ paddingBottom: "8px" }}>{title}</div>
           </Gh>
         </DialogTitle>
-        <DialogContent>
+        <DialogContent style={{ overflow: "hidden" }}>
           {(Array.isArray(children) ? children : [children]).map((c, i) => {
             if (typeof c === "string") {
               return <DialogContentText key={i}>{c}</DialogContentText>

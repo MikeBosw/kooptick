@@ -5,7 +5,6 @@ type Kooptian = {
   readonly email_verified: boolean
   readonly given_name?: string
   readonly family_name?: string
-  readonly waitlisted?: boolean
 }
 
 export default Kooptian
