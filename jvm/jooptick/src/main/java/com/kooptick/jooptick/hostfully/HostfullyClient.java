@@ -57,7 +57,7 @@ final class HostfullyClient {
 
     public HostfullyAgency getAgency() throws InterruptedException {
       String uri = credentials.agencyUuid().map(uuid -> "/agencies/" + uuid).orElse("/agencies");
-      JsonElement response = http.get(uri, credentials);
+      JsonElement response = http.get(uri, credentials, HostfullyHttp.Options.DEFAULT);
       if (credentials.agencyUuid().isPresent()) {
         return new HostfullyAgency(response.getAsJsonObject());
       }
@@ -80,7 +80,9 @@ final class HostfullyClient {
         throws InterruptedException {
       var propertyUids =
           http.get(
-                  "/properties?agencyUid=%s&limit=1000".formatted(agency.id().value()), credentials)
+                  "/properties?agencyUid=%s&limit=1000".formatted(agency.id().value()),
+                  credentials,
+                  HostfullyHttp.Options.DEFAULT)
               .getAsJsonObject()
               .get("propertiesUids")
               .getAsJsonArray();
@@ -93,7 +95,10 @@ final class HostfullyClient {
         throws InterruptedException {
       checkArgument(property.leads().notYetFetched());
       var leads =
-          http.get("/leads?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
+          http.get(
+                  "/leads?propertyUid=%s&limit=1000".formatted(property.id().value()),
+                  credentials,
+                  HostfullyHttp.Options.DEFAULT)
               .getAsJsonArray();
       return ImmutableList.copyOf(leads).stream()
           .filter(
@@ -115,7 +120,9 @@ final class HostfullyClient {
       checkArgument(property.orders().notYetFetched());
       var orders =
           http.get(
-                  "/orders?propertyUid=%s&limit=1000".formatted(property.id().value()), credentials)
+                  "/orders?propertyUid=%s&limit=1000".formatted(property.id().value()),
+                  credentials,
+                  HostfullyHttp.Options.DEFAULT)
               .getAsJsonArray();
       return ImmutableList.copyOf(orders).stream()
           .filter(
@@ -136,7 +143,10 @@ final class HostfullyClient {
         throws WrongNumberOfOwnersException, InterruptedException {
       checkArgument(property.owner().flatMap(HostfullyOwnerOrNobody::owner).isEmpty());
       var owners =
-          http.get("/owners?propertyUid=%s".formatted(property.id().value()), credentials)
+          http.get(
+                  "/owners?propertyUid=%s".formatted(property.id().value()),
+                  credentials,
+                  HostfullyHttp.Options.DEFAULT)
               .getAsJsonArray();
       if (owners.size() > 1) {
         throw new WrongNumberOfOwnersException(kooptian, property, owners);
@@ -151,7 +161,10 @@ final class HostfullyClient {
         throws InterruptedException {
       checkArgument(property.blob().isEmpty());
       var blob =
-          http.get("/properties/%s".formatted(property.id().value()), credentials)
+          http.get(
+                  "/properties/%s".formatted(property.id().value()),
+                  credentials,
+                  HostfullyHttp.Options.DEFAULT)
               .getAsJsonObject();
       return property.withBlob(blob);
     }
@@ -159,7 +172,10 @@ final class HostfullyClient {
     public ImmutableSet<HostfullyOwner> getOwners(HostfullyAgency agency)
         throws InterruptedException {
       var blob =
-          http.get("/owners?agencyUid=%s".formatted(agency.id().value()), credentials)
+          http.get(
+                  "/owners?agencyUid=%s".formatted(agency.id().value()),
+                  credentials,
+                  HostfullyHttp.Options.DEFAULT)
               .getAsJsonArray();
       return Streams.stream(blob)
           .map(b -> new HostfullyOwner(Json.toImmutable(b.getAsJsonObject())))

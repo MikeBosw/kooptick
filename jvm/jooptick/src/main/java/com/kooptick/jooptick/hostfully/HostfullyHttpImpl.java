@@ -68,7 +68,8 @@ final class HostfullyHttpImpl implements HostfullyHttp {
   }
 
   @Override
-  public JsonElement get(String uri, HostfullyCredentials credentials) throws InterruptedException {
+  public JsonElement get(String uri, HostfullyCredentials credentials, Options options)
+      throws InterruptedException {
     checkArgument(uri.startsWith("/"));
     JsonElement json;
     Duration elapsed;

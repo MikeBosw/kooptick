@@ -57,7 +57,8 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
   }
 
   @Override
-  public JsonElement get(String uri, HostfullyCredentials credentials) throws InterruptedException {
+  public JsonElement get(String uri, HostfullyCredentials credentials, Options options)
+      throws InterruptedException {
     try {
       load();
     } catch (IOException e) {
@@ -69,7 +70,7 @@ final class HostfullyHttpSimulatedImpl implements HostfullyHttp {
       if (!HostfullyFlagz.FALL_BACK_TO_REAL_HTTP.get()) {
         throw new IllegalStateException("this URI fetch has not been recorded: %s".formatted(uri));
       }
-      return realHttp.get(uri, credentials);
+      return realHttp.get(uri, credentials, options);
     }
     if (INJECT_LATENCY.get()) {
       try {

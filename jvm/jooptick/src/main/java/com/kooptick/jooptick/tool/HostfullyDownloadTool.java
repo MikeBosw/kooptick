@@ -27,7 +27,11 @@ final class HostfullyDownloadTool {
     Flags.initFlagz(args);
     logger.atInfo().log("running downloader with uri=%s, out=%s", URI.get(), OUT.get());
     var http = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(HostfullyHttp.class);
-    var result = http.get(URI.get(), HostfullyCredentials.forTest(ToolFlagz.API_KEY.get()));
+    var result =
+        http.get(
+            URI.get(),
+            HostfullyCredentials.forTest(ToolFlagz.API_KEY.get()),
+            HostfullyHttp.Options.DEFAULT);
     logger.atInfo().log("writing result to %s:\n%s", OUT.get(), result);
     Files.writeString(Path.of(OUT.get()), result.toString());
   }
