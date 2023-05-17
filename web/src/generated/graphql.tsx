@@ -12803,6 +12803,7 @@ export type Kooptian = {
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
+  readonly waitlisted: Scalars["Boolean"]
 }
 
 /** Kooptick users */
@@ -13031,6 +13032,7 @@ export type KooptianBoolExp = {
   readonly test?: InputMaybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<StringComparisonExp>
   readonly username?: InputMaybe<StringComparisonExp>
+  readonly waitlisted?: InputMaybe<BooleanComparisonExp>
 }
 
 /** unique or primary key constraints on table "kooptian" */
@@ -13080,6 +13082,7 @@ export type KooptianInsertInput = {
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
+  readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate max on columns */
@@ -13150,6 +13153,7 @@ export type KooptianOrderBy = {
   readonly test?: InputMaybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
+  readonly waitlisted?: InputMaybe<OrderBy>
 }
 
 /** primary key columns input for table: kooptian */
@@ -13178,6 +13182,7 @@ export type KooptianRevision = {
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
+  readonly waitlisted: Scalars["Boolean"]
 }
 
 /** columns and relationships of "kooptian_revision" */
@@ -13296,6 +13301,7 @@ export type KooptianRevisionBoolExp = {
   readonly test?: InputMaybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<StringComparisonExp>
   readonly username?: InputMaybe<StringComparisonExp>
+  readonly waitlisted?: InputMaybe<BooleanComparisonExp>
 }
 
 /** unique or primary key constraints on table "kooptian_revision" */
@@ -13338,6 +13344,7 @@ export type KooptianRevisionInsertInput = {
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
+  readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate max on columns */
@@ -13420,6 +13427,7 @@ export type KooptianRevisionOrderBy = {
   readonly test?: InputMaybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
+  readonly waitlisted?: InputMaybe<OrderBy>
 }
 
 /** primary key columns input for table: kooptian_revision */
@@ -13457,6 +13465,8 @@ export enum KooptianRevisionSelectColumn {
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
   Username = "username",
+  /** column name */
+  Waitlisted = "waitlisted",
 }
 
 /** select "kooptian_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "kooptian_revision" */
@@ -13465,6 +13475,8 @@ export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolAndA
   Enabled = "enabled",
   /** column name */
   Test = "test",
+  /** column name */
+  Waitlisted = "waitlisted",
 }
 
 /** select "kooptian_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "kooptian_revision" */
@@ -13473,6 +13485,8 @@ export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolOrAr
   Enabled = "enabled",
   /** column name */
   Test = "test",
+  /** column name */
+  Waitlisted = "waitlisted",
 }
 
 /** input type for updating data in table "kooptian_revision" */
@@ -13488,6 +13502,7 @@ export type KooptianRevisionSetInput = {
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
+  readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate stddev on columns */
@@ -13544,6 +13559,7 @@ export type KooptianRevisionStreamCursorValueInput = {
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
+  readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate sum on columns */
@@ -13581,6 +13597,8 @@ export enum KooptianRevisionUpdateColumn {
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
   Username = "username",
+  /** column name */
+  Waitlisted = "waitlisted",
 }
 
 export type KooptianRevisionUpdates = {
@@ -13655,6 +13673,8 @@ export enum KooptianSelectColumn {
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
   Username = "username",
+  /** column name */
+  Waitlisted = "waitlisted",
 }
 
 /** input type for updating data in table "kooptian" */
@@ -13669,6 +13689,7 @@ export type KooptianSetInput = {
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
+  readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** Streaming cursor of the table "kooptian" */
@@ -13691,6 +13712,7 @@ export type KooptianStreamCursorValueInput = {
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
+  readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** Tracks Kooptian subscriptions. The subscription state is needed not just by the front-end but also by the backends to enforce payment-based restrictions. */
@@ -14279,6 +14301,8 @@ export enum KooptianUpdateColumn {
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
   Username = "username",
+  /** column name */
+  Waitlisted = "waitlisted",
 }
 
 export type KooptianUpdates = {
