@@ -1,5 +1,6 @@
 package com.kooptick.jooptick.ignite.imports;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.collect.ImmutableList;
@@ -181,27 +182,30 @@ public final class JooptickIgniteImports {
         return;
       }
     }
-    ktdb.getImpAttempts().stream()
-        .filter(a -> a.request().origin().isKooptian())
-        .filter(a -> a.request().kooptian().enabled())
-        .filter(a -> !a.request().kooptian().waitlisted())
-        .filter(
-            a ->
-                a.state().whenAckedByIgnite().isEmpty()
-                    || (a.state()
-                            .deadline()
-                            .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
-                            .orElseThrow()
-                        && a.state().whenEnded().isEmpty()))
-        .forEach(
-            a -> {
-              if (a.state().whenAckedByIgnite().isEmpty()) {
-                logger.atInfo().log("enqueuing new attempt for attention: %s", a.request());
-              } else {
-                logger.atWarning().log("enqueuing stalled attempt for attention: %s", a.request());
-              }
-              needsAttention.add(a.request());
-            });
+    ImmutableList<ImpAttempt> imps =
+        ktdb.getImpAttempts().stream()
+            .filter(a -> a.request().origin().isKooptian())
+            .filter(a -> a.request().kooptian().enabled())
+            .filter(a -> !a.request().kooptian().waitlisted())
+            .filter(
+                a ->
+                    a.state().whenAckedByIgnite().isEmpty()
+                        || (a.state()
+                                .deadline()
+                                .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
+                                .orElseThrow()
+                            && a.state().whenEnded().isEmpty()))
+            .collect(toImmutableList());
+    logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log("%s imps needing attention", imps.size());
+    imps.forEach(
+        a -> {
+          if (a.state().whenAckedByIgnite().isEmpty()) {
+            logger.atInfo().log("enqueuing new attempt for attention: %s", a.request());
+          } else {
+            logger.atWarning().log("enqueuing stalled attempt for attention: %s", a.request());
+          }
+          needsAttention.add(a.request());
+        });
   }
 
   private void pollForImpsNeedingRefresh() {
