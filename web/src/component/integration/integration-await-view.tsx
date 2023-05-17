@@ -233,7 +233,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
       if (failed) {
         if (failures?.length) {
           if (noProperties) {
-            status = "However, you need to enable at least one property in Hostfully."
+            status = "To proceed, please enable Kooptick for one or more properties."
           } else {
             status = `${failures[failures.length - 1]}`
           }
@@ -275,8 +275,10 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Collapse in={noProperties}>
               <Gv spacious>
                 <Divider />
-                <Typography variant={"h6"}>Hostfully Integration Instructions</Typography>
-                <Typography>1. {"Click the \"Toggle All\" button at the following link:"}</Typography>
+                <Typography variant={"h6"}>
+                  Enabling Kooptick for Properties in Hostfully
+                </Typography>
+                <Typography>1. {"Use the \"Toggle All\" button at the following link:"}</Typography>
                 <span>
                   &nbsp; &nbsp; &nbsp;
                   <KtLink
@@ -320,7 +322,8 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Collapse in={failed}>
               {noProperties ? (
                 <Typography>
-                  2. Then <KtLink href={"/onboard/start"}>go back</KtLink> to try the import again.
+                  2. Then <KtLink href={"/onboard/start"}>click here</KtLink> to try the import
+                  again.
                 </Typography>
               ) : (
                 <Typography>
