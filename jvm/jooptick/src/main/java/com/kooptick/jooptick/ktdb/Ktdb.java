@@ -347,7 +347,8 @@ SELECT *,
       kooptian.role as kooptian_role,
       kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_username_of_clonee,
       kooptian.enabled as kooptian_enabled,
-      kooptian.stripe_customer_id as kooptian_stripe_customer_id
+      kooptian.stripe_customer_id as kooptian_stripe_customer_id,
+      kooptian.waitlisted as kooptian_waitlisted
     FROM event
     LEFT JOIN kooptian ON event.kooptian_id = kooptian.id
     WHERE (severity >= 2 OR worth_mentioning_even_if_benign) AND when_reported IS NULL
@@ -414,7 +415,8 @@ WHERE when_acked IS NULL OR (
                 tar.table("kooptian").getColumn("username_of_clonee", String.class)),
             tar.table("kooptian").getColumn("enabled", Boolean.class),
             Optional.ofNullable(tar.table("kooptian").getColumn("stripe_customer_id", String.class))
-                .map(StripeCustomer::new));
+                .map(StripeCustomer::new),
+            tar.table("kooptian").getColumn("waitlisted", Boolean.class));
     return new InvoiceEmailKooptianHistory(
         new InvoiceEmail(
             new InvoiceEmailId(tar.getColumn("id", UUID.class).value()),
@@ -541,6 +543,7 @@ WHERE when_acked IS NULL OR (
     UUID kooptianId = row.getColumn("kooptian_id", UUID.class);
     Optional<String> stripeCustomerId =
         Optional.ofNullable(row.getColumn("stripe_customer_id", String.class));
+    boolean waitlisted = row.getColumn("waitlisted", Boolean.class);
     Kooptian kooptian =
         new Kooptian(
             kooptianId,
@@ -548,7 +551,8 @@ WHERE when_acked IS NULL OR (
             role,
             usernameOfClonee,
             kooptianEnabled,
-            stripeCustomerId.map(StripeCustomer::new));
+            stripeCustomerId.map(StripeCustomer::new),
+            waitlisted);
     UUID requestId = row.getColumn("request_id", UUID.class);
     Instant created = row.getColumn("created", Instant.class);
     HostfullyCredentials credentials =

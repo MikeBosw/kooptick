@@ -31,7 +31,8 @@ public final class TestEntities {
           "kooptian",
           Optional.empty(),
           true,
-          Optional.of(STRIPE_CUSTOMER));
+          Optional.of(STRIPE_CUSTOMER),
+          false);
   public static final ImpSpec IMPORT_SPEC_2 =
       new ImpSpec(
           new ImpSpecId(TestIds.IMPORT_SPEC_UUID_B),

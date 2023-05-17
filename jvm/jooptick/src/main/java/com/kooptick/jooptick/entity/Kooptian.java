@@ -15,7 +15,8 @@ public record Kooptian(
     String role,
     Optional<String> usernameOfClonee,
     boolean enabled,
-    Optional<StripeCustomer> stripeCustomer)
+    Optional<StripeCustomer> stripeCustomer,
+    boolean waitlisted)
     implements HasId<UUID>, KooptianOrNot, User {
 
   @SuppressWarnings("BooleanParameter")
@@ -26,12 +27,20 @@ public record Kooptian(
       String role,
       boolean enabled,
       Optional<String> usernameOfClonee,
-      @ColumnName("stripe_customer_id") Optional<String> stripeCustomerId) {
-    this(id, username, role, usernameOfClonee, enabled, stripeCustomerId.map(StripeCustomer::new));
+      @ColumnName("stripe_customer_id") Optional<String> stripeCustomerId,
+      boolean waitlisted) {
+    this(
+        id,
+        username,
+        role,
+        usernameOfClonee,
+        enabled,
+        stripeCustomerId.map(StripeCustomer::new),
+        waitlisted);
   }
 
   public Kooptian(UUID id, String username, String role) {
-    this(id, username, role, Optional.empty(), true, Optional.empty());
+    this(id, username, role, Optional.empty(), true, Optional.empty(), false);
   }
 
   @Override
