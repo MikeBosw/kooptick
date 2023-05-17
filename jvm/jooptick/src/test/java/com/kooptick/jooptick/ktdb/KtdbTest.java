@@ -1679,9 +1679,11 @@ UPDATE kooptian SET enabled = FALSE;
     jdbi.useHandle(
         h ->
             h.useTransaction(
-                t -> t.createUpdate("""
-UPDATE kooptian SET enabled = TRUE
-""").execute()));
+                t ->
+                    t.createUpdate("""
+UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
+""")
+                        .execute()));
     jdbi.useHandle(
         handle ->
             KtdbTestSupport.TABLES_TO_NUKE.forEach(
@@ -1702,5 +1704,30 @@ UPDATE kooptian SET enabled = TRUE
                         """)
                         .bind("kooptian_id", TestEntities.SOMEBODY.id())
                         .execute()));
+  }
+
+  @Test
+  public void setWaitlisted_true_success() {
+    Kooptian before = ktdbAll.getKooptian(SOMEBODY.id());
+    assertThat(before.waitlisted()).isFalse();
+
+    k1db.setWaitlisted(SOMEBODY, true);
+
+    Kooptian after = ktdbAll.getKooptian(SOMEBODY.id());
+    Kooptian expected = KooptianBuilder.from(before).withWaitlisted(true);
+    assertThat(after).isEqualTo(expected);
+  }
+
+  @Test
+  public void setWaitlisted_false_success() {
+    k1db.setWaitlisted(SOMEBODY, true);
+    Kooptian before = ktdbAll.getKooptian(SOMEBODY.id());
+    assertThat(before.waitlisted()).isTrue();
+
+    k1db.setWaitlisted(SOMEBODY, false);
+
+    Kooptian after = ktdbAll.getKooptian(SOMEBODY.id());
+    Kooptian expected = KooptianBuilder.from(before).withWaitlisted(false);
+    assertThat(after).isEqualTo(expected);
   }
 }

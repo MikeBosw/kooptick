@@ -2479,6 +2479,21 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
           .findOne();
     }
 
+    @SuppressWarnings("BooleanParameter")
+    public void setWaitlisted(Kooptian kooptian, boolean waitlisted) {
+      withLock(
+          () ->
+              jdbi.withHandle(
+                  h ->
+                      h.createUpdate(
+                              """
+UPDATE kooptian SET waitlisted = :waitlisted WHERE id = :kooptian_id
+""")
+                          .bind("waitlisted", waitlisted)
+                          .bind("kooptian_id", kooptian.id())
+                          .execute()));
+    }
+
     public void upsertCheckoutSession(StripeSignUp session) {
       checkArgument(session.kooptian().id().equals(kooptian.id()));
       useLock(
