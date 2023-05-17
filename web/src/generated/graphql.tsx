@@ -7401,6 +7401,13 @@ export type ImportRefreshRequestMutationResponse = {
   readonly returning: ReadonlyArray<ImportRefreshRequest>
 }
 
+/** input type for inserting object relation for remote table "import_refresh_request" */
+export type ImportRefreshRequestObjRelInsertInput = {
+  readonly data: ImportRefreshRequestInsertInput
+  /** upsert condition */
+  readonly on_conflict?: InputMaybe<ImportRefreshRequestOnConflict>
+}
+
 /** on_conflict condition type for table "import_refresh_request" */
 export type ImportRefreshRequestOnConflict = {
   readonly constraint: ImportRefreshRequestConstraint
@@ -7541,6 +7548,8 @@ export type ImportRequest = {
   readonly ever_succeeded: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
+  readonly import_refresh_request?: Maybe<ImportRefreshRequest>
+  /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
@@ -7671,6 +7680,7 @@ export type ImportRequestBoolExp = {
   readonly created_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly ever_succeeded?: InputMaybe<BooleanComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
+  readonly import_refresh_request?: InputMaybe<ImportRefreshRequestBoolExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly most_recent_attempt_ts?: InputMaybe<TimestamptzComparisonExp>
@@ -7722,6 +7732,7 @@ export type ImportRequestInsertInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly ever_succeeded?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly import_refresh_request?: InputMaybe<ImportRefreshRequestObjRelInsertInput>
   readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   /** The most recent attempt at importing data for *this user*. Different from vendor_state's identically named column, which refers to the most recent attempt to refresh data from the vendor. */
@@ -7824,6 +7835,7 @@ export type ImportRequestOrderBy = {
   readonly created_ts?: InputMaybe<OrderBy>
   readonly ever_succeeded?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly import_refresh_request?: InputMaybe<ImportRefreshRequestOrderBy>
   readonly kooptian?: InputMaybe<KooptianOrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly most_recent_attempt_ts?: InputMaybe<OrderBy>
@@ -24511,6 +24523,10 @@ export type StreamImportStateSummarySubscription = {
       readonly most_recent_succeeded: boolean
       readonly most_recent_summary?: any | null
       readonly past_failures: any
+      readonly import_refresh_request?: {
+        readonly __typename?: "import_refresh_request"
+        readonly when_acknowledged?: any | null
+      } | null
     }>
     readonly booking_valuations: ReadonlyArray<{
       readonly __typename?: "booking_valuation"
@@ -24537,6 +24553,10 @@ export type InitImportStateQuery = {
       readonly most_recent_succeeded: boolean
       readonly most_recent_summary?: any | null
       readonly most_recent_success_ts?: any | null
+      readonly import_refresh_request?: {
+        readonly __typename?: "import_refresh_request"
+        readonly when_acknowledged?: any | null
+      } | null
     }>
     readonly booking_valuations: ReadonlyArray<{
       readonly __typename?: "booking_valuation"
@@ -24563,6 +24583,10 @@ export type StreamImportStateSubscription = {
       readonly most_recent_succeeded: boolean
       readonly most_recent_summary?: any | null
       readonly most_recent_success_ts?: any | null
+      readonly import_refresh_request?: {
+        readonly __typename?: "import_refresh_request"
+        readonly when_acknowledged?: any | null
+      } | null
     }>
     readonly booking_valuations: ReadonlyArray<{
       readonly __typename?: "booking_valuation"
@@ -27433,6 +27457,9 @@ export const StreamImportStateSummaryDocument = gql`
         most_recent_succeeded
         most_recent_summary
         past_failures
+        import_refresh_request {
+          when_acknowledged
+        }
       }
       booking_valuations {
         is_default
@@ -27486,6 +27513,9 @@ export const InitImportStateDocument = gql`
         most_recent_succeeded
         most_recent_summary
         most_recent_success_ts
+        import_refresh_request {
+          when_acknowledged
+        }
       }
       booking_valuations {
         is_default
@@ -27546,6 +27576,9 @@ export const StreamImportStateDocument = gql`
         most_recent_succeeded
         most_recent_summary
         most_recent_success_ts
+        import_refresh_request {
+          when_acknowledged
+        }
       }
       booking_valuations {
         is_default
@@ -27589,7 +27622,13 @@ export type StreamImportStateSubscriptionResult =
   Apollo.SubscriptionResult<StreamImportStateSubscription>
 export const InsertImportRequestDocument = gql`
   mutation InsertImportRequest($vendorKey: String!, $kooptianId: uuid!, $id: uuid!) {
-    insert_import_request(objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }) {
+    insert_import_request(
+      objects: { id: $id, vendor_key: $vendorKey, kooptian_id: $kooptianId }
+      on_conflict: {
+        constraint: import_request_kooptian_id_vendor_vendor_key_key
+        update_columns: []
+      }
+    ) {
       returning {
         id
       }

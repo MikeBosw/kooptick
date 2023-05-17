@@ -864,6 +864,16 @@
     name: import_request
     schema: public
   object_relationships:
+    - name: import_refresh_request
+      using:
+        manual_configuration:
+          column_mapping:
+            vendor: vendor
+            vendor_key: vendor_key
+          insertion_order: null
+          remote_table:
+            name: import_refresh_request
+            schema: public
     - name: kooptian
       using:
         foreign_key_constraint_on: kooptian_id
