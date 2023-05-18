@@ -67,7 +67,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const { alerter } = useAlerts()
   const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
   const { data: prefs } = useKooptianPrefs()
-  const { data: blobStorage } = useBlobStorage()
+  const { data: blobStorage, loading: loadingBlobStorage } = useBlobStorage()
   const router = useRouter()
   const updatePrefs = useUpdateKooptianPrefs()
 
@@ -166,8 +166,8 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                   <ContainedTextButton
                     hidden={!invoiceAmountCents}
                     onClick={() => downloadPdf(kooptian, invoice, alerter, logo)}
-                    disabled={!blobStorage}
                     color={"secondary"}
+                    disabled={loadingBlobStorage}
                   >
                     Download &nbsp; <PictureAsPdf />
                   </ContainedTextButton>
