@@ -26,7 +26,7 @@ import makeStyles from "@mui/styles/makeStyles"
 import { Env } from "../../lib/env/env"
 import { toJsonizableError } from "../../lib/error/error"
 
-const DISABLE_API_KEY_OPTION_PER_SEEMINGLY_IDIOTIC_HOSTFULLY_REQUEST = true
+const DISABLE_API_KEY_OPTION_PER_SEEMINGLY_IDIOTIC_HOSTFULLY_REQUEST = false
 
 const useStyles = makeStyles((theme: Theme) => ({
   howDoILookUp: {
