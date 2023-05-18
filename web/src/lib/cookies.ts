@@ -3,7 +3,7 @@ import { Env } from "./env/env"
 
 export const Cookies = class {
   static set(key: string, value: string, days: number): void {
-    if (Env.browser) {
+    if (!Env.browser) {
       return
     }
     cookie.set(key, value, { expires: days || 1, path: "/" })
