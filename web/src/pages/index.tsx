@@ -127,6 +127,7 @@ const SignedInElement: React.FunctionComponent = () => {
   const { data: importState, error, loading } = useLandingImportStream()
   const router = useLoadingRouterWithLoadingKey("from-landing-page-to-default-page")
   const routerNext = useRouter()
+  const { auth } = useAuth()
   useEffect(() => {
     if (error || loading) {
       return
@@ -137,13 +138,16 @@ const SignedInElement: React.FunctionComponent = () => {
         routerNext.pathname === "/" ||
         routerNext.pathname === ""
       ) {
-        console.log("navigating to dashboard")
-        Routes.go(routerNext, "/dashboard", "non-click")
+        const destination = auth.getSignedInDestination() || "/dashboard"
+        console.log(`index.tsx (SignedInElement): navigating to ${destination}`)
+        Routes.go(routerNext, destination, "non-click")
           .then(() => {
-            console.log("(index) went from landing page to dashboard")
+            console.log("index.tsx (SignedInElement): went from landing page to dashboard")
           })
           .catch(() => {
-            console.error("(index) failed to go from landing page to dashboard")
+            console.error(
+              "index.tsx (SignedInElement): failed to go from landing page to dashboard"
+            )
           })
       }
     } else {

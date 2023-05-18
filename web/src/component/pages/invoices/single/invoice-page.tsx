@@ -487,6 +487,9 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
 const InvoicePage: React.FunctionComponent = () => {
   const { query, isReady } = useRouter()
   const { id } = query
+  if (!id) {
+    return <span />
+  }
   const { data: prefs } = useKooptianPrefs()
   const updateInvoice = useUpdateInvoiceNonVersioned()
   const { data: invoice } = useInvoice(`${id}`)

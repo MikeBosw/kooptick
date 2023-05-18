@@ -37,12 +37,14 @@ export type AuthState = {
 }
 
 export interface Auth {
-  state: AuthState
-  signIn: () => Promise<void>
-  signUp: () => Promise<void>
-  signOut: () => void
-  getHint: () => "signed-in" | undefined
-  init: () => Promise<Auth0Client | undefined>
+  readonly state: AuthState
+  readonly signIn: () => Promise<void>
+  readonly signUp: () => Promise<void>
+  readonly signOut: () => void
+  readonly getHint: () => "signed-in" | undefined
+  readonly init: () => Promise<Auth0Client | undefined>
+  readonly setSignedInDestination: (destination: string | null) => void
+  readonly getSignedInDestination: () => string | null
 }
 
 const SIGN_OUT_HASH = "sign-out"
@@ -68,6 +70,7 @@ class AuthImpl implements Auth {
   onAuthChange: (state: AuthState) => void
   private readonly setState: (state: AuthState) => void
   private auth0?: Auth0Client
+  private signedInDestination: string | undefined
 
   constructor(onAuthChange: (state: AuthState) => void) {
     this.onAuthChange = onAuthChange
@@ -80,7 +83,7 @@ class AuthImpl implements Auth {
       }
       console.info("auth status:", { kooptian: s.kooptian, pending: s.loading })
       if (s.kooptian) {
-        console.info("setting signed-in hint")
+        console.info("setting signed-in hint cooked", { HINT_COOKIE, HINT_SIGNED_IN })
         Cookies.set(HINT_COOKIE, HINT_SIGNED_IN, 7)
       }
       this._state = s
@@ -303,6 +306,14 @@ class AuthImpl implements Auth {
       console.info("Kooptian is either logged out or a first-time visitor")
     }
     this.setState({ auth: this, kooptian, loading: false, ktg, signingIn: false })
+  }
+
+  getSignedInDestination(): string | null {
+    return this.signedInDestination || null
+  }
+
+  setSignedInDestination(destination: string | null): void {
+    this.signedInDestination = destination || undefined
   }
 }
 

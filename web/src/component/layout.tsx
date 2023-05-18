@@ -155,7 +155,7 @@ const Layout: React.FunctionComponent<{
 }> = ({ restricted, optimisticAuth, noControls, children }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
-  const { kooptian, ktg, loading: loadingAuth, signingIn } = useAuth()
+  const { kooptian, ktg, loading: loadingAuth, signingIn, auth } = useAuth()
   const {
     loading: { fullScreen: showFullScreenLoading, overlay: showOverlayLoading },
   } = useLoadingGate()
@@ -168,10 +168,13 @@ const Layout: React.FunctionComponent<{
   })
   useEffect(() => {
     if (restricted && !loadingAuth && !signingIn && !signedIn) {
+      if (!auth.getSignedInDestination()) {
+        auth.setSignedInDestination(router.asPath)
+      }
       console.log("cannot access this page when logged out; redirecting")
       Routes.go(router, "/", "non-click").then()
     }
-  }, [signedIn, loadingAuth])
+  }, [signingIn, signedIn, loadingAuth])
   const showLoggedInFrame = restricted || signingIn || signedIn
   return (
     <Main

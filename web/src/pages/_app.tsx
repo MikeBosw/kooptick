@@ -127,8 +127,9 @@ class Kooptick extends React.Component<
       const hintedOnboarding = Onboarded.getHint() === "onboarded"
       if (justLanded) {
         if (hintedSignIn && hintedOnboarding) {
-          console.log("navigating to dashboard")
-          Routes.go(router, "/dashboard", "non-click")
+          const destination = this.state.authState.auth.getSignedInDestination() || "/dashboard"
+          console.log(`_app.tsx: just landed, navigating to ${destination}`)
+          Routes.go(router, destination, "non-click")
             .then(() => console.log("(_app) went from landing page to dashboard"))
             .catch((error) => console.error("(_app) failed to reach dashboard from landing", error))
         } else {
