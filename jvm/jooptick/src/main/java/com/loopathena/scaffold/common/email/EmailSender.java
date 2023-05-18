@@ -7,6 +7,7 @@ import com.google.common.flogger.FluentLogger;
 import com.loopathena.scaffold.bootstrap.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
+import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Properties;
@@ -141,26 +142,37 @@ public final class EmailSender {
         : transport.createSession(props, authenticator);
   }
 
-  public static void main(String[] args) throws MessagingException {
+  public static void sendThatOneEmail() throws AddressException, UnsupportedEncodingException {
     EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
-    InternetAddress actor = new InternetAddress("service@sidehustle.com");
-    sender.send(
+    Email email =
         EmailBuilder.builder()
-            .from(actor)
-            .to(ImmutableList.of(actor))
+            .from(new InternetAddress("service@kooptick.com", "Kooptick"))
+            .to(ImmutableList.of(new InternetAddress("nobody@kooptick.com")))
             .cc(ImmutableList.of())
-            .bcc(ImmutableList.of())
-            .subject("Test")
-            .body("Hello, world!")
-            .replyTo(actor)
-            .build());
-    ImmutableList<Message> emails = sender.listEmails();
-    for (Message email : emails) {
-      if (email.getSubject().equalsIgnoreCase("Test")
-          && email.getFrom()[0].equals(actor)
-          && ImmutableList.copyOf(email.getAllRecipients()).equals(ImmutableList.of(actor))) {
-        email.setFlag(Flags.Flag.DELETED, true);
-      }
-    }
+            .bcc(ImmutableList.of(new InternetAddress("mb@kooptick.com")))
+            .subject("Invoices have been created for 30 properties that you manage")
+            .body(
+                """
+                Greetings,
+
+                Invoices have been created reflecting the bookings for April that you imported from Hostfully.
+
+                You can view the invoices at (<a href="https://www.kooptick.com/invoices">https://www.kooptick.com/invoices</a>).
+
+                See something missing? You have 5 properties that are not currently associated with an owner in Hostfully. To review which properties lack an owner, just look at the bottom of the <a href="https://www.kooptick.com/settings">Settings</a> page in Kooptick.
+
+                Please don't hesitate to let us know if you have any questions.
+
+                Best,
+                Kooptick
+                """
+                    .replaceAll("\n", "<br>"))
+            .replyTo(new InternetAddress("help@kooptick.com"))
+            .build();
+    sender.send(email);
+  }
+
+  public static void main(String[] args) throws MessagingException, UnsupportedEncodingException {
+    sendThatOneEmail();
   }
 }

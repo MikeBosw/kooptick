@@ -6,12 +6,16 @@ import static com.google.common.base.Preconditions.checkState;
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
+import com.kooptick.jooptick.ignite.email.constants.EmailConstants;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.email.Email;
+import com.loopathena.scaffold.common.email.EmailBuilder;
+import java.io.UnsupportedEncodingException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
 
 /**
  * I didn't bother to write checks on the full-args constructor because the database does enough
@@ -145,16 +149,18 @@ public record InvoiceEmail(
         justification);
   }
 
-  public Email toEmail(Optional<Email.Attachment> attachment) throws AddressException {
-    return new Email(
-        "\"info@booknola.com\" <service@kooptick.com>",
-        "info@booknola.com",
-        ImmutableList.of(recipient),
-        ImmutableList.of(),
-        ImmutableList.of("info@booknola.com"),
-        invoiceName,
-        createBody(),
-        attachment);
+  public Email toEmail(Optional<Email.Attachment> attachment)
+      throws UnsupportedEncodingException, AddressException {
+    return EmailBuilder.builder()
+        .from(new InternetAddress(EmailConstants.SERVICE_EMAIL_ADDRESS, kooptian.username()))
+        .replyTo(new InternetAddress(kooptian.username()))
+        .to(ImmutableList.of(new InternetAddress(recipient)))
+        .cc(ImmutableList.of())
+        .bcc(ImmutableList.of(new InternetAddress(kooptian.username())))
+        .subject(invoiceName)
+        .body(createBody())
+        .attachment(attachment)
+        .build();
   }
 
   public String createBody() {
