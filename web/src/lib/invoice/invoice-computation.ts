@@ -7,6 +7,7 @@ import {
 import uuid4 from "../uuid4"
 import InvoiceComposite from "../../entity/invoice-composite"
 import { PAYOUT } from "./booking-computation"
+import { AUTH0_BYPASS } from "../auth/auth-dev"
 
 type Id = { readonly id: string | null }
 
@@ -116,7 +117,7 @@ export const computeInvoiceAmountCentsNoCache = (invoice: InvoiceComposite): num
   if (invoice.valuation.formula.direction === "disbursement") {
     return owedToClient
   } else {
-    return computeInvoicePayoutCentsImpl(invoice) - owedToClient
+    return owedToClient
   }
 }
 
@@ -126,3 +127,8 @@ export const computeInvoiceAmountCents = memoized(
   computeInvoiceAmountCentsNoCache,
   netAmountByInvoice
 )
+
+if (typeof window !== "undefined" && AUTH0_BYPASS) {
+  const global = window as { Invoices?: unknown }
+  global.Invoices = { computeInvoicePayoutCents, computeInvoiceAmountCents, computeNamedFees }
+}
