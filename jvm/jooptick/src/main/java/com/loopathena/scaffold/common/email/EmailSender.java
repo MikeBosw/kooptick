@@ -206,7 +206,43 @@ Kooptick
     sender.send(email);
   }
 
+  public static void sendInvoiceFixedEmail() throws AddressException, UnsupportedEncodingException {
+    EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
+    Email email =
+        EmailBuilder.builder()
+            .from(new InternetAddress("service@kooptick.com", "Kooptick"))
+            .to(ImmutableList.of(new InternetAddress("hadius@gmail.com")))
+            .replyTo(new InternetAddress("help@kooptick.com", "Kooptick"))
+            .cc(ImmutableList.of())
+            .bcc(ImmutableList.of(new InternetAddress("mb@kooptick.com")))
+            .subject("Corrections have been made to your invoices")
+            .body(
+                """
+Greetings,
+
+As you may have noticed, the Summary view on the Invoice page in Kooptick was not displaying the
+expected subtotal. This issue should now be resolved. You can use the Download PDF button to verify
+that the invoice details now match the Summary.
+
+Here is an example: https://www.kooptick.com/invoices/48ba0bda-a644-4cac-bff8-0d519d1e4d43
+
+This being said, the default formula used to calculate invoices may or may not work for you out of
+the box. If so, great. If not, we can help you customize the formula to your business as part of the
+onboarding process.
+
+Please don't hesitate to email us at help@kooptick.com if you have any questions or requests. We
+respond 👋
+
+Best,
+Kooptick
+"""
+                    .replaceAll("\n", "<br>"))
+            .replyTo(new InternetAddress("help@kooptick.com"))
+            .build();
+    sender.send(email);
+  }
+
   public static void main(String[] args) throws MessagingException, UnsupportedEncodingException {
-    sendInvoicesCreatedEmail();
+    sendInvoiceFixedEmail();
   }
 }
