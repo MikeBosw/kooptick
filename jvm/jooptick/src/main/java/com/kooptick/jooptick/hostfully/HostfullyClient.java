@@ -20,6 +20,8 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
 import com.kooptick.jooptick.entity.imp.ImpTask;
+import com.loopathena.scaffold.common.alert.AlertSender;
+import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.error.ReadableException;
 import com.loopathena.scaffold.common.json.Json;
 import java.util.Optional;
@@ -31,10 +33,12 @@ import org.eclipse.jetty.http.HttpStatus;
 final class HostfullyClient {
   private static final FluentLogger logger = forEnclosingClass();
   private final HostfullyHttp http;
+  private final AlertSender alerts;
 
   @Inject
-  HostfullyClient(HostfullyMeasuredHttp http) {
+  HostfullyClient(HostfullyMeasuredHttp http, AlertSender alerts) {
     this.http = http;
+    this.alerts = alerts;
   }
 
   public WithCredentials withCredentials(ImpTask task) {
@@ -65,9 +69,16 @@ final class HostfullyClient {
         if (e.statusCode() == HttpStatus.UNAUTHORIZED_401
             || e.statusCode() == HttpStatus.FORBIDDEN_403) {
           if (credentials.isUuidIntegration()) {
+            Alert.builder()
+                .severity(Alert.Severity.WARNING)
+                .affecting(kooptian)
+                .about("cannot import as integration not enabled in Hostfully for " + kooptian)
+                .saying("")
+                .send(alerts);
             throw new ReadableException(
                 "This Hostfully account has no properties enabled yet.",
-                "Could not get agency for %s: %s".formatted(kooptian, e));
+                "Could not get agency for %s: %s".formatted(kooptian, e),
+                ReadableException.AlertStatus.ALERT_SENT);
           }
         }
         throw e;

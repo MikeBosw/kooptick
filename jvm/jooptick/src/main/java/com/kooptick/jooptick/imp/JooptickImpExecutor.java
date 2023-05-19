@@ -391,23 +391,26 @@ public final class JooptickImpExecutor {
           int failures = this.failures.incrementAndGet();
           if (failures >= maxCumulativeFailures || e instanceof ReadableException) {
             ImpSpec request = currentState.get().request();
-            Alert.builder()
-                .severity(Alert.Severity.ERROR)
-                .affecting(request.kooptian())
-                .about(createFailureNotificationKey(request))
-                .saying(
-                    """
-%s is aborting task %s due to max failures limit or ReadableException: "%s"
+            if (e instanceof ReadableException r && r.prepareToAlert()
+                || !(e instanceof ReadableException)) {
+              Alert.builder()
+                  .severity(Alert.Severity.ERROR)
+                  .affecting(request.kooptian())
+                  .about(createFailureNotificationKey(request))
+                  .saying(
+                      """
+  %s is aborting task %s due to max failures limit or ReadableException: "%s"
 
-Stack trace:
+  Stack trace:
 
-%s"""
-                        .formatted(
-                            Thread.currentThread().getName(),
-                            tasklet.id(),
-                            request.toString(),
-                            Throwables.getStackTraceAsString(e)))
-                .send(alerter);
+  %s"""
+                          .formatted(
+                              Thread.currentThread().getName(),
+                              tasklet.id(),
+                              request.toString(),
+                              Throwables.getStackTraceAsString(e)))
+                  .send(alerter);
+            }
             events.add(new MaxFailuresReached(tasklet, e));
             break;
           }
