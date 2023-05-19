@@ -173,7 +173,47 @@ public final class EmailSender {
     sender.send(email);
   }
 
+  public static void sendIntegrationSuccessEmail()
+      throws AddressException, UnsupportedEncodingException {
+    EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
+    Email email =
+        EmailBuilder.builder()
+            .from(new InternetAddress("service@kooptick.com", "Kooptick"))
+            // reservations@stayeverluxe.com
+            .to(ImmutableList.of(new InternetAddress("hadius@gmail.com")))
+            .replyTo(new InternetAddress("help@kooptick.com", "Kooptick"))
+            .cc(ImmutableList.of())
+            .bcc(ImmutableList.of(new InternetAddress("mb@kooptick.com")))
+            .subject("Properties successfully imported from Hostfully")
+            .body(
+                """
+Greetings,
+
+Your properties have been successfully imported from Hostfully.
+
+To generate invoices, just select the booking(s) you want to include and use the "Create" button:
+https://www.kooptick.com/invoices/create-batch/review#20230501-20230531
+
+Please don't hesitate to email us at help@kooptick.com if you have any questions. We respond 👋
+
+p.s.
+
+The default formula may or may not work out of the box for your specific practices. If everything
+looks good as-is, great. If not, we can help you customize Kooptick as part of the onboarding
+process, or you can modify the formula directly under "Accounting Default Settings" on the
+<a href="https://www.kooptick.com/settings#booking-income">settings page</a>.
+
+Best,
+Kooptick
+                """
+                    .replaceAll("\n", "<br>"))
+            .replyTo(new InternetAddress("help@kooptick.com"))
+            .build();
+    sender.send(email);
+  }
+
   public static void sendNoOwnersEmail() throws AddressException, UnsupportedEncodingException {
+    // https://www.kooptick.com/invoices/create-batch/review#20230501-20230531
     EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
     Email email =
         EmailBuilder.builder()
