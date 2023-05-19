@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Gv from "../../../grid/gv"
 import {
   computeInvoiceAmountCents,
@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableRow, Theme } from "@mui/material"
 
 import makeStyles from "@mui/styles/makeStyles"
 import Gh from "../../../grid/gh"
-import { downloadPdf } from "../../../../lib/pdf/pdf"
+import { downloadPdf, toInvoicePdf } from "../../../../lib/pdf/pdf"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { PictureAsPdf } from "@mui/icons-material"
 import CardDescription from "../../../card-description"
@@ -70,6 +70,15 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const { data: blobStorage, loading: loadingBlobStorage } = useBlobStorage()
   const router = useRouter()
   const updatePrefs = useUpdateKooptianPrefs()
+  useEffect(() => {
+    if (!invoice || !kooptian || !alerter) {
+      return
+    }
+    console.log(
+      "generating invoice PDF to trigger preemptive alert in case of summary/pdf discrepancy"
+    )
+    toInvoicePdf(kooptian, invoice, alerter)
+  }, [invoice, kooptian, alerter])
 
   if (!prefs || !kooptian) {
     return <span />
