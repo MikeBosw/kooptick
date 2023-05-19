@@ -196,7 +196,7 @@ export const IntegrationAccountingView: React.FunctionComponent<{ onboarding: bo
                       />
                       <FormControlLabel
                         control={<Radio disabled={directionDisabled} value={"both"} />}
-                        label="Sometimes chargeback, sometimes disbursement"
+                        label="Both, or not sure"
                       />
                     </RadioGroup>
                   </FormControl>
