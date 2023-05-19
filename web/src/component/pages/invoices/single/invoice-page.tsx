@@ -513,7 +513,7 @@ const InvoicePage: React.FunctionComponent = () => {
     if (!kooptian || !invoice) {
       return
     }
-    alerter.mentionToAdmin(`viewing invoice ${invoice.name}`, "")
+    alerter.mentionToAdmin(`viewing invoice "${invoice.name}"`, "")
   }, [kooptian, invoice])
 
   return (
