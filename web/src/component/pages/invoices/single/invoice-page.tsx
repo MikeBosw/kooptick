@@ -40,6 +40,7 @@ import { KtLink } from "../../../kt-link"
 import moment from "moment"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import Confirm from "../../../confirm/confirm"
+import { useAuth } from "../../../../lib/auth/auth-context"
 
 Arrays.extend()
 
@@ -491,6 +492,8 @@ const InvoicePage: React.FunctionComponent = () => {
     return <span />
   }
   const { data: prefs } = useKooptianPrefs()
+  const { kooptian } = useAuth()
+  const { alerter } = useAlerts()
   const updateInvoice = useUpdateInvoiceNonVersioned()
   const { data: invoice } = useInvoice(`${id}`)
   const [didUpdateViewTs, setDidUpdateViewTs] = React.useState<string>()
@@ -506,6 +509,12 @@ const InvoicePage: React.FunctionComponent = () => {
       console.error("failed to update last-view timestamp for this invoice", { e })
     })
   }, [prefs, id, isReady, didUpdateViewTs, invoice])
+  useEffect(() => {
+    if (!kooptian || !invoice) {
+      return
+    }
+    alerter.mentionToAdmin(`viewing invoice ${invoice.name}`, "")
+  }, [kooptian, invoice])
 
   return (
     <Layout restricted={true}>{typeof id === "string" && <InvoiceView invoiceId={id} />}</Layout>
