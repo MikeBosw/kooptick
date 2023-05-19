@@ -45,7 +45,7 @@ public final class EmailSender {
       message.setRecipients(Message.RecipientType.BCC, email.bcc().toArray(new InternetAddress[0]));
       message.setSubject(email.subject());
       MimeBodyPart mimeBodyPart = new MimeBodyPart();
-      mimeBodyPart.setContent(email.body(), "text/html");
+      mimeBodyPart.setContent(email.body(), "text/html; charset=UTF-8");
       Multipart multipart = new MimeMultipart();
       multipart.addBodyPart(mimeBodyPart);
       if (email.attachment().isPresent()) {
@@ -226,9 +226,8 @@ that the invoice details now match the Summary.
 
 Here is an example: https://www.kooptick.com/invoices/48ba0bda-a644-4cac-bff8-0d519d1e4d43
 
-This being said, the default formula used to calculate invoices may or may not work for you out of
-the box. If so, great. If not, we can help you customize the formula to your business as part of the
-onboarding process.
+This being said, the default formula used to calculate invoices may or may not work for you. If it
+works out of the box, great. If not, we can help you customize it as part of the onboarding process.
 
 Please don't hesitate to email us at help@kooptick.com if you have any questions or requests. We
 respond 👋
