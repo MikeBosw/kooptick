@@ -232,6 +232,7 @@ public final class JooptickIgniteImports {
         .map(ImpSpecAndState::request)
         .filter(request -> request.kooptian().enabled())
         .filter(request -> !request.kooptian().waitlisted())
+        .filter(request -> !request.kooptian().username().endsWith("@hostfully.com"))
         .filter(request -> !kooptiansWithAttempts.contains(request.kooptian()))
         .map(
             request ->
