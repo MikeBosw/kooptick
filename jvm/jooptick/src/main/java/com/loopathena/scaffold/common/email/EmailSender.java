@@ -142,7 +142,8 @@ public final class EmailSender {
         : transport.createSession(props, authenticator);
   }
 
-  public static void sendThatOneEmail() throws AddressException, UnsupportedEncodingException {
+  public static void sendInvoicesCreatedEmail()
+      throws AddressException, UnsupportedEncodingException {
     EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
     Email email =
         EmailBuilder.builder()
@@ -172,7 +173,40 @@ public final class EmailSender {
     sender.send(email);
   }
 
+  public static void sendNoOwnersEmail() throws AddressException, UnsupportedEncodingException {
+    EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
+    Email email =
+        EmailBuilder.builder()
+            .from(new InternetAddress("service@kooptick.com", "Kooptick"))
+            .to(ImmutableList.of(new InternetAddress("hadius@gmail.com")))
+            .replyTo(new InternetAddress("help@kooptick.com", "Kooptick"))
+            .cc(ImmutableList.of())
+            .bcc(ImmutableList.of(new InternetAddress("mb@kooptick.com")))
+            .subject("Properties successfully imported from Hostfully")
+            .body(
+                """
+Greetings,
+
+Your 17 properties have been successfully imported from Hostfully. However, it looks like none of
+them are currently associated with an owner:
+
+<a href="https://www.kooptick.com/onboard/verify">https://www.kooptick.com/onboard/verify</a>
+
+To generate invoices, you'll need to associate at least one property with an owner on the Hostfully
+side. Once that's done, you can use the Refresh button in Kooptick to load the latest data.
+
+Please don't hesitate to email us at help@kooptick.com if you have any questions. We respond 👋
+
+Best,
+Kooptick
+                """
+                    .replaceAll("\n", "<br>"))
+            .replyTo(new InternetAddress("help@kooptick.com"))
+            .build();
+    sender.send(email);
+  }
+
   public static void main(String[] args) throws MessagingException, UnsupportedEncodingException {
-    sendThatOneEmail();
+    sendInvoicesCreatedEmail();
   }
 }
