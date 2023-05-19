@@ -173,6 +173,37 @@ public final class EmailSender {
     sender.send(email);
   }
 
+  public static void sendIntegrationSuccessEmailVanilla()
+      throws AddressException, UnsupportedEncodingException {
+    EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
+    Email email =
+        EmailBuilder.builder()
+            .from(new InternetAddress("service@kooptick.com", "Kooptick"))
+            // hosting@restfulretreats.ca
+            .to(ImmutableList.of(new InternetAddress("hadius@gmail.com")))
+            .replyTo(new InternetAddress("help@kooptick.com", "Kooptick"))
+            .cc(ImmutableList.of())
+            .bcc(ImmutableList.of(new InternetAddress("mb@kooptick.com")))
+            .subject("Kooptick onboarding: invoice customization and early bird discount")
+            .body(
+                """
+Welcome to Kooptick!
+
+As part of our launch promotion, there is a 25% discount for the first 25 subscribers. Please note that new monthly subscriptions are limited to ensure that everyone is onboarded smoothly.
+
+Kooptick's default formula may work out-of-the-box for your specific practices. If not, we can help you customize it as part of the onboarding process. (Formula details can also be found under "Accounting Default Settings" on the <a href="https://www.kooptick.com/settings#booking-income">Settings</a> page.)
+
+Please don't hesitate to email us at help@kooptick.com if you have any questions. We respond 👋
+
+Best,
+Kooptick
+                """
+                    .replaceAll("\n", "<br>"))
+            .replyTo(new InternetAddress("help@kooptick.com"))
+            .build();
+    sender.send(email);
+  }
+
   public static void sendIntegrationSuccessEmail()
       throws AddressException, UnsupportedEncodingException {
     EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
@@ -282,6 +313,6 @@ Kooptick
   }
 
   public static void main(String[] args) throws MessagingException, UnsupportedEncodingException {
-    sendInvoiceFixedEmail();
+    sendIntegrationSuccessEmailVanilla();
   }
 }
