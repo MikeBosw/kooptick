@@ -339,7 +339,17 @@ public final class HostfullyImpStepper implements ImpStepper {
       } catch (RuntimeException e) {
         error = "This agency has no properties associated with it.";
       }
-      throw new ReadableException(error, init.toString());
+      if (init.request().credentialsHostfully().orElseThrow().isUuidIntegration()) {
+        Alert.builder()
+            .severity(Alert.Severity.WARNING)
+            .affecting(init.request().kooptian())
+            .about(
+                "cannot import as no properties enabled in Hostfully for "
+                    + init.request().kooptian())
+            .saying("")
+            .send(adminNotifier);
+      }
+      throw new ReadableException(error, init.toString(), ReadableException.AlertStatus.ALERT_SENT);
     }
     return t ->
         t.impState()
