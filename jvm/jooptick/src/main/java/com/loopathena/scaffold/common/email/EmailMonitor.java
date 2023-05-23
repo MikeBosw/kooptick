@@ -109,7 +109,7 @@ public final class EmailMonitor {
                   "deleted %d/%d test emails in folder %s", deletions, messages.size(), folderName);
             }
             logger.atInfo().log(
-                "deleted all test emails (%s/%s) from folder",
+                "deleted all test emails (%s/%s) from folder %s",
                 messages.size(), messages.size(), folderName);
             folder.expunge();
             folder.close(true);
