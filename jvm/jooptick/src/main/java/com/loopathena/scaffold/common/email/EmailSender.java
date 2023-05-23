@@ -312,7 +312,25 @@ Kooptick
     sender.send(email);
   }
 
+  public static void sendTestEmail() throws AddressException, UnsupportedEncodingException {
+    EmailSender sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
+    Email email =
+        EmailBuilder.builder()
+            .from(new InternetAddress("service@kooptick.com", "Kooptick"))
+            .to(ImmutableList.of(new InternetAddress("hadius@gmail.com")))
+            .replyTo(new InternetAddress("help@kooptick.com", "Kooptick"))
+            .cc(ImmutableList.of())
+            .bcc(ImmutableList.of(new InternetAddress("mb@kooptick.com")))
+            .subject("This is just a test email")
+            .body("""
+Nothing to say really.
+""".replaceAll("\n", "<br>"))
+            .replyTo(new InternetAddress("help@kooptick.com"))
+            .build();
+    sender.send(email);
+  }
+
   public static void main(String[] args) throws MessagingException, UnsupportedEncodingException {
-    sendIntegrationSuccessEmailVanilla();
+    sendTestEmail();
   }
 }
