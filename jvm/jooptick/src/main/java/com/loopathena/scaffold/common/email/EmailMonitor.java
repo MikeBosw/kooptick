@@ -1,25 +1,35 @@
 package com.loopathena.scaffold.common.email;
 
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.ignite.email.constants.EmailConstants;
+import com.loopathena.scaffold.bootstrap.Modules;
+import com.loopathena.scaffold.common.App;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Threads;
 import java.io.UnsupportedEncodingException;
+import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.mail.Flags;
+import javax.mail.Folder;
 import javax.mail.Message;
 import javax.mail.MessagingException;
 import javax.mail.internet.InternetAddress;
+import javax.mail.search.AndTerm;
+import javax.mail.search.BodyTerm;
+import javax.mail.search.SubjectTerm;
 
 @Singleton
 public final class EmailMonitor {
@@ -76,15 +86,41 @@ public final class EmailMonitor {
               .replyTo(actor)
               .build();
       emailSender.send(email);
-      ImmutableList<Message> messages = emailSender.listEmails();
-      for (Message message : messages) {
-        if (!matches(message, email)) {
-          continue;
+      try {
+        AndTerm query = new AndTerm(new SubjectTerm(email.subject()), new BodyTerm(email.body()));
+        Optional<EmailSender.FolderMessages> sent = emailSender.listEmails("Sent Mail", query);
+        Optional<EmailSender.FolderMessages> inbox = emailSender.listEmails("INBOX", query);
+        Optional<EmailSender.FolderMessages> all = emailSender.listEmails("All Mail", query);
+        if (inbox.isPresent() && sent.isPresent() && all.isPresent()) {
+          var folders = Stream.of(inbox.get(), sent.get(), all.get()).collect(toImmutableList());
+          for (EmailSender.FolderMessages fm : folders) {
+            Folder folder = fm.folder();
+            String folderName = folder.getName();
+            ImmutableList<Message> messages = fm.messages();
+            folder.open(Folder.READ_WRITE);
+            int deletions = 0;
+            for (Message message : messages) {
+              message.setFlag(Flags.Flag.DELETED, true);
+              deletions++;
+              if (deletions % 15 == 0) {
+                folder.expunge();
+              }
+              logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
+                  "deleted %d/%d test emails in folder %s", deletions, messages.size(), folderName);
+            }
+            logger.atInfo().log(
+                "deleted all test emails (%s/%s) from folder",
+                messages.size(), messages.size(), folderName);
+            folder.expunge();
+            folder.close(true);
+          }
         }
-        message.setFlag(Flags.Flag.DELETED, true);
+      } catch (MessagingException e) {
+        logger.atSevere().atMostEvery(15, TimeUnit.MINUTES).withCause(e).log(
+            "failed to delete test emails");
       }
       handleSuccess();
-    } catch (RuntimeException | MessagingException e) {
+    } catch (RuntimeException e) {
       if (Threads.isInterruption(e)) {
         return;
       }
@@ -123,22 +159,18 @@ public final class EmailMonitor {
         .send(alerter);
   }
 
-  private boolean matches(Message message, Email email) throws MessagingException {
-    if (!message.getSubject().equals(email.subject())) {
-      return false;
-    }
-    if (!ImmutableList.copyOf(message.getFrom()).equals(ImmutableList.of(email.from()))) {
-      return false;
-    }
-    if (!ImmutableList.copyOf(message.getAllRecipients()).equals(email.to())) {
-      return false;
-    }
-    return true;
-  }
-
   private enum Status {
     TBD,
     BROKEN,
     HEALTHY,
+  }
+
+  public static void main(String[] args) {
+    var sender = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailSender.class);
+    var shutdown = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(Shutdown.class);
+    var alerter = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(AlertSender.class);
+    var emailConfig = Modules.injector(Env.TEST, App.CLI_TOOL).getInstance(EmailConfig.class);
+    var emailMonitor = new EmailMonitor(sender, emailConfig, shutdown, alerter);
+    emailMonitor.runEmailTest();
   }
 }

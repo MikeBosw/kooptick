@@ -16,6 +16,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.mail.*;
 import javax.mail.internet.*;
+import javax.mail.search.SearchTerm;
 import org.jetbrains.annotations.NotNull;
 
 @Singleton
@@ -70,35 +71,59 @@ public final class EmailSender {
     }
   }
 
-  public ImmutableList<Message> listEmails() {
+  public record FolderMessages(Folder folder, ImmutableList<Message> messages) {}
+
+  public Optional<FolderMessages> listEmails(String folderName, SearchTerm searchTerm) {
     Session session = createSession(EmailSessionMode.IMAP);
     try {
       Store store = session.getStore("imaps");
       store.connect();
       Folder main = store.getDefaultFolder();
-      if (holdsMessages(main)) {
-        return getMessages(main);
-      } else {
-        Folder[] kids = main.list();
-        if (kids.length == 0) {
-          return ImmutableList.of();
-        }
-        Optional<ImmutableList<Message>> inboxMessages =
-            Arrays.stream(kids)
-                .filter(f -> f.getName().equalsIgnoreCase("inbox"))
-                .findFirst()
-                .map(EmailSender::getMessages);
-        return inboxMessages.orElseGet(
-            () ->
-                Arrays.stream(kids)
-                    .filter(EmailSender::holdsMessages)
-                    .findFirst()
-                    .map(EmailSender::getMessages)
-                    .orElse(ImmutableList.of()));
+      if (holdsMessages(main) && main.getName().equalsIgnoreCase(folderName)) {
+        return Optional.of(new FolderMessages(main, getMessages(main)));
+      }
+      Optional<Folder> folderMaybe = getSubFolder(folderName, main);
+      if (folderMaybe.isEmpty()) {
+        return Optional.empty();
+      }
+      Folder folder = folderMaybe.get();
+      try {
+        folder.open(Folder.READ_ONLY);
+        ImmutableList<Message> messages = ImmutableList.copyOf(folder.search(searchTerm));
+        folder.close(false);
+        return Optional.of(new FolderMessages(folderMaybe.orElseThrow(), messages));
+      } catch (MessagingException e) {
+        throw new RuntimeException(e);
       }
     } catch (MessagingException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  @NotNull
+  private static Optional<Folder> getSubFolder(String folderName, Folder main)
+      throws MessagingException {
+    Optional<Folder> folder;
+    Folder[] kids = main.list();
+    if (kids.length == 0) {
+      folder = Optional.empty();
+    }
+    if (folderName.strip().equalsIgnoreCase("inbox")) {
+      folder = Arrays.stream(kids).filter(f -> f.getName().equalsIgnoreCase("inbox")).findFirst();
+    } else {
+      Optional<Folder> gmailFolder =
+          Arrays.stream(kids).filter(f -> f.getName().equalsIgnoreCase("[Gmail]")).findFirst();
+      if (gmailFolder.isPresent()) {
+        Folder[] gmailFolders = gmailFolder.get().list();
+        folder =
+            Arrays.stream(gmailFolders)
+                .filter(f -> f.getName().equalsIgnoreCase(folderName))
+                .findFirst();
+      } else {
+        folder = Optional.empty();
+      }
+    }
+    return folder;
   }
 
   @NotNull
