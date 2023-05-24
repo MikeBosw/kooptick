@@ -90,9 +90,9 @@ public final class EmailMonitor {
         AndTerm query = new AndTerm(new SubjectTerm(email.subject()), new BodyTerm(email.body()));
         Optional<EmailSender.FolderMessages> sent = emailSender.listEmails("Sent Mail", query);
         Optional<EmailSender.FolderMessages> inbox = emailSender.listEmails("INBOX", query);
-        Optional<EmailSender.FolderMessages> all = emailSender.listEmails("All Mail", query);
-        if (inbox.isPresent() && sent.isPresent() && all.isPresent()) {
-          var folders = Stream.of(inbox.get(), sent.get(), all.get()).collect(toImmutableList());
+        // can't delete emails from All Mail for some reason, though we can via Gmail UI
+        if (inbox.isPresent() && sent.isPresent()) {
+          var folders = Stream.of(inbox.get(), sent.get()).collect(toImmutableList());
           for (EmailSender.FolderMessages fm : folders) {
             Folder folder = fm.folder();
             String folderName = folder.getName();
