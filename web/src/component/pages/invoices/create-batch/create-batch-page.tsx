@@ -339,6 +339,19 @@ const BatchDateRangeView: React.FunctionComponent<SelectInvoiceDateRangeProps> =
   )
 }
 
+const filterBookingsByClients = (
+  bookingsInRangeAllClients: ReadonlyMap<Client, readonly BookingComposite[]>,
+  clients: readonly Client[]
+): ReadonlyMap<Client, readonly BookingComposite[]> => {
+  const copy = new Map(bookingsInRangeAllClients)
+  const clientIds = new Set(clients.map((c) => c.id))
+  bookingsInRangeAllClients.forEach((bookings, client) => {
+    if (!clientIds.has(client.id)) {
+      copy.delete(client)
+    }
+  })
+  return copy
+}
 const CreateBatchPage: React.FunctionComponent = () => {
   const {
     query: { view },
@@ -352,8 +365,13 @@ const CreateBatchPage: React.FunctionComponent = () => {
     datesFromHash?.from || sensibleStartDate
   )
   const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || sensibleEndDate)
+  const [clients, setClients] = useState<readonly Client[]>([])
   // since we're creating brand-new invoices, it's ok to use the latest (non-versioned) realty data
-  const { loading, data: bookingsInRange } = useFreshBookingsInRange(startDate, endDate)
+  const { loading, data: bookingsInRangeAllClients } = useFreshBookingsInRange(startDate, endDate)
+  const bookingsInRange =
+    bookingsInRangeAllClients && clients.length
+      ? filterBookingsByClients(bookingsInRangeAllClients, clients)
+      : bookingsInRangeAllClients
   useLoadingOverlayEffect("create-invoices-page-batch-range-view-loading", {
     loadingBookings: loading,
   })
@@ -373,6 +391,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
           setEndDate={setEndDate}
           bookingsInRange={bookingsInRange || new Map()}
           loading={loading}
+          clientState={{ clients, setClients }}
         />
       )}
     </Layout>

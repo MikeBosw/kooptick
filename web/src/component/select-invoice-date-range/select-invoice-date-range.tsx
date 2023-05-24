@@ -1,14 +1,26 @@
 import moment, { Moment } from "moment"
-import React, { Dispatch, SetStateAction, useState } from "react"
+import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
 import Client from "../../entity/client"
 import BookingComposite from "../../entity/booking-composite"
-import { Card, CardContent, CardHeader, Theme, Typography } from "@mui/material"
+import {
+  Autocomplete,
+  Card,
+  CardContent,
+  CardHeader,
+  Collapse,
+  TextField,
+  Theme,
+  Typography,
+} from "@mui/material"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { DateRangePicker } from "react-dates"
 import ContainedTextButton from "../contained-text-button"
 import makeStyles from "@mui/styles/makeStyles"
 import { ifPlural } from "../../lib/text/text"
+import { useClientStream } from "../../lib/data/client-ops"
+import ContainedIconButton from "../contained-icon-button"
+import { Clear, DeleteSweep } from "@mui/icons-material"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -25,6 +37,121 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
+const SelectClientView: React.FunctionComponent<{
+  setClients: (value: ReadonlyArray<Client>) => void
+}> = ({ setClients }) => {
+  const { data } = useClientStream()
+  const [selection, setSelection] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
+  const [fadingIn, setFadingIn] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
+  const [fadingOut, setFadingOut] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
+  const [masked, setMasked] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
+  useEffect(() => {
+    setClients(Array.from(selection.values()))
+  }, [selection])
+  useEffect(() => {
+    if (!fadingIn.size) {
+      return
+    }
+    setFadingIn(new Map())
+  }, [fadingIn])
+  useEffect(() => {
+    const clearAnimationState = () => {
+      const copy = new Map(selection)
+      fadingOut.forEach((c) => copy.delete(c.id))
+      setSelection(copy)
+      setFadingOut(new Map())
+      setMasked(new Map())
+    }
+    if (masked.size > fadingOut.size) {
+      // nuke all the animation state because this is a bug in the animation logic
+      clearAnimationState()
+    }
+    if (!masked.size || masked.size < fadingOut.size) {
+      return
+    }
+    clearAnimationState()
+  }, [masked, fadingOut, selection])
+  if (!data) {
+    return <span />
+  }
+  const { clients: all } = data
+  const clients = all.filter((c) => !selection.has(c.id))
+  const addClient = (client: Client) => {
+    if (fadingOut.size) {
+      return
+    }
+    setSelection(new Map(selection).set(client.id, client))
+    setFadingIn(new Map(fadingIn).set(client.id, client))
+  }
+  const removeClient = (client: Client) => {
+    if (fadingOut.size) {
+      return
+    }
+    setFadingOut(new Map(fadingOut).set(client.id, client))
+  }
+  const clearSelection = () => {
+    if (fadingOut.size) {
+      return
+    }
+    setFadingOut(new Map(selection))
+  }
+  return (
+    <Gv>
+      <Gh>
+        <Autocomplete
+          style={{ width: "11em" }}
+          renderInput={(props) => (
+            <TextField {...props} label={"Add Client Filter"} variant={"outlined"} size={"small"} />
+          )}
+          options={[...clients]}
+          getOptionLabel={(c) => c.name}
+          isOptionEqualToValue={() => false}
+          blurOnSelect
+          value={null}
+          onChange={(_, value) => {
+            if (value) {
+              addClient(value)
+            }
+          }}
+        />
+        <Gh right squish>
+          <ContainedIconButton
+            wee
+            color={"secondary"}
+            style={selection.size > 1 ? {} : { visibility: "hidden" }}
+            onClick={clearSelection}
+          >
+            <DeleteSweep fontSize={"small"} />
+          </ContainedIconButton>
+        </Gh>
+      </Gh>
+      <Gv squish>
+        {Array.from(selection.values()).map((client) => (
+          <Collapse
+            key={client.id}
+            in={!fadingIn.has(client.id) && !fadingOut.has(client.id)}
+            onExited={(evt) => {
+              console.log("onExited for", { c: client, evt })
+              setMasked(new Map(masked).set(client.id, client))
+            }}
+          >
+            <div style={{ paddingBottom: "0.5em" }}>
+              <Gh spread>
+                <Typography>{client.name}</Typography>
+                <Gh right squish>
+                  <ContainedIconButton wee color={"secondary"} onClick={() => removeClient(client)}>
+                    <Clear fontSize={"small"} />
+                  </ContainedIconButton>
+                </Gh>
+              </Gh>
+            </div>
+          </Collapse>
+        ))}
+      </Gv>
+    </Gv>
+  )
+}
+
 export type SelectInvoiceDateRangeProps = {
   startDate: Moment | null
   endDate: Moment | null
@@ -32,6 +159,10 @@ export type SelectInvoiceDateRangeProps = {
   setEndDate: Dispatch<SetStateAction<Moment | null>>
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
   loading: boolean
+  clientState?: {
+    clients: ReadonlyArray<Client>
+    setClients: (value: ReadonlyArray<Client>) => void
+  }
 }
 
 export const SelectInvoiceDateRange: React.FunctionComponent<
@@ -52,6 +183,7 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   title,
   subtitle,
   confirmButtonText,
+  clientState,
 }) => {
   const classes = useStyles()
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
@@ -66,6 +198,14 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
     .map(([, b]) => b.length)
     .reduce((a, b) => a + b, 0)
   const selected = startDate && endDate
+  const clients = clientState?.clients || []
+  const setClients = clientState?.setClients || (() => undefined)
+  const clientsText =
+    clients.length === 1
+      ? "1 client"
+      : clients.length === 0
+        ? "all clients"
+        : `${clients.length} clients`
 
   return (
     <Card className={classes.createInvoicesCard}>
@@ -114,6 +254,18 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
               </div>
             </Gh>
             <p />
+            {clientState && (
+              <Gh>
+                <div>
+                  <Typography>Invoices will be created for {clientsText}.</Typography>
+                </div>
+              </Gh>
+            )}
+            {clientState && (
+              <Gh>
+                <SelectClientView setClients={setClients} />
+              </Gh>
+            )}
             {selected && (
               <Gh>
                 <Typography>{`There ${ifPlural(
@@ -123,12 +275,14 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 )} ${numBookings} check-in${ifPlural(numBookings, "s")} or cancellation${ifPlural(
                   numBookings,
                   "s"
-                )} in this date range.`}</Typography>
+                )} ${
+                  clientState?.clients?.length ? "matching this filter" : "in this date range"
+                }.`}</Typography>
               </Gh>
             )}
             <p />
             <Gh>
-              <ContainedTextButton onClick={onConfirm} color={"secondary"} disabled={loading}>
+              <ContainedTextButton onClick={onConfirm} disabled={loading}>
                 {confirmButtonText}
               </ContainedTextButton>
             </Gh>
