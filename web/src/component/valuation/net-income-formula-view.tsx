@@ -29,6 +29,7 @@ import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import TextFieldWithActions from "../text-field-with-actions/text-field-with-actions"
+import { KtLink } from "../kt-link"
 
 const useStyles = makeStyles((theme: Theme) => ({
   clientEarnsTitle: {
@@ -235,13 +236,35 @@ const NetIncomeFormulaView: React.FunctionComponent<{
       }}
     >
       {(s) => {
-        const largeHelperText = !isEditing
-          ? ""
-          : onboarding
-            ? "If you would like guidance or a demo, please contact help@kooptick.com."
-            : everDidAnything
-              ? ""
-              : "If you would like guidance or a walkthrough, please contact help@kooptick.com."
+        const largeHelperText = !isEditing ? (
+          <span />
+        ) : onboarding ? (
+          <span>
+            If you would like guidance or a demo, please book a session{" "}
+            <KtLink
+              href={"https://calendly.com/kooptick/onboarding"}
+              linkStyle={{ textDecoration: "underline" }}
+              newTab
+            >
+              here
+            </KtLink>{" "}
+            or email help@kooptick.com.
+          </span>
+        ) : everDidAnything ? (
+          <span />
+        ) : (
+          <span>
+            If you would like guidance or a walkthrough, please book a session{" "}
+            <KtLink
+              href={"https://calendly.com/kooptick/onboarding"}
+              linkStyle={{ textDecoration: "underline" }}
+              newTab
+            >
+              here
+            </KtLink>{" "}
+            or email help@kooptick.com.
+          </span>
+        )
         const largeHelperTextClass = classes.largeHelperTextInfo
         return (
           <Card

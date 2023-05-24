@@ -8,11 +8,13 @@ import { SubscriptionView } from "./subscription-view"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 import DevToolsView from "./dev-tools-view"
 import { Env } from "../../../lib/env/env"
+import { HelpView } from "./help-view"
 
 const SettingsPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Gv spacious>
+        <HelpView />
         {AUTH0_BYPASS && !Env.demo && <DevToolsView />}
         {AUTH0_BYPASS && !Env.demo && <span />}
         <SubscriptionView />

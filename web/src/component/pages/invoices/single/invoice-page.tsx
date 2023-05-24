@@ -178,8 +178,11 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
                 <div />
                 <Gh>
                   <Typography>
-                    For more info or to schedule an onboarding session, email{" "}
-                    <KtLink href={"mailto:help@kooptick.com"}>help@kooptick.com</KtLink>.
+                    For guidance, feel free to book a chat with us on our{" "}
+                    <KtLink href={"https://calendly.com/kooptick/onboarding"} newTab>
+                      Calendly
+                    </KtLink>{" "}
+                    page.
                   </Typography>
                 </Gh>
                 <div />
