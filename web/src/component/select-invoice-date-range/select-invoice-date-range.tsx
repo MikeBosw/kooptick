@@ -97,12 +97,28 @@ const SelectClientView: React.FunctionComponent<{
   }
   return (
     <Gv>
+      <span />
       <Gh>
         <Autocomplete
-          style={{ width: "11em" }}
-          renderInput={(props) => (
-            <TextField {...props} label={"Add Client Filter"} variant={"outlined"} size={"small"} />
-          )}
+          style={{ width: "13em" }}
+          renderInput={(props) => {
+            return (
+              <TextField
+                {...props}
+                InputLabelProps={{ shrink: true }}
+                label={"Client Filter"}
+                placeholder={`${
+                  selection.size === 0
+                    ? "All clients"
+                    : selection.size === 1
+                      ? "1 client"
+                      : `${selection.size} clients`
+                } selected.`}
+                variant={"outlined"}
+                size={"small"}
+              />
+            )
+          }}
           options={[...clients]}
           getOptionLabel={(c) => c.name}
           isOptionEqualToValue={() => false}
