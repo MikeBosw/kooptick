@@ -5,7 +5,18 @@ import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import WhenReady from "../component/when-ready"
-import { Divider, Fade, Grid, Link, Theme } from "@mui/material"
+import {
+  Card,
+  CardContent,
+  Divider,
+  Fade,
+  Grid,
+  Table,
+  TableBody,
+  TableRow,
+  Theme,
+  Typography,
+} from "@mui/material"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
@@ -24,6 +35,21 @@ import { Routes } from "../lib/route/route"
 import { Env } from "../lib/env/env"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  fadedGrayText: {
+    color: "rgb(0,0,0, 0.66)",
+  },
+  fadedGrayTextLite: {
+    color: "rgb(0,0,0, 0.5)",
+  },
+  transparentPricingBoop: {
+    width: theme.spacing(22),
+    padding: "5px 6px",
+    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+    borderRadius: theme.spacing(1),
+    border: "1px solid rgb(0, 0, 0, 0.05)",
+    background: theme.palette.primary.main,
+    color: "white",
+  },
   ribbon: {
     backgroundColor: theme.palette.primary.main,
     color: theme.palette.getContrastText(theme.palette.primary.main),
@@ -333,6 +359,13 @@ const SignedOutElement: React.FunctionComponent = () => {
           className={classes.backgroundMain}
           style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
         >
+          <PricingTable />
+        </div>
+        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
+        <div
+          className={classes.backgroundMain}
+          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
+        >
           <div style={{ textAlign: "center" }}>
             <img
               src={"/kt-create-batch.png"}
@@ -389,6 +422,139 @@ const SignedOutElement: React.FunctionComponent = () => {
         />
       </Grid>
     </div>
+  )
+}
+
+const FeatureRow: React.FunctionComponent<{ mode: "a" | "b" }> = ({ mode, children }) => (
+  <div
+    style={{
+      width: "100%",
+      padding: "4px",
+      letterSpacing: "0.04em",
+      background: mode === "a" ? "rgb(0,0,0,0.0625)" : "",
+    }}
+  >
+    <Gh squish>
+      <Typography variant={"body2"}>{children}</Typography>
+    </Gh>
+  </div>
+)
+
+const PlanDetails: React.FunctionComponent<{
+  name: string
+  included: number
+  incremental: number
+  base: number
+}> = ({ name, included, incremental, base }) => {
+  const classes = useStyles()
+  return (
+    <div
+      style={{
+        width: "18em",
+        borderRight: name.toLowerCase() === "starter" ? "solid 1px rgb(0,0,0, 0.1)" : "",
+      }}
+    >
+      <img
+        src={`/${name}-img.jpg`}
+        alt={name}
+        style={{ width: "100%", position: "relative", top: "-1px" }}
+      />
+      <Gv squish>
+        <p />
+        <Gh>
+          <Typography variant={"h6"}>{name}</Typography>
+        </Gh>
+        <div style={{ height: "19px" }} />
+        <Gv squish>
+          <Gh>
+            <Typography variant={"body2"} className={classes.fadedGrayText}>
+              Pay a flat rate for the first <b>{included}</b> properties.
+            </Typography>
+          </Gh>
+          <div style={{ height: "11px" }} />
+          <Gh>
+            <Typography variant={"body2"} className={classes.fadedGrayText}>
+              Then <b>${incremental}</b> per additional.
+            </Typography>
+          </Gh>
+          <p />
+          <p />
+          <Gv squish>
+            <FeatureRow mode={"a"}>
+              <b>${included}</b> Properties
+            </FeatureRow>
+            <FeatureRow mode={"b"}>
+              <b>${incremental}</b> per additional
+            </FeatureRow>
+            <FeatureRow mode={"a"}>
+              <b>Unlimited</b> Bookings
+            </FeatureRow>
+            <FeatureRow mode={"b"}>
+              <b>Unlimited</b> Invoices
+            </FeatureRow>
+            <FeatureRow mode={"a"}>Onboarding & Support</FeatureRow>
+          </Gv>
+          <div style={{ height: "20px" }} />
+          <Gh>
+            <Typography variant={"h6"} className={"foo"}>
+              ${base}
+            </Typography>
+            <Typography variant={"body1"} className={classes.fadedGrayText}>
+              &nbsp;/ month
+            </Typography>
+          </Gh>
+          <div style={{ height: "5px" }} />
+          <Gh>
+            <Typography variant={"body2"} className={classes.fadedGrayTextLite}>
+              Cancel anytime.
+            </Typography>
+          </Gh>
+          <div style={{ height: "7px" }} />
+          <Gh>
+            <Typography variant={"body2"} className={classes.fadedGrayTextLite}>
+              Includes free 14-day trial.
+            </Typography>
+          </Gh>
+          <div style={{ height: "15px" }} />
+        </Gv>
+      </Gv>
+    </div>
+  )
+}
+
+const PricingTable: React.FunctionComponent = () => {
+  const classes = useStyles()
+  return (
+    <Gv>
+      <Gh>
+        <Card className={classes.transparentPricingBoop}>
+          <Gh>
+            <Typography variant={"body1"}>Flexible Pricing</Typography>
+          </Gh>
+        </Card>
+      </Gh>
+      <p />
+      <Gh>
+        <Card
+          style={{
+            width: "36em",
+            margin: "1px",
+            boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+            borderRadius: "14px",
+          }}
+          elevation={0}
+        >
+          <CardContent style={{ padding: 0 }}>
+            <Gv>
+              <Gh squish>
+                <PlanDetails name={"Starter"} included={20} incremental={7} base={99} />
+                <PlanDetails name={"Premium"} included={40} incremental={4} base={199} />
+              </Gh>
+            </Gv>
+          </CardContent>
+        </Card>
+      </Gh>
+    </Gv>
   )
 }
 
