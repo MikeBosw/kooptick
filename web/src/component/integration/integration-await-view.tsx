@@ -133,20 +133,18 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const global = window as unknown as { importState: typeof importState }
   global.importState = importState
   const terminated =
-    !!data?.import?.state.most_recent_terminated &&
+    !!importState?.most_recent_terminated &&
     (!data?.import?.state?.import_refresh_request ||
       !!data?.import?.state?.import_refresh_request?.when_acknowledged)
   const failed =
     terminated &&
-    (!data?.import?.state.most_recent_succeeded ||
-      !data?.import?.state.most_recent_summary?.gotAgency)
-  const failures = data?.import?.state.past_failures?.failures
+    (!importState?.most_recent_succeeded || !data?.import?.state.most_recent_summary?.gotAgency)
+  const failures = importState?.past_failures?.failures
   const noProperties =
     failed && failures && `${failures[failures.length - 1]}`.indexOf("no properties") >= 0
-  const apiKeyDenied =
-    terminated && !data?.import?.state.most_recent_summary?.gotAgency && !noProperties
+  const apiKeyDenied = terminated && !importState?.most_recent_summary?.gotAgency && !noProperties
   const success =
-    data?.import?.state.ever_succeeded &&
+    importState?.ever_succeeded &&
     !!defaultValuationBooking &&
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
@@ -168,7 +166,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     status = "This API key does not appear to work."
   } else if (success) {
     status = "Import complete!"
-  } else if (data?.import?.state.most_recent_summary?.gotAgency === undefined) {
+  } else if (importState?.most_recent_summary?.gotAgency === undefined) {
     status = "Verifying API key..."
   } else {
     const summary = data?.import?.state.most_recent_summary as
