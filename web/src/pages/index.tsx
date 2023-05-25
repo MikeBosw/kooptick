@@ -232,7 +232,7 @@ const SignedOutElement: React.FunctionComponent = () => {
                   style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
                   className={descriptionClass}
                 >
-                  Invoicing for Airbnb with Hostfully.
+                  Invoicing for short-term rentals with Hostfully.
                 </div>
 
                 <div
