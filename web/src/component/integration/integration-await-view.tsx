@@ -29,17 +29,17 @@ import { useTheme } from "@mui/styles"
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const FAKE_SUMMARY = {
-  bookingsToCreate: 391,
+  bookingsToCreate: 0,
   gotAgency: true,
-  ownersLoaded: 69,
-  propertiesFetched: 8,
-  propertiesFullyImported: 8,
-  propertiesToFetch: 7,
-  propertiesWithBlob: 8,
-  propertiesWithBookingDates: 7,
-  propertiesWithBookingDollars: 7,
+  ownersLoaded: 0,
+  propertiesFetched: 0,
+  propertiesFullyImported: 0,
+  propertiesToFetch: 0,
+  propertiesWithBlob: 0,
+  propertiesWithBookingDates: 0,
+  propertiesWithBookingDollars: 0,
   propertiesWithFailedBookings: 0,
-  propertiesWithOwner: 7,
+  propertiesWithOwner: 0,
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -401,7 +401,17 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Gv>
               <Gh>
                 <Typography variant={"body2"}>
-                  {failed ? <span>For help, contact {HELP}.</span> : status}
+                  {failed ? (
+                    <span>
+                      For help, email {HELP} or book a quick session{" "}
+                      <KtLink href={"https://calendly.com/kooptick/onboarding"} newTab>
+                        here
+                      </KtLink>
+                      .
+                    </span>
+                  ) : (
+                    status
+                  )}
                 </Typography>
               </Gh>
             </Gv>
