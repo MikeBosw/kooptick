@@ -157,8 +157,13 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   }
   const unstarted = !loading && !data?.import && !beganImport
   const importState = data?.import?.state
-  const global = window as unknown as { importState: typeof importState }
+  const bookingCount = data?.import?.bookingCount
+  const global = window as unknown as {
+    importState: typeof importState
+    bookingCount: typeof bookingCount
+  }
   global.importState = importState
+  global.bookingCount = bookingCount
   const terminated =
     !!importState?.most_recent_terminated &&
     (!data?.import?.state?.import_refresh_request ||
@@ -243,9 +248,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           }
         }
       } else if (bookingsToCreate) {
-        if (data?.import?.bookingCount) {
+        if (bookingCount) {
           phase = 5
-          status = `Created ${data?.import?.bookingCount} out of ${bookingsToCreate} bookings...`
+          status = `Created ${bookingCount} out of ${bookingsToCreate} bookings...`
         } else {
           phase = 5
           status = `Preparing to create ${bookingsToCreate} bookings...`
