@@ -27,6 +27,33 @@ import { Routes } from "../../lib/route/route"
 import { CheckCircleSharp, DoubleArrowSharp, RadioButtonUncheckedSharp } from "@mui/icons-material"
 import { useTheme } from "@mui/styles"
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const FAKE_IMPORT_STATE = {
+  __typename: "import_request",
+  created_ts: "2023-05-18T08:17:36.317066+00:00",
+  ever_succeeded: false,
+  id: "1c7b0aca-5cb2-4c27-a228-c5277fa03bd2",
+  import_refresh_request: null,
+  most_recent_succeeded: false,
+  most_recent_summary: {
+    bookingsToCreate: 0,
+    gotAgency: true,
+    ownersLoaded: 0,
+    propertiesFetched: 0,
+    propertiesFullyImported: 0,
+    propertiesToFetch: 0,
+    propertiesWithBlob: 0,
+    propertiesWithBookingDates: 0,
+    propertiesWithBookingDollars: 0,
+    propertiesWithFailedBookings: 0,
+    propertiesWithOwner: 0,
+  },
+  most_recent_terminated: true,
+  past_failures: {
+    failures: ["You have no properties enabled."],
+  },
+}
+
 const useStyles = makeStyles((theme: Theme) => ({
   warning: {
     color: theme.palette.warning.dark,
