@@ -377,7 +377,9 @@ const SignedOutElement: React.FunctionComponent = () => {
               }}
               className={descriptionClass}
             >
-              Registration is now <Link href={"https://api.kooptick.com/beta"}>open</Link>.
+              <Gh>
+                Registration is now open: <SignInUpLink up />
+              </Gh>
             </div>
           </VisibilitySensor>
         </div>
