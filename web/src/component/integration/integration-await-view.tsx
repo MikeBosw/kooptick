@@ -28,6 +28,21 @@ import { CheckCircleSharp, DoubleArrowSharp, RadioButtonUncheckedSharp } from "@
 import { useTheme } from "@mui/styles"
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
+const FAKE_SUMMARY = {
+  bookingsToCreate: 391,
+  gotAgency: true,
+  ownersLoaded: 69,
+  propertiesFetched: 8,
+  propertiesFullyImported: 8,
+  propertiesToFetch: 7,
+  propertiesWithBlob: 8,
+  propertiesWithBookingDates: 7,
+  propertiesWithBookingDollars: 7,
+  propertiesWithFailedBookings: 0,
+  propertiesWithOwner: 7,
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const FAKE_IMPORT_STATE = {
   __typename: "import_request",
   created_ts: "2023-05-18T08:17:36.317066+00:00",
@@ -158,12 +173,28 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   const unstarted = !loading && !data?.import && !beganImport
   const importState = data?.import?.state
   const bookingCount = data?.import?.bookingCount
+  const summary = data?.import?.state.most_recent_summary as
+    | {
+        ownersLoaded?: number
+        bookingsToCreate?: number
+        propertiesFetched: number
+        propertiesToFetch?: number
+        propertiesWithOwner?: number
+        propertiesWithBlob?: number
+        propertiesWithBookingDates?: number
+        propertiesWithBookingDollars?: number
+        gotAgency?: boolean
+      }
+    | undefined
+    | null
   const global = window as unknown as {
     importState: typeof importState
     bookingCount: typeof bookingCount
+    summary: typeof summary
   }
   global.importState = importState
   global.bookingCount = bookingCount
+  global.summary = summary
   const terminated =
     !!importState?.most_recent_terminated &&
     (!data?.import?.state?.import_refresh_request ||
@@ -201,21 +232,6 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   } else if (importState?.most_recent_summary?.gotAgency === undefined) {
     status = "Verifying API key..."
   } else {
-    const summary = data?.import?.state.most_recent_summary as
-      | {
-          ownersLoaded?: number
-          bookingsToCreate?: number
-          propertiesFetched: number
-          propertiesToFetch?: number
-          propertiesWithOwner?: number
-          propertiesWithBlob?: number
-          propertiesWithBookingDates?: number
-          propertiesWithBookingDollars?: number
-          gotAgency?: boolean
-        }
-      | undefined
-      | null
-
     if (summary?.propertiesToFetch || summary?.bookingsToCreate) {
       const { bookingsToCreate, propertiesFetched, propertiesToFetch } = summary
       if (!propertiesToFetch) {
