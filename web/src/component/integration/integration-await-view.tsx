@@ -324,20 +324,43 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
                 <Typography variant={"h6"}>
                   Enabling Kooptick for Properties in Hostfully
                 </Typography>
-                <Typography>
-                  1. {"First, use the \"Toggle All\" button at the following link:"}
-                </Typography>
-                <span>
-                  &nbsp; &nbsp; &nbsp;
-                  <KtLink
-                    href={
-                      "https://platform.hostfully.com/app/#/l/integrations%2Fdefault%2Fintegration.jsp?enumId=kooptick"
-                    }
-                    newTab={true}
-                  >
-                    Kooptick settings page in Hostfully
-                  </KtLink>
-                </span>
+                <Gv squish>
+                  <Typography>
+                    1. First, enable Kooptick on the{" "}
+                    <KtLink
+                      href={"https://platform.hostfully.com/app/#/integrations"}
+                      newTab={true}
+                    >
+                      Integrations page
+                    </KtLink>{" "}
+                    in Hostfully.
+                  </Typography>
+                  <div style={{ height: "8px" }} />
+                  <Gh left>
+                    &nbsp; &nbsp;
+                    <Typography style={{ color: "rgb(0,0,0,0.6)" }}>
+                      Kooptick can be found in the Accounting section.
+                    </Typography>
+                  </Gh>
+                </Gv>
+                <Gv squish>
+                  <Typography>
+                    2. Next, click on the Settings link that appears in Hostfully.
+                  </Typography>
+                  <div style={{ height: "8px" }} />
+                  <div style={{ position: "relative", left: "1.5px" }}>
+                    <Typography style={{ color: "rgb(0,0,0,0.6)" }}>
+                      &nbsp; &nbsp; Enable the properties you would like Kooptick to import.
+                    </Typography>
+                  </div>
+                  <Gh>
+                    <img
+                      src={"/hostfully_explanation.jpg"}
+                      alt={"Settings screenshot"}
+                      style={{ width: "300px" }}
+                    />
+                  </Gh>
+                </Gv>
               </Gv>
             </Collapse>
             <Collapse in={!failed}>
@@ -370,7 +393,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             <Collapse in={failed}>
               {noProperties ? (
                 <Typography>
-                  2. Then <KtLink href={"/onboard/start"}>click here</KtLink> to try the import
+                  3. Finally, <KtLink href={"/onboard/start"}>click here</KtLink> to try the import
                   again.
                 </Typography>
               ) : (
