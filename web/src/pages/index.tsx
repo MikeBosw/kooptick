@@ -470,7 +470,7 @@ const PlanDetails: React.FunctionComponent<{
           <p />
           <Gv squish>
             <FeatureRow mode={"a"}>
-              <b>${included}</b> Properties
+              <b>{included}</b> Properties
             </FeatureRow>
             <FeatureRow mode={"b"}>
               <b>${incremental}</b> per additional
