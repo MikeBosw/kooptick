@@ -203,7 +203,9 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   clientState,
 }) => {
   const classes = useStyles()
-  const { data: invoiceCount } = useInvoiceCount({ where: {} })
+  const { data: invoiceCount } = useInvoiceCount({
+    where: { reportable: { _eq: true }, deleted: { _eq: false } },
+  })
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {

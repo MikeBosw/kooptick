@@ -1584,7 +1584,7 @@ export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
 }
 
 /** Returns the number of invoices that have been created. Used for onboarding and paywall purposes,
- * thus *ignores* deletion status. */
+ * thus *ignores* deletion status unless you specify a deletion filter yourself. */
 export const useInvoiceCount = ({
   where,
 }: {

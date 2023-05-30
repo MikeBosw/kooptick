@@ -4,6 +4,7 @@ import EntityView from "../../entity-view/entity-view"
 import {
   useArchiveInvoices,
   useDeleteInvoices,
+  useInvoiceCount,
   useInvoiceLazy,
   useInvoices,
   useUpdateInvoiceFields,
@@ -504,6 +505,9 @@ const InvoicesPage: React.FunctionComponent = () => {
   const { alerter } = useAlerts()
   const [showArchived, setShowArchived] = useState(false)
   const viewRefForScrolling = useRef<HTMLSpanElement>(null)
+  const { data: invoiceCount } = useInvoiceCount({
+    where: { reportable: { _eq: true }, deleted: { _eq: false } },
+  })
   const [scrolled, setScrolled] = useState(false)
   const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
   const [updating, setUpdating] = useState(false)
@@ -637,11 +641,11 @@ const InvoicesPage: React.FunctionComponent = () => {
                   </InvoiceActionBox>
                 </Gh>
               </Gh>
-              <div style={hasBetaFeatures ? {} : { display: "none" }}>
+              <div style={hasBetaFeatures && !!invoiceCount ? {} : { display: "none" }}>
                 <Gh>
                   <InvoiceActionBox>
                     <Gh>
-                      <Typography>Create a report summarizing past invoices.</Typography>
+                      <Typography>Create a report based on your invoices.</Typography>
                     </Gh>
                     <span />
                     <Gh>

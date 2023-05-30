@@ -33,6 +33,10 @@ import ActivityComposite from "../../../entity/activity-composite"
 import { toReport } from "../../../lib/report/report"
 import BookingComposite from "../../../entity/booking-composite"
 
+/** Before this point in time, Kooptians could not specify whether an archived invoice was still
+ * reportable or not. Hiding an invoice and permanently disregarding it were the same action. */
+const REPORTABILITY_CUTOFF = moment.unix(1685445986)
+
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
     width: theme.spacing(60),
@@ -101,6 +105,7 @@ const InvoiceBatchView: React.FunctionComponent<{
       included.push(batch)
     }
   })
+
   return (
     <FormControl>
       <RadioGroup>
