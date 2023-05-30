@@ -75,6 +75,7 @@ function toInvoice(
     valuation: invoiceValuation,
     deleted: false,
     archived: false,
+    reportable: true,
     date: moment().unix() * 1000,
     name,
     client,
