@@ -29,6 +29,7 @@ const INIT_ATTRIBUTES = gql`
   query InitAttributes($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
+      has_beta_features
     }
   }
 `
@@ -37,6 +38,7 @@ const STREAM_ATTRIBUTES = gql`
   subscription StreamAttributes($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
+      has_beta_features
     }
   }
 `
@@ -111,14 +113,21 @@ export const useUpdateKooptianPrefs = (): ((
   )
 }
 
-export const useKooptianAttributes = (): NamedKtgResult<{ waitlisted: boolean }> => {
-  return useStream<InitAttributesQuery, { waitlisted: boolean }>(
+type KooptianAttributes = {
+  waitlisted: boolean
+  hasBetaFeatures: boolean
+}
+
+export const useKooptianAttributes = (): NamedKtgResult<KooptianAttributes> => {
+  return useStream<InitAttributesQuery, KooptianAttributes>(
     "attributes",
     INIT_ATTRIBUTES,
     STREAM_ATTRIBUTES,
     (data) => {
       return (
-        data.kooptian.map((k) => ({ waitlisted: k.waitlisted })).first() || { waitlisted: false }
+        data.kooptian
+          .map((k) => ({ waitlisted: k.waitlisted, hasBetaFeatures: k.has_beta_features }))
+          .first() || { waitlisted: false, hasBetaFeatures: false }
       )
     }
   )

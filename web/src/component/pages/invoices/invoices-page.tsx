@@ -35,7 +35,11 @@ import {
   useCreateInvoiceEmail,
   useInvoiceEmailRequestCount,
 } from "../../../lib/data/invoice-email-ops"
-import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../lib/data/kooptian-ops"
+import {
+  useKooptianAttributes,
+  useKooptianPrefs,
+  useUpdateKooptianPrefs,
+} from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
 import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
@@ -443,6 +447,8 @@ const InvoicesPage: React.FunctionComponent = () => {
   const [shouldMutateSelection, setShouldMutateSelection] = useState<"archive" | "delete" | false>()
   const isWide = useIsWide()
   const isNarrow = useIsNarrow()
+  const { data: kooptianAttributes } = useKooptianAttributes()
+  const hasBetaFeatures = kooptianAttributes?.hasBetaFeatures
 
   useEffect(() => {
     if (!Env.browser) {
@@ -563,7 +569,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   </InvoiceActionBox>
                 </Gh>
               </Gh>
-              <div style={{ display: "none" }}>
+              <div style={hasBetaFeatures ? {} : { display: "none" }}>
                 <Gh>
                   <InvoiceActionBox>
                     <Gh>

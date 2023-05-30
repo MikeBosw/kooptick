@@ -12,9 +12,11 @@ import {
   DeleteInvoicesMutationVariables,
   GetInvoiceQuery,
   GetInvoiceQueryVariables,
+  InitInvoiceBatchesQuery,
   InitInvoiceCountQuery,
   InitInvoiceCountQueryVariables,
   InitInvoicesHeavyQuery,
+  InitInvoicesHeavyQueryVariables,
   InitInvoicesQuery,
   InvoiceBoolExp,
   UpdateInvoiceFieldsMutation,
@@ -41,9 +43,41 @@ import { IS_DEV } from "../env/env"
 import InvoiceStub from "../../entity/invoice-stub"
 import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
-import { Moment } from "moment"
+import moment, { Moment } from "moment"
 
 Arrays.extend()
+
+const INIT_INVOICE_BATCHES = gql`
+  query InitInvoiceBatches($username: String!) {
+    invoice(
+      distinct_on: [date]
+      where: {
+        deleted: { _eq: false }
+        client_version: { kooptian: { username: { _eq: $username } } }
+      }
+    ) {
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+    }
+  }
+`
+
+const STREAM_INVOICE_BATCHES = gql`
+  subscription StreamInvoiceBatches($username: String!) {
+    invoice(
+      distinct_on: [date]
+      where: {
+        deleted: { _eq: false }
+        client_version: { kooptian: { username: { _eq: $username } } }
+      }
+    ) {
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+    }
+  }
+`
 
 const INIT_INVOICE_COUNT = gql`
   query InitInvoiceCount($username: String!, $where: invoice_bool_exp = {}) {
@@ -201,8 +235,13 @@ const STREAM_INVOICES = gql`
 `
 
 const INIT_INVOICES_HEAVY = gql`
-  query InitInvoicesHeavy($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  query InitInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+    invoice(
+      where: {
+        client_version: { kooptian: { username: { _eq: $username } } }
+        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+      }
+    ) {
       name
       archived
       deleted
@@ -328,8 +367,13 @@ const INIT_INVOICES_HEAVY = gql`
 `
 
 const STREAM_INVOICES_HEAVY = gql`
-  subscription StreamInvoicesHeavy($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  subscription StreamInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+    invoice(
+      where: {
+        client_version: { kooptian: { username: { _eq: $username } } }
+        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+      }
+    ) {
       name
       archived
       deleted
@@ -1476,7 +1520,8 @@ export const useInvoiceLazy = (invoiceId: string): LazyResult<InvoiceComposite> 
   )
 }
 
-/** Returns the number of invoices that have been viewed at least once. */
+/** Returns the number of invoices that have been viewed at least once.
+ * Used for onboarding and paywall purposes, thus *ignores* deletion status. */
 export const useInvoiceViewCount = () => {
   return useInvoiceCount({
     where: {
@@ -1487,6 +1532,27 @@ export const useInvoiceViewCount = () => {
       },
     },
   })
+}
+
+export type InvoiceBatch = {
+  readonly createdAt: Moment
+  readonly start: Moment
+  readonly end: Moment
+}
+
+export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
+  return useStream<InitInvoiceBatchesQuery, readonly InvoiceBatch[]>(
+    "invoice-batches",
+    INIT_INVOICE_BATCHES,
+    STREAM_INVOICE_BATCHES,
+    (info: InitInvoiceBatchesQuery) =>
+      info.invoice.map((i) => ({
+        createdAt: moment(i.date),
+        start: moment(i.intended_start_of_bookings),
+        end: moment(i.intended_end_of_bookings),
+      })),
+    {}
+  )
 }
 
 export const useInvoiceCount = ({
@@ -1519,7 +1585,12 @@ export const useInvoicesOfClient = (
         kooptian,
       }
     },
-    { where: { client_id: { _eq: clientId } } }
+    {
+      where: {
+        client_id: { _eq: clientId },
+        ...(includeDeleted ? {} : { deleted: { _eq: false } }),
+      },
+    }
   )
 }
 
@@ -1543,7 +1614,7 @@ export const useInvoicesHeavy = (
   includeDeleted?: "includeDeleted"
 ): KtgResult<KooptianInvoices> => {
   const { alerter } = useAlerts()
-  return useStream<InitInvoicesHeavyQuery, KooptianInvoices>(
+  return useStream<InitInvoicesHeavyQuery, KooptianInvoices, InitInvoicesHeavyQueryVariables>(
     "invoices",
     INIT_INVOICES_HEAVY,
     STREAM_INVOICES_HEAVY,
@@ -1553,6 +1624,7 @@ export const useInvoicesHeavy = (
         invoices: invoices.filter((i) => includeDeleted || !i.deleted),
         kooptian,
       }
-    }
+    },
+    { includeDeleted: !!includeDeleted }
   )
 }

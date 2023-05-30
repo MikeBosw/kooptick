@@ -21,6 +21,7 @@ import { ifPlural } from "../../lib/text/text"
 import { useClientStream } from "../../lib/data/client-ops"
 import ContainedIconButton from "../contained-icon-button"
 import { Clear, DeleteSweep } from "@mui/icons-material"
+import { useInvoiceCount } from "../../lib/data/invoice-ops"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -202,6 +203,7 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   clientState,
 }) => {
   const classes = useStyles()
+  const { data: invoiceCount } = useInvoiceCount({ where: {} })
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
@@ -278,9 +280,11 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
               </Gh>
             )}
             {clientState && (
-              <Gh>
-                <SelectClientView setClients={setClients} />
-              </Gh>
+              <Collapse in={(invoiceCount || 0) > 0}>
+                <Gh>
+                  <SelectClientView setClients={setClients} />
+                </Gh>
+              </Collapse>
             )}
             {selected && (
               <Gh>

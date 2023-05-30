@@ -1,8 +1,20 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import makeStyles from "@mui/styles/makeStyles"
 import Layout from "../../layout"
 import Gv from "../../grid/gv"
-import { Card, CardContent, CardHeader, FormHelperText, Theme, Typography } from "@mui/material"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Collapse,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  Radio,
+  RadioGroup,
+  Theme,
+  Typography,
+} from "@mui/material"
 import { DateRangePicker } from "react-dates"
 import moment, { Moment } from "moment"
 import Gh from "../../grid/gh"
@@ -13,7 +25,7 @@ import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
 import { getClients } from "../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../entity-render/client-render"
 import EntityView from "../../entity-view/entity-view"
-import { useInvoicesHeavy } from "../../../lib/data/invoice-ops"
+import { InvoiceBatch, useInvoiceBatches, useInvoicesHeavy } from "../../../lib/data/invoice-ops"
 import { useLoadingEffect } from "../../../lib/loading/loading-context"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import download from "../../../lib/download/download"
@@ -44,22 +56,114 @@ function getActivitiesBetween(i: InvoiceComposite, startDate: Moment, endDate: M
   return i.activities.filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
 }
 
+const InvoiceBatchView: React.FunctionComponent<{
+  batches: readonly InvoiceBatch[]
+  custom: boolean
+  setIsUsingCustom: (custom: boolean) => void
+  onDatesChange: (change: {
+    startDate: moment.Moment | null
+    endDate: moment.Moment | null
+  }) => void
+}> = ({ batches, custom, setIsUsingCustom, onDatesChange }) => {
+  const [selected, setSelected] = useState<InvoiceBatch>()
+  useEffect(() => {
+    if (custom && !selected) {
+      return
+    }
+    if (!custom) {
+      return
+    }
+    setSelected(undefined)
+  }, [custom, selected])
+
+  /*
+    We don't have a very nicely defined notion distinguishing between the Real Actual invoice used
+    for a given billing cycle and a draft that got discarded, apart from the deletion flag, which
+    Kooptians may or may not use in a consistent manner as it might be confused with the archival
+    flag. So we'll infer it.
+   */
+  const reverseChronological = batches
+    .sortStable((b, a) =>
+      a.start.unix() !== b.start.unix() ? a.start.diff(b.start) : a.end.diff(b.end)
+    )
+    .slice(0, 5)
+  const included: InvoiceBatch[] = []
+  reverseChronological.forEach((batch) => {
+    if (!included.length) {
+      included.push(batch)
+      return
+    }
+    const lastIncluded = included[included.length - 1]
+    if (
+      Math.abs(batch.start.diff(lastIncluded.start, "seconds")) >= (23 * 60 + 59) * 60 ||
+      Math.abs(batch.end.diff(lastIncluded.end, "seconds")) >= (23 * 60 + 59) * 60
+    ) {
+      included.push(batch)
+    }
+  })
+  return (
+    <FormControl>
+      <RadioGroup>
+        {included.map((batch) => (
+          <div key={batch.createdAt.unix()}>
+            <FormControlLabel
+              checked={selected?.createdAt.unix() === batch.createdAt.unix()}
+              onClick={() => {
+                setIsUsingCustom(false)
+                setSelected(batch)
+                onDatesChange({
+                  startDate: batch.start,
+                  endDate: batch.end,
+                })
+              }}
+              value={batch.createdAt.unix()}
+              control={<Radio />}
+              label={`${batch.start.toDate().toLocaleDateString()} - ${batch.end
+                .toDate()
+                .toLocaleDateString()}`}
+            />
+          </div>
+        ))}
+        <div>
+          <FormControlLabel
+            checked={custom}
+            onClick={() => {
+              setIsUsingCustom(true)
+            }}
+            control={<Radio />}
+            label={"Other date range"}
+          />
+        </div>
+      </RadioGroup>
+    </FormControl>
+  )
+}
+
 const ReportsPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoicesHeavy()
+  const { data: batches } = useInvoiceBatches()
   const [startDate, setStartDate] = useState<Moment | null>(getInitialStartDate())
   const [endDate, setEndDate] = useState<Moment | null>(null)
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [clientsSelected, setSelectedClients] = useState<ReadonlyArray<Client>>([])
+  const [didAutoSelectClients, setDidAutoSelectClients] = useState(false)
   useLoadingEffect("reports-page-loading", { loadingInvoices })
-
-  if (!invoicesUnfiltered) {
-    return <span />
-  }
-  const invoices = invoicesUnfiltered.invoices.filter((i) => {
+  const invoices = invoicesUnfiltered?.invoices.filter((i) => {
     return !i.archived && (i.bookings.length || i.activities.length)
   })
-  const clientIds = new Set(invoices.map((i) => i.client.id))
+  const clientIds = new Set(invoices?.map((i) => i.client.id) || [])
+  useEffect(() => {
+    if (!clientIds.size || didAutoSelectClients) {
+      return
+    }
+    setSelectedClients(invoices?.map((i) => i.client) || [])
+    setDidAutoSelectClients(true)
+  }, [clientIds, didAutoSelectClients])
+  const [isUsingCustom, setIsUsingCustom] = useState(false)
+  if (!invoicesUnfiltered || !invoices) {
+    return <span />
+  }
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
       return endDate || moment().startOf("month")
@@ -70,8 +174,8 @@ const ReportsPage: React.FunctionComponent = () => {
   const isSelectionComplete = !!(clientsSelected.length && startDate && endDate)
   const missingSelectionHelperText = () => {
     const missingSelectionFields = [
-      !startDate && "a start date",
-      !endDate && "an end date",
+      !startDate && "a billing cycle",
+      !endDate && "a billing cycle",
       !clientsSelected.length && "one or more clients",
     ].filter((s) => !!s) as ReadonlyArray<string>
     let missingSelectionHelperText: string
@@ -143,7 +247,7 @@ const ReportsPage: React.FunctionComponent = () => {
     <Layout restricted={true}>
       <Gv>
         <Card>
-          <CardHeader title={"Summary of Invoices"} subheader={"What should be included?"} />
+          <CardHeader title={"Multi-Invoice Report"} subheader={"What should be included?"} />
           <CardContent>
             <Gv spacious>
               <Gh>
@@ -169,34 +273,55 @@ const ReportsPage: React.FunctionComponent = () => {
                 ]}
               />
               <Gh>
-                <Typography variant={"h6"}>Date Range</Typography>
+                <Typography variant={"h6"}>Billing Cycle</Typography>
               </Gh>
-              <Gh>
-                <div className={classes.dateRangePickerContainer}>
-                  <Gh>
-                    <DateRangePicker
-                      openDirection={"up"}
-                      initialVisibleMonth={initialVisibleMonth}
-                      startDate={startDate}
-                      endDate={endDate}
-                      // start date and end date "ids" are actually labels that help with accessibility
-                      startDateId="start_date_of_invoices_to_include"
-                      endDateId="end_date_of_invoices_to_include"
-                      onDatesChange={({ startDate, endDate }) => {
-                        setStartDate(startDate)
-                        setEndDate(endDate)
-                      }}
-                      focusedInput={focusedInput}
-                      onFocusChange={(focusedInput) => {
-                        setFocusedInput(focusedInput)
-                      }}
-                      numberOfMonths={1}
-                      isOutsideRange={() => false}
-                      small
-                    />
-                  </Gh>
-                </div>
-              </Gh>
+              {!!batches?.length && (
+                <Gh>
+                  <InvoiceBatchView
+                    batches={batches}
+                    custom={isUsingCustom}
+                    setIsUsingCustom={(custom) => {
+                      if (custom) {
+                        setStartDate(moment().startOf("month"))
+                        setEndDate(null)
+                      }
+                      setIsUsingCustom(custom)
+                    }}
+                    onDatesChange={({ startDate, endDate }) => {
+                      setStartDate(startDate)
+                      setEndDate(endDate)
+                    }}
+                  />
+                </Gh>
+              )}
+              <Collapse in={isUsingCustom}>
+                <Gh>
+                  <div className={classes.dateRangePickerContainer}>
+                    <Gh>
+                      <DateRangePicker
+                        openDirection={"up"}
+                        initialVisibleMonth={initialVisibleMonth}
+                        startDate={startDate}
+                        endDate={endDate}
+                        // start date and end date "ids" are actually labels that help with accessibility
+                        startDateId="start_date_of_invoices_to_include"
+                        endDateId="end_date_of_invoices_to_include"
+                        onDatesChange={({ startDate, endDate }) => {
+                          setStartDate(startDate)
+                          setEndDate(endDate)
+                        }}
+                        focusedInput={focusedInput}
+                        onFocusChange={(focusedInput) => {
+                          setFocusedInput(focusedInput)
+                        }}
+                        numberOfMonths={1}
+                        isOutsideRange={() => false}
+                        small
+                      />
+                    </Gh>
+                  </div>
+                </Gh>
+              </Collapse>
               <span />
               <Gh>
                 <FormHelperText>
