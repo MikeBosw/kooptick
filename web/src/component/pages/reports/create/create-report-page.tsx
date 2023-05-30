@@ -1,26 +1,34 @@
 import React from "react"
-import makeStyles from "@mui/styles/makeStyles"
 import Gv from "../../../grid/gv"
 import Layout from "../../../layout"
+import { useRouteHash } from "../../../../lib/route/route"
+import { parseDatesRouteHash } from "../../../../lib/route/dates-from-route"
+import Client from "../../../../entity/client"
+import { Card, CardContent, CardHeader } from "@mui/material"
+import { ReportDateRangePicker } from "./report-date-range-picker"
+import { ReportClientPickerView } from "./report-client-picker"
+import { ReportConfirmView } from "./report-confirm"
 
-const styles = () => ({
-  layout: {},
-})
-
-const useStyles = makeStyles(styles)
-
-const CreateReportPage: React.FunctionComponent<{ property: string }> = ({
-  property,
-  children,
-}) => {
-  const classes = useStyles()
+const CreateReportPage: React.FunctionComponent = () => {
+  const hash = useRouteHash()
+  const datesFromHash = parseDatesRouteHash(hash)
+  const [clientsSelected, setClientsSelected] = React.useState<readonly Client[] | null>(null)
+  const pickDate = !datesFromHash
+  const pickClients = !!datesFromHash && !clientsSelected
+  const confirmReport = !!datesFromHash && !!clientsSelected
   return (
     <Layout restricted={true}>
       <Gv>
-        <span className={classes.layout}>
-          <div>{property}</div>
-          <div>{children}</div>
-        </span>
+        <Card>
+          <CardHeader title={"Multi-Invoice Report"} subheader={"What should be included?"} />
+          <CardContent>
+            {pickDate && <ReportDateRangePicker />}
+            {pickClients && (
+              <ReportClientPickerView state={{ clientsSelected, setClientsSelected }} />
+            )}
+            {confirmReport && <ReportConfirmView dates={datesFromHash} clients={clientsSelected} />}
+          </CardContent>
+        </Card>
       </Gv>
     </Layout>
   )

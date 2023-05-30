@@ -12,3 +12,8 @@ export const parseDatesRouteHash = (text: string): { from: Moment; to: Moment } 
   }
   return { from: moment(start, "YYYYMMDD"), to: moment(end, "YYYYMMDD") }
 }
+
+/** Returns a suffix that can be added to the current route URL to save a date selection. */
+export const hashFromDates = ({ from, to }: { from: Moment; to: Moment }): string => {
+  return `#${from?.format("YYYYMMDD")}-${to?.format("YYYYMMDD")}`
+}
