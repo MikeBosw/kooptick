@@ -1,0 +1,1 @@
+comment on column "public"."invoice"."reportable" is E'Sometimes we archive reports to hide them from view. Sometimes we do so because they\'re not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field.';

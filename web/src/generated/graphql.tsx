@@ -8133,6 +8133,7 @@ export type Invoice = {
   /** An object relationship */
   readonly invoice_valuation_version?: Maybe<InvoiceValuationRevision>
   readonly name: Scalars["String"]
+  /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable: Scalars["Boolean"]
 }
 
@@ -10840,6 +10841,7 @@ export type InvoiceInsertInput = {
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
 }
 
@@ -11835,6 +11837,7 @@ export type InvoiceSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
 }
 
@@ -11909,6 +11912,7 @@ export type InvoiceStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
 }
 
@@ -24853,6 +24857,7 @@ export type InitInvoicesQuery = {
     readonly __typename?: "invoice"
     readonly name: string
     readonly archived: boolean
+    readonly reportable: boolean
     readonly deleted: boolean
     readonly id: any
     readonly date: any
@@ -24922,6 +24927,7 @@ export type StreamInvoicesSubscription = {
     readonly __typename?: "invoice"
     readonly name: string
     readonly archived: boolean
+    readonly reportable: boolean
     readonly deleted: boolean
     readonly id: any
     readonly date: any
@@ -25279,6 +25285,7 @@ export type GetInvoiceQuery = {
     readonly __typename?: "invoice"
     readonly name: string
     readonly archived: boolean
+    readonly reportable: boolean
     readonly deleted: boolean
     readonly id: any
     readonly date: any
@@ -25423,6 +25430,7 @@ export type StreamInvoiceSubscription = {
     readonly __typename?: "invoice"
     readonly name: string
     readonly archived: boolean
+    readonly reportable: boolean
     readonly deleted: boolean
     readonly id: any
     readonly date: any
@@ -25712,6 +25720,7 @@ export type UpdateInvoiceFieldsMutationVariables = Exact<{
   invoiceDeleted?: InputMaybe<Scalars["Boolean"]>
   invoiceName?: InputMaybe<Scalars["String"]>
   invoiceArchived?: InputMaybe<Scalars["Boolean"]>
+  invoiceReportable?: InputMaybe<Scalars["Boolean"]>
   invoiceId: Scalars["uuid"]
   invoiceValuationId: Scalars["uuid"]
 }>
@@ -25743,6 +25752,7 @@ export type UpdateInvoiceMutationVariables = Exact<{
   invoiceDeleted?: InputMaybe<Scalars["Boolean"]>
   invoiceName?: InputMaybe<Scalars["String"]>
   invoiceArchived?: InputMaybe<Scalars["Boolean"]>
+  invoiceReportable?: InputMaybe<Scalars["Boolean"]>
   invoiceId: Scalars["uuid"]
   invoiceValuationId: Scalars["uuid"]
 }>
@@ -28120,6 +28130,7 @@ export const InitInvoiceBatchesDocument = gql`
       distinct_on: [date]
       where: {
         deleted: { _eq: false }
+        reportable: { _eq: true }
         client_version: { kooptian: { username: { _eq: $username } } }
       }
     ) {
@@ -28181,6 +28192,7 @@ export const StreamInvoiceBatchesDocument = gql`
       distinct_on: [date]
       where: {
         deleted: { _eq: false }
+        reportable: { _eq: true }
         client_version: { kooptian: { username: { _eq: $username } } }
       }
     ) {
@@ -28340,6 +28352,7 @@ export const InitInvoicesDocument = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -28442,6 +28455,7 @@ export const StreamInvoicesDocument = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -28873,6 +28887,7 @@ export const GetInvoiceDocument = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -29034,6 +29049,7 @@ export const StreamInvoiceDocument = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -29381,6 +29397,7 @@ export const UpdateInvoiceFieldsDocument = gql`
     $invoiceDeleted: Boolean
     $invoiceName: String
     $invoiceArchived: Boolean
+    $invoiceReportable: Boolean
     $invoiceId: uuid!
     $invoiceValuationId: uuid!
   ) {
@@ -29389,6 +29406,7 @@ export const UpdateInvoiceFieldsDocument = gql`
       _set: {
         name: $invoiceName
         archived: $invoiceArchived
+        reportable: $invoiceReportable
         invoice_valuation_id: $invoiceValuationId
         deleted: $invoiceDeleted
       }
@@ -29418,6 +29436,7 @@ export type UpdateInvoiceFieldsMutationFn = Apollo.MutationFunction<
  *      invoiceDeleted: // value for 'invoiceDeleted'
  *      invoiceName: // value for 'invoiceName'
  *      invoiceArchived: // value for 'invoiceArchived'
+ *      invoiceReportable: // value for 'invoiceReportable'
  *      invoiceId: // value for 'invoiceId'
  *      invoiceValuationId: // value for 'invoiceValuationId'
  *   },
@@ -29504,6 +29523,7 @@ export const UpdateInvoiceDocument = gql`
     $invoiceDeleted: Boolean
     $invoiceName: String
     $invoiceArchived: Boolean
+    $invoiceReportable: Boolean
     $invoiceId: uuid!
     $invoiceValuationId: uuid!
   ) {
@@ -29530,6 +29550,7 @@ export const UpdateInvoiceDocument = gql`
       _set: {
         name: $invoiceName
         archived: $invoiceArchived
+        reportable: $invoiceReportable
         invoice_valuation_id: $invoiceValuationId
         deleted: $invoiceDeleted
       }
@@ -29561,6 +29582,7 @@ export type UpdateInvoiceMutationFn = Apollo.MutationFunction<
  *      invoiceDeleted: // value for 'invoiceDeleted'
  *      invoiceName: // value for 'invoiceName'
  *      invoiceArchived: // value for 'invoiceArchived'
+ *      invoiceReportable: // value for 'invoiceReportable'
  *      invoiceId: // value for 'invoiceId'
  *      invoiceValuationId: // value for 'invoiceValuationId'
  *   },
