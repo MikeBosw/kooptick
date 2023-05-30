@@ -55,6 +55,9 @@ const styles = (theme: Theme) => ({
     height: "30vh",
   },
   featureRow: {},
+  featureRowInnards: {
+    width: "100%",
+  },
 })
 
 const useStyles = makeStyles(styles)
@@ -64,7 +67,14 @@ function getInitialStartDate() {
 }
 
 function getBookingsBetween(i: InvoiceComposite, startDate: Moment, endDate: Moment) {
-  return i.bookings.filter((b) => moment(b.startTs).isBetween(startDate, endDate))
+  return i.bookings.filter((b) => {
+    if (moment(b.startTs).isBetween(startDate, endDate)) {
+      return true
+    }
+    return (
+      moment(b.startTs).toDate().toLocaleDateString() === startDate.toDate().toLocaleDateString()
+    )
+  })
 }
 
 function getActivitiesBetween(i: InvoiceComposite, startDate: Moment, endDate: Moment) {
@@ -91,15 +101,16 @@ const InvoiceBatchView: React.FunctionComponent<{
     setSelected(undefined)
   }, [custom, selected])
 
-  const reverseChronological = batches
-    .sortStable((b, a) =>
-      a.start.unix() !== b.start.unix() ? a.start.diff(b.start) : a.end.diff(b.end)
-    )
-    .slice(0, 5)
+  const reverseChronological = batches.sortStable((b, a) =>
+    a.start.unix() !== b.start.unix() ? a.start.diff(b.start) : a.end.diff(b.end)
+  )
   const included: InvoiceBatch[] = []
   reverseChronological.forEach((batch) => {
     if (!included.length) {
       included.push(batch)
+      return
+    }
+    if (included.length >= 3) {
       return
     }
     const lastIncluded = included[included.length - 1]
@@ -196,7 +207,7 @@ const ReportsPage: React.FunctionComponent = () => {
   console.log("number of invoices all time: ", invoicesUnfiltered?.invoices.length)
   useLoadingEffect("reports-page-loading", { loadingInvoices })
   const invoices = invoicesUnfiltered?.invoices.filter((i) => {
-    return !i.archived && (i.bookings.length || i.activities.length)
+    return i.reportable && (i.bookings.length || i.activities.length)
   })
   const clientIds = new Set(invoices?.map((i) => i.client.id) || [])
   useEffect(() => {
@@ -397,45 +408,48 @@ const ReportsPage: React.FunctionComponent = () => {
                               mode={index % 2 === 0 ? "a" : "b"}
                               className={classes.featureRow}
                             >
-                              <Gh spread>
-                                <div style={{ width: "0.5em" }} />
-                                <Gv squish>
-                                  <Typography variant={"body2"}>
-                                    <KtLink href={`/invoices/${invoice.id}`}>{invoice.name}</KtLink>
-                                    &nbsp;{`for ${invoice.client.name}`}
-                                  </Typography>
-                                  <Typography variant={"caption"}>
-                                    Conflicts with{" "}
-                                    {Array.from(competitors.values())
-                                      .map((c) => c.name)
-                                      .join(", ")}
-                                  </Typography>
-                                </Gv>
-                                <div style={{ width: "2em" }} />
-                                <span>
-                                  <FormControlLabel
-                                    control={
-                                      <Checkbox
-                                        checked={!excludedInvoiceIds.has(invoice.id)}
-                                        onClick={() => {
-                                          if (excludedInvoiceIds.has(invoice.id)) {
-                                            const copy = new Set(excludedInvoiceIds)
-                                            copy.delete(invoice.id)
-                                            setExcludedInvoiceIds(copy)
-                                          } else {
-                                            setExcludedInvoiceIds(
-                                              new Set(excludedInvoiceIds).add(invoice.id)
-                                            )
-                                          }
-                                        }}
-                                      />
-                                    }
-                                    label={
-                                      <Typography variant={"body2"}>Include anyway</Typography>
-                                    }
-                                  />
-                                </span>
-                              </Gh>
+                              <div className={classes.featureRowInnards}>
+                                <Gh spread>
+                                  <Gv squish>
+                                    <Typography variant={"body2"}>
+                                      <KtLink href={`/invoices/${invoice.id}`}>
+                                        {invoice.name}
+                                      </KtLink>
+                                      &nbsp;{`for ${invoice.client.name}`}
+                                    </Typography>
+                                    <Typography variant={"caption"}>
+                                      Conflicts with{" "}
+                                      {Array.from(competitors.values())
+                                        .map((c) => c.name)
+                                        .join(", ")}
+                                    </Typography>
+                                  </Gv>
+                                  <div style={{ width: "2em" }} />
+                                  <span>
+                                    <FormControlLabel
+                                      control={
+                                        <Checkbox
+                                          checked={!excludedInvoiceIds.has(invoice.id)}
+                                          onClick={() => {
+                                            if (excludedInvoiceIds.has(invoice.id)) {
+                                              const copy = new Set(excludedInvoiceIds)
+                                              copy.delete(invoice.id)
+                                              setExcludedInvoiceIds(copy)
+                                            } else {
+                                              setExcludedInvoiceIds(
+                                                new Set(excludedInvoiceIds).add(invoice.id)
+                                              )
+                                            }
+                                          }}
+                                        />
+                                      }
+                                      label={
+                                        <Typography variant={"body2"}>Include anyway</Typography>
+                                      }
+                                    />
+                                  </span>
+                                </Gh>
+                              </div>
                             </FeatureRow>
                           </span>
                         ))}
@@ -444,9 +458,7 @@ const ReportsPage: React.FunctionComponent = () => {
                   </Gh>
                   <div />
                   <Gh>
-                    <Typography>
-                      You may want to modify or exclude something before continuing.
-                    </Typography>
+                    <Typography>You may want to modify something before continuing.</Typography>
                   </Gh>
                 </Gv>
               </Collapse>
