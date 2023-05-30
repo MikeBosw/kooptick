@@ -12769,6 +12769,7 @@ export type Kooptian = {
   readonly clients_aggregate: ClientAggregate
   readonly created_ts: Scalars["timestamptz"]
   readonly enabled: Scalars["Boolean"]
+  readonly has_beta_features: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An array relationship */
   readonly import_requests: ReadonlyArray<ImportRequest>
@@ -13012,6 +13013,7 @@ export type KooptianBoolExp = {
   readonly clients_aggregate?: InputMaybe<ClientAggregateBoolExp>
   readonly created_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly enabled?: InputMaybe<BooleanComparisonExp>
+  readonly has_beta_features?: InputMaybe<BooleanComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly import_requests?: InputMaybe<ImportRequestBoolExp>
   readonly import_requests_aggregate?: InputMaybe<ImportRequestAggregateBoolExp>
@@ -13067,6 +13069,7 @@ export type KooptianInsertInput = {
   readonly clients?: InputMaybe<ClientArrRelInsertInput>
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly enabled?: InputMaybe<Scalars["Boolean"]>
+  readonly has_beta_features?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly import_requests?: InputMaybe<ImportRequestArrRelInsertInput>
   readonly invoice_valuation_revisions?: InputMaybe<InvoiceValuationRevisionArrRelInsertInput>
@@ -13139,6 +13142,7 @@ export type KooptianOrderBy = {
   readonly clients_aggregate?: InputMaybe<ClientAggregateOrderBy>
   readonly created_ts?: InputMaybe<OrderBy>
   readonly enabled?: InputMaybe<OrderBy>
+  readonly has_beta_features?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly import_requests_aggregate?: InputMaybe<ImportRequestAggregateOrderBy>
   readonly invoice_valuation_revisions_aggregate?: InputMaybe<InvoiceValuationRevisionAggregateOrderBy>
@@ -13171,6 +13175,7 @@ export type KooptianRevision = {
   readonly __typename?: "kooptian_revision"
   readonly created_ts: Scalars["timestamptz"]
   readonly enabled: Scalars["Boolean"]
+  readonly has_beta_features: Scalars["Boolean"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly kooptian: Kooptian
@@ -13291,6 +13296,7 @@ export type KooptianRevisionBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<KooptianRevisionBoolExp>>
   readonly created_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly enabled?: InputMaybe<BooleanComparisonExp>
+  readonly has_beta_features?: InputMaybe<BooleanComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly prefs?: InputMaybe<JsonbComparisonExp>
@@ -13334,6 +13340,7 @@ export type KooptianRevisionIncInput = {
 export type KooptianRevisionInsertInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly enabled?: InputMaybe<Scalars["Boolean"]>
+  readonly has_beta_features?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly prefs?: InputMaybe<Scalars["jsonb"]>
@@ -13417,6 +13424,7 @@ export type KooptianRevisionOnConflict = {
 export type KooptianRevisionOrderBy = {
   readonly created_ts?: InputMaybe<OrderBy>
   readonly enabled?: InputMaybe<OrderBy>
+  readonly has_beta_features?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly kooptian?: InputMaybe<KooptianOrderBy>
   readonly prefs?: InputMaybe<OrderBy>
@@ -13448,6 +13456,8 @@ export enum KooptianRevisionSelectColumn {
   /** column name */
   Enabled = "enabled",
   /** column name */
+  HasBetaFeatures = "has_beta_features",
+  /** column name */
   Id = "id",
   /** column name */
   Prefs = "prefs",
@@ -13474,6 +13484,8 @@ export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolAndA
   /** column name */
   Enabled = "enabled",
   /** column name */
+  HasBetaFeatures = "has_beta_features",
+  /** column name */
   Test = "test",
   /** column name */
   Waitlisted = "waitlisted",
@@ -13484,6 +13496,8 @@ export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolOrAr
   /** column name */
   Enabled = "enabled",
   /** column name */
+  HasBetaFeatures = "has_beta_features",
+  /** column name */
   Test = "test",
   /** column name */
   Waitlisted = "waitlisted",
@@ -13493,6 +13507,7 @@ export enum KooptianRevisionSelectColumnKooptianRevisionAggregateBoolExpBoolOrAr
 export type KooptianRevisionSetInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly enabled?: InputMaybe<Scalars["Boolean"]>
+  readonly has_beta_features?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly prefs?: InputMaybe<Scalars["jsonb"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
@@ -13550,6 +13565,7 @@ export type KooptianRevisionStreamCursorInput = {
 export type KooptianRevisionStreamCursorValueInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly enabled?: InputMaybe<Scalars["Boolean"]>
+  readonly has_beta_features?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly prefs?: InputMaybe<Scalars["jsonb"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
@@ -13579,6 +13595,8 @@ export enum KooptianRevisionUpdateColumn {
   CreatedTs = "created_ts",
   /** column name */
   Enabled = "enabled",
+  /** column name */
+  HasBetaFeatures = "has_beta_features",
   /** column name */
   Id = "id",
   /** column name */
@@ -13660,6 +13678,8 @@ export enum KooptianSelectColumn {
   /** column name */
   Enabled = "enabled",
   /** column name */
+  HasBetaFeatures = "has_beta_features",
+  /** column name */
   Id = "id",
   /** column name */
   Prefs = "prefs",
@@ -13681,6 +13701,7 @@ export enum KooptianSelectColumn {
 export type KooptianSetInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly enabled?: InputMaybe<Scalars["Boolean"]>
+  readonly has_beta_features?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly prefs?: InputMaybe<Scalars["jsonb"]>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
@@ -13704,6 +13725,7 @@ export type KooptianStreamCursorInput = {
 export type KooptianStreamCursorValueInput = {
   readonly created_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly enabled?: InputMaybe<Scalars["Boolean"]>
+  readonly has_beta_features?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly prefs?: InputMaybe<Scalars["jsonb"]>
   /** Only ever set manually, by me. Ideally would come from auth0 automatically. Never set by the frontend. */
@@ -14287,6 +14309,8 @@ export enum KooptianUpdateColumn {
   CreatedTs = "created_ts",
   /** column name */
   Enabled = "enabled",
+  /** column name */
+  HasBetaFeatures = "has_beta_features",
   /** column name */
   Id = "id",
   /** column name */
@@ -24730,6 +24754,34 @@ export type InsertInvoiceEmailMutation = {
   } | null
 }
 
+export type InitInvoiceBatchesQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitInvoiceBatchesQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly date: any
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+  }>
+}
+
+export type StreamInvoiceBatchesSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamInvoiceBatchesSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly date: any
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+  }>
+}
+
 export type InitInvoiceCountQueryVariables = Exact<{
   username: Scalars["String"]
   where?: InputMaybe<InvoiceBoolExp>
@@ -24902,6 +24954,7 @@ export type StreamInvoicesSubscription = {
 
 export type InitInvoicesHeavyQueryVariables = Exact<{
   username: Scalars["String"]
+  includeDeleted: Scalars["Boolean"]
 }>
 
 export type InitInvoicesHeavyQuery = {
@@ -25045,6 +25098,7 @@ export type InitInvoicesHeavyQuery = {
 
 export type StreamInvoicesHeavySubscriptionVariables = Exact<{
   username: Scalars["String"]
+  includeDeleted: Scalars["Boolean"]
 }>
 
 export type StreamInvoicesHeavySubscription = {
@@ -25793,6 +25847,7 @@ export type InitAttributesQuery = {
   readonly kooptian: ReadonlyArray<{
     readonly __typename?: "kooptian"
     readonly waitlisted: boolean
+    readonly has_beta_features: boolean
   }>
 }
 
@@ -25805,6 +25860,7 @@ export type StreamAttributesSubscription = {
   readonly kooptian: ReadonlyArray<{
     readonly __typename?: "kooptian"
     readonly waitlisted: boolean
+    readonly has_beta_features: boolean
   }>
 }
 
@@ -28030,6 +28086,116 @@ export type InsertInvoiceEmailMutationOptions = Apollo.BaseMutationOptions<
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables
 >
+export const InitInvoiceBatchesDocument = gql`
+  query InitInvoiceBatches($username: String!) {
+    invoice(
+      distinct_on: [date]
+      where: {
+        deleted: { _eq: false }
+        client_version: { kooptian: { username: { _eq: $username } } }
+      }
+    ) {
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+    }
+  }
+`
+
+/**
+ * __useInitInvoiceBatchesQuery__
+ *
+ * To run a query within a React component, call `useInitInvoiceBatchesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitInvoiceBatchesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitInvoiceBatchesQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitInvoiceBatchesQuery(
+  baseOptions: Apollo.QueryHookOptions<InitInvoiceBatchesQuery, InitInvoiceBatchesQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitInvoiceBatchesQuery, InitInvoiceBatchesQueryVariables>(
+    InitInvoiceBatchesDocument,
+    options
+  )
+}
+export function useInitInvoiceBatchesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitInvoiceBatchesQuery,
+    InitInvoiceBatchesQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitInvoiceBatchesQuery, InitInvoiceBatchesQueryVariables>(
+    InitInvoiceBatchesDocument,
+    options
+  )
+}
+export type InitInvoiceBatchesQueryHookResult = ReturnType<typeof useInitInvoiceBatchesQuery>
+export type InitInvoiceBatchesLazyQueryHookResult = ReturnType<
+  typeof useInitInvoiceBatchesLazyQuery
+>
+export type InitInvoiceBatchesQueryResult = Apollo.QueryResult<
+  InitInvoiceBatchesQuery,
+  InitInvoiceBatchesQueryVariables
+>
+export const StreamInvoiceBatchesDocument = gql`
+  subscription StreamInvoiceBatches($username: String!) {
+    invoice(
+      distinct_on: [date]
+      where: {
+        deleted: { _eq: false }
+        client_version: { kooptian: { username: { _eq: $username } } }
+      }
+    ) {
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+    }
+  }
+`
+
+/**
+ * __useStreamInvoiceBatchesSubscription__
+ *
+ * To run a query within a React component, call `useStreamInvoiceBatchesSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamInvoiceBatchesSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamInvoiceBatchesSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamInvoiceBatchesSubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamInvoiceBatchesSubscription,
+    StreamInvoiceBatchesSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamInvoiceBatchesSubscription,
+    StreamInvoiceBatchesSubscriptionVariables
+  >(StreamInvoiceBatchesDocument, options)
+}
+export type StreamInvoiceBatchesSubscriptionHookResult = ReturnType<
+  typeof useStreamInvoiceBatchesSubscription
+>
+export type StreamInvoiceBatchesSubscriptionResult =
+  Apollo.SubscriptionResult<StreamInvoiceBatchesSubscription>
 export const InitInvoiceCountDocument = gql`
   query InitInvoiceCount($username: String!, $where: invoice_bool_exp = {}) {
     invoice_aggregate(
@@ -28334,8 +28500,13 @@ export function useStreamInvoicesSubscription(
 export type StreamInvoicesSubscriptionHookResult = ReturnType<typeof useStreamInvoicesSubscription>
 export type StreamInvoicesSubscriptionResult = Apollo.SubscriptionResult<StreamInvoicesSubscription>
 export const InitInvoicesHeavyDocument = gql`
-  query InitInvoicesHeavy($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  query InitInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+    invoice(
+      where: {
+        client_version: { kooptian: { username: { _eq: $username } } }
+        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+      }
+    ) {
       name
       archived
       deleted
@@ -28473,6 +28644,7 @@ export const InitInvoicesHeavyDocument = gql`
  * const { data, loading, error } = useInitInvoicesHeavyQuery({
  *   variables: {
  *      username: // value for 'username'
+ *      includeDeleted: // value for 'includeDeleted'
  *   },
  * });
  */
@@ -28501,8 +28673,13 @@ export type InitInvoicesHeavyQueryResult = Apollo.QueryResult<
   InitInvoicesHeavyQueryVariables
 >
 export const StreamInvoicesHeavyDocument = gql`
-  subscription StreamInvoicesHeavy($username: String!) {
-    invoice(where: { client_version: { kooptian: { username: { _eq: $username } } } }) {
+  subscription StreamInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+    invoice(
+      where: {
+        client_version: { kooptian: { username: { _eq: $username } } }
+        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+      }
+    ) {
       name
       archived
       deleted
@@ -28640,6 +28817,7 @@ export const StreamInvoicesHeavyDocument = gql`
  * const { data, loading, error } = useStreamInvoicesHeavySubscription({
  *   variables: {
  *      username: // value for 'username'
+ *      includeDeleted: // value for 'includeDeleted'
  *   },
  * });
  */
@@ -29755,6 +29933,7 @@ export const InitAttributesDocument = gql`
   query InitAttributes($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
+      has_beta_features
     }
   }
 `
@@ -29803,6 +29982,7 @@ export const StreamAttributesDocument = gql`
   subscription StreamAttributes($username: String!) {
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
+      has_beta_features
     }
   }
 `
