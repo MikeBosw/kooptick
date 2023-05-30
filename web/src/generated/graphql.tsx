@@ -28136,6 +28136,8 @@ export const InitInvoiceBatchesDocument = gql`
         deleted: { _eq: false }
         reportable: { _eq: true }
         client_version: { kooptian: { username: { _eq: $username } } }
+        intended_start_of_bookings: { _is_null: false }
+        intended_end_of_bookings: { _is_null: false }
       }
     ) {
       date
@@ -28198,6 +28200,8 @@ export const StreamInvoiceBatchesDocument = gql`
         deleted: { _eq: false }
         reportable: { _eq: true }
         client_version: { kooptian: { username: { _eq: $username } } }
+        intended_start_of_bookings: { _is_null: false }
+        intended_end_of_bookings: { _is_null: false }
       }
     ) {
       date

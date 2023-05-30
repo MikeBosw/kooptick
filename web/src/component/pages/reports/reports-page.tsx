@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Checkbox,
   Collapse,
   FormControl,
   FormControlLabel,
@@ -32,9 +33,18 @@ import download from "../../../lib/download/download"
 import ActivityComposite from "../../../entity/activity-composite"
 import { toReport } from "../../../lib/report/report"
 import BookingComposite from "../../../entity/booking-composite"
+import { KtLink } from "../../kt-link"
+import { FeatureRow } from "../../feature-row"
 
-/** Before this point in time, Kooptians could not specify whether an archived invoice was still
- * reportable or not. Hiding an invoice and permanently disregarding it were the same action. */
+/*
+  Prior to REPORTABILITY_CUTOFF we don't have a very nicely defined notion distinguishing between
+  the Real Actual invoice used for a given billing cycle and a draft that got discarded, apart
+  from the deletion flag, which Kooptians may or may not use in a consistent manner as it might be
+  confused with the archival flag. So we'll infer it.
+
+  After REPORTABILITY_CUTOFF all invoices are given a "reportable" boolean value, and we require the
+  Kooptian to specify it when archiving an invoice.
+ */
 const REPORTABILITY_CUTOFF = moment.unix(1685445986)
 
 const styles = (theme: Theme) => ({
@@ -44,6 +54,7 @@ const styles = (theme: Theme) => ({
   shortTableBody: {
     height: "30vh",
   },
+  featureRow: {},
 })
 
 const useStyles = makeStyles(styles)
@@ -80,12 +91,6 @@ const InvoiceBatchView: React.FunctionComponent<{
     setSelected(undefined)
   }, [custom, selected])
 
-  /*
-    We don't have a very nicely defined notion distinguishing between the Real Actual invoice used
-    for a given billing cycle and a draft that got discarded, apart from the deletion flag, which
-    Kooptians may or may not use in a consistent manner as it might be confused with the archival
-    flag. So we'll infer it.
-   */
   const reverseChronological = batches
     .sortStable((b, a) =>
       a.start.unix() !== b.start.unix() ? a.start.diff(b.start) : a.end.diff(b.end)
@@ -144,6 +149,40 @@ const InvoiceBatchView: React.FunctionComponent<{
   )
 }
 
+type InvoiceConflict = { invoice: InvoiceComposite; competitors: Map<string, InvoiceComposite> }
+
+const detectConflicts = (
+  invoicesSelected: readonly InvoiceComposite[],
+  startDate: Moment,
+  endDate: Moment
+): readonly InvoiceConflict[] => {
+  const invoicesByBooking = new Map<string, InvoiceComposite[]>()
+  invoicesSelected.forEach((invoice) => {
+    const bookingsInInvoice = getBookingsBetween(invoice, startDate, endDate)
+    bookingsInInvoice.forEach((booking) => {
+      const invoices = invoicesByBooking.get(booking.id)
+      if (!invoices) {
+        invoicesByBooking.set(booking.id, [invoice])
+        return
+      }
+      invoices.push(invoice)
+    })
+  })
+  const conflicts: Map<string, InvoiceConflict> = new Map()
+  Array.from(invoicesByBooking.values()).map((invoices) => {
+    if (invoices.length > 1) {
+      invoices.forEach((invoice) => {
+        const conflict = conflicts.get(invoice.id) || { invoice, competitors: new Map() }
+        invoices
+          .filter((competitor) => competitor.id !== invoice.id)
+          .forEach((competitor) => conflict.competitors.set(competitor.id, competitor))
+        conflicts.set(invoice.id, conflict)
+      })
+    }
+  })
+  return Array.from(conflicts.values())
+}
+
 const ReportsPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoicesHeavy()
@@ -153,6 +192,8 @@ const ReportsPage: React.FunctionComponent = () => {
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [clientsSelected, setSelectedClients] = useState<ReadonlyArray<Client>>([])
   const [didAutoSelectClients, setDidAutoSelectClients] = useState(false)
+  const [excludedInvoiceIds, setExcludedInvoiceIds] = useState<ReadonlySet<string>>(new Set())
+  console.log("number of invoices all time: ", invoicesUnfiltered?.invoices.length)
   useLoadingEffect("reports-page-loading", { loadingInvoices })
   const invoices = invoicesUnfiltered?.invoices.filter((i) => {
     return !i.archived && (i.bookings.length || i.activities.length)
@@ -203,7 +244,7 @@ const ReportsPage: React.FunctionComponent = () => {
   }
   const startEdge = startDate?.startOf("day")
   const endEdge = endDate?.endOf("day")
-  const invoicesSelected = invoices.filter((i) => {
+  const invoicesPreConflictCheck = invoices.filter((i) => {
     if (!startEdge || !endEdge) {
       return false
     }
@@ -212,6 +253,9 @@ const ReportsPage: React.FunctionComponent = () => {
     const isActivitySelected = getActivitiesBetween(i, startEdge, endEdge).length
     return isClientSelected && (isBookingSelected || isActivitySelected)
   })
+  const conflicts =
+    (startDate && endDate && detectConflicts(invoicesPreConflictCheck, startDate, endDate)) || []
+  const invoicesSelected = invoicesPreConflictCheck.filter((i) => !excludedInvoiceIds.has(i.id))
   const bookingsSelected: BookingComposite[] = invoicesSelected
     .map((i) => (startEdge && endEdge && getBookingsBetween(i, startEdge, endEdge)) || [])
     .reduce((a, b) => a.concat(b), [])
@@ -277,6 +321,7 @@ const ReportsPage: React.FunctionComponent = () => {
                   },
                 ]}
               />
+              <div />
               <Gh>
                 <Typography variant={"h6"}>Billing Cycle</Typography>
               </Gh>
@@ -326,6 +371,84 @@ const ReportsPage: React.FunctionComponent = () => {
                     </Gh>
                   </div>
                 </Gh>
+              </Collapse>
+              <Collapse in={!!conflicts.length}>
+                <Gv>
+                  <Gh>
+                    <Typography variant={"h6"}>Conflicts</Typography>
+                  </Gh>
+                  <Gh>
+                    <Typography>
+                      The following invoices share one or more bookings in common.
+                    </Typography>
+                  </Gh>
+                  <div />
+                  <Gh>
+                    <div
+                      style={{
+                        boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+                        minWidth: "25em",
+                      }}
+                    >
+                      <Gv squish>
+                        {conflicts.map(({ invoice, competitors }, index) => (
+                          <span key={invoice.id}>
+                            <FeatureRow
+                              mode={index % 2 === 0 ? "a" : "b"}
+                              className={classes.featureRow}
+                            >
+                              <Gh spread>
+                                <div style={{ width: "0.5em" }} />
+                                <Gv squish>
+                                  <Typography variant={"body2"}>
+                                    <KtLink href={`/invoices/${invoice.id}`}>{invoice.name}</KtLink>
+                                    &nbsp;{`for ${invoice.client.name}`}
+                                  </Typography>
+                                  <Typography variant={"caption"}>
+                                    Conflicts with{" "}
+                                    {Array.from(competitors.values())
+                                      .map((c) => c.name)
+                                      .join(", ")}
+                                  </Typography>
+                                </Gv>
+                                <div style={{ width: "2em" }} />
+                                <span>
+                                  <FormControlLabel
+                                    control={
+                                      <Checkbox
+                                        checked={!excludedInvoiceIds.has(invoice.id)}
+                                        onClick={() => {
+                                          if (excludedInvoiceIds.has(invoice.id)) {
+                                            const copy = new Set(excludedInvoiceIds)
+                                            copy.delete(invoice.id)
+                                            setExcludedInvoiceIds(copy)
+                                          } else {
+                                            setExcludedInvoiceIds(
+                                              new Set(excludedInvoiceIds).add(invoice.id)
+                                            )
+                                          }
+                                        }}
+                                      />
+                                    }
+                                    label={
+                                      <Typography variant={"body2"}>Include anyway</Typography>
+                                    }
+                                  />
+                                </span>
+                              </Gh>
+                            </FeatureRow>
+                          </span>
+                        ))}
+                      </Gv>
+                    </div>
+                  </Gh>
+                  <div />
+                  <Gh>
+                    <Typography>
+                      You may want to modify or exclude something before continuing.
+                    </Typography>
+                  </Gh>
+                </Gv>
               </Collapse>
               <span />
               <Gh>
