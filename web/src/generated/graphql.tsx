@@ -24997,6 +24997,7 @@ export type InitInvoicesHeavyQuery = {
     readonly __typename?: "invoice"
     readonly name: string
     readonly archived: boolean
+    readonly reportable: boolean
     readonly deleted: boolean
     readonly id: any
     readonly date: any
@@ -25141,6 +25142,7 @@ export type StreamInvoicesHeavySubscription = {
     readonly __typename?: "invoice"
     readonly name: string
     readonly archived: boolean
+    readonly reportable: boolean
     readonly deleted: boolean
     readonly id: any
     readonly date: any
@@ -28552,6 +28554,7 @@ export const InitInvoicesHeavyDocument = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -28725,6 +28728,7 @@ export const StreamInvoicesHeavyDocument = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date

@@ -248,6 +248,7 @@ const INIT_INVOICES_HEAVY = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -380,6 +381,7 @@ const STREAM_INVOICES_HEAVY = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
