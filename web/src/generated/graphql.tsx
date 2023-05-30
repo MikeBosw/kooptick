@@ -8133,6 +8133,7 @@ export type Invoice = {
   /** An object relationship */
   readonly invoice_valuation_version?: Maybe<InvoiceValuationRevision>
   readonly name: Scalars["String"]
+  readonly reportable: Scalars["Boolean"]
 }
 
 /** an invoice for a client */
@@ -10286,6 +10287,7 @@ export type InvoiceBoolExp = {
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionBoolExp>
   readonly name?: InputMaybe<StringComparisonExp>
+  readonly reportable?: InputMaybe<BooleanComparisonExp>
 }
 
 /** unique or primary key constraints on table "invoice" */
@@ -10838,6 +10840,7 @@ export type InvoiceInsertInput = {
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate max on columns */
@@ -11106,6 +11109,7 @@ export type InvoiceOrderBy = {
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionOrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly reportable?: InputMaybe<OrderBy>
 }
 
 /** primary key columns input for table: invoice */
@@ -11145,6 +11149,7 @@ export type InvoiceRevision = {
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
   readonly name: Scalars["String"]
+  readonly reportable: Scalars["Boolean"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
 }
@@ -11324,6 +11329,7 @@ export type InvoiceRevisionBoolExp = {
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
+  readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly revision?: InputMaybe<IntComparisonExp>
   readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
 }
@@ -11362,6 +11368,7 @@ export type InvoiceRevisionInsertInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
 }
@@ -11479,6 +11486,7 @@ export type InvoiceRevisionOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly reportable?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
 }
@@ -11518,6 +11526,8 @@ export enum InvoiceRevisionSelectColumn {
   /** column name */
   Name = "name",
   /** column name */
+  Reportable = "reportable",
+  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
@@ -11529,6 +11539,8 @@ export enum InvoiceRevisionSelectColumnInvoiceRevisionAggregateBoolExpBoolAndArg
   Archived = "archived",
   /** column name */
   Deleted = "deleted",
+  /** column name */
+  Reportable = "reportable",
 }
 
 /** select "invoice_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_revision" */
@@ -11537,6 +11549,8 @@ export enum InvoiceRevisionSelectColumnInvoiceRevisionAggregateBoolExpBoolOrArgu
   Archived = "archived",
   /** column name */
   Deleted = "deleted",
+  /** column name */
+  Reportable = "reportable",
 }
 
 /** input type for updating data in table "invoice_revision" */
@@ -11554,6 +11568,7 @@ export type InvoiceRevisionSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
 }
@@ -11632,6 +11647,7 @@ export type InvoiceRevisionStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
 }
@@ -11681,6 +11697,8 @@ export enum InvoiceRevisionUpdateColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  Reportable = "reportable",
   /** column name */
   Revision = "revision",
   /** column name */
@@ -11775,6 +11793,8 @@ export enum InvoiceSelectColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  Reportable = "reportable",
 }
 
 /** select "invoice_aggregate_bool_exp_bool_and_arguments_columns" columns of table "invoice" */
@@ -11783,6 +11803,8 @@ export enum InvoiceSelectColumnInvoiceAggregateBoolExpBoolAndArgumentsColumns {
   Archived = "archived",
   /** column name */
   Deleted = "deleted",
+  /** column name */
+  Reportable = "reportable",
 }
 
 /** select "invoice_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice" */
@@ -11791,6 +11813,8 @@ export enum InvoiceSelectColumnInvoiceAggregateBoolExpBoolOrArgumentsColumns {
   Archived = "archived",
   /** column name */
   Deleted = "deleted",
+  /** column name */
+  Reportable = "reportable",
 }
 
 /** input type for updating data in table "invoice" */
@@ -11811,6 +11835,7 @@ export type InvoiceSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate stddev on columns */
@@ -11884,6 +11909,7 @@ export type InvoiceStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
 }
 
 /** aggregate sum on columns */
@@ -11929,6 +11955,8 @@ export enum InvoiceUpdateColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  Reportable = "reportable",
 }
 
 export type InvoiceUpdates = {
