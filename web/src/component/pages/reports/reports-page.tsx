@@ -58,6 +58,20 @@ const styles = (theme: Theme) => ({
   featureRowInnards: {
     width: "100%",
   },
+  conflictResolvedBoop: {
+    padding: "5px 6px",
+    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+    border: "1px solid rgb(0, 0, 0, 0.05)",
+    background: theme.palette.primary.main,
+    color: "white",
+  },
+  conflictBoop: {
+    padding: "5px 6px",
+    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+    border: "1px solid rgb(0, 0, 0, 0.05)",
+    background: theme.palette.secondary.main,
+    color: "white",
+  },
 })
 
 const useStyles = makeStyles(styles)
@@ -160,7 +174,11 @@ const InvoiceBatchView: React.FunctionComponent<{
   )
 }
 
-type InvoiceConflict = { invoice: InvoiceComposite; competitors: Map<string, InvoiceComposite> }
+type InvoiceConflict = {
+  invoice: InvoiceComposite
+  competitors: Map<string, InvoiceComposite>
+  bestCandidate: InvoiceComposite | null
+}
 
 const detectConflicts = (
   invoicesSelected: readonly InvoiceComposite[],
@@ -183,10 +201,19 @@ const detectConflicts = (
   Array.from(invoicesByBooking.values()).map((invoices) => {
     if (invoices.length > 1) {
       invoices.forEach((invoice) => {
-        const conflict = conflicts.get(invoice.id) || { invoice, competitors: new Map() }
+        const conflict = conflicts.get(invoice.id) || {
+          invoice,
+          competitors: new Map(),
+          bestCandidate: null,
+        }
         invoices
           .filter((competitor) => competitor.id !== invoice.id)
           .forEach((competitor) => conflict.competitors.set(competitor.id, competitor))
+        if (conflict.competitors.size === 1) {
+          conflict.bestCandidate = invoices.sortStable((a, b) => a.date - b.date)[0]
+        } else {
+          conflict.bestCandidate = null
+        }
         conflicts.set(invoice.id, conflict)
       })
     }
@@ -198,8 +225,8 @@ const ReportsPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoicesHeavy()
   const { data: batches } = useInvoiceBatches()
-  const [startDate, setStartDate] = useState<Moment | null>(getInitialStartDate())
-  const [endDate, setEndDate] = useState<Moment | null>(null)
+  const [startDate, setStartDateImpl] = useState<Moment | null>(getInitialStartDate())
+  const [endDate, setEndDateImpl] = useState<Moment | null>(null)
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [clientsSelected, setSelectedClients] = useState<ReadonlyArray<Client>>([])
   const [didAutoSelectClients, setDidAutoSelectClients] = useState(false)
@@ -218,8 +245,64 @@ const ReportsPage: React.FunctionComponent = () => {
     setDidAutoSelectClients(true)
   }, [clientIds, didAutoSelectClients])
   const [isUsingCustom, setIsUsingCustom] = useState(false)
-  if (!invoicesUnfiltered || !invoices) {
+  const startEdge = startDate?.startOf("day")
+  const endEdge = endDate?.endOf("day")
+  const invoicesPreConflictCheck = invoices?.filter((i) => {
+    if (!startEdge || !endEdge) {
+      return false
+    }
+    const isClientSelected = clientsSelected.find((c) => c.id === i.client.id)
+    const isBookingSelected = getBookingsBetween(i, startEdge, endEdge).length
+    const isActivitySelected = getActivitiesBetween(i, startEdge, endEdge).length
+    return isClientSelected && (isBookingSelected || isActivitySelected)
+  })
+  const conflicts =
+    (invoicesPreConflictCheck &&
+      startDate &&
+      endDate &&
+      detectConflicts(invoicesPreConflictCheck, startDate, endDate)) ??
+    []
+  const invoicesSelected = invoicesPreConflictCheck?.filter((i) => !excludedInvoiceIds.has(i.id))
+  const conflictsAfterExclusion =
+    invoicesSelected &&
+    startDate &&
+    endDate &&
+    detectConflicts(invoicesSelected, startDate, endDate)
+  const [didSetExcludedTo, setDidSetExcludedTo] = useState<boolean>(false)
+  useEffect(() => {
+    if (didSetExcludedTo || !startEdge || !endEdge) {
+      return
+    }
+    const excluded = new Set<string>()
+    conflicts.forEach((conflict) => {
+      if (conflict.bestCandidate && conflict.bestCandidate.id !== conflict.invoice.id) {
+        excluded.add(conflict.bestCandidate.id)
+      }
+    })
+    setExcludedInvoiceIds(excluded)
+    setDidSetExcludedTo(true)
+  }, [didSetExcludedTo, startEdge, endEdge, clientsSelected])
+
+  if (
+    invoicesUnfiltered === undefined ||
+    invoices === undefined ||
+    invoicesPreConflictCheck === undefined ||
+    invoicesSelected === undefined ||
+    conflictsAfterExclusion === undefined ||
+    conflictsAfterExclusion === null ||
+    batches === undefined
+  ) {
     return <span />
+  }
+  const setStartDate = (date: Moment | null) => {
+    setStartDateImpl(date)
+    setExcludedInvoiceIds(new Set())
+    setDidSetExcludedTo(false)
+  }
+  const setEndDate = (date: Moment | null) => {
+    setEndDateImpl(date)
+    setExcludedInvoiceIds(new Set())
+    setDidSetExcludedTo(false)
   }
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
@@ -253,20 +336,6 @@ const ReportsPage: React.FunctionComponent = () => {
       `To download this report, first select ${missingSelectionHelperText}.`
     )
   }
-  const startEdge = startDate?.startOf("day")
-  const endEdge = endDate?.endOf("day")
-  const invoicesPreConflictCheck = invoices.filter((i) => {
-    if (!startEdge || !endEdge) {
-      return false
-    }
-    const isClientSelected = clientsSelected.find((c) => c.id === i.client.id)
-    const isBookingSelected = getBookingsBetween(i, startEdge, endEdge).length
-    const isActivitySelected = getActivitiesBetween(i, startEdge, endEdge).length
-    return isClientSelected && (isBookingSelected || isActivitySelected)
-  })
-  const conflicts =
-    (startDate && endDate && detectConflicts(invoicesPreConflictCheck, startDate, endDate)) || []
-  const invoicesSelected = invoicesPreConflictCheck.filter((i) => !excludedInvoiceIds.has(i.id))
   const bookingsSelected: BookingComposite[] = invoicesSelected
     .map((i) => (startEdge && endEdge && getBookingsBetween(i, startEdge, endEdge)) || [])
     .reduce((a, b) => a.concat(b), [])
@@ -393,6 +462,22 @@ const ReportsPage: React.FunctionComponent = () => {
                       The following invoices share one or more bookings in common.
                     </Typography>
                   </Gh>
+                  <span />
+                  <Gh>
+                    {conflictsAfterExclusion.length === 0 ? (
+                      <div className={classes.conflictResolvedBoop}>
+                        <Gh>
+                          <Typography>All conflicts have been resolved.</Typography>
+                        </Gh>
+                      </div>
+                    ) : (
+                      <div className={classes.conflictBoop}>
+                        <Gh>
+                          <Typography>Some bookings will be counted more than once.</Typography>
+                        </Gh>
+                      </div>
+                    )}
+                  </Gh>
                   <div />
                   <Gh>
                     <div
@@ -458,7 +543,11 @@ const ReportsPage: React.FunctionComponent = () => {
                   </Gh>
                   <div />
                   <Gh>
-                    <Typography>You may want to modify something before continuing.</Typography>
+                    <Typography>
+                      {conflictsAfterExclusion.length === 0
+                        ? "You can still make changes before continuing."
+                        : "You may want to modify something before continuing."}
+                    </Typography>
                   </Gh>
                 </Gv>
               </Collapse>
