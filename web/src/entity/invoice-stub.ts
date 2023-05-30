@@ -30,5 +30,6 @@ export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
     emails: { name: "Emails", contentType: "complex" },
     revision: { name: "Revision", contentType: "numeric" },
     deleted: { name: "Deleted" },
+    reportable: { name: "Reportable" },
   },
 }))

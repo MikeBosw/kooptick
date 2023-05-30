@@ -23,7 +23,17 @@ import {
 import ContainedIconButton from "../../contained-icon-button"
 
 import makeStyles from "@mui/styles/makeStyles"
-import { Card, CardContent, FormControlLabel, Switch, Theme, Typography } from "@mui/material"
+import {
+  Card,
+  CardContent,
+  FormControl,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+  Switch,
+  Theme,
+  Typography,
+} from "@mui/material"
 import InvoiceStub from "../../../entity/invoice-stub"
 import ContainedTextButton from "../../contained-text-button"
 import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-router"
@@ -329,14 +339,13 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
   const classes = useStyles()
   const updateInvoice = useUpdateInvoiceFields()
   const [shouldToggleArchival, setShouldToggleArchival] = useState(false)
+  const [reportable, setReportable] = useState<"reportable" | "unreportable" | null>(null)
   const [shouldDestroy, setShouldDestroy] = useState(false)
   const [updating, setUpdating] = useState(false)
   const [showDestroyConfirmation, setShowDestroyConfirmation] = useState(false)
+  const [showArchiveConfirmation, setShowArchiveConfirmation] = useState(false)
   const visible = !invoice.archived
   const archiveToggleCaption = visible ? "Archive" : "Restore"
-  useEffect(() => {
-    console.log("mounted action buttons")
-  })
   useEffect(() => {
     if (!shouldToggleArchival && !shouldDestroy) {
       return
@@ -346,7 +355,12 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
     setShouldDestroy(false)
     let unmounted = false
     const archived = shouldToggleArchival ? !invoice.archived : invoice.archived
-    updateInvoice(invoice, { ...invoice, archived, deleted: shouldDestroy }).finally(() => {
+    updateInvoice(invoice, {
+      ...invoice,
+      archived,
+      deleted: shouldDestroy,
+      reportable: reportable !== "unreportable",
+    }).finally(() => {
       if (unmounted) {
         return
       }
@@ -358,7 +372,12 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
   }, [shouldToggleArchival, shouldDestroy, updating])
   const archiveToggleAction: MouseEventHandler = (e) => {
     e.stopPropagation() // do not navigate to the single-invoice view
-    setShouldToggleArchival(true)
+    if (!invoice.archived) {
+      setReportable(null)
+      setShowArchiveConfirmation(true)
+    } else {
+      setShouldToggleArchival(true)
+    }
   }
   const ArchiveToggleIcon = visible ? Archive : RestoreFromTrash
   const archiveToggleColor = visible ? "primary" : "secondary"
@@ -384,6 +403,49 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
         warning
       >
         <span>Do you want to delete the invoice permanently?</span>
+        <span />
+      </Confirm>
+      <Confirm
+        open={showArchiveConfirmation}
+        canConfirm={!!reportable}
+        onConfirm={(e) => {
+          e.stopPropagation() // do not navigate to the single-invoice view
+          setShowArchiveConfirmation(false)
+          setShouldToggleArchival(true)
+        }}
+        onCancel={(e) => {
+          e.stopPropagation() // do not navigate to the single-invoice view
+          setShowArchiveConfirmation(false)
+        }}
+        title={"You are about to archive this invoice."}
+      >
+        <Typography variant={"body1"}>
+          Do you want this invoice to be counted in future reports?
+        </Typography>
+        <FormControl>
+          <RadioGroup>
+            <FormControlLabel
+              value={"reportable"}
+              onClick={(e) => {
+                e.stopPropagation() // do not navigate to the single-invoice view
+                setReportable("reportable")
+              }}
+              checked={reportable === "reportable"}
+              control={<Radio />}
+              label={"Yes, I'm just hiding it from view. It's still valid."}
+            />
+            <FormControlLabel
+              value={"unreportable"}
+              onClick={(e) => {
+                e.stopPropagation() // do not navigate to the single-invoice view
+                setReportable("unreportable")
+              }}
+              checked={reportable === "unreportable"}
+              control={<Radio />}
+              label={"No, I'm discarding this invoice for now. It's not reportable."}
+            />
+          </RadioGroup>
+        </FormControl>
         <span />
       </Confirm>
       <div className={classes.slightlyWideButton}>
@@ -456,17 +518,14 @@ const InvoicesPage: React.FunctionComponent = () => {
     }
     const currentElement = viewRefForScrolling.current
     if (scrolled || !currentElement || window.location.hash !== "#view") {
-      console.log("scroll vars:", { scrolled, hash: window.location.hash, currentElement })
       return
     }
-    console.log("setting timeout to scroll")
     let dismounted = false
     setTimeout(() => {
       if (dismounted) {
         return
       }
       setScrolled(true)
-      console.log("scrolling to element:", currentElement)
       try {
         (currentElement as { scrollIntoView: () => void }).scrollIntoView()
       } catch (e) {
@@ -594,7 +653,7 @@ const InvoicesPage: React.FunctionComponent = () => {
           selectionState={[
             selection,
             (items) => {
-              console.log("selection:", items)
+              console.log("selection:", { items })
               setSelection(items)
             },
           ]}

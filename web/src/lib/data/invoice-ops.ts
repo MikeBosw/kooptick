@@ -53,6 +53,7 @@ const INIT_INVOICE_BATCHES = gql`
       distinct_on: [date]
       where: {
         deleted: { _eq: false }
+        reportable: { _eq: true }
         client_version: { kooptian: { username: { _eq: $username } } }
       }
     ) {
@@ -69,6 +70,7 @@ const STREAM_INVOICE_BATCHES = gql`
       distinct_on: [date]
       where: {
         deleted: { _eq: false }
+        reportable: { _eq: true }
         client_version: { kooptian: { username: { _eq: $username } } }
       }
     ) {
@@ -119,6 +121,7 @@ const INIT_INVOICES = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -180,6 +183,7 @@ const STREAM_INVOICES = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -505,6 +509,7 @@ const QUERY_ONE = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -634,6 +639,7 @@ const SUBSCRIBE_ONE = gql`
     ) {
       name
       archived
+      reportable
       deleted
       id
       date
@@ -908,6 +914,7 @@ const UPDATE_INVOICE_FIELDS = gql`
     $invoiceDeleted: Boolean
     $invoiceName: String
     $invoiceArchived: Boolean
+    $invoiceReportable: Boolean
     $invoiceId: uuid!
     $invoiceValuationId: uuid!
   ) {
@@ -916,6 +923,7 @@ const UPDATE_INVOICE_FIELDS = gql`
       _set: {
         name: $invoiceName
         archived: $invoiceArchived
+        reportable: $invoiceReportable
         invoice_valuation_id: $invoiceValuationId
         deleted: $invoiceDeleted
       }
@@ -943,6 +951,7 @@ const UPDATE_INVOICE = gql`
     $invoiceDeleted: Boolean
     $invoiceName: String
     $invoiceArchived: Boolean
+    $invoiceReportable: Boolean
     $invoiceId: uuid!
     $invoiceValuationId: uuid!
   ) {
@@ -969,6 +978,7 @@ const UPDATE_INVOICE = gql`
       _set: {
         name: $invoiceName
         archived: $invoiceArchived
+        reportable: $invoiceReportable
         invoice_valuation_id: $invoiceValuationId
         deleted: $invoiceDeleted
       }
@@ -1150,12 +1160,14 @@ export const useUpdateInvoiceFields = (): ((
       name: invoiceName,
       valuation: { id: invoiceValuationId },
       deleted: invoiceDeleted,
+      reportable: invoiceReportable,
     } = updated
     if (
       invoiceArchived === old.archived &&
       invoiceName === old.name &&
       invoiceValuationId === old.valuation.id &&
-      invoiceDeleted === old.deleted
+      invoiceDeleted === old.deleted &&
+      invoiceReportable === old.reportable
     ) {
       console.log("not updating invoice because nothing substantively changed")
       return updated
@@ -1166,6 +1178,7 @@ export const useUpdateInvoiceFields = (): ((
         invoiceName,
         invoiceArchived,
         invoiceDeleted,
+        invoiceReportable,
       })
       update = await ktg.mutate<UpdateInvoiceFieldsMutation, UpdateInvoiceFieldsMutationVariables>({
         mutation: UPDATE_INVOICE_FIELDS,
@@ -1173,6 +1186,7 @@ export const useUpdateInvoiceFields = (): ((
           invoiceName,
           invoiceArchived,
           invoiceDeleted,
+          invoiceReportable,
           invoiceId: old.id,
           invoiceValuationId: updated.valuation.id,
         },
@@ -1272,6 +1286,7 @@ export const useUpdateInvoice = (): ((
       name: invoiceName,
       valuation: { id: invoiceValuationId },
       deleted: invoiceDeleted,
+      reportable: invoiceReportable,
     } = updated
     const bookings = computeBookingState(old, updated)
     const activities = computeActivityState(old, updated).map((a) => ({
@@ -1283,6 +1298,7 @@ export const useUpdateInvoice = (): ((
       invoiceName === old.name &&
       invoiceValuationId === old.valuation.id &&
       invoiceDeleted === old.deleted &&
+      invoiceReportable === old.reportable &&
       bookings.length === 0 &&
       activities.length === 0
     ) {
@@ -1299,6 +1315,7 @@ export const useUpdateInvoice = (): ((
         invoiceName,
         invoiceArchived,
         invoiceDeleted,
+        invoiceReportable,
       })
       update = await ktg.mutate<UpdateInvoiceMutation, UpdateInvoiceMutationVariables>({
         mutation: UPDATE_INVOICE,
@@ -1308,6 +1325,7 @@ export const useUpdateInvoice = (): ((
           invoiceName,
           invoiceArchived,
           invoiceDeleted,
+          invoiceReportable,
           invoiceId: old.id,
           invoiceValuationId: updated.valuation.id,
         },
@@ -1540,6 +1558,7 @@ export type InvoiceBatch = {
   readonly end: Moment
 }
 
+/** Returns all reportable batches. */
 export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
   return useStream<InitInvoiceBatchesQuery, readonly InvoiceBatch[]>(
     "invoice-batches",
@@ -1555,6 +1574,8 @@ export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
   )
 }
 
+/** Returns the number of invoices that have been created. Used for onboarding and paywall purposes,
+ * thus *ignores* deletion status. */
 export const useInvoiceCount = ({
   where,
 }: {
