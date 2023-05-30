@@ -1,6 +1,7 @@
 import Booking, {
   AIRBNB_HOST_SERVICE_FEE,
   HasBookingFields,
+  isCancellation,
   SYNTHETIC_MYSTERY_FEE,
 } from "../../entity/booking"
 import BookingValuation, {
@@ -31,7 +32,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 3
+export const CURRENT_CODE_VERSION = 4
 
 export const VRBO_PROCESSING_FEE_RATE = 0.03
 export const VRBO_PLATFORM_FEE_RATE = 0.05
@@ -97,7 +98,11 @@ export const createComputationContext = (
     prefs.realties.cleaningFeeCents
   )
   let cleaningFeeCents: number
-  if (codeVersion >= 1) {
+  if (codeVersion >= 4) {
+    cleaningFeeCents = isCancellation(booking)
+      ? 0
+      : beOrElse(bookingCleaningFeeCents, nonBookingCleaningFeeCents)
+  } else if (codeVersion >= 1) {
     cleaningFeeCents = beOrElse(bookingCleaningFeeCents, nonBookingCleaningFeeCents)
   } else {
     cleaningFeeCents = nonBookingCleaningFeeCents

@@ -68,16 +68,20 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
   const { data: prefs } = useKooptianPrefs()
   const { data: blobStorage, loading: loadingBlobStorage } = useBlobStorage()
+  const [didPdfCheckOn, setDidPdfCheckOn] = useState<{ id: string; revision: number }>()
   const router = useRouter()
   const updatePrefs = useUpdateKooptianPrefs()
   useEffect(() => {
     if (!invoice || !kooptian || !alerter) {
       return
     }
-    console.log(
-      "generating invoice PDF to trigger preemptive alert in case of summary/pdf discrepancy"
-    )
+    const invoiceKey = { id: invoice.id, revision: invoice.revision || new Date().getTime() }
+    if (didPdfCheckOn?.id === invoiceKey.id && didPdfCheckOn?.revision === invoiceKey.revision) {
+      return
+    }
+    console.log("generating invoice PDF as summary-vs-pdf discrepancy check for ", { invoiceKey })
     toInvoicePdf(kooptian, invoice, alerter)
+    setDidPdfCheckOn(invoiceKey)
   }, [invoice, kooptian, alerter])
 
   if (!prefs || !kooptian) {
